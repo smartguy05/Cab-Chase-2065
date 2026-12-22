@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-# In the order of the seven numbered checks in docs/09-art-production-and-steam.md.
+# In the order of the seven numbered checks in docs/production/art-production-and-steam.md.
 CHECKS = {
     "editor_stays_open": "The editor stays open without crashing",
     "busy_scene": "A busy scene runs smoothly",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks a pack of vehicles. Run: python3 tools/vehicles/check_vehicle.py PACK_FOLDER
-The rules are explained in docs/making-vehicles.md. Needs only Python."""
+The rules are explained in docs/production/making-vehicles.md. Needs only Python."""
 import csv, itertools, json, re, struct, sys
 from pathlib import Path
 

@@ -1,6 +1,6 @@
 # Engine test kit
 
-This kit measures and records the seven checks of build step 2.0. They decide whether the game uses Unreal or Godot 4. The checks are in the [production doc](../../docs/09-art-production-and-steam.md#the-engine).
+This kit measures and records the seven checks of build step 2.0. They decide whether the game uses Unreal or Godot 4. The checks are in the [production doc](../../docs/production/art-production-and-steam.md#the-engine).
 
 It needs Linux and Python 3, and nothing else. It does not install, start or control Unreal.
 

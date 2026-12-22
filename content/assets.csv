@@ -224,43 +224,43 @@ effect_underglow,Underglow,effect,Effects,2.8,can wait,1,look:underglow,"Garage,
 effect_speed,Speed lines and camera shake,effect,Effects,2.D,must,2,,"Boost, falls and hits",Must switch off in the comfort settings,Engine,Own work,to make
 effect_lift-flicker,Lift flicker,effect,Effects,2.D,must,1,,"Mission 4, lift failures",Lights dip and every vehicle drops a little,Engine,Own work,to make
 effect_wet-lens,Lens glow and outline,effect,Effects,2.A,must,2,,Whole picture,The cel-shaded outline and the glow from neon,Engine,Own work,to make
-voice_nana,Nana Quill,voice,Voices,3.4,must,76,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_dell,Dell Marrow,voice,Voices,3.4,must,84,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_tick,Tick,voice,Voices,3.4,must,101,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,33,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Police radio, then a loudhailer. Four lines, and one of them matters most. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_oriel,Madame Oriel Vance,voice,Voices,3.4,must,29,speaker:oriel,Fares,Grand accent that slips when she is frightened. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_astrid,Astrid Lindqvist,voice,Voices,3.4,must,28,speaker:astrid,Fares,Flat and controlled. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_anders,Anders Lindqvist,voice,Voices,3.4,must,23,speaker:anders,Fares,Loud and delighted. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_big-lull,Big Lull,voice,Voices,3.4,must,28,speaker:big_lull,Fares,Very low and gentle. His singing is a separate song. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_posy,Posy,voice,Voices,3.4,must,22,speaker:posy,Fares,"Low and close, with a party behind her when she rings. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_ledger-news,Ledger FM newsreader,voice,Voices,3.4,must,27,speaker:ledger_news,Radio,Clean broadcast. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_adstream,Adstream,voice,Voices,3.4,must,1,speaker:adstream,Radio,Bright and clipped. One line. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_uncle-bao,Uncle Bao,voice,Voices,3.4,must,17,speaker:uncle_bao,Radio,Cheap microphone and kitchen noise. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_tramline-host,Tramline host,voice,Voices,3.4,must,23,speaker:tramline_host,Radio,Station loudspeaker. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_dj-moth,DJ Moth,voice,Voices,3.4,must,11,speaker:dj_moth,Radio,Whisper with a deep echo. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_understory-host,Radio Understory host,voice,Voices,3.4,must,27,speaker:understory_host,Radio,Pirate static. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_ad-ascendant,Ascendant Lift advert voice,voice,Voices,3.4,must,2,speaker:ad_ascendant,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-halo-heights,Halo Heights advert voice,voice,Voices,3.4,must,2,speaker:ad_halo_heights,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-gleam,Gleam advert voice,voice,Voices,3.4,must,2,speaker:ad_gleam,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-lather-light,Lather and Light advert voice,voice,Voices,3.4,must,2,speaker:ad_lather_light,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-soft-landing,Soft Landing advert voice,voice,Voices,3.4,must,2,speaker:ad_soft_landing,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-upward-academy,Upward Academy advert voice,voice,Voices,3.4,must,2,speaker:ad_upward_academy,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_commuter,Commuter,voice,Voices,3.4,must,5,speaker:commuter,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_tourist,Tourist,voice,Voices,3.4,must,5,speaker:tourist,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_newlyweds,Newlyweds,voice,Voices,3.4,must,5,speaker:newlyweds,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_shopper,Shopper,voice,Voices,3.4,must,5,speaker:shopper,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_student,Student,voice,Voices,3.4,must,5,speaker:student,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_nervous-flyer,Nervous flyer,voice,Voices,3.4,must,5,speaker:nervous_flyer,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_off-duty-officer,Off-duty officer,voice,Voices,3.4,must,5,speaker:off_duty_officer,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_chatterbox,Chatterbox,voice,Voices,3.4,must,5,speaker:chatterbox,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_gps-standard,GPS: Standard,voice,Voices,3.4,must,126,speaker:gps_standard,GPS,Plain and patient. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_gps-executive,GPS: Executive,voice,Voices,3.4,must,126,speaker:gps_executive,GPS,Smooth and a little superior. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_gps-night-shift,GPS: Night Shift,voice,Voices,3.4,must,126,speaker:gps_night_shift,GPS,Tired. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_gps-old-hand,GPS: Old Hand,voice,Voices,3.4,must,126,speaker:gps_old_hand,GPS,Has driven this road before. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_gps-budget,GPS: Budget,voice,Voices,3.4,must,126,speaker:gps_budget,GPS,"Cheap robot, on purpose. Includes 107 numbers and joining words. Recipe in doc 12.",eSpeak NG,Check before use,to make
+voice_nana,Nana Quill,voice,Voices,3.4,must,76,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_dell,Dell Marrow,voice,Voices,3.4,must,84,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_tick,Tick,voice,Voices,3.4,must,101,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,33,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Police radio, then a loudhailer. Four lines, and one of them matters most. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_oriel,Madame Oriel Vance,voice,Voices,3.4,must,29,speaker:oriel,Fares,Grand accent that slips when she is frightened. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_astrid,Astrid Lindqvist,voice,Voices,3.4,must,28,speaker:astrid,Fares,Flat and controlled. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_anders,Anders Lindqvist,voice,Voices,3.4,must,23,speaker:anders,Fares,Loud and delighted. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_big-lull,Big Lull,voice,Voices,3.4,must,28,speaker:big_lull,Fares,Very low and gentle. His singing is a separate song. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_posy,Posy,voice,Voices,3.4,must,22,speaker:posy,Fares,"Low and close, with a party behind her when she rings. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ledger-news,Ledger FM newsreader,voice,Voices,3.4,must,27,speaker:ledger_news,Radio,Clean broadcast. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_adstream,Adstream,voice,Voices,3.4,must,1,speaker:adstream,Radio,Bright and clipped. One line. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_uncle-bao,Uncle Bao,voice,Voices,3.4,must,17,speaker:uncle_bao,Radio,Cheap microphone and kitchen noise. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_tramline-host,Tramline host,voice,Voices,3.4,must,23,speaker:tramline_host,Radio,Station loudspeaker. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_dj-moth,DJ Moth,voice,Voices,3.4,must,11,speaker:dj_moth,Radio,Whisper with a deep echo. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_understory-host,Radio Understory host,voice,Voices,3.4,must,27,speaker:understory_host,Radio,Pirate static. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_ad-ascendant,Ascendant Lift advert voice,voice,Voices,3.4,must,2,speaker:ad_ascendant,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-halo-heights,Halo Heights advert voice,voice,Voices,3.4,must,2,speaker:ad_halo_heights,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-gleam,Gleam advert voice,voice,Voices,3.4,must,2,speaker:ad_gleam,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-lather-light,Lather and Light advert voice,voice,Voices,3.4,must,2,speaker:ad_lather_light,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-soft-landing,Soft Landing advert voice,voice,Voices,3.4,must,2,speaker:ad_soft_landing,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-upward-academy,Upward Academy advert voice,voice,Voices,3.4,must,2,speaker:ad_upward_academy,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_commuter,Commuter,voice,Voices,3.4,must,5,speaker:commuter,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_tourist,Tourist,voice,Voices,3.4,must,5,speaker:tourist,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_newlyweds,Newlyweds,voice,Voices,3.4,must,5,speaker:newlyweds,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_shopper,Shopper,voice,Voices,3.4,must,5,speaker:shopper,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_student,Student,voice,Voices,3.4,must,5,speaker:student,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_nervous-flyer,Nervous flyer,voice,Voices,3.4,must,5,speaker:nervous_flyer,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_off-duty-officer,Off-duty officer,voice,Voices,3.4,must,5,speaker:off_duty_officer,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_chatterbox,Chatterbox,voice,Voices,3.4,must,5,speaker:chatterbox,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_gps-standard,GPS: Standard,voice,Voices,3.4,must,126,speaker:gps_standard,GPS,Plain and patient. Includes 107 numbers and joining words. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-executive,GPS: Executive,voice,Voices,3.4,must,126,speaker:gps_executive,GPS,Smooth and a little superior. Includes 107 numbers and joining words. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-night-shift,GPS: Night Shift,voice,Voices,3.4,must,126,speaker:gps_night_shift,GPS,Tired. Includes 107 numbers and joining words. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-old-hand,GPS: Old Hand,voice,Voices,3.4,must,126,speaker:gps_old_hand,GPS,Has driven this road before. Includes 107 numbers and joining words. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-budget,GPS: Budget,voice,Voices,3.4,must,126,speaker:gps_budget,GPS,"Cheap robot, on purpose. Includes 107 numbers and joining words. Recipe in the voice casting doc.",eSpeak NG,Check before use,to make
 voice_audition,Voice audition,voice,Voices,2.B,must,37,,Before any final line,"A few lines for every voice on this list, starting with Dell, Nana, Tick and Varga. Then lock the recipes","Kokoro, Piper, eSpeak NG",Check each voice,to make
 song_test,Music test,song,Music,2.C,must,9,,Chooses the tool,"The same three songs from three tools: Noodle Heights 88, Lantern Bass and Halo Classical. Pick by ear","Suno, Lyria, ACE-Step","Check the tool, keep the receipt",to make
 song_ledger-fm,Ledger FM songs,song,Music,2.C,must,6,station:ledger_fm,Glassline radio,Clean electronic. Prompts are in content/music.json,Winner of the music test,"Check the tool, keep the receipt",to make

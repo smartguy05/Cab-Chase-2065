@@ -1,15 +1,16 @@
 # Cab Chase 2165
 
-A flying-cab getaway game for Ubuntu, Steam Deck and Windows. One hobby developer. The spec is in `docs/`; start with `docs/17-build-guide.md`.
+A flying-cab getaway game for Ubuntu, Steam Deck and Windows. One hobby developer. The spec is in `docs/`. Read `docs/README.md` first: it says where everything is and how to keep it tidy. Then go to your step in `docs/overview/build-guide.md`.
 
 ## Rules
 
-- Work on one build step at a time, in the order given for its phase in `docs/17-build-guide.md`. A step is done only when its "Finished when" test passes. The developer plays it before the next one starts.
-- `docs/13-systems-reference.md` wins if docs disagree. If something is missing or does not work, ask. Do not invent a rule silently. Update the doc in the same commit as the code.
+- Work on one build step at a time, in the order given for its phase in `docs/overview/build-guide.md`. A step is done only when its "Finished when" test passes. The developer plays it before the next one starts.
+- `docs/gameplay/systems-reference.md` wins if docs disagree. If something is missing or does not work, ask. Do not invent a rule silently. Update the doc in the same commit as the code.
+- Keep every page in `docs/` under 500 lines, link instead of copying, and run `python3 docs/check_docs.py` before committing.
 - Numbers and text come from `content/`, never hard-coded.
 - Never assume a single player. Split screen and later online play depend on it.
 - Graphics and AI audio are made on the developer's own computer, not in a cloud session. Models use Blender. Songs may come from an online service, but only ahead of time. Nothing is generated while the game runs.
-- Every character has a unique voice and always keeps it. Use the locked recipes in `docs/12-voice-casting.md`.
+- Every character has a unique voice and always keeps it. Use the locked recipes in `docs/audio/voice-casting.md`.
 - Before adding any asset, voice, font or library, check that its licence allows selling the game, and record it.
 
 ## Four phases
@@ -25,17 +26,17 @@ Repeated for each milestone. The first is Act 1 only.
 
 | Topic | Doc |
 |---|---|
-| Flying, sizes of spaces, camera | `docs/11-flight-feel.md` |
-| Exact rules and numbers | `docs/13-systems-reference.md` |
-| Traffic, police, GPS | `docs/14-traffic-police-and-gps.md` |
+| Flying, sizes of spaces, camera | `docs/gameplay/flight-feel.md` |
+| Exact rules and numbers | `docs/gameplay/systems-reference.md` |
+| Traffic, police, GPS | `docs/gameplay/traffic-police-and-gps.md` |
 | Data files and their checker | `content/README.md` |
-| City map and its checker | `docs/18-city-map.md`, `content/map/` |
-| Districts, alleys, hiding places | `docs/19-district-sheets.md` |
-| Missions, step by step | `docs/20-act-1-missions.md`, `docs/24-act-2-missions.md`, `content/missions/`, `content/script/` |
-| Side jobs | `docs/21-side-jobs.md`, `content/jobs.json` |
-| Radio, GPS and everyday lines | `docs/22-act-1-script.md`, `content/radio.json`, `content/script/` |
-| What to make for Act 1 | `docs/23-milestone-1-assets.md`, `content/assets.csv` |
-| Screens and controls | `docs/15-screens.md`, `docs/02-gameplay-systems.md` |
-| Architecture, data formats, saves, speed budget | `docs/16-technical-plan.md` |
-| Cabs and accessories | `docs/05-cabs-and-garage.md` |
-| Decisions already made | `docs/06-plan-and-decisions.md` |
+| City map and its checker | `docs/world/city-map.md`, `content/map/` |
+| Districts, alleys, hiding places | `docs/world/districts/` |
+| Missions, step by step | `docs/story/missions/act-1.md`, `docs/story/missions/act-2.md`, `content/missions/`, `content/script/` |
+| Side jobs | `docs/story/side-jobs.md`, `content/jobs.json` |
+| Radio, GPS and everyday lines | `docs/story/act-1-script/README.md`, `content/radio.json`, `content/script/` |
+| What to make for Act 1 | `docs/production/milestone-1-assets.md`, `content/assets.csv` |
+| Screens and controls | `docs/gameplay/screens.md`, `docs/gameplay/gameplay-systems.md` |
+| Architecture, data formats, saves, speed budget | `docs/production/technical-plan.md` |
+| Cabs and accessories | `docs/gameplay/cabs-and-garage.md` |
+| Decisions already made | `docs/overview/plan-and-decisions.md` |

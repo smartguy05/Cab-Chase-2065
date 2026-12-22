@@ -1,18 +1,18 @@
 # Game content
 
-The numbers, words and places the game reads. Made in phase 1. How each file is used is in the [technical plan](../docs/16-technical-plan.md#data-files).
+The numbers, words and places the game reads. Made in phase 1. How each file is used is in the [technical plan](../docs/production/technical-plan.md#data-files).
 
 | File | State |
 |---|---|
 | `cabs.csv`, `accessories.csv`, `fares.json`, `tuning.json`, `achievements.csv` | First draft |
-| `map/` | First draft. See the [city map](../docs/18-city-map.md) |
-| `missions/`, `script/` | First draft of missions 1 to 4, and of 5 to 9 without their script. See [Act 1](../docs/20-act-1-missions.md) and [Act 2 missions](../docs/24-act-2-missions.md) |
-| `jobs.json`, `script/jobs.csv` | First draft. See [side jobs](../docs/21-side-jobs.md) |
-| `billboards.json` | First draft. Businesses that advertise only on [billboards](../docs/03-city.md). The rest are in `radio.json` |
-| `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | First draft for Act 1. See the [Act 1 script](../docs/22-act-1-script.md) |
-| `dell.json` | First draft. Dell's looks and voices. See [new game](../docs/15-screens.md#starting-a-new-game) |
-| `music.json` | First draft for Act 1. Prompts for every track. See [making the music](../docs/08-radio-voice-and-sound.md#making-the-music) |
-| `assets.csv` | First draft for Act 1. See the [asset list](../docs/23-milestone-1-assets.md) |
+| `map/` | First draft. See the [city map](../docs/world/city-map.md) |
+| `missions/`, `script/` | First draft of missions 1 to 4, and of 5 to 9 without their script. See [Act 1](../docs/story/missions/act-1.md) and [Act 2 missions](../docs/story/missions/act-2.md) |
+| `jobs.json`, `script/jobs.csv` | First draft. See [side jobs](../docs/story/side-jobs.md) |
+| `billboards.json` | First draft. Businesses that advertise only on [billboards](../docs/world/city.md). The rest are in `radio.json` |
+| `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | First draft for Act 1. See the [Act 1 script](../docs/story/act-1-script/README.md) |
+| `dell.json` | First draft. Dell's looks and voices. See [new game](../docs/gameplay/screens.md#starting-a-new-game) |
+| `music.json` | First draft for Act 1. Prompts for every track. See [making the music](../docs/audio/radio-voice-and-sound.md#making-the-music) |
+| `assets.csv` | First draft for Act 1. See the [asset list](../docs/production/milestone-1-assets.md) |
 
 After any change, run both:
 

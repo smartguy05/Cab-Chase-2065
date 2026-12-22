@@ -1,0 +1,244 @@
+# Gameplay systems
+
+All numbers are untested starting points.
+
+## Flying
+
+Weighty but forgiving, with a third-person camera behind the cab. The [flight feel doc](flight-feel.md) has the details. The cab hovers and levels itself, so players think about routes instead of staying in the air.
+
+| Action | Gamepad | Keyboard and mouse |
+|---|---|---|
+| Steer | Left stick, left and right | A and D |
+| Climb and dive | Left stick, up and down | Space and Left Ctrl |
+| Look around | Right stick | Mouse |
+| Accelerate / brake (full brake hovers) | Right / left trigger | W / S |
+| Boost, 3 seconds from a full tank | A | Left Shift |
+| Hard drop, the signature escape move | B | F |
+| Drift around tight corners | X | Q |
+| Headlights on or off | Tap Y | L |
+| Go dark: engine and lights off, glide or perch | Hold Y | Hold C |
+| Accessories 1 and 2 | Shoulder buttons | 1 and 2 |
+| Ask the passenger for their assist, or review a job offer when the cab is empty | D-pad down | E |
+| Change radio station | D-pad left and right | Z and X |
+| GPS on or off | D-pad up | G |
+| Roof light: on duty or free flight | Hold D-pad up | T |
+| Horn | Press left stick | H |
+| Look behind | Press right stick | R |
+| City map | View | M |
+| Pause | Menu | Esc |
+
+**Every control can be remapped**, on both controller and keyboard. The remapping screen warns about clashes, saves separate layouts for each device, and can reset to these defaults. Vertical controls can be inverted, and holds can be changed to toggles. If going dark is made a toggle, headlights move to a double tap of Y. On-screen prompts always show the player's own buttons.
+
+**Main test controller: Manba One.** It has four programmable back buttons and Hall effect sticks and triggers. The back buttons are set up on the controller itself, so the game should see them as whichever standard button they copy (to confirm on the real controller). Suggested setup: boost, hard drop, drift and passenger assist, so your thumbs never leave the sticks. The game must never *require* back buttons, because most controllers have none.
+
+**Boost** refills in 10 seconds. Near misses refill it faster, which rewards risky flying.
+
+**Lanes** are visible streams of traffic at set heights, marked by [floating lights, arrows and signs](traffic-police-and-gps.md#lane-markers). Staying in one at lane speed counts as lawful driving. Leaving one is what gets noticed.
+
+**Lift** is the city-wide field that everything hovers on. It is strong at the top and patchy at the bottom, so the cab feels crisp in the Halo and loose in the Sump. Dead zones make the cab fall until you clear them.
+
+## Visible damage
+
+The cab starts each job with full health, unless you skipped repairs. Damage shows where the hit landed, and it stays until repaired.
+
+| Health | What you see and hear | Effect |
+|---|---|---|
+| 90–100% | Clean, perhaps a scuff | None. Counts as unscratched |
+| 75–89% | Scratched paint, a cracked light | None |
+| 50–74% | Dented panels, a crooked bumper, flickering roof sign | None |
+| 25–49% | A hanging door, cracked windscreen, sparks, a rattle | Low profile −1, because people notice |
+| 10–24% | Smoke, missing panels, one coughing thruster | Low profile −2, and a slight pull to one side |
+| 1–9% | Flames, alarms, bare frame | As above, and boost refills at half speed |
+| 0% | Wrecked | The job ends |
+
+- **Location matters.** Clip the left side of a tower and the left side crumples. Each cab needs front, rear, left, right, roof and underside damage.
+- **Paint is damaged too.** Scratches show bare metal through whatever colour you chose.
+- **People react.** Passengers comment, Tick itemises it and Ozzie sighs.
+- **Repairs** happen in the garage. You can choose to keep flying a battered cab and save the marks.
+
+## GPS
+
+Every job and every map marker has a turn-by-turn GPS with a choice of voices, and a mini-map stays in the corner of the screen. The [exploration doc](exploration-and-progress.md#gps) covers it in full.
+
+## Two meters: Heat and ID
+
+The police care about two separate things.
+
+- **Heat** is how badly they want to stop you. It comes from how you drive.
+- **ID** is how sure they are about who is in the back. It comes from being scanned, seen or given away.
+
+You can have one without the other. Wild flying with an unknown passenger is a traffic chase. Perfect driving with an identified passenger still brings everyone down on you.
+
+**On screen:** Heat is a ring of police lights around the meter. ID is a wanted poster of your passenger that starts as a blur and sharpens as they get closer.
+
+### What raises Heat (0 to 100)
+
+Driving offences count only when **witnessed** by a police unit with a clear view within 300 m, or by a camera.
+
+| Trigger | Heat |
+|---|---|
+| Leaving a lane | +5 |
+| Speeding, per second | +2 |
+| Flying in a lane without lights in the dark, per second. Middles and above | +1 |
+| Flying against traffic, per second | +4 |
+| Hitting another vehicle | +10 |
+| Damaging property | +10 |
+| Entering restricted airspace | +20 |
+| Ignoring an order to stop | +20 |
+| Hitting a police unit | +25 |
+
+### Heat levels
+
+| Level | Heat | Response |
+|---|---|---|
+| Clear | 0–19 | None |
+| 1 Watched | 20–39 | A patrol follows at a distance. Drive lawfully and it leaves |
+| 2 Pursuit | 40–59 | Patrols chase and order you to stop |
+| 3 Hunted | 60–79 | Interceptors join, drones search |
+| 4 Locked down | 80–99 | Roadblocks close major routes |
+| 5 Everything | 100 | Attacks from above, and named officers take part |
+
+Below level 2, Heat falls by 2 per second while you drive lawfully or are unseen.
+
+### What raises ID (0 to 100)
+
+| Trigger | ID |
+|---|---|
+| Passing a scanner gate in the open | +25 |
+| Drone scan, per second | +8 |
+| Street camera, per pass | +5 |
+| Police unit alongside, per second | +5 |
+| Bystander tip-off at a messy pickup | +15 |
+| Passenger acting up (see each fare) | varies |
+
+Larger vehicles, smog and steam block scans. A line of trucks is moving cover.
+
+**At 50, Flagged.** A patrol orders you to pull over for a check.
+- *Comply:* you wait 8 seconds and gain 30 ID. If you are still under 100 they let you go and leave you alone for 60 seconds.
+- *Run:* +20 Heat for ignoring the order, and the patrol gives chase.
+
+**At 100, Made.** The poster snaps into focus. Heat jumps to at least 60. Even after you escape, any police unit that sees you restarts the chase at 60 until you lower your ID.
+
+### Lowering ID
+
+| Method | Effect |
+|---|---|
+| Back-alley respray booth | −60, once per job. Must be unseen when you enter |
+| Plate flipper accessory | −40, once per job |
+| Certain passengers | See their quirks |
+
+**Burned cab:** finishing a job while Made marks the cab. It starts each job at 25 ID until you repaint it.
+
+## Police behaviour
+
+The police are formally the Plumb Airspace Constabulary. Everyone calls them **the Plumbers**, and their units have nicknames to match.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Clear
+    Clear --> Watched: Heat 20
+    Watched --> Clear: Lawful driving
+    Clear --> Pursuit: Made, or ran from a check
+    Watched --> Pursuit: Heat 40
+    Pursuit --> Search: Out of sight for 5 seconds
+    Search --> Pursuit: Spotted
+    Search --> Clear: Search timer ends
+    Pursuit --> Busted: Boxed in for 4 seconds
+```
+
+| Unit | From | Job | How to beat it |
+|---|---|---|---|
+| **Wrench** patrol skiff | Level 1 | Follows, scans, bumps | Corners and traffic |
+| **Snake** interceptor | Level 3 | Fast in straight lines | Tight alleys and sudden drops |
+| **Drip** drone | Level 3 | Searches small spaces, sees heat | Steam, crowds, going dark |
+| **Stopper** barge | Level 4 | Blocks a route with a net | Go over, under or through a building |
+| **Plunger** heavy | Level 5 | Dives from above to pin you | Watch its shadow and boost clear |
+
+**The Foreman** is the police dispatch AI. It remembers. Hide in the same type of place twice in one job and it sends drones there first. That pushes players to vary their escapes.
+
+## Escaping and hiding
+
+1. **Break the line of sight** for 5 seconds. The chase becomes a search.
+2. **Survive the search.** The timer runs from 20 seconds at level 1 to 60 at level 5, adding 10 per level. Hiding makes it run twice as fast.
+3. **Heat drops to zero.** If you were Made, you still need to lower your ID.
+
+| Hiding place | Where | Catch |
+|---|---|---|
+| Join a cab rank | Middles, Glassline | Fails if you are Made |
+| Parking tower | Middles, Glassline | One exit |
+| Ledge or gantry, going dark | Everywhere below the Halo | Drones can see engine heat for the first 5 seconds |
+| Steam vent | Shade | Slowly damages the cab |
+| Crowd, going dark | Shade | Scatters if you arrive too fast |
+| Smog bank | Sump | You cannot see either, it slows you, and flying fast leaves a trail |
+| Underneath a freight hauler | Glassline, Middles | You go where it goes |
+| Friendly garage | Unlocked through faction reputation | Costs marks |
+
+## Fares
+
+Each fare brings a **quirk** (a rule for this ride), a **mood** (which sets the tip) and sometimes an **assist** (help you can call on once).
+
+Job types:
+
+- **Getaway:** pickup is already hot.
+- **Quiet ride:** pays only if never Made.
+- **Errands:** several stops.
+- **Package:** fragile, heavy or trackable cargo.
+- **Decoy:** get chased on purpose, for a set time.
+- **Rush:** against the clock.
+
+### Ordinary passengers
+
+With the roof light on, ordinary people wave you down from balconies, platforms and cab ranks. They have no idea what sort of cab this is.
+
+| Passenger | What they want | Complication |
+|---|---|---|
+| **Commuter** | To get to work on time | Quotes the legal route at you |
+| **Tourist** | To see the sights, slowly | Takes photos, which add 5 ID to your next criminal fare |
+| **Newlyweds** | A smooth ride | Any bump ruins the mood |
+| **Shopper** | Home with far too many bags | Heavy cab |
+| **Student** | Anywhere, very late, very cheap | Falls asleep, then forgets the address |
+| **Nervous flyer** | To be on the ground | Calls the police if you frighten them: +20 Heat |
+| **Off-duty officer** | A quiet trip home | Every offence counts as witnessed |
+| **Chatterbox** | Somebody to listen | Gives away the location of a hidden thing if you fly well |
+
+- **Pay:** 60 to 250 marks and 100 experience. Quick, low-stakes work between bigger jobs.
+- **ID stays hidden**, because they are not wanted. Heat works as normal.
+- **They react.** A chase with an ordinary passenger on board is terrifying for them, and a few love it.
+- **Picking one up is optional.** Fly past and nothing happens.
+- Some come back. A regular commuter slowly works out what you do for a living.
+
+## Failing
+
+A job ends if you are boxed in for 4 seconds, the cab is wrecked, or the fare gives up and bails out. You lose the pay, cover repairs or a fine, and can retry at once. Cabs and upgrades are never taken away.
+
+## Difficulty
+
+| | Easy ride | Standard | Hard fare |
+|---|---|---|---|
+| Heat and ID gain | −25% | Normal | +25% |
+| Search time | −30% | Normal | +30% |
+| Damage taken | −30% | Normal | +20% |
+| Time to be boxed in | 6 seconds | 4 seconds | 3 seconds |
+
+It can be changed at any time, and does not affect pay, rewards or achievements.
+
+**Checkpoints:** each story mission saves one when its main chase begins. After a failure you choose to restart there or from the beginning. Longer missions, such as 17 and 18, have more than one. Side jobs have none.
+
+## Money
+
+Currency is **marks**.
+
+| Part of the pay | Amount |
+|---|---|
+| Base fare | 400 to 3,000, higher for upper layers and tougher clients |
+| Clean ride: never Made | +25% of base |
+| Quick ride: beat the target time | +15% of base |
+| Unscratched: under 10% damage | +10% of base |
+| Mood tip | Up to +20% of base |
+| Repairs | Subtracted, based on damage |
+
+*Example:* an 800-mark fare, clean, quick and unscratched, pays 800 + 200 + 120 + 80 = **1,200 marks** before the tip.
+
+**Intent:** a player finishing the story with a normal number of side jobs should be able to fully upgrade one favourite cab and partly upgrade another, not own everything. Prices are in the [garage doc](cabs-and-garage.md) and need a proper balance pass.
+
+**Reputation** is tracked for each crime faction. It unlocks jobs, safe garages and special parts.
