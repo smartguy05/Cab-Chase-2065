@@ -97,7 +97,7 @@ Not having an image generator is no loss. This art style needs clean, consistent
 **The test (step 2.0 in the [build guide](17-build-guide.md)):** install it, open one of Epic's free sample scenes, and check that:
 
 1. the editor stays open for an hour without crashing
-2. a busy scene holds 60 frames a second at 1080p on medium settings
+2. a busy scene holds 60 frames a second at 1080p on medium settings. Unreal's own medium counts, which draws at about 1363 × 767 and sharpens it up to 1080p. Full 1080p is recorded as well, for comparison only
 3. it loads smoothly while the camera drops straight down past tall buildings
 4. the same scene in split screen on your computer stays above 30 frames a second. The goal is 60
 5. a Linux version builds and runs in Ubuntu, and a Windows version builds and runs in Windows

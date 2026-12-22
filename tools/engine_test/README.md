@@ -66,8 +66,10 @@ Closing the editor early counts as a fail. Ctrl+C stops the watch and records no
 **2. A busy scene at 1080p on medium settings.**
 
 ```
-python3 tools/engine_test/run.py frames busy_scene recording.csv --note "1080p, medium"
+python3 tools/engine_test/run.py frames busy_scene recording.csv --note "1080p, medium, drawn at 71%. Full 1080p: average 90, p99 14 ms"
 ```
+
+Unreal's medium draws at about 1363 × 767 and sharpens it up to 1080p. That is the recording that counts. Make a second one with `-ExecCmds="r.ScreenPercentage 100"` for full 1080p, and put its numbers in the note. To judge it without changing the results, give a separate file: `run.py --results other.json ...`.
 
 **3. The camera drops straight down past tall buildings.** This has two halves, because buildings that appear late do not show up in frame times. Record the drop, watch it, and say whether it looked smooth:
 
