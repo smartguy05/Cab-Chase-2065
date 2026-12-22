@@ -1,0 +1,180 @@
+id,speaker,step,trigger,text,direction
+ANY_TICK_001,tick,heat,leave_lane,You have left the lane. The lane noticed.,Prim
+ANY_TICK_002,tick,heat,leave_lane,That was a balcony.,Flat
+ANY_TICK_003,tick,heat,leave_lane,Departure from designated lane. Witnessed. How embarrassing.,Prim
+ANY_TICK_004,tick,heat,leave_lane,"I have written ""scenic route"". Nobody will believe it.",Prim
+ANY_TICK_005,tick,heat,leave_lane,The lane was over there. It was very easy to see.,Hurt
+ANY_TICK_006,tick,heat,speeding,You are exceeding the limit. So is my anxiety.,Tight
+ANY_TICK_007,tick,heat,speeding,Speeding is charged by the second. I am counting quickly.,Quick
+ANY_TICK_008,tick,heat,speeding,"There is a number on that sign. It was a suggestion to other people, evidently.",Dry
+ANY_TICK_009,tick,heat,against_traffic,Everyone is going the other way. I believe it is us.,Alarmed
+ANY_TICK_010,tick,heat,against_traffic,You are now the wrong way round. Please be the right way round.,Alarmed
+ANY_TICK_011,tick,heat,against_traffic,I should like to be switched off for this part.,Small voice
+ANY_TICK_012,tick,heat,hit_vehicle,Contact with another vehicle. They have photographs. I have regrets.,Prim
+ANY_TICK_013,tick,heat,hit_vehicle,That was a van. It is now two smaller vans.,Flat
+ANY_TICK_014,tick,heat,hit_vehicle,"I shall list that as ""parking"".",Dry
+ANY_TICK_015,tick,heat,hit_vehicle,He is waving. No. That is not a wave.,Observing
+ANY_TICK_016,tick,heat,hit_vehicle,Collision recorded. Dignity not found.,Prim
+ANY_TICK_017,tick,heat,hit_property,You have damaged a building. The building was there first.,Prim
+ANY_TICK_018,tick,heat,hit_property,"One awning, assorted fruit.",Itemising
+ANY_TICK_019,tick,heat,hit_property,That wall has stood for eighty years. Until recently.,Mournful
+ANY_TICK_020,tick,heat,restricted_airspace,This is private air. Apparently one can own it.,Disapproving
+ANY_TICK_021,tick,heat,restricted_airspace,We are trespassing. Upwards.,Prim
+ANY_TICK_022,tick,heat,restricted_airspace,A sign said no. I read it aloud. Nobody asked.,Hurt
+ANY_TICK_023,tick,heat,ignore_stop,He asked us to stop. I would have stopped.,Prim
+ANY_TICK_024,tick,heat,ignore_stop,Failure to stop. Followed by continued failure to stop.,Itemising
+ANY_TICK_025,tick,heat,ignore_stop,That was an order. I do love an order.,Wistful
+ANY_TICK_026,tick,heat,hit_police,That was a police vehicle. I am going to lie down.,Faint
+ANY_TICK_027,tick,heat,hit_police,Assault on a patrol. There is no box for that. I am drawing a box.,Shaken
+ANY_TICK_028,tick,heat,hit_police,He started it. I will say he started it.,"Loyal, for the first time"
+ANY_TICK_029,tick,id,gate,Scanner gate passed. It has seen who is in the back.,Quiet
+ANY_TICK_030,tick,id,gate,The gate took a picture. Not your passenger's best side.,Prim
+ANY_TICK_031,tick,id,gate,"One gate, no cover. There was a truck *right there*.",Pained
+ANY_TICK_032,tick,id,drone,The small one is reading us. Do go behind something.,Tight
+ANY_TICK_033,tick,id,drone,Drone overhead. It is making notes. I know the look.,Suspicious
+ANY_TICK_034,tick,id,drone,It can see warm things. We are a warm thing.,Whisper
+ANY_TICK_035,tick,id,camera,Street camera. I smiled. You did not.,Prim
+ANY_TICK_036,tick,id,camera,We are on somebody's screen.,Uneasy
+ANY_TICK_037,tick,id,camera,A camera. I should have combed something.,Prim
+ANY_TICK_038,tick,id,police_alongside,He is beside us and he is looking in.,Whisper
+ANY_TICK_039,tick,id,police_alongside,"Distance, please. Any amount of distance.",Tight
+ANY_TICK_040,tick,id,police_alongside,He is comparing her with a poster. Or him. Move.,Tight
+ANY_TICK_041,tick,id,tip_off,A bystander has made a telephone call. They pointed at us during it.,Prim
+ANY_TICK_042,tick,id,tip_off,Somebody recognised our passenger. They seemed thrilled.,Dry
+ANY_TICK_043,tick,id,tip_off,That was a messy pickup. People do talk.,Disapproving
+ANY_TICK_044,tick,id,flagged,"They would like us to pull over. Eight seconds of being dull, or many minutes of being interesting.",Offering a menu
+ANY_TICK_045,tick,id,flagged,A police check. I have our documents. Some of them are ours.,Nervous
+ANY_TICK_046,tick,id,flagged,We are being asked to stop. It is phrased politely. That is how you know.,Low
+ANY_TICK_047,tick,id,made,They know who it is. Everyone knows who it is. I suggest speed.,Alarmed
+ANY_TICK_048,tick,id,made,The poster is finished. It is a very good likeness.,Dread
+ANY_TICK_049,tick,id,made,Identification complete. I have turned the meter to its brave setting.,Trembling
+ANY_TICK_050,tick,cab,health:75,Scratched. I am calling it character.,Prim
+ANY_TICK_051,tick,cab,health:50,Something has fallen off. I do not think it was important. I hope it was not important.,Listening
+ANY_TICK_052,tick,cab,health:25,There is a draught where the door was.,Flat
+ANY_TICK_053,tick,cab,health:10,We are on fire. I am told this is itemised separately.,Very calm
+ANY_TICK_054,tick,cab,near_miss,That was close. I have charged it as entertainment.,Breathless
+ANY_TICK_055,tick,cab,near_miss,I saw his *face*.,Faint
+ANY_TICK_056,tick,cab,near_miss,A hand's width. I measured.,Shaken
+ANY_TICK_057,tick,cab,hard_drop,Altitude: less. Altitude: less. Altitude:,Rising
+ANY_TICK_058,tick,cab,hard_drop,I have never liked this button.,Falling
+ANY_TICK_059,tick,cab,paid,Payment received. I have deducted nothing. I am unwell.,Suspicious of himself
+ANY_TICK_060,tick,cab,paid,Fare complete. Crimes: several. Tip: acceptable.,Prim
+ANY_TICK_061,tick,cab,paid,That is a good fare. I may frame the receipt.,Pleased
+ANY_TICK_062,tick,cab,clean_ride,Never identified. Never scratched. Who *are* you?,Awed
+ANY_TICK_063,tick,cab,burned,This cab is known to the police now. Paint would help. Paint always helps.,Gentle
+ANY_TICK_064,tick,cab,light_off,"Roof light off. No fare, no charge. I shall simply watch.",At peace
+ANY_TICK_065,tick,cab,light_on,"Roof light on. Open for business, and for whatever this is.",Prim
+ANY_FOREMAN_001,foreman,police,heat_level:2,"Driver, please bring your vehicle to a stop. Thank you for stopping. You have not stopped.",Perfectly even
+ANY_FOREMAN_002,foreman,police,heat_level:2,A patrol would like a word with you. It is a short word.,Perfectly even
+ANY_FOREMAN_003,foreman,police,heat_level:3,"Additional units have been sent, for your convenience.",Perfectly even
+ANY_FOREMAN_004,foreman,police,heat_level:3,We are now looking for you from several directions. Please choose one.,Perfectly even
+ANY_FOREMAN_005,foreman,police,heat_level:4,Nearby routes have been closed. You are welcome to wait at any of them.,Perfectly even
+ANY_FOREMAN_006,foreman,police,heat_level:4,You are very good at this. We are making a note of how.,Perfectly even
+ANY_FOREMAN_007,foreman,police,heat_level:5,"All units. All of them. Yes, you as well.",Perfectly even
+ANY_FOREMAN_008,foreman,police,heat_level:5,"Driver, this has stopped being efficient.","Perfectly even, a little slower"
+ANY_FOREMAN_009,foreman,police,search,We have lost sight of the vehicle. The vehicle has not lost sight of us. Please check the usual places.,Perfectly even
+ANY_FOREMAN_010,foreman,police,search,"Searching. If you are hiding, you are doing it nicely.",Perfectly even
+ANY_FOREMAN_011,foreman,police,search_lights,"Visibility is poor. Lamps on, please. Slowly, from side to side.",Perfectly even
+ANY_FOREMAN_012,foreman,police,same_hiding_kind,Try the ledges again. They liked the ledges.,Perfectly even
+ANY_FOREMAN_013,foreman,police,same_hiding_kind,They have hidden this way before. People do.,Perfectly even
+ANY_FOREMAN_014,foreman,police,search_end,"Search ended. Thank you, everyone. We will know them next time.",Perfectly even
+ANY_FOREMAN_015,foreman,police,roadblock,A barrier has been placed ahead. There is no need to test it.,Perfectly even
+ANY_FOREMAN_016,foreman,police,check_order,Good evening. A routine check. Please hold still and be ordinary.,Perfectly even
+ANY_FOREMAN_017,foreman,police,check_ok,Thank you. You may go. Drive levelly.,Perfectly even
+ANY_FOREMAN_018,foreman,police,caught,There. That was not so difficult. Please remain in the vehicle.,Perfectly even
+ANY_NANA_001,nana,office,light_on,There you are. I'll see who needs collecting.,"On the radio, warm"
+ANY_NANA_002,nana,office,light_on,Back to work? Good. I was running out of excuses for you.,Dry
+ANY_NANA_003,nana,office,light_off,"Take your time, dear. The city will still be there. Most of it.",Warm
+ANY_NANA_004,nana,office,ordinary_done,"A real passenger? With a real address? Well, I never.",Teasing
+ANY_NANA_005,nana,office,caught,"I've paid the fine. You'll notice it's gone from your money, not mine.",Dry
+ANY_NANA_006,nana,office,wrecked,You're in one piece. We'll see about the cab.,Hiding relief
+ANY_NANA_007,nana,office,offer_waiting,I've left a job on the board. It'll keep.,Easy
+ANY_NANA_008,nana,office,offer_waiting,Somebody's asking for you. I said you'd think about it.,Easy
+ANY_NANA_009,nana,office,board_open,"Take your pick. None of them are nice, but some of them pay.",Dry
+ANY_NANA_010,nana,office,low_money,Ozzie's patched it for nothing. Don't tell him I know.,Gentle
+ANY_NANA_011,nana,office,rank_up,They're starting to ask for you by name. That's good. That's mostly good.,Thoughtful
+ANY_NANA_012,nana,office,bad_streak,"Come in. Sit down. There's soup, and I'm not asking.",Very gentle
+ANY_OZZIE_001,ozzie,garage,greet,There she is! And you. Hello to you too.,Cheerful
+ANY_OZZIE_002,ozzie,garage,greet,"Before you say anything, I've already forgiven you for the bumper.",Cheerful
+ANY_OZZIE_003,ozzie,garage,greet,Mind the bucket. The bucket's structural.,Quick
+ANY_OZZIE_004,ozzie,garage,repair_light,That? That'll buff out. I love buffing.,Happy
+ANY_OZZIE_005,ozzie,garage,repair_heavy,"What did you do? No, don't tell me. No, tell me.","Horrified, thrilled"
+ANY_OZZIE_006,ozzie,garage,repair_heavy,She was *round* when you left.,Quietly devastated
+ANY_OZZIE_007,ozzie,garage,repair_free,"It's not a repair, it's a favour. It only looks like tape.",Kind
+ANY_OZZIE_008,ozzie,garage,upgrade,"Ooh, you're going to feel that. Mostly in your neck.",Proud
+ANY_OZZIE_009,ozzie,garage,paint,Good colour. Police'll be looking for the other colour.,Approving
+ANY_OZZIE_010,ozzie,garage,new_cab,Take her out gently. Then take her out properly.,Reverent
+ANY_OZZIE_011,ozzie,garage,buy:kickstart_coil,"Kickstart coil. Goes like a slapped cat. Tops out a bit sooner, mind.",Quick
+ANY_OZZIE_012,ozzie,garage,buy:long_burn_tank,"Bigger tank. Longer boost, longer wait. Bit like my sister.",Quick
+ANY_OZZIE_013,ozzie,garage,buy:quick_charge_cell,Fills up in six seconds. Doesn't hold as much. Little and often.,Quick
+ANY_OZZIE_014,ozzie,garage,buy:grip_fins,Fins. You'll go round corners like you owe them money. Costs you a bit up top.,Quick
+ANY_OZZIE_015,ozzie,garage,buy:shock_cradle,Shock cradle. Passengers feel nothing. You'll feel the steering's gone polite.,Quick
+ANY_OZZIE_016,ozzie,garage,buy:scanner_lead,"Lead lining. Gates get a blurry photo. She's heavier off the line, though.",Quick
+ANY_OZZIE_017,ozzie,garage,buy:police_radio,"Police radio! You hear them. Thing is, their drones sort of hear you hearing.",Conspiratorial
+ANY_OZZIE_018,ozzie,garage,buy:lift_stabiliser,Stabiliser. Dead zones'll hardly touch you. Shaves a bit off your boost.,Serious
+ANY_OZZIE_019,ozzie,garage,buy:plate_flipper,"Plate flipper. New name, same cab. Only works if nobody's watching.",Delighted
+ANY_OZZIE_020,ozzie,garage,buy:smoke_pot,"Two pots of smoke. If they see you do it, they do take it personally.",Quick
+ANY_OZZIE_021,ozzie,garage,buy:decoy_sign,Fires your roof light off and they chase *that*. You won't look like a cab after. Obviously.,Delighted
+ANY_OZZIE_022,ozzie,garage,buy:grapple_line,Grapple! Aim it at something. Something *attached* to something.,Barely contained
+ANY_OZZIE_023,ozzie,garage,buy:pulse_horn,"One honk, everything stops. Everything. So does the nice family next to them.",Guilty
+ANY_OZZIE_024,ozzie,garage,buy:ejector_cushion,Boxed in? Bang. You're out. So's some of your bodywork.,Proud
+ANY_OZZIE_025,ozzie,garage,tip:wrench,Wrenches don't like corners. Nobody trained them on corners. I asked.,Confiding
+ANY_OZZIE_026,ozzie,garage,tip:snake,Snakes can't turn. I serviced one for a year. It's basically a drawer.,Confiding
+ANY_OZZIE_027,ozzie,garage,tip:drip,"Drips see heat. Engine off, count to five, think cold thoughts.",Confiding
+ANY_OZZIE_028,ozzie,garage,tip:searchlight,"If you can see a searchlight, you're fine. It's when it goes *bright* you want to worry.",Confiding
+ANY_DELL_001,dell,cab,free_flight,Nobody in the back. Nobody to ask about it.,To themself
+ANY_DELL_002,dell,cab,free_flight,Used to do this with four hundred people and a timetable.,To themself
+ANY_DELL_003,dell,cab,near_miss,Fine. That was fine.,Not entirely fine
+ANY_DELL_004,dell,cab,hard_drop,Come on. Come on. Catch.,Through their teeth
+ANY_DELL_005,dell,cab,health:25,Hold together. I'll buy you something nice.,To the cab
+ANY_DELL_006,dell,cab,escaped,Still got it.,Surprised to have said it aloud
+ANY_DELL_007,dell,cab,memorial,I know. I know. I'm only passing.,Very quiet
+ANY_DELL_008,dell,cab,memorial,"Evening, Rosie.",Very quiet
+ANY_DELL_009,dell,cab,high_view,Can't see the bottom from up here. Suppose that's the idea.,Dry
+ANY_DELL_010,dell,cab,shade_first,"It's not dark, exactly. It's just that nobody's paid for the light.",Dry
+ANY_DELL_011,dell,cab,fog,"If I can't see them, they can't see me. That's how it works. I'm fairly sure.",Dry
+ANY_BENNY_001,benny,fare,greet,My favourite cab! My only cab!,Relieved
+ANY_BENNY_002,benny,fare,chase,I'm not here. I'm a coat. I'm two coats.,From under the coats
+ANY_BENNY_003,benny,fare,hard_drop,NOT THE DROP! NOT THE,Cut off by a scream
+ANY_BENNY_004,benny,fare,crash,That was my good elbow!,Yelp
+ANY_BENNY_005,benny,fare,near_miss,I saw my whole life! I was in *this coat* for most of it!,High
+ANY_BENNY_006,benny,fare,escaped,We lost them? We lost them! I never doubted. I doubted a lot.,Shaking laugh
+ANY_BENNY_007,benny,fare,mood_low,I could walk. I could take up walking.,Queasy
+ANY_BENNY_008,benny,fare,mood_high,You know what? This is nice. This is what cabs are meant to be.,Amazed
+ANY_BENNY_009,benny,fare,arrived,Same time tomorrow? Joke. Maybe not a joke.,Hopeful
+ANY_ORIEL_001,oriel,fare,greet,"Ah, the discreet one.",Pleased
+ANY_ORIEL_002,oriel,fare,chase,"They seem upset. Do lose them, before they become emotional.",Silk
+ANY_ORIEL_003,oriel,fare,hard_drop,"One does not *plummet*, darling.",Plummeting
+ANY_ORIEL_004,oriel,fare,crash,I felt that in a tooth.,Cold
+ANY_ORIEL_005,oriel,fare,near_miss,"Oh, very good. Do not do it again.","Thrilled, hiding it"
+ANY_ORIEL_006,oriel,fare,escaped,There. Now we may be charming.,Composed
+ANY_ORIEL_007,oriel,fare,mood_low,I once left a duke for driving like this.,Icy
+ANY_ORIEL_008,oriel,fare,mood_high,I could be carrying soup. I am not. But I could be.,Content
+ANY_ORIEL_009,oriel,fare,arrived,"I was never here, and it was delightful.",Silk
+ANY_ASTRID_001,astrid,fare,greet,"You again. Good. Anders likes you, and I do not mind you.",Flat
+ANY_ASTRID_002,astrid,fare,chase,Two behind. Turn where they cannot.,Precise
+ANY_ASTRID_003,astrid,fare,hard_drop,This is acceptable.,"Entirely calm, falling"
+ANY_ASTRID_004,astrid,fare,crash,You have hit something. I mention it in case it was on purpose.,Flat
+ANY_ASTRID_005,astrid,fare,near_miss,Efficient.,Flat
+ANY_ASTRID_006,astrid,fare,escaped,"We may breathe. Anders, quietly.",Low
+ANY_ASTRID_007,astrid,fare,mood_low,I am rewriting the plan. The new plan has no cab in it.,Flat
+ANY_ASTRID_008,astrid,fare,mood_high,I find I have nothing to correct. It is strange.,Uneasy
+ANY_ASTRID_009,astrid,fare,arrived,"On time. I shall tell no one, and they will all know.","Flat, warm underneath"
+ANY_ANDERS_001,anders,fare,greet,"It's you! Astrid, it's them!",Delighted
+ANY_ANDERS_002,anders,fare,chase,There's loads of them! This is brilliant!,Joyful
+ANY_ANDERS_003,anders,fare,hard_drop,WAAAHEEEEY!,Pure joy
+ANY_ANDERS_004,anders,fare,crash,Again!,Delighted
+ANY_ANDERS_005,anders,fare,near_miss,He *waved*!,Delighted
+ANY_ANDERS_006,anders,fare,escaped,Aw. Is it over?,Let down
+ANY_ANDERS_007,anders,fare,mood_low,I think I've been sick in the bag. Not that bag. The money bag.,Small
+ANY_ANDERS_008,anders,fare,mood_high,Best one yet!,Joyful
+ANY_ANDERS_009,anders,fare,arrived,"Bye, cab!",Sincere
+ANY_BIG_LULL_001,big_lull,fare,greet,"Good evening. I have brought a cushion, for the springs.",Considerate
+ANY_BIG_LULL_002,big_lull,fare,chase,"Do not worry. If they stop us, I will stand up.",Calm
+ANY_BIG_LULL_003,big_lull,fare,hard_drop,I am helping us fall.,Thoughtful
+ANY_BIG_LULL_004,big_lull,fare,crash,That was me. I leaned.,Apologetic
+ANY_BIG_LULL_005,big_lull,fare,near_miss,I breathed in.,Relieved
+ANY_BIG_LULL_006,big_lull,fare,escaped,Now it is quiet. Quiet is the best part of any song.,Soft
+ANY_BIG_LULL_007,big_lull,fare,mood_low,My throat. The bumps are bad for my throat.,Sad
+ANY_BIG_LULL_008,big_lull,fare,mood_high,"Hmm, hm, hmmm.","Humming, unaware of it"
+ANY_BIG_LULL_009,big_lull,fare,arrived,Thank you. I will get out slowly. Hold on to something.,Considerate

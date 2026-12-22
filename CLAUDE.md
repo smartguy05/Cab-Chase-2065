@@ -33,6 +33,7 @@ Repeated for each milestone. The first is Act 1 only.
 | Districts, alleys, hiding places | `docs/19-district-sheets.md` |
 | Missions, step by step | `docs/20-act-1-missions.md`, `content/missions/`, `content/script/` |
 | Side jobs | `docs/21-side-jobs.md`, `content/jobs.json` |
+| Radio, GPS and everyday lines | `docs/22-act-1-script.md`, `content/radio.json`, `content/script/` |
 | Screens and controls | `docs/15-screens.md`, `docs/02-gameplay-systems.md` |
 | Architecture, data formats, saves, speed budget | `docs/16-technical-plan.md` |
 | Cabs and accessories | `docs/05-cabs-and-garage.md` |

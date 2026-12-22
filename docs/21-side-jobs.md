@@ -45,24 +45,24 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 
 | Job | Type | Fare | For | Journeys | Distance | Base pay |
 |---|---|---|---|---|---|---|
-| J01 **Wrong Customer** | Getaway | Benny Two-Coats | Anyone | 17 | 1.2–2.4 km | 680–840 |
-| J02 **House Calls** | Errands | Benny Two-Coats | Anyone | 7,436 | 4.2–7.1 km | 1,150–1,550 |
-| J03 **Mrs. Okafor's Soup** | Package | Cargo: fragile | Anyone | 9 | 1.7–2.2 km | 680–740 |
-| J04 **Before They Close** | Rush | Benny Two-Coats | Anyone | 6 | 1.6–2.4 km | 670–760 |
-| J05 **Look at Me** | Decoy | Empty cab | Anyone | 13 | 4.0–4.0 km | 880–880 |
-| J06 **The Alibi** | Quiet ride | Benny Two-Coats | Anyone | 33 | 3.9–6.8 km | 990–1,280 |
-| J07 **The Opera** | Quiet ride | Madame Oriel Vance | Velvet Table | 11 | 1.8–5.7 km | 780–1,170 |
-| J08 **An Early Night** | Getaway | Madame Oriel Vance | Velvet Table | 9 | 4.4–5.8 km | 1,350–1,530 |
-| J09 **The Vase** | Package | Cargo: fragile | Velvet Table | 9 | 1.6–2.4 km | 920–1,010 |
-| J10 **Curtain Up** | Rush | Madame Oriel Vance | Velvet Table, reputation 20 | 7 | 5.5–5.9 km | 1,730–1,780 |
-| J11 **A Small Distraction** | Decoy | Empty cab | Velvet Table, reputation 20 | 11 | 4.0–4.0 km | 1,380–1,380 |
-| J12 **Another Withdrawal** | Getaway | The Lindqvist Twins | Understory | 12 | 5.2–9.7 km | 1,200–2,040 |
-| J13 **Probably Fine** | Package | Cargo: trackable | Understory | 12 | 4.8–6.5 km | 1,060–1,250 |
-| J14 **The Rent Round** | Errands | The Lindqvist Twins | Understory | 168 | 3.5–6.0 km | 1,050–1,400 |
-| J15 **Anders Forgot Something** | Rush | The Lindqvist Twins | Understory, reputation 20 | 7 | 4.0–6.4 km | 1,190–1,560 |
-| J16 **Subscriptions** | Errands | Big Lull | Brass Choir | 168 | 3.4–5.5 km | 1,030–1,330 |
-| J17 **Rehearsal** | Quiet ride | Big Lull | Brass Choir | 4 | 1.4–2.3 km | 540–630 |
-| J18 **The Piano** | Package | Cargo: heavy | Brass Choir, reputation 20 | 4 | 5.3–8.7 km | 1,400–2,200 |
+| J01 **Wrong Customer** | Getaway | Benny Two-Coats | Anyone | 17 | 1.2–2.4 km | 350–450 |
+| J02 **House Calls** | Errands | Benny Two-Coats | Anyone | 7,436 | 4.2–7.1 km | 640–880 |
+| J03 **Mrs. Okafor's Soup** | Package | Cargo: fragile | Anyone | 9 | 1.7–2.2 km | 360–400 |
+| J04 **Before They Close** | Rush | Benny Two-Coats | Anyone | 6 | 1.6–2.4 km | 350–410 |
+| J05 **Look at Me** | Decoy | Empty cab | Anyone | 13 | 4.0–4.0 km | 480–480 |
+| J06 **The Alibi** | Quiet ride | Benny Two-Coats | Anyone | 33 | 3.9–6.8 km | 530–710 |
+| J07 **The Opera** | Quiet ride | Madame Oriel Vance | Velvet Table | 11 | 1.8–5.7 km | 410–640 |
+| J08 **An Early Night** | Getaway | Madame Oriel Vance | Velvet Table | 9 | 4.4–5.8 km | 730–840 |
+| J09 **The Vase** | Package | Cargo: fragile | Velvet Table | 9 | 1.6–2.4 km | 480–530 |
+| J10 **Curtain Up** | Rush | Madame Oriel Vance | Velvet Table, reputation 20 | 7 | 5.5–5.9 km | 950–980 |
+| J11 **A Small Distraction** | Decoy | Empty cab | Velvet Table, reputation 20 | 11 | 4.0–4.0 km | 740–740 |
+| J12 **Another Withdrawal** | Getaway | The Lindqvist Twins | Understory | 12 | 5.2–9.7 km | 670–1,150 |
+| J13 **Probably Fine** | Package | Cargo: trackable | Understory | 12 | 4.8–6.5 km | 590–700 |
+| J14 **The Rent Round** | Errands | The Lindqvist Twins | Understory | 168 | 3.5–6.0 km | 570–790 |
+| J15 **Anders Forgot Something** | Rush | The Lindqvist Twins | Understory, reputation 20 | 7 | 4.0–6.4 km | 660–870 |
+| J16 **Subscriptions** | Errands | Big Lull | Brass Choir | 168 | 3.4–5.5 km | 560–740 |
+| J17 **Rehearsal** | Quiet ride | Big Lull | Brass Choir | 4 | 1.4–2.3 km | 280–340 |
+| J18 **The Piano** | Package | Cargo: heavy | Brass Choir, reputation 20 | 4 | 5.3–8.7 km | 780–1,230 |
 
 - **After mission 1** there are five jobs, all in the Middles and none about ID.
 - **The Alibi, House Calls and Mrs. Okafor's Soup** are the best ones to build first. Two of these are enough for step 2.6.
@@ -163,15 +163,15 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 
 | Job | Type | Fare | For | Journeys | Distance | Base pay |
 |---|---|---|---|---|---|---|
-| J19 **Tight Fit** | Getaway | Sixpence | Lowtide | 8 | 1.5–9.0 km | 720–1,950 |
-| J20 **House Visits** | Quiet ride | Father Grin | Anyone | 8 | 5.5–8.9 km | 1,150–1,490 |
-| J21 **Night Delivery** | Package | Dr. Ines Sorrel | Understory | 4 | 2.1–5.8 km | 730–1,180 |
-| J22 **Found It** | Package | Cargo: heavy | Lowtide | 8 | 2.0–3.5 km | 960–1,140 |
-| J23 **Old Friends** | Errands | Old Marguerite | Anyone | 286 | 5.6–5.6 km | 1,350–1,350 |
-| J24 **Follow That Famous Cab** | Decoy | Empty cab | Understory | 22 | 5.0–5.0 km | 990–990 |
-| J25 **Slow Pass** | Quiet ride | Wren Adair | Lowtide | 6 | 2.1–2.7 km | 810–870 |
-| J26 **Three Addresses** | Rush | Nobody | Velvet Table | 4 | 5.3–6.3 km | 1,350–1,480 |
-| J27 **The Other Duchess** | Quiet ride | Madame Oriel Vance | Velvet Table, reputation 20 | 9 | 4.5–9.1 km | 1,690–2,260 |
+| J19 **Tight Fit** | Getaway | Sixpence | Lowtide | 8 | 1.5–9.0 km | 380–1,090 |
+| J20 **House Visits** | Quiet ride | Father Grin | Anyone | 8 | 5.5–8.9 km | 630–840 |
+| J21 **Night Delivery** | Package | Dr. Ines Sorrel | Understory | 4 | 2.1–5.8 km | 390–660 |
+| J22 **Found It** | Package | Cargo: heavy | Lowtide | 8 | 2.0–3.5 km | 500–610 |
+| J23 **Old Friends** | Errands | Old Marguerite | Anyone | 286 | 5.6–5.6 km | 750–750 |
+| J24 **Follow That Famous Cab** | Decoy | Empty cab | Understory | 22 | 5.0–5.0 km | 550–550 |
+| J25 **Slow Pass** | Quiet ride | Wren Adair | Lowtide | 6 | 2.1–2.7 km | 420–460 |
+| J26 **Three Addresses** | Rush | Nobody | Velvet Table | 4 | 5.3–6.3 km | 740–810 |
+| J27 **The Other Duchess** | Quiet ride | Madame Oriel Vance | Velvet Table, reputation 20 | 9 | 4.5–9.1 km | 900–1,250 |
 
 - **Three Addresses** changes destination halfway. The new one comes from the same list, and the limit is worked out again from where you are.
 - **Night Delivery** carries Dr. Sorrel, so it uses her shake meter and not cargo condition.
@@ -211,16 +211,6 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 
 </details>
 
-## Problem to settle: the pay is too high
+## Pay
 
-The [economy plan](13-systems-reference.md#money) expects about 60,000 marks from the story and 40 side jobs. With real distances, the agreed formula gives about **95,000**. The average base is nearly 1,200, where the plan needs about 600.
-
-| | Now | Suggested |
-|---|---|---|
-| Base | 400 | 200 |
-| For each km | 100 | 60 |
-| Layer bonus | 200 or 500 | 100 or 250 |
-| Average side job base | about 1,190 | about 650 |
-| Story and 40 jobs, with typical bonuses | about 95,000 | about 65,000 |
-
-This is **not changed yet**. Repairs and fines come off these totals.
+**Settled:** side job pay was roughly halved, because real distances made the first formula pay about 95,000 marks across the story and 40 side jobs, against a plan of 60,000. The average base is now about 650, and the total is about 65,000 with typical bonuses, before repairs and fines. The formula is in the [systems reference](13-systems-reference.md#money).

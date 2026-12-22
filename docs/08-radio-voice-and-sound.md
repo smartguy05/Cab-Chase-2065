@@ -61,21 +61,21 @@ Every station breaks for short spoken pieces, like real radio. The writing and v
 
 **How it behaves:**
 
-- A break lasts 15 to 40 seconds, about every two or three songs. Chases and passenger conversations hold it back.
+- A break lasts 15 to 30 seconds, about every two or three songs. Chases and passenger conversations hold it back.
 - News waits until a mission is finished, so it never spoils one.
 - Nothing essential is *only* on the radio. A player who never turns it on still follows the story.
 - Important bulletins can be replayed in the garage.
 
-**First target:**
+**First target.** The Act 1 part is [written](22-act-1-script.md):
 
 | Type | How many | How it is counted |
 |---|---|---|
 | News | 54 | Three versions for each of the 18 missions |
 | Traffic | 52 | Four situations for each of the 13 districts |
-| Adverts | 30 | About ten advertisers, three stages each |
+| Adverts | 54 | Nine advertisers, three stages, two each |
 | Endings | 10 | Five stations, two endings |
 
-That is 146 short pieces, or roughly an hour of speech at 25 seconds each.
+That is 170 short pieces. The first 66 average about 6 seconds, so a break plays three or four, and the whole set is under 20 minutes of speech.
 
 ### Making the music
 

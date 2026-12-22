@@ -47,8 +47,8 @@ flowchart LR
 | Voice recipes | **Needs the audition** | Making final voices |
 | [City map](18-city-map.md) | First draft written, with [district sheets](19-district-sheets.md) for three layers | Phase 3 |
 | Missions 1 to 4 in detail | First draft written | Phase 3 |
-| [Side job templates](21-side-jobs.md) | First draft written. Pay to settle | Step 2.6 |
-| Script for Act 1 | **To write** | Phase 3 |
+| [Side job templates](21-side-jobs.md) | First draft written | Step 2.6 |
+| [Script for Act 1](22-act-1-script.md) | First draft written. Not read aloud | Phase 3 |
 | Two-player play areas | To write | Milestone 2 |
 | Acts 2 to 4 in detail | To write | Milestone 3 |
 
@@ -64,7 +64,7 @@ For milestone 1, in this order:
 | 1.2 | **[Data files](../content/README.md).** Draft done. For cabs, accessories, fares and tuning numbers | They match the docs, and use the agreed formats |
 | 1.3 | **[District sheets](19-district-sheets.md).** Draft done. For the Middles, Glassline and Shade | Each has landmarks, routes, hiding places and hidden things placed |
 | 1.4 | **[Mission sheets and files](20-act-1-missions.md)** for 1 to 4, and all [side job templates](21-side-jobs.md). Drafts done | Each can be played through on paper with the Heat and ID numbers |
-| 1.5 | **Script for Act 1,** including GPS lines and six radio stations | Read aloud from start to finish, and you laugh in the right places |
+| 1.5 | **[Script for Act 1](22-act-1-script.md),** including GPS lines and six radio stations. Draft done | Read aloud from start to finish, and you laugh in the right places |
 | 1.6 | **Asset list** for milestone 1 | Every model, sound and picture phase 2 must make is on it |
 
 After that it carries on to Acts 2 to 4 while phases 3 and 4 finish Act 1.

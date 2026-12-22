@@ -1,0 +1,108 @@
+id,speaker,step,trigger,text,direction
+NUM_FLOOR_0000,all_gps,number,floor:0,floor zero,Joins on to the end of a direction
+NUM_FLOOR_0010,all_gps,number,floor:10,floor ten,Joins on to the end of a direction
+NUM_FLOOR_0020,all_gps,number,floor:20,floor twenty,Joins on to the end of a direction
+NUM_FLOOR_0030,all_gps,number,floor:30,floor thirty,Joins on to the end of a direction
+NUM_FLOOR_0040,all_gps,number,floor:40,floor forty,Joins on to the end of a direction
+NUM_FLOOR_0050,all_gps,number,floor:50,floor fifty,Joins on to the end of a direction
+NUM_FLOOR_0060,all_gps,number,floor:60,floor sixty,Joins on to the end of a direction
+NUM_FLOOR_0070,all_gps,number,floor:70,floor seventy,Joins on to the end of a direction
+NUM_FLOOR_0080,all_gps,number,floor:80,floor eighty,Joins on to the end of a direction
+NUM_FLOOR_0090,all_gps,number,floor:90,floor ninety,Joins on to the end of a direction
+NUM_FLOOR_0100,all_gps,number,floor:100,floor one hundred,Joins on to the end of a direction
+NUM_FLOOR_0110,all_gps,number,floor:110,floor one hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0120,all_gps,number,floor:120,floor one hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0130,all_gps,number,floor:130,floor one hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0140,all_gps,number,floor:140,floor one hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0150,all_gps,number,floor:150,floor one hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0160,all_gps,number,floor:160,floor one hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0170,all_gps,number,floor:170,floor one hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0180,all_gps,number,floor:180,floor one hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0190,all_gps,number,floor:190,floor one hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_0200,all_gps,number,floor:200,floor two hundred,Joins on to the end of a direction
+NUM_FLOOR_0210,all_gps,number,floor:210,floor two hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0220,all_gps,number,floor:220,floor two hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0230,all_gps,number,floor:230,floor two hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0240,all_gps,number,floor:240,floor two hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0250,all_gps,number,floor:250,floor two hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0260,all_gps,number,floor:260,floor two hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0270,all_gps,number,floor:270,floor two hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0280,all_gps,number,floor:280,floor two hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0290,all_gps,number,floor:290,floor two hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_0300,all_gps,number,floor:300,floor three hundred,Joins on to the end of a direction
+NUM_FLOOR_0310,all_gps,number,floor:310,floor three hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0320,all_gps,number,floor:320,floor three hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0330,all_gps,number,floor:330,floor three hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0340,all_gps,number,floor:340,floor three hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0350,all_gps,number,floor:350,floor three hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0360,all_gps,number,floor:360,floor three hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0370,all_gps,number,floor:370,floor three hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0380,all_gps,number,floor:380,floor three hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0390,all_gps,number,floor:390,floor three hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_0400,all_gps,number,floor:400,floor four hundred,Joins on to the end of a direction
+NUM_FLOOR_0410,all_gps,number,floor:410,floor four hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0420,all_gps,number,floor:420,floor four hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0430,all_gps,number,floor:430,floor four hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0440,all_gps,number,floor:440,floor four hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0450,all_gps,number,floor:450,floor four hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0460,all_gps,number,floor:460,floor four hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0470,all_gps,number,floor:470,floor four hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0480,all_gps,number,floor:480,floor four hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0490,all_gps,number,floor:490,floor four hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_0500,all_gps,number,floor:500,floor five hundred,Joins on to the end of a direction
+NUM_FLOOR_0510,all_gps,number,floor:510,floor five hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0520,all_gps,number,floor:520,floor five hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0530,all_gps,number,floor:530,floor five hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0540,all_gps,number,floor:540,floor five hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0550,all_gps,number,floor:550,floor five hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0560,all_gps,number,floor:560,floor five hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0570,all_gps,number,floor:570,floor five hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0580,all_gps,number,floor:580,floor five hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0590,all_gps,number,floor:590,floor five hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_0600,all_gps,number,floor:600,floor six hundred,Joins on to the end of a direction
+NUM_FLOOR_0610,all_gps,number,floor:610,floor six hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0620,all_gps,number,floor:620,floor six hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0630,all_gps,number,floor:630,floor six hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0640,all_gps,number,floor:640,floor six hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0650,all_gps,number,floor:650,floor six hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0660,all_gps,number,floor:660,floor six hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0670,all_gps,number,floor:670,floor six hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0680,all_gps,number,floor:680,floor six hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0690,all_gps,number,floor:690,floor six hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_0700,all_gps,number,floor:700,floor seven hundred,Joins on to the end of a direction
+NUM_FLOOR_0710,all_gps,number,floor:710,floor seven hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0720,all_gps,number,floor:720,floor seven hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0730,all_gps,number,floor:730,floor seven hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0740,all_gps,number,floor:740,floor seven hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0750,all_gps,number,floor:750,floor seven hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0760,all_gps,number,floor:760,floor seven hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0770,all_gps,number,floor:770,floor seven hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0780,all_gps,number,floor:780,floor seven hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0790,all_gps,number,floor:790,floor seven hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_0800,all_gps,number,floor:800,floor eight hundred,Joins on to the end of a direction
+NUM_FLOOR_0810,all_gps,number,floor:810,floor eight hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0820,all_gps,number,floor:820,floor eight hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0830,all_gps,number,floor:830,floor eight hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0840,all_gps,number,floor:840,floor eight hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0850,all_gps,number,floor:850,floor eight hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0860,all_gps,number,floor:860,floor eight hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0870,all_gps,number,floor:870,floor eight hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0880,all_gps,number,floor:880,floor eight hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0890,all_gps,number,floor:890,floor eight hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_0900,all_gps,number,floor:900,floor nine hundred,Joins on to the end of a direction
+NUM_FLOOR_0910,all_gps,number,floor:910,floor nine hundred and ten,Joins on to the end of a direction
+NUM_FLOOR_0920,all_gps,number,floor:920,floor nine hundred and twenty,Joins on to the end of a direction
+NUM_FLOOR_0930,all_gps,number,floor:930,floor nine hundred and thirty,Joins on to the end of a direction
+NUM_FLOOR_0940,all_gps,number,floor:940,floor nine hundred and forty,Joins on to the end of a direction
+NUM_FLOOR_0950,all_gps,number,floor:950,floor nine hundred and fifty,Joins on to the end of a direction
+NUM_FLOOR_0960,all_gps,number,floor:960,floor nine hundred and sixty,Joins on to the end of a direction
+NUM_FLOOR_0970,all_gps,number,floor:970,floor nine hundred and seventy,Joins on to the end of a direction
+NUM_FLOOR_0980,all_gps,number,floor:980,floor nine hundred and eighty,Joins on to the end of a direction
+NUM_FLOOR_0990,all_gps,number,floor:990,floor nine hundred and ninety,Joins on to the end of a direction
+NUM_FLOOR_1000,all_gps,number,floor:1000,floor one thousand,Joins on to the end of a direction
+NUM_DIST_0050,all_gps,number,distance:50,"In fifty metres,",Joins on to the start of a direction
+NUM_DIST_0100,all_gps,number,distance:100,"In one hundred metres,",Joins on to the start of a direction
+NUM_DIST_0200,all_gps,number,distance:200,"In two hundred metres,",Joins on to the start of a direction
+NUM_DIST_0300,all_gps,number,distance:300,"In three hundred metres,",Joins on to the start of a direction
+NUM_DIST_0500,all_gps,number,distance:500,"In five hundred metres,",Joins on to the start of a direction
+NUM_DIST_1000,all_gps,number,distance:1000,"In one kilometre,",Joins on to the start of a direction

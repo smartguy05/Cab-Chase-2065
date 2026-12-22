@@ -22,7 +22,8 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 |---|---|
 | Night, below the Halo | −15% |
 | Rain | −25% for scanners and drones |
-| Smog or steam | Nothing sees past 60 m |
+| Smog or steam | Nothing sees past 60 m, except along a [searchlight](14-traffic-police-and-gps.md#searchlights). The Sump is always in smog |
+| Searchlight, in smog or steam | 120 m inside the beam, 20° wide |
 | Going dark | 40 m for eyes. No limit change for heat until 5 seconds pass |
 | In a hiding place | Not seen unless a unit comes within 15 m |
 
@@ -80,17 +81,17 @@ Every fare starts at 70 out of 100.
 
 ## Money
 
-**Side job base pay** = (400 + 100 for each km of the official route + layer bonus) × job type, up to 3,000.
+**Side job base pay** = (200 + 60 for each km of the official route + layer bonus) × job type, up to 3,000.
 
 | Highest or lowest layer | Bonus | | Job type | Multiplier |
 |---|---|---|---|---|
 | Shade or Middles | 0 | | Quiet ride | 1.0 |
-| Glassline | 200 | | Decoy | 1.1 |
-| Sump | 200 | | Package, Rush | 1.2 |
-| Halo | 500 | | Getaway | 1.3 |
+| Glassline | 100 | | Decoy | 1.1 |
+| Sump | 100 | | Package, Rush | 1.2 |
+| Halo | 250 | | Getaway | 1.3 |
 | | | | Errands | 1.4 |
 
-*Example:* a 4 km getaway in the Glassline pays (400 + 400 + 200) × 1.3 = 1,300.
+*Example:* a 4 km getaway in the Glassline pays (200 + 240 + 100) × 1.3 = 702, rounded to 700.
 
 **Story mission base pay**
 
@@ -102,7 +103,7 @@ Every fare starts at 70 out of 100.
 |---|---|---|---|---|---|---|---|---|
 | 1,300 | 1,400 | 2,000 | 0 | 0 | 1,200 | 1,500 | 1,800 | 3,000 |
 
-That is 20,000 across the story. Missions 13 and 14 pay in reputation. With bonuses and about 40 side jobs, a player earns roughly 60,000 before repairs. One cab fully upgraded with an extra slot costs 32,500, which leaves enough for a second cab and some parts.
+That is 20,000 across the story. Missions 13 and 14 pay in reputation. With bonuses and about 40 side jobs, a player earns roughly 65,000 before repairs. One cab fully upgraded with an extra slot costs 32,500, which leaves enough for a second cab and some parts.
 
 **Repairs,** in marks for each 1% of damage:
 

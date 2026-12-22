@@ -1,0 +1,210 @@
+{
+ "version": 1,
+ "stations": [
+  {
+   "id": "halo_classical",
+   "name": "Halo Classical",
+   "layer": "halo",
+   "floors": [
+    780,
+    1000
+   ],
+   "host": "perpetua",
+   "ready": false,
+   "songs": []
+  },
+  {
+   "id": "the_terrace",
+   "name": "The Terrace",
+   "layer": "halo",
+   "floors": [
+    700,
+    1000
+   ],
+   "host": "terrace_host",
+   "ready": false,
+   "songs": []
+  },
+  {
+   "id": "ledger_fm",
+   "name": "Ledger FM",
+   "layer": "glassline",
+   "floors": [
+    560,
+    900
+   ],
+   "host": "ledger_news",
+   "ready": true,
+   "songs": []
+  },
+  {
+   "id": "adstream",
+   "name": "Adstream",
+   "layer": "glassline",
+   "floors": [
+    500,
+    850
+   ],
+   "host": "adstream",
+   "ready": true,
+   "songs": []
+  },
+  {
+   "id": "noodle_heights_88",
+   "name": "Noodle Heights 88",
+   "layer": "middles",
+   "floors": [
+    300,
+    680
+   ],
+   "host": "uncle_bao",
+   "ready": true,
+   "songs": []
+  },
+  {
+   "id": "tramline",
+   "name": "Tramline",
+   "layer": "middles",
+   "floors": [
+    250,
+    620
+   ],
+   "host": "tramline_host",
+   "ready": true,
+   "songs": []
+  },
+  {
+   "id": "lantern_bass",
+   "name": "Lantern Bass",
+   "layer": "shade",
+   "floors": [
+    80,
+    420
+   ],
+   "host": "dj_moth",
+   "ready": true,
+   "songs": []
+  },
+  {
+   "id": "radio_understory",
+   "name": "Radio Understory",
+   "layer": "shade",
+   "floors": [
+    60,
+    450
+   ],
+   "host": "understory_host",
+   "ready": true,
+   "songs": []
+  },
+  {
+   "id": "old_world_radio",
+   "name": "Old World Radio",
+   "layer": "sump",
+   "floors": [
+    0,
+    250
+   ],
+   "host": "old_world_auto",
+   "ready": false,
+   "songs": []
+  },
+  {
+   "id": "the_drip",
+   "name": "The Drip",
+   "layer": "sump",
+   "floors": [
+    0,
+    180
+   ],
+   "host": "hermit",
+   "ready": false,
+   "songs": []
+  }
+ ],
+ "advertisers": [
+  {
+   "voice": "ad_ascendant",
+   "name": "Ascendant Lift"
+  },
+  {
+   "voice": "ad_halo_heights",
+   "name": "Halo Heights Homes"
+  },
+  {
+   "voice": "ad_gleam",
+   "name": "Gleam toothpaste"
+  },
+  {
+   "voice": "ad_lather_light",
+   "name": "Lather and Light soap"
+  },
+  {
+   "voice": "ad_soft_landing",
+   "name": "Soft Landing Insurance"
+  },
+  {
+   "voice": "ad_upward_academy",
+   "name": "Upward Academy"
+  },
+  {
+   "voice": "uncle_bao",
+   "name": "Uncle Bao's Noodles"
+  },
+  {
+   "voice": "nana",
+   "name": "Last Call Cabs"
+  },
+  {
+   "voice": "foreman",
+   "name": "Plumb Airspace Constabulary"
+  }
+ ],
+ "no_adverts_on": [
+  "radio_understory",
+  "the_drip"
+ ],
+ "traffic_read_by": {
+  "glassline": "ledger_fm",
+  "middles": "tramline",
+  "shade": "radio_understory"
+ },
+ "advert_stages": [
+  {
+   "stage": 1,
+   "until": "M04"
+  },
+  {
+   "stage": 2,
+   "until": "M14"
+  },
+  {
+   "stage": 3,
+   "until": null
+  }
+ ],
+ "breaks": {
+  "songs_between": [
+   2,
+   3
+  ],
+  "seconds": [
+   15,
+   30
+  ],
+  "news_first": true,
+  "hold_during": [
+   "chase",
+   "passenger_talking"
+  ],
+  "pieces": [
+   3,
+   4
+  ]
+ },
+ "replay_in_garage": [
+  "RAD_LEDGER_NEWS_015",
+  "RAD_UNCLE_BAO_017",
+  "RAD_UNDERSTORY_HOST_015"
+ ]
+}

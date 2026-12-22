@@ -18,6 +18,7 @@ M04_VARGA_001,varga,tracker,start,"Cab on the Shade line, this is Inspector Varg
 M04_DELL_007,dell,tracker,start,It's for a shelter.,Before they can stop themself
 M04_VARGA_002,varga,tracker,start,I know that voice. Marrow.,A long pause in the middle
 M04_NANA_001,nana,tracker,start,"Radio off, Dell. Radio off now.",Sharp for the first time
+M04_BIG_LULL_015,big_lull,chase,start,They have their lamps on. Good. You will see the light before it sees you.,Reassuring
 M04_BIG_LULL_007,big_lull,chase,start,Bring one beside us. I will move him.,Helpful
 M04_BIG_LULL_008,big_lull,chase,assist,Excuse me.,"Polite, then a crunch"
 M04_VARGA_003,varga,chase,after_s:25,"Two hundred and twelve people, Marrow, and you are flying again.",Cold

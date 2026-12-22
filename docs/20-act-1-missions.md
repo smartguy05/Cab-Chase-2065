@@ -261,6 +261,7 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 
 - **Bonus:** 45 seconds of smooth flying in a row, so he finishes his song, +150.
 - **Opens:** the second group of Line 9 Records, and side jobs for the Brass Choir.
+- **Searchlights.** It is night in the Shade, so the patrols have their [searchlights](14-traffic-police-and-gps.md#searchlights) on. This is the first time the player meets them, and Big Lull explains the one thing worth knowing: you see the beam before it sees you.
 - **Nobody explains the flicker.** Dell just says that four seconds is a long time.
 
 **On paper**
@@ -296,6 +297,7 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 | tracker | start | Dell | It's for a shelter. | Before they can stop themself |
 | tracker | start | Varga | I know that voice. Marrow. | A long pause in the middle |
 | tracker | start | Nana | Radio off, Dell. Radio off now. | Sharp for the first time |
+| chase | start | Big Lull | They have their lamps on. Good. You will see the light before it sees you. | Reassuring |
 | chase | start | Big Lull | Bring one beside us. I will move him. | Helpful |
 | chase | assist | Big Lull | Excuse me. | Polite, then a crunch |
 | chase | after s:25 | Varga | Two hundred and twelve people, Marrow, and you are flying again. | Cold |

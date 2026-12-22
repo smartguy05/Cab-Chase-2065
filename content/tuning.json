@@ -215,6 +215,10 @@
    "smog": 60,
    "dark": 40,
    "hidden": 15
+  },
+  "searchlight": {
+   "m": 120,
+   "deg": 20
   }
  },
  "escape": {
@@ -433,15 +437,15 @@
   "unscratched": 0.1,
   "unscratched_under_damage": 10,
   "max_tip": 0.2,
-  "job_base": 400,
-  "per_km": 100,
+  "job_base": 200,
+  "per_km": 60,
   "max_base": 3000,
   "layer_bonus": {
-   "halo": 500,
-   "glassline": 200,
+   "halo": 250,
+   "glassline": 100,
    "middles": 0,
    "shade": 0,
-   "sump": 200
+   "sump": 100
   },
   "job_types": {
    "quiet_ride": 1,
@@ -590,5 +594,12 @@
   "lost_at": 0,
   "low_at": 40,
   "perfect_at": 95
+ },
+ "dialogue": {
+  "same_cause_s": 20,
+  "tick_any_s": 6,
+  "fare_any_s": 12,
+  "police_any_s": 15,
+  "repeat_after_all_heard": true
  }
 }
