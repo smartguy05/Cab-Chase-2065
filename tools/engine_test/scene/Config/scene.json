@@ -1,0 +1,56 @@
+{
+  "seed": 2165,
+
+  "city_half_width_m": 2500,
+  "city_height_m": 3500,
+  "block_x_m": 250,
+  "block_y_m": 250,
+  "block_z_m": 175,
+
+  "canyon_min_m": 60,
+  "canyon_max_m": 120,
+  "drop_shaft_width_m": 160,
+  "tower_variants": 8,
+
+  "full_detail_m": 400,
+  "simple_detail_m": 1500,
+  "load_ahead_s": 4,
+
+  "busy_min_speed_kmh": 110,
+  "busy_top_speed_kmh": 260,
+  "boost_speed_kmh": 364,
+  "busy_loop_s": 60,
+  "tower_clearance_min_m": 5,
+  "tower_clearance_max_m": 90,
+
+  "drop_start_m": 3400,
+  "drop_speed_mps": 90,
+  "drop_accelerate_s": 1.5,
+  "drop_record_s": 35,
+
+  "fov_deg": 75,
+  "fov_boost_deg": 90,
+  "camera_back_m": 9,
+  "camera_up_m": 2.5,
+  "camera_drop_back_m": 14,
+
+  "near_traffic_m": 150,
+  "simple_traffic_m": 800,
+  "traffic_min_speed_kmh": 80,
+  "traffic_max_speed_kmh": 140,
+  "desktop_near_cars": 80,
+  "desktop_simple_cars": 500,
+  "deck_near_cars": 40,
+  "deck_simple_cars": 200,
+
+  "tower_layers": 10,
+  "texture_px": 2048,
+  "settle_s": 5,
+  "start_timeout_s": 1800,
+  "full_blocks_per_frame": 4,
+  "simple_blocks_per_frame": 64,
+  "outline_group_blocks": 2,
+  "busy_record_s": 65,
+  "split_record_s": 65,
+  "sun_turn_deg_per_s": 0.2
+}
