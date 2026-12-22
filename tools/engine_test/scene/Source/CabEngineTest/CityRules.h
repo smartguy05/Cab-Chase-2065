@@ -30,6 +30,7 @@ namespace CabTest
 		double BusyTopSpeedKmh = 0;       // busy_top_speed_kmh
 		double BoostSpeedKmh = 0;         // boost_speed_kmh
 		double BusyLoop = 0;              // busy_loop_s
+		double BusyHeight = 0;            // busy_height_m: the middle of the busy flight. May be missing: then it is halfway up the city
 		double TowerClearanceMin = 0;     // tower_clearance_min_m
 		double TowerClearanceMax = 0;     // tower_clearance_max_m
 
@@ -126,6 +127,19 @@ namespace CabTest
 	// Player is 0 or 1, and only matters in split mode.
 	CABENGINETEST_API FCamera CameraAt(EMode Mode, double Time, int32 Player, const FSettings& Settings);
 
+	// The cab from doc 11: length, width and height. The stand-in traffic is as big.
+	inline const FVector CabSize(5.2, 2.4, 1.9);
+
+	// Whether a box comes within about Clearance of the busy flight or either split-screen flight, at
+	// any time. That counts the cab and its camera. It may also say yes for a box a few metres
+	// further away. The Drop is not counted.
+	CABENGINETEST_API bool NearAFlight(const FBox& Box, double Clearance, const FSettings& Settings);
+
+	// All traffic flies at one of these heights: FirstLaneLevel, and every LaneLevelGap (two floors)
+	// above it. Walkways and cables hang between them.
+	inline constexpr double FirstLaneLevel = 1.75;
+	inline constexpr double LaneLevelGap = 7;
+
 	enum class EMachine : uint8 { Desktop, SteamDeck };
 
 	// How many vehicles ONE viewer gets.
@@ -147,6 +161,7 @@ namespace CabTest
 	};
 
 	// Cars 0 to Near - 1 stay within NearTraffic of the viewer. The next Simple cars stay between
-	// NearTraffic and SimpleTraffic.
+	// NearTraffic and SimpleTraffic. Cars keep to lanes along the canyons, with at least 10 m from one
+	// to the next, and never meet each other, a tower, a link or a cab on one of the paths above.
 	CABENGINETEST_API FTrafficCar TrafficAt(int32 Index, double Time, const FViewer& Viewer, const FTrafficCounts& Counts, const FSettings& Settings);
 }

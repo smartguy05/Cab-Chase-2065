@@ -21,5 +21,26 @@ namespace CabTest
 	inline FString CabPath() { return AssetPath(TEXT("Cars"), TEXT("SM_Cab")); }
 	inline FString SimpleCabPath() { return AssetPath(TEXT("Cars"), TEXT("SM_CabSimple")); }
 	inline FString PaintPath(int32 Paint) { return AssetPath(TEXT("Cars"), FString::Printf(TEXT("MI_Paint_%d"), Paint)); }
+	// The look that -Effects=on adds.
+	inline constexpr double WallSkin = 3;      // Walls stand this far inside a tower piece, before it is stretched
+	inline constexpr double LinkLength = 80;   // Walkways and cables are made this long
+	inline constexpr double WalkwayWidth = 4;
+	inline constexpr double CableSag = 4.3;
+	inline constexpr int32 SignLooks = 8;      // Words on small signs
+
+	inline FString LookPath(const FString& Name) { return AssetPath(TEXT("Look"), Name); }
+	inline FString DetailPath(int32 Kind) { return LookPath(FString::Printf(TEXT("SM_Detail_%d"), Kind)); }
+
+	// The light each advert gives, and the colours of the stand-in pictures. In the order of PictureList.
+	inline const FLinearColor PictureColours[] = {
+		{1.00f, 0.62f, 0.18f}, {1.00f, 0.80f, 0.50f}, {0.25f, 0.80f, 1.00f}, {0.95f, 0.45f, 0.90f}, {0.35f, 0.75f, 0.90f},
+		{1.00f, 0.18f, 0.14f}, {1.00f, 0.33f, 0.08f}, {0.10f, 0.85f, 0.70f}, {0.20f, 0.35f, 1.00f},
+	};
+
+	// The light of small signs. The sign material has the same list.
+	inline const FLinearColor NeonColours[] = {
+		{1.00f, 0.05f, 0.30f}, {0.05f, 0.70f, 1.00f}, {1.00f, 0.32f, 0.03f}, {0.15f, 1.00f, 0.35f}, {0.60f, 0.12f, 1.00f}, {1.00f, 0.85f, 0.25f},
+	};
+
 	inline FString GroundPath() { return AssetPath(TEXT("Materials"), TEXT("MI_Ground")); }
 }

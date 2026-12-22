@@ -65,7 +65,7 @@ namespace CabTest
 		}
 	}
 
-	bool LoadSceneSettings(const FString& Path, FSceneSettings& Out, FString& Error)
+	bool ReadNumbers(const FString& Path, TConstArrayView<FNumberKey> Keys, FString& Error)
 	{
 		Error.Reset();
 		FString Text;
@@ -76,20 +76,7 @@ namespace CabTest
 			return false;
 		}
 
-		FSceneSettings S;
-		const struct { const TCHAR* Name; double* Number; int32* Whole; double Least; double Most; } Keys[] = {
-			{TEXT("tower_layers"), nullptr, &S.TowerLayers, 1, 20},
-			{TEXT("texture_px"), nullptr, &S.TexturePixels, 256, 4096},
-			{TEXT("settle_s"), &S.Settle, nullptr, 0, 60},
-			{TEXT("start_timeout_s"), &S.StartTimeout, nullptr, 1, 7200},
-			{TEXT("full_blocks_per_frame"), nullptr, &S.FullBlocksPerFrame, 1, 1000},
-			{TEXT("simple_blocks_per_frame"), nullptr, &S.SimpleBlocksPerFrame, 1, 10000},
-			{TEXT("outline_group_blocks"), nullptr, &S.OutlineGroupBlocks, 1, 100},
-			{TEXT("busy_record_s"), &S.BusyRecord, nullptr, 1, 3600},
-			{TEXT("split_record_s"), &S.SplitRecord, nullptr, 1, 3600},
-			{TEXT("sun_turn_deg_per_s"), &S.SunTurn, nullptr, 0, 10},
-		};
-		for (const auto& Key : Keys)
+		for (const FNumberKey& Key : Keys)
 		{
 			const TSharedPtr<FJsonValue> Value = Json->TryGetField(Key.Name);
 			const double Number = Value && Value->Type == EJson::Number ? Value->AsNumber() : NAN;
@@ -107,6 +94,28 @@ namespace CabTest
 				*Key.Number = Number;
 			}
 		}
+		return true;
+	}
+
+	bool LoadSceneSettings(const FString& Path, FSceneSettings& Out, FString& Error)
+	{
+		FSceneSettings S;
+		const FNumberKey Keys[] = {
+			{TEXT("tower_layers"), nullptr, &S.TowerLayers, 1, 20},
+			{TEXT("texture_px"), nullptr, &S.TexturePixels, 256, 4096},
+			{TEXT("settle_s"), &S.Settle, nullptr, 0, 60},
+			{TEXT("start_timeout_s"), &S.StartTimeout, nullptr, 1, 7200},
+			{TEXT("full_blocks_per_frame"), nullptr, &S.FullBlocksPerFrame, 1, 1000},
+			{TEXT("simple_blocks_per_frame"), nullptr, &S.SimpleBlocksPerFrame, 1, 10000},
+			{TEXT("outline_group_blocks"), nullptr, &S.OutlineGroupBlocks, 1, 100},
+			{TEXT("busy_record_s"), &S.BusyRecord, nullptr, 1, 3600},
+			{TEXT("split_record_s"), &S.SplitRecord, nullptr, 1, 3600},
+			{TEXT("sun_turn_deg_per_s"), &S.SunTurn, nullptr, 0, 10},
+		};
+		if (!ReadNumbers(Path, Keys, Error))
+		{
+			return false;
+		}
 		Out = S;
 		return true;
 	}
@@ -122,9 +131,11 @@ namespace CabTest
 		int32 Mode = -1;
 		int32 Traffic = 0;
 		int32 Quality = 1;
+		int32 Effects = 0;
 		if (!ReadWord(CommandLine, TEXT("-CabTest="), {TEXT("busy"), TEXT("drop"), TEXT("split")}, Mode, Error)
 			|| !ReadWord(CommandLine, TEXT("-Traffic="), {TEXT("desktop"), TEXT("deck")}, Traffic, Error)
-			|| !ReadWord(CommandLine, TEXT("-Quality="), {TEXT("low"), TEXT("medium"), TEXT("high")}, Quality, Error))
+			|| !ReadWord(CommandLine, TEXT("-Quality="), {TEXT("low"), TEXT("medium"), TEXT("high")}, Quality, Error)
+			|| !ReadWord(CommandLine, TEXT("-Effects="), {TEXT("on"), TEXT("off")}, Effects, Error))
 		{
 			return false;
 		}
@@ -138,13 +149,22 @@ namespace CabTest
 		O.Mode = EMode(Mode);
 		O.Traffic = EMachine(Traffic);
 		O.Quality = EQuality(Quality);
+		O.bEffects = Effects == 0;
+		FParse::Value(*CommandLine, TEXT("ResX="), O.WindowX);
+		FParse::Value(*CommandLine, TEXT("ResY="), O.WindowY);
 
 		// After drop_record_s the falling camera stops, so a longer recording would be of a still view.
 		const double Longest = O.Mode == EMode::Drop ? Settings.DropRecord : 3600;
 		O.Seconds = O.Mode == EMode::Drop ? Settings.DropRecord : O.Mode == EMode::Split ? Scene.SplitRecord : Scene.BusyRecord;
 		if (!ReadNumber(HideSeconds(CommandLine), HiddenSeconds, TEXT("-Seconds="), 1, Longest, O.Seconds, Error)
-			|| !ReadNumber(CommandLine, TEXT("-ShotAt="), TEXT("-ShotAt="), 0, O.Seconds, O.ShotAt, Error))
+			|| !ReadNumber(CommandLine, TEXT("-ShotAt="), TEXT("-ShotAt="), 0, O.Seconds, O.ShotAt, Error)
+			|| !ReadNumber(CommandLine, TEXT("-ShotEvery="), TEXT("-ShotEvery="), 0.1, 3600, O.ShotEvery, Error))
 		{
+			return false;
+		}
+		if (O.ShotEvery > 0 && O.ShotAt < 0)
+		{
+			Error = TEXT("-ShotEvery needs -ShotAt, for the first picture");
 			return false;
 		}
 		Out = O;
@@ -249,6 +269,21 @@ namespace CabTest
 	{
 		return FString::Printf(TEXT("CabTest late blocks: a block near a camera was not yet at full detail %d times, in %d frames, at most %d at once, for at most %.3f s"),
 			Times, Frames, MostAtOnce, Longest);
+	}
+
+	FString FLateBlocks::Summary(const TCHAR* What) const
+	{
+		return FString::Printf(TEXT("CabTest late %s: a block in sight did not have its %s yet %d times, in %d frames, at most %d at once, for at most %.3f s"),
+			What, What, Times, Frames, MostAtOnce, Longest);
+	}
+
+	FString WindowProblem(int32 X, int32 Y, const FRunOptions& Options)
+	{
+		if ((Options.WindowX <= 0 || X == Options.WindowX) && (Options.WindowY <= 0 || Y == Options.WindowY))
+		{
+			return FString();
+		}
+		return FString::Printf(TEXT("CabTest warning: the window is %d x %d, but %d x %d was asked for. This recording is not fair. Run it again"), X, Y, Options.WindowX, Options.WindowY);
 	}
 
 	FOutcome RecordingOutcome(const FString& Path, int64 FileSize, int32 BlockingLoads)

@@ -21,6 +21,19 @@ namespace CabTest
 		double SunTurn = 0;             // sun_turn_deg_per_s
 	};
 
+	// One number in scene.json, and where to put it.
+	struct FNumberKey
+	{
+		const TCHAR* Name;
+		double* Number; // One of these two is set
+		int32* Whole;
+		double Least;
+		double Most;
+	};
+
+	// Reads them all. If one is missing or wrong it returns false, and the error names it.
+	bool ReadNumbers(const FString& Path, TConstArrayView<FNumberKey> Keys, FString& Error);
+
 	// Works like LoadSettings: the error names the key.
 	CABENGINETEST_API bool LoadSceneSettings(const FString& Path, FSceneSettings& Out, FString& Error);
 
@@ -36,6 +49,10 @@ namespace CabTest
 		EMachine Traffic = EMachine::Desktop;
 		EQuality Quality = EQuality::Medium;
 		double ShotAt = -1; // Take one picture this long after the start. Below 0 means none.
+		double ShotEvery = -1; // Then take another one after each time as long as this. Below 0 means no more.
+		int32 WindowX = 0;     // Unreal's own -ResX=N and -ResY=N, to check that the window is that big. 0 means not given.
+		int32 WindowY = 0;
+		bool bEffects = true; // Fog, smog trails, adverts, searchlights and building detail
 	};
 
 	// Unreal has its own -Seconds= switch, which quits the game that long after it starts. This gives
@@ -43,8 +60,8 @@ namespace CabTest
 	// line without -CabTest= is not changed.
 	CABENGINETEST_API FString HideSeconds(const FString& CommandLine);
 
-	// Reads -CabTest=busy|drop|split, -Seconds=N, -Traffic=desktop|deck, -Quality=low|medium|high and
-	// -ShotAt=N. Only -CabTest is required. A wrong value is an error, never a silent default.
+	// Reads -CabTest=busy|drop|split, -Seconds=N, -Traffic=desktop|deck, -Quality=low|medium|high,
+	// -ShotAt=N, -ShotEvery=N and -Effects=on|off. Only -CabTest is required. A wrong value is an error, never a silent default.
 	CABENGINETEST_API bool ReadRunOptions(const FString& CommandLine, const FSettings& Settings, const FSceneSettings& Scene, FRunOptions& Out, FString& Error);
 
 	// Which generated tower piece to use, from 0. Each layer of the city has its own set, so a long
@@ -92,6 +109,9 @@ namespace CabTest
 
 		FString Summary() const;
 
+		// The same numbers for adverts or building detail that a block near a camera did not have yet.
+		FString Summary(const TCHAR* What) const;
+
 	private:
 		TMap<FBlock, double> Since;
 	};
@@ -101,6 +121,10 @@ namespace CabTest
 		EExit Exit = EExit::RecordingFailed;
 		FString Line;
 	};
+
+	// Empty if the window has the size that was asked for, or none was. If not, the line to print: a
+	// smaller picture is easier to draw, so such a recording is not fair.
+	CABENGINETEST_API FString WindowProblem(int32 X, int32 Y, const FRunOptions& Options);
 
 	// The last line to print. FileSize is below 0 if there is no file. BlockingLoads is how many
 	// loads made the game wait during the recording.

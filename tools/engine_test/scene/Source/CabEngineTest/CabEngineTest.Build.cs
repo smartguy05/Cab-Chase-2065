@@ -11,7 +11,8 @@ public class CabEngineTest : ModuleRules
 		// Only the asset generator needs these.
 		if (Target.bBuildEditor)
 		{
-			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "MaterialEditor", "MeshDescription", "StaticMeshDescription" });
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "MaterialEditor", "MeshDescription", "StaticMeshDescription", "ImageCore" });
+			AddEngineThirdPartyPrivateStaticDependencies(Target, "FreeType2");
 		}
 
 		// The packaged game reads its settings from the same file.

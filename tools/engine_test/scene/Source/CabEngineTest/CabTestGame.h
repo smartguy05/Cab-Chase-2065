@@ -1,15 +1,17 @@
 #pragma once
 
 #include "Async/Future.h"
+#include "CityLook.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/GameModeBase.h"
-#include "SceneRules.h"
 #include "CabTestGame.generated.h"
 
 class ACameraActor;
 class ACityLoader;
 class UDirectionalLightComponent;
+class UExponentialHeightFogComponent;
 class UInstancedStaticMeshComponent;
+class USkyLightComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 
@@ -49,22 +51,32 @@ private:
 	// Moves the cameras, cabs, traffic, sun and loading to this time.
 	void Show(double Time);
 	void ShowTraffic(double Time);
+	ACityLook::FMover CabAt(int32 Player, double Time) const;
 
 	int32 NotReady(FString& What) const;
+	FIntPoint WindowSize() const;
+	void FixWindow(double Now);
+	void WarnAboutWindow() const;
 	void Finish(CabTest::EExit Exit, const FString& Line);
 
 	CabTest::FSettings Settings;
 	CabTest::FSceneSettings Scene;
+	CabTest::FLookSettings Look;
+	CabTest::FDressSettings Dress;
 	CabTest::FRunOptions Options;
 	CabTest::FTrafficCounts Counts;
 	TArray<CabTest::FViewer> Viewers;
 	TOptional<CabTest::FStartWait> Wait;
 	CabTest::FLateBlocks Late;
+	CabTest::FLateBlocks LateAdverts;
+	CabTest::FLateBlocks LateDetail;
 
 	EPhase Phase = EPhase::Loading;
 	double PhaseStarted = 0;
 	double LastReport = 0;
-	bool bShotTaken = false;
+	double NextShot = -1;
+	double WindowWrongSince = -1;
+	bool bWindowAsked = false;
 	int32 BlockingLoads = 0;
 	int32 PiecesReadBefore = 0;
 	FString RecordingPath;
@@ -73,6 +85,10 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ACityLoader> City;
+
+	// Only with -Effects=on.
+	UPROPERTY()
+	TObjectPtr<ACityLook> Effects;
 
 	UPROPERTY()
 	TArray<TObjectPtr<ACameraActor>> Cameras;
@@ -90,7 +106,14 @@ private:
 	UPROPERTY()
 	TObjectPtr<UDirectionalLightComponent> Sun;
 
+	UPROPERTY()
+	TObjectPtr<USkyLightComponent> Sky;
+
+	UPROPERTY()
+	TObjectPtr<UExponentialHeightFogComponent> Fog;
+
 	TArray<int32> Trips;
+	TArray<ACityLook::FMover> NearPlaces;
 	TArray<TArray<FTransform>> SimplePlaces;
 	TArray<TArray<FTransform>> SimplePlacesBefore;
 };

@@ -112,7 +112,7 @@ void ACabTestRun::BeginPlay()
 	Super::BeginPlay();
 	const FString File = FPaths::ProjectConfigDir() / TEXT("scene.json");
 	FString Error;
-	if (!LoadSettings(File, Settings, Error) || !LoadSceneSettings(File, Scene, Error))
+	if (!LoadSettings(File, Settings, Error) || !LoadSceneSettings(File, Scene, Error) || !LoadLookSettings(File, Look, Error) || !LoadDressSettings(File, Dress, Error))
 	{
 		Finish(EExit::BadSetup, TEXT("CabTest error: scene.json: ") + Error);
 	}
@@ -148,10 +148,18 @@ bool ACabTestRun::SetUp(FString& Error)
 	MakePlayers();
 	Counts = TrafficCounts(Options.Traffic, Viewers.Num(), Settings);
 	City = GetWorld()->SpawnActor<ACityLoader>();
-	if (!City->Start(Settings, Scene))
+	if (!City->Start(Settings, Scene, Options.bEffects ? &Look : nullptr))
 	{
 		Error = City->Problem();
 		return false;
+	}
+	if (Options.bEffects)
+	{
+		Effects = GetWorld()->SpawnActor<ACityLook>();
+		if (!Effects->Start(Settings, Look, Dress, FogKindFor(Options.Quality, true), Sun, Sky, Fog, Viewers.Num(), Error))
+		{
+			return false;
+		}
 	}
 	if (!MakeTraffic(Error))
 	{
@@ -185,6 +193,15 @@ void ACabTestRun::UseQuality() const
 	}
 	SetCVar(TEXT("r.VSync"), TEXT("0"));
 	SetCVar(TEXT("t.MaxFPS"), TEXT("0"));
+
+	// The game needs its fog on every level. Unreal's own medium has none that lamps can light, so
+	// medium gets the settings that Unreal uses for high. Low has fog that is cheap but hides as much.
+	if (Options.bEffects && FogKindFor(Options.Quality, true) == EFogKind::Volumetric)
+	{
+		SetCVar(TEXT("r.VolumetricFog"), TEXT("1"));
+		SetCVar(TEXT("r.VolumetricFog.GridPixelSize"), *FString::FromInt(Dress.FogGridPixels));
+		SetCVar(TEXT("r.VolumetricFog.GridSizeZ"), *FString::FromInt(Dress.FogGridSlices));
+	}
 	GEngine->bSmoothFrameRate = false;
 	GEngine->bUseFixedFrameRate = false;
 	GAreScreenMessagesEnabled = false;
@@ -201,24 +218,30 @@ void ACabTestRun::MakeLights()
 
 	AddPart<USkyAtmosphereComponent>(this)->RegisterComponent();
 
-	USkyLightComponent* Sky = AddPart<USkyLightComponent>(this);
+	Sky = AddPart<USkyLightComponent>(this);
 	Sky->bRealTimeCapture = true;
 	Sky->SetIntensity(1);
 	Sky->RegisterComponent();
 
-	UExponentialHeightFogComponent* Fog = AddPart<UExponentialHeightFogComponent>(this);
+	Fog = AddPart<UExponentialHeightFogComponent>(this);
 	Fog->SetFogDensity(0.003f);
 	Fog->SetFogHeightFalloff(0.0012f);
 	Fog->SetVolumetricFog(true);
 	Fog->SetVolumetricFogDistance(30000);
 	Fog->RegisterComponent();
 
-	APostProcessVolume* Look = GetWorld()->SpawnActor<APostProcessVolume>();
-	Look->bUnbound = true;
-	Look->Settings.bOverride_AutoExposureMinBrightness = true;
-	Look->Settings.AutoExposureMinBrightness = -1;
-	Look->Settings.bOverride_AutoExposureMaxBrightness = true;
-	Look->Settings.AutoExposureMaxBrightness = 3;
+	APostProcessVolume* Picture = GetWorld()->SpawnActor<APostProcessVolume>();
+	Picture->bUnbound = true;
+	Picture->Settings.bOverride_AutoExposureMinBrightness = true;
+	Picture->Settings.AutoExposureMinBrightness = Options.bEffects ? float(Dress.ExposureLow) : -1;
+	Picture->Settings.bOverride_AutoExposureMaxBrightness = true;
+	Picture->Settings.AutoExposureMaxBrightness = Options.bEffects ? float(Dress.ExposureHigh) : 3;
+	if (Options.bEffects)
+	{
+		// Less than Unreal's own amount, so that adverts can be read at speed
+		Picture->Settings.bOverride_MotionBlurAmount = true;
+		Picture->Settings.MotionBlurAmount = float(Dress.MotionBlur);
+	}
 }
 
 void ACabTestRun::MakePlayers()
@@ -228,7 +251,7 @@ void ACabTestRun::MakePlayers()
 	{
 		UGameplayStatics::CreatePlayer(this);
 	}
-	UStaticMesh* Cab = LoadObject<UStaticMesh>(nullptr, *CabPath());
+	UStaticMesh* Cab = LoadObject<UStaticMesh>(nullptr, Options.bEffects ? *LookPath(TEXT("SM_Hackney")) : *CabPath());
 	for (int32 Player = 0; Player < Players; ++Player)
 	{
 		ACameraActor* Camera = GetWorld()->SpawnActor<ACameraActor>();
@@ -241,6 +264,10 @@ void ACabTestRun::MakePlayers()
 		Body->SetStaticMesh(Cab);
 		Body->RegisterComponent();
 		Cabs.Add(Body);
+		if (Options.bEffects)
+		{
+			continue; // Its headlights are part of the effects
+		}
 
 		USpotLightComponent* Lamp = AddPart<USpotLightComponent>(this);
 		Lamp->SetupAttachment(Body);
@@ -255,12 +282,14 @@ void ACabTestRun::MakePlayers()
 
 bool ACabTestRun::MakeTraffic(FString& Error)
 {
-	UStaticMesh* Car = LoadObject<UStaticMesh>(nullptr, *CabPath());
-	UStaticMesh* SimpleCar = LoadObject<UStaticMesh>(nullptr, *SimpleCabPath());
+	const bool bNew = Options.bEffects;
+	UStaticMesh* Car = LoadObject<UStaticMesh>(nullptr, bNew ? *LookPath(TEXT("SM_Van")) : *CabPath());
+	UStaticMesh* SimpleCar = LoadObject<UStaticMesh>(nullptr, bNew ? *LookPath(TEXT("SM_VanSimple")) : *SimpleCabPath());
+	UStaticMesh* PoliceCar = bNew ? LoadObject<UStaticMesh>(nullptr, *LookPath(TEXT("SM_Police"))) : Car;
 	UStaticMesh* GroundMesh = LoadObject<UStaticMesh>(nullptr, *OutlinePath());
 	UMaterialInterface* GroundMaterial = LoadObject<UMaterialInterface>(nullptr, *GroundPath());
 	UMaterialInterface* Paints[PaintCount];
-	bool bGood = Car && SimpleCar && GroundMesh && GroundMaterial;
+	bool bGood = Car && SimpleCar && PoliceCar && GroundMesh && GroundMaterial;
 	for (int32 I = 0; I < PaintCount; ++I)
 	{
 		Paints[I] = LoadObject<UMaterialInterface>(nullptr, *PaintPath(I));
@@ -296,8 +325,13 @@ bool ACabTestRun::MakeTraffic(FString& Error)
 	{
 		UStaticMeshComponent* Body = AddPart<UStaticMeshComponent>(this);
 		MakePlain(Body);
-		Body->SetStaticMesh(Car);
-		Body->SetMaterial(0, Paints[I % PaintCount]);
+		// The first few cars near each player are police, with searchlights
+		const bool bPolice = bNew && I % Counts.Near < ACityLook::PoliceFor(Viewers.Num(), Counts.Near, Look);
+		Body->SetStaticMesh(bPolice ? PoliceCar : Car);
+		if (!bPolice)
+		{
+			Body->SetMaterial(0, Paints[I % PaintCount]);
+		}
 		Body->RegisterComponent();
 		NearCars.Add(Body);
 	}
@@ -306,18 +340,39 @@ bool ACabTestRun::MakeTraffic(FString& Error)
 		SimpleCars[I % PaintCount]->AddInstance(FTransform::Identity, true);
 		SimplePlaces[I % PaintCount].Add(FTransform::Identity);
 	}
+	NearPlaces.SetNum(NearCars.Num());
 	Trips.Init(-1, Viewers.Num() * (Counts.Near + Counts.Simple));
 	return true;
 }
 
+FIntPoint ACabTestRun::WindowSize() const
+{
+	const FViewport* Viewport = GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr;
+	return Viewport ? Viewport->GetSizeXY() : FIntPoint(0, 0);
+}
+
+// A desktop can make a window smaller to leave room for its title bar. Then this asks once for the
+// same size without a title bar.
+void ACabTestRun::FixWindow(double Now)
+{
+	const FIntPoint Size = WindowSize();
+	if (bWindowAsked || WindowProblem(Size.X, Size.Y, Options).IsEmpty())
+	{
+		WindowWrongSince = -1;
+		return;
+	}
+	WindowWrongSince = WindowWrongSince < 0 ? Now : WindowWrongSince;
+	if (Now - WindowWrongSince > 1)
+	{
+		bWindowAsked = true;
+		UE_LOG(LogCabTest, Display, TEXT("CabTest: the window is %d x %d, so it is opened again without a title bar"), Size.X, Size.Y);
+		FSystemResolution::RequestResolutionChange(Options.WindowX, Options.WindowY, EWindowMode::WindowedFullscreen);
+	}
+}
+
 void ACabTestRun::PrintSettings() const
 {
-	FIntPoint Screen(0, 0);
-	const FViewport* Viewport = GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr;
-	if (Viewport)
-	{
-		Screen = Viewport->GetSizeXY();
-	}
+	const FIntPoint Screen = WindowSize();
 	FStaticResolutionFractionHeuristic Resolution;
 	Resolution.Settings.PullRunTimeRenderingSettings(EViewStatusForScreenPercentage::Desktop);
 	Resolution.TotalDisplayedPixelCount = Screen.X * Screen.Y;
@@ -334,6 +389,8 @@ void ACabTestRun::PrintSettings() const
 	Print(FString::Printf(TEXT("Lumen lighting %s (method %s, gather %s), Lumen reflections %s, ray tracing hardware %s, virtual shadows %s, Nanite %s, volumetric fog %s, texture pool %s MB"),
 		*CVar(TEXT("r.Lumen.DiffuseIndirect.Allow")), *CVar(TEXT("r.DynamicGlobalIlluminationMethod")), *CVar(TEXT("r.Lumen.FinalGatherMethod")), *CVar(TEXT("r.Lumen.Reflections.Allow")),
 		*CVar(TEXT("r.RayTracing")), *CVar(TEXT("r.Shadow.Virtual.Enable")), *CVar(TEXT("r.Nanite")), *CVar(TEXT("r.VolumetricFog")), *CVar(TEXT("r.Streaming.PoolSize"))));
+	Print(FString::Printf(TEXT("%s, r.VolumetricFog.GridPixelSize %s, r.VolumetricFog.GridSizeZ %s"),
+		Effects ? *Effects->Summary() : TEXT("effects off, fog plain"), *CVar(TEXT("r.VolumetricFog.GridPixelSize")), *CVar(TEXT("r.VolumetricFog.GridSizeZ"))));
 	Print(FString::Printf(TEXT("vertical sync %s, frame limit %s, smoothing %d, fixed rate %d"),
 		*CVar(TEXT("r.VSync")), *CVar(TEXT("t.MaxFPS")), GEngine->bSmoothFrameRate, GEngine->bUseFixedFrameRate));
 	Print(FString::Printf(TEXT("%s, %s, %s, driver %s, %s build, %s"),
@@ -360,14 +417,25 @@ void ACabTestRun::Show(double Time)
 			}
 		}
 
-		// The rules give the camera. The cab is ahead of it, and in a drop the camera is further back.
-		const bool bDrop = Options.Mode == EMode::Drop;
-		const FVector Cab = Camera.Position + Camera.Direction * (bDrop ? Settings.CameraDropBack : Settings.CameraBack) - Place.GetUnitAxis(EAxis::Z) * Settings.CameraUp;
-		Cabs[Player]->SetWorldTransform(PlaceOf(Cab, bDrop ? FVector(0.8, 0, -0.6) : Camera.Direction));
+		Cabs[Player]->SetWorldTransform(CabAt(Player, Time).Place);
 	}
-	Sun->SetWorldRotation(FRotator(-24, 35 + Scene.SunTurn * Time, 0));
+	Sun->SetWorldRotation(FRotator(Options.bEffects ? -Dress.SunHeight : -24, 35 + Scene.SunTurn * Time, 0));
 	ShowTraffic(Time);
 	City->Update(Viewers);
+	if (Effects)
+	{
+		Effects->Update(Time, Viewers, [this](int32 Player, double Then) { return CabAt(Player, Then); }, NearPlaces);
+	}
+}
+
+// The rules give the camera. The cab is ahead of it, and in a drop the camera is further back.
+ACityLook::FMover ACabTestRun::CabAt(int32 Player, double Time) const
+{
+	const FCamera Camera = CameraAt(Options.Mode, Time, Player, Settings);
+	const bool bDrop = Options.Mode == EMode::Drop;
+	const FVector Up = PlaceOf(Camera.Position, Camera.Direction).GetUnitAxis(EAxis::Z);
+	const FVector At = Camera.Position + Camera.Direction * (bDrop ? Settings.CameraDropBack : Settings.CameraBack) - Up * Settings.CameraUp;
+	return {PlaceOf(At, bDrop ? FVector(0.8, 0, -0.6) : Camera.Direction), At, Camera.Velocity};
 }
 
 void ACabTestRun::ShowTraffic(double Time)
@@ -386,6 +454,7 @@ void ACabTestRun::ShowTraffic(double Time)
 			Trips[Trip] = Car.Trip;
 			if (I < Counts.Near)
 			{
+				NearPlaces[Near] = {Place, Car.Position, Car.Velocity};
 				UStaticMeshComponent* Body = NearCars[Near++];
 				Body->SetWorldTransform(Place);
 				if (bNewTrip)
@@ -418,8 +487,19 @@ int32 ACabTestRun::NotReady(FString& What) const
 	Building = FAssetCompilingManager::Get().GetNumRemainingAssets();
 #endif
 	const int32 Textures = FMath::Max(0, IStreamingManager::Get().GetNumWantingResources());
-	What = FString::Printf(TEXT("%d blocks, %d shaders, %d assets to build and %d textures are not ready"), City->Unfinished(), Shaders, Building, Textures);
-	return City->Unfinished() + Shaders + Building + Textures;
+	const int32 Blocks = City->Unfinished() + (Effects ? Effects->Unfinished() : 0);
+	What = FString::Printf(TEXT("%d blocks, %d shaders, %d assets to build and %d textures are not ready"), Blocks, Shaders, Building, Textures);
+	return Blocks + Shaders + Building + Textures;
+}
+
+void ACabTestRun::WarnAboutWindow() const
+{
+	const FIntPoint Size = WindowSize();
+	const FString Problem = WindowProblem(Size.X, Size.Y, Options);
+	if (!Problem.IsEmpty())
+	{
+		UE_LOG(LogCabTest, Warning, TEXT("%s"), *Problem);
+	}
 }
 
 void ACabTestRun::Finish(EExit Exit, const FString& Line)
@@ -451,6 +531,7 @@ void ACabTestRun::Tick(float DeltaSeconds)
 	case EPhase::Loading:
 	{
 		Show(0);
+		FixWindow(Now);
 		FString What;
 		const FStartWait::EState State = Wait->Update(Now, NotReady(What));
 		if (State == FStartWait::EState::TimedOut)
@@ -460,6 +541,7 @@ void ACabTestRun::Tick(float DeltaSeconds)
 		else if (State == FStartWait::EState::Ready)
 		{
 			PrintSettings();
+			WarnAboutWindow();
 			const FString Folder = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("CabTest"));
 			const FString Name = FString::Printf(TEXT("%s-%s-%s-%s.csv"), ModeNames[int32(Options.Mode)], QualityNames[int32(Options.Quality)], TrafficNames[int32(Options.Traffic)], *FDateTime::Now().ToString());
 			RecordingPath = Folder / Name;
@@ -481,6 +563,7 @@ void ACabTestRun::Tick(float DeltaSeconds)
 			UE_LOG(LogCabTest, Display, TEXT("CabTest: recording, with %d blocks at full detail"), City->FullShown());
 			PiecesReadBefore = City->PiecesRead();
 			Phase = EPhase::Recording;
+			NextShot = Options.ShotAt;
 			PhaseStarted = Now;
 		}
 		else if (Since > 5)
@@ -499,9 +582,15 @@ void ACabTestRun::Tick(float DeltaSeconds)
 		}
 		Show(Since);
 		Late.Update(Since, City->LateBlocks(Viewers));
-		if (Options.ShotAt >= 0 && Since >= Options.ShotAt && !bShotTaken)
+		if (Effects)
 		{
-			bShotTaken = true;
+			LateAdverts.Update(Since, Effects->LateAdverts());
+			LateDetail.Update(Since, Effects->LateDetail());
+		}
+		if (NextShot >= 0 && Since >= NextShot)
+		{
+			NextShot = Options.ShotEvery > 0 ? NextShot + Options.ShotEvery : -1;
+			UE_LOG(LogCabTest, Display, TEXT("CabTest: picture at %.2f seconds"), Since);
 			GEngine->GameViewport->ConsoleCommand(TEXT("Shot"));
 		}
 		break;
@@ -515,6 +604,12 @@ void ACabTestRun::Tick(float DeltaSeconds)
 			RecordingPath = FPaths::ConvertRelativePathToFull(Written.Get());
 		}
 		UE_LOG(LogCabTest, Display, TEXT("%s"), *Late.Summary());
+		WarnAboutWindow();
+		if (Effects)
+		{
+			UE_LOG(LogCabTest, Display, TEXT("%s"), *LateAdverts.Summary(TEXT("adverts")));
+			UE_LOG(LogCabTest, Display, TEXT("%s"), *LateDetail.Summary(TEXT("detail")));
+		}
 		UE_LOG(LogCabTest, Display, TEXT("CabTest loading: detailed tower pieces read during the recording: %d"), City->PiecesRead() - PiecesReadBefore);
 		{
 			const FOutcome Outcome = RecordingOutcome(RecordingPath, IFileManager::Get().FileSize(*RecordingPath), BlockingLoads);

@@ -10,8 +10,10 @@ It needs Unreal 5.9.0. The scripts look for it in `UnrealEngine-5.9` in your hom
 |---|---|
 | Building the editor version, generating and testing on Linux | Works |
 | All three modes on Linux, unpackaged, for 15 to 35 seconds in a 1280 x 720 window | Works |
-| Packaging for Linux with `package.sh` | Works |
-| All three modes on Linux from the package, for 35 to 65 seconds in a 1920 x 1080 window | Works. These were trial runs and do not count |
+| The look (fog, adverts, neon, lights) on Linux, unpackaged, in all three modes on low and medium, and busy on high | Works |
+| Packaging for Linux with `package.sh`, with the look | Works |
+| All three modes on Linux from the package, with the look, on medium, for 35 to 65 seconds in a 1920 x 1080 window | Works. These were trial runs and do not count |
+| Drop at 1920 x 1080, and busy with Steam Deck traffic at 1280 x 800, from the package on low | Works, on the computer |
 | Anything on Windows | **Not tried** |
 | Anything on the Steam Deck | **Not tried** |
 | A recording that is fair to judge | **Not done** |
@@ -19,10 +21,12 @@ It needs Unreal 5.9.0. The scripts look for it in `UnrealEngine-5.9` in your hom
 ## 1. Generate the assets
 
 ```
-tools/engine_test/scene/generate.sh
+tools/engine_test/scene/generate.sh --pictures=FOLDER
 ```
 
-This builds the project, then makes 80 tower pieces, their simple versions, a cab and the materials in `Content/Generated`. It took about 4 minutes and used 840 MB. Unreal also keeps its own prepared copies in its shared cache. The same settings always make the same set. The last lines show a content number that you can compare.
+`FOLDER` holds the billboard pictures, each as `NAME/ad.png`. The names are `ascendant`, `halo_heights`, `gleam`, `lather_light`, `soft_landing`, `upward_academy`, `uncle_bao`, `last_call` and `constabulary`. The pictures are not in Git. Without `--pictures`, the billboards get plain coloured stand-ins and everything else works the same.
+
+This builds the project, then makes 80 tower pieces, their simple versions, the cars, the adverts, the building detail and the materials in `Content/Generated`. It took about 4 minutes and used 875 MB. Unreal also keeps its own prepared copies in its shared cache. The same settings always make the same set. The last lines show a content number that you can compare.
 
 The script limits memory to 18 GB and processors to 14 threads, and refuses to start with less than 20 GB of memory available. `settings.sh` has these numbers.
 
@@ -32,6 +36,8 @@ On Windows, from a command prompt, with `UNREAL` and `SCENE` as full paths:
 "%UNREAL%\Engine\Build\BatchFiles\Build.bat" CabEngineTestEditor Win64 Development -project="%SCENE%\CabEngineTest.uproject"
 "%UNREAL%\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "%SCENE%\CabEngineTest.uproject" -run=CabGenerate -unattended -nullrhi
 ```
+
+Add `-Pictures=FOLDER` there for the real pictures.
 
 You can also copy `Content/Generated` from Linux.
 
@@ -65,7 +71,9 @@ The packaged game is `Packaged/Linux/CabEngineTest.sh`. Its recordings go to `Pa
 | `-Seconds=N` | How long to record. Normally 65, or 35 for the drop, which cannot be longer |
 | `-Traffic=desktop` or `deck` | 80 near and 500 simple cars, or 40 and 200. Split screen shares them between the players. Normally `desktop` |
 | `-Quality=low`, `medium` or `high` | Unreal's own quality groups. Normally `medium` |
+| `-Effects=on` or `off` | `off` gives the plain scene without the look, to measure what the look costs. Normally `on` |
 | `-ShotAt=N` | Takes one picture after N seconds. This causes a slow frame, so do not use it for a real recording |
+| `-ShotEvery=N` | With `-ShotAt`: another picture every N seconds after the first |
 | `-windowed -ResX=1920 -ResY=1080` | Unreal's own options for the window |
 | `-stdout` | Shows the log in the terminal on Linux |
 
@@ -78,7 +86,7 @@ The three tests on the computer, and one on the Steam Deck:
 ./CabEngineTest.sh -CabTest=busy  -Quality=low -Traffic=deck -ResX=1280 -ResY=800 -stdout
 ```
 
-**Check the size.** The window can come out a little too small on a 1080p screen: one run was 1920 x 1048. If the `CabTest settings: window` line does not say 1920 x 1080, run it again. Unreal's `-fullscreen` option should avoid this, but it has not been tried here.
+**The size of the window.** On a 1080p screen, the desktop often makes the window 1920 x 1048 to leave room for its title bar. The game notices this before it records, and opens the window again without a title bar. If the size is still wrong, it prints `CabTest warning: the window is ...`. Do not use that recording: a smaller picture is easier to draw.
 
 **Before each drop, make sure that it reads from the drive.** Linux keeps files it has read lately in memory, so a repeated drop reads less from the drive. Restart the computer first, or close the game and drop its files from memory, from the `Packaged/Linux` folder:
 
@@ -92,12 +100,27 @@ On Windows, run `CabEngineTest.exe` with the same options. On the Steam Deck, al
 
 To try it without packaging, run `UnrealEditor` with the full path of `CabEngineTest.uproject`, `-game` and the same options. That is good for checking that it works, but not for judging speed. The first run is slow, because Unreal prepares the shaders and textures.
 
+## The look
+
+Everything here comes from `Config/scene.json` and is turned off by `-Effects=off`.
+
+- **Fog.** It follows the table of viewing distances in [the city doc](../../../docs/world/city.md): clear in the Halo, 2 km at the bottom of the Glassline, 600 m at the bottom of the Middles, about 180 m at the bottom of the Shade (the table says 200 m), and 64 to 87 m in the Sump (the table says 75 m). It hides the ground from every height. The fog moves its starting height with the camera, because Unreal's own fog puts a veil over everything when the camera is more than 655 m above it. On medium and high it is volumetric, so lamps light it. **Unreal's own medium has no volumetric fog. The scene turns it on**, because the game needs it. Low uses cheap fog that is just as thick, but lamps do not light it.
+- **Moving smog** around and behind the cab, stronger with speed, and smaller trails behind a few cars near the camera.
+- **Billboards** with the picture, the business name and a scrolling slogan. Those within 400 m of a camera move and the rest hold still. The brightest ones nearby get a real lamp.
+- **Neon and adverts** increase the lower you go. The exception is the Billboard Gorge in the Glassline. The busy flight passes through it from about 39 to 48 seconds, so record at least 60 seconds of busy.
+- **Headlights**, a few **police searchlights**, pipes, balconies, vents, ledges, walkways and cables, and a boxy cab.
+
+The `CabTest settings: effects` line shows which fog was used and how many lamps and dressed blocks there were. On low, ignore the two `r.VolumetricFog` numbers in it, because that fog is off.
+
+In the recording, `CabLook/GameThread/Blocks` and `CabLook/GameThread/Moving` are the time our own code spends on the look. In trial runs each took about 0.1 ms a frame, and `Blocks` about 0.2 ms in split screen. If they grow much, something is wrong in our code. `Plan`, `DressAdverts` and `DressDetail` are parts of `Blocks`. In split screen, a few single frames still take 1 to 3 ms there.
+
 ## What it prints
 
 The game waits until every block, shader and texture is ready and has stayed ready for 5 seconds. Then it records with Unreal's CSV profiler and quits. Look for these lines:
 
 - `CabTest settings:` what was really in use. Check these before you trust a number.
 - `CabTest late blocks:` how often a block within 400 m of a camera was not yet drawn at full detail. A frame rate alone cannot show this.
+- `CabTest late adverts:` and `CabTest late detail:` the same for the billboards, and for the signs and building detail. A few hundredths of a second is normal, because they are only added once their block is in sight. In trial runs the longest was 0.09 s when the computer was not disturbed. Much longer times mean that the city was emptier than it should be, so the recording is too easy.
 - `CabTest loading:` how many detailed tower pieces were read during the recording.
 - `CabTest recording: PATH` the file to give to `run.py frames`.
 
@@ -115,7 +138,7 @@ Any other code is a crash, or the game was stopped from outside: stopping `CabEn
 ## Reading the results
 
 - **Unreal's quality levels also lower the resolution.** The picture is drawn at 50% of the width and height on low, 71% on medium and 87% on high, then scaled up. So 1920 x 1080 on medium is really drawn at about 1363 x 767. Decide before the real recording whether check 2 means this or full resolution, and write which one it was in the result's `--note`. To measure full resolution, add `-ExecCmds="r.ScreenPercentage 100"` and check the `CabTest settings:` line.
-- **Low has no Lumen lighting. Low and medium have no Lumen reflections and no volumetric fog.** That is how Unreal 5.9 sets those levels.
+- **Low has no Lumen lighting. Low and medium have no Lumen reflections.** That is how Unreal 5.9 sets those levels. Fog is our own choice: see [The look](#the-look).
 - **A few late blocks are normal in level flight.** A block is first asked for when it comes within 400 m, which is also when it should be visible, so any loading time counts. Look at how long they were late. A fall looks 4 seconds ahead, so there it should be 0.
 - **Only the drop tests reading from the drive.** Each 350 m of height has its own 8 tower pieces, so a fall keeps reading new ones. Busy and split stay at nearly the same height and read very few.
 
@@ -125,13 +148,14 @@ Any other code is a crash, or the game was stopped from outside: stopping `CabEn
 - It **does not use World Partition**, Unreal's own system for large worlds. It loads blocks with its own small loader.
 - **The stand-in towers may be lighter or heavier than the final art.** They have 60,000 to 93,000 triangles each and three 2048 textures.
 - **The drop is a fairly light loading test.** Each 350 m of height has only 8 different tower pieces, so a whole fall reads 64 pieces, about 5 to 6 MB each second. A pass shows that the method works, not that a full city with many more different assets would load as smoothly.
-- There is no flying, collision, sound, police, GPS, rain, people or menus, so the work on the processor is lighter than in the real game.
-- Traffic is simple. Cars fly straight, pass through each other and can appear or disappear in view.
+- **The look is a quick likeness**, not final art. The smog trail is drawn as flat puffs. It does not flow around objects.
+- There is no flying, collision, sound, police chases, GPS, rain, people or menus, so the work on the processor is lighter than in the real game.
+- Traffic is simple. Cars keep to lanes along the canyons and never meet each other, the player, a tower, a walkway or an advert, but they fly straight and can appear or disappear in view.
 - Late blocks are about shapes. Textures can still sharpen a moment after a tower appears.
 
 ## Settings and tests
 
-Every number is in `Config/scene.json`. `outline_group_blocks` matters for speed: when one distant outline changes, Unreal works on its whole group again, so the groups must stay small. In the recording, `SceneCulling/NumUpdatedInstances` shows this work. It should average a few hundred, not thousands. After changing `seed`, `tower_layers`, `tower_variants` or `texture_px`, generate again.
+The numbers to adjust are in `Config/scene.json`. The shapes of the cab, the cars and the building detail are in the code that makes them, and so are small details of the lamps and puffs. `outline_group_blocks` matters for speed: when one distant outline changes, Unreal works on its whole group again, so the groups must stay small. In the recording, `SceneCulling/NumUpdatedInstances` shows this work. It should average a few hundred, not thousands. After changing `seed`, `tower_layers`, `tower_variants` or `texture_px`, generate again. Changes to the amount of neon, fog and light need no generating.
 
 After building, run the automatic tests with:
 

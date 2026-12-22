@@ -3,9 +3,10 @@
 #include "Engine/StreamableManager.h"
 #include "GameFramework/Actor.h"
 #include "Components/InstancedStaticMeshComponent.h"
-#include "SceneRules.h"
+#include "DressRules.h"
 #include "CityLoader.generated.h"
 
+class UMaterialInterface;
 class UStaticMesh;
 class UStaticMeshComponent;
 
@@ -17,8 +18,9 @@ class ACityLoader : public AActor
 	GENERATED_BODY()
 
 public:
-	// Puts outlines everywhere. False if the generated assets are missing.
-	bool Start(const CabTest::FSettings& InSettings, const CabTest::FSceneSettings& InScene);
+	// Puts outlines everywhere. False if the generated assets are missing. With Look, the light strips
+	// built into the towers are dead where that says so.
+	bool Start(const CabTest::FSettings& InSettings, const CabTest::FSceneSettings& InScene, const CabTest::FLookSettings* InLook);
 
 	void Update(const TArray<CabTest::FViewer>& Viewers);
 
@@ -60,9 +62,11 @@ private:
 	void Change(FBlockState& State, const CabTest::FBlock& Block, CabTest::EDetail Detail);
 	UInstancedStaticMeshComponent* OutlinesFor(const CabTest::FBlock& Block) const;
 	UInstancedStaticMeshComponent* MakeInstances(UStaticMesh* Mesh);
+	void UseStrips(UStaticMeshComponent* Component, int32 Asset) const;
 
 	CabTest::FSettings Settings;
 	CabTest::FSceneSettings Scene;
+	TOptional<CabTest::FLookSettings> Look;
 	FStreamableManager Streamable;
 	TArray<FBlockState> States;
 	CabTest::FBlock First;
@@ -72,6 +76,9 @@ private:
 	int32 ReadCount = 0;
 	TSet<int32> Reading; // Counted already, but not in memory yet
 	FString ProblemText;
+
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInterface>> Strips; // For the light strips on towers. The first is dead
 
 	// One for each group of blocks. See OutlineGroupOf.
 	UPROPERTY()

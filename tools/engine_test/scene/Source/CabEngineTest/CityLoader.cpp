@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInterface.h"
 #include "SceneAssets.h"
 
 using namespace CabTest;
@@ -18,10 +19,19 @@ namespace
 	}
 }
 
-bool ACityLoader::Start(const FSettings& InSettings, const FSceneSettings& InScene)
+bool ACityLoader::Start(const FSettings& InSettings, const FSceneSettings& InScene, const FLookSettings* InLook)
 {
 	Settings = InSettings;
 	Scene = InScene;
+	if (InLook)
+	{
+		Look = *InLook;
+		Strips.Add(LoadObject<UMaterialInterface>(nullptr, *LookPath(TEXT("MI_StripDead"))));
+		for (int32 I = 0; I < UE_ARRAY_COUNT(NeonColours); ++I)
+		{
+			Strips.Add(LoadObject<UMaterialInterface>(nullptr, *LookPath(FString::Printf(TEXT("MI_Strip_%d"), I))));
+		}
+	}
 	First = BlockAt(FVector(-Settings.CityHalfWidth, -Settings.CityHalfWidth, 0), Settings);
 	Size = {-2 * First.X, -2 * First.Y, FMath::RoundToInt32(Settings.CityHeight / Settings.BlockSize.Z)};
 	States.SetNum(Size.X * Size.Y * Size.Z);
@@ -73,6 +83,15 @@ UInstancedStaticMeshComponent* ACityLoader::MakeInstances(UStaticMesh* Mesh)
 	Component->SetStaticMesh(Mesh);
 	Component->RegisterComponent();
 	return Component;
+}
+
+void ACityLoader::UseStrips(UStaticMeshComponent* Component, int32 Asset) const
+{
+	constexpr int32 StripSlot = 1; // See MakeTower and MakeSimple
+	if (Look)
+	{
+		Component->SetMaterial(StripSlot, Strips[StripsWork(Asset, Settings, Scene, *Look) ? 1 + Asset % UE_ARRAY_COUNT(NeonColours) : 0]);
+	}
 }
 
 void ACityLoader::Request(FBlockState& State, const FBlock& Block, EDetail Detail)
@@ -143,6 +162,7 @@ void ACityLoader::Change(FBlockState& State, const FBlock& Block, EDetail Detail
 			MakePlain(Component);
 			Reading.Remove(Piece.Asset);
 			Component->SetStaticMesh(FindObjectChecked<UStaticMesh>(nullptr, *TowerPath(Piece.Asset)));
+			UseStrips(Component, Piece.Asset);
 			Component->SetWorldTransform(Piece.Place);
 			Component->RegisterComponent();
 			State.Components.Add(Component);
@@ -155,6 +175,7 @@ void ACityLoader::Change(FBlockState& State, const FBlock& Block, EDetail Detail
 			if (!Found)
 			{
 				Found = MakeInstances(FindObjectChecked<UStaticMesh>(nullptr, *SimplePath(Piece.Asset)));
+				UseStrips(Found, Piece.Asset);
 			}
 			Group = Found;
 		}

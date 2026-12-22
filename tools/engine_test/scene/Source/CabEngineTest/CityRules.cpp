@@ -1,46 +1,17 @@
 #include "CityRules.h"
 
+#include "Chance.h"
 #include "Dom/JsonObject.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Templates/Sorting.h"
-#include "Templates/TypeHash.h"
 
 namespace CabTest
 {
 	namespace
 	{
 		constexpr double KmhToMps = 1.0 / 3.6;
-
-		// ---- Chance ----
-
-		uint32 Hash(std::initializer_list<int32> Values)
-		{
-			uint32 Result = 0;
-			for (const int32 Value : Values)
-			{
-				Result = UE::Private::MurmurFinalize32(Result * 31 + uint32(Value) + 0x9e3779b9u);
-			}
-			return Result;
-		}
-
-		// A repeatable series of numbers. The same start always gives the same series.
-		struct FChance
-		{
-			uint32 State;
-
-			explicit FChance(std::initializer_list<int32> Values) : State(Hash(Values)) {}
-
-			// From 0 up to, but not including, 1.
-			double Next()
-			{
-				State += 0x9e3779b9u;
-				return UE::Private::MurmurFinalize32(State) / 4294967296.0;
-			}
-
-			double Between(double Low, double High) { return Low + (High - Low) * Next(); }
-		};
 
 		// ---- The city's size in blocks ----
 
@@ -90,7 +61,26 @@ namespace CabTest
 			}
 
 			double MaxSpeed() const { return 2 * MeanSpeed - MinSpeed; }
+
+			// How far above or below its centre the loop is, this far along it.
+			double Height(double Travelled) const { return LoopRise * FMath::Sin(UE_DOUBLE_TWO_PI * Travelled / Length); }
+
+			// Halfway along each side it swings out this far, close to the towers.
+			static double Swing(const FSettings& S) { return FMath::Max(0.0, S.CanyonMin / 2 - 2 * S.TowerClearanceMin); }
 		};
+
+		// The middles of the loops: busy, then the first and second player of split screen, who fly west
+		// and east of the Drop at different heights.
+		constexpr int32 LoopCount = 3;
+		FVector LoopCentre(int32 Which, const FSettings& S)
+		{
+			switch (Which)
+			{
+			case 0: return FVector(0, 0, S.BusyHeight > 0 ? S.BusyHeight : S.CityHeight / 2);
+			case 1: return FVector(-SplitBlocksAside * S.BlockSize.X, 0, 0.35 * S.CityHeight);
+			default: return FVector(SplitBlocksAside * S.BlockSize.X, 0, 0.6 * S.CityHeight);
+			}
+		}
 
 		FVector LoopPosition(double Time, const FVector& Centre, const FSettings& S)
 		{
@@ -113,15 +103,13 @@ namespace CabTest
 			const double OnStraight = FMath::Clamp(Along - Loop.Bend / 2, 0.0, Straight);
 			const double Angle = (Along - Loop.Bend / 2 - OnStraight) / Loop.Radius; // -45 to 45 degrees, 0 on the straight
 
-			// Halfway along each side it swings out, close to the towers.
-			const double Swing = FMath::Max(0.0, S.CanyonMin / 2 - 2 * S.TowerClearanceMin);
-			const double Out = Loop.Radius + Swing * FMath::Square(FMath::Sin(UE_DOUBLE_PI * Along / (Straight + Loop.Bend)));
+			const double Out = Loop.Radius + FLoop::Swing(S) * FMath::Square(FMath::Sin(UE_DOUBLE_PI * Along / (Straight + Loop.Bend)));
 			const double Forward = Loop.Radius + OnStraight + Out * FMath::Sin(Angle);
 			const double Inward = Loop.Radius - Out * FMath::Cos(Angle);
 
 			const double HalfX = LoopBlocks * S.BlockSize.X / 2;
 			const double HalfY = LoopBlocks * S.BlockSize.Y / 2;
-			const double Height = LoopRise * FMath::Sin(UE_DOUBLE_TWO_PI * Travelled / Loop.Length);
+			const double Height = Loop.Height(Travelled);
 			switch (Side)
 			{
 			case 0: return Centre + FVector(-HalfX + Forward, -HalfY + Inward, Height);
@@ -174,33 +162,19 @@ namespace CabTest
 		struct FPlace
 		{
 			double At = 0;
-			double Direction = 1; // -1 if it was turned back at the edge of the city
 			int32 Turn = 0;
 		};
 
 		FPlace Repeat(double Value, double Middle, double Period)
 		{
 			const double Turn = FMath::FloorToDouble((Middle - Value) / Period + 0.5);
-			return {Value + Turn * Period, 1, int32(Turn)};
+			return {Value + Turn * Period, int32(Turn)};
 		}
 
-		// A place outside the city is mirrored at its edge. That only ever brings it closer to a
-		// viewer who is inside.
-		double Mirror(double At, double Low, double High)
-		{
-			return At < Low ? 2 * Low - At : At > High ? 2 * High - At : At;
-		}
-
-		// Within Reach of the viewer.
+		// Within Reach of the viewer, or a little further where that would be outside the city.
 		FPlace Around(double Value, double Viewer, double Reach, double Low, double High)
 		{
-			const FPlace Place = Repeat(Value, Viewer, 2 * Reach);
-			const double Mirrored = Mirror(Place.At, Low, High);
-			if (Mirrored != Place.At)
-			{
-				return {Mirrored, -1, int32(Hash({Place.Turn, Place.At < Low}))};
-			}
-			return Place;
+			return Repeat(Value, FMath::Clamp(Viewer, Low + Reach, High - Reach), 2 * Reach);
 		}
 
 		// Between Inner and Outer from the viewer, on the side asked for if that is in the city.
@@ -214,6 +188,53 @@ namespace CabTest
 			}
 			Place.Turn = int32(Hash({Place.Turn, Side > 0}));
 			return Place;
+		}
+
+		// ---- Traffic lanes ----
+		// Every canyon has four lanes at each level, and two go each way. All the cars in one lane fly
+		// at one speed, so they never meet. Where canyons cross, each direction has its own levels.
+
+		constexpr int32 LanesAcross = 4;
+		constexpr double LaneSpacing = 16; // From the front of one car to the front of the next, at least
+
+		double WayOf(int32 Lane) { return Lane < LanesAcross / 2 ? 1 : -1; }
+
+		// How far a lane is from the middle of its canyon.
+		double LaneAside(int32 Lane, int32 Along, int32 Line, double Height, const FSettings& S)
+		{
+			const double Half = S.CanyonMin / 2;
+			for (int32 Which = 0; Which < LoopCount; ++Which)
+			{
+				// A flying loop fills the middle and the outer side of its canyons, so all the lanes there
+				// are on the inner side.
+				const FVector Centre = LoopCentre(Which, S);
+				const int32 FromCentre = Line - FMath::RoundToInt32(Centre[1 - Along] / S.BlockSize[1 - Along]);
+				if (FMath::Abs(FromCentre) == LoopBlocks / 2 && FMath::Abs(Height - Centre.Z) < LoopRise + LaneLevelGap)
+				{
+					return (FromCentre > 0 ? -1 : 1) * Half * (0.25 + 0.2 * Lane);
+				}
+			}
+			return WayOf(Lane) * Half * (Lane % 2 ? 0.8 : 1.0 / 3);
+		}
+
+		bool LaneIsClear(int32 Along, double Across, double Height, const FSettings& S)
+		{
+			FVector Middle(0, 0, Height);
+			Middle[1 - Along] = Across;
+			FVector Half = FVector(CabSize.Y, CabSize.Y, CabSize.Z) / 2;
+			Half[Along] = S.CityHalfWidth;
+			return !NearAFlight(FBox(Middle - Half, Middle + Half), 1, S);
+		}
+
+		// Puts Index 0 to Count - 1 in another order, so that the first few are already spread out.
+		int32 Shuffle(int32 Index, int32 Count, uint32 Shift)
+		{
+			int32 Step = FMath::Max(1, FMath::RoundToInt32(Count * 0.618));
+			while (FMath::GreatestCommonDivisor(Step, Count) != 1)
+			{
+				++Step;
+			}
+			return int32((int64(Index) * Step + Shift) % Count);
 		}
 
 		// ---- Loading ----
@@ -257,6 +278,7 @@ namespace CabTest
 			int32* Whole;
 			double Least;
 			double Most;
+			bool bMayBeMissing = false;
 		};
 	}
 
@@ -296,6 +318,7 @@ namespace CabTest
 			{TEXT("busy_top_speed_kmh"), &S.BusyTopSpeedKmh, nullptr, 1, 2000},
 			{TEXT("boost_speed_kmh"), &S.BoostSpeedKmh, nullptr, 1, 2000},
 			{TEXT("busy_loop_s"), &S.BusyLoop, nullptr, 1, 3600},
+			{TEXT("busy_height_m"), &S.BusyHeight, nullptr, 1, 10000, true},
 			{TEXT("tower_clearance_min_m"), &S.TowerClearanceMin, nullptr, 0, 1000},
 			{TEXT("tower_clearance_max_m"), &S.TowerClearanceMax, nullptr, 0, 1000},
 			{TEXT("drop_start_m"), &S.DropStart, nullptr, 1, 10000},
@@ -319,6 +342,10 @@ namespace CabTest
 		for (const FKey& Key : Keys)
 		{
 			const TSharedPtr<FJsonValue> Value = Json->TryGetField(Key.Name);
+			if (!Value && Key.bMayBeMissing)
+			{
+				continue;
+			}
 			if (!Value)
 			{
 				Error = FString::Printf(TEXT("%s is missing"), Key.Name);
@@ -366,6 +393,7 @@ namespace CabTest
 			{IsWhole(S.CityHeight / S.BlockSize.Z), TEXT("city_height_m must be a whole number of block_z_m")},
 			{IsWhole(S.CityHalfWidth / S.BlockSize.X) && IsWhole(S.CityHalfWidth / S.BlockSize.Y), TEXT("city_half_width_m must be a whole number of block_x_m and block_y_m")},
 			{S.CityHalfWidth > (SplitBlocksAside + LoopBlocks / 2) * S.BlockSize.GetMax(), TEXT("city_half_width_m is too small for the split-screen paths")},
+			{S.BusyHeight == 0 || (S.BusyHeight > 2 * LoopRise && S.BusyHeight < S.CityHeight - 2 * LoopRise), TEXT("busy_height_m does not keep the flight inside the city")},
 			{S.CanyonMax < FMath::Min(S.BlockSize.X, S.BlockSize.Y), TEXT("canyon_max_m leaves no room for towers in block_x_m and block_y_m")},
 			{S.DropShaftWidth <= S.CanyonMax * UE_DOUBLE_SQRT_2, TEXT("drop_shaft_width_m does not fit where two canyons of canyon_max_m cross")},
 			{S.DropRecord > S.DropAccelerate && DropLength < S.DropStart && S.DropStart <= S.CityHeight, TEXT("drop_record_s, drop_speed_mps and drop_start_m do not keep the fall inside the city")},
@@ -532,15 +560,65 @@ namespace CabTest
 		case EMode::Drop:
 			return DropCamera(Time, Settings);
 		case EMode::Split:
-		{
-			// Two separate loops, west and east of the Drop, at different heights.
-			const double Side = Player == 0 ? -1 : 1;
-			const double Height = Player == 0 ? 0.35 : 0.6;
-			return LoopCamera(Time, FVector(Side * SplitBlocksAside * Settings.BlockSize.X, 0, Height * Settings.CityHeight), Settings);
-		}
+			return LoopCamera(Time, LoopCentre(Player == 0 ? 1 : 2, Settings), Settings);
 		default:
-			return LoopCamera(Time, FVector(0, 0, Settings.CityHeight / 2), Settings);
+			return LoopCamera(Time, LoopCentre(0, Settings), Settings);
 		}
+	}
+
+	bool NearAFlight(const FBox& Box, double Clearance, const FSettings& Settings)
+	{
+		// The cab is ahead of the camera and below it. Its half diagonal is 3 m. On a bend it is up to
+		// 2 m further out than the camera was at the same place.
+		const double Ahead = Settings.CameraBack + CabSize.Size() / 2;
+		const double Aside = CabSize.Size2D() / 2 + 1 + Clearance;
+		const double Below = Settings.CameraUp + CabSize.Z + Clearance;
+		const double Above = 1 + Clearance;
+
+		const FLoop Loop(Settings);
+		const double Swing = FLoop::Swing(Settings);
+		const double Cut = Loop.Radius * (1 - UE_DOUBLE_INV_SQRT_2); // How far the middle of a bend is from both canyons' middles
+		for (int32 Which = 0; Which < LoopCount; ++Which)
+		{
+			const FVector Centre = LoopCentre(Which, Settings);
+			if (Box.Min.Z > Centre.Z + LoopRise + Above || Box.Max.Z < Centre.Z - LoopRise - Below)
+			{
+				continue;
+			}
+			for (int32 Side = 0; Side < 4; ++Side)
+			{
+				// The box as this side sees it: Forward from the corner where it starts, and Inward from
+				// the middle of its canyon towards the middle of the loop. See LoopPosition.
+				const int32 Along = Side % 2;
+				const double Way = Side < 2 ? 1 : -1;
+				const double In = Side == 0 || Side == 3 ? 1 : -1;
+				const double HalfAlong = LoopBlocks * Settings.BlockSize[Along] / 2;
+				const double HalfAcross = LoopBlocks * Settings.BlockSize[1 - Along] / 2;
+				const auto Seen = [](double A, double B, double Sign, double From) { return FDoubleRange(FMath::Min(A * Sign, B * Sign) + From, FMath::Max(A * Sign, B * Sign) + From); };
+				const FDoubleRange Forward = Seen(Box.Min[Along] - Centre[Along], Box.Max[Along] - Centre[Along], Way, HalfAlong);
+				const FDoubleRange Inward = Seen(Box.Min[1 - Along] - Centre[1 - Along], Box.Max[1 - Along] - Centre[1 - Along], In, HalfAcross);
+
+				const double Straight = Loop.Straight[Along];
+				const double Start = Side / 2 * (Loop.Straight[0] + Loop.Straight[1]) + Along * Loop.Straight[0] + Side * Loop.Bend; // Travelled at the middle of the corner
+				const double Bend = Loop.Bend / 2;
+				const auto Meets = [&](double From, double To, double Outer, double Inner, double FromHeight, double ToHeight)
+				{
+					// The height only rises or only falls along one side, so its ends are its limits.
+					return Forward.GetUpperBoundValue() > From - Clearance && Forward.GetLowerBoundValue() < To + Ahead + Clearance
+						&& Inward.GetUpperBoundValue() > Outer - Aside && Inward.GetLowerBoundValue() < Inner + Aside
+						&& Box.Max.Z > Centre.Z + FMath::Min(FromHeight, ToHeight) - Below && Box.Min.Z < Centre.Z + FMath::Max(FromHeight, ToHeight) + Above;
+				};
+				const auto OnStraight = [&](double Place) { return Loop.Height(Start + Bend + FMath::Clamp(Place - Loop.Radius, 0.0, Straight)); };
+				const double End = Loop.Radius + Straight;
+				if (Meets(Cut, Loop.Radius, 0, Cut, Loop.Height(Start), Loop.Height(Start + Bend))
+					|| Meets(Loop.Radius, End, -Swing, 0, OnStraight(Forward.GetLowerBoundValue() - Ahead - Clearance), OnStraight(Forward.GetUpperBoundValue() + Clearance))
+					|| Meets(End, End + Loop.Radius - Cut, 0, Cut + Ahead, Loop.Height(Start + Bend + Straight), Loop.Height(Start + 2 * Bend + Straight)))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	FTrafficCounts TrafficCounts(EMachine Machine, int32 ViewerCount, const FSettings& Settings)
@@ -553,76 +631,107 @@ namespace CabTest
 
 	FTrafficCar TrafficAt(int32 Index, double Time, const FViewer& Viewer, const FTrafficCounts& Counts, const FSettings& Settings)
 	{
-		// Cars fly level along canyons. Every canyon is clear for half its least width each side of
-		// its middle, at every height, so a car that keeps to that never meets a tower.
-		constexpr double WallGap = 2;
-		constexpr int32 Lines = 3; // Simple cars use the three nearest canyons in each direction
-		const double LaneReach = Settings.CanyonMin / 2 - WallGap;
-		const double CityEdge = Settings.CityHalfWidth;
+		// Each car is one place in one lane, and no two cars share a place. Lanes, not chance, keep
+		// them apart, so this needs no list of the other cars.
+		constexpr double LevelsApart = 2 * LaneLevelGap; // From one level to the next in the same direction
+		const double Edge = Settings.CityHalfWidth;
+		const double Top = Settings.CityHeight;
+		const double Near = Settings.NearTraffic;
 		const FVector& P = Viewer.Position;
+		const uint32 Shift = Hash({Settings.Seed}) >> 1;
 
-		FChance Chance({Settings.Seed, Index});
-		int32 Along = Chance.Next() < 0.5 ? 0 : 1; // The axis it flies along
-		const double Way = Chance.Next() < 0.5 ? -1 : 1;
-		const double Lane = Way * LaneReach * Chance.Next(); // Each direction has its own side
-		const double Speed = Way * KmhToMps * Chance.Between(Settings.TrafficMinSpeedKmh, Settings.TrafficMaxSpeedKmh);
-		const double Start = Chance.Next();
-		const double StartHeight = Chance.Next();
-		const double Choice = Chance.Next();
-		const double Side = Chance.Next() < 0.5 ? -1 : 1;
-
-		int32 Line;
+		int32 Along = 0; // The axis it flies along
+		int32 Line = 0;  // Which canyon, counted in blocks from the middle of the city
+		int32 Lane = 0;
+		int32 Guest = 0;
+		double Speed = 0;
 		FPlace Forward;
 		FPlace Height;
 		if (Index < Counts.Near)
 		{
-			// The canyon the viewer is in. Where two cross, cars change over at different moments.
-			const auto NearestLine = [&](int32 Axis) { return FMath::RoundToInt32(P[Axis] / Settings.BlockSize[Axis]); };
-			const auto FromLine = [&](int32 Axis) { return FMath::Abs(P[Axis] - NearestLine(Axis) * Settings.BlockSize[Axis]); };
+			// The canyon the viewer is in, in a box that fits in the range for any viewer in a canyon.
 			const double HalfCanyon = Settings.CanyonMax / 2;
-			if (FromLine(1 - Along) > Choice * HalfCanyon && FromLine(Along) <= HalfCanyon)
-			{
-				Along = 1 - Along;
-			}
-			Line = NearestLine(1 - Along);
-
-			// A box that fits in the range for any viewer who is in a canyon.
-			const double Reach = FMath::Sqrt(FMath::Max(1.0, FMath::Square(Settings.NearTraffic) - FMath::Square(HalfCanyon + LaneReach)));
-			const double ReachUp = 0.4 * Reach;
+			const double Reach = FMath::Sqrt(FMath::Max(1.0, FMath::Square(Near) - FMath::Square(HalfCanyon + 0.45 * Settings.CanyonMin)));
 			const double ReachAlong = FMath::Sqrt(1 - 0.4 * 0.4) * Reach;
-			Forward = Around(Start * 2 * ReachAlong + Speed * Time, P[Along], ReachAlong, -CityEdge, CityEdge);
-			Height = Around(StartHeight * 2 * ReachUp, P.Z, ReachUp, 0, Settings.CityHeight);
+			const int32 Levels = FMath::Max(1, FMath::FloorToInt32(2 * 0.4 * Reach / LevelsApart));
+			const int32 InEachLane = FMath::DivideAndRoundUp(Counts.Near, Levels * LanesAcross);
+			const int32 Slot = Shuffle(Index, Levels * LanesAcross * InEachLane, Shift);
+			const int32 OwnLevel = Slot / LanesAcross % Levels;
+			Lane = Slot % LanesAcross;
+
+			// Where the viewer's own flight crosses a lane, its cars are guests in the next lane above or
+			// below. Guests fly in the gaps between the cars that belong there.
+			const int32 NearestLine[] = {FMath::RoundToInt32(P.X / Settings.BlockSize.X), FMath::RoundToInt32(P.Y / Settings.BlockSize.Y)};
+			const double FromLine[] = {FMath::Abs(P.X - NearestLine[0] * Settings.BlockSize.X), FMath::Abs(P.Y - NearestLine[1] * Settings.BlockSize.Y)};
+			int32 Level = OwnLevel;
+			for (const int32 Try : {0, 1, 2})
+			{
+				Guest = Try;
+				Level = (OwnLevel + (Try == 0 ? 0 : Try == 1 ? 1 : Levels - 1)) % Levels;
+				// Where two canyons cross, the levels change over at different moments.
+				Along = Level % 2;
+				if (FromLine[1 - Along] > FChance({Settings.Seed, 1, Level}).Next() * HalfCanyon && FromLine[Along] <= HalfCanyon)
+				{
+					Along = 1 - Along;
+				}
+				Line = NearestLine[1 - Along];
+				Height = Around(FirstLaneLevel + Level * LevelsApart, P.Z, Levels * LevelsApart / 2, 0, Top);
+				if (LaneIsClear(Along, Line * Settings.BlockSize[1 - Along] + LaneAside(Lane, Along, Line, Height.At, Settings), Height.At, Settings))
+				{
+					break;
+				}
+			}
+
+			FChance Chance({Settings.Seed, 2, Level, Lane});
+			Speed = WayOf(Lane) * KmhToMps * Chance.Between(Settings.TrafficMinSpeedKmh, Settings.TrafficMaxSpeedKmh);
+			const double Place = (Slot / (LanesAcross * Levels) + Guest / 3.0) / InEachLane;
+			Forward = Around((Chance.Next() + Place) * 2 * ReachAlong + Speed * Time, P[Along], ReachAlong, -Edge, Edge);
 		}
 		else
 		{
-			// A box that fits in the outer range, less a slice through the viewer as thick as the
-			// inner range. Two kinds of car fill the rest evenly: those ahead or behind, and those
-			// above or below.
-			const double Inner = Settings.NearTraffic;
+			// Two kinds of car fill the outer range evenly: four fifths are ahead or behind, and the
+			// rest are above or below. They use the three nearest canyons in each direction. There are
+			// places for 1300 and 800 of them, and more cars than that would share.
+			constexpr int32 Lines = 3;
+			constexpr int32 AboveShare = 5;
+			const int32 Far = Index - Counts.Near;
+			const bool bAbove = Far % AboveShare == 0;
 			const double ReachAlong = 0.7 * Settings.SimpleTraffic;
-			const double ReachUp = 0.5 * Settings.SimpleTraffic;
-			const double AheadShare = (ReachAlong - Inner) * ReachUp;
-			const double AboveShare = Inner * (ReachUp - Inner);
-			const double Across = Settings.BlockSize[1 - Along];
-			Line = FMath::RoundToInt32(Repeat(FMath::FloorToDouble(Lines * Chance.Next()), P[1 - Along] / Across, Lines).At);
-			if (Choice * (AheadShare + AboveShare) < AheadShare)
+			const int32 Levels = FMath::Max(1, FMath::FloorToInt32((bAbove ? 0.5 * Settings.SimpleTraffic - Near : 0.5 * Settings.SimpleTraffic) / LevelsApart));
+			int32 Slot = Shuffle(bAbove ? Far / AboveShare : Far - Far / AboveShare - 1, 2 * 2 * LanesAcross * Lines * Levels, Shift);
+			const bool bSide = Slot % 2 == 1;
+			const double Side = bSide ? 1 : -1;
+			Slot /= 2;
+
+			// Both sides belong to one lane, because at the edge of the city both may be on one side.
+			FChance Chance({Settings.Seed, bAbove ? 3 : 4, Slot});
+			Along = Slot % 2;
+			Lane = Slot / 2 % LanesAcross;
+			const int32 LineSlot = Slot / (2 * LanesAcross) % Lines;
+			const int32 Level = Slot / (2 * LanesAcross * Lines);
+			Line = FMath::RoundToInt32(Repeat(LineSlot, P[1 - Along] / Settings.BlockSize[1 - Along], Lines).At);
+			Speed = WayOf(Lane) * KmhToMps * Chance.Between(Settings.TrafficMinSpeedKmh, Settings.TrafficMaxSpeedKmh);
+			const double Start = Chance.Next() + (bSide ? 0.5 : 0);
+			const double LevelHeight = FirstLaneLevel + Along * LaneLevelGap + Level * LevelsApart;
+			if (bAbove)
 			{
-				Forward = Beyond(Start * (ReachAlong - Inner) + Speed * Time, P[Along], Inner, ReachAlong, Side, -CityEdge, CityEdge);
-				Height = Around(StartHeight * 2 * ReachUp, P.Z, ReachUp, 0, Settings.CityHeight);
+				Forward = Around(Start * 2 * Near + Speed * Time, P[Along], Near, -Edge, Edge);
+				Height = Beyond(LevelHeight, P.Z, Near, Near + Levels * LevelsApart, Side, 0, Top);
 			}
 			else
 			{
-				Forward = Around(Start * 2 * Inner + Speed * Time, P[Along], Inner, -CityEdge, CityEdge);
-				Height = Beyond(StartHeight * (ReachUp - Inner), P.Z, Inner, ReachUp, Side, 0, Settings.CityHeight);
+				const double Inner = Near + LaneSpacing; // Clear of those above and below, which may be in the same lane
+				Forward = Beyond(Start * (ReachAlong - Inner) + Speed * Time, P[Along], Inner, ReachAlong, Side, -Edge, Edge);
+				Height = Around(LevelHeight, P.Z, Levels * LevelsApart / 2, 0, Top);
 			}
 		}
 
 		FTrafficCar Car;
 		Car.Position[Along] = Forward.At;
-		Car.Position[1 - Along] = Mirror(Line * Settings.BlockSize[1 - Along] + Lane, -CityEdge, CityEdge);
+		Car.Position[1 - Along] = Line * Settings.BlockSize[1 - Along] + LaneAside(Lane, Along, Line, Height.At, Settings);
 		Car.Position.Z = Height.At;
-		Car.Velocity[Along] = Speed * Forward.Direction;
-		Car.Trip = int32(Hash({Along, Line, Forward.Turn, Height.Turn}));
+		Car.Velocity[Along] = Speed;
+		Car.Trip = int32(Hash({Along, Line, Forward.Turn, Height.Turn, Guest}));
 		return Car;
 	}
 }
