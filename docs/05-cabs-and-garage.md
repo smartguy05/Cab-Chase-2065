@@ -30,6 +30,8 @@ Stats run from 1 to 10. **Low profile** is how little attention the cab attracts
 
 Wasp, Brick and Longboat also need reputation with a faction. The Comet goes on sale once you beat Tolliver in mission 9. The Special arrives with Varga in mission 16.
 
+Every cab needs its own visible damage. See [visible damage](02-gameplay-systems.md#visible-damage).
+
 ## Upgrades
 
 Five tracks, three tiers each. Each tier adds 1 to a stat, up to a maximum of 10.

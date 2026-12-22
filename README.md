@@ -1,4 +1,4 @@
-# Cab Chase 2065
+# Cab Chase 2165
 
 You fly a cab for criminals in a city a thousand floors tall. Pick up the bad guy, keep the police from working out who is in your back seat, and get away when they do.
 
@@ -13,8 +13,13 @@ You fly a cab for criminals in a city a thousand floors tall. Pick up the bad gu
 | [03 The city](docs/03-city.md) | The five layers, districts, shortcuts, hazards |
 | [04 Characters and story](docs/04-characters-and-story.md) | The cabbie, the crew, the fares, the police, the campaign |
 | [05 Cabs and garage](docs/05-cabs-and-garage.md) | Cabs, upgrades, accessories, paint |
-| [06 Plan and decisions](docs/06-plan-and-decisions.md) | Open decisions, what to detail next, when we can start building |
+| [06 Plan and decisions](docs/06-plan-and-decisions.md) | Settled and open decisions, what to detail next, when we can start building |
+| [07 Exploration and progress](docs/07-exploration-and-progress.md) | GPS, free flight, route lessons, hidden things, experience, achievements |
+| [08 Radio, voice and sound](docs/08-radio-voice-and-sound.md) | Radio stations, voice direction, script format |
+| [09 Art, production and Steam](docs/09-art-production-and-steam.md) | Visual style, what is made where, asset rules, Steam |
 
-**Review site:** [`review-site/index.html`](review-site/index.html) presents all of this in one page, with places to answer questions and leave notes. After changing the docs, rebuild it with `python3 review-site/build.py`.
+**Review pages:** [round 2](review-site/round-2.html) covers only what is new or undecided. [Round 1](review-site/round-1.html) is a snapshot of the first draft.
 
-Everything here is a first proposal. Names are working names, and numbers are starting points for tuning that have not been tested.
+The characters, districts, missions and cabs are approved. Numbers are untested starting points, and anything marked *Proposed* is waiting for a decision.
+
+The repository keeps its original name, Cab-Chase-2065.

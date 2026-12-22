@@ -4,6 +4,8 @@
 
 The city of Plumb is a thousand floors tall. The top gets sunlight, and the bottom gets whatever falls. You are Dell Marrow, a disgraced pilot driving for Last Call Cabs, a company whose customers are all wanted for something. Each job is a getaway: collect the fare, look like an ordinary cab for as long as you can, and disappear into the city when that stops working.
 
+**Year:** 2165. **Built for:** PC with a gamepad, with a Steam release possible later. **Made by:** one person, as a hobby.
+
 ## What makes it different
 
 1. **You can win by driving well or by driving badly.** Blending into traffic is as valid as flying flat out. Most good runs use both.
@@ -11,6 +13,8 @@ The city of Plumb is a thousand floors tall. The top gets sunlight, and the bott
 3. **The passenger changes the ride.** Every fare has a quirk that alters how you must fly. A jewel thief's loot sets off scanners. A chemist's cargo must not be shaken.
 
 Use these to settle arguments. A feature that supports none of them should probably be cut.
+
+The city is **one seamless open world**. Between jobs you can switch off your roof light and fly anywhere, to explore, learn shortcuts and find hidden things. The cab also **shows its damage** as it builds up, so a bad night is visible from the outside.
 
 ## Core loop
 
@@ -50,8 +54,11 @@ Funny, grubby and fast. The criminals are colourful and the police are competent
 |---|---|
 | Single-player story campaign, 18 missions | Multiplayer |
 | Repeatable side jobs | Leaving the cab on foot |
-| 5 city layers, 13 districts | Player-fired weapons |
+| One seamless city: 5 layers, 13 districts | Player-fired weapons |
 | 6 cabs, 5 upgrade tracks, 14 accessories | Real-money purchases |
-| 12 fares with quirks, plus 2 special story passengers | Procedurally generated city |
+| 12 fares with quirks, plus 2 special story passengers | A randomly generated city |
+| Free flight, 100 hidden things, 30 achievements | Consoles and phones |
+| GPS navigation, 10 radio stations, full voice acting | |
+| Steam features: achievements, cloud saves, controller support | |
 
-Before any of that, we would build one mission in one small area to prove the flying and chasing are fun. See the [plan](06-plan-and-decisions.md).
+The whole game is detailed on paper before any code. When building starts, the first thing built is one mission in one small area, to prove the flying and chasing are fun. See the [plan](06-plan-and-decisions.md).

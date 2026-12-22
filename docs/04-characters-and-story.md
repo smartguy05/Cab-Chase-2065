@@ -2,7 +2,7 @@
 
 ## Background
 
-The year is 2065 *After Lift*, counted from the day the grid was first switched on. (This makes "2065" the far future. See decision D1.)
+The year is 2165. The lift grid was switched on in 2078, and the city has been climbing ever since. Nobody planned for it to carry this much, or to run this long.
 
 Six years ago, tram Line 9 fell from the Middles and killed 212 people. The inquiry blamed the pilot, Dell Marrow. In truth **Ascendant Lift**, the company that runs the grid, had secretly tested cutting power to the lower city. The grid is wearing out. Their plan is **the Cut**: switch off lift to everything below floor 350, permanently, so that the Halo stays up.
 
@@ -16,7 +16,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 - **Now:** Last Call is the only firm that will hire Dell, because its customers cannot be choosy.
 - **Personality:** dry, stubborn, kind when nobody is looking.
 - **Wants:** to pay the rent. **Needs:** to learn what happened, and forgive themself.
-- Dell's look and voice could be selectable (decision D7), so these docs use "they".
+- Dell's story is fixed, but the player picks their look and voice, so these docs use "they".
 
 ### Nana Quill, dispatcher
 - **Age:** 71. Runs Last Call from the back of a noodle shop.
@@ -33,7 +33,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 ### Tick, the cab's meter
 - **What:** a fare meter with a legal obligation to itemise everything, including crimes.
 - **Personality:** prim, precise, slowly becoming an accomplice.
-- **Role in play:** tells the player *why* Heat or ID went up. "Leaving a designated lane. Witnessed. How embarrassing."
+- **Role in play:** is the voice of the GPS, and tells the player *why* Heat or ID went up. "Leaving a designated lane. Witnessed. How embarrassing."
 
 ## The fares
 
@@ -123,7 +123,7 @@ Eighteen missions in four acts. Each early mission teaches one thing.
 | 17 | Favours | Three fares you choose | Glassline | Picking allies and their assists | Breaking the Halo's cordon |
 | 18 | All the Way Up | Hask | Sump to Halo | Every layer, every skill | Get Hask to the council hall before the Cut |
 
-**Ending choice (proposed):** broadcast the truth and stay an outlaw, or trade it quietly for Dell's name and licence. Both stop the Cut. Only the broadcast brings down Ascendant.
+**Ending choice:** broadcast the truth and stay an outlaw, or trade it quietly for Dell's name and licence. Both stop the Cut. Only the broadcast brings down Ascendant.
 
 ## Example mission in detail: 3, The Withdrawal
 
@@ -142,4 +142,4 @@ This is the level of detail every mission needs before we build it. It is also t
 - **Fails if:** boxed in, wrecked, or the chute is missed three times.
 - **Base pay:** 800. **Target time:** 5:30.
 - **Bonus goal:** catch some of the falling cash, +150.
-- **Unlocks:** the Shade, and side jobs for the Understory.
+- **Unlocks:** side jobs for the Understory, and the rubbish chutes lesson.

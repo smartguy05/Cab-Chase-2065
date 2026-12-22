@@ -1,0 +1,86 @@
+# 08 Radio, voice and sound
+
+All audio is made on your own computer, using the AI tools installed there. The cloud side of the project writes the scripts, lists and direction. See [who makes what, and where](09-art-production-and-steam.md#who-makes-what-and-where).
+
+## Radio stations
+
+Ten stations, two based in each layer. Signals spill over into the layers above and below, so what you can hear changes as you climb and fall. Near the edge of its range a station crackles and another bleeds in.
+
+| Station | Based in | Heard on floors | Music | Host and character |
+|---|---|---|---|---|
+| **Halo Classical** | Halo | 780–1,000 | Strings and piano | Perpetua Vale, who has never been below floor 800 and is proud of it |
+| **The Terrace** | Halo | 700–1,000 | Lounge and soft jazz | High-society gossip, often about your passengers |
+| **Ledger FM** | Glassline | 560–900 | Clean electronic | Market news read with rising panic |
+| **Adstream** | Glassline | 500–850 | Techno made from jingles | No host. Every song turns out to be an advert |
+| **Noodle Heights 88** | Middles | 300–680 | Funk and soul | Uncle Bao takes calls and argues with all of them |
+| **Tramline** | Middles | 250–620 | Old favourites | Tram delays, dedications, and a minute's silence for Line 9 |
+| **Lantern Bass** | Shade | 80–420 | Heavy club music | DJ Moth, who only whispers |
+| **Radio Understory** | Shade | 60–450 | Dub and hip-hop | Coded messages for smugglers, which hint at side jobs |
+| **Old World Radio** | Sump | 0–250 | Rock and roll, newly written | An automatic station still running from before lift |
+| **The Drip** | Sump | 0–180 | Slow ambient | A hermit reading other people's lost post |
+
+At least two stations can be heard at any height, and up to four where layers overlap. Finding a station's Pirate Booster makes it available everywhere.
+
+**How the radio behaves:**
+
+- Stations keep playing when you are not listening, so changing back does not restart the song.
+- Hosts mention what you did: a chase, a crash, a mission just finished.
+- Police announcements cut in from Heat level 3.
+- Music dips when Tick or a passenger is talking.
+- The radio can be switched off. A separate chase score fades in during pursuits, and can be switched off too.
+
+**First target for each station:** 6 songs, 10 host lines, 3 adverts or jingles and 4 lines that react to the story. That is 60 songs in total. Adstream has no host, so its 10 lines are extra adverts.
+
+## Voices
+
+Fully voiced, using AI voice tools on your computer.
+
+| Character | Voice direction |
+|---|---|
+| **Dell**, two or more versions | Dry, tired, warm underneath. Never shouts unless falling |
+| **Nana Quill** | Low, unhurried. Sounds like a hug and a threat |
+| **Ozzie Fen** | Quick and bright, trips over words when excited |
+| **Tick** | Precise and prim. Very slightly robotic. Best comic timing in the game |
+| **Benny Two-Coats** | Nervous and breathless, laughs at the wrong time |
+| **Madame Oriel** | Grand accent that slips when she is frightened |
+| **Astrid and Anders** | Hers is flat and controlled, his is loud and delighted |
+| **Big Lull** | Very deep and gentle. Sings |
+| **Sixpence** | Toy speaker, cheerful, a little broken |
+| **Father Grin** | Smooth and kindly, always selling |
+| **Dr. Sorrel** | Calm, clipped, exhausted |
+| **Old Marguerite** | Thin, sweet, completely certain |
+| **Wren Adair** | Fast and guarded, half laughing |
+| **Nobody** | Several voices, changing with each face |
+| **Councillor Pell** | Rich public voice, cracks in private |
+| **Tobias Hask** | Rusty from years of not talking |
+| **Inspector Varga** | Quiet and exact. The calmest person in every chase |
+| **Sergeant Tolliver** | Sports-star confidence |
+| **The Foreman** | Polite call-centre calm |
+| **Cassian Roe** | Reasonable, patient, chilling |
+
+**Rules for AI voices:**
+
+1. Use original voices. Never copy a real person's voice without their permission.
+2. Check that each tool's licence allows its output in a game that is sold. Some free models do not.
+3. Keep a record for each file: tool, version, voice, settings and script line. You need it to redo a line later and for Steam's AI disclosure.
+4. All lines are recorded before release. Nothing is generated while the game runs.
+
+## Script format
+
+Each spoken line gets an ID, so text, audio and subtitles stay matched.
+
+| Line ID | Who | When | Text | Direction |
+|---|---|---|---|---|
+| `M03_ASTRID_010` | Astrid | Bag of cash bursts | "That was the *rent*, Anders." | Flat |
+| `GPS_TICK_004` | Tick | Leaves the route | "That is not the route. That is a laundry." | Prim |
+| `RAD_NH88_021` | Uncle Bao | After mission 3 | "If you're missing money over Tangle Market, no you're not." | Delighted |
+
+The full script is its own document, still to be written.
+
+## Sound effects
+
+Engine and thruster sounds for each cab, changing with speed, damage and lift strength. Wind, traffic, tower hum and crowd noise for each layer. Police sirens that tell you which unit is behind you. Damage sounds that match the [visible damage](02-gameplay-systems.md#visible-damage) stages.
+
+## Options
+
+Separate volumes for voice, music, radio, effects and GPS. Subtitles on by default, with speaker names and adjustable size.

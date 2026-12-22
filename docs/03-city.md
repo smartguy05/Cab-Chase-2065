@@ -2,7 +2,7 @@
 
 ## Plumb
 
-Plumb is one continuous city of towers, bridges and shafts. People measure it in floors, from 0 at the old ground to 1,000 at the top. Nothing this tall could stand unaided. The **lift grid** carries much of the towers' weight and keeps every vehicle in the air. It is ancient, nobody fully understands it, and it is failing.
+Plumb is one continuous city of towers, bridges and shafts. People measure it in floors, from 0 at the old ground to 1,000 at the top. Nothing this tall could stand unaided. The **lift grid** carries much of the towers' weight and keeps every vehicle in the air. It was switched on in 2078 and designed to last fifty years. It is now 87 years old, the company that runs it guards its records, and it is failing.
 
 Two rules hold everywhere:
 
@@ -111,6 +111,8 @@ The best escapes change layer, so these are landmarks players should learn.
 | **Gate Nine** | Glassline to Halo | Official checkpoint. Bluff, sneak or smash |
 | **Service spine** | Sump to Halo | Sealed maintenance shaft, opened late in the story |
 
+Each route is taught in the story and has a short optional lesson that explains why it is worth knowing. See [route lessons](07-exploration-and-progress.md#route-lessons). The GPS never suggests an unofficial route.
+
 ## Alley types
 
 A reusable set of building blocks for level design:
@@ -125,6 +127,11 @@ A reusable set of building blocks for level design:
 
 ## How it is divided up
 
-**Proposed:** build the city as separate district maps instead of one seamless world. Each story mission uses one or two maps, and each map includes a shaft or drop so it still feels vertical. Side jobs reuse the same maps at different times and in different weather. This keeps the work achievable while the city still feels connected. It is decision D2 in the [plan](06-plan-and-decisions.md).
+**Decided:** the city is one seamless open world with no loading screens between districts or layers. Missions, side jobs and free flight all happen in the same city.
+
+- **Proposed size:** 3 km across each way and about 3.5 km tall (decision D17). At 200 km/h that is just under a minute to cross.
+- **Built in district blocks.** Each of the 13 districts is designed and finished as its own block, then joined to its neighbours. Generic towers and lanes fill the space between them.
+- **Only what is nearby is fully loaded.** Distant towers use simple versions. The view straight down the Drop is the hardest case, so it is tested first.
+- **Missions borrow the city.** A mission can close a route, add traffic or change the weather, then puts everything back afterwards.
 
 **Variations for replay:** smog night, ad blackout, tram strike, festival, acid rain, lift brownout.

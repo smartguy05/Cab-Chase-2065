@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cab Chase 2165 round two</title>
+<meta name="claude:search" content="Short review page for the second draft of the Cab Chase 2165 game design. Lists only new and changed features, such as GPS, free flight, radio stations and Steam plans, with seven open questions. Answer, mark each item keep, change or cut, add notes and suggestions, then copy it all as text. Yellow and plum, text led. Also a changelog or feedback form.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+<style>
+:root{color-scheme:light;--plum:#34102f;--paper:#fff6e6;--sign:#ffd21f;--teal:#0f8f86}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--plum);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4.2vw,42px)}h3{font-size:21px;font-weight:800;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}ul{padding-left:20px;margin:0 0 12px;max-width:66ch}li{margin:4px 0}
+.band{padding:clamp(36px,5vw,68px) max(5vw,16px)}.in{max-width:1160px;margin:auto}.sub{font-size:19px}
+.two{display:grid;gap:36px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.dark{background:var(--plum);color:#fff}.y{background:var(--sign)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,select,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}.dark :focus-visible,#tray :focus-visible{outline-color:var(--sign)}
+.btn{min-height:46px;padding:9px 20px;border:0;border-radius:8px;background:var(--plum);color:#fff;font-weight:800;text-decoration:none;display:inline-flex;align-items:center}
+.btn.s{background:var(--sign);color:var(--plum)}.btn.g{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+textarea,select{width:100%;background:#fff;color:var(--plum);border:2px solid var(--plum);border-radius:8px;padding:10px 12px;min-height:46px}textarea{min-height:88px;resize:vertical;display:block}
+.fb{margin-top:12px}.fb summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer;box-shadow:inset 0 0 0 1.5px currentColor}
+.fb summary::-webkit-details-marker{display:none}.fb.on summary{background:var(--sign);color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--plum)}
+.fb .p{padding:12px 0 4px;display:grid;gap:10px;max-width:520px}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border-radius:8px;border:0;background:#fff;color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--plum);font-weight:600}.seg button[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:0 0 0 2px var(--sign)}
+.q{border:0;padding:20px 0 0;margin:0;border-top:3px solid var(--plum)}.q legend{float:left;width:100%;font-weight:800;font-size:20px;line-height:1.25;margin-bottom:6px}.q legend+*{clear:both}
+.opts{display:grid;gap:8px;margin:10px 0}.opts label{display:flex;gap:10px;align-items:flex-start;background:#fff;padding:11px 14px;border-radius:8px;cursor:pointer;line-height:1.35}
+.opts label:has(:checked){background:var(--plum);color:#fff}.opts input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--sign);flex:none}.opts small{font-size:14px;font-weight:800;white-space:nowrap;margin-left:auto}
+.st{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 16px;align-items:center;margin:9px 0}.st b{line-height:1.2}.st div{height:30px;background:#ffffff1f;position:relative;border-radius:4px}.st i{position:absolute;inset-block:0;background:var(--sign);border-radius:4px}.st span{grid-column:2;font-size:15px}
+.ax{display:flex;justify-content:space-between;font-size:14px;margin-left:186px}
+@media(max-width:600px){.st{grid-template-columns:1fr}.st span{grid-column:1}.ax{margin-left:0}}
+#sform{display:grid;gap:12px;max-width:680px}label.l{font-weight:800;display:grid;gap:5px}
+#slist{list-style:none;padding:0;max-width:760px}#slist li{background:#fff;border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#tray{position:fixed;inset:auto 0 0;background:var(--plum);color:#fff;z-index:9;padding:10px max(5vw,16px);border-top:2px solid var(--sign)}#tray .in{display:flex;gap:14px;align-items:center;justify-content:space-between}#tray span{font-weight:600;line-height:1.25}#tray .btn{flex:none}
+dialog{border:0;border-radius:14px;padding:clamp(18px,3vw,30px);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--paper);color:var(--plum)}dialog::backdrop{background:#1c0719c4}
+#out{height:min(46vh,420px);font-size:15px;line-height:1.45;margin-bottom:12px}#cmsg{min-height:26px;font-weight:600;margin:10px 0 0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="band dark"><div class="in"><h1>Cab Chase 2165: what’s new in round two</h1><p class="sub">Everything you marked Keep is locked in and left off this page. What’s left is seven questions, the features you asked for, and a few changes to check.</p><div class="row"><a class="btn s" href="#questions">Answer the questions</a><a class="btn g" href="#new">See what’s new</a></div></div></header>
+<main>
+<section class="band y" id="questions"><div class="in"><h2>Seven things I need from you</h2><p class="sub">Pick an answer, write your own, or both. The spec assumes the ones marked “Suggested” for now.</p><p><button class="btn" id="recs" type="button">Use suggestions for the ones I haven’t answered</button></p><div class="two" id="qs"></div></div></section>
+<section class="band" id="new"><div class="in"><h2>The features you asked for, worked out</h2><div class="two" id="feat"></div></div></section>
+<section class="band dark" id="radio"><div class="in"><h2>Ten radio stations that fade as you climb</h2><p class="sub">Each bar shows the floors where you can hear that station. You always get at least two, and up to four where layers overlap.</p><div class="ax"><span>Floor 0</span><span>500</span><span>1,000</span></div><div id="st"></div><p style="margin-top:18px">Hosts mention your chases, police announcements cut in from Heat level 3, and finding a station’s hidden booster lets you hear it everywhere.</p><div id="rf"></div></div></section>
+<section class="band" id="making"><div class="in"><h2>How it looks and gets made</h2><div class="two" id="make"></div></div></section>
+<section class="band" id="changed" style="background:#ffe0c2"><div class="in"><h2>What your answers changed</h2><div class="two" id="chg"></div></div></section>
+<section class="band"><div class="in"><h2>Things you didn’t mark last time</h2><p class="sub">These are unchanged. A quick Keep is enough.</p><div class="two" id="un"></div></div></section>
+<section class="band y" id="suggest"><div class="in"><h2>Add more ideas</h2><form id="sform"><label class="l" for="stype">What is it about?<select id="stype"><option>Gameplay</option><option>Exploring</option><option>Radio and sound</option><option>Character</option><option>Place</option><option>Mission</option><option>Cab or accessory</option><option>Police</option><option>Look</option><option>Steam</option><option>Something else</option></select></label><label class="l" for="stext">Your suggestion<textarea id="stext"></textarea></label><div><button class="btn">Add suggestion</button></div></form><ul id="slist"></ul><label class="l" for="overall" style="max-width:680px;margin-top:28px">Overall thoughts<textarea id="overall"></textarea></label></div></section>
+</main>
+<div id="tray"><div class="in"><span id="count" aria-live="polite"></span><button class="btn s" id="review" type="button">Review and copy</button></div></div>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Your feedback</h2><p>Copy this and paste it into our chat.</p><textarea id="out" readonly aria-label="Feedback text"></textarea><div class="row"><button class="btn" id="copy" type="button">Copy everything</button><button class="btn g" id="close" type="button">Keep editing</button><button class="btn g" id="clear" type="button">Clear all</button></div><p id="cmsg" role="status"></p></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+/* id, question, why, options (first is the suggestion), placeholder */
+const QS=[
+['D10','Which game engine?','Suggested because it has built-in tools for large open worlds and realistic lighting, and a cel-shaded finish can go on top. It needs a fairly strong computer, so this depends on the next answer.',['Unreal Engine 5, if my computer can handle it','Unity','Godot','Decide after you know my computer’s specs']],
+['D14','What are your computer’s specs, and which AI tools are installed?','This decides the engine, the art and the voice work. Names and rough details are fine.',[],'Graphics card:\nProcessor:\nMemory:\nFree disk space:\nVoice tools:\nMusic or sound tools:\nImage tools:\nBlender version:'],
+['D12','In free flight, how much of the city is open at first?','Suggested because exploring is more fun without walls. The top is full of cameras and the bottom is full of holes, so they already protect themselves.',['All of it, except one sealed shaft saved for the finale','Layers open one at a time as the story goes on','The Middles and Shade first, then the rest']],
+['D17','How big is the city?','Suggested because it is big enough to get lost in and still possible for one person to fill. Crossing it takes just under a minute at 200 km/h.',['3 km across and about 3.5 km tall','Smaller and denser, about 2 km across','Bigger, 5 km across or more']],
+['D13','What should driver rank unlock?','Suggested so that exploring stays optional and cabs stay balanced around money.',['Looks and conveniences only','Small performance boosts too','Special cabs or accessories']],
+['D15','Should shortcuts you’ve found show on the city map?','The GPS never suggests them either way. This is only about the map you open to study.',['Yes, on the map but never in directions','No, players have to remember them']],
+['D16','Who is the voice of the GPS?','Suggested because Tick is already in the cab, and the jokes suit the character. “That is not the route. That is a laundry.”',['Tick, the cab’s meter','A separate, bland GPS voice','A choice of voices, including story characters']]];
+const L=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const SEC={feat:['New features',[
+['GPS','It shows the legal route and reroutes when you ignore it, like a real one.',['A line in the air ahead, turn-by-turn voice, a mini-map and a floor counter','A new route within a second once it notices you’ve left','Never suggests shafts, chutes or alleys. Take one and it says “No road data”, then recovers when you come out','The legal route passes scanners, so following it keeps Heat low but raises ID','No coverage in the Sump, only a compass arrow and distance']],
+['Free flight','Switch off your roof light and fly anywhere, starting after mission 1.',['Heat works as normal, but ID is hidden because nobody is in the back','Set your own markers and the GPS guides you','Job offers come in over the radio, to take or ignore']],
+['Route lessons','Six short optional lessons, one for each important route between layers.',['Each appears in the story first, then opens as a lesson of 2 to 3 minutes','A character explains why it matters. Father Grin teaches you to bluff the Halo checkpoint','Finished lessons mark the route on your map']],
+['Hidden things','100 to find, in six sets, each with its own reward.',['25 nodding dogs, 20 tram tokens and 15 missing cats','12 old street signs, 10 pirate radio boosters and 18 stunt gaps','You get hints and district counts, not exact locations']],
+['Experience and rank','Everything you do raises your driver rank, from 1 to 20.',['Story missions give 1,500, side jobs 500 and hidden things 200','Rank 20 takes the story, everything hidden and about 40 side jobs','Rewards include paint slots, garage discounts and a gold meter']],
+['Achievements','Thirty, saved in the game and copied to Steam.',['Eight each for story, driving and exploring, and six for police','Examples: Long Way Down (Halo to Sump without stopping), Cat Bus, Rust Bucket','None can be missed for good, because missions can be replayed']],
+['Visible damage','The cab gets worse where you hit it, in stages.',['Scratches, dents, hanging doors, then smoke and flames','Below half health people notice you more. Below a quarter it pulls to one side','You can skip repairs and keep flying a wreck to save money']],
+['Controls','Everything can be remapped on controller and keyboard.',['Separate saved layouts, clash warnings and a reset button','Suggested use of your Manba One’s four back buttons: boost, hard drop, drift and passenger assist','The game never requires back buttons, because most controllers have none']]]],
+rf:['New features',[['Radio stations','',[]]]],
+make:['Art, sound and Steam',[
+['Realistic with a cel-shaded feel','Real proportions, materials and weather, drawn with a graphic edge.',['Shadows fall in clear steps, with ink outlines on cabs and people','Outlines fade with distance so the city doesn’t turn into a mess of lines','First test: one cab, one tower and one street corner in three kinds of light']],
+['Made on your computer','All graphics and AI audio are made there, with models in Blender.',['The cloud side only writes plans, scripts and lists, and later code','Every file gets a record of the tool and licence used','AI tool licences need checking, because some don’t allow their output in a game you sell']],
+['Voices','Every character is voiced with your AI tools.',['Voice direction is written for the whole cast. Oriel’s grand accent slips when she’s frightened','Original voices only, never copies of real people','The full script gets written before anything is recorded']],
+['Ready for Steam','Planned in from the start, even if you never release it.',['Achievements, cloud saves, full controller support, and it works without Steam too','Costs $100 to list, returned once the game earns $1,000','Steam asks you to declare AI voices, music and art, and shows that on the store page']]]],
+chg:['Changes',[
+['The year is 2165','The title is now Cab Chase 2165.',['The machine holding the city up was switched on in 2078 and built to last fifty years','It is now 87 years old, which is why it’s failing']],
+['One seamless city','No loading screens between districts or layers.',['This replaces the separate maps you marked Keep, because you chose the open city in the question','It’s the biggest single increase in work, so districts are built one at a time from reusable pieces']],
+['Everything is planned before any code','There’s no early prototype.',['The catch: we won’t know if flying feels fun until late, and some plans may change then','So flying is the very first thing built, then one block of the Middles, then mission 3','Art and voice tests on your computer can start earlier, because they aren’t code']],
+['What gets cut first, if it’s too much','This is a lot of game for one person, so there’s an agreed order.',['First: songs per station, then traffic vehicle types, side job variety and hidden things','Never: flying, chases or story missions']]]],
+un:['Not marked last time',[
+['The Glassline','The corporate layer, floors 600 to 850. You kept all three of its districts, but not the layer itself.',[]],
+['The 14 accessories','You kept the rules, but didn’t mark the individual gadgets, such as the smoke pot, grapple line and decoy sign.',[]],
+['Example loadouts','Four sample accessory setups: Ghost, Bolt, Bruiser and Soft touch.',[]],
+['Ideas for later','Two-player co-op, an endless night shift mode, photo mode, rival cab firms and ordinary innocent passengers.',[]]]]};
+const items={};
+for(const k in SEC)$(k).innerHTML=SEC[k][1].map(([n,p,b])=>{const id=slug(n);items[id]={group:SEC[k][0],name:n};return `<div>${k=='rf'?'':`<h3>${n}</h3><p>${p}</p>`}${b.length?L(b):''}<details class="fb" data-id="${id}"><summary>Give feedback</summary><div class="p"><div class="seg" role="group" aria-label="Verdict on ${esc(n)}">${['Keep','Change','Cut'].map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${v}</button>`).join('')}</div><textarea id="n-${id}" aria-label="Note on ${esc(n)}" placeholder="Your note"></textarea></div></details></div>`}).join('');
+$('st').innerHTML=[['Halo Classical',780,1000,'Strings, for people who never look down'],['The Terrace',700,1000,'Lounge jazz and high-society gossip'],['Ledger FM',560,900,'Electronic, with increasingly worried market news'],['Adstream',500,850,'Techno made entirely of adverts'],['Noodle Heights 88',300,680,'Funk, soul and arguments with callers'],['Tramline',250,620,'Old favourites and tram delays'],['Lantern Bass',80,420,'Club music from a DJ who only whispers'],['Radio Understory',60,450,'Hip-hop with coded hints about side jobs'],['Old World Radio',0,250,'Rock and roll from an ancient automatic station'],['The Drip',0,180,'Ambient, and a hermit reading other people’s post']].map(([n,a,b,t])=>`<div class="st"><b>${n}</b><div role="img" aria-label="Floors ${a} to ${b}"><i style="left:${a/10}%;width:${(b-a)/10}%"></i></div><span>${t}</span></div>`).join('');
+$('qs').innerHTML=QS.map(([id,q,w,o,ph])=>`<fieldset class="q"><legend>${q}</legend><p>${w}</p>${o.length?`<div class="opts">${o.map((x,i)=>`<label><input type="radio" name="${id}" id="${id}-${i}" value="${i}"><span>${x}</span>${i?'':'<small>Suggested</small>'}</label>`).join('')}</div>`:''}<textarea id="t-${id}" ${ph?'style="min-height:236px"':''} aria-label="Your own answer or comment: ${esc(q)}" placeholder="${ph||'Your own answer, or a comment'}"></textarea></fieldset>`).join('');
+
+const KEY='cabchase-review-r2',empty=()=>({react:{},notes:{},ans:{},sug:[],overall:'',draft:{type:'Gameplay',text:''}});let S=empty(),old=null;
+const has=id=>S.react[id]||(S.notes[id]||'').trim(),answered=id=>S.ans[id]&&(S.ans[id].pick!=null||(S.ans[id].text||'').trim());
+const count=()=>{const q=QS.filter(d=>answered(d[0])).length,n=Object.keys(items).filter(has).length+S.sug.length+(S.overall.trim()?1:0);$('count').textContent=`${q} of ${QS.length} questions answered, ${n} ${n==1?'comment':'comments'}`};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}count()};
+const mark=el=>{const id=el.dataset.id,r=S.react[id],n=(S.notes[id]||'').trim();el.classList.toggle('on',!!(r||n));el.firstChild.textContent=r||n?[r,n?'note':''].filter(Boolean).join(' and '):'Give feedback';for(const b of el.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v==r)};
+const list=()=>$('slist').replaceChildren(...S.sug.map(s=>{const l=document.createElement('li'),t=document.createElement('div'),b=document.createElement('b'),w=document.createElement('div');b.textContent=s.type+': ';t.append(b,s.text);w.className='row';for(const[n,f]of[['Edit',()=>{addS();S.sug.splice(S.sug.indexOf(s),1);S.draft={...s};$('stype').value=s.type;$('stext').value=s.text;$('stext').focus()}],['Remove',()=>S.sug.splice(S.sug.indexOf(s),1)]]){const x=document.createElement('button');x.type='button';x.className='btn g';x.textContent=n;x.onclick=()=>{f();save();list()};w.append(x)}l.append(t,w);return l}));
+const addS=()=>{const text=$('stext').value.trim();if(!text)return;S.sug.push({type:$('stype').value,text});$('stext').value='';S.draft={type:$('stype').value,text:''};save();list()};
+const fill=()=>{for(const el of document.querySelectorAll('.fb')){$('n-'+el.dataset.id).value=S.notes[el.dataset.id]||'';mark(el)}for(const[id]of QS){const a=S.ans[id]||{};for(const r of document.getElementsByName(id))r.checked=a.pick!=null&&r.value==a.pick;$('t-'+id).value=a.text||''}$('overall').value=S.overall;$('stype').value=S.draft.type;$('stext').value=S.draft.text;list();count()};
+document.addEventListener('click',e=>{const b=e.target.closest?.('.seg button');if(!b)return;const el=b.closest('.fb'),id=el.dataset.id;if(S.react[id]==b.dataset.v)delete S.react[id];else S.react[id]=b.dataset.v;mark(el);save()});
+document.addEventListener('input',e=>{const t=e.target,id=t.id;if(id.startsWith('n-')){S.notes[id.slice(2)]=t.value;mark(t.closest('.fb'))}else if(t.type=='radio')(S.ans[t.name]??={}).pick=+t.value;else if(id.startsWith('t-'))(S.ans[id.slice(2)]??={}).text=t.value;else if(id=='overall')S.overall=t.value;else if(id=='stype'||id=='stext')S.draft={type:$('stype').value,text:$('stext').value};else return;save()});
+$('recs').onclick=()=>{for(const q of QS)if(q[3].length&&!answered(q[0]))(S.ans[q[0]]??={}).pick=0;fill();save();$('recs').textContent=answered('D14')?'Done':'Done. Your computer’s details still need you'};
+$('sform').onsubmit=e=>{e.preventDefault();addS();$('stext').focus()};
+const ind=s=>s.trim().replace(/\n+/g,'\n  ');
+const build=()=>{let o='# Cab Chase 2165: round 2 feedback\n\nPlease update the docs with this.\n\n## Decisions\n';const no=[];for(const[id,q,,op]of QS){if(!answered(id)){no.push(id);continue}const a=S.ans[id];o+=`- **${id}. ${q}**\n  ${[a.pick!=null?'Answer: '+op[a.pick]:'',(a.text||'').trim()?'My words: '+ind(a.text):''].filter(Boolean).join('\n  ')}\n`}if(no.length)o+=`- Not answered yet: ${no.join(', ')}\n`;
+const g={};for(const id in items)if(has(id))(g[items[id].group]??=[]).push(id);if(Object.keys(g).length)o+='\n## Comments\n';for(const k in g){o+=`\n### ${k}\n`;for(const id of g[k])o+=`- **${items[id].name}**${S.react[id]?' ['+S.react[id]+']':''}${(S.notes[id]||'').trim()?': '+ind(S.notes[id]):''}\n`}
+const sg=[...S.sug];if(S.draft.text.trim())sg.push(S.draft);if(sg.length)o+='\n## My suggestions\n'+sg.map((s,i)=>`${i+1}. [${s.type}] ${ind(s.text)}`).join('\n')+'\n';if(S.overall.trim())o+='\n## Overall thoughts\n'+S.overall.trim()+'\n';return o};
+$('review').onclick=()=>{$('out').value=build();$('cmsg').textContent='';old=null;$('clear').textContent='Clear all';$('dlg').showModal();$('out').scrollTop=0};
+$('close').onclick=()=>$('dlg').close();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('cmsg').textContent='Copied. Paste it into the chat.'}catch{$('out').focus();$('out').select();$('cmsg').textContent='Your browser blocked the copy. The text is selected, so copy it by hand.'}};
+$('clear').onclick=()=>{if(old){S=old;old=null;$('clear').textContent='Clear all';$('cmsg').textContent='Restored.'}else{old=S;S=empty();$('clear').textContent='Undo clear';$('cmsg').textContent='Cleared. You can undo this until you close the window.'}fill();save();$('out').value=build()};
+const boot=d=>{let s=d;if(!s||!s.react)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}S={...empty(),...(s&&s.react?s:{})};fill()};
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+}
+</script></body></html>

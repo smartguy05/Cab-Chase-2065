@@ -6,23 +6,58 @@ All numbers are untested starting points.
 
 Arcade handling, third-person camera behind the cab. The cab hovers and levels itself, so players think about routes instead of staying in the air.
 
-| Action | Gamepad (proposed) | Notes |
+| Action | Gamepad | Keyboard and mouse |
 |---|---|---|
-| Steer and climb/dive | Left stick | Gentle altitude changes |
-| Look around | Right stick | |
-| Accelerate / brake | Right / left trigger | Full brake becomes a hover |
-| Boost | A | 3 seconds from a full tank |
-| Hard drop | B | Fast fall, the signature escape move |
-| Drift | X | Tight turns around tower corners |
-| Go dark | Y, held | Engine and lights off. Glide or perch |
-| Accessories 1 and 2 | Shoulder buttons | |
-| Look behind | Press right stick | |
+| Steer | Left stick, left and right | A and D |
+| Climb and dive | Left stick, up and down | Space and Left Ctrl |
+| Look around | Right stick | Mouse |
+| Accelerate / brake (full brake hovers) | Right / left trigger | W / S |
+| Boost, 3 seconds from a full tank | A | Left Shift |
+| Hard drop, the signature escape move | B | F |
+| Drift around tight corners | X | Q |
+| Go dark: engine and lights off, glide or perch | Hold Y | Hold C |
+| Accessories 1 and 2 | Shoulder buttons | 1 and 2 |
+| Ask the passenger for their assist | D-pad down | E |
+| Change radio station | D-pad left and right | Z and X |
+| GPS on or off | D-pad up | G |
+| Roof light: on duty or free flight | Hold D-pad up | T |
+| Horn | Press left stick | H |
+| Look behind | Press right stick | R |
+| City map | View | M |
+| Pause | Menu | Esc |
+
+**Every control can be remapped**, on both controller and keyboard. The remapping screen warns about clashes, saves separate layouts for each device, and can reset to these defaults. Vertical controls can be inverted, and holds can be changed to toggles. On-screen prompts always show the player's own buttons.
+
+**Main test controller: Manba One.** It has four programmable back buttons and Hall effect sticks and triggers. The back buttons are set up on the controller itself, so the game should see them as whichever standard button they copy (to confirm on the real controller). Suggested setup: boost, hard drop, drift and passenger assist, so your thumbs never leave the sticks. The game must never *require* back buttons, because most controllers have none.
 
 **Boost** refills in 10 seconds. Near misses refill it faster, which rewards risky flying.
 
 **Lanes** are visible streams of traffic at set heights. Staying in one at lane speed counts as lawful driving. Leaving one is what gets noticed.
 
 **Lift** is the city-wide field that everything hovers on. It is strong at the top and patchy at the bottom, so the cab feels crisp in the Halo and loose in the Sump. Dead zones make the cab fall until you clear them.
+
+## Visible damage
+
+The cab starts each job with full health, unless you skipped repairs. Damage shows where the hit landed, and it stays until repaired.
+
+| Health | What you see and hear | Effect |
+|---|---|---|
+| 90–100% | Clean, perhaps a scuff | None. Counts as unscratched |
+| 75–89% | Scratched paint, a cracked light | None |
+| 50–74% | Dented panels, a crooked bumper, flickering roof sign | None |
+| 25–49% | A hanging door, cracked windscreen, sparks, a rattle | Low profile −1, because people notice |
+| 10–24% | Smoke, missing panels, one coughing thruster | Low profile −2, and a slight pull to one side |
+| 1–9% | Flames, alarms, bare frame | As above, and boost refills at half speed |
+| 0% | Wrecked | The job ends |
+
+- **Location matters.** Clip the left side of a tower and the left side crumples. Each cab needs front, rear, left, right, roof and underside damage.
+- **Paint is damaged too.** Scratches show bare metal through whatever colour you chose.
+- **People react.** Passengers comment, Tick itemises it and Ozzie sighs.
+- **Repairs** happen in the garage. You can choose to keep flying a battered cab and save the marks.
+
+## GPS
+
+Every job and every map marker has a turn-by-turn GPS, voiced by Tick. The [exploration doc](07-exploration-and-progress.md#gps) covers it in full.
 
 ## Two meters: Heat and ID
 
