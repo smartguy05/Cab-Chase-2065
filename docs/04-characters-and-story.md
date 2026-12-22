@@ -65,6 +65,22 @@ Two special passengers appear once each: **Nana Quill** and **Inspector Varga**.
 | **The Understory** | Shade | Extended family of smugglers | Wasp cab, hidden garages |
 | **The Lowtide** | Sump | Scavengers who find and mend | Lift stabiliser, rare parts |
 
+## The help
+
+The cleaners, cooks, nannies, window crews and drivers of the Glassline and the Halo. They live in [Billboard Gorge](19-district-sheets.md#billboard-gorge), behind the adverts and under the party terraces.
+
+**They hear everything, because nobody notices them.** People discuss crimes in front of the person clearing the glasses. That makes them the best informants in the city, and they are generally on Dell's side, because Dell is the help too.
+
+They are not a crime faction. They have no boss, and no reputation meter.
+
+**To be written by the story work.** Nothing below is a rule or a mission yet:
+
+- **As informants:** who the police are watching, which gate is switched off tonight, which guest is leaving with somebody else's necklace. Mission 2 is a natural place to meet the first one.
+- **As passengers:** going home after a double shift, still in uniform, with one very good piece of gossip.
+- **As quiet help:** a window left open, a service lift held, a camera that needed dusting at exactly that moment.
+- **What they want back:** usually a lift home. Sometimes a favour that costs you something.
+- **Later on:** they know what goes on in the houses of people like Cassian Roe.
+
 ## The opposition
 
 ### Inspector Ilse Varga

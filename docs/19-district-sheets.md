@@ -193,6 +193,8 @@ The one canyon in the Glassline where adverts are allowed, so all of them are he
 
 **Who lives here:** "the help". Cleaners, cooks, nannies, window crews and drivers for the Glassline and the Halo, in small flats behind the boards. Their employers never mention the place. Washing dries in the warmth of the screens, curtains glow in whatever colour is being advertised, and everyone can sleep through a jingle.
 
+**The party terraces** sit along the top, over the boards. The rich come to drink above the bright lights, and find it daring. They have no idea that the people carrying the trays live directly underneath, and nobody has told them. The music upstairs comes through the ceilings downstairs. Mission 2 picks up Madame Oriel Vance here.
+
 **Used by:** Missions 2, 6, 10, 12 and 17. The best place in the Glassline to lose a pursuer.
 
 | Landmark | Floor | What it is |
@@ -415,3 +417,4 @@ A whole tower leaning on another. Floors are walls. People have built homes at e
 
 - **Things bunch up near the middle of each district.** The outer parts are emptier. That is good for speed, but may feel bare, so look at it once it can be flown.
 - **Everyday city between districts** has streets passing through, but no landmarks yet.
+- **"The help" in Billboard Gorge:** who the first informant is, and how they are met. See [the notes](04-characters-and-story.md#the-help).

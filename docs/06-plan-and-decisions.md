@@ -42,6 +42,7 @@
 | D37 | Are there video billboards? | Yes, huge ones for invented businesses, shared with the radio adverts. See the [city doc](03-city.md#video-billboards) |
 | D38 | Do billboards react to a chase? | Yes. From Heat level 3 they show your cab as wanted, and your passenger too once Made. For show only. See the [city doc](03-city.md#wanted-pictures) |
 | D39 | Where are the adverts and neon? | More the lower you go, because the rich keep them away. Billboard Gorge is the one exception high up, because "the help" lives there. See the [city doc](03-city.md#video-billboards) |
+| D40 | Who are "the help"? | The servants of the rich. They live in Billboard Gorge, under the party terraces, and make the best informants. See [the notes](04-characters-and-story.md#the-help) |
 
 Also settled:
 
