@@ -1,0 +1,401 @@
+{
+ "version": 1,
+ "note": "A mood multiplier missing from a fare is 1. 0 means no effect. Negative turns a loss into a gain.",
+ "fares": [
+  {
+   "id": "benny",
+   "name": "Benny Two-Coats",
+   "quirk": "screams_on_hard_drop",
+   "quirk_values": {
+    "id_per_hard_drop": 5,
+    "police_within_m": 300
+   },
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {
+    "hard_drop": 3
+   },
+   "voices": [
+    "benny"
+   ],
+   "first_mission": "M01",
+   "side_jobs": true,
+   "faction": null
+  },
+  {
+   "id": "oriel",
+   "name": "Madame Oriel Vance",
+   "quirk": "sparkling_loot",
+   "quirk_values": {
+    "gate_id_multiplier": 2
+   },
+   "assist": "throw_jewel",
+   "assist_values": {
+    "units": 1,
+    "seconds": 10
+   },
+   "mood_multipliers": {
+    "crash": 2
+   },
+   "voices": [
+    "oriel"
+   ],
+   "first_mission": "M02",
+   "side_jobs": true,
+   "faction": "velvet_table"
+  },
+  {
+   "id": "lindqvist_twins",
+   "name": "The Lindqvist Twins",
+   "quirk": "anders_shoots",
+   "quirk_values": {
+    "every_s": 45,
+    "units_disabled": 1,
+    "heat": 10,
+    "needs_heat_level": 2
+   },
+   "assist": "smoke_bomb",
+   "assist_values": {
+    "block_sight_seconds": 4
+   },
+   "mood_multipliers": {
+    "chased": -1
+   },
+   "voices": [
+    "astrid",
+    "anders"
+   ],
+   "first_mission": "M03",
+   "side_jobs": true,
+   "faction": "understory"
+  },
+  {
+   "id": "big_lull",
+   "name": "Big Lull",
+   "quirk": "heavy",
+   "quirk_values": {
+    "climb": -0.3,
+    "turn_radius": 0.2,
+    "ram_force": 0.3
+   },
+   "assist": "shove",
+   "assist_values": {
+    "units": 1,
+    "range_m": 6
+   },
+   "mood_multipliers": {
+    "near_miss": 2
+   },
+   "voices": [
+    "big_lull"
+   ],
+   "first_mission": "M04",
+   "side_jobs": true,
+   "faction": "brass_choir"
+  },
+  {
+   "id": "sixpence",
+   "name": "Sixpence",
+   "quirk": "magnetic",
+   "quirk_values": {
+    "speed_per_piece": -0.03,
+    "max_pieces": 5,
+    "new_piece_every_s": 20,
+    "near_vehicle_m": 10
+   },
+   "assist": "open_shutter",
+   "assist_values": {
+    "shutters": 1,
+    "range_m": 100
+   },
+   "mood_multipliers": {
+    "near_miss": 0
+   },
+   "voices": [
+    "sixpence"
+   ],
+   "first_mission": "M05",
+   "side_jobs": true,
+   "faction": "lowtide"
+  },
+  {
+   "id": "father_grin",
+   "name": "Father Grin",
+   "quirk": "good_samaritan",
+   "quirk_values": {
+    "stops": 2,
+    "refuse_mood": -15,
+    "help_mood": 10
+   },
+   "assist": "talk_past_check",
+   "assist_values": {
+    "checks": 1
+   },
+   "mood_multipliers": {
+    "smooth": 1.5
+   },
+   "voices": [
+    "father_grin"
+   ],
+   "first_mission": "M06",
+   "side_jobs": true,
+   "faction": null
+  },
+  {
+   "id": "dr_sorrel",
+   "name": "Dr. Ines Sorrel",
+   "quirk": "unstable_cargo",
+   "quirk_values": {
+    "meter_max": 100,
+    "crash_per_damage_percent": 5,
+    "hard_drop": 20,
+    "drift_per_s": 8,
+    "boost_per_s": 4,
+    "falls_per_s": 5
+   },
+   "assist": "vent_cloud",
+   "assist_values": {
+    "block_scan_seconds": 8
+   },
+   "mood_multipliers": {
+    "crash": 2,
+    "hard_drop": 2
+   },
+   "voices": [
+    "dr_sorrel"
+   ],
+   "first_mission": "M07",
+   "side_jobs": true,
+   "faction": "understory"
+  },
+  {
+   "id": "marguerite",
+   "name": "Old Marguerite",
+   "quirk": "three_stops",
+   "quirk_values": {
+    "stops": 3,
+    "heat_after_each": [
+     15,
+     30
+    ]
+   },
+   "assist": "glare",
+   "assist_values": {
+    "units": 1,
+    "seconds": 15
+   },
+   "mood_multipliers": {
+    "chased": 0
+   },
+   "voices": [
+    "marguerite"
+   ],
+   "first_mission": "M08",
+   "side_jobs": true,
+   "faction": null
+  },
+  {
+   "id": "wren",
+   "name": "Wren Adair",
+   "quirk": "needs_steady_flight",
+   "quirk_values": {
+    "work_s": 60,
+    "no_turn_over_deg_per_s": 30,
+    "below_lane_speed": true
+   },
+   "assist": "blind_cameras",
+   "assist_values": {
+    "range_m": 300,
+    "max_seconds": 20,
+    "needs_steady": true
+   },
+   "mood_multipliers": {
+    "crash": 1.5
+   },
+   "voices": [
+    "wren"
+   ],
+   "first_mission": "M10",
+   "side_jobs": true,
+   "faction": "lowtide"
+  },
+  {
+   "id": "nobody",
+   "name": "Nobody",
+   "quirk": "changing_destination",
+   "quirk_values": {
+    "changes": 2,
+    "id_on_change": 0
+   },
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "nobody"
+   ],
+   "first_mission": "M11",
+   "side_jobs": true,
+   "faction": "velvet_table"
+  },
+  {
+   "id": "pell",
+   "name": "Councillor Auberon Pell",
+   "quirk": "famous_face",
+   "quirk_values": {
+    "id_multiplier": 2,
+    "layers": [
+     "halo",
+     "glassline"
+    ]
+   },
+   "assist": "phone_call",
+   "assist_values": {
+    "roadblocks": 1
+   },
+   "mood_multipliers": {
+    "chased": 2
+   },
+   "voices": [
+    "pell"
+   ],
+   "first_mission": "M12",
+   "side_jobs": false,
+   "faction": null
+  },
+  {
+   "id": "hask",
+   "name": "Tobias Hask",
+   "quirk": "hunted",
+   "quirk_values": {
+    "min_heat": 40,
+    "layers": [
+     "middles",
+     "glassline",
+     "halo"
+    ]
+   },
+   "assist": "find_lift",
+   "assist_values": {
+    "show_dead_zones_m": 300,
+    "seconds": 15
+   },
+   "mood_multipliers": {
+    "hard_drop": 2
+   },
+   "voices": [
+    "hask"
+   ],
+   "first_mission": "M15",
+   "side_jobs": false,
+   "faction": null
+  },
+  {
+   "id": "nana",
+   "name": "Nana Quill",
+   "quirk": null,
+   "quirk_values": {},
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "nana"
+   ],
+   "first_mission": "M14",
+   "side_jobs": false,
+   "faction": null
+  },
+  {
+   "id": "varga",
+   "name": "Inspector Ilse Varga",
+   "quirk": null,
+   "quirk_values": {},
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "varga"
+   ],
+   "first_mission": "M16",
+   "side_jobs": false,
+   "faction": null
+  }
+ ],
+ "ordinary_passengers": [
+  {
+   "id": "commuter",
+   "name": "Commuter",
+   "complication": "quotes_route",
+   "values": {
+    "expects_target_time": true
+   },
+   "mood_multipliers": {}
+  },
+  {
+   "id": "tourist",
+   "name": "Tourist",
+   "complication": "takes_photos",
+   "values": {
+    "next_fare_id": 5
+   },
+   "mood_multipliers": {
+    "smooth": 2
+   }
+  },
+  {
+   "id": "newlyweds",
+   "name": "Newlyweds",
+   "complication": "ruined_by_bumps",
+   "values": {},
+   "mood_multipliers": {
+    "crash": 3
+   }
+  },
+  {
+   "id": "shopper",
+   "name": "Shopper",
+   "complication": "heavy",
+   "values": {
+    "climb": -0.15
+   },
+   "mood_multipliers": {}
+  },
+  {
+   "id": "student",
+   "name": "Student",
+   "complication": "forgets_address",
+   "values": {
+    "changes": 1
+   },
+   "mood_multipliers": {}
+  },
+  {
+   "id": "nervous_flyer",
+   "name": "Nervous flyer",
+   "complication": "calls_police",
+   "values": {
+    "below_mood": 30,
+    "heat": 20
+   },
+   "mood_multipliers": {
+    "hard_drop": 3,
+    "near_miss": -3
+   }
+  },
+  {
+   "id": "off_duty_officer",
+   "name": "Off-duty officer",
+   "complication": "always_witness",
+   "values": {},
+   "mood_multipliers": {}
+  },
+  {
+   "id": "chatterbox",
+   "name": "Chatterbox",
+   "complication": "gives_hint",
+   "values": {
+    "at_mood": 80
+   },
+   "mood_multipliers": {}
+  }
+ ]
+}

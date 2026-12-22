@@ -1,0 +1,561 @@
+{
+ "version": 1,
+ "flight": {
+  "steps_per_second": 60,
+  "top_speed_kmh": {
+   "base": 160,
+   "per_speed": 20
+  },
+  "zero_to_100_s": {
+   "base": 4.5,
+   "per_acceleration": -0.3
+  },
+  "turn_deg_s": {
+   "base": 50,
+   "per_handling": 6,
+   "share_at_top_speed": 0.6
+  },
+  "damage_multiplier": {
+   "base": 1.5,
+   "per_toughness": -0.1
+  },
+  "boost": {
+   "speed_bonus": 0.4,
+   "seconds": 3,
+   "min_seconds": 1.5,
+   "refill_seconds": 10,
+   "near_miss_gives_s": 0.5
+  },
+  "brake_200_to_0_s": 2.5,
+  "climb_ms": 25,
+  "boost_climb_ms": 45,
+  "dive_ms": 40,
+  "reverse_kmh": 40,
+  "hard_drop": {
+   "ms": 90,
+   "reach_s": 1.5,
+   "catch_m": 50
+  },
+  "follow_delay_s": 0.33,
+  "drift": {
+   "turn_multiplier": 1.6,
+   "speed_cost": 0.1
+  },
+  "dark": {
+   "sink_ms": 4,
+   "perch_below_kmh": 40,
+   "perch_within_m": 5
+  },
+  "lift": {
+   "halo": 1,
+   "glassline": 0.95,
+   "middles": 0.9,
+   "shade": 0.75,
+   "sump": 0.55
+  },
+  "assists": {
+   "level_s": 0.6,
+   "wall_glide_deg": 20,
+   "steady_after_hit_s": 1
+  },
+  "stick_dead_zone": 0.08,
+  "keyboard_ease_s": 0.15
+ },
+ "camera": {
+  "back_m": 9,
+  "up_m": 2.5,
+  "roll_share": 0.2,
+  "view_deg": 75,
+  "boost_view_deg": 90,
+  "drop_back_m": 14
+ },
+ "damage": {
+  "bands": [
+   {
+    "below_kmh": 30,
+    "percent": [
+     0,
+     0
+    ]
+   },
+   {
+    "below_kmh": 80,
+    "percent": [
+     3,
+     8
+    ]
+   },
+   {
+    "below_kmh": 150,
+    "percent": [
+     8,
+     20
+    ]
+   },
+   {
+    "below_kmh": null,
+    "percent": [
+     20,
+     40
+    ]
+   }
+  ],
+  "full_at_kmh": 250,
+  "cap": 40,
+  "scrape_per_s": 1,
+  "near_miss": {
+   "within_m": 1.5,
+   "above_kmh": 120
+  },
+  "stages": [
+   {
+    "from_health": 90,
+    "low_profile": 0,
+    "boost_refill_multiplier": 1
+   },
+   {
+    "from_health": 75,
+    "low_profile": 0,
+    "boost_refill_multiplier": 1
+   },
+   {
+    "from_health": 50,
+    "low_profile": 0,
+    "boost_refill_multiplier": 1
+   },
+   {
+    "from_health": 25,
+    "low_profile": -1,
+    "boost_refill_multiplier": 1
+   },
+   {
+    "from_health": 10,
+    "low_profile": -2,
+    "boost_refill_multiplier": 1
+   },
+   {
+    "from_health": 1,
+    "low_profile": -2,
+    "boost_refill_multiplier": 2
+   }
+  ]
+ },
+ "heat": {
+  "witness_m": 300,
+  "levels": [
+   20,
+   40,
+   60,
+   80,
+   100
+  ],
+  "offences": {
+   "leave_lane": 5,
+   "speeding_per_s": 2,
+   "against_traffic_per_s": 4,
+   "hit_vehicle": 10,
+   "hit_property": 10,
+   "restricted_airspace": 20,
+   "ignore_stop": 20,
+   "hit_police": 25
+  },
+  "falls_per_s": 2,
+  "pressure": {
+   "heat": 10,
+   "every_s": 30
+  },
+  "same_object_s": 1
+ },
+ "id": {
+  "flagged_at": 50,
+  "made_at": 100,
+  "made_min_heat": 60,
+  "gate": 25,
+  "drone_per_s": 8,
+  "camera": 5,
+  "police_alongside_per_s": 5,
+  "tip_off": 15,
+  "check": {
+   "wait_s": 8,
+   "id": 30,
+   "left_alone_s": 60
+  },
+  "respray": -60,
+  "burned_start": 25
+ },
+ "senses": {
+  "low_profile_range": {
+   "base": 1.25,
+   "per_point": -0.05
+  },
+  "police_eyes": {
+   "m": 300,
+   "deg": 120
+  },
+  "police_scan": {
+   "m": 30,
+   "deg": 360
+  },
+  "drone": {
+   "m": 120,
+   "deg": 90,
+   "heat_after_dark_s": 5
+  },
+  "camera": {
+   "m": 80,
+   "deg": 90,
+   "repeat_s": 10
+  },
+  "range_changes": {
+   "night_below_halo": -0.15,
+   "rain_scanners_drones": -0.25
+  },
+  "limits_m": {
+   "smog": 60,
+   "dark": 40,
+   "hidden": 15
+  }
+ },
+ "escape": {
+  "unseen_s": 5,
+  "search_s": [
+   20,
+   30,
+   40,
+   50,
+   60
+  ],
+  "hiding_speed": 2,
+  "boxed": {
+   "below_kmh": 15,
+   "within_m": 6,
+   "seconds": 4,
+   "empties_x": 2
+  }
+ },
+ "police": {
+  "patrols_within_1km": {
+   "halo": 5,
+   "glassline": 4,
+   "middles": 3,
+   "shade": 1,
+   "sump": 0
+  },
+  "arrival_s": {
+   "halo": 8,
+   "glassline": 12,
+   "middles": 20,
+   "shade": 35,
+   "sump": 60
+  },
+  "max_units": [
+   {
+    "wrench": 1,
+    "snake": 0,
+    "drip": 0,
+    "stopper": 0,
+    "plunger": 0
+   },
+   {
+    "wrench": 2,
+    "snake": 0,
+    "drip": 0,
+    "stopper": 0,
+    "plunger": 0
+   },
+   {
+    "wrench": 2,
+    "snake": 1,
+    "drip": 2,
+    "stopper": 0,
+    "plunger": 0
+   },
+   {
+    "wrench": 2,
+    "snake": 2,
+    "drip": 3,
+    "stopper": 2,
+    "plunger": 0
+   },
+   {
+    "wrench": 2,
+    "snake": 2,
+    "drip": 4,
+    "stopper": 2,
+    "plunger": 1
+   }
+  ],
+  "units": {
+   "wrench": {
+    "top_kmh": 240,
+    "turn_deg_s": 80,
+    "size_m": [
+     2.4,
+     2,
+     5.2
+    ],
+    "hits_to_disable": 3,
+    "follow_m": 40,
+    "follow_s": 20
+   },
+   "snake": {
+    "top_kmh": 320,
+    "turn_deg_s": 68,
+    "size_m": [
+     2.2,
+     1.7,
+     6
+    ],
+    "hits_to_disable": 2,
+    "pass_every_s": [
+     6,
+     8
+    ],
+    "recover_s": 3,
+    "min_width_m": 6
+   },
+   "drip": {
+    "top_kmh": 140,
+    "turn_deg_s": 180,
+    "size_m": [
+     0.8,
+     0.5,
+     0.8
+    ],
+    "hits_to_disable": 1,
+    "check_s": 4
+   },
+   "stopper": {
+    "top_kmh": 60,
+    "turn_deg_s": 20,
+    "size_m": [
+     12,
+     6,
+     20
+    ],
+    "hits_to_disable": null,
+    "placed_m": 400,
+    "visible_m": 200,
+    "net_kmh": 20,
+    "net_s": 2
+   },
+   "plunger": {
+    "top_kmh": 200,
+    "turn_deg_s": 45,
+    "size_m": [
+     5,
+     3,
+     7
+    ],
+    "hits_to_disable": 5,
+    "dive_ms": 110,
+    "hover_m": 80,
+    "warn_s": 2,
+    "pin_s": 1.5,
+    "again_s": 8
+   }
+  },
+  "varga": {
+   "unit": "wrench",
+   "top_kmh": 260
+  },
+  "tolliver": {
+   "unit": "snake",
+   "recover_s": 1.5
+  },
+  "foreman": {
+   "decide_every_s": 1,
+   "share_after_s": 1
+  },
+  "disable_hit_kmh": 80,
+  "no_spawn_within_m": 250,
+  "catch_up": {
+   "beyond_m": 200,
+   "speed": 0.05
+  },
+  "attackers_per_s": 2
+ },
+ "traffic": {
+  "full_m": 150,
+  "simple_m": 800,
+  "desktop": {
+   "full": 80,
+   "simple": 500
+  },
+  "steam_deck": {
+   "full": 40,
+   "simple": 200
+  },
+  "split_screen_share": 0.5,
+  "gap_s": 2,
+  "swerve_s": 1.5,
+  "cab_share": {
+   "middles": 0.1,
+   "other": 0.05
+  }
+ },
+ "gps": {
+  "turn_cost_s": 3,
+  "off_route_m": 25,
+  "off_route_s": 3,
+  "no_road_m": 60,
+  "speak_before_s": [
+   8,
+   3
+  ]
+ },
+ "mood": {
+  "start": 70,
+  "warn_at": 20,
+  "crash_per_percent": -1,
+  "crash_min": -3,
+  "hard_drop": -4,
+  "chased_per_10s": -2,
+  "near_miss": 1,
+  "smooth_per_10s": 2,
+  "escape": 10,
+  "on_time": 10
+ },
+ "pay": {
+  "clean": 0.25,
+  "quick": 0.15,
+  "unscratched": 0.1,
+  "unscratched_under_damage": 10,
+  "max_tip": 0.2,
+  "job_base": 400,
+  "per_km": 100,
+  "max_base": 3000,
+  "layer_bonus": {
+   "halo": 500,
+   "glassline": 200,
+   "middles": 0,
+   "shade": 0,
+   "sump": 200
+  },
+  "job_types": {
+   "quiet_ride": 1,
+   "decoy": 1.1,
+   "package": 1.2,
+   "rush": 1.2,
+   "getaway": 1.3,
+   "errands": 1.4
+  },
+  "ordinary": [
+   60,
+   250
+  ],
+  "missions": {
+   "M01": 400,
+   "M02": 600,
+   "M03": 800,
+   "M04": 800,
+   "M05": 900,
+   "M06": 1000,
+   "M07": 1100,
+   "M08": 1000,
+   "M09": 1200,
+   "M10": 1300,
+   "M11": 1400,
+   "M12": 2000,
+   "M13": 0,
+   "M14": 0,
+   "M15": 1200,
+   "M16": 1500,
+   "M17": 1800,
+   "M18": 3000
+  }
+ },
+ "costs": {
+  "upgrade_tiers": [
+   500,
+   1500,
+   4000
+  ],
+  "extra_slot": 2500,
+  "repaint": 150,
+  "fine_per_heat_level": 150,
+  "fine_max_share": 0.25,
+  "free_patch_to_health": 60,
+  "hidden_garage": 100
+ },
+ "reputation": {
+  "story": 15,
+  "side_job": 5,
+  "failed": -3,
+  "side_jobs_at": 20,
+  "cab_or_part_at": 40,
+  "garage_at": 60,
+  "looks_at": 80,
+  "factions": [
+   "velvet_table",
+   "brass_choir",
+   "understory",
+   "lowtide"
+  ]
+ },
+ "experience": {
+  "story": 1500,
+  "side_job": 500,
+  "lesson": 500,
+  "hidden": 200,
+  "ordinary": 100,
+  "set": 1000,
+  "rank_cost_per_rank": 400,
+  "max_rank": 20
+ },
+ "rank_rewards": {
+  "3": "custom_sign",
+  "4": "ghost_lights",
+  "5": "second_paint",
+  "8": "discount_5",
+  "9": "wall_clamp",
+  "10": "search_areas",
+  "12": "choose_start",
+  "13": "echo_map",
+  "15": "discount_10",
+  "17": "second_wind",
+  "20": "niner"
+ },
+ "jobs": {
+  "hover_m": 6,
+  "below_kmh": 10,
+  "hold_s": 1,
+  "board_offers": 6,
+  "refresh_min": 10,
+  "offer_wait_s": 30,
+  "resume_countdown_s": 3,
+  "target_time_extra": 0.1
+ },
+ "difficulty": {
+  "easy": {
+   "gain": 0.75,
+   "search": 0.7,
+   "damage": 0.7,
+   "boxed_s": 6
+  },
+  "standard": {
+   "gain": 1,
+   "search": 1,
+   "damage": 1,
+   "boxed_s": 4
+  },
+  "hard": {
+   "gain": 1.25,
+   "search": 1.3,
+   "damage": 1.2,
+   "boxed_s": 3
+  }
+ },
+ "time": {
+  "day_minutes": 48,
+  "daylight_minutes": 30
+ },
+ "layers_open": {
+  "middles": "M01",
+  "glassline": "M02",
+  "shade": "M03",
+  "sump": "M07",
+  "halo": "M12",
+  "service_spine": "M18"
+ }
+}

@@ -1,0 +1,61 @@
+# Game content
+
+The numbers, words and places the game reads. Made in phase 1. How each file is used is in the [technical plan](../docs/16-technical-plan.md#data-files).
+
+| File | State |
+|---|---|
+| `cabs.csv`, `accessories.csv`, `fares.json`, `tuning.json`, `achievements.csv` | First draft |
+| `map/` | First draft. See the [city map](../docs/18-city-map.md) |
+| Missions, side jobs, script, radio | Not written yet |
+
+After any change, run both:
+
+```
+python3 content/check_data.py
+python3 content/map/check_map.py
+```
+
+`check_data.py` also compares cabs, prices and sizes with the docs, so change both together.
+
+## How values are written
+
+- Metres, seconds, km/h and degrees, as the name says (`_m`, `_s`, `_kmh`, `_deg`, and `_ms` for metres a second).
+- In JSON, shares are decimals: `0.25` is 25%.
+- In the CSV files, `+2` adds, `-30%` changes by a percentage, and a plain number sets a value.
+- `unlock` is `start`, `shop`, `rank:4`, `mission:M09` or `reputation:understory:40`. Story and rank rewards have a price of 0.
+- An empty `uses` means unlimited.
+
+## Accessory effects
+
+| Effect | Meaning |
+|---|---|
+| `stat_speed` | Change to that cab stat |
+| `stat_acceleration` | Change to that cab stat |
+| `stat_handling` | Change to that cab stat |
+| `boost_seconds` | How long a full boost lasts |
+| `boost_refill_seconds` | How long boost takes to refill |
+| `boost_refill` | Fills boost at once |
+| `drift_turn_multiplier` | Added to the normal 1.6 |
+| `drift_speed_cost` | Speed lost while drifting |
+| `passenger_shake` | Mood lost to crashes and drops, and Dr. Sorrel's shake meter |
+| `gate_drone_id` | ID gained from gates and drones |
+| `show_police` | Units and roadblocks appear on the map |
+| `drone_range` | How far away drones notice you |
+| `dead_zone_effect` | How much lift dead zones pull you down |
+| `id` | Added to ID |
+| `needs_unseen` | Works only when nobody can see you |
+| `block_sight_seconds` | Nobody behind can see through it for this long |
+| `heat_if_witnessed` | Heat added if seen |
+| `decoy_seconds` | How long police chase the fake cab |
+| `cab_rank_hiding` | 0 means cab ranks stop hiding you for the rest of the job, once used |
+| `grapple_range_m` | How far the line reaches |
+| `miss_speed` | Speed lost if it hits nothing |
+| `stall_radius_m` | Vehicles this close stop |
+| `stall_seconds` | For this long |
+| `break_box` | Throws you clear when boxed in |
+| `health` | Added to health. Never takes the cab below 1% |
+| `fool_drones_seconds` | Drones see an ordinary vehicle |
+| `ends_on_boost` | Stops if you boost |
+| `clamp` | Holds the cab to a wall or hauler, engine off |
+| `release_seconds` | Time to let go |
+| `show_openings_m` | Outlines openings and ledges this close |

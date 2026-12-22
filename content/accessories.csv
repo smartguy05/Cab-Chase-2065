@@ -1,0 +1,19 @@
+id,name,type,effects,uses,recharge_seconds,price,unlock
+kickstart_coil,Kickstart coil,passive,stat_acceleration:+2; stat_speed:-1,,,800,shop
+long_burn_tank,Long-burn tank,passive,boost_seconds:+50%; boost_refill_seconds:+3,,,900,shop
+quick_charge_cell,Quick-charge cell,passive,boost_refill_seconds:-4; boost_seconds:-0.5,,,900,shop
+grip_fins,Grip fins,passive,drift_turn_multiplier:+0.2; drift_speed_cost:-50%; stat_speed:-1,,,1000,shop
+shock_cradle,Shock cradle,passive,passenger_shake:-50%; stat_handling:-1,,,1000,shop
+scanner_lead,Scanner lead,passive,gate_drone_id:-30%; stat_acceleration:-1,,,1500,shop
+police_radio,Police radio,passive,show_police:1; drone_range:+25%,,,1800,shop
+lift_stabiliser,Lift stabiliser,passive,dead_zone_effect:-80%; boost_seconds:-0.5,,,1500,reputation:lowtide:40
+plate_flipper,Plate flipper,active,id:-40; needs_unseen:1,1,0,2000,shop
+smoke_pot,Smoke pot,active,block_sight_seconds:4; heat_if_witnessed:+10,2,0,1200,shop
+decoy_sign,Decoy sign,active,decoy_seconds:15; cab_rank_hiding:0,1,0,2200,shop
+grapple_line,Grapple line,active,grapple_range_m:60; miss_speed:-20%,,8,2500,shop
+pulse_horn,Pulse horn,active,stall_radius_m:40; stall_seconds:2; heat_if_witnessed:+15,2,0,2800,shop
+ejector_cushion,Ejector cushion,active,break_box:1; health:-15,1,0,3000,shop
+ghost_lights,Ghost lights,active,fool_drones_seconds:6; ends_on_boost:1,2,0,0,rank:4
+wall_clamp,Wall clamp,active,clamp:1; release_seconds:2,,0,0,rank:9
+echo_map,Echo map,passive,show_openings_m:80; boost_refill_seconds:+3,,,0,rank:13
+second_wind,Second wind,active,boost_refill:1; health:-10,1,0,0,rank:17

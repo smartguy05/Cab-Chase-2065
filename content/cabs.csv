@@ -1,0 +1,8 @@
+id,name,speed,acceleration,handling,toughness,low_profile,slots_start,slots_max,price,unlock,repair_per_percent,width_m,height_m,length_m,trait,trait_values
+hackney,Hackney,5,5,5,5,6,2,3,0,start,4,2.4,1.9,5.2,just_another_cab,camera_id:-25%
+wasp,Wasp,5,7,8,2,4,2,3,5000,reputation:understory:40,6,1.5,1.6,4.4,narrow,
+brick,Brick,4,3,3,9,3,3,4,7000,reputation:brass_choir:40,8,2.8,2.5,6.0,barrier_smasher,
+longboat,Longboat,6,4,3,6,7,2,3,10000,reputation:velvet_table:40,10,2.4,2.0,8.0,halo_welcome,passengers:4
+comet,Comet,9,8,6,2,1,2,3,14000,mission:M09,14,2.3,1.9,5.0,long_boost,boost_seconds:+1
+plumbers_special,Plumber's Special,7,6,5,6,2,2,3,0,mission:M16,10,2.4,1.9,5.4,ex_police,ignored_below_heat:20
+niner,The Niner,6,5,5,7,3,2,3,0,rank:20,8,2.6,2.4,6.4,tram_rider,

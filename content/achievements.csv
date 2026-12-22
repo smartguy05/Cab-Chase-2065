@@ -1,0 +1,31 @@
+id,group,name,rule
+first_fare,story,First Fare,Finish mission 1
+regulars,story,Regulars,Finish Act 2
+load_shedding,story,Load-Shedding,Finish Act 3
+all_the_way_up,story,All the Way Up,Finish the story
+on_the_air,story,On the Air,See the broadcast ending
+name_cleared,story,Name Cleared,See the quiet ending
+strange_company,story,Strange Company,Drive Inspector Varga
+everybody_rides,story,Everybody Rides,Carry all 12 fares
+showboat,driving,Showboat,Beat Tolliver down the Drop
+not_a_scratch,driving,Not a Scratch,Finish a story mission with no damage
+long_way_down,driving,Long Way Down,Go from the Halo to the Sump without stopping
+threading_it,driving,Threading It,Get 25 near misses in one job
+wrong_way,driving,Wrong Way,Fly against traffic for 30 seconds without a crash
+rust_bucket,driving,Rust Bucket,Finish a job with under 10% health
+smooth_operator,driving,Smooth Operator,Earn the full tip from Madame Oriel
+excuse_me,driving,Excuse Me,Fly through somebody's flat
+just_another_cab,police,Just Another Cab,Finish a job without reaching Heat level 1
+ghost,police,Ghost,Finish 10 jobs in a row without being Made
+everything_theyve_got,police,Everything They've Got,Escape from Heat level 5
+hard_to_find,police,Hard to Find,Use every kind of hiding place
+nothing_to_see_here,police,Nothing to See Here,Pass a police check and leave with 90 ID or more
+new_coat,police,New Coat,Go from Made to under 50 ID in one job
+good_dogs,exploring,Good Dogs,Find every Nodding Dog
+line_9_remembered,exploring,Line 9 Remembered,Find every Line 9 record
+cat_bus,exploring,Cat Bus,Find every missing cat
+street_smart,exploring,Street Smart,Find every old street sign
+full_dial,exploring,Full Dial,Find every pirate booster
+mind_the_gap,exploring,Mind the Gap,Clear every Daredevil Gap
+the_knowledge,exploring,The Knowledge,Finish all six route lessons
+local,exploring,Local,Visit all 13 districts

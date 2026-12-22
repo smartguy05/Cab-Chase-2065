@@ -131,3 +131,44 @@ A checkpoint stores position, Heat, ID, mood, health, accessory uses and passeng
 - Changes to stats are added together and applied before the formulas in the [flight feel doc](11-flight-feel.md). No stat goes below 1 or above 10.
 - Changes to boost time add up. Boost is never shorter than 1.5 seconds.
 - Percentages of the same kind add up, then apply once. Comet's extra second of boost is added before the Long-burn tank's 50%.
+
+### Exact values
+
+Earlier docs described these only in words. All are first guesses.
+
+| Accessory | Value |
+|---|---|
+| **Grip fins** | Drift turns 1.8 times tighter instead of 1.6, and costs 5% speed instead of 10% |
+| **Police radio** | Drones notice you from 25% further away |
+| **Lift stabiliser** | Dead zones pull 80% less |
+| **Decoy sign** | Police chase the fake for 15 seconds |
+| **Grapple line** | Reaches 60 m, ready again after 8 seconds. A miss costs 20% of your speed |
+| **Pulse horn** | Reaches 40 m |
+| **Echo map** | Outlines openings within 80 m |
+
+Accessories that cost health never take the cab below 1%.
+
+## Fares in numbers
+
+| Fare | Quirk | Assist |
+|---|---|---|
+| **Benny** | +5 ID for each hard drop with police within 300 m | None |
+| **Oriel** | Scanner gates give double ID | One patrol distracted for 10 seconds |
+| **The Twins** | From Heat level 2, Anders disables one unit every 45 seconds, +10 Heat each time | Smoke blocks sight for 4 seconds |
+| **Big Lull** | Climbs 30% slower, turns 20% wider, rams 30% harder | Shoves away one unit within 6 m |
+| **Sixpence** | A piece of metal sticks every 20 seconds near vehicles. Each costs 3% speed, up to five | Opens one shutter within 100 m |
+| **Father Grin** | Two people need help. Refusing costs 15 mood, helping gives 10 | Passes one police check with no ID |
+| **Dr. Sorrel** | Shake meter, below | Cloud blocks scans for 8 seconds |
+| **Marguerite** | Heat starts at 15 after the first stop, 30 after the second | One unit backs off for 15 seconds |
+| **Wren** | Needs 60 seconds of work: below lane speed, turning less than 30 degrees a second | Cameras and gates within 300 m go blind while you hold steady, up to 20 seconds |
+| **Nobody** | Destination changes twice | ID returns to 0 each time |
+| **Pell** | Double ID in the Halo and Glassline | Lifts one roadblock |
+| **Hask** | Heat never below 40 above the Shade | Shows dead zones within 300 m for 15 seconds |
+
+**Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.
+
+**Ordinary passengers:** the Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.
+
+**Mood multipliers** for every fare are in `content/fares.json`.
+
+**Crash damage** rises evenly inside each speed band, and reaches the 40% limit at 250 km/h.

@@ -60,7 +60,7 @@ For milestone 1, in this order:
 | # | Step | Finished when |
 |---|---|---|
 | 1.1 | **[City map](18-city-map.md).** Draft done. All 13 districts placed, main lanes, routes between layers | Every mission's journey can be traced on it, and distances match the flight speeds |
-| 1.2 | **Data files** for cabs, accessories, fares and tuning numbers | They match the docs, and use the agreed formats |
+| 1.2 | **[Data files](../content/README.md).** Draft done. For cabs, accessories, fares and tuning numbers | They match the docs, and use the agreed formats |
 | 1.3 | **District sheets** for the Middles, Glassline and Shade | Each has landmarks, routes, hiding places and hidden things placed |
 | 1.4 | **Mission sheets and files** for 1 to 4, and all side job templates | Each can be played through on paper with the Heat and ID numbers |
 | 1.5 | **Script for Act 1,** including GPS lines and six radio stations | Read aloud from start to finish, and you laugh in the right places |
