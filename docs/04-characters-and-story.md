@@ -86,11 +86,12 @@ They are not a crime faction. They have no boss, and no reputation meter.
 
 **Ada has the paper that matters.** Roe tells nobody that the grid can be repaired by closing the Halo for a year. Ada has emptied his bins for thirty years, and he shreds the plan in strips. She pieces it together.
 
-1. **Mission 12, she is seen.** Dell waits in the staff bay of the Halo while Pell is inside, and Ada comes past with a bin bag. It takes seconds, and it is in the mission itself: "Don't mind me, dear. Nobody does. I do Mr. Roe's bins."
-2. **After mission 13, her lift.** Optional. She has walked out with the bag.
-3. **Mission 17, before you choose your allies.** Pictures: a big table at the Chapel of Calm, covered in taped strips. She says who she is, whether or not you gave her a lift: "I clean for Cassian Roe. Thirty years." No chase starts until it is over.
-4. **Hask confirms it, over the radio.** Taped paper proves little by itself, so he checks the figures: "One year with the Halo down. That would work. That's how I'd have done it."
-5. **Why he did not know:** he had only warned that the grid could not take another test. The repair was worked out after Line 9, when he was already in hiding: "They worked out how to mend it after I'd gone. Then they decided not to."
+1. **End of mission 9, a glimpse.** In the closing pictures a cleaner empties the bin in a grand office. Nobody names her.
+2. **Mission 12, she speaks.** Dell waits in the staff bay of the Halo while Pell is inside, and Ada comes past with a bin bag. It takes seconds, and it is in the mission itself: "Don't mind me, dear. Nobody does. I do Mr. Roe's bins."
+3. **After mission 13, her lift.** Optional. She has walked out with the bag.
+4. **Mission 17, before you choose your allies.** Pictures: a big table at the Chapel of Calm, covered in taped strips. She says who she is, whether or not you gave her a lift: "I clean for Cassian Roe. Thirty years." No chase starts until it is over.
+5. **Hask confirms it, over the radio.** Taped paper proves little by itself, so he checks the figures: "One year with the Halo down. That would work. That's how I'd have done it."
+6. **Why he did not know:** he had only warned that the grid could not take another test. The repair was worked out after Line 9, when he was already in hiding: "They worked out how to mend it after I'd gone. Then they decided not to."
 
 - **Nothing important is optional.** Every one of them appears in their own mission. If you have already given Ada her lift, she greets you as a friend, in one extra line.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
@@ -148,7 +149,7 @@ Eighteen missions in four acts. Each early mission teaches one thing.
 | 5 | Carry-On | Sixpence | Middles, Glassline | Freight lifts, shutters | The vault held Ascendant documents |
 | 6 | Sermon on the Move | Father Grin | Glassline | Police checks | Grin hears a confession about "the Cut" |
 | 7 | Do Not Shake | Dr. Sorrel | Shade, Sump | Lift dead zones | People below are already losing lift |
-| 8 | Errands | Marguerite | Middles, Shade | Multiple stops | She was once hired to silence a Line 9 witness, and refused |
+| 8 | Errands | Marguerite | Middles, Shade | Multiple stops | She was once hired to silence a Line 9 witness, and refused. Dell begins to doubt the report |
 | 9 | Showboat | Benny | The Drop | Boss race against Tolliver | Dell is famous now, which is a problem |
 
 ### Act 3: Load-Shedding
@@ -157,7 +158,7 @@ Eighteen missions in four acts. Each early mission teaches one thing.
 |---|---|---|---|---|---|
 | 10 | Blind Spot | Wren | Glassline | Slow, steady flying | Wren steals the grid logs. Line 9 was no accident |
 | 11 | Somebody Else | Nobody | Middles, Glassline | Changing destination | Nobody was sent to find Hask |
-| 12 | The Honourable Gentleman | Pell | Halo, Glassline | The Halo | Pell confirms the date of the Cut. Ada is seen for the first time |
+| 12 | The Honourable Gentleman | Pell | Halo, Glassline | The Halo | Pell confirms the date of the Cut. Ada speaks for the first time |
 | 13 | Blackout | Shade residents | Shade | Rescue runs as the lift fails | A test goes wrong. Police and criminals help side by side |
 | 14 | Nana's Fare | Nana Quill | Middles, Sump | Losing your base | The office is raided. Nana confesses |
 

@@ -130,7 +130,8 @@ First draft, not tested. They come from the [Act 2 missions](24-act-2-missions.m
 **Races**
 
 - No Heat, no ID, and no other police. You must pass every ring, 40 m wide. A missed ring waits for you.
-- The rival's top speed is 5% above yours, whatever you fly. When 150 m ahead they slow to 85% to show off.
+- The rival's top speed is 8% above yours, whatever you fly. When 150 m ahead they slow to 85% to show off.
+- When more than 1 second behind, they use their vehicle's real top speed if that is higher. For Tolliver that is 320 km/h. This replaces the usual [catching up](14-traffic-police-and-gps.md#playing-fair).
 - Nobody can bail out. At 0 mood the passenger faints, and there is no tip.
 
 ## Being caught

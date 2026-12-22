@@ -82,7 +82,7 @@ Each journey was traced using lane speeds on official routes, and rough flying s
 | 5. Carry-On | Tangle Market, upper stalls → Ledger Row vault → Corner cafe | 10.2 km, 5:47 | 6.6 km, 4:07 |
 | 6. Sermon on the Move | Chapel of Calm → Ledger Row service door → Billboard ledge | 4.0 km, 2:18 | 3.7 km, 1:57 |
 | 7. Do Not Shake | Dr. Sorrel's clinic → Shade shelter → Lowtide clinic | None. Includes the Sump | 4.2 km, 2:20 |
-| 8. Errands | Marguerite's flat → Florist → Bingo hall → Brass Choir rehearsal hall → Marguerite's flat | 17.0 km, 12:13 | 9.2 km, 6:02 |
+| 8. Errands | Marguerite's flat → Florist → Bingo hall → Brass Choir rehearsal hall → Line 9 memorial → Marguerite's flat | 18.4 km, 13:09 | 10.8 km, 6:51 |
 | 9. Showboat | Ledger Row service door → Lowtide dock and backup garage | None. Includes the Sump | 4.2 km, 1:50 |
 | 10. Blind Spot | Billboard ledge → Ascendant server roof → Ledger Row service door | 4.8 km, 2:50 | 4.6 km, 2:35 |
 | 11. Somebody Else | Corner cafe → Ascendant lobby → Florist → Noodle plaza | 11.9 km, 6:55 | 8.0 km, 4:50 |
@@ -101,7 +101,7 @@ These are flying times only, with no chase, hiding or talking. Expect real missi
 - **Shortcuts matter most when changing layers.** In mission 3 the chute takes half the official time.
 - **Every Act 1 mission now has a quicker unofficial way.** Mission 4 saves about a minute by using streets the GPS will not mention.
 - **Mission 9 is short,** so the race adds [two laps of each Drop Circle](24-act-2-missions.md#9-showboat) on the way down.
-- **Mission 8 depends on the order of its stops.** Shortcuts take between 5:34 and 6:46.
+- **Mission 8 depends on the order of its stops.** Shortcuts take between 5:38 and 8:03.
 - **Mission 7 is longer than shown,** because the story sends you down the Overflow and not the Drop.
 - **Mission 12 is the longest,** at over eight minutes with Pell on board, and still has no shortcut. That waits for the Halo's district sheets.
 
