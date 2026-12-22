@@ -34,7 +34,9 @@
 | D29 | What is the first finish line? | Act 1. See [milestones](#milestones) |
 | D30 | How fast should it run on the Steam Deck and in split screen? | 60 frames a second is the goal, and 30 is acceptable |
 | D31 | Does the Steam Deck have split screen? | No. The option is hidden there |
-| D32 | Can you see the ground from high up? | No. Fog always hides it until you drop into the Shade |
+| D32 | Can you see the ground from high up? | No. Fog always hides it. It stays when you get there, and the Sump is always in smog |
+| D33 | Can each player have their own monitor when the computer has two? | Yes, as an option beside normal split screen. A follow-up in milestone 4, once there is a playable game |
+| D34 | How do police cope with fog and bad weather? | Searchlights, which you can see coming. See the [police doc](14-traffic-police-and-gps.md#searchlights) |
 
 Also settled:
 
@@ -49,7 +51,6 @@ Also settled:
 | # | Question | Recommendation | Why | Status |
 |---|---|---|---|---|
 | D20 | Are the installed voices good enough? | Run round 1 of the [audition](12-voice-casting.md#audition) before writing the full script | They read clearly but may not act well enough | Open, needs a test on your computer |
-| D33 | Can each player have their own monitor when the computer has two? | Yes, as an option beside normal split screen, if a trial works | Players cannot see each other's view, so hiding really works. It draws about twice as many pixels, and Unreal has no simple switch for it | Open, needs a trial before milestone 2 |
 
 **Assumed unless you say otherwise:** English voices, with all text kept separate so it can be translated later. Autosave with three save slots. Colour-blind, subtitle and reduced-motion options from the start. No blood, no strong swearing.
 
@@ -90,7 +91,7 @@ Each one is a complete, playable game. Stopping after any of them is fine.
 | 1 | **Act 1** | Middles, Glassline and Shade. Missions 1 to 4. Hackney, Wasp and Brick. Free flight, GPS, side jobs, ordinary passengers and the six stations of those layers |
 | 2 | **Two players** | Split screen, with Cops and Cabbies first |
 | 3 | **The full story** | Acts 2 to 4, the Sump and the Halo, all cabs, accessories, hidden things and achievements |
-| 4 | **More for two** | Rival Cabs and Partners |
+| 4 | **More for two** | Rival Cabs and Partners, and a monitor for each player |
 | 5 | **Online** | The two-player modes over the internet |
 | 6 | **Reach goals** | Everything in the list below |
 

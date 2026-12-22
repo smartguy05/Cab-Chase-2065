@@ -215,6 +215,10 @@
    "smog": 60,
    "dark": 40,
    "hidden": 15
+  },
+  "searchlight": {
+   "m": 120,
+   "deg": 20
   }
  },
  "escape": {

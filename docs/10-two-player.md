@@ -23,7 +23,7 @@ One player drives a cab. The other is the police.
 - **Computer police stay mostly out of it,** so the chase belongs to the two players.
 - **Rounds can be uneven on purpose:** give the weaker player a head start, faster recharges or an extra accessory.
 
-**The split-screen problem.** Each player can see the other's half of the screen, so nobody can truly hide. If the computer has two monitors, giving each player their own would solve it (decision D33, not tried yet). On one screen, there are three answers:
+**The split-screen problem.** Each player can see the other's half of the screen, so nobody can truly hide. On one screen, there are three answers:
 
 1. The cabbie's half never shows the destination, floor number or district name. Those go to the controller's rumble and to short symbols learned at the start of a round.
 2. Knowing roughly where the cab is should not be enough. The cop still has to pick it out from the lookalikes and catch it.
@@ -63,6 +63,15 @@ Split screen draws the city twice, which is hard on an 8 GB graphics card.
 - **Not on the Steam Deck.** The game checks what it is running on and hides the two-player modes there, including when it is connected to a TV.
 - Split screen is part of the [engine test](09-art-production-and-steam.md#the-engine), so we find out early.
 
+## A monitor for each player
+
+A follow-up in milestone 4, not part of the first two-player version.
+
+- On a computer with two monitors, each player can have a whole one. It is an option, and normal split screen stays.
+- Players no longer see each other's view, so hiding in Cops and Cabbies really works.
+- Both views are drawn at the same resolution, 1080p to start with, so a better monitor is not an advantage.
+- It draws about twice as many pixels as split screen at 1080p, so it needs lower settings. Unreal has no simple switch for it that we know of, and Ubuntu may be awkward about placing windows, so begin with a small trial.
+
 ## Going online later
 
 Online play comes after the single-player game and local two-player. It is not built yet, but **the game is prepared for it from the start**. Adding it to a finished game that was not designed for it usually means rewriting the flying, police and passengers.
@@ -79,4 +88,5 @@ What preparing for it means:
 2. Cops and Cabbies.
 3. Rival Cabs.
 4. Partners.
-5. Online, if all of that is fun.
+5. A monitor for each player.
+6. Online, if all of that is fun.

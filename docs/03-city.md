@@ -87,6 +87,8 @@ Two rules hold everywhere:
 ### The Sump, floors 0–120
 *The original streets, drowned and forgotten.*
 
+Filthy, smoggy and gross. Nobody stays by choice. Shady people do business here because nobody can see them, and it is the best place in the city to hide.
+
 - **Who:** scavengers, hermits, people who officially do not exist.
 - **Traffic:** none that should be there.
 - **Police:** drones only, unless you are at Heat 5.
@@ -160,7 +162,8 @@ A reusable set of building blocks for level design:
 - **Story missions** set their own time and weather, so each one looks the way it should.
 - **Height changes what you see.** The Halo gets dramatic sunrises. The Middles get a few minutes of direct sun around noon. The Shade and Sump never see it, but the crowds, signs and work shifts still follow the clock.
 - **Weather falls.** Clean rain in the Halo is grey by the Middles and acid by the Sump. Fog fills the city from the bottom up.
-- **Fog always hides the ground from high up,** at any time and in any weather. From the Middles and above, the city fades away below you with its lights glowing through. You see the ground only once you drop into the Shade. It makes the city feel bottomless, and distant streets do not have to be drawn.
+- **Fog always hides the ground from high up,** at any time and in any weather. From the Middles and above, the city fades away below you with its lights glowing through. It makes the city feel bottomless, and distant streets do not have to be drawn.
+- **The fog does not clear when you get down there.** It thickens through the Shade, and in the Sump it is permanent smog. You see the ground only when you are nearly on it.
 - **It affects play.** Night hides you better and brings out riskier fares. Rain shortens scanner range and makes slides longer. Smog cuts everyone's view.
 
 **Variations for replay:** smog night, ad blackout, tram strike, festival, acid rain, lift brownout.

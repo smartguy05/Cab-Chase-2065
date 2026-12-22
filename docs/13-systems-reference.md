@@ -22,7 +22,8 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 |---|---|
 | Night, below the Halo | −15% |
 | Rain | −25% for scanners and drones |
-| Smog or steam | Nothing sees past 60 m |
+| Smog or steam | Nothing sees past 60 m, except along a [searchlight](14-traffic-police-and-gps.md#searchlights). The Sump is always in smog |
+| Searchlight, in smog or steam | 120 m inside the beam, 20° wide |
 | Going dark | 40 m for eyes. No limit change for heat until 5 seconds pass |
 | In a hiding place | Not seen unless a unit comes within 15 m |
 
