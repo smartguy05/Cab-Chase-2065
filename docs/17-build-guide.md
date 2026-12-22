@@ -76,7 +76,7 @@ After that it carries on to Acts 2 to 4 while phases 3 and 4 finish Act 1.
 | # | Step | Finished when |
 |---|---|---|
 | 2.0 | **Engine test.** The seven checks in the [production doc](09-art-production-and-steam.md#the-engine) | Unreal passes, or Godot is chosen. Version locked |
-| 2.1 | **Foundation.** Project, folders, Git LFS, data loading, input with remapping, debug menu | Every action can be remapped on the Manba One and keyboard. Linux and Windows builds both start |
+| 2.1 | **Foundation.** Project, folders, Git LFS, data loading, input with remapping, debug menu | Every action can be remapped on the Manba One and keyboard. Linux and Windows builds both start. A small test [pack](16-technical-plan.md#packs-mods-and-extra-content) changes a number in the built game, and a broken one is refused politely |
 | 2.2 | **Flight.** The Hackney in plain grey towers | All five tests in the [flight doc](11-flight-feel.md#testing-it) pass |
 | 2.3 | **Damage and cabs.** Crash strength, damage stages, Wasp and Brick | The three cabs feel different, and damage shows where you hit |
 | 2.4 | **Living lanes.** Route network, traffic, GPS and mini-map in one grey block | You can follow the GPS, ignore it and be rerouted. The speed budget is met |

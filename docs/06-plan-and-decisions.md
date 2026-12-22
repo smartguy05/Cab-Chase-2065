@@ -43,6 +43,7 @@
 | D38 | Do billboards react to a chase? | Yes. From Heat level 3 they show your cab as wanted, and your passenger too once Made. For show only. See the [city doc](03-city.md#wanted-pictures) |
 | D39 | Where are the adverts and neon? | More the lower you go, because the rich keep them away. Billboard Gorge is the one exception high up, because "the help" lives there. See the [city doc](03-city.md#video-billboards) |
 | D40 | Who are "the help"? | The servants of the rich. They live in Billboard Gorge, under the party terraces, and make the best informants. See [the notes](04-characters-and-story.md#the-help) |
+| D41 | Can players mod it? | Yes. Mods and extra content use one pack system, data only at first. See the [technical plan](16-technical-plan.md#packs-mods-and-extra-content) |
 
 Also settled:
 
