@@ -22,7 +22,7 @@ Stats run from 1 to 10. **Low profile** is how little attention the cab attracts
 
 | Cab | Look and history | Special trait |
 |---|---|---|
-| **Hackney** | Boxy, dented and patched with odd panels. Yellow, with pipes on the outside, a sliding passenger door, a big roof sign and thrusters that glow teal. Thirty years old. Smells of soup | *Just another cab:* cameras add 25% less ID |
+| **Hackney** | Streamlined and rounded like a 1940s sedan, with no wheels. Taxi yellow above, a skirt of scuffed metal with round lamps below, and a checkered stripe between. Tall chrome grille, big glowing roof sign, teal thrusters. Dented, with one panel in the wrong yellow and a few pipes showing. Thirty years old. Smells of soup | *Just another cab:* cameras add 25% less ID |
 | **Wasp** | Narrow single-seater with a passenger pod bolted on behind | Fits through slots no other cab can |
 | **Brick** | Former bank security van. Still has the bank's logo under the paint | Can smash through light barriers |
 | **Longboat** | Stretched limousine cab, once hired for weddings | Not treated as suspicious in the Halo. Carries extra passengers |
