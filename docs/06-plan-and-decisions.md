@@ -39,6 +39,7 @@
 | D34 | How do police cope with fog and bad weather? | Searchlights, which you can see coming. See the [police doc](14-traffic-police-and-gps.md#searchlights) |
 | D35 | What does smog do to you? | No damage. It slows the cab, wears off slowly once you leave, and swirls more the faster you go, which can give you away. See the [rules](13-systems-reference.md#smog) |
 | D36 | Can the player switch the headlights? | Yes, at any time. On helps you see where you are going, off helps you hide. See the [rules](13-systems-reference.md#headlights) |
+| D37 | Are there video billboards? | Yes, huge ones for invented businesses, shared with the radio adverts. See the [city doc](03-city.md#video-billboards) |
 
 Also settled:
 

@@ -156,6 +156,17 @@ A reusable set of building blocks for level design:
 - **Only what is nearby is fully loaded.** Distant towers use simple versions. The view straight down the Drop is the hardest case, so it is tested first.
 - **Missions borrow the city.** A mission can close a route, add traffic or change the weather, then puts everything back afterwards.
 
+## Video billboards
+
+Huge moving adverts for businesses that do not exist, from van-sized up to thirty floors high.
+
+- **They share their advertisers with the radio,** so you fly past the toothpaste you have just heard about. The list is in `content/radio.json`, and the jokes are in the [radio doc](08-radio-voice-and-sound.md#news-traffic-and-adverts).
+- **They change with the story,** silly at first and sinister later, in the same three stages as the radio adverts.
+- **Where:** most in the Glassline, above all in Billboard Gorge. Plenty in the Middles, smaller and cheaper. In the Shade they are old, cracked and flickering. The Halo has almost none, and the Sump only dead ones.
+- **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
+- **Words are kept separate from the pictures,** so they stay sharp and can be translated.
+- Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
+
 ## Day, night and weather
 
 - **In free flight,** a full day lasts 48 minutes: about 30 of day and 18 of night. Weather changes with it.
