@@ -320,7 +320,7 @@ New in this act, and approved:
 
 ## Still to write
 
-- **Adverts and radio chatter.** The missions, news and everyday lines have a [first draft](../act-2-script.md).
+- **Songs for the two Sump stations.** Everything that is spoken has a [first draft](../act-2-script.md).
 - **District sheets for the Sump.** These missions have only what they need: four dead zones and four hiding places.
 - **What the act needs made.** The [asset list](../../production/milestone-1-assets.md) covers Act 1 only.
 - **Two sets of story pictures:** the fitting before mission 7, and the end of the act.

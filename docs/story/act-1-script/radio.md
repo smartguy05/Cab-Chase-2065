@@ -9,7 +9,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 - **The minute's silence** plays at 20:14 game time if Tramline is on, once an evening. It waits for a chase or conversation to end, and is skipped if that takes more than a minute. Then 10 seconds of silence before the music returns.
 - **The old lady with the biscuit tin** is Marguerite. She is not named until mission 8, and her side job after it mentions her baking.
 - **Radio Understory has no adverts.** It is a pirate station.
-- **Adverts are all first stage.** They turn darker from Act 2.
+- **Adverts are all first stage.** They [turn darker](../act-2-script.md#darker-adverts) from Act 2.
 
 <details>
 <summary>Station idents and hosts, 56 lines</summary>

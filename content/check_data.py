@@ -149,10 +149,11 @@ SITUATIONS = ('roadblock', 'jam', 'fog', 'your_chase')
 FARE = {'greet', 'chase', 'hard_drop', 'crash', 'near_miss', 'escaped', 'mood_low', 'mood_high', 'arrived'}
 DONE = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in (H / 'missions').glob('*.json')}  # things a player may or may not have done
 OPTIONAL = {i: [s['id'] for s in m['steps'] if s.get('optional')] for i, m in DONE.items()}; EVENTS = {a['id'] for m in DONE.values() for a in m.get('afterwards', [])}
+LATER = {'stage:2', 'stage:3'} | {f'since:{m}' for m in missions if m not in ACT1}  # radio lines that come in as the story goes on
 RULES = {  # part of the script: who may speak, which triggers
-    'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase', 'clock:20:14'}),
+    'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase', 'clock:20:14'} | LATER),
     'news': (set(hosts), {f'after:{m}{x}' for m in missions for x in ('', *(f':{w}:{s}' for w in ('if', 'unless') for s in OPTIONAL.get(m, ())))} | {f'event:{e}' for e in EVENTS}), 'traffic': (set(hosts), {f'{s}:{d}' for s in SITUATIONS for d in DIST}),
-    'advert': (ads, {'stage:1', 'stage:2', 'stage:3'}), 'heat': ({'tick'}, offences),
+    'advert': (ads, {'stage:1'} | LATER), 'heat': ({'tick'}, offences),
     'id': ({'tick'}, {'gate', 'drone', 'camera', 'police_alongside', 'tip_off', 'flagged', 'made'}),
     'cab': ({'tick', 'dell'}, {f'health:{h}' for h in (75, 50, 25, 10)} | {'near_miss', 'hard_drop', 'paid', 'clean_ride', 'burned', 'light_on', 'light_off', 'free_flight', 'escaped', 'memorial', 'high_view', 'shade_first', 'fog'}),
     'police': ({'foreman'}, {f'heat_level:{n}' for n in range(2, 6)} | {'search', 'search_lights', 'same_hiding_kind', 'search_end', 'roadblock', 'check_order', 'check_ok', 'caught'}),
@@ -183,6 +184,9 @@ for d, layer in DIST.items():
     if layer in radio['traffic_read_by']:
         for s in SITUATIONS: need(f'{s}:{d}' in have.get((station[radio['traffic_read_by'][layer]], 'traffic'), []), f'no traffic report for {s} in {d}')
 for a in ads: need('stage:1' in have.get((a, 'advert'), []), f'{a}: no first-stage advert')
+if (H / 'script/M09.csv').exists():  # Act 2 is written
+    for a in ads: need(have.get((a, 'advert'), []).count('stage:2') >= 2, f'{a}: fewer than two second-stage adverts')
+    for h in ('old_world_auto', 'hermit'): need((h, 'ident') in have and len(have.get((h, 'host'), [])) >= 10, f'{h}: no station name, or fewer than 10 host lines')
 for o in offences: need(have.get(('tick', 'heat'), []).count(o) >= 2, f'Tick has fewer than two lines for {o}')
 for f in RIDES:
     if f['side_jobs'] and (H / f"script/{f['first_mission']}.csv").exists():
@@ -221,10 +225,11 @@ for m in ACT1:
     for s in load(f'missions/{m}.json')['steps']:
         for v in [s, *s.values()]:
             if isinstance(v, dict) and 'what' in v: want.add(f"spawn:{v['what']}")
+shut = {s['host'] for s in radio['stations'] if not s['ready']}  # stations nobody can hear in Act 1
 later = {i for i, j in J.items() if j['opens_after'] not in ACT1}; said = {}
 for n in (*ACT1, 'jobs', 'common', 'passengers', 'radio', 'gps', 'gps_numbers'):
     for l in rows(f'script/{n}.csv'):
-        if (n != 'jobs' or l['id'][:3] not in later) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
+        if (n != 'jobs' or l['id'][:3] not in later) and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
           and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
 numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():

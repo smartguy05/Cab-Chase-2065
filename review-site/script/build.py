@@ -7,7 +7,7 @@ fares = load('fares.json'); names = {}
 for f in fares['fares'] + fares['help'] + fares['ordinary_passengers']:
     for v in f.get('voices', [f['id']]): names[v] = f['name']
 names.update(fares['subtitle_names'])  # the same names the game shows
-names.update(ledger_news='Ledger FM', adstream='Adstream', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host',
+names.update(ledger_news='Ledger FM', adstream='Adstream', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host', old_world_auto='Old World Radio', hermit='The hermit',
     ad_ascendant='Ascendant advert', ad_halo_heights='Halo Heights advert', ad_gleam='Gleam advert', ad_lather_light='Lather and Light advert', ad_soft_landing='Soft Landing advert', ad_upward_academy='Upward Academy advert')
 names.update({f'gps_{v}': f"{v.replace('_', ' ').title()} GPS" for v in ('standard', 'executive', 'night_shift', 'old_hand', 'budget')})
 districts = {d['id']: d['name'] for d in load('map/districts.json')['districts']}
@@ -44,12 +44,14 @@ def when(t):
     if k == 'after':
         m, _, c = v.partition(':'); return f'After mission {int(m[1:])}' + {'': '', 'if:help_2': ', if you helped him', 'unless:help_2': ', if you flew past him'}[c]
     if k == 'event': return 'Later, only if you post the plate'
-    if k == 'stage': return 'Act 1'
+    if k == 'stage': return f'Act {v}'
+    if k == 'since': return f'Any time after mission {int(v[1:])}'
     if k == 'buy': return f'Buying: {parts[v]}'
     if k == 'tip': return f'Tip about: {v}'
     return f'{TRAFFIC[k]}, {districts[v]}'
 AFTER = {v: f['first_mission'] for f in fares['fares'] + fares['help'] for v in f['voices']}
-late = lambda r: r['step'] == 'news' and r['trigger'][6:] > 'M04' or r['step'] == 'fare' and AFTER[r['speaker']] > 'M04'  # belongs to Act 2
+SUMP = {s['host'] for s in load('radio.json')['stations'] if s['layer'] == 'sump'}
+late = lambda r: r['speaker'] in SUMP or r['trigger'] == 'stage:2' or r['trigger'].startswith('since:') or r['step'] == 'news' and r['trigger'][6:] > 'M04' or r['step'] == 'fare' and AFTER[r['speaker']] > 'M04'  # belongs to Act 2
 used = set(); scenes = []
 CHANGED = json.loads((R / 'review-site/script/changes.json').read_text(encoding='utf-8'))  # line ID: the wording last reviewed, empty if new
 def line(r):
@@ -108,7 +110,12 @@ for m, (blurb, steps) in ACT2.items():
     b = by(rows(m), 'step'); extra = dict(bonus='If you earn the bonus', fail='If it goes wrong', any='At any time'); order = [*steps, 'any', 'bonus', 'fail']
     assert set(b) <= set(order), set(b) - set(order)
     scene(m.lower(), 'Missions', f"{int(m[1:])}. {load(f'missions/{m}.json')['title']}", blurb, [({**steps, **extra}[s], NOTES.get((m, s), ''), b[s]) for s in order if s in b])
-scene('news-2', 'Radio', 'News after each mission', 'Three stations, one bulletin each.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if late(r)], 'trigger').items()])
+scene('news-2', 'Radio', 'News after each mission', 'Three stations, one bulletin each.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if late(r) and r['step'] == 'news'], 'trigger').items()])
+new = [r for r in rows('radio') if late(r) and r['step'] != 'news']
+scene('adverts-2', 'Radio', 'Darker adverts', 'These replace the Act 1 adverts after mission 4. Some wait for a mission.', [(names[k], '', v) for k, v in by([r for r in new if r['step'] == 'advert'], 'speaker').items()])
+for s in load('radio.json')['stations']:
+    rs = [r for r in new if r['speaker'] == s['host'] and r['step'] != 'advert']
+    if rs: scene('radio-2-' + s['id'].replace('_', '-'), 'Radio', s['name'], 'First heard in the Sump, from mission 7.' if s['layer'] == 'sump' else 'New lines, added to the Act 1 ones.', [(RH[k], '', v) for k, v in by(rs, 'step').items()])
 scene('fares-2', 'Everyday lines', 'Act 2 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if late(r)], 'speaker').items()])
 act2 = scenes
 every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)}
