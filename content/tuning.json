@@ -209,10 +209,12 @@
   },
   "range_changes": {
    "night_below_halo": -0.15,
-   "rain_scanners_drones": -0.25
+   "rain_scanners_drones": -0.25,
+   "headlights_off_in_dark_eyes": -0.2
   },
   "limits_m": {
    "smog": 60,
+   "smog_headlights_off": 45,
    "dark": 40,
    "hidden": 15
   },
@@ -220,6 +222,10 @@
    "m": 120,
    "deg": 20
   }
+ },
+ "headlights": {
+  "reach_m": 100,
+  "reach_in_smog_m": 40
  },
  "smog": {
   "speed_and_acceleration": 0.7,
