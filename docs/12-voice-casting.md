@@ -30,7 +30,6 @@ Chosen from Kokoro's voice list by name and type, **without hearing them**. The 
 | **Sergeant Tolliver** | `am_eric` | 1.05 | Police radio, louder |
 | **The Foreman** | `bm_daniel` | 1.00 | Perfectly clean and even, which is what makes it unsettling |
 | **Cassian Roe** | `bm_lewis` | 0.90 | Clean, close |
-| **Posy** | Blend of `af_river` and `bf_lily` | 1.08 | Low and close. Radio with a party behind when calling |
 
 ### Fares
 
@@ -49,6 +48,19 @@ Chosen from Kokoro's voice list by name and type, **without hearing them**. The 
 | **Nobody** | Blend of `af_river` and `am_echo` | 1.00 | The one deliberate exception: the mix changes with each face, but always between these two |
 | **Councillor Pell** | `bm_fable` | 0.95 | Clean |
 | **Tobias Hask** | `am_adam` | 0.88 | Rough, slightly hoarse |
+
+### The help
+
+No single voices are left, so each is its own blend. **Not heard yet.** None shares a scene with a voice it is blended from, as far as the missions are planned. If one sounds like somebody else in the distance check, recast it.
+
+| Character | Voice | Speed | Effects |
+|---|---|---|---|
+| **Posy** | Blend of `af_river` and `bf_lily` | 1.08 | Low and close. Radio with a party behind when calling |
+| **Hettie Lum** | Blend of `af_bella` and `bf_isabella` | 0.92 | Pitch down slightly |
+| **Teddy Voss** | Blend of `am_onyx` and `bm_lewis` | 1.05 | Clean |
+| **Colm Reddy** | Blend of `am_liam` and `bm_fable` | 0.95 | Clean |
+| **Bram Tolle** | Blend of `am_echo` and `bm_george` | 0.93 | Soft |
+| **Ada Finch** | Blend of `af_aoede` and `bf_emma` | 0.88 | Clean |
 
 ### Radio
 

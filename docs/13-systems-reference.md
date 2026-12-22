@@ -176,6 +176,23 @@ Everyone can buy other accessories from the start.
 - **Types, cargo and what gets offered** are in the [side jobs doc](21-side-jobs.md).
 - **The job board** holds six offers and refreshes when you finish one or after 10 minutes.
 
+## Tips from the help
+
+First draft, not tested. Numbers are in `content/tuning.json` under `help`.
+
+- **Give one of [the help](04-characters-and-story.md#the-help) a lift** and they give you a tip. The job pays half the usual base pay.
+- **A tip lasts until the end of your next job,** mission or side job, and is saved with checkpoints.
+- **You hold one at a time.** A new tip replaces the old one. With two players, each cab holds its own.
+
+| From | Tip |
+|---|---|
+| **Posy** | The GPS marks trucks within 400 m that would hide you at a gate |
+| **Hettie** | One freight lift or shutter opens as you come within 100 m |
+| **Teddy** | Roadblocks and police checks within 1 km show on the GPS |
+| **Colm** | Cameras see nothing in the district where you collect your next passenger or cargo |
+| **Bram** | The first scanner gate that sees you adds no ID |
+| **Ada** | Private airspace in the Halo is not an offence |
+
 ## Checkpoints
 
 A checkpoint stores position, Heat, ID, mood, health, accessory uses and passenger state. Restarting puts all of that back, with health raised to at least 60%.

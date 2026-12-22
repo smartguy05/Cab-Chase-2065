@@ -73,19 +73,26 @@ The cleaners, cooks, nannies, window crews and drivers of the Glassline and the 
 
 They are not a crime faction. They have no boss, and no reputation meter.
 
-**The first informant is Posy,** 26, who carries trays on the party terraces and lives ninety floors straight down, behind the boards. She is quick, low-voiced and never surprised. She works out what people have done from how they treat the staff.
+**What they want is nearly always a lift,** because the lifts in the Glassline and the Halo do not stop for staff. A lift pays half, and earns a [tip](13-systems-reference.md#tips-from-the-help).
 
-- **How they meet:** in mission 2 she waves Dell in at the terrace. Nana has known her for years.
-- **What she does there:** gives the truck times at the gate, warns that Oriel has taken something, and rings when the theft is found, before the police do.
-- **What she wants:** a lift home one night, because the lifts do not stop for staff. Dell owes her that. It has not been written yet.
+| Who | Job | Personality | Mission | What they do there | Their lift |
+|---|---|---|---|---|---|
+| **Posy**, 26 | Carries trays at the party terraces | Quick, low-voiced, never surprised | 2 | Gives the truck times, and rings when the theft is found | **Leftovers:** ninety floors down, feeding the night shift on the way |
+| **Hettie Lum**, 61 | Cook on Ledger Row | Stern, which is how she is kind. Feeds everyone | 5 | Holds a freight lift open for Sixpence | **The Good Cake** |
+| **Teddy Voss**, 47 | Drives a banker | Polite, always worried about the time | 6 | Knows where the police checks are | **Never Late** |
+| **Colm Reddy**, 44 | Cleans Ascendant's windows | Easy-going, curious, looks at everything | 10 | Soaps over a camera so Wren can work | **Through the Glass** |
+| **Bram Tolle**, 35 | Nanny in the Halo | Exhausted and endlessly patient | 12 | Knows who is on Gate Nine, and that Pell is packing | **The Minister:** a lost bear |
+| **Ada Finch**, 58 | Cleans for Cassian Roe | Calm, thorough, likes a jigsaw | 17 | Below | **Taking the Rubbish Out** |
 
-**Still to be written.** Nothing below is a rule or a mission yet:
+**Ada has the paper that matters.** Roe tells nobody that the grid could be repaired by closing the Halo for a year. Ada has emptied his bins for thirty years, and he shreds the plan in strips. She pieces it together, and gives it to Dell in mission 17. Hask can say what Ascendant did. Ada can prove the Cut was never needed.
 
-- **As informants:** who the police are watching, which gate is switched off tonight, which guest is leaving with somebody else's necklace.
-- **As passengers:** going home after a double shift, still in uniform, with one very good piece of gossip.
-- **As quiet help:** a window left open, a service lift held, a camera that needed dusting at exactly that moment.
-- **What they want back:** usually a lift home. Sometimes a favour that costs you something.
-- **Later on:** they know what goes on in the houses of people like Cassian Roe.
+- **Nothing important is optional.** Every one of them appears in their own mission. If you have already given Ada her lift, she greets you as a friend and there is one extra line.
+- **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
+- **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
+- **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
+- **Still to write:** their lines in missions 5, 6, 10, 12 and 17, which come with those missions.
+
+**Posy in Act 1:** she waves Dell in during mission 2, because Nana has known her for years. She works out what people have done from how they treat the staff.
 
 ## The opposition
 

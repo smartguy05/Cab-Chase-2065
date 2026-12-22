@@ -320,6 +320,98 @@
    "faction": null
   }
  ],
+ "help": [
+  {
+   "id": "posy",
+   "name": "Posy",
+   "quirk": null,
+   "quirk_values": {},
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "posy"
+   ],
+   "first_mission": "M02",
+   "side_jobs": true,
+   "faction": null
+  },
+  {
+   "id": "hettie",
+   "name": "Hettie Lum",
+   "quirk": null,
+   "quirk_values": {},
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "hettie"
+   ],
+   "first_mission": "M05",
+   "side_jobs": true,
+   "faction": null
+  },
+  {
+   "id": "teddy",
+   "name": "Teddy Voss",
+   "quirk": null,
+   "quirk_values": {},
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "teddy"
+   ],
+   "first_mission": "M06",
+   "side_jobs": true,
+   "faction": null
+  },
+  {
+   "id": "colm",
+   "name": "Colm Reddy",
+   "quirk": null,
+   "quirk_values": {},
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "colm"
+   ],
+   "first_mission": "M10",
+   "side_jobs": true,
+   "faction": null
+  },
+  {
+   "id": "bram",
+   "name": "Bram Tolle",
+   "quirk": null,
+   "quirk_values": {},
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "bram"
+   ],
+   "first_mission": "M12",
+   "side_jobs": true,
+   "faction": null
+  },
+  {
+   "id": "ada",
+   "name": "Ada Finch",
+   "quirk": null,
+   "quirk_values": {},
+   "assist": null,
+   "assist_values": {},
+   "mood_multipliers": {},
+   "voices": [
+    "ada"
+   ],
+   "first_mission": "M13",
+   "side_jobs": true,
+   "faction": null
+  }
+ ],
  "ordinary_passengers": [
   {
    "id": "commuter",

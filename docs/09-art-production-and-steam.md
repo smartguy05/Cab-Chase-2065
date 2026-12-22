@@ -148,6 +148,7 @@ This is a summary, not legal advice. It comes from Epic's announcements and chan
 | Named officers' vehicles | 2 | Varga, Tolliver |
 | Traffic vehicles | 12 | Shared parts, many colours |
 | Characters | 21 | 4 crew, 13 for the 12 fares (the Twins are two), 4 opposition. Tick and the Foreman are screens or objects |
+| The help | 6 | Ordinary passenger bodies with their own heads and uniforms. Only Posy is needed for Act 1 |
 | Ordinary passengers | 8 | Shared bodies with swapped heads and clothes |
 | Landmarks | 13 or more | At least one for each district |
 | Building kits | 5 | One for each layer, made of reusable pieces |

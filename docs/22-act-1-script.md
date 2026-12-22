@@ -1,13 +1,13 @@
 # 22 Act 1 script: radio and everyday lines
 
-Everything said in Act 1 outside the missions and side jobs. Second draft: 545 lines, in `content/script/`. Nothing has been read aloud yet, and that is the test: [step 1.5](17-build-guide.md#phase-1-story-and-world) is finished when you laugh in the right places.
+Everything said in Act 1 outside the missions and side jobs. Second draft: 554 lines, in `content/script/`. Nothing has been read aloud yet, and that is the test: [step 1.5](17-build-guide.md#phase-1-story-and-world) is finished when you laugh in the right places.
 
 **To review it,** use the script review page, kept in `review-site/script/`. After changing any line, run `python3 review-site/script/build.py` and publish the page again. Notes stay with their lines.
 
 | File | What is in it | Lines |
 |---|---|---|
 | `radio.csv` | Six stations: hosts, news, traffic and adverts | 122 |
-| `common.csv` | Tick, the Foreman, Nana, Ozzie, Dell, and Act 1 fares in side jobs | 181 |
+| `common.csv` | Tick, the Foreman, Nana, Ozzie, Dell, and Act 1 fares and Posy in side jobs | 190 |
 | `passengers.csv` | The eight ordinary passengers | 40 |
 | `gps.csv` | Five GPS voices, 19 lines each | 95 |
 | `gps_numbers.csv` | Floors and distances, said by every GPS voice | 107, recorded five times |
@@ -392,7 +392,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 ## Passengers
 
 <details>
-<summary>Act 1 fares, in side jobs, 45 lines</summary>
+<summary>Act 1 fares and Posy, in side jobs, 54 lines</summary>
 
 | Who | When | Line | How |
 |---|---|---|---|
@@ -441,6 +441,15 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Big Lull | mood low | My throat. The bumps are bad for my throat. | Sad |
 | Big Lull | mood high | Hmm, hm, hmmm. | Humming, unaware of it |
 | Big Lull | arrived | Thank you. I will get out slowly. Hold on to something. | Considerate |
+| Posy | greet | Hello, Philip. Budge up, I smell of prawns. | Friendly, tired |
+| Posy | chase | They've never once looked at me. Trust them to start tonight. | Dry, holding on |
+| Posy | hard drop | Trays! Mind the trays! | By instinct |
+| Posy | crash | I've dropped trays quieter than that. | Wincing |
+| Posy | near miss | He spilled his drink. Good. | Pleased |
+| Posy | escaped | There. They've gone back to not seeing us. | Satisfied |
+| Posy | mood low | I've had fourteen hours of people being careless near me. Not you as well. | Flat |
+| Posy | mood high | I might shut my eyes. That's a compliment. | Drowsy |
+| Posy | arrived | This is me. Mind the washing. | Fond |
 
 </details>
 

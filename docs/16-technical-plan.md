@@ -77,7 +77,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/cabs.csv` | Stats, slots, prices, sizes, repair cost |
 | `content/accessories.csv` | Type, effects, uses, price or rank |
 | `content/tuning.json` | Every number in the [systems reference](13-systems-reference.md) and [police doc](14-traffic-police-and-gps.md) |
-| `content/fares.json` | Quirk, assist, mood multipliers, voice |
+| `content/fares.json` | Quirk, assist, mood multipliers, voice. Fares, the help and ordinary passengers |
 | `content/missions/M03.json` | One for each mission |
 | `content/jobs.json` | Side job templates |
 | `content/script/*.csv` | Every spoken line |
@@ -130,6 +130,10 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `target_time_s` | Counted from the first pickup |
 
 **Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
+
+`first_offer` means it is the first job offered once it opens.
+
+**The help** are in `content/fares.json` under `help`, in the same form as fares, so a job can carry them. Their tips and `pay_share` are in `content/tuning.json`.
 
 **Script files:** one CSV for each mission in `content/script/`. `step` says when, with `any`, `fail` and `bonus` for lines not tied to one step. `trigger` says what sets it off: `start` and `end` play in order, and the others play if that thing happens. No line repeats in one attempt.
 

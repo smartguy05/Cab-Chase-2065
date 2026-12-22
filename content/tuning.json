@@ -623,6 +623,38 @@
   "low_at": 40,
   "perfect_at": 95
  },
+ "help": {
+  "pay_share": 0.5,
+  "tip_lasts": "next_job",
+  "tips": {
+   "posy": {
+    "kind": "show_cover",
+    "range_m": 400
+   },
+   "hettie": {
+    "kind": "open_shutter",
+    "shutters": 1,
+    "range_m": 100
+   },
+   "teddy": {
+    "kind": "show_checks",
+    "range_m": 1000
+   },
+   "colm": {
+    "kind": "blind_cameras",
+    "area": "pickup_district"
+   },
+   "bram": {
+    "kind": "free_gate",
+    "gates": 1
+   },
+   "ada": {
+    "kind": "staff_pass",
+    "layer": "halo",
+    "ignores": "restricted_airspace"
+   }
+  }
+ },
  "dialogue": {
   "same_cause_s": 20,
   "tick_any_s": 6,

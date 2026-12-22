@@ -784,6 +784,137 @@
     "marguerites_flat"
    ],
    "min_reputation": 20
+  },
+  {
+   "id": "J28",
+   "title": "Leftovers",
+   "type": "errands",
+   "fare": "posy",
+   "faction": null,
+   "opens_after": "M02",
+   "from": [
+    "party_terrace"
+   ],
+   "to": [
+    "posys_door"
+   ],
+   "stops": [
+    "stops:glassline"
+   ],
+   "stop_count": 3,
+   "first_offer": true
+  },
+  {
+   "id": "J29",
+   "title": "The Good Cake",
+   "type": "package",
+   "fare": "hettie",
+   "faction": null,
+   "opens_after": "M05",
+   "from": [
+    "passenger_stop_glassline_03",
+    "passenger_stop_glassline_02",
+    "ledger_service_door"
+   ],
+   "to": [
+    "party_terrace",
+    "chapel_of_calm",
+    "ascendant_lobby",
+    "passenger_stop_glassline_10"
+   ],
+   "cargo": "fragile"
+  },
+  {
+   "id": "J30",
+   "title": "Never Late",
+   "type": "rush",
+   "fare": "teddy",
+   "faction": null,
+   "opens_after": "M06",
+   "from": null,
+   "journeys": [
+    [
+     "noodle_plaza",
+     "passenger_stop_glassline_09"
+    ],
+    [
+     "noodle_plaza",
+     "ledger_service_door"
+    ],
+    [
+     "noodle_plaza",
+     "passenger_stop_glassline_03"
+    ],
+    [
+     "noodle_plaza",
+     "ascendant_lobby"
+    ],
+    [
+     "noodle_plaza",
+     "passenger_stop_glassline_10"
+    ]
+   ],
+   "limit_share": 0.75
+  },
+  {
+   "id": "J31",
+   "title": "Through the Glass",
+   "type": "quiet_ride",
+   "fare": "colm",
+   "faction": null,
+   "opens_after": "M10",
+   "from": [
+    "ascendant_lobby",
+    "passenger_stop_glassline_09",
+    "passenger_stop_glassline_11"
+   ],
+   "to": [
+    "posys_door",
+    "passenger_stop_glassline_07",
+    "florist"
+   ]
+  },
+  {
+   "id": "J32",
+   "title": "The Minister",
+   "type": "errands",
+   "fare": "bram",
+   "faction": null,
+   "opens_after": "M12",
+   "from": [
+    "passenger_stop_glassline_03"
+   ],
+   "to": [
+    "pell_residence"
+   ],
+   "stops": [
+    "ledger_vault",
+    "passenger_stop_glassline_01",
+    "passenger_stop_glassline_02",
+    "passenger_stop_glassline_04",
+    "ledger_service_door"
+   ],
+   "stop_count": 3
+  },
+  {
+   "id": "J33",
+   "title": "Taking the Rubbish Out",
+   "type": "getaway",
+   "fare": "ada",
+   "faction": null,
+   "opens_after": "M13",
+   "from": [
+    "council_hall",
+    "aviary_dome",
+    "pell_residence"
+   ],
+   "to": [
+    "florist",
+    "nobody_cafe",
+    "marguerites_flat",
+    "memorial"
+   ],
+   "heat": 40
   }
  ]
 }

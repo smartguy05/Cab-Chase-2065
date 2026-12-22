@@ -192,6 +192,16 @@
    "floor": 660
   },
   {
+   "id": "posys_door",
+   "name": "Posy's door",
+   "kind": "stop",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -880,
+   "y": 600,
+   "floor": 700
+  },
+  {
    "id": "council_hall",
    "name": "Council hall",
    "kind": "stop",

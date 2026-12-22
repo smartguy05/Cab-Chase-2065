@@ -14,11 +14,11 @@ def table(doc, name):
     for l in (DOC / doc).read_text(encoding='utf-8').split('\n'):
         if l.startswith(f'| **{name}** |'): yield [c.strip() for c in l.strip('|').split('|')]
 
-for n, items in (('cab', cabs), ('accessory', acc), ('achievement', ach), ('fare', fares['fares']), ('passenger', fares['ordinary_passengers'])):
+for n, items in (('cab', cabs), ('accessory', acc), ('achievement', ach), ('fare', fares['fares']), ('helper', fares['help']), ('passenger', fares['ordinary_passengers'])):
     ids = [i['id'] for i in items]
     need(len(ids) == len(set(ids)), f'duplicate {n} IDs')
     for i in ids: need(re.fullmatch('[a-z0-9_]+', i), f'{n} ID {i!r} should be lower case letters, digits and _')
-need((len(cabs), len(acc), len(ach), len(fares['fares']), len(fares['ordinary_passengers'])) == (7, 18, 30, 14, 8), 'the number of items is not what the docs say')
+need((len(cabs), len(acc), len(ach), len(fares['fares']), len(fares['help']), len(fares['ordinary_passengers'])) == (7, 18, 30, 14, 6, 8), 'the number of items is not what the docs say')
 
 fac, missions = tune['reputation']['factions'], tune['pay']['missions']
 def unlock(i):
@@ -47,8 +47,9 @@ for a in acc:
     r = next(table('05-cabs-and-garage.md', a['name']))
     need(num(r[3]) == int(a['price']) if a['unlock'].split(':')[0] != 'rank' else r[1] == a['unlock'][5:], f"{a['id']}: price or rank differs from doc 05")
 EVENTS = {'crash', 'hard_drop', 'chased', 'near_miss', 'smooth'}
-for f in fares['fares'] + fares['ordinary_passengers']: need(set(f['mood_multipliers']) <= EVENTS, f"{f['id']}: unknown mood event")
-for f in fares['fares']:
+RIDES = fares['fares'] + fares['help']  # everyone who can be a passenger in a job
+for f in RIDES + fares['ordinary_passengers']: need(set(f['mood_multipliers']) <= EVENTS, f"{f['id']}: unknown mood event")
+for f in RIDES:
     need(f['first_mission'] in missions, f"{f['id']}: unknown mission")
     need(f['faction'] is None or f['faction'] in fac, f"{f['id']}: unknown faction")
 need(sum(missions.values()) == 20000 and len(missions) == 18, 'mission pay does not add up to 20,000')
@@ -59,7 +60,7 @@ need(trips == set(missions), 'missions differ between the map and tuning')
 STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver'}
 TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|(after_s|heat_level|smooth):\d+|enters:\w+')
 net = load('map/routes.json'); PL = {p['id'] for p in load('map/places.json')['places']} | {p['id'] for p in net['points']}
-CAST = {v for f in fares['fares'] for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe', 'posy'}
+CAST = {v for f in RIDES for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe'}
 trip = {f"M{m['mission']:02d}": m for m in load('map/mission_trips.json')['missions']}
 count = 0; seen = set()
 for path in sorted((H / 'missions').glob('*.json')):
@@ -103,7 +104,7 @@ for k in kinds.values():
 LAYERS = {p['layer'] for p in load('map/places.json')['places']}
 for i, j in J.items():
     need(j['type'] in kinds, f'{i}: unknown type')
-    f = next((f for f in fares['fares'] if f['id'] == j['fare']), None)
+    f = next((f for f in RIDES if f['id'] == j['fare']), None)
     need(j['fare'] is None or (f and f['side_jobs'] and f['first_mission'] <= j['opens_after']), f'{i}: that fare cannot give side jobs yet')
     need(j['opens_after'] in missions and (j['faction'] is None or j['faction'] in fac), f'{i}: unknown mission or faction')
     need('min_reputation' not in j or j['faction'], f'{i}: needs reputation but has no faction')
@@ -113,13 +114,16 @@ for i, j in J.items():
     need(j['type'] != 'decoy' or (j.get('chase_s') and j.get('pay_km')), f'{i}: decoys need a time and a pay distance')
     for p in (j['from'] or []) + j.get('to', []) + j.get('stops', []) + [p for r in j.get('journeys', []) for p in r]:
         need(p in PL or (p.startswith('stops:') and p[6:] in LAYERS), f'{i}: no place called {p}')
+for f in fares['help']:
+    need(f['id'] in tune['help']['tips'], f"{f['id']}: no tip")
+    need(any(j['fare'] == f['id'] for j in J.values()), f"{f['id']}: has no side job")
 said = {}
 for l in rows('script/jobs.csv'):
     count += 1; i = l['id'][:3]
     need(i in J and l['id'] not in seen and l['id'].startswith(f"{i}_{l['speaker'].upper()}_"), f"line {l['id']} has a bad ID"); seen.add(l['id'])
     if i not in J: continue
     said.setdefault(i, set()).add(l['step'])
-    need(l['speaker'] in CAST and (l['speaker'] in ('nana', 'tick', 'dell') or l['speaker'] in next(f['voices'] for f in fares['fares'] if f['id'] == J[i]['fare'])), f"{l['id']}: {l['speaker']} is not in this job")
+    need(l['speaker'] in CAST and (l['speaker'] in ('nana', 'tick', 'dell') or l['speaker'] in next(f['voices'] for f in RIDES if f['id'] == J[i]['fare'])), f"{l['id']}: {l['speaker']} is not in this job")
     need(l['step'] in [s['id'] for s in kinds[J[i]['type']]['steps']] + ['offer', 'any', 'fail', 'bonus'], f"{l['id']}: no step called {l['step']}")
     need(TRIGGERS.fullmatch(l['trigger']) and l['text'] and l['direction'] and len(l['text']) <= 160, f"{l['id']}: bad trigger, or empty, or too long")
 for i in J: need('offer' in said.get(i, ()), f'{i}: Nana never offers it')
@@ -140,7 +144,7 @@ RULES = {  # part of the script: who may speak, which triggers
     'police': ({'foreman'}, {f'heat_level:{n}' for n in range(2, 6)} | {'search', 'search_lights', 'same_hiding_kind', 'search_end', 'roadblock', 'check_order', 'check_ok', 'caught'}),
     'office': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak'}),
     'garage': ({'ozzie'}, {'greet', 'repair_light', 'repair_heavy', 'repair_free', 'upgrade', 'paint', 'new_cab'} | {f"buy:{a['id']}" for a in acc} | {f'tip:{t}' for t in (*tune['police']['units'], 'searchlight')}),
-    'fare': ({v for f in fares['fares'] for v in f['voices']}, FARE), 'ordinary': (riders, {'hail', 'crash', 'chase', 'quirk', 'arrived'}),
+    'fare': ({v for f in RIDES for v in f['voices']}, FARE), 'ordinary': (riders, {'hail', 'crash', 'chase', 'quirk', 'arrived'}),
     'gps': (GPS_VOICES, None), 'number': ({'all_gps'}, None)}
 have = {}
 for name, longest in (('radio', 280), ('common', 160), ('passengers', 160), ('gps', 160), ('gps_numbers', 160)):
@@ -163,7 +167,7 @@ for d, layer in DIST.items():
         for s in SITUATIONS: need(f'{s}:{d}' in have.get((station[radio['traffic_read_by'][layer]], 'traffic'), []), f'no traffic report for {s} in {d}')
 for a in ads: need('stage:1' in have.get((a, 'advert'), []), f'{a}: no first-stage advert')
 for o in offences: need(have.get(('tick', 'heat'), []).count(o) >= 2, f'Tick has fewer than two lines for {o}')
-for f in fares['fares']:
+for f in RIDES:
     if f['side_jobs'] and f['first_mission'] in ACT1:
         for v in f['voices']: need(set(have.get((v, 'fare'), [])) == FARE, f'{v}: everyday lines are missing')
 for l in rows('script/common.csv') + rows('script/M02.csv'):

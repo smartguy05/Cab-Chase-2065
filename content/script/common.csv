@@ -180,3 +180,12 @@ ANY_BIG_LULL_006,big_lull,fare,escaped,Now it is quiet. Quiet is the best part o
 ANY_BIG_LULL_007,big_lull,fare,mood_low,My throat. The bumps are bad for my throat.,Sad
 ANY_BIG_LULL_008,big_lull,fare,mood_high,"Hmm, hm, hmmm.","Humming, unaware of it"
 ANY_BIG_LULL_009,big_lull,fare,arrived,Thank you. I will get out slowly. Hold on to something.,Considerate
+ANY_POSY_001,posy,fare,greet,"Hello, Philip. Budge up, I smell of prawns.","Friendly, tired"
+ANY_POSY_002,posy,fare,chase,They've never once looked at me. Trust them to start tonight.,"Dry, holding on"
+ANY_POSY_003,posy,fare,hard_drop,Trays! Mind the trays!,By instinct
+ANY_POSY_004,posy,fare,crash,I've dropped trays quieter than that.,Wincing
+ANY_POSY_005,posy,fare,near_miss,He spilled his drink. Good.,Pleased
+ANY_POSY_006,posy,fare,escaped,There. They've gone back to not seeing us.,Satisfied
+ANY_POSY_007,posy,fare,mood_low,I've had fourteen hours of people being careless near me. Not you as well.,Flat
+ANY_POSY_008,posy,fare,mood_high,I might shut my eyes. That's a compliment.,Drowsy
+ANY_POSY_009,posy,fare,arrived,This is me. Mind the washing.,Fond
