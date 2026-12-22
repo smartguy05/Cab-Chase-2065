@@ -2,6 +2,8 @@
 
 Everything said in Act 1 outside the missions and side jobs. First draft: 543 lines, in `content/script/`. Nothing has been read aloud yet, and that is the test: [step 1.5](17-build-guide.md#phase-1-story-and-world) is finished when you laugh in the right places.
 
+**To review it,** use the script review page, kept in `review-site/script/`. After changing any line, run `python3 review-site/script/build.py` and publish the page again. Notes stay with their lines.
+
 | File | What is in it | Lines |
 |---|---|---|
 | `radio.csv` | Six stations: hosts, news, traffic and adverts | 122 |

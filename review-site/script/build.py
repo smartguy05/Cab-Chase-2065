@@ -1,0 +1,88 @@
+"""Makes lines.json for the script review page from content/. Run: python3 review-site/script/build.py"""
+import csv, json, pathlib, re
+R = pathlib.Path(__file__).resolve().parents[2]; C = R / 'content'
+rows = lambda n: list(csv.DictReader((C / f'script/{n}.csv').open(newline='', encoding='utf-8')))
+load = lambda n: json.loads((C / n).read_text(encoding='utf-8'))
+fares = load('fares.json'); names = {}
+for f in fares['fares'] + fares['ordinary_passengers']:
+    for v in f.get('voices', [f['id']]): names[v] = f['name']
+names.update(astrid='Astrid', anders='Anders', benny='Benny', oriel='Madame Oriel', big_lull='Big Lull', nana='Nana', dell='Dell', tick='Tick', ozzie='Ozzie', foreman='The Foreman',
+    varga='Inspector Varga', ledger_news='Ledger FM', adstream='Adstream', uncle_bao='Uncle Bao', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host',
+    ad_ascendant='Ascendant advert', ad_halo_heights='Halo Heights advert', ad_gleam='Gleam advert', ad_lather_light='Lather and Light advert', ad_soft_landing='Soft Landing advert', ad_upward_academy='Upward Academy advert')
+names.update({f'gps_{v}': f"{v.replace('_', ' ').title()} GPS" for v in ('standard', 'executive', 'night_shift', 'old_hand', 'budget')})
+districts = {d['id']: d['name'] for d in load('map/districts.json')['districts']}
+places = {a['id']: a['name'] for a in load('map/places.json')['places'] if a.get('name')}
+parts = {a['id']: a['name'] for a in csv.DictReader((C / 'accessories.csv').open(encoding='utf-8'))}
+WHEN = dict(start='At the start', end='At the end', leaves_lane='You leave the lane', police_near='Police are near', heat_clear='Heat reaches zero', hard_drop='During a hard drop', busted='You get caught', wrecked='The cab is wrecked',
+    crash='You crash', crowd='You hide in a crowd', missed_chute='You miss the chute', chute_missed='You miss the chute', collect='You pick up a bag', assist='You use the passenger’s help', alongside='Police pull alongside', clean='Never identified',
+    gate_blocked='A truck hides you at the gate', gate_seen='The gate scans you', flagged='Police want to check you', check_ok='You pass the check', song_done='The song finishes', each='At each stop', last='At the last stop', half_time='Halfway through',
+    too_late='You run out of time', cargo_low='The cargo is badly shaken', cargo_perfect='The cargo is perfect', ping='The tracker goes off', battery_dead='The tracker’s battery dies', any='Any time', always='Station name', morning='In the morning', night='At night',
+    rain='In the rain', fog='In fog', after_chase='After you are chased', leave_lane='Leaving the lane', speeding='Speeding', against_traffic='Flying against traffic', hit_vehicle='Hitting a vehicle', hit_property='Hitting a building', restricted_airspace='Entering private airspace',
+    ignore_stop='Ignoring an order to stop', hit_police='Hitting a police vehicle', gate='Scanned at a gate', drone='Seen by a drone', camera='Seen by a camera', police_alongside='Police look inside', tip_off='A bystander tips off the police', made='Passenger identified',
+    near_miss='A near miss', paid='You get paid', clean_ride='A perfect ride', burned='Police know this cab', light_on='Roof light on', light_off='Roof light off', free_flight='Flying with nobody aboard', escaped='You get away', memorial='Near the Line 9 memorial', high_view='Looking down from high up',
+    shade_first='First time in the Shade', search='Police lose sight of you', search_lights='Searchlights come on', same_hiding_kind='You hide the same way again', search_end='The search ends', roadblock='A roadblock goes up', check_order='Ordering a police check', caught='You get caught',
+    ordinary_done='After an ordinary passenger', offer_waiting='A job is waiting', board_open='You open the job board', low_money='You are short of money', rank_up='You gain a rank', bad_streak='Several bad jobs in a row', greet='Hello', repair_light='A small repair', repair_heavy='A big repair',
+    repair_free='A free repair', upgrade='Fitting an upgrade', paint='New paint', new_cab='Buying a cab', chase='Being chased', mood_low='Unhappy passenger', mood_high='Happy passenger', arrived='Arriving', hail='Getting in', quirk='Their habit',
+    off_route='You leave the route', climb_to='Climb to (a floor)', descend_to='Descend to (a floor)', u_turn='Turn round')
+TRAFFIC = dict(roadblock='Roadblock', jam='Traffic jam', fog='Fog', your_chase='Your own chase')
+def when(t):
+    k, _, v = t.partition(':')
+    if not v: return WHEN.get(k) or k.replace('_', ' ').capitalize()
+    if k == 'after_s': return f'After {v} seconds'
+    if k == 'smooth': return f'After {v} seconds of smooth flying'
+    if k == 'heat_level': return f'Heat level {v}'
+    if k == 'health': return f'Cab at {v}% health'
+    if k == 'enters': return f'Entering the {v.title()}'
+    if k == 'after': return f'After mission {int(v[1:])}'
+    if k == 'stage': return 'Act 1'
+    if k == 'buy': return f'Buying: {parts[v]}'
+    if k == 'tip': return f'Tip about: {v}'
+    return f'{TRAFFIC[k]}, {districts[v]}'
+used = set(); scenes = []
+def line(r):
+    used.add(r['id']); return [r['id'], names[r['speaker']], when(r['trigger']), r['text'], r['direction']]
+def scene(id, group, title, blurb, blocks): scenes.append(dict(id=id, group=group, title=title, blurb=blurb, blocks=[dict(head=h, note=n, lines=[line(r) for r in rs]) for h, n, rs in blocks if rs]))
+STEPS = {
+ 'M01': ('Benny Two-Coats has forty-one stolen watches. Teaches flying, lanes, Heat and hiding.', dict(stills='Story pictures: Nana hires Dell', to_benny='Flying the empty cab to Tramway Cross', pickup='Benny gets in, ticking', to_market='To the market, with a patrol sharing the lane', stall='Hovering while Benny sells a watch', trouble='The stallholder recognises his own watch', hide='Break out of sight, then hide', to_flat='On the way to Benny’s flat', dropoff='Drop-off')),
+ 'M02': ('Madame Oriel has a stolen necklace. Teaches ID, scanner gates and cover.', dict(to_oriel='Up into the Glassline for the first time', pickup='Oriel gets in as if leaving the opera', brief='Tick explains ID', cover='The scanner gate: go under a truck, straight through, or round', alarm='The theft is discovered', tail='A patrol comes alongside to look', to_marguerite='Down to the Middles', dropoff='An old lady’s flat')),
+ 'M03': ('The Twins have robbed a bank. A full chase, a fall, and hiding in the Shade.', dict(pickup='Outside the bank, with the alarm ringing', quiet='A patrol follows. Fly nicely and it leaves', bag='The money bag bursts over the traffic', chase='Through Tangle Market', chute='Down the rubbish chute into the Shade', hide='Hiding in the Pipeworks', to_club='To the Paper Tiger', dropoff='Counting the pay')),
+ 'M04': ('Big Lull is moving a stolen lift machine. Then the lift flickers, and a voice comes on the radio.', dict(pickup='Big Lull sits down and the cab sinks', to_hall='To rehearsal. Fly smoothly and he sings', load='Loading the machine', flicker='The lift fails for four seconds', tracker='The machine has a tracker, and Varga calls', chase='25 seconds in the alleys, heavy', hide='Hiding', to_shelter='To the shelter', dropoff='The shelter stops creaking'))}
+def by(rs, key):
+    out = {}
+    for r in rs: out.setdefault(r[key], []).append(r)
+    return out
+for m, (blurb, steps) in STEPS.items():
+    b = by(rows(m), 'step'); order = [*steps, 'bonus', 'fail', 'any']; extra = dict(bonus='If you earn the bonus', fail='If it goes wrong', any='At any time')
+    assert set(b) <= set(order), set(b) - set(order)
+    scene(m.lower(), 'Missions', f"{int(m[1:])}. {load(f'missions/{m}.json')['title']}", blurb, [({**steps, **extra}[s], '', b[s]) for s in order if s in b])
+jobs = load('jobs.json'); jl = {}
+for r in rows('jobs'): jl.setdefault(r['id'][:3], []).append(r)
+STEP = dict(offer='Nana offers it', pickup='Pickup', escape='Escape', drive='On the way', dropoff='Drop-off', stops='Stops', load='Loading', deliver='Delivery', be_seen='Being chased', fail='Failed')
+fare = {f['id']: f['name'] for f in fares['fares']}
+def job(t):
+    kind = jobs['types'][t['type']]['name']; who = fare.get(t['fare']) or ('cargo, no passenger' if t['type'] == 'package' else 'empty cab')
+    return (t['title'], f'{kind}, {who}', jl[t['id']])
+for n in range(1, 5): scene(f'jobs-{n}', 'Side jobs', f'After mission {n}', 'Nana has more than one way to offer each job, and the game picks one.', [job(t) for t in jobs['templates'] if t['opens_after'] == f'M{n:02d}'])
+scene('jobs-later', 'Side jobs', 'Later acts', 'Not needed for Act 1. Read these last, or not yet.', [job(t) for t in jobs['templates'] if t['opens_after'] > 'M04'])
+radio, common, riders, gps = rows('radio'), rows('common'), rows('passengers'), rows('gps')
+RH = dict(ident='Station name', host='Between songs', news='News', traffic='Traffic')
+for s in load('radio.json')['stations']:
+    rs = [r for r in radio if r['speaker'] == s['host'] and r['step'] != 'advert']
+    if rs: scene('radio-' + s['id'].replace('_', '-'), 'Radio', s['name'], f"Heard on floors {s['floors'][0]} to {s['floors'][1]}.", [(RH[k], '', v) for k, v in by(rs, 'step').items()])
+scene('adverts', 'Radio', 'Adverts', 'Silly for now. They turn darker from Act 2.', [(names[k], '', v) for k, v in by([r for r in radio if r['step'] == 'advert'], 'speaker').items()])
+pick = lambda who, *steps: [r for r in common if r['speaker'] == who and (not steps or r['step'] in steps)]
+def cab(rs, *a): return [r for r in rs if r['trigger'] in a]
+scene('tick-heat', 'Everyday lines', 'Tick on Heat', 'What the meter says when you break the law. You will hear these most.', [(when(k), '', v) for k, v in by(pick('tick', 'heat'), 'trigger').items()])
+scene('tick-id', 'Everyday lines', 'Tick on ID', 'When police find out who is in the back.', [(when(k), '', v) for k, v in by(pick('tick', 'id'), 'trigger').items()])
+scene('tick-cab', 'Everyday lines', 'Tick on the cab', 'Damage, near misses and money.', [('In the cab', '', pick('tick', 'cab'))])
+scene('dell', 'Everyday lines', 'Dell alone', 'Things Dell says to themself.', [('In the cab', '', pick('dell'))])
+scene('foreman', 'Everyday lines', 'The Foreman', 'Police radio. Always polite.', [('Police radio', '', pick('foreman'))])
+scene('nana', 'Everyday lines', 'Nana at the office', '', [('Between jobs', '', pick('nana'))])
+scene('ozzie', 'Everyday lines', 'Ozzie’s garage', '', [('Chat and repairs', '', [r for r in pick('ozzie') if ':' not in r['trigger']]), ('Selling accessories', '', [r for r in pick('ozzie') if r['trigger'].startswith('buy')]), ('Tips about the police', '', [r for r in pick('ozzie') if r['trigger'].startswith('tip')])])
+scene('fares', 'Everyday lines', 'Fares on side jobs', 'Act 1 fares, on any job.', [(names[k], '', v) for k, v in by([r for r in common if r['step'] == 'fare'], 'speaker').items()])
+scene('passengers', 'Everyday lines', 'Ordinary passengers', 'People who only wanted a cab.', [(names[k], '', v) for k, v in by(riders, 'speaker').items()])
+for v, rs in by(gps, 'speaker').items(): scene(v.replace('_', '-'), 'GPS voices', names[v].removesuffix(' GPS'), 'Directions are built from pieces, such as “In two hundred metres,” and “turn left.”', [('Directions', '', [r for r in rs if r['trigger'] != 'off_route']), ('When you leave the route', '', [r for r in rs if r['trigger'] == 'off_route'])])
+every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)}
+assert used == every and len(every) == sum(len(b['lines']) for s in scenes for b in s['blocks']), every ^ used
+(R / 'review-site/script/lines.json').write_text('[\n' + ',\n'.join(json.dumps(s, ensure_ascii=False) for s in scenes) + '\n]\n', encoding='utf-8')
+print(len(scenes), 'scenes,', len(every), 'lines')
