@@ -167,7 +167,7 @@ stateDiagram-v2
 | Ledge or gantry, going dark | Everywhere below the Halo | Drones can see engine heat for the first 5 seconds |
 | Steam vent | Shade | Slowly damages the cab |
 | Crowd, going dark | Shade | Scatters if you arrive too fast |
-| Smog bank | Sump | You cannot see either |
+| Smog bank | Sump | You cannot see either, it slows you, and flying fast leaves a trail |
 | Underneath a freight hauler | Glassline, Middles | You go where it goes |
 | Friendly garage | Unlocked through faction reputation | Costs marks |
 

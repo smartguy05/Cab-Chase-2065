@@ -221,6 +221,18 @@
    "deg": 20
   }
  },
+ "smog": {
+  "speed_and_acceleration": 0.7,
+  "builds_up_s": 5,
+  "wears_off_s": 8,
+  "trail": {
+   "from_kmh": 40,
+   "full_kmh": 150,
+   "noticed_from_m": 60,
+   "noticed_full_m": 150,
+   "lasts_s": 4
+  }
+ },
  "escape": {
   "unseen_s": 5,
   "search_s": [
