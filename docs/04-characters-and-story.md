@@ -1,0 +1,145 @@
+# 04 Characters and story
+
+## Background
+
+The year is 2065 *After Lift*, counted from the day the grid was first switched on. (This makes "2065" the far future. See decision D1.)
+
+Six years ago, tram Line 9 fell from the Middles and killed 212 people. The inquiry blamed the pilot, Dell Marrow. In truth **Ascendant Lift**, the company that runs the grid, had secretly tested cutting power to the lower city. The grid is wearing out. Their plan is **the Cut**: switch off lift to everything below floor 350, permanently, so that the Halo stays up.
+
+Dell does not know this at the start. The fares each hold a piece of it.
+
+## Last Call Cabs
+
+### Dell Marrow, the cabbie (player)
+- **Age:** 38. **From:** the Middles.
+- **Background:** the best tram pilot in the city until Line 9. Survived the fall, lost the licence, and was never sure the inquiry was wrong.
+- **Now:** Last Call is the only firm that will hire Dell, because its customers cannot be choosy.
+- **Personality:** dry, stubborn, kind when nobody is looking.
+- **Wants:** to pay the rent. **Needs:** to learn what happened, and forgive themself.
+- Dell's look and voice could be selectable (decision D7), so these docs use "they".
+
+### Nana Quill, dispatcher
+- **Age:** 71. Runs Last Call from the back of a noodle shop.
+- **Background:** spent forty years arranging getaways and has never been arrested.
+- **Personality:** warm, bossy, terrifying on the subject of late fares.
+- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt.
+
+### Ozzie Fen, mechanic
+- **Age:** 29. Builds and sells your upgrades.
+- **Background:** serviced police interceptors until they were caught improving them without permission.
+- **Personality:** cheerful, talks to engines, names every part.
+- **Role in play:** explains accessories and gives tips on police units.
+
+### Tick, the cab's meter
+- **What:** a fare meter with a legal obligation to itemise everything, including crimes.
+- **Personality:** prim, precise, slowly becoming an accomplice.
+- **Role in play:** tells the player *why* Heat or ID went up. "Leaving a designated lane. Witnessed. How embarrassing."
+
+## The fares
+
+| Fare | Who they are | Quirk | Assist |
+|---|---|---|---|
+| **Benny Two-Coats** | Small-time dealer in stolen goods, always overdressed, frightened of heights. Becomes a regular and a friend | Screams during hard drops, +5 ID each if police are near | None. He means well |
+| **Madame Oriel Vance** | Jewel thief who grew up in the Shade and invented her aristocratic accent | Loot doubles the ID gained at scanners. Tip falls with every bump | Throws a jewel, distracting one patrol |
+| **The Lindqvist Twins** | Astrid plans bank robberies. Anders ruins them. Devoted to each other | Anders shoots at chasing units: disables one now and then, +10 Heat each time | Smoke bomb |
+| **Big Lull** | Brass Choir enforcer with a lovely singing voice who would rather be on stage | Very heavy: slower climbing, wider turns, harder ramming | Shoves a unit flying alongside |
+| **Sixpence** | Safecracking robot the size of a suitcase, built as a children's toy | Magnetic: loose metal sticks to the cab and slows it. Shake it off with a drift | Opens one locked shutter |
+| **Father Grin** | Con artist dressed as a priest who has started to enjoy giving advice | Insists on stopping for people in trouble. Refusing lowers his mood | Talks you through one police check with no ID gain |
+| **Dr. Ines Sorrel** | Chemist who makes medicine for the Shade using stolen supplies | Unstable cargo: a shake meter that explodes if it fills | Vents a cloud that blocks scans |
+| **Old Marguerite** | Retired assassin, 84, running errands and settling scores | Three stops, any order, each making the next hotter | Glares. One unit backs off |
+| **Wren Adair** | Grid hacker who grew up in the Sump with no official identity | Needs steady flight below lane speed to work | Turns off cameras and gates nearby while you hold steady |
+| **Nobody** | Spy whose face changes, and who has begun to forget the original | Destination changes twice mid-ride | ID resets to 0 with each new face |
+| **Councillor Auberon Pell** | Corrupt politician everybody recognises, finally frightened | ID gain doubled in the Halo and Glassline | Makes a call: one roadblock lifts |
+| **Tobias Hask** | Engineer who warned Ascendant before Line 9, and has hidden in the Sump since | Hunted: Heat never falls below 40 above the Shade | Finds a way through lift dead zones |
+
+Two special passengers appear once each: **Nana Quill** and **Inspector Varga**.
+
+## Crime factions
+
+| Faction | Territory | Style | Reputation unlocks |
+|---|---|---|---|
+| **The Velvet Table** | Halo, Glassline | Elegant thieves. Manners matter | Longboat cab, luxury paint |
+| **The Brass Choir** | Middles | Enforcers who rehearse on Thursdays | Brick cab, hull parts |
+| **The Understory** | Shade | Extended family of smugglers | Wasp cab, hidden garages |
+| **The Lowtide** | Sump | Scavengers who find and mend | Lift stabiliser, rare parts |
+
+## The opposition
+
+### Inspector Ilse Varga
+- **Age:** 51. The best investigator in the Constabulary, and honest.
+- **Background:** led the Line 9 inquiry with evidence Ascendant had altered. Sees Dell as the one who got off lightly.
+- **In play:** calm voice on the radio, cuts off exits, appears at Heat 5.
+- **Arc:** starts to doubt the file, then becomes your passenger.
+
+### Sergeant Buck Tolliver, "Tolly"
+- **Age:** 33. Star interceptor pilot with his own fan club.
+- **In play:** fastest police flyer and first big rival. Shows off, which is his weakness: he always takes the dramatic line.
+
+### The Foreman
+- Police dispatch AI. Polite, tireless, learns your habits. Ascendant supplied it, and it reports to them too.
+
+### Cassian Roe, head of Ascendant Lift
+- **Age:** 60. Persuasive and calm. He believes the Cut is arithmetic: lose some or lose everyone. The grid could be repaired, but only by shutting the Halo down for a year, and he never tells anyone that.
+
+## Campaign
+
+Eighteen missions in four acts. Each early mission teaches one thing.
+
+### Act 1: Off the Meter
+
+| # | Mission | Fare | Where | What is new | Story |
+|---|---|---|---|---|---|
+| 1 | First Fare | Benny | Middles | Flying, lanes, Heat | Dell joins Last Call |
+| 2 | Smooth Ride | Oriel | Middles, Glassline | Scanners and ID | The money is good. So is the lie |
+| 3 | The Withdrawal | The Twins | Middles, Shade | Full chase, escaping downwards, hiding | Dell enjoys flying again |
+| 4 | Heavy Load | Big Lull | Shade | Alleys, weight | Varga recognises Dell on the radio |
+
+### Act 2: Regulars
+
+| # | Mission | Fare | Where | What is new | Story |
+|---|---|---|---|---|---|
+| 5 | Carry-On | Sixpence | Middles, Glassline | Freight lifts, shutters | The vault held Ascendant documents |
+| 6 | Sermon on the Move | Father Grin | Glassline | Police checks | Grin hears a confession about "the Cut" |
+| 7 | Do Not Shake | Dr. Sorrel | Shade, Sump | Lift dead zones | People below are already losing lift |
+| 8 | Errands | Marguerite | Middles, Shade | Multiple stops | She was once hired to silence a Line 9 witness, and refused |
+| 9 | Showboat | Benny | The Drop | Boss race against Tolliver | Dell is famous now, which is a problem |
+
+### Act 3: Load-Shedding
+
+| # | Mission | Fare | Where | What is new | Story |
+|---|---|---|---|---|---|
+| 10 | Blind Spot | Wren | Glassline | Slow, steady flying | Wren steals the grid logs. Line 9 was no accident |
+| 11 | Somebody Else | Nobody | Middles, Glassline | Changing destination | Nobody was sent to find Hask |
+| 12 | The Honourable Gentleman | Pell | Halo, Glassline | The Halo | Pell confirms the date of the Cut |
+| 13 | Blackout | Shade residents | Shade | Rescue runs as the lift fails | A test goes wrong. Police and criminals help side by side |
+| 14 | Nana's Fare | Nana Quill | Middles, Sump | Losing your base | The office is raided. Nana confesses |
+
+### Act 4: All the Way Up
+
+| # | Mission | Fare | Where | What is new | Story |
+|---|---|---|---|---|---|
+| 15 | The Witness | Hask | Sump, Shade | Something in the water | Hask will testify |
+| 16 | Inspector's Call | Varga | Shade, Middles | Hunted by a reprogrammed Foreman | Varga has read the real file |
+| 17 | Favours | Three fares you choose | Glassline | Picking allies and their assists | Breaking the Halo's cordon |
+| 18 | All the Way Up | Hask | Sump to Halo | Every layer, every skill | Get Hask to the council hall before the Cut |
+
+**Ending choice (proposed):** broadcast the truth and stay an outlaw, or trade it quietly for Dell's name and licence. Both stop the Cut. Only the broadcast brings down Ascendant.
+
+## Example mission in detail: 3, The Withdrawal
+
+This is the level of detail every mission needs before we build it. It is also the suggested prototype, because it uses the whole core loop.
+
+| Beat | What happens | Purpose |
+|---|---|---|
+| **Pickup** | Hover outside a bank in the Middles. An alarm rings. The Twins argue their way into the cab. Heat starts at 35 | Tension at rest |
+| **Quiet stretch** | Rejoin the lane. A patrol follows. About 8 seconds of lawful flying loses it | Tempt the player to stay calm |
+| **It goes wrong** | Anders drops a bag of cash and it bursts over the traffic. Heat jumps to 60 | The chase always happens |
+| **Chase** | Tangle Market. Two patrols and one interceptor. Three routes: through stalls, under the tram, or over the top | Route choice |
+| **The drop** | A rubbish chute into the Shade, dodging a compactor | Signature moment |
+| **Hide** | Three hiding places in Pipeworks. Astrid suggests going dark | Teach hiding |
+| **Drop-off** | Lantern Row. Pay is counted out, minus the bag Anders lost | Joke and reward |
+
+- **Fails if:** boxed in, wrecked, or the chute is missed three times.
+- **Base pay:** 800. **Target time:** 5:30.
+- **Bonus goal:** catch some of the falling cash, +150.
+- **Unlocks:** the Shade, and side jobs for the Understory.

@@ -1,0 +1,130 @@
+# 03 The city
+
+## Plumb
+
+Plumb is one continuous city of towers, bridges and shafts. People measure it in floors, from 0 at the old ground to 1,000 at the top. Nothing this tall could stand unaided. The **lift grid** carries much of the towers' weight and keeps every vehicle in the air. It is ancient, nobody fully understands it, and it is failing.
+
+Two rules hold everywhere:
+
+- **Higher means more law, more light, more money and stronger lift.**
+- **Lower means more cover, more hazards, less money and weaker lift.**
+
+```
+ 1000  ┌─────────────────────────────┐
+       │  THE HALO        sun, glass │  police: everywhere   cover: almost none
+  850  ├─────────────────────────────┤
+       │  THE GLASSLINE   corporate  │  police: heavy        cover: traffic
+  600  ├─────────────────────────────┤
+       │  THE MIDDLES     home       │  police: moderate     cover: plenty
+  350  ├─────────────────────────────┤
+       │  THE SHADE       neon, pipe │  police: light        cover: excellent
+  120  ├─────────────────────────────┤
+       │  THE SUMP        smog, wet  │  police: rare         cover: total, dangerous
+    0  └─────────────────────────────┘
+```
+
+## The five layers
+
+### The Halo, floors 850–1,000
+*White stone, hanging gardens, real sunlight, birdsong that may be a recording.*
+
+- **Who:** old money, council members, the owners of everything below.
+- **Traffic:** sparse and slow. A scruffy cab stands out.
+- **Police:** cameras see everything, so every offence is witnessed.
+- **Hazards:** private airspace, garden domes, wind.
+- **Sound and colour:** strings, quiet engines. White, gold, pale blue.
+
+| District | Description | Good for |
+|---|---|---|
+| **Crown Terrace** | Mansions on floating lawns around the council hall | Final mission, high-society pickups |
+| **The Aviary** | A giant glass garden dome with traffic routed through it | A chase among trees and startled birds |
+
+### The Glassline, floors 600–850
+*Mirrored canyons and adverts thirty floors high.*
+
+- **Who:** office workers, executives, corporate security.
+- **Traffic:** fast, dense and orderly. The best lanes to blend into.
+- **Police:** scanner gates on main routes, quick response.
+- **Hazards:** reflections that hide turns, delivery drone swarms, window-cleaning rigs.
+- **Sound and colour:** clean electronic music, ad jingles. Steel, cyan, magenta.
+
+| District | Description | Good for |
+|---|---|---|
+| **Ledger Row** | Bank canyon with strict lanes | Quiet rides, bank jobs |
+| **Billboard Gorge** | Holographic adverts you can fly through. Some hide real walls | Losing pursuers |
+| **Ascendant Plaza** | Headquarters of the company that runs the lift grid | Story missions |
+
+### The Middles, floors 350–600
+*Balconies, markets, transit trams and a thousand kitchens.*
+
+- **Who:** most of the city. Dell lives here.
+- **Traffic:** chaotic but forgiving. Other cabs everywhere.
+- **Police:** regular patrols, cameras at junctions.
+- **Hazards:** trams, market canopies, laundry, kids' kites.
+- **Sound and colour:** funk, radio chatter, horns. Orange, brick, green.
+
+| District | Description | Good for |
+|---|---|---|
+| **Noodle Heights** | Home base. Last Call Cabs works from behind a noodle shop | Tutorial, garage |
+| **Tangle Market** | A market hung on cables across eight floors | Tight weaving |
+| **Tramway Cross** | Where six tram lines meet, with a memorial to Line 9 | Story, dodging trams |
+
+### The Shade, floors 120–350
+*No sun reaches this far. Everything drips and everything glows.*
+
+- **Who:** gangs, smugglers, people priced out of the Middles.
+- **Traffic:** thin, unlit, unregistered.
+- **Police:** few patrols, but they arrive in groups.
+- **Hazards:** steam vents, dangling cables, dead ends, gang tolls.
+- **Sound and colour:** heavy bass through walls. Violet, acid green, black.
+
+| District | Description | Good for |
+|---|---|---|
+| **Pipeworks** | A maze of pipes, some wide enough to fly inside | Alley chases |
+| **Lantern Row** | Nightclubs and gang headquarters | Faction jobs |
+| **The Slant** | A tower that fell against its neighbour. You fly through tilted rooms | Set-piece escape |
+
+### The Sump, floors 0–120
+*The original streets, drowned and forgotten.*
+
+- **Who:** scavengers, hermits, people who officially do not exist.
+- **Traffic:** none that should be there.
+- **Police:** drones only, unless you are at Heat 5.
+- **Hazards:** lift dead zones, corrosive smog, falling rubbish, collapsing roads, something large in the water.
+- **Sound and colour:** low drones, dripping, distant metal. Rust, brown, sickly yellow.
+
+| District | Description | Good for |
+|---|---|---|
+| **Old Street** | Flooded roads, shopfronts and ground cars | Exploration, story secrets |
+| **The Outfall** | Where the whole city's waste water lands, with a waterfall 300 floors high | Hiding behind the falls |
+
+## Ways between layers
+
+The best escapes change layer, so these are landmarks players should learn.
+
+| Route | Connects | Trick |
+|---|---|---|
+| **The Drop** | Glassline to Sump | An open shaft down the middle of the city. Fastest way down, watched at the top |
+| **Freight lifts** | Glassline, Middles, Shade | Hide inside a moving lift |
+| **Rubbish chutes** | Middles to Shade | One way, tight, compactors at timed intervals |
+| **The Overflow** | Shade to Sump | Dive with the waterfall. Water blocks scans |
+| **Gate Nine** | Glassline to Halo | Official checkpoint. Bluff, sneak or smash |
+| **Service spine** | Sump to Halo | Sealed maintenance shaft, opened late in the story |
+
+## Alley types
+
+A reusable set of building blocks for level design:
+
+- **Slot:** barely one cab wide, turn sideways to fit.
+- **Zigzag:** repeated drift corners, beats interceptors.
+- **Laundry run:** soft obstacles that hide you and block the view.
+- **Fork:** three exits, with one a dead end that is marked if you know the sign.
+- **Through-room:** in one window of an occupied flat and out of another.
+- **Chimney:** a vertical climb in a tight space.
+- **Closing gap:** shutters, trams or lift doors on a timer.
+
+## How it is divided up
+
+**Proposed:** build the city as separate district maps instead of one seamless world. Each story mission uses one or two maps, and each map includes a shaft or drop so it still feels vertical. Side jobs reuse the same maps at different times and in different weather. This keeps the work achievable while the city still feels connected. It is decision D2 in the [plan](06-plan-and-decisions.md).
+
+**Variations for replay:** smog night, ad blackout, tram strike, festival, acid rain, lift brownout.

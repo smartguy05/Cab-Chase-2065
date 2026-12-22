@@ -1,0 +1,99 @@
+# 05 Cabs and garage
+
+There are three separate layers of customisation:
+
+1. **Upgrades** are permanent improvements to one cab.
+2. **Accessories** are optional gadgets in limited slots, swapped freely between jobs.
+3. **Looks** are paint and decoration.
+
+## Cabs
+
+Stats run from 1 to 10. **Low profile** is how little attention the cab attracts. Higher means scans and witnesses work at shorter range.
+
+| Cab | Speed | Accel. | Handling | Toughness | Low profile | Slots (start → max) | Price |
+|---|---|---|---|---|---|---|---|
+| **Hackney** | 5 | 5 | 5 | 5 | 6 | 2 → 3 | Starter |
+| **Wasp** | 5 | 7 | 8 | 2 | 4 | 2 → 3 | 5,000 |
+| **Brick** | 4 | 3 | 3 | 9 | 3 | 3 → 4 | 7,000 |
+| **Longboat** | 6 | 4 | 3 | 6 | 7 | 2 → 3 | 10,000 |
+| **Comet** | 9 | 8 | 6 | 2 | 1 | 2 → 3 | 14,000 |
+| **Plumber's Special** | 7 | 6 | 5 | 6 | 2 | 2 → 3 | Story reward |
+
+| Cab | Look and history | Special trait |
+|---|---|---|
+| **Hackney** | Dented, rounded, thirty years old. Smells of soup | *Just another cab:* cameras add 25% less ID |
+| **Wasp** | Narrow single-seater with a passenger pod bolted on behind | Fits through slots no other cab can |
+| **Brick** | Former bank security van. Still has the bank's logo under the paint | Can smash through light barriers |
+| **Longboat** | Stretched limousine cab, once hired for weddings | Not treated as suspicious in the Halo. Carries extra passengers |
+| **Comet** | Illegal racer wearing a taxi sign as a joke | Boost lasts 1 second longer |
+| **Plumber's Special** | Impounded police interceptor, poorly repainted | Patrols ignore it until Heat 20, and the siren clears traffic |
+
+Wasp, Brick and Longboat also need reputation with a faction. The Comet goes on sale once you beat Tolliver in mission 9. The Special arrives with Varga in mission 16.
+
+## Upgrades
+
+Five tracks, three tiers each. Each tier adds 1 to a stat, up to a maximum of 10.
+
+| Track | Improves |
+|---|---|
+| Engine | Speed |
+| Thrusters | Acceleration |
+| Steering vanes | Handling |
+| Hull plating | Toughness |
+| Muffling | Low profile |
+
+| Tier 1 | Tier 2 | Tier 3 | Extra accessory slot |
+|---|---|---|---|
+| 500 | 1,500 | 4,000 | 2,500 |
+
+One full track costs 6,000 marks, and maxing all five costs 30,000.
+
+## Accessories
+
+Rules:
+
+- Each one uses one slot. Most cabs start with **two**.
+- At most **two** can be button-activated, because there are two buttons.
+- No duplicates.
+- Every accessory has a catch, so leaving one off is a real choice.
+
+### Always on
+
+| Accessory | Benefit | Catch | Price |
+|---|---|---|---|
+| **Kickstart coil** | Acceleration +2 | Speed −1 | 800 |
+| **Long-burn tank** | Boost lasts 50% longer (3 s becomes 4.5 s) | Refill takes 3 seconds longer | 900 |
+| **Quick-charge cell** | Boost refills in 6 seconds, not 10 | Boost is 0.5 seconds shorter | 900 |
+| **Grip fins** | Drifts are tighter and keep speed | Speed −1 | 1,000 |
+| **Shock cradle** | Passengers and cargo feel 50% less shaking | Handling −1 | 1,000 |
+| **Scanner lead** | ID from gates and drones −30% | Acceleration −1 | 1,500 |
+| **Police radio** | Shows units and roadblocks on the map | Emits a signal: drones find you faster | 1,800 |
+| **Lift stabiliser** | Dead zones barely affect you | Boost is 0.5 seconds shorter | 1,500 |
+
+### Button-activated
+
+| Accessory | Benefit | Catch | Price |
+|---|---|---|---|
+| **Plate flipper** | −40 ID, once per job | Only works when unseen | 2,000 |
+| **Smoke pot** | Blocks sight behind you for 4 seconds, two uses | +10 Heat if witnessed | 1,200 |
+| **Decoy sign** | Launches a fake cab for police to chase, one use | Your roof light is gone: cab ranks no longer hide you | 2,200 |
+| **Grapple line** | Swing around a corner or hang from a hauler | Missing costs you speed | 2,500 |
+| **Pulse horn** | Stalls nearby vehicles for 2 seconds, two uses | Stalls civilians too, +15 Heat if witnessed | 2,800 |
+| **Ejector cushion** | Bounces you free when boxed in, one use | Costs 15% of the cab's health | 3,000 |
+
+### Example loadouts
+
+- **Ghost** (Hackney): Scanner lead and Plate flipper. Never get identified.
+- **Bolt** (Comet): Long-burn tank and Grip fins. Never get caught.
+- **Bruiser** (Brick): Kickstart coil, Ejector cushion and Pulse horn. Go through them.
+- **Soft touch** (Longboat): Shock cradle and Police radio. Perfect tips.
+
+## Looks
+
+- **Paint:** base colour, second colour, finish (matte, gloss, chrome, rust, pearlescent, colour-shift).
+- **Patterns:** checks, stripes, flames, circuit, faction patterns, rain streaks.
+- **Extras:** roof sign, underglow, horn sound, dashboard ornament, seat covers, passenger-door slogan.
+
+**How to get them:** buy them, earn them from fares (Oriel leaves pearl paint, Big Lull a horn that sings), or find them hidden in the city.
+
+Looks do not change stats, so players can choose what they like. Repainting has one practical use: at 150 marks, it clears a **burned** cab so it stops starting jobs at 25 ID.
