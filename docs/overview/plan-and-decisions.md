@@ -62,6 +62,11 @@
 | D57 | Who sent Nobody? | Ascendant, both times: for its drawings in mission 5, and for Hask in mission 11 |
 | D58 | Does Dr. Sorrel know who the old man is? | Yes, and she keeps quiet until mission 15 |
 | D59 | Can the Records give Nana away early? | No. The name on the invoice for the access codes is torn off |
+| D60 | Does anyone die in the blackout? | Yes, in places the player was never sent. Radio Understory reads the number once, and it is the same however you flew. See [mission 13](../story/missions/act-3.md#13-blackout) |
+| D61 | Does Pell leave his children? | Yes, in mission 12. He comes back for them in Act 4 |
+| D62 | Is the Noodle Heights garage gone for good? | No. It reopens in both endings, with the C back on the sign |
+| D63 | What does the key Nana saves open? | The service spine. She hands it over in Act 4 |
+| D64 | Why would the top not fall in the Cut? | It would hang from the renewed grid and stand on nothing. See the [background](../story/characters-and-story.md#background) |
 
 Also settled:
 

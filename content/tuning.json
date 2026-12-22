@@ -767,6 +767,7 @@
   "paused_when_broken": true
  },
  "blackout": {
+  "still_vehicles": "stay_up",
   "climb": 0.6,
   "sag": {
    "every_s": 40,
@@ -774,7 +775,7 @@
    "seconds": 2,
    "lift_multiplier": 0.2
   },
-  "traffic": "hangs",
+  "traffic": "hangs_and_sags",
   "lamps": "off"
  },
  "gate_nine": {

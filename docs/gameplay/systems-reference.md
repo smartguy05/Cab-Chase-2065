@@ -155,6 +155,7 @@ First draft, not tested. They come from the [Act 3 missions](../story/missions/a
 
 - A bar fills while you fly below the layer's lane speed and turn less than 30 degrees a second, within 500 m of the target. Hovering counts.
 - Breaking either rule pauses it. It never empties.
+- Scanner gates cost the usual ID with Wren aboard. They cannot name her, and that is what worries them.
 
 **Changing destination** (Nobody)
 
@@ -170,14 +171,15 @@ First draft, not tested. They come from the [Act 3 missions](../story/missions/a
 **Blackout** (mission 13, the Shade only)
 
 - No Heat, no ID and no fines. Police do not chase.
-- Climbing is 40% slower. Every 40 seconds the hum drops, and 2 seconds later lift falls to a fifth for 2 seconds: about 16 m.
-- Lamps, signs and lane edges are off. Traffic hangs where it stopped.
+- **The lamps are off, and the lift is only turned down.** A vehicle standing still stays up, and one that was moving falls. Only a cab with the stronger lift unit from mission 7 can fly.
+- Climbing is 40% slower. Every 40 seconds the hum drops, and 2 seconds later lift falls to a fifth for 2 seconds: about 16 m. Hanging vehicles drop by the same and stop again.
+- Lamps, signs and lane edges are off.
 - A full cab handles as if Big Lull were aboard.
 - A place that has waited too long is rescued by somebody else. You lose only the bonus.
 
 **Losing the base** (from mission 14)
 
-- The garage at Last Call shuts. The dock in the Sump does everything it did, and free flight starts there.
+- The garage at Last Call shuts. The dock in the Sump does everything it did, and free flight starts there. Last Call reopens in the ending.
 - Nothing you own is lost.
 
 ## Being caught

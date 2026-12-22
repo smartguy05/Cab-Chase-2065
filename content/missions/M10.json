@@ -8,7 +8,7 @@
   "place": "billboard_ledge",
   "heat": 0,
   "id": 0,
-  "time_of_day": "20:05",
+  "time_of_day": "20:10",
   "weather": "clear"
  },
  "blind_cameras": [
@@ -83,7 +83,8 @@
    "id": "the_log",
    "type": "event",
    "waits_for_calm": true,
-   "quiet": true
+   "quiet": true,
+   "set_clock": "20:14"
   },
   {
    "id": "alarm",
@@ -132,5 +133,14 @@
   "records:test",
   "side_jobs:wren",
   "side_jobs:colm"
- ]
+ ],
+ "clock": {
+  "speed": "real",
+  "waits_at": "20:13"
+ },
+ "after_in_cab": {
+  "place": "last_call",
+  "time_of_day": "23:40",
+  "quiet": true
+ }
 }

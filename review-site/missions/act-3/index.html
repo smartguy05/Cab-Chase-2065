@@ -46,10 +46,10 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 @media(max-width:640px){.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td[data-l]::before{content:attr(data-l)": ";color:var(--soft);font-weight:600}}
 @media(max-width:640px){.l .seg button{flex:1 1 auto}}
 </style></head><body>
-<header><div><div><h1>Act 3 mission sheets</h1><p>Missions 10 to 14, beat by beat. Start with “New ideas”, then the questions. Mark each thing good or to change. Skip the numbers if you like. Only playing will settle those.</p></div>
+<header><div><div><h1>Act 3 mission sheets</h1><p>Missions 10 to 14, beat by beat. Start with “What changed”. Mark each thing good or to change. Skip the numbers if you like. Only playing will settle those.</p></div>
 <div id="meter"><b id="done">0</b> <span id="of">done</span><div class="bar"><i id="fill"></i></div></div></div></header>
 <main><nav id="nav" aria-label="Missions"></nav>
-<section><div class="tools"><label class="pick">Part of the list<select id="part"></select></label><label>Search everything<input id="find" type="search" autocomplete="off"></label><label>Kind<select id="kind"><option value="">Everything</option><option value="idea">Ideas and questions</option><option value="beat">What happens</option><option value="choice">Choices</option><option value="rule">Rules and rewards</option><option value="point">Notes</option><option value="numbers">Numbers</option></select></label><label>Show<select id="show"><option value="">Everything</option><option value="none">Not marked</option><option value="done">Good</option><option value="cut">To change</option><option value="note">With a note</option></select></label></div>
+<section><div class="tools"><label class="pick">Part of the list<select id="part"></select></label><label>Search everything<input id="find" type="search" autocomplete="off"></label><label>Kind<select id="kind"><option value="">Everything</option><option value="idea">Changes</option><option value="beat">What happens</option><option value="choice">Choices</option><option value="rule">Rules and rewards</option><option value="point">Notes</option><option value="numbers">Numbers</option></select></label><label>Show<select id="show"><option value="">Everything</option><option value="none">Not marked</option><option value="done">Good</option><option value="cut">To change</option><option value="note">With a note</option></select></label></div>
 <div class="opts"><label><input type="checkbox" id="one"> One at a time</label><label><input type="checkbox" id="hide"> Hide things marked good</label></div>
 <div id="list"><p>Loading the list…</p></div></section></main>
 <div id="tray"><span id="status" role="status">Loading your notes…</span><button class="btn go" id="copy">Copy my notes</button></div>
@@ -57,7 +57,7 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='cab-act3-1',PAGE=60;
-const KIND={idea:'Your call',beat:'What happens',choice:'Choice',rule:'Rule',point:'Note',numbers:'Numbers'};
+const KIND={idea:'Changed',beat:'What happens',choice:'Choice',rule:'Rule',point:'Note',numbers:'Numbers'};
 let P=[],L={},N={},pend=new Set(),cur='',at='',opt={},more=PAGE,db=null,ready=false,busy=false,timer=0,shown=[];
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');N=o.N||{};pend=new Set(o.pend||[]);cur=o.cur||'';opt=o.opt||{}}catch{}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({N,pend:[...pend],cur,opt}))}catch{}};

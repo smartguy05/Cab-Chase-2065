@@ -17,7 +17,7 @@ The flicker grows by one second a week, so it works as the story's clock.
 
 - **The whole story takes six weeks.** A gap of two months before Act 3 would make the flicker about 13 seconds. Buildings would be falling by then.
 - **Eight seconds is twice what brought down Line 9.** That is frightening enough for the end.
-- **The blackout is not a flicker.** It is a test, and lasts minutes.
+- **The blackout is not a flicker.** In a flicker, lift drops to a fifth for seconds. In the blackout it is turned halfway down for minutes: enough to hold a car still, and not to move one. On Line 9 it was switched off.
 - **Side jobs and free flight do not move the calendar.** Only missions do, so nobody can run out of time by exploring.
 - **Never write "last month" or a date** in a line. Use weeks, and check them here.
 
@@ -35,6 +35,8 @@ The flicker grows by one second a week, so it works as the story's clock.
 | **The date of the Cut** | Roe, Pell | Mission 12 | Not before |
 | **The grid can be repaired** | Roe. Ada, once she has pieced the strips together | Mission 17 | Mission 9, only as a picture: Ada at the bin |
 | **Nana sold the access codes** | Nana. Ascendant has the invoice | Mission 14 | Mission 8, from her silence |
+| **Nana's last key opens the service spine** | Hask, once he sees it. Not Nana | Act 4 | Mission 14 |
+| **The top would hang from the grid, not stand** | Roe, Pell | Mission 12 | Mission 9: "Stronger lift, for the floors that matter" |
 | **The Foreman reports to Ascendant** | Roe | Mission 16 | Not before |
 
 ## What people do not know

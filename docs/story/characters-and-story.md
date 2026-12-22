@@ -8,6 +8,8 @@ The player can piece together the night of the crash from 20 hidden [Line 9 Reco
 
 Six years ago, tram Line 9 fell from the Middles and killed 212 people. The inquiry blamed the pilot, Dell Marrow. In truth **Ascendant Lift**, the company that runs the grid, had secretly tested cutting power to the lower city. The grid is wearing out. Their plan is **the Cut**: switch off lift to everything below floor 350, permanently, so that the Halo stays up.
 
+**Why the top expects not to fall:** the upper floors are built on the lower ones. Ascendant's plan gives all of the lift to the top, so it would hang from the grid and stand on nothing. That is what the Lift Renewal Programme is for.
+
 Dell does not know this at the start. The fares each hold a piece of it.
 
 ## Last Call Cabs
@@ -24,7 +26,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 - **Age:** 71. Runs Last Call from the back of a noodle shop.
 - **Background:** spent forty years arranging getaways and has never been arrested.
 - **Personality:** warm, bossy, terrifying on the subject of late fares.
-- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt.
+- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt. The buyer wanted two keys. She sold one, with the codes on its tag, and kept the other. It opens the service spine.
 
 ### Ozzie Fen, mechanic
 - **Age:** 29. Builds and sells your upgrades.
@@ -185,6 +187,10 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 | **Last picture** | The names read aloud at the memorial, with police lights coming | A tram, a clean licence, and Ada emptying Roe's bins |
 
 **The quiet deal must be a real temptation.** It saves exactly as many people, and gives Dell the one thing they wanted at the start. The cost falls on the families, who are never told. The game shows both results and judges neither.
+
+**Both endings finish on the same picture:** Last Call Cabs open again in Noodle Heights, and the C back on the roof sign.
+
+**Still owed in Act 4:** Pell comes back for his children. Nana says aloud what she did, and hands over the key to the service spine.
 
 ## Missions in detail
 

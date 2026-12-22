@@ -45,7 +45,7 @@ Chosen from Kokoro's voice list by name and type, **without hearing them**. The 
 | **Dr. Sorrel** | `af_nova` | 1.00 | Clean |
 | **Old Marguerite** | `bf_lily` | 0.82 | Thinner, aged |
 | **Wren Adair** | `af_jessica` | 1.12 | Headset |
-| **Nobody** | Blend of `af_river` and `am_echo` | 1.00 | The one deliberate exception: the mix changes with each face, but always between these two |
+| **Nobody** | Blend of `af_river` and `am_echo` | 1.00 | A deliberate exception: the mix changes with each face, but always between these two |
 | **Councillor Pell** | `bm_fable` | 0.95 | Clean |
 | **Tobias Hask** | `am_adam` | 0.88 | Rough, slightly hoarse |
 
@@ -78,6 +78,8 @@ No single voices are left, so each is its own blend. **Not heard yet.** None sha
 | **Adstream**, the station itself | Piper, voice to choose | 1.10 | Bright, clipped |
 | **Adverts:** Ascendant Lift, Halo Heights, Gleam, Lather and Light, Soft Landing, Upward Academy | Piper, 6 voices to choose | Varies | One fixed voice for each advertiser |
 | **Adverts:** Uncle Bao's, Last Call Cabs, the Constabulary | Uncle Bao, Nana and the Foreman, in their own voices | As above | Radio |
+
+**The parrot in mission 12** repeats Cassian Roe, so she uses his recipe, `bm_lewis`, with a parrot effect on top. She and Nobody are the only two exceptions to one voice for each character.
 
 ### GPS
 

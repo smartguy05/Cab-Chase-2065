@@ -118,5 +118,9 @@
  ],
  "unlocks": [
   "side_jobs:nobody"
- ]
+ ],
+ "after_in_cab": {
+  "place": "noodle_plaza",
+  "quiet": true
+ }
 }

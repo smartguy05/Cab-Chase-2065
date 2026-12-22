@@ -71,5 +71,5 @@ Several characters are dry and formal, so each has their own habits. Keep to the
 |---|---|---|---|
 | 1 | A tram licence on a desk, stamped CANCELLED. The photo is hidden by Nana's thumb | Slow push in | "You're Dell Marrow. You used to fly trams." |
 | 2 | Dell from behind in the office chair, hat in hand. Made once for each look. The window is full of lights fading down into fog, with no ground to be seen | Slow drift to the window | "I used to do a lot of things." Then Nana: "They took your tram licence. Nobody thought to take the one for cabs." |
-| 3 | Nana across the desk, filling in the wrong name on a form. Behind her, a wall of keys and one empty hook | Slow pull back | "Nobody else has rung." Then Nana: "I don't ask what my drivers did..." |
+| 3 | Nana across the desk, filling in the wrong name on a form. Behind her, a wall of keys and one empty hook. It is dusty, and its label is worn off: that key went long ago. She takes the cab's key from her desk drawer | Slow pull back | "Nobody else has rung." Then Nana: "I don't ask what my drivers did..." |
 | 4 | The key dropping into Dell's open, gloved hand. Beyond it, the Hackney, with Ozzie's boots sticking out from under it | Still. Only the key swings | No line. Tick switches on with a small, unhappy chime |

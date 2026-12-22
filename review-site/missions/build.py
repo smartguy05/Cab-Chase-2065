@@ -43,12 +43,12 @@ def build(act, OUT):
     parts.sort(key=order)
     sums = parts.pop(next(i for i, p in enumerate(parts) if p['title'].startswith('What the act'))); sums['items'][0]['name'] = 'What it adds up to'; next(p for p in parts if p['title'] == 'The whole act')['items'] += sums['items']
     for p in parts:
-        if p['title'].startswith('Changed'): p.update(title='What changed', blurb='The fixes from both reviews, newest first. Your nine ideas are agreed, so they are not listed again.')
+        if p['title'].startswith('Changed'): p.update(title='What changed', blurb='The fixes from your reviews. The ideas you agreed are not listed again.')
     ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
     (OUT / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in parts) + '\n]\n', encoding='utf-8')
     print(f'Act {act}:', len(ids), 'things,', len(parts), 'parts')
 build(2, H); (H / 'act-3').mkdir(exist_ok=True); build(3, H / 'act-3')
 page = (H / 'index.html').read_text(encoding='utf-8')
-for a, b in (('Act 2', 'Act 3'), ('Missions 5 to 9', 'Missions 10 to 14'), ('missions 5 to 9', 'missions 10 to 14'), ('cab-act2-1', 'cab-act3-1'), ('Start with “What changed”', 'Start with “New ideas”, then the questions'), ('>Changes<', '>Ideas and questions<'), ("idea:'Changed'", "idea:'Your call'")):
+for a, b in (('Act 2', 'Act 3'), ('Missions 5 to 9', 'Missions 10 to 14'), ('missions 5 to 9', 'missions 10 to 14'), ('cab-act2-1', 'cab-act3-1')):
     assert a in page, a; page = page.replace(a, b)
 (H / 'act-3/index.html').write_text(page, encoding='utf-8')

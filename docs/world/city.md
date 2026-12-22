@@ -130,7 +130,7 @@ Layers open one at a time as the story goes on. The city is still one seamless p
 | **Shade** | Mission 3 | Astrid breaks the lower limit on the way down |
 | **Sump** | Mission 7 | Ozzie fits a stronger lift unit so you survive the dead zones |
 | **Halo** | Mission 12 | Councillor Pell signs a pass, under pressure |
-| **Service spine** | Mission 18 | Tobias Hask knows the code |
+| **Service spine** | Mission 18 | Nana has the key, and Tobias Hask knows the code |
 
 You can see into closed layers from the start, which is half the fun of finally getting there.
 

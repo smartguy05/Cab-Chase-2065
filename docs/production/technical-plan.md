@@ -168,6 +168,8 @@ Fields added for Act 3:
 | `guide_sound` | A sound at `place`, loud enough to fly towards |
 | `reputation`, `reward_reputation` | Reputation instead of the usual 15 for the fare's faction, and as a bonus |
 | `closes` | What shuts when the mission ends |
+| `clock`, `set_clock` | The dashboard clock runs at real speed and waits at `waits_at`. A step with `set_clock` moves it on |
+| `after_in_cab` | A scene after the drop-off, with the cab parked at `place`. Its lines use the step `after`, and no job is offered until it ends |
 | `painted_cabs` in `spawn` | Cabs that look like yours. All but one police unit follow them for `police_follow_them_s` |
 
 **Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
