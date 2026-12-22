@@ -148,7 +148,8 @@ This is the whole game. For Act 1, see the [milestone 1 asset list](23-milestone
 | Player cabs | 7 | Each with damage for six areas, paintable, with roof signs |
 | Police units | 5 | Wrench, Snake, Drip, Stopper, Plunger |
 | Named officers' vehicles | 2 | Varga, Tolliver |
-| Traffic vehicles | 12 | Shared parts, many colours. First drafts of three: Lancet and Vesper for the Glassline, Diadem for the Halo, in `tools/vehicles/highline/` |
+| Traffic vehicles | 12 | Shared parts, many colours. First drafts are in `tools/vehicles/`: three fancy cars in `highline`, five civic vehicles in `civic`, and a delivery drone in `freight` |
+| Giants | 5 | First drafts of all five in `tools/vehicles/freight/` |
 | Characters | 21 | 4 crew, 13 for the 12 fares (the Twins are two), 4 opposition. Tick and the Foreman are screens or objects |
 | The help | 6 | Ordinary passenger bodies with their own heads and uniforms. Only Posy is needed for Act 1 |
 | Ordinary passengers | 8 | Shared bodies with swapped heads and clothes |

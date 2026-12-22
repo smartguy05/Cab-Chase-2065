@@ -43,13 +43,14 @@ traffic_bike,Delivery bike,model,Traffic,2.D,must,1,traffic:5,"Middles, Shade",R
 traffic_box-truck,Box truck,model,Traffic,2.D,must,1,traffic:6,"Middles, Shade","Tall sides, shutters at the back",Blender,Own work,to make
 traffic_hauler,Freight hauler,model,Traffic,2.D,must,1,traffic:7 hiding:hauler spawn:hauler_convoy,Hiding underneath. The convoy in mission 2,"Long and flat underneath, with room for a cab. Every load fits this one body",Blender,Own work,to make
 traffic_other-cab,Other cabs,model,Traffic,2.D,must,1,traffic:8,One vehicle in ten in the Middles,Tired rival cabs in several colours. You must be able to blend in with them,Blender,Own work,to make
-traffic_air-bus,Air bus,model,Traffic,2.D,must,1,traffic:9,"Middles, Glassline",Slow and full of faces,Blender,Own work,to make
+traffic_air-bus,Air bus,model,Traffic,2.D,must,1,traffic:9,"Middles, Glassline",Slow and full of faces. First draft: Loop,Blender,Own work,started
 traffic_tram,Tram,model,Traffic,2.D,must,1,traffic:10,Tramway Cross,Two or three cars on an overhead line. Also used for the broken Line 9,Blender,Own work,to make
-traffic_rubbish-barge,Rubbish barge,model,Traffic,2.D,must,1,traffic:11,"Shade, near the chutes","Rusty, overfull, dripping",Blender,Own work,to make
-traffic_delivery-drones,Delivery drones,model,Traffic,2.D,must,1,traffic:12,Glassline,Tiny parcels in a swarm,Blender,Own work,to make
+traffic_rubbish-barge,Rubbish barge,model,Traffic,2.D,must,1,traffic:11,"Shade, near the chutes","Rusty, overfull, dripping. First draft: Baler, a truck that needs more rust and dripping",Blender,Own work,started
+traffic_delivery-drones,Delivery drones,model,Traffic,2.D,must,1,traffic:12,Glassline,Tiny parcels in a swarm. First draft: Skiff,Blender,Own work,started
 traffic_hauler-loads,Hauler loads,model,Traffic,2.D,must,6,,Six named haulers,"Noodle flour, melons, tram parts, armoured cash box, rolled-up billboard, and Ascendant servers",Blender,Own work,to make
 traffic_sports-cars,Sports cars,model,Traffic,2.D,must,2,,Glassline,"Lancet, a red courier racer, and Vesper, a purple car with tall fins. First drafts in tools/vehicles/highline",Blender,Own work,started
-traffic_giants,Giants,model,Traffic,2.D,can wait,3,,Freight ways in all three layers,"Sky freighters 28 to 56 m long: container carrier, tanker and flying depot, each with a far-away version. One is enough to start",Blender,Own work,to make
+traffic_civic,Civic vehicles,model,Traffic,2.D,must,3,,"Glassline, Middles and Shade","First drafts: Pulse, an ambulance; Deluge, a fire tanker; Gantry, a repair crane",Blender,Own work,started
+traffic_giants,Giants,model,Traffic,2.D,can wait,5,,Freight ways in all three layers,"Sky freighters 28 to 56 m long, each with a far-away version. First drafts: Quay, a container carrier; Cistern, a tanker; Apiary, a drone depot; Ballast, a barge; Porter, a cold transport",Blender,Own work,started
 traffic_far-away,Far-away traffic,model,Traffic,2.D,must,12,,150 to 800 m away,"A very simple version of each, for speed",Blender,Own work,to make
 traffic_far-lights,Streams of lights,model,Traffic,2.D,must,1,,Beyond 800 m,Moving lights only,Engine,Own work,to make
 person_benny,Benny Two-Coats,model,People,2.D,must,1,character:benny,"Mission 1, side jobs","Always overdressed, two coats, forty-one watches inside them",Blender,Own work,to make

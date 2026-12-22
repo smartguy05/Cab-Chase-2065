@@ -1,0 +1,19 @@
+{
+  "id": "cistern",
+  "name": "Cistern Water Tanker",
+  "kind": "giant",
+  "size_m": [
+    11.22,
+    12.19,
+    38.49
+  ],
+  "model": "cistern.glb",
+  "simple_model": "cistern_simple.glb",
+  "layers": [
+    "shade",
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

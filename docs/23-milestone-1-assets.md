@@ -1,6 +1,6 @@
 # 23 Milestone 1 asset list
 
-Everything to make for Act 1. First draft: 317 rows, in `content/assets.csv`. The rows marked `started` have a first draft, and nothing is final.
+Everything to make for Act 1. First draft: 318 rows, in `content/assets.csv`. The rows marked `started` have a first draft, and nothing is final.
 
 **To use it,** open the asset list page, kept in `review-site/assets/`. It has filters, ticks and notes. After changing the list, run `python3 review-site/assets/build.py` and publish the page again. Notes stay with their rows.
 
@@ -8,7 +8,7 @@ All of it is made on your computer, except songs, which may come from an online 
 
 | Kind | Rows | Pieces |
 |---|---|---|
-| Models | 163 | 472 |
+| Models | 164 | 477 |
 | Pictures, icons, fonts and paint | 46 | 324 |
 | Effects, made in the engine | 15 | 23 |
 | Sounds | 41 | 179 |
@@ -39,7 +39,7 @@ The prompts for all 51 tracks are in `content/music.json`: every song, jingle an
 
 ## Traffic: the twelve kinds
 
-The docs asked for twelve and did not name them. This is a first suggestion: city car, family saloon, executive car, delivery van, delivery bike, box truck, freight hauler, other cabs, air bus, tram, rubbish barge and delivery drones. Two sports cars for the Glassline have been added since. See [making vehicles](24-making-vehicles.md).
+The docs asked for twelve and did not name them. This is a first suggestion: city car, family saloon, executive car, delivery van, delivery bike, box truck, freight hauler, other cabs, air bus, tram, rubbish barge and delivery drones. Sports cars, civic vehicles and [giants](14-traffic-police-and-gps.md#giants) have been added since. See [making vehicles](24-making-vehicles.md).
 
 ## How a row works
 

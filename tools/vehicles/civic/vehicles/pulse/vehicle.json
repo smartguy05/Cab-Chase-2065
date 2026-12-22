@@ -1,0 +1,20 @@
+{
+  "id": "pulse",
+  "name": "Pulse Ambulance",
+  "kind": "traffic",
+  "size_m": [
+    2.74,
+    3.17,
+    6.66
+  ],
+  "model": "pulse.glb",
+  "simple_model": "pulse_simple.glb",
+  "layers": [
+    "glassline",
+    "middles",
+    "shade"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

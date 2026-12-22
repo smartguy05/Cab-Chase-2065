@@ -1,0 +1,20 @@
+{
+  "id": "skiff",
+  "name": "Skiff Delivery Drone",
+  "kind": "traffic",
+  "size_m": [
+    1.177,
+    0.866,
+    1.947
+  ],
+  "model": "skiff.glb",
+  "simple_model": "skiff_simple.glb",
+  "layers": [
+    "glassline",
+    "middles",
+    "shade"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

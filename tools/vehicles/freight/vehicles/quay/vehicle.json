@@ -1,0 +1,19 @@
+{
+  "id": "quay",
+  "name": "Quay Container Carrier",
+  "kind": "giant",
+  "size_m": [
+    12.58,
+    14.24,
+    48.49
+  ],
+  "model": "quay.glb",
+  "simple_model": "quay_simple.glb",
+  "layers": [
+    "middles",
+    "shade"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

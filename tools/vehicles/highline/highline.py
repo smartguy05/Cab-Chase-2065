@@ -222,7 +222,7 @@ class Hull:
             )
 
 
-def build(model, design, paint, trim, lift):
+def build(model, design, paint, trim, lift, *, tall=False, preview=None, below=False):
     hull = Hull(paint, trim, lift)
     for far in (True, False):
         hull.far = far
@@ -265,10 +265,10 @@ def build(model, design, paint, trim, lift):
         )
         if far:
             bpy.ops.object.delete()
-    render(length, height)
+    render(length, height, tall, preview, below)
 
 
-def render(length, height):
+def render(length, height, tall=False, preview=None, below=False):
     scene.world = bpy.data.worlds.new("Studio")
     scene.world.color = (0.075, 0.09, 0.125)
     target = Vector((0, 0, height * 0.48))
@@ -294,12 +294,20 @@ def render(length, height):
     scene.cycles.use_denoising = True
     scene.render.resolution_x = 1200
     scene.render.resolution_y = 680
-    for name, direction in [
+    if preview:
+        preview(scene)
+    angles = [
         ("front", (1, 0.76, 0.55)),
         ("back", (-1, -0.8, 0.38)),
         ("side", (0, 1, 0.09)),
-    ]:
-        cam.location = target + Vector(direction).normalized() * length * 1.87
+    ]
+    if below:
+        angles.append(("below", (-0.46, 0.55, -1)))
+    for name, direction in angles:
+        distance = length * 1.87
+        if tall and name != "side":
+            distance = max(distance, 1.33 * length + 2.25 * height)
+        cam.location = target + Vector(direction).normalized() * distance
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = str(OUT / f"view_{name}.png")
         bpy.ops.render.render(write_still=True)
