@@ -58,7 +58,7 @@ trips = {f"M{m['mission']:02d}" for m in load('map/mission_trips.json')['mission
 need(trips == set(missions), 'missions differ between the map and tuning')
 # Missions and their script
 ACT1 = ['M01', 'M02', 'M03', 'M04']
-STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver', 'help'}
+STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver', 'help', 'steady'}
 TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|refused|shaken_off|exploded|race_lost|missed_ring|rival_ahead|rival_behind|rival_dead_zone|fainted|woken|check_stop|dead_zone_near|dead_zone|dead_zone_end|water|seen|check_run|check_avoided|lift_doors|(after_s|heat_level|smooth|metal|shake|fall|after_stop):\d+|(enters|via|at):\w+')
 net = load('map/routes.json'); PL = {p['id'] for p in load('map/places.json')['places']} | {p['id'] for p in net['points']}
 CAST = {v for f in RIDES for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe', 'uncle_bao', 'ad_ascendant'}
@@ -69,14 +69,19 @@ for path in sorted((H / 'missions').glob('*.json')):
     m = json.loads(path.read_text(encoding='utf-8')); i = m['id']; steps = [s['id'] for s in m['steps']]
     need(path.stem == i and i in missions, f'{path.name}: wrong ID')
     need(m['base_pay'] == missions.get(i), f'{i}: pay differs from tuning')
-    need(m['fare'] in {f['id'] for f in fares['fares']}, f'{i}: unknown fare')
+    need(m['fare'] in {f['id'] for f in fares['fares']} or (m['fare'] is None and m.get('passengers')), f'{i}: unknown fare')
     need(m['title'] == trip[i]['title'], f'{i}: title differs from the map')
     need(tune['layers_open'].get(m.get('opens_layer'), i) == i, f"{i}: opens {m.get('opens_layer')} at the wrong time")
     need(len(steps) == len(set(steps)) and m['steps'][-1]['type'] == 'dropoff', f'{i}: repeated steps, or no drop-off at the end')
     need(any(s.get('checkpoint') for s in m['steps']), f'{i}: no checkpoint')
+    need(set(m.get('blind_cameras', [])) <= {p['id'] for p in load('map/places.json')['places'] if p['kind'] == 'camera'}, f'{i}: blinds a camera that does not exist')
+    need(set(m.get('reputation', {})) <= set(fac) and (m['base_pay'] or m.get('reputation')), f'{i}: unknown faction, or it pays nothing at all')
+    work = [s['seconds'] for s in m['steps'] if s['type'] == 'steady' and 'place' in s]; quirk = next((f['quirk_values'] for f in fares['fares'] if f['id'] == m['fare']), {})
+    need(not work or sum(work) == quirk.get('work_s'), f'{i}: the steady work does not add up to what fares.json says')
+    need(sum(s['type'] == 'change_destination' for s in m['steps']) == quirk.get('changes', 0), f'{i}: wrong number of changes of destination')
     for s in m['steps']:
         need(s['type'] in STEPS, f"{i}: unknown step type {s['type']}")
-        for p in [s.get('place'), s.get('gate')] + s.get('any_of', []) + s.get('suggest', []) + s.get('places', []) + s.get('checks_at', []) + [s.get('police_at')] + list(s.get('people_at', {}).values()) + [p for leg in s.get('course', []) for p in leg.get('rings', []) + [leg.get('fall_to'), leg.get('finish')]]: need(p is None or p in PL, f"{i} {s['id']}: no place called {p}")
+        for p in [s.get('place'), s.get('gate'), s.get('said')] + s.get('any_of', []) + s.get('suggest', []) + s.get('places', []) + s.get('checks_at', []) + [s.get('police_at')] + list(s.get('people_at', {}).values()) + [p for leg in s.get('course', []) for p in leg.get('rings', []) + [leg.get('fall_to'), leg.get('finish')]]: need(p is None or p in PL, f"{i} {s['id']}: no place called {p}")
         need(set(s.get('police', {})) <= set(tune['police']['units']), f"{i} {s['id']}: unknown police unit")
         need(s.get('spawn_m', 999) >= tune['police']['no_spawn_within_m'], f"{i} {s['id']}: police appear too close")
     at = [m['start']['place']] + [p for s in m['steps'] for p in s.get('places', [s.get('place')]) if p]; k = 0
@@ -106,7 +111,7 @@ for path in sorted((H / 'missions').glob('*.json')):
     for a in m.get('afterwards', []): need(a['place'] in PL and a.get('optional'), f"{i}: {a['id']} needs a real place, and must be optional")
     for v, until in fares['name_hidden_until'].items():
         need(i >= until or v not in {l['speaker'] for l in lines} or v in m.get('shown_as', {}), f'{i}: subtitles would give away {v}')
-    need(set(m.get('shown_as', {})) <= {l['speaker'] for l in lines}, f'{i}: shown_as names somebody who never speaks')
+    need(not ready or set(m.get('shown_as', {})) <= {l['speaker'] for l in lines}, f'{i}: shown_as names somebody who never speaks')
 # Side jobs
 jobs = load('jobs.json'); kinds = jobs['types']; J = {j['id']: j for j in jobs['templates']}
 for f in (H / 'script').glob('*.csv'):

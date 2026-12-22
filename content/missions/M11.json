@@ -1,0 +1,122 @@
+{
+ "id": "M11",
+ "title": "Somebody Else",
+ "fare": "nobody",
+ "base_pay": 1400,
+ "target_time_s": 480,
+ "start": {
+  "place": "nobody_cafe",
+  "heat": 0,
+  "id": 10,
+  "time_of_day": "16:30",
+  "weather": "fog"
+ },
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "nobody_cafe"
+  },
+  {
+   "id": "to_lobby",
+   "type": "reach",
+   "place": "ascendant_lobby"
+  },
+  {
+   "id": "lobby",
+   "type": "stop",
+   "place": "ascendant_lobby",
+   "hold_s": 8,
+   "police": {
+    "drip": 2
+   },
+   "police_mode": "patrol"
+  },
+  {
+   "id": "change_1",
+   "type": "change_destination",
+   "said": "bank_middles",
+   "place": "florist",
+   "after_m": 300,
+   "teaches": [
+    "changing_destination"
+   ]
+  },
+  {
+   "id": "to_florist",
+   "type": "reach",
+   "place": "florist",
+   "checkpoint": true
+  },
+  {
+   "id": "florist",
+   "type": "stop",
+   "place": "florist",
+   "hold_s": 10
+  },
+  {
+   "id": "to_clinic",
+   "type": "event",
+   "said": "sorrel_clinic",
+   "after_s": 8
+  },
+  {
+   "id": "called_in",
+   "type": "event",
+   "after_s": 4,
+   "set_heat": 60,
+   "police": {
+    "wrench": 2,
+    "snake": 1
+   },
+   "spawn_m": 300,
+   "checkpoint": true
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "hiding_middles_12",
+    "hiding_middles_14",
+    "hiding_middles_13"
+   ],
+   "suggest_after_s": 20
+  },
+  {
+   "id": "who_was_i",
+   "type": "event",
+   "waits_for_calm": true,
+   "quiet": true
+  },
+  {
+   "id": "change_2",
+   "type": "change_destination",
+   "said": "sorrel_clinic",
+   "place": "noodle_plaza",
+   "after_m": 0
+  },
+  {
+   "id": "to_plaza",
+   "type": "reach",
+   "place": "noodle_plaza"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "noodle_plaza"
+  }
+ ],
+ "bonus": {
+  "type": "id_stays_under",
+  "value": 100,
+  "reward": 200
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "side_jobs:nobody"
+ ]
+}

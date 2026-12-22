@@ -1,0 +1,136 @@
+{
+ "id": "M10",
+ "title": "Blind Spot",
+ "fare": "wren",
+ "base_pay": 1300,
+ "target_time_s": 360,
+ "start": {
+  "place": "billboard_ledge",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "20:05",
+  "weather": "clear"
+ },
+ "blind_cameras": [
+  "camera_glassline_10",
+  "camera_glassline_11",
+  "camera_glassline_12",
+  "camera_glassline_13"
+ ],
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "billboard_ledge"
+  },
+  {
+   "id": "practice",
+   "type": "steady",
+   "seconds": 8,
+   "teaches": [
+    "steady_work"
+   ]
+  },
+  {
+   "id": "to_roof",
+   "type": "reach",
+   "place": "ascendant_roof",
+   "people": [
+    "colm"
+   ],
+   "teaches": [
+    "assist"
+   ]
+  },
+  {
+   "id": "plug_in",
+   "type": "stop",
+   "place": "ascendant_roof",
+   "hold_s": 10,
+   "checkpoint": true
+  },
+  {
+   "id": "work_1",
+   "type": "steady",
+   "place": "ascendant_roof",
+   "within_m": 500,
+   "seconds": 30,
+   "police": {
+    "wrench": 2
+   },
+   "police_mode": "patrol"
+  },
+  {
+   "id": "below",
+   "type": "event",
+   "lights_out": {
+    "layers": [
+     "middles",
+     "shade",
+     "sump"
+    ],
+    "seconds": 6
+   }
+  },
+  {
+   "id": "work_2",
+   "type": "steady",
+   "place": "ascendant_roof",
+   "within_m": 500,
+   "seconds": 30
+  },
+  {
+   "id": "the_log",
+   "type": "event",
+   "waits_for_calm": true,
+   "quiet": true
+  },
+  {
+   "id": "alarm",
+   "type": "event",
+   "after_s": 4,
+   "set_heat": 60,
+   "police": {
+    "wrench": 2,
+    "snake": 1,
+    "drip": 2
+   },
+   "spawn_m": 300,
+   "checkpoint": true
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "hiding_glassline_14",
+    "hiding_glassline_15",
+    "hiding_glassline_13"
+   ],
+   "suggest_after_s": 20
+  },
+  {
+   "id": "to_door",
+   "type": "reach",
+   "place": "ledger_service_door"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "ledger_service_door"
+  }
+ ],
+ "bonus": {
+  "type": "work_unbroken",
+  "reward": 200
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "records:test",
+  "side_jobs:wren",
+  "side_jobs:colm"
+ ]
+}

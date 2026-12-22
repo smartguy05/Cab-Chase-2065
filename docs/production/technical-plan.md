@@ -101,7 +101,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Rules:** IDs never change once used. Text is UTF-8. A checking script runs on every change and reports missing IDs, broken links between files and numbers out of range.
 
-**Mission files:** missions 1 to 9 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
+**Mission files:** missions 1 to 14 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
 
 | Step type | Finishes when |
 |---|---|
@@ -121,7 +121,9 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `police_check` | You are waved through the check at `gate`, or went round it, or ran and lost the chase |
 | `help` | You help the person at `place`, or fly past. The next steps do not wait for it if it is `optional` |
 | `race` | Someone passes `finish`. `course` lists laps, falls and the finish in order. If `rival` wins, the mission fails with `race_lost` |
-| `keep_tail`, `collect`, `protect`, `choose`, `change_destination` | For later missions |
+| `steady` | The [steady work](../gameplay/systems-reference.md#rules-added-for-act-3) bar has filled for `seconds`, within `within_m` of `place` if there is one |
+| `change_destination` | You have flown `after_m` towards `said`. The GPS then moves to `place` |
+| `keep_tail`, `collect`, `protect`, `choose` | For later missions |
 
 | Field | Meaning |
 |---|---|
@@ -148,6 +150,25 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `must_play` | Lines the step waits for. It does not end until they have finished, and nothing may drop them |
 | `teaches` | Prompts to show if the player has not done this before |
 | `target_time_s` | Counted from the first pickup |
+
+Fields added for Act 3:
+
+| Field | Meaning |
+|---|---|
+| `said` | Where the passenger first asked to go. The GPS shows it until the destination changes |
+| `blind_cameras` | Street cameras that see nothing for the whole mission |
+| `lights_out` | Layers whose glow goes dark for `seconds`, seen from above. It does not touch your lift |
+| `passenger_leaves`, `passenger_returns` | The passenger gets out during this stop, or gets back in |
+| `pass` | This check costs no ID |
+| `passengers` | Who rides when `fare` is empty. There is no mood meter or assist |
+| `full_load` | The cab handles as if Big Lull were aboard |
+| `holds_until_s` | Seconds from the start of the mission until somebody else gets there first |
+| `no_heat`, `no_id` | Neither is tracked in this mission |
+| `blackout`, `ends_blackout` | The layer that is blacked out from the start, and the step where it ends |
+| `guide_sound` | A sound at `place`, loud enough to fly towards |
+| `reputation`, `reward_reputation` | Reputation instead of the usual 15 for the fare's faction, and as a bonus |
+| `closes` | What shuts when the mission ends |
+| `painted_cabs` in `spawn` | Cabs that look like yours. All but one police unit follow them for `police_follow_them_s` |
 
 **Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
 

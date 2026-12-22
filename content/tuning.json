@@ -759,5 +759,26 @@
   "searchlight": 300,
   "race_ring": 300,
   "rival": 150
+ },
+ "steady_work": {
+  "turn_deg_s": 30,
+  "below": "lane_speed",
+  "within_m": 500,
+  "paused_when_broken": true
+ },
+ "blackout": {
+  "climb": 0.6,
+  "sag": {
+   "every_s": 40,
+   "warn_s": 2,
+   "seconds": 2,
+   "lift_multiplier": 0.2
+  },
+  "traffic": "hangs",
+  "lamps": "off"
+ },
+ "gate_nine": {
+  "check_s": 8,
+  "id_with_pass": 0
  }
 }

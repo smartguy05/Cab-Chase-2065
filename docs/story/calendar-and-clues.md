@@ -1,6 +1,6 @@
 # Calendar and clues
 
-When each mission happens, and who knows what. Read this before writing Act 3, where the clues come together. Acts 1 and 2 are taken from the script. **Acts 3 and 4 are a suggestion,** and need the developer's approval.
+When each mission happens, and who knows what. Read this before writing any line about the Cut or Line 9. Acts 1 and 2 are taken from the script, and Act 3 from the [mission sheets](missions/act-3.md). The calendar is [decided](../overview/plan-and-decisions.md#settled-decisions).
 
 ## Calendar
 
@@ -11,9 +11,9 @@ The flicker grows by one second a week, so it works as the story's clock.
 | 1 | 1 to 3 | 3 seconds | Set. Radio Understory says so in week 2 |
 | 2 | 4 | 4 seconds | Set |
 | 3 | 5 to 9 | 5 seconds | Set. "It was four last week." In mission 9 Dell says "Long week" |
-| 4 | 10 and 11 | 6 seconds | Suggested |
-| 5 | 12 to 14 | 7 seconds, then the blackout in mission 13 | Suggested |
-| 6 | 15 to 18 | 8 seconds. The Cut is due when the week ends | Suggested |
+| 4 | 10 and 11 | 6 seconds | Set. Seen from above in mission 10 |
+| 5 | 12 to 14 | 7 seconds, then the blackout in mission 13 | Set. People count to seven, and then eight |
+| 6 | 15 to 18 | 8 seconds. The Cut is due when the week ends | Set. In mission 12 Pell says "the end of next week" |
 
 - **The whole story takes six weeks.** A gap of two months before Act 3 would make the flicker about 13 seconds. Buildings would be falling by then.
 - **Eight seconds is twice what brought down Line 9.** That is frightening enough for the end.
@@ -41,19 +41,20 @@ The flicker grows by one second a week, so it works as the story's clock.
 
 These matter as much. Check them before anyone speaks.
 
-- **Nana has never heard of the Cut,** and did not know what the codes were for. From mission 8 she suspects.
-- **Varga** believes there was no witness, until mission 8. After that she doubts the file, but has not read the real one.
+- **Nana** did not know what the codes were for. She suspects from mission 8, and is sure from mission 10. She first hears what the Cut is in mission 12, over the radio.
+- **Varga** believes there was no witness, until mission 8. After that she doubts the file, but has not read the real one. In mission 13 she learns that somebody knew about the blackout at lunchtime.
 - **Marguerite** knows a man was to be silenced, and not what he saw.
-- **Father Grin** has the word "Cut", what Pell confessed, and no name. He does not tell anyone.
+- **Father Grin** has the word "Cut", what Pell confessed, and no name until mission 12. He does not tell anyone.
+- **Nobody** knows Hask's name and that the trail leads to Dr. Sorrel. They tell Ascendant it is cold. They never learn that Dell knows him.
+- **Dr. Sorrel** knows who the old man is. She keeps quiet until mission 15.
 - **Radio Understory** knows somebody at the top wanted a priest. It does not know about the cab, or who he was.
 - **Hask** does not know the grid can be repaired, until he checks Ada's figures in mission 17.
 - **Pell** does not know who was driving.
 - **Tick** recognised Pell in mission 6, and says so without saying who.
-- **Dell** never mentions the tomato plant. Players may be ahead of them.
+- **Dell** never mentions the tomato plant until the end of mission 11, and then only to Tick.
 
-## To decide before Act 3
+## Settled before Act 3
 
-1. **The calendar above.** Six weeks, or something else?
-2. **Who sent Nobody?** They bought the papers in mission 5 and look for Hask in mission 11. Suggested: Ascendant both times, first to get its own drawings back.
-3. **Does Dr. Sorrel know who the old man is?** Suggested: yes. She called him "old friend", and said some people came down "so as not to be found". She keeps quiet until mission 15.
-4. **The invoice for access codes** is one of the Records found after mission 10, but Nana confesses in mission 14. Suggested: the name on it is torn off.
+- **The story takes six weeks,** as above.
+- **Ascendant sent Nobody both times:** in mission 5 to get its own drawings back, and in mission 11 to find Hask.
+- **The invoice for the access codes,** one of the [Records](../gameplay/exploration-and-progress.md#line-9-records) found after mission 10, has the name torn off. Nana confesses in mission 14.

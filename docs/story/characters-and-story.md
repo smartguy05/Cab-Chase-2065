@@ -50,7 +50,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 | **Dr. Ines Sorrel** | Chemist who makes medicine for the Shade using stolen supplies | Unstable cargo: a shake meter that explodes if it fills | Vents a cloud that blocks scans |
 | **Old Marguerite** | Retired assassin, 84, running errands and settling scores | Three stops, any order, each making the next hotter | Glares. One unit backs off |
 | **Wren Adair** | Grid hacker who grew up in the Sump with no official identity | Needs steady flight below lane speed to work | Turns off cameras and gates nearby while you hold steady |
-| **Nobody** | Spy whose face changes, and who has begun to forget the original | Destination changes twice mid-ride | ID resets to 0 with each new face |
+| **Nobody** | Spy whose face changes, and who has begun to forget the original. Works for Ascendant until mission 11 | Destination changes twice mid-ride | ID resets to 0 with each new face |
 | **Councillor Auberon Pell** | Corrupt politician everybody recognises, finally frightened | ID gain doubled in the Halo and Glassline | Makes a call: one roadblock lifts |
 | **Tobias Hask** | Engineer who warned Ascendant before Line 9, and has hidden in the Sump since | Hunted: Heat never falls below 40 above the Shade | Finds a way through lift dead zones |
 
@@ -97,7 +97,7 @@ They are not a crime faction. They have no boss, and no reputation meter.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
 - **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
 - **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
-- **Still to write:** their lines in missions 10, 12 and 17, which come with those missions.
+- **Still to write:** their lines in missions 10, 12 and 17. What they do in 10 and 12 is in the [Act 3 missions](missions/act-3.md).
 
 **Posy in Act 1:** she waves Dell in during mission 2, because Nana has known her for years. She works out what people have done from how they treat the staff.
 
@@ -190,4 +190,4 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 
 When each one happens, and who knows what by then, is in [calendar and clues](calendar-and-clues.md).
 
-Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc. Every other mission needs the same treatment before it is built.
+Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc, and 10 to 14 in the [Act 3 missions](missions/act-3.md) doc. Every other mission needs the same treatment before it is built.
