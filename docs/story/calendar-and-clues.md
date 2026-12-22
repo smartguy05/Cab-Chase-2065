@@ -1,0 +1,59 @@
+# Calendar and clues
+
+When each mission happens, and who knows what. Read this before writing Act 3, where the clues come together. Acts 1 and 2 are taken from the script. **Acts 3 and 4 are a suggestion,** and need the developer's approval.
+
+## Calendar
+
+The flicker grows by one second a week, so it works as the story's clock.
+
+| Week | Missions | Flicker | State |
+|---|---|---|---|
+| 1 | 1 to 3 | 3 seconds | Set. Radio Understory says so in week 2 |
+| 2 | 4 | 4 seconds | Set |
+| 3 | 5 to 9 | 5 seconds | Set. "It was four last week." In mission 9 Dell says "Long week" |
+| 4 | 10 and 11 | 6 seconds | Suggested |
+| 5 | 12 to 14 | 7 seconds, then the blackout in mission 13 | Suggested |
+| 6 | 15 to 18 | 8 seconds. The Cut is due when the week ends | Suggested |
+
+- **The whole story takes six weeks.** A gap of two months before Act 3 would make the flicker about 13 seconds. Buildings would be falling by then.
+- **Eight seconds is twice what brought down Line 9.** That is frightening enough for the end.
+- **The blackout is not a flicker.** It is a test, and lasts minutes.
+- **Side jobs and free flight do not move the calendar.** Only missions do, so nobody can run out of time by exploring.
+- **Never write "last month" or a date** in a line. Use weeks, and check them here.
+
+## Who knows what
+
+| The truth | Who knows from the start | When Dell learns it | Earliest a player could guess |
+|---|---|---|---|
+| **The lift failed before Dell braked** | Roe, Hask | Mission 10, from the grid logs | After mission 4, from the [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records) |
+| **There was a witness to Line 9** | Hask, Marguerite, Roe | Mission 8 | Mission 8 |
+| **The witness is Hask** | Hask, Marguerite | Mission 11, when Nobody is sent to find him | Mission 8. The tomato plant links him to mission 7 |
+| **Line 9 was a test** | Roe, Hask | Mission 10. Hask will swear to it in mission 15 | Mission 8 |
+| **The inquiry's evidence was changed** | Roe | Mission 16, from Varga | After mission 8, from the Records |
+| **There is something called the Cut** | Roe, Pell | Mission 6, the word only | Mission 6 |
+| **The Cut drops everything below floor 350** | Roe, Pell | Mission 12 | Mission 5, roughly: "only coloured in the top" |
+| **The date of the Cut** | Roe, Pell | Mission 12 | Not before |
+| **The grid can be repaired** | Roe. Ada, once she has pieced the strips together | Mission 17 | Mission 9, only as a picture: Ada at the bin |
+| **Nana sold the access codes** | Nana. Ascendant has the invoice | Mission 14 | Mission 8, from her silence |
+| **The Foreman reports to Ascendant** | Roe | Mission 16 | Not before |
+
+## What people do not know
+
+These matter as much. Check them before anyone speaks.
+
+- **Nana has never heard of the Cut,** and did not know what the codes were for. From mission 8 she suspects.
+- **Varga** believes there was no witness, until mission 8. After that she doubts the file, but has not read the real one.
+- **Marguerite** knows a man was to be silenced, and not what he saw.
+- **Father Grin** has the word "Cut", what Pell confessed, and no name. He does not tell anyone.
+- **Radio Understory** knows somebody at the top wanted a priest. It does not know about the cab, or who he was.
+- **Hask** does not know the grid can be repaired, until he checks Ada's figures in mission 17.
+- **Pell** does not know who was driving.
+- **Tick** recognised Pell in mission 6, and says so without saying who.
+- **Dell** never mentions the tomato plant. Players may be ahead of them.
+
+## To decide before Act 3
+
+1. **The calendar above.** Six weeks, or something else?
+2. **Who sent Nobody?** They bought the papers in mission 5 and look for Hask in mission 11. Suggested: Ascendant both times, first to get its own drawings back.
+3. **Does Dr. Sorrel know who the old man is?** Suggested: yes. She called him "old friend", and said some people came down "so as not to be found". She keeps quiet until mission 15.
+4. **The invoice for access codes** is one of the Records found after mission 10, but Nana confesses in mission 14. Suggested: the name on it is torn off.

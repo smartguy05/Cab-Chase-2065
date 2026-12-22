@@ -34,7 +34,7 @@ These add to the [Act 1 habits](act-1-script/README.md#how-they-talk).
 | 8 | Dell: "Nobody pays to silence a man who saw nothing" | Dell's first doubt |
 | 8 | Dell: "Nana?" and no answer | Nana's secret, in mission 14 |
 | 9 | Advert: "A better city, starting at the top" | The Cut, in public |
-| After 9 | Soft Landing advert: no longer insures homes "below floor three hundred and fifty" | The exact floor of the Cut. Somebody has told the insurers |
+| After 9 | Soft Landing advert: no longer insures "homes on the lower floors" | Somebody has told the insurers |
 
 **Dell never mentions the tomato plant.** If they did, they would have to recognise the witness in mission 8. Players may get there first.
 
@@ -42,7 +42,7 @@ These add to the [Act 1 habits](act-1-script/README.md#how-they-talk).
 
 ## Names that stay hidden
 
-Subtitles would give people away, so `shown_as` in the mission file replaces the name on screen: **Customer** for Nobody, **Stranger** for Pell and **Old man** for Hask. Their voices do not change.
+Subtitles would give people away, so `shown_as` in the mission file replaces the name on screen for the whole mission: **Customer** for Nobody, **Stranger** for Pell and **Old man** for Hask. Their voices do not change. `name_hidden_until` in `content/fares.json` says when each name may appear, and the checker refuses a mission that would give one away.
 
 ## Story pictures
 
@@ -73,7 +73,7 @@ First draft. They replace the Act 1 adverts after mission 4 and run until missio
 - **Ascendant never says "Lift Renewal Programme" before mission 9,** when it is announced.
 - **Two finish an Act 1 joke:** Gleam finds its tenth dentist, and the woman with the soap does turn her head.
 - **The Constabulary describes your cab badly** after mission 9, whatever colour you have painted it.
-- **Offers to move people out of the Shade** are kept for the third stage.
+- **Kept for the third stage:** offers to move people out of the Shade, and the number 350. Nobody says which floor the Cut stops at until mission 12.
 
 ## New radio chatter
 
@@ -82,7 +82,7 @@ First draft. The five stations with hosts get 36 new lines, added to the Act 1 o
 - **The Tramline host hides the card they were sent to read.** This prepares for Act 3, when they stop reading the script.
 - **No line depends on something you may have skipped,** such as helping people in mission 6.
 
-**The two Sump stations** are written too, with 11 lines each, because the Sump opens in mission 7. They still need songs before they can go on air.
+**The two Sump stations** are written too, with 11 lines each, because the Sump opens in mission 7. They stay off the air until then, even though the Shade is low enough to hear them, and they still need songs.
 
 | Station | The joke | Underneath it |
 |---|---|---|

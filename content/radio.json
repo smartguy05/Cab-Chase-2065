@@ -147,6 +147,7 @@
     0,
     250
    ],
+   "on_air_from": "M07",
    "host": "old_world_auto",
    "ready": false,
    "songs": []
@@ -159,6 +160,7 @@
     0,
     180
    ],
+   "on_air_from": "M07",
    "host": "hermit",
    "ready": false,
    "songs": []

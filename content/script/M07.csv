@@ -42,7 +42,7 @@ M07_FOREMAN_001,foreman,beams,seen,"Something is moving in the street. Good even
 M07_DR_SORREL_021,dr_sorrel,beams,end,They come down here to look for me. They never ask what I'm doing here.,Bitter
 M07_DELL_010,dell,to_clinic,start,Who lives down here?,Quiet
 M07_DR_SORREL_022,dr_sorrel,to_clinic,start,Whoever was here when everyone else went up. And a few who came down so as not to be found.,Choosing her words
-M07_HASK_001,hask,flicker,start,Two. Three. Four. Five. And back.,"Counting with the flicker, hoarse. The lamps dim on “two” and come back on “and back”"
+M07_HASK_001,hask,flicker,after_s:1,Two. Three. Four. Five. And back.,"Hoarse, one count a second. The lamps have already been dim for one beat when he says “two”. They come back on “and back”"
 M07_DR_SORREL_023,dr_sorrel,dropoff,end,"He's quicker than my watch. And you, old friend, eat something that didn't grow under a lamp.","Fond, scolding"
 M07_HASK_002,hask,dropoff,end,You land like a tram pilot.,"To Dell, after a moment"
 M07_DELL_011,dell,dropoff,end,I used to be one.,Guarded

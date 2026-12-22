@@ -49,6 +49,7 @@ The whole spec for Cab Chase 2165, in folders by subject. This page tells you wh
 | [Characters and story](story/characters-and-story.md) | The cast, factions, the help, the campaign and the endings |
 | [Act 1 missions](story/missions/act-1.md) | Missions 1 to 4, step by step |
 | [Act 2 missions](story/missions/act-2.md) | Missions 5 to 9, step by step |
+| [Calendar and clues](story/calendar-and-clues.md) | When each mission happens, and who knows what |
 | [Act 2 script](story/act-2-script.md) | How the Act 2 people talk, clues, and what is still to write |
 | [Side jobs](story/side-jobs.md) | Job templates, cargo and pay |
 | [Act 1 script](story/act-1-script/README.md) | Radio, Tick, passenger and GPS lines, one page each |

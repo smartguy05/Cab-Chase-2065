@@ -100,7 +100,7 @@ After the vault, police are checking cabs all over the Glassline.
 - **Fails if:** caught, wrecked, or Grin bails out.
 - **Bonus:** help both people, +150. Refusing one costs 15 mood.
 - **Opens:** **House Visits** and **Never Late**.
-- **Posting the plate is optional,** after the mission, and pays nothing. Posy's door is marked, about 280 m from the ledge. Two stations report it if you do.
+- **Posting the plate is optional,** after the mission, and pays nothing. Posy's door is marked, about 280 m from the ledge. Two stations report it if you do. If you have not, Grin asks after it, once, in **House Visits**.
 - **The confession never plays during a chase.** It waits, and the drop-off waits for it.
 
 **On paper**
@@ -116,7 +116,7 @@ After the vault, police are checking cabs all over the Glassline.
 
 ## 7. Do Not Shake
 
-**Fare:** Dr. Ines Sorrel. **Cargo:** medicine that explodes if you shake it. **When:** 02:00, clear, and smog below. **Pay:** 1,100. **Target:** 5:30 from pickup.
+**Fare:** Dr. Sorrel. **Cargo:** medicine that explodes if you shake it. **When:** 02:00, clear, and smog below. **Pay:** 1,100. **Target:** 5:30 from pickup.
 
 | Beat | What happens | Purpose |
 |---|---|---|
@@ -128,7 +128,7 @@ After the vault, police are checking cabs all over the Glassline.
 | **Dead zones** | Three on the way. The dust stops floating and falls. Go in high and fast, or over the top | The new danger, against cargo that hates speed |
 | **The beams** | Two drones sweep Old Street with searchlights. You see the glow from 300 m, and they see you from 120 m at most | Hiding by flying gently |
 | **Unload** | The Lowtide clinic. You land, and the crate comes off | It is safe now |
-| **The flicker** | An old man is listening to the wall with a screwdriver, counting. The lamps dim and the cab sags on its legs as he counts, for five whole seconds | The player feels what everyone has been talking about |
+| **The flicker** | An old man is listening to the wall with a screwdriver, counting. The lamps dim and the cab sags on its legs. One beat later he says "Two", and he counts one a second until the light returns on "and back". That is five whole seconds | The player feels what everyone has been talking about |
 | **Drop-off** | He looks at Dell a moment too long. Beside him a tomato plant is growing under a lamp | First sight of Tobias Hask. Nobody names him |
 
 **"It was four last week."** Sorrel times every flicker, because her patients fall when the lift does. It is five seconds now. Ascendant's figures still say under four. This matches Act 1, where it grows by a second a week.
@@ -170,7 +170,7 @@ After the vault, police are checking cabs all over the Glassline.
 
 ## 8. Errands
 
-**Fare:** Old Marguerite. **When:** 14:00, rain. **Pay:** 1,000. **Target:** 10:00 from pickup.
+**Fare:** Marguerite. **When:** 14:00, rain. **Pay:** 1,000. **Target:** 10:00 from pickup.
 
 Three small errands and home for tea. She is 84. Every door she knocks on opens very politely.
 

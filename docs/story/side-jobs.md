@@ -180,9 +180,9 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 |---|---|---|---|---|---|---|
 | J19 **Tight Fit** | Getaway | Sixpence | Lowtide | 8 | 1.5–9.0 km | 380–1,090 |
 | J20 **House Visits** | Quiet ride | Father Grin | Anyone | 8 | 5.5–8.9 km | 630–840 |
-| J21 **Night Delivery** | Package | Dr. Ines Sorrel | Understory | 4 | 2.1–5.8 km | 390–660 |
+| J21 **Night Delivery** | Package | Dr. Sorrel | Understory | 4 | 2.1–5.8 km | 390–660 |
 | J22 **Found It** | Package | Cargo: heavy | Lowtide | 8 | 2.0–3.5 km | 500–610 |
-| J23 **Old Friends** | Errands | Old Marguerite | Anyone | 286 | 5.6–5.6 km | 750–750 |
+| J23 **Old Friends** | Errands | Marguerite | Anyone | 286 | 5.6–5.6 km | 750–750 |
 | J24 **Follow That Famous Cab** | Decoy | Empty cab | Understory | 22 | 5.0–5.0 km | 550–550 |
 | J25 **Slow Pass** | Quiet ride | Wren Adair | Lowtide | 6 | 2.1–2.7 km | 420–460 |
 | J26 **Three Addresses** | Rush | Nobody | Velvet Table | 4 | 5.3–6.3 km | 740–810 |
@@ -208,6 +208,8 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J19 | escape, end | Sixpence | There is a spoon on our roof. May I keep it? | Hopeful |
 | J20 | offer, start | Nana | Father Grin is visiting the sick. He's not a priest and they're not sick. | Dry |
 | J20 | pickup, start | Father Grin | Bless you, my child. Is that a police car? | Rich, warm |
+| J20 | drive, start, once, if you kept the plate | Father Grin | That plate, my child. Still in the boot, is it? I do understand. It is a very nice plate. | Gentle. No blame at all, which is worse |
+| J20 | drive, start, once, if you posted the plate | Father Grin | I hear somebody posted a whole collection plate through a door in the Gorge. The fool. | Trying not to look pleased |
 | J20 | dropoff, end | Father Grin | I came to rob her and I fixed her sink. I worry about myself. | Puzzled |
 | J21 | offer, start | Nana | Medicine for the doctor. It dislikes corners. And drops. And you. | Careful |
 | J21 | load, end | Dr Sorrel | If it turns blue, open a window. If it turns green, do not bother. | Brisk |

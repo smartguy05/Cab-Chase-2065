@@ -1,6 +1,11 @@
 {
  "version": 1,
  "note": "A mood multiplier missing from a fare is 1. 0 means no effect. Negative turns a loss into a gain.",
+ "name_hidden_until": {
+  "nobody": "M11",
+  "pell": "M12",
+  "hask": "M15"
+ },
  "subtitle_names": {
   "dell": "Dell",
   "nana": "Nana",
@@ -174,7 +179,7 @@
   },
   {
    "id": "dr_sorrel",
-   "name": "Dr. Ines Sorrel",
+   "name": "Dr. Sorrel",
    "quirk": "unstable_cargo",
    "quirk_values": {
     "meter_max": 100,
@@ -201,7 +206,7 @@
   },
   {
    "id": "marguerite",
-   "name": "Old Marguerite",
+   "name": "Marguerite",
    "quirk": "three_stops",
    "quirk_values": {
     "stops": 3,

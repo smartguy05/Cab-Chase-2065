@@ -104,6 +104,8 @@ for path in sorted((H / 'missions').glob('*.json')):
         need(k not in ('via', 'at') or v in s.get('any_of', []) + s.get('places', []), f"{l['id']}: {v} is not a place in that step")
     need(set(m.get('mutes', [])) <= {'memorial', 'high_view', 'free_flight', 'fog'}, f'{i}: mutes something unknown')
     for a in m.get('afterwards', []): need(a['place'] in PL and a.get('optional'), f"{i}: {a['id']} needs a real place, and must be optional")
+    for v, until in fares['name_hidden_until'].items():
+        need(i >= until or v not in {l['speaker'] for l in lines} or v in m.get('shown_as', {}), f'{i}: subtitles would give away {v}')
     need(set(m.get('shown_as', {})) <= {l['speaker'] for l in lines}, f'{i}: shown_as names somebody who never speaks')
 # Side jobs
 jobs = load('jobs.json'); kinds = jobs['types']; J = {j['id']: j for j in jobs['templates']}
@@ -129,7 +131,7 @@ for f in fares['help']:
     need(f['id'] in tune['help']['favours'], f"{f['id']}: no favour")
     need(any(j['fare'] == f['id'] for j in J.values()), f"{f['id']}: has no side job")
 need(len({v['kind'] for v in tune['help']['favours'].values()}) == len(fares['help']), 'two of the help give the same favour')
-said = {}
+said = {}; PAST = {a['id'] for p in (H / 'missions').glob('*.json') for a in json.loads(p.read_text(encoding='utf-8')).get('afterwards', [])}
 for l in rows('script/jobs.csv'):
     count += 1; i = l['id'][:3]
     need(i in J and l['id'] not in seen and l['id'].startswith(f"{i}_{l['speaker'].upper()}_"), f"line {l['id']} has a bad ID"); seen.add(l['id'])
@@ -137,7 +139,8 @@ for l in rows('script/jobs.csv'):
     said.setdefault(i, set()).add(l['step'])
     need(l['speaker'] in CAST and (l['speaker'] in ('nana', 'tick', 'dell') or l['speaker'] in next(f['voices'] for f in RIDES if f['id'] == J[i]['fare'])), f"{l['id']}: {l['speaker']} is not in this job")
     need(l['step'] in [s['id'] for s in kinds[J[i]['type']]['steps']] + ['offer', 'any', 'fail', 'bonus'], f"{l['id']}: no step called {l['step']}")
-    need(TRIGGERS.fullmatch(l['trigger']) and l['text'] and l['direction'] and len(l['text']) <= 160, f"{l['id']}: bad trigger, or empty, or too long")
+    on, _, when = l['trigger'].partition(':if:' if ':if:' in l['trigger'] else ':unless:'); need(not when or when in PAST, f"{l['id']}: {when} never happens")
+    need(TRIGGERS.fullmatch(on) and l['text'] and l['direction'] and len(l['text']) <= 160, f"{l['id']}: bad trigger, or empty, or too long")
 for i in J: need('offer' in said.get(i, ()), f'{i}: Nana never offers it')
 # Lines used anywhere: radio, remarks, passengers and GPS
 radio = load('radio.json'); DIST = {d['id']: d['layer'] for d in load('map/districts.json')['districts']}
@@ -172,6 +175,7 @@ for name, longest in (('radio', 280), ('common', 160), ('passengers', 160), ('gp
         have.setdefault((l['speaker'], l['step']), []).append(l['trigger'])
 for s in radio['stations']:
     need(s['layer'] in LAYERS and 0 <= s['floors'][0] < s['floors'][1] <= 1000, f"{s['id']}: bad layer or floors")
+    if s['layer'] == 'sump': need(DONE.get(s.get('on_air_from'), {}).get('opens_layer') == 'sump', f"{s['id']}: must stay off the air until the Sump opens")
     if s['ready']:
         need((s['host'], 'ident') in have, f"{s['id']}: no station ident")
         need(s['host'] == 'adstream' or len(have.get((s['host'], 'host'), [])) >= 10, f"{s['id']}: fewer than 10 host lines")

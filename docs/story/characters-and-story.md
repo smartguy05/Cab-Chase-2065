@@ -188,4 +188,6 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 
 ## Missions in detail
 
+When each one happens, and who knows what by then, is in [calendar and clues](calendar-and-clues.md).
+
 Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc. Every other mission needs the same treatment before it is built.
