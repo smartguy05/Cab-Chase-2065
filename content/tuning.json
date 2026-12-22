@@ -229,6 +229,13 @@
   "reach_in_smog_m": 40,
   "offence_after_s": 3
  },
+ "wanted_billboards": {
+  "from_heat_level": 3,
+  "share_at_level_3": 0.33,
+  "all_from_heat_level": 4,
+  "switch_ahead_m": 400,
+  "back_after_m": 800
+ },
  "smog": {
   "speed_and_acceleration": 0.7,
   "builds_up_s": 5,

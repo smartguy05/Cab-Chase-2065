@@ -40,6 +40,7 @@
 | D35 | What does smog do to you? | No damage. It slows the cab, wears off slowly once you leave, and swirls more the faster you go, which can give you away. See the [rules](13-systems-reference.md#smog) |
 | D36 | Can the player switch the headlights? | Yes, at any time. On helps you see where you are going, off helps you hide. See the [rules](13-systems-reference.md#headlights) |
 | D37 | Are there video billboards? | Yes, huge ones for invented businesses, shared with the radio adverts. See the [city doc](03-city.md#video-billboards) |
+| D38 | Do billboards react to a chase? | Yes. From Heat level 3 they show your cab as wanted, and your passenger too once Made. For show only. See the [city doc](03-city.md#wanted-pictures) |
 
 Also settled:
 

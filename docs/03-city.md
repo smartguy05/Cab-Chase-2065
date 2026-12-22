@@ -167,6 +167,23 @@ Huge moving adverts for businesses that do not exist, from van-sized up to thirt
 - **Words are kept separate from the pictures,** so they stay sharp and can be translated.
 - Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
 
+### Wanted pictures
+
+First draft, not tested. When things get bad enough, the police take over the billboards near you.
+
+| When | What the billboards show |
+|---|---|
+| **Heat level 3** | About one in three nearby cuts from its advert to your cab, in its real colours, with its roof sign and number plate |
+| **Heat level 4 and 5** | All of them, one after another as you fly past |
+| **ID at 100, Made** | Your passenger's face joins the cab, thirty floors high, using the same picture as the wanted poster |
+
+- **They follow you.** The adverts flicker, glitch and switch about 400 m ahead of you, and switch back once you are 800 m away. When Heat drops to zero, the adverts return as if nothing had happened.
+- **It is for show.** They add no Heat or ID and do not help the police find you. You already know you are in trouble. This is the city knowing it too.
+- An ordinary passenger never appears, because they are not wanted. Only the cab does.
+- In mission 1 the passenger never appears, because ID has not started.
+- They are not used in two-player modes, where they would give away which cab is the real one.
+- In the Shade, half the screens are too broken to show you properly. The Sump has none that work.
+
 ## Day, night and weather
 
 - **In free flight,** a full day lasts 48 minutes: about 30 of day and 18 of night. Weather changes with it.
