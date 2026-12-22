@@ -56,7 +56,8 @@
   "assists": {
    "level_s": 0.6,
    "wall_glide_deg": 20,
-   "steady_after_hit_s": 1
+   "steady_after_hit_s": 1,
+   "collision_warning_s": 1.5
   },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15

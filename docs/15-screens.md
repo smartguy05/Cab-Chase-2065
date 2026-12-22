@@ -30,6 +30,7 @@ Layout and behaviour for every screen. Final art comes later.
 | **Damage** | Outline of the cab with six areas | When damaged, or for 5 seconds after a hit |
 | **Accessories** | Icon, uses left, recharge | When fitted |
 | **Job offer card** | One line and the button to review it | For 30 seconds |
+| **Collision warning** | A mark at the edge of the screen, on the side of the danger. See [flight feel](11-flight-feel.md#collision-warning) | 1.5 seconds before a hit |
 | **Boxed-in ring** | Fills around the cab | When being caught |
 
 Every part can be switched off, and the whole display can be scaled from 80% to 150%.
