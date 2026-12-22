@@ -55,6 +55,70 @@ need(sum(missions.values()) == 20000 and len(missions) == 18, 'mission pay does 
 need(sum(tune['experience']['rank_cost_per_rank'] * n for n in range(1, 20)) == 76000, 'rank cost does not add up to 76,000')
 trips = {f"M{m['mission']:02d}" for m in load('map/mission_trips.json')['missions']}
 need(trips == set(missions), 'missions differ between the map and tuning')
+# Missions and their script
+STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver'}
+TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|(after_s|heat_level|smooth):\d+|enters:\w+')
+net = load('map/routes.json'); PL = {p['id'] for p in load('map/places.json')['places']} | {p['id'] for p in net['points']}
+CAST = {v for f in fares['fares'] for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe'}
+trip = {f"M{m['mission']:02d}": m for m in load('map/mission_trips.json')['missions']}
+count = 0; seen = set()
+for path in sorted((H / 'missions').glob('*.json')):
+    m = json.loads(path.read_text(encoding='utf-8')); i = m['id']; steps = [s['id'] for s in m['steps']]
+    need(path.stem == i and i in missions, f'{path.name}: wrong ID')
+    need(m['base_pay'] == missions.get(i), f'{i}: pay differs from tuning')
+    need(m['fare'] in {f['id'] for f in fares['fares']}, f'{i}: unknown fare')
+    need(m['title'] == trip[i]['title'], f'{i}: title differs from the map')
+    need(tune['layers_open'].get(m.get('opens_layer'), i) == i, f"{i}: opens {m.get('opens_layer')} at the wrong time")
+    need(len(steps) == len(set(steps)) and m['steps'][-1]['type'] == 'dropoff', f'{i}: repeated steps, or no drop-off at the end')
+    need(any(s.get('checkpoint') for s in m['steps']), f'{i}: no checkpoint')
+    for s in m['steps']:
+        need(s['type'] in STEPS, f"{i}: unknown step type {s['type']}")
+        for p in [s.get('place'), s.get('gate')] + s.get('any_of', []) + s.get('suggest', []): need(p is None or p in PL, f"{i} {s['id']}: no place called {p}")
+        need(set(s.get('police', {})) <= set(tune['police']['units']), f"{i} {s['id']}: unknown police unit")
+        need(s.get('spawn_m', 999) >= tune['police']['no_spawn_within_m'], f"{i} {s['id']}: police appear too close")
+    at = [m['start']['place']] + [s['place'] for s in m['steps'] if 'place' in s]; k = 0
+    for p in at: k += k < len(trip[i]['stops']) and p == trip[i]['stops'][k]
+    stops = [p for p in trip[i]['stops']]
+    need(all(p in at for p in stops) and k == len(stops), f'{i}: stops differ from map/mission_trips.json')
+    lines = rows(f'script/{i}.csv')
+    for l in lines:
+        count += 1
+        need(l['id'] not in seen, f"line {l['id']} is used twice"); seen.add(l['id'])
+        need(l['id'].startswith(f"{i}_{l['speaker'].upper()}_"), f"line {l['id']} does not match its speaker")
+        need(l['speaker'] in CAST, f"{l['id']}: unknown speaker {l['speaker']}")
+        need(l['step'] in steps + ['any', 'fail', 'bonus'], f"{l['id']}: no step called {l['step']}")
+        need(TRIGGERS.fullmatch(l['trigger']), f"{l['id']}: unknown trigger {l['trigger']}")
+        need(l['text'].strip() and l['direction'].strip() and len(l['text']) <= 160, f"{l['id']}: empty, or too long for a subtitle")
+# Side jobs
+jobs = load('jobs.json'); kinds = jobs['types']; J = {j['id']: j for j in jobs['templates']}
+need(set(kinds) == set(tune['pay']['job_types']), 'job types differ from tuning')
+for k in kinds.values():
+    for s in k['steps']: need(s['type'] in STEPS, f"job step {s['type']} is unknown")
+LAYERS = {p['layer'] for p in load('map/places.json')['places']}
+for i, j in J.items():
+    need(j['type'] in kinds, f'{i}: unknown type')
+    f = next((f for f in fares['fares'] if f['id'] == j['fare']), None)
+    need(j['fare'] is None or (f and f['side_jobs'] and f['first_mission'] <= j['opens_after']), f'{i}: that fare cannot give side jobs yet')
+    need(j['opens_after'] in missions and (j['faction'] is None or j['faction'] in fac), f'{i}: unknown mission or faction')
+    need('min_reputation' not in j or j['faction'], f'{i}: needs reputation but has no faction')
+    need(j['type'] != 'package' or j.get('cargo') in jobs['cargo'] or j['fare'], f'{i}: package with no cargo')
+    need((j['type'] == 'rush') == ('journeys' in j and 'limit_share' in j), f'{i}: rush jobs need journeys and a limit, and others must not have them')
+    need(j['type'] != 'errands' or j.get('stop_count'), f'{i}: errands need stops')
+    need(j['type'] != 'decoy' or (j.get('chase_s') and j.get('pay_km')), f'{i}: decoys need a time and a pay distance')
+    for p in (j['from'] or []) + j.get('to', []) + j.get('stops', []) + [p for r in j.get('journeys', []) for p in r]:
+        need(p in PL or (p.startswith('stops:') and p[6:] in LAYERS), f'{i}: no place called {p}')
+said = {}
+for l in rows('script/jobs.csv'):
+    count += 1; i = l['id'][:3]
+    need(i in J and l['id'] not in seen and l['id'].startswith(f"{i}_{l['speaker'].upper()}_"), f"line {l['id']} has a bad ID"); seen.add(l['id'])
+    if i not in J: continue
+    said.setdefault(i, set()).add(l['step'])
+    need(l['speaker'] in CAST and (l['speaker'] in ('nana', 'tick', 'dell') or l['speaker'] in next(f['voices'] for f in fares['fares'] if f['id'] == J[i]['fare'])), f"{l['id']}: {l['speaker']} is not in this job")
+    need(l['step'] in [s['id'] for s in kinds[J[i]['type']]['steps']] + ['offer', 'any', 'fail', 'bonus'], f"{l['id']}: no step called {l['step']}")
+    need(TRIGGERS.fullmatch(l['trigger']) and l['text'] and l['direction'] and len(l['text']) <= 160, f"{l['id']}: bad trigger, or empty, or too long")
+for i in J: need('offer' in said.get(i, ()), f'{i}: Nana never offers it')
+print(f"{len(J)} side jobs")
+print(f"{len(list((H / 'missions').glob('*.json')))} missions, {count} lines of script")
 print(f'{len(cabs)} cabs, {len(acc)} accessories, {len(fares["fares"])} fares, {len(fares["ordinary_passengers"])} ordinary passengers, {len(ach)} achievements')
 if bad: print('\nPROBLEMS\n' + '\n'.join('- ' + b for b in bad)); sys.exit(1)
 print('All checks passed.')

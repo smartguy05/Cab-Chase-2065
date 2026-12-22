@@ -1,0 +1,92 @@
+{
+ "id": "M02",
+ "title": "Smooth Ride",
+ "fare": "oriel",
+ "base_pay": 600,
+ "target_time_s": 270,
+ "start": {
+  "place": "last_call",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "21:00",
+  "weather": "clear"
+ },
+ "opens_layer": "glassline",
+ "steps": [
+  {
+   "id": "to_oriel",
+   "type": "reach",
+   "place": "party_terrace",
+   "police": {
+    "wrench": 1
+   },
+   "police_mode": "patrol"
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "party_terrace",
+   "checkpoint": true
+  },
+  {
+   "id": "brief",
+   "type": "event",
+   "teaches": [
+    "id"
+   ]
+  },
+  {
+   "id": "cover",
+   "type": "pass_gate",
+   "gate": "gate_glassline_05",
+   "spawn": {
+    "what": "hauler_convoy",
+    "vehicles": 3,
+    "gap_s": 12
+   },
+   "teaches": [
+    "cover",
+    "police_check"
+   ]
+  },
+  {
+   "id": "alarm",
+   "type": "event",
+   "police": {
+    "wrench": 1
+   },
+   "police_mode": "scan",
+   "spawn_m": 250
+  },
+  {
+   "id": "tail",
+   "type": "lose_tail",
+   "beyond_m": 60,
+   "seconds": 20,
+   "ends_after_s": 60
+  },
+  {
+   "id": "to_marguerite",
+   "type": "reach",
+   "place": "marguerites_flat"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "marguerites_flat"
+  }
+ ],
+ "bonus": {
+  "type": "no_crash",
+  "reward": 150
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "respray_booths",
+  "side_jobs:velvet_table"
+ ]
+}

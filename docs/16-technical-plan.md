@@ -96,30 +96,39 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Rules:** IDs never change once used. Text is UTF-8. A checking script runs on every change and reports missing IDs, broken links between files and numbers out of range.
 
-**Example mission file**
+**Mission files:** missions 1 to 4 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
 
-```json
-{
-  "id": "M03",
-  "title": "The Withdrawal",
-  "fare": "lindqvist_twins",
-  "base_pay": 800,
-  "target_time_s": 330,
-  "start": { "heat": 35, "id": 0, "time_of_day": "17:30", "weather": "clear" },
-  "opens_layer": "shade",
-  "steps": [
-    { "id": "pickup", "type": "pickup", "place": "bank_middles", "line": "M03_ASTRID_001" },
-    { "id": "quiet", "type": "follow_route", "to": "tangle_market_gate", "ends_after_s": 25 },
-    { "id": "bag", "type": "event", "set_heat": 60, "line": "M03_ASTRID_010", "checkpoint": true },
-    { "id": "chase", "type": "reach", "place": "chute_07", "police": { "wrench": 2, "snake": 1 } },
-    { "id": "hide", "type": "escape", "hint_line": "M03_ASTRID_020" },
-    { "id": "dropoff", "type": "dropoff", "place": "lantern_row_club" }
-  ],
-  "bonus": { "type": "collect", "what": "falling_cash", "reward": 150 }
-}
-```
+| Step type | Finishes when |
+|---|---|
+| `scene` | The pictures end or are skipped |
+| `pickup`, `dropoff` | You hover as in the [job rules](13-systems-reference.md#job-rules) |
+| `stop` | You hover for `hold_s` with the passenger on board |
+| `reach` | You arrive at `place`, or at one of `any_of` |
+| `follow_route` | The same, with the GPS route shown strongly. Leaving it is allowed |
+| `pass_gate` | You are past `gate`, seen or not, or you went round it |
+| `fall` | You come out of the bottom of the chute or shaft |
+| `escape` | The search ends |
+| `lose_tail` | You stay `beyond_m` away for `seconds`, or `ends_after_s` runs out |
+| `survive` | `seconds` pass. With `while_heat_level`, the clock runs only at that level with police in sight |
+| `visit_all` | You have hovered `hold_s` at every one of `places`, in any order |
+| `load`, `deliver` | As `pickup` and `dropoff`, for cargo |
+| `event` | At once. With `after_s` or `after_m`, it waits that long into the journey first |
+| `keep_tail`, `collect`, `race`, `police_check`, `protect`, `choose`, `change_destination` | For later missions |
 
-**Kinds of step the game must support:** pickup, drop-off, reach a place, follow a route, escape, lose or keep a tail, survive for a time, collect, race a rival, stop for a check, protect, choose between options, change the destination, event, scene.
+| Field | Meaning |
+|---|---|
+| `police` | The most units during this step and until the next step that sets it. It replaces the normal numbers for the current Heat |
+| `police_mode` | `patrol` minds its business, `follow` tails you, `scan` tries to get alongside. Without it, they chase |
+| `spawn_m` | How far away they appear |
+| `spawn` | Traffic to add, such as trucks to hide behind |
+| `lift` | A temporary change to lift strength |
+| `suggest`, `suggest_after_s` | Hiding places marked if the player has not found one in time |
+| `teaches` | Prompts to show if the player has not done this before |
+| `target_time_s` | Counted from the first pickup |
+
+**Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
+
+**Script files:** one CSV for each mission in `content/script/`. `step` says when, with `any`, `fail` and `bonus` for lines not tied to one step. `trigger` says what sets it off: `start` and `end` play in order, and the others play if that thing happens. No line repeats in one attempt.
 
 ## Saves
 

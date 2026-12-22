@@ -37,7 +37,7 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 - **Pressure:** while police can see you during a pursuit, Heat rises by 10 every 30 seconds, so a chase cannot stay easy forever.
 - **Search:** starts after 5 seconds unseen. Heat is frozen during the search and drops to 0 when it ends. Being seen again returns to pursuit at the same Heat.
 - **Made:** set when ID reaches 100, cleared when it falls below 100. While Made, any sighting starts a pursuit at 60 Heat or higher.
-- **Flagged:** happens once each time ID rises past 50. Falling below 50 resets it.
+- **Flagged:** happens once each time ID reaches 50 or more. Falling below 50 resets it.
 - **Nobody:** changing face sets ID to 0 and clears Made.
 - **Traffic cannot be blamed on you** unless you touched it.
 - **Free flight and ordinary passengers:** ID is not tracked at all.
@@ -45,6 +45,16 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 ## Hiding in steam
 
 A steam vent costs 1% health every 4 seconds while you hide in it. It never takes the cab below 10%.
+
+## Hiding in a crowd
+
+Shade only. Drop in within 20 m of the crowd's middle, below 40 km/h, with engine and lights off. Drones cannot pick you out, not even by engine heat. A patrol within 15 m still sees you, as in any hiding place.
+
+Arrive faster and the crowd scatters. It gives no cover for the next 20 seconds.
+
+## When ID starts
+
+ID is not tracked until mission 2, which teaches it. In mission 1 the wanted poster is hidden and gates do nothing.
 
 ## Being caught
 
@@ -122,7 +132,8 @@ Everyone can buy other accessories from the start.
 - **Pickup:** hover within 6 m of the marker, under 10 km/h, for 1 second.
 - **Drop-off:** the same. Not possible during a pursuit, unless the mission says so.
 - **Passenger assist:** once per job.
-- **Target time** for side jobs: official route at lane speed, plus 10%.
+- **Target time** for side jobs: official route at lane speed, plus 10%. Rush jobs have their own limit.
+- **Types, cargo and what gets offered** are in the [side jobs doc](21-side-jobs.md).
 - **The job board** holds six offers and refreshes when you finish one or after 10 minutes.
 
 ## Checkpoints
@@ -168,6 +179,8 @@ Accessories that cost health never take the cab below 1%.
 | **Nobody** | Destination changes twice | ID returns to 0 each time |
 | **Pell** | Double ID in the Halo and Glassline | Lifts one roadblock |
 | **Hask** | Heat never below 40 above the Shade | Shows dead zones within 300 m for 15 seconds |
+
+**Compactors** in every rubbish chute open for 5 seconds and shut for 3. Hitting a shut one is an ordinary crash.
 
 **Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.
 

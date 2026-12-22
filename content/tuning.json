@@ -181,7 +181,8 @@
    "left_alone_s": 60
   },
   "respray": -60,
-  "burned_start": 25
+  "burned_start": 25,
+  "tracked_from": "M02"
  },
  "senses": {
   "low_profile_range": {
@@ -235,6 +236,12 @@
    "within_m": 6,
    "seconds": 4,
    "empties_x": 2
+  },
+  "crowd": {
+   "arrive_below_kmh": 40,
+   "within_m": 20,
+   "must_be_dark": true,
+   "scatters_for_s": 20
   }
  },
  "police": {
@@ -528,7 +535,20 @@
   "refresh_min": 10,
   "offer_wait_s": 30,
   "resume_countdown_s": 3,
-  "target_time_extra": 0.1
+  "target_time_extra": 0.1,
+  "journey_km": [
+   1,
+   10
+  ],
+  "same_type_on_board": 2,
+  "same_fare_on_board": 2,
+  "no_repeat_for_jobs": 4,
+  "radio_offer_every_s": [
+   90,
+   180
+  ],
+  "better_job_pay": 1.25,
+  "chase_level_for_decoy": 2
  },
  "difficulty": {
   "easy": {
@@ -561,5 +581,14 @@
   "sump": "M07",
   "halo": "M12",
   "service_spine": "M18"
+ },
+ "cargo": {
+  "start": 100,
+  "crash_per_percent": -1,
+  "crash_min": -3,
+  "hard_drop": -4,
+  "lost_at": 0,
+  "low_at": 40,
+  "perfect_at": 95
  }
 }

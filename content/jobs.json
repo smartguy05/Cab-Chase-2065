@@ -1,0 +1,789 @@
+{
+ "version": 1,
+ "note": "$from, $to, $stops, $heat and $chase_s are filled in from the template. stops:middles means every passenger stop in that layer.",
+ "types": {
+  "getaway": {
+   "name": "Getaway",
+   "steps": [
+    {
+     "id": "to_pickup",
+     "type": "reach",
+     "place": "$from"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "$from",
+     "set_heat": "$heat"
+    },
+    {
+     "id": "escape",
+     "type": "escape"
+    },
+    {
+     "id": "drive",
+     "type": "reach",
+     "place": "$to"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "$to"
+    }
+   ],
+   "fail_if": [
+    "busted",
+    "wrecked",
+    "bailed_out"
+   ]
+  },
+  "quiet_ride": {
+   "name": "Quiet ride",
+   "steps": [
+    {
+     "id": "to_pickup",
+     "type": "reach",
+     "place": "$from"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "$from"
+    },
+    {
+     "id": "drive",
+     "type": "reach",
+     "place": "$to"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "$to"
+    }
+   ],
+   "fail_if": [
+    "busted",
+    "wrecked",
+    "bailed_out",
+    "made"
+   ]
+  },
+  "errands": {
+   "name": "Errands",
+   "steps": [
+    {
+     "id": "to_pickup",
+     "type": "reach",
+     "place": "$from"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "$from"
+    },
+    {
+     "id": "stops",
+     "type": "visit_all",
+     "places": "$stops",
+     "any_order": true,
+     "hold_s": 3
+    },
+    {
+     "id": "drive",
+     "type": "reach",
+     "place": "$to"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "$to"
+    }
+   ],
+   "fail_if": [
+    "busted",
+    "wrecked",
+    "bailed_out"
+   ]
+  },
+  "package": {
+   "name": "Package",
+   "steps": [
+    {
+     "id": "to_pickup",
+     "type": "reach",
+     "place": "$from"
+    },
+    {
+     "id": "load",
+     "type": "load",
+     "place": "$from"
+    },
+    {
+     "id": "drive",
+     "type": "reach",
+     "place": "$to"
+    },
+    {
+     "id": "deliver",
+     "type": "deliver",
+     "place": "$to"
+    }
+   ],
+   "fail_if": [
+    "busted",
+    "wrecked",
+    "cargo_lost"
+   ]
+  },
+  "decoy": {
+   "name": "Decoy",
+   "steps": [
+    {
+     "id": "to_area",
+     "type": "reach",
+     "place": "$from"
+    },
+    {
+     "id": "be_seen",
+     "type": "survive",
+     "seconds": "$chase_s",
+     "while_heat_level": 2
+    },
+    {
+     "id": "escape",
+     "type": "escape"
+    }
+   ],
+   "fail_if": [
+    "busted",
+    "wrecked"
+   ]
+  },
+  "rush": {
+   "name": "Rush",
+   "steps": [
+    {
+     "id": "to_pickup",
+     "type": "reach",
+     "place": "$from"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "$from",
+     "starts_limit": true
+    },
+    {
+     "id": "drive",
+     "type": "reach",
+     "place": "$to"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "$to"
+    }
+   ],
+   "fail_if": [
+    "busted",
+    "wrecked",
+    "bailed_out",
+    "too_late"
+   ]
+  }
+ },
+ "cargo": {
+  "fragile": {
+   "crash": 3,
+   "hard_drop": 2,
+   "change": {}
+  },
+  "heavy": {
+   "crash": 1,
+   "hard_drop": 1,
+   "change": {
+    "climb": -0.15,
+    "turn_radius": 0.1
+   }
+  },
+  "trackable": {
+   "crash": 1,
+   "hard_drop": 1,
+   "ping": {
+    "every_s": 20,
+    "shows_for_s": 2,
+    "battery_s": 90
+   }
+  }
+ },
+ "templates": [
+  {
+   "id": "J01",
+   "title": "Wrong Customer",
+   "type": "getaway",
+   "fare": "benny",
+   "faction": null,
+   "opens_after": "M01",
+   "from": [
+    "tangle_stalls",
+    "tangle_market_gate",
+    "bingo_hall",
+    "noodle_plaza",
+    "florist"
+   ],
+   "to": [
+    "bennys_flat",
+    "nobody_cafe",
+    "tram_platform_west",
+    "marguerites_flat"
+   ],
+   "heat": 40
+  },
+  {
+   "id": "J02",
+   "title": "House Calls",
+   "type": "errands",
+   "fare": "benny",
+   "faction": null,
+   "opens_after": "M01",
+   "from": [
+    "stops:middles"
+   ],
+   "to": [
+    "bennys_flat",
+    "nobody_cafe"
+   ],
+   "stops": [
+    "stops:middles"
+   ],
+   "stop_count": 3,
+   "twist": {
+    "on": "last_stop",
+    "set_heat": 40,
+    "chance": 0.5
+   }
+  },
+  {
+   "id": "J03",
+   "title": "Mrs. Okafor's Soup",
+   "type": "package",
+   "fare": null,
+   "faction": null,
+   "opens_after": "M01",
+   "from": [
+    "passenger_stop_middles_02"
+   ],
+   "to": [
+    "stops:middles"
+   ],
+   "cargo": "fragile"
+  },
+  {
+   "id": "J04",
+   "title": "Before They Close",
+   "type": "rush",
+   "fare": "benny",
+   "faction": null,
+   "opens_after": "M01",
+   "from": null,
+   "journeys": [
+    [
+     "tangle_stalls",
+     "last_call"
+    ],
+    [
+     "bingo_hall",
+     "last_call"
+    ],
+    [
+     "tram_platform_west",
+     "bingo_hall"
+    ],
+    [
+     "bennys_flat",
+     "tangle_stalls"
+    ],
+    [
+     "bennys_flat",
+     "bingo_hall"
+    ],
+    [
+     "memorial",
+     "tangle_stalls"
+    ]
+   ],
+   "limit_share": 0.9
+  },
+  {
+   "id": "J05",
+   "title": "Look at Me",
+   "type": "decoy",
+   "fare": null,
+   "faction": null,
+   "opens_after": "M01",
+   "from": [
+    "stops:middles"
+   ],
+   "chase_s": 60,
+   "pay_km": 4
+  },
+  {
+   "id": "J06",
+   "title": "The Alibi",
+   "type": "quiet_ride",
+   "fare": "benny",
+   "faction": null,
+   "opens_after": "M02",
+   "from": [
+    "stops:glassline"
+   ],
+   "to": [
+    "bennys_flat",
+    "noodle_plaza",
+    "nobody_cafe"
+   ]
+  },
+  {
+   "id": "J07",
+   "title": "The Opera",
+   "type": "quiet_ride",
+   "fare": "oriel",
+   "faction": "velvet_table",
+   "opens_after": "M02",
+   "from": [
+    "party_terrace",
+    "ledger_vault",
+    "passenger_stop_glassline_02"
+   ],
+   "to": [
+    "chapel_of_calm",
+    "ascendant_lobby",
+    "marguerites_flat",
+    "florist"
+   ]
+  },
+  {
+   "id": "J08",
+   "title": "An Early Night",
+   "type": "getaway",
+   "fare": "oriel",
+   "faction": "velvet_table",
+   "opens_after": "M02",
+   "from": [
+    "party_terrace",
+    "ledger_vault",
+    "ledger_service_door"
+   ],
+   "to": [
+    "marguerites_flat",
+    "florist",
+    "tangle_market_gate"
+   ],
+   "heat": 40
+  },
+  {
+   "id": "J09",
+   "title": "The Vase",
+   "type": "package",
+   "fare": null,
+   "faction": "velvet_table",
+   "opens_after": "M02",
+   "from": [
+    "ledger_vault",
+    "passenger_stop_glassline_02",
+    "ascendant_lobby"
+   ],
+   "to": [
+    "chapel_of_calm",
+    "party_terrace",
+    "passenger_stop_glassline_03",
+    "passenger_stop_glassline_10"
+   ],
+   "cargo": "fragile"
+  },
+  {
+   "id": "J10",
+   "title": "Curtain Up",
+   "type": "rush",
+   "fare": "oriel",
+   "faction": "velvet_table",
+   "opens_after": "M02",
+   "from": null,
+   "journeys": [
+    [
+     "ledger_service_door",
+     "noodle_plaza"
+    ],
+    [
+     "ascendant_lobby",
+     "tram_platform_west"
+    ],
+    [
+     "chapel_of_calm",
+     "memorial"
+    ],
+    [
+     "ascendant_lobby",
+     "noodle_plaza"
+    ],
+    [
+     "chapel_of_calm",
+     "bank_middles"
+    ],
+    [
+     "ledger_vault",
+     "noodle_plaza"
+    ],
+    [
+     "party_terrace",
+     "tangle_market_gate"
+    ]
+   ],
+   "limit_share": 0.65,
+   "min_reputation": 20
+  },
+  {
+   "id": "J11",
+   "title": "A Small Distraction",
+   "type": "decoy",
+   "fare": null,
+   "faction": "velvet_table",
+   "opens_after": "M02",
+   "from": [
+    "stops:glassline"
+   ],
+   "chase_s": 75,
+   "pay_km": 4,
+   "min_reputation": 20
+  },
+  {
+   "id": "J12",
+   "title": "Another Withdrawal",
+   "type": "getaway",
+   "fare": "lindqvist_twins",
+   "faction": "understory",
+   "opens_after": "M03",
+   "from": [
+    "bank_middles",
+    "ledger_vault",
+    "ledger_service_door",
+    "passenger_stop_glassline_01"
+   ],
+   "to": [
+    "lantern_row_club",
+    "slant_refuge",
+    "passenger_stop_shade_01"
+   ],
+   "heat": 60
+  },
+  {
+   "id": "J13",
+   "title": "Probably Fine",
+   "type": "package",
+   "fare": null,
+   "faction": "understory",
+   "opens_after": "M03",
+   "from": [
+    "passenger_stop_shade_01",
+    "passenger_stop_shade_06",
+    "lantern_row_club"
+   ],
+   "to": [
+    "tangle_market_gate",
+    "nobody_cafe",
+    "florist",
+    "bingo_hall"
+   ],
+   "cargo": "trackable",
+   "heat": 20
+  },
+  {
+   "id": "J14",
+   "title": "The Rent Round",
+   "type": "errands",
+   "fare": "lindqvist_twins",
+   "faction": "understory",
+   "opens_after": "M03",
+   "from": [
+    "lantern_row_club"
+   ],
+   "to": [
+    "lantern_row_club",
+    "passenger_stop_shade_06"
+   ],
+   "stops": [
+    "stops:shade"
+   ],
+   "stop_count": 3
+  },
+  {
+   "id": "J15",
+   "title": "Anders Forgot Something",
+   "type": "rush",
+   "fare": "lindqvist_twins",
+   "faction": "understory",
+   "opens_after": "M03",
+   "from": null,
+   "journeys": [
+    [
+     "tangle_stalls",
+     "lantern_row_club"
+    ],
+    [
+     "bingo_hall",
+     "lantern_row_club"
+    ],
+    [
+     "last_call",
+     "lantern_row_club"
+    ],
+    [
+     "florist",
+     "shade_shelter"
+    ],
+    [
+     "noodle_plaza",
+     "lantern_row_club"
+    ],
+    [
+     "tangle_stalls",
+     "choir_hall"
+    ],
+    [
+     "bingo_hall",
+     "shade_shelter"
+    ]
+   ],
+   "limit_share": 0.45,
+   "min_reputation": 20
+  },
+  {
+   "id": "J16",
+   "title": "Subscriptions",
+   "type": "errands",
+   "fare": "big_lull",
+   "faction": "brass_choir",
+   "opens_after": "M04",
+   "from": [
+    "choir_hall",
+    "passenger_stop_shade_02"
+   ],
+   "to": [
+    "choir_hall"
+   ],
+   "stops": [
+    "stops:shade"
+   ],
+   "stop_count": 3
+  },
+  {
+   "id": "J17",
+   "title": "Rehearsal",
+   "type": "quiet_ride",
+   "fare": "big_lull",
+   "faction": "brass_choir",
+   "opens_after": "M04",
+   "from": [
+    "lantern_row_club",
+    "shade_shelter",
+    "slant_refuge",
+    "passenger_stop_shade_09"
+   ],
+   "to": [
+    "choir_hall"
+   ]
+  },
+  {
+   "id": "J18",
+   "title": "The Piano",
+   "type": "package",
+   "fare": null,
+   "faction": "brass_choir",
+   "opens_after": "M04",
+   "from": [
+    "bank_middles",
+    "tangle_stalls",
+    "ledger_vault",
+    "passenger_stop_glassline_02"
+   ],
+   "to": [
+    "choir_hall"
+   ],
+   "cargo": "heavy",
+   "min_reputation": 20
+  },
+  {
+   "id": "J19",
+   "title": "Tight Fit",
+   "type": "getaway",
+   "fare": "sixpence",
+   "faction": "lowtide",
+   "opens_after": "M05",
+   "from": [
+    "ledger_vault",
+    "ledger_service_door",
+    "bank_middles"
+   ],
+   "to": [
+    "nobody_cafe",
+    "passenger_stop_shade_03",
+    "florist"
+   ],
+   "heat": 60
+  },
+  {
+   "id": "J20",
+   "title": "House Visits",
+   "type": "quiet_ride",
+   "fare": "father_grin",
+   "faction": null,
+   "opens_after": "M06",
+   "from": [
+    "chapel_of_calm",
+    "passenger_stop_glassline_08"
+   ],
+   "to": [
+    "florist",
+    "memorial",
+    "shade_shelter",
+    "passenger_stop_middles_11"
+   ]
+  },
+  {
+   "id": "J21",
+   "title": "Night Delivery",
+   "type": "package",
+   "fare": "dr_sorrel",
+   "faction": "understory",
+   "opens_after": "M07",
+   "from": [
+    "sorrel_clinic"
+   ],
+   "to": [
+    "shade_shelter",
+    "slant_refuge",
+    "sump_clinic",
+    "passenger_stop_middles_04"
+   ]
+  },
+  {
+   "id": "J22",
+   "title": "Found It",
+   "type": "package",
+   "fare": null,
+   "faction": "lowtide",
+   "opens_after": "M07",
+   "from": [
+    "lowtide_dock",
+    "old_street_hub"
+   ],
+   "to": [
+    "last_call",
+    "tangle_stalls",
+    "shade_shelter",
+    "hask_hideout"
+   ],
+   "cargo": "heavy"
+  },
+  {
+   "id": "J23",
+   "title": "Old Friends",
+   "type": "errands",
+   "fare": "marguerite",
+   "faction": null,
+   "opens_after": "M08",
+   "from": [
+    "marguerites_flat"
+   ],
+   "to": [
+    "marguerites_flat"
+   ],
+   "stops": [
+    "stops:middles"
+   ],
+   "stop_count": 3
+  },
+  {
+   "id": "J24",
+   "title": "Follow That Famous Cab",
+   "type": "decoy",
+   "fare": null,
+   "faction": "understory",
+   "opens_after": "M09",
+   "from": [
+    "stops:middles",
+    "stops:shade"
+   ],
+   "chase_s": 90,
+   "pay_km": 5
+  },
+  {
+   "id": "J25",
+   "title": "Slow Pass",
+   "type": "quiet_ride",
+   "fare": "wren",
+   "faction": "lowtide",
+   "opens_after": "M10",
+   "from": [
+    "billboard_ledge",
+    "passenger_stop_glassline_07"
+   ],
+   "to": [
+    "ascendant_lobby",
+    "ledger_service_door",
+    "passenger_stop_glassline_04"
+   ]
+  },
+  {
+   "id": "J26",
+   "title": "Three Addresses",
+   "type": "rush",
+   "fare": "nobody",
+   "faction": "velvet_table",
+   "opens_after": "M11",
+   "from": null,
+   "journeys": [
+    [
+     "ascendant_lobby",
+     "memorial"
+    ],
+    [
+     "ascendant_lobby",
+     "noodle_plaza"
+    ],
+    [
+     "ledger_service_door",
+     "last_call"
+    ],
+    [
+     "ascendant_roof",
+     "tram_platform_west"
+    ]
+   ],
+   "limit_share": 0.75,
+   "twist": {
+    "on": "half_time",
+    "change_destination": true
+   }
+  },
+  {
+   "id": "J27",
+   "title": "The Other Duchess",
+   "type": "quiet_ride",
+   "fare": "oriel",
+   "faction": "velvet_table",
+   "opens_after": "M12",
+   "from": [
+    "pell_residence",
+    "aviary_dome",
+    "council_hall"
+   ],
+   "to": [
+    "party_terrace",
+    "chapel_of_calm",
+    "marguerites_flat"
+   ],
+   "min_reputation": 20
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "id": "M03",
+ "title": "The Withdrawal",
+ "fare": "lindqvist_twins",
+ "base_pay": 800,
+ "target_time_s": 330,
+ "start": {
+  "place": "bank_middles",
+  "heat": 35,
+  "id": 0,
+  "time_of_day": "17:30",
+  "weather": "clear"
+ },
+ "opens_layer": "shade",
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "bank_middles"
+  },
+  {
+   "id": "quiet",
+   "type": "follow_route",
+   "place": "tangle_market_gate",
+   "police": {
+    "wrench": 1
+   },
+   "police_mode": "follow"
+  },
+  {
+   "id": "bag",
+   "type": "event",
+   "set_heat": 60,
+   "police": {
+    "wrench": 2,
+    "snake": 1
+   },
+   "spawn_m": 250,
+   "checkpoint": true
+  },
+  {
+   "id": "chase",
+   "type": "reach",
+   "any_of": [
+    "chute_07",
+    "chute_06"
+   ]
+  },
+  {
+   "id": "chute",
+   "type": "fall",
+   "any_of": [
+    "chute_07",
+    "chute_06"
+   ]
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "teaches": [
+    "going_dark",
+    "crowds"
+   ],
+   "suggest": [
+    "hiding_shade_02",
+    "hiding_shade_05",
+    "hiding_shade_18"
+   ],
+   "suggest_after_s": 15
+  },
+  {
+   "id": "to_club",
+   "type": "reach",
+   "place": "lantern_row_club"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "lantern_row_club"
+  }
+ ],
+ "bonus": {
+  "type": "collect",
+  "what": "falling_cash",
+  "count": 10,
+  "reward": 150
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out",
+  "chute_missed:3"
+ ],
+ "unlocks": [
+  "lesson:rubbish_chutes",
+  "side_jobs:understory"
+ ]
+}

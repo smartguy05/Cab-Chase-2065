@@ -295,6 +295,8 @@ Pipes from the width of an arm to the width of a tram. Acid green lamps, condens
 | **Behind the Organ** | Ledge | The whistling covers your engine |
 | **Inspection gantry** | Ledge | Last inspected in 2131 |
 | **Dry pipe mouth** | Ledge | Deep, dark and just off the Big Pipe |
+| **Pump shift change** | Crowd | Two hundred tired people and nobody looking up |
+| **Rehearsal night** | Crowd | The Choir has fans. They bring their own chairs |
 | **Family Plumbing** | Friendly garage (reputation 60) | It is not a plumbing firm, and they are not all family |
 
 **Watched by:** 1 street camera (Pumphouse gate).
@@ -336,6 +338,7 @@ Violet and red lanterns, wet black walls, bass you feel through the seat.
 | **The tiger's back** | Ledge | Above every light in the district |
 | **Stage door landing** | Ledge | The musicians never look up |
 | **Behind the Bass Bins** | Ledge | You will feel this in your teeth |
+| **Paper Tiger crowd** | Crowd | The queue never gets shorter, so you are doing them a favour |
 | **Cousin's Garage** | Friendly garage (reputation 60) | Whose cousin is never explained |
 
 **Watched by:** 1 street camera (Red Mile gate).
@@ -376,6 +379,7 @@ A whole tower leaning on another. Floors are walls. People have built homes at e
 | **Laundry room** | Steam vent | Everything slides to one end |
 | **Under the Kiss** | Ledge | Two towers above you. Try not to think about it |
 | **Balcony that is now a floor** | Ledge | The railings point at the sky |
+| **Ballroom dance** | Crowd | Everyone dances slightly downhill |
 | **Ballroom gallery** | Ledge | Best seat in the house |
 
 **Watched by:** 1 street camera (Approach lamp).
@@ -408,5 +412,4 @@ A whole tower leaning on another. Floors are walls. People have built homes at e
 ## What still needs work
 
 - **Things bunch up near the middle of each district.** The outer parts are emptier. That is good for speed, but may feel bare, so look at it once it can be flown.
-- **The Shade has only two kinds of hiding place** before friendly garages open: ledges and steam vents. The Foreman learns both quickly.
 - **Everyday city between districts** has streets passing through, but no landmarks yet.

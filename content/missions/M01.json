@@ -1,0 +1,106 @@
+{
+ "id": "M01",
+ "title": "First Fare",
+ "fare": "benny",
+ "base_pay": 400,
+ "target_time_s": 240,
+ "start": {
+  "place": "last_call",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "18:00",
+  "weather": "clear"
+ },
+ "opens_layer": "middles",
+ "track_id": false,
+ "steps": [
+  {
+   "id": "stills",
+   "type": "scene",
+   "stills": "S01_hired"
+  },
+  {
+   "id": "to_benny",
+   "type": "reach",
+   "place": "tram_platform_west",
+   "teaches": [
+    "steer",
+    "climb",
+    "gps",
+    "lanes"
+   ]
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "tram_platform_west"
+  },
+  {
+   "id": "to_market",
+   "type": "follow_route",
+   "place": "tangle_stalls",
+   "teaches": [
+    "heat"
+   ],
+   "police": {
+    "wrench": 1
+   },
+   "police_mode": "patrol"
+  },
+  {
+   "id": "stall",
+   "type": "stop",
+   "place": "tangle_stalls",
+   "hold_s": 6
+  },
+  {
+   "id": "trouble",
+   "type": "event",
+   "set_heat": 40,
+   "police": {
+    "wrench": 1
+   },
+   "spawn_m": 250,
+   "checkpoint": true
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "teaches": [
+    "break_sight",
+    "hiding"
+   ],
+   "suggest": [
+    "hiding_middles_07",
+    "hiding_middles_09"
+   ],
+   "suggest_after_s": 20
+  },
+  {
+   "id": "to_flat",
+   "type": "reach",
+   "place": "bennys_flat"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "bennys_flat"
+  }
+ ],
+ "bonus": {
+  "type": "mood_at_least",
+  "value": 80,
+  "reward": 100
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "free_flight",
+  "side_jobs",
+  "ordinary_passengers",
+  "records:passengers"
+ ]
+}

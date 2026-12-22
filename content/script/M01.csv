@@ -1,0 +1,34 @@
+id,speaker,step,trigger,text,direction
+M01_NANA_001,nana,stills,start,You're Dell Marrow. You used to fly trams.,Not unkind
+M01_DELL_001,dell,stills,start,I used to do a lot of things.,Dry
+M01_NANA_002,nana,stills,start,I don't ask what my drivers did. I don't ask what my passengers did. You'll find it a very quiet office.,"Warm, final"
+M01_NANA_003,nana,to_benny,start,"First fare's at Tramway Cross, west platform. Follow the nice voice and stay in your lane.",On the radio
+M01_TICK_001,tick,to_benny,start,"Meter running. I am obliged to itemise all charges, including criminal ones.",Prim
+M01_OZZIE_001,ozzie,to_benny,after_s:20,How's she handling? I named the left thruster Margaret. Don't tell the right one.,"Cheerful, on the radio"
+M01_TICK_002,tick,to_benny,leaves_lane,That was not a lane. Nobody saw. I saw.,Prim
+M01_BENNY_001,benny,pickup,start,"You the cab? Course you're the cab, it says cab. Go, go, go. Normally! Go normally!",Out of breath
+M01_DELL_002,dell,pickup,end,Two coats?,Flat
+M01_BENNY_002,benny,pickup,end,I get cold.,Ticking faintly
+M01_BENNY_003,benny,to_market,start,"Tangle Market. And no drops, yeah? I've got a thing about heights.",Nervous
+M01_DELL_003,dell,to_market,after_s:8,You live on floor four hundred and eighty.,Dry
+M01_BENNY_004,benny,to_market,after_s:8,"I don't look down, do I?",Offended
+M01_TICK_003,tick,to_market,police_near,"Patrol ahead. Remain in lane, at lane speed, and look bored.",Quiet
+M01_NANA_004,nana,to_market,heat_level:1,"You've picked up a friend, dear. Fly nicely and he'll get tired of you.",Calm
+M01_TICK_004,tick,to_market,heat_clear,Heat has fallen. I shall mark that as good behaviour. There is no discount.,Prim
+M01_BENNY_005,benny,stall,start,Two minutes. One minute. Keep the engine on.,Whisper
+M01_BENNY_006,benny,trouble,start,He's recognised his own watch! Who recognises a watch?,Panic
+M01_TICK_005,tick,trouble,start,"Heat has increased. Reason: watches, forty-one, stolen.",Reading a list
+M01_NANA_005,nana,trouble,start,"He can only chase what he can see. Get something big between you, then find somewhere to be ordinary.",Calm
+M01_OZZIE_002,ozzie,hide,start,There's a cab rank under the big scale. Know what looks like a cab? A cab.,Delighted with himself
+M01_DELL_004,dell,hide,after_s:25,"Sit still, Benny.",Low
+M01_BENNY_007,benny,hide,after_s:25,I am sitting still. It's the watches.,"Whisper, ticking"
+M01_TICK_006,tick,hide,end,Search abandoned. I have charged him for waiting.,Satisfied
+M01_BENNY_008,benny,to_flat,start,You're good. You're really good. Where'd they find you?,Impressed
+M01_DELL_005,dell,to_flat,start,Bottom of a list.,Dry
+M01_BENNY_009,benny,to_flat,after_s:30,My cousin used to ride Line 9. Before.,Making conversation
+M01_DELL_006,dell,to_flat,after_s:30,Your stop's coming up.,Too quick
+M01_BENNY_010,benny,to_flat,hard_drop,NO DROPS! WE SAID NO DROPS!,Screaming all the way down
+M01_BENNY_011,benny,dropoff,end,Here. Keep the change. Keep a watch. Keep two.,Fond
+M01_NANA_006,nana,dropoff,end,He asked for you again. They don't usually ask for anyone again.,Quietly pleased
+M01_NANA_007,nana,fail,busted,Everyone gets one of those. That was yours.,Kind
+M01_OZZIE_003,ozzie,fail,wrecked,"Margaret! Oh, Margaret.",Genuinely upset

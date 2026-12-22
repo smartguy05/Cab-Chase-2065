@@ -1,0 +1,111 @@
+id,speaker,step,trigger,text,direction
+J01_NANA_001,nana,offer,start,Benny's sold somebody their own hat. He'd like to leave.,Weary
+J01_NANA_002,nana,offer,start,"Benny again. He says it wasn't his fault, so it was.","Weary, fond"
+J01_BENNY_001,benny,pickup,start,Don't look back! I looked back. Don't look back!,Panting
+J01_BENNY_002,benny,dropoff,end,You want a hat? I've got a hat.,Hopeful
+J02_NANA_001,nana,offer,start,Benny's doing house calls. Three customers. Keep the engine warm.,Brisk
+J02_NANA_002,nana,offer,start,Three stops for Benny. He calls it a round. The police call it a list.,Dry
+J02_BENNY_001,benny,stops,each,Lovely people. Very trusting.,Pleased
+J02_BENNY_002,benny,stops,last,That one might've been a policeman. In his dressing gown.,Thinking about it
+J03_NANA_001,nana,offer,start,Mrs. Okafor's soup needs delivering. Do not spill it. I mean that more than usual.,Serious
+J03_NANA_002,nana,offer,start,Soup run. People have been cut off for a dented lid.,Serious
+J03_TICK_001,tick,load,end,"Cargo: soup, hot, one. I am told it is also a bribe.",Prim
+J03_TICK_002,tick,drive,cargo_low,There is now soup in the vents.,Mournful
+J03_NANA_003,nana,deliver,cargo_perfect,Not a drop. She's put you on the good list.,Impressed
+J04_NANA_001,nana,offer,start,Benny's pawnbroker shuts in a minute and a bit. Go the short way.,Urgent
+J04_NANA_002,nana,offer,start,Benny's late for the pawnbroker. The nice voice will not get him there in time.,Urgent
+J04_BENNY_001,benny,pickup,start,The sign says six. He shuts at six. He's a monster.,Frantic
+J04_BENNY_002,benny,drive,half_time,Is this the quick way? Is there a quicker quick way?,Frantic
+J04_BENNY_003,benny,fail,too_late,Shut. He waved at me through the glass.,Broken
+J05_NANA_001,nana,offer,start,I need the police looking the other way for a minute. You're the other way.,Casual
+J05_NANA_002,nana,offer,start,"Go and be a nuisance, dear. One minute of nuisance, then vanish.",Casual
+J05_TICK_001,tick,be_seen,start,"For the record, you are doing this on purpose.",Resigned
+J05_NANA_003,nana,be_seen,half_time,Lovely. They've sent somebody. Keep his attention.,Busy with something else
+J05_NANA_004,nana,escape,end,All done here. You can stop being awful.,Warm
+J06_NANA_001,nana,offer,start,Benny was at home all evening. He needs to get there.,Dry
+J06_NANA_002,nana,offer,start,Benny has an alibi. He just isn't in it yet.,Dry
+J06_BENNY_001,benny,pickup,start,"If anyone asks, I'm already asleep.",Whisper
+J06_BENNY_002,benny,dropoff,end,I slept great. Tell people.,Pleased
+J07_NANA_001,nana,offer,start,"Madame Oriel, going home from the opera. There was no opera.",Amused
+J07_NANA_002,nana,offer,start,Oriel would like to be driven as if she were a cake.,Amused
+J07_ORIEL_001,oriel,pickup,start,"Smoothly, please. I am carrying something that belongs to a duke.",Silk
+J07_ORIEL_002,oriel,drive,smooth:30,You see? Crime need not be bumpy.,Content
+J07_ORIEL_003,oriel,dropoff,end,The opera was dreadful. Do remember that.,Silk
+J08_NANA_001,nana,offer,start,Oriel's leaving a party early. Through a window.,Brisk
+J08_NANA_002,nana,offer,start,Oriel has been recognised. She's furious about it.,Brisk
+J08_ORIEL_001,oriel,pickup,start,They have put my face on a list. It is not even a good list.,Offended
+J08_ORIEL_002,oriel,escape,end,Better. I dislike being followed by people in boots.,Composed
+J09_NANA_001,nana,offer,start,A vase for the Velvet Table. Older than the city. Please don't sneeze.,Careful
+J09_NANA_002,nana,offer,start,"One vase. It's worth more than you, me and the noodle shop.",Careful
+J09_TICK_001,tick,load,end,Declared value: do not ask.,Faint
+J09_TICK_002,tick,drive,crash,"That sound was the vase, or it was me.",Faint
+J09_NANA_003,nana,deliver,cargo_perfect,They've checked it with a little torch. Perfect.,Relieved
+J10_NANA_001,nana,offer,start,Oriel must be in two places at once. You're the bit in between.,Quick
+J10_NANA_002,nana,offer,start,"Oriel's alibi starts in two minutes, and it's a long way down.",Quick
+J10_ORIEL_001,oriel,pickup,start,I shall close my eyes. Do whatever you must.,Brave
+J10_ORIEL_002,oriel,dropoff,end,I have aged. But I am on time.,"Shaken, elegant"
+J10_ORIEL_003,oriel,fail,too_late,The curtain has gone up without me. How very small I feel.,Cold
+J11_NANA_001,nana,offer,start,"The Velvet Table would like a scene made, tastefully, uptown.",Dry
+J11_NANA_002,nana,offer,start,Somebody's borrowing a painting. Be louder than a painting.,Dry
+J11_TICK_001,tick,be_seen,start,Offences are more expensive on this layer. I thought you should know.,Prim
+J11_NANA_003,nana,escape,end,The painting's out. It's uglier than they said.,Satisfied
+J12_NANA_001,nana,offer,start,The Twins are at a bank. Not to put anything in.,Dry
+J12_NANA_002,nana,offer,start,Astrid has a plan. Anders has a bag. Hurry.,Dry
+J12_ASTRID_001,astrid,pickup,start,Three minutes ago this was a quiet robbery.,Flat
+J12_ANDERS_001,anders,pickup,start,I said hello to the guard! You should say hello!,Hurt
+J12_ASTRID_002,astrid,dropoff,end,All bags shut. I am almost proud.,"Flat, almost proud"
+J13_NANA_001,nana,offer,start,A crate for the Understory. It might be ticking. It's probably fine.,Light
+J13_NANA_002,nana,offer,start,"Crate from the family. If it beeps, keep moving.",Light
+J13_TICK_001,tick,drive,ping,It has just told somebody where we are.,Tense
+J13_TICK_002,tick,drive,battery_dead,The crate has stopped talking. I have rarely liked a crate more.,Relieved
+J14_NANA_001,nana,offer,start,The Twins are collecting rent. Anders isn't allowed to hold it.,Dry
+J14_NANA_002,nana,offer,start,"Rent round in the Shade. Three doors, one sensible twin.",Dry
+J14_ASTRID_001,astrid,stops,each,"Paid. Anders, do not touch it.",Counting
+J14_ANDERS_001,anders,stops,each,I gave that lady hers back. She has a cat.,Unashamed
+J14_ASTRID_002,astrid,stops,last,We have collected less than we began with.,Flat
+J15_NANA_001,nana,offer,start,Anders has left something ticking somewhere. They'd like to go back for it.,Alarmingly calm
+J15_NANA_002,nana,offer,start,"The Twins need the Shade, quickly. I didn't ask why. Don't you either.",Alarmingly calm
+J15_ASTRID_001,astrid,pickup,start,Down. Quickly. By the wrong way.,Precise
+J15_ANDERS_001,anders,pickup,start,It's not a *big* one.,Small
+J15_ANDERS_002,anders,dropoff,end,"Oh, it was in my pocket.",Delighted
+J15_ASTRID_002,astrid,fail,too_late,Listen. That was our kitchen.,After a distant thud
+J16_NANA_001,nana,offer,start,Big Lull is collecting for the Choir. He asks once. People pay.,Dry
+J16_NANA_002,nana,offer,start,"Subscriptions are due. Take Lull round, and mind the suspension.",Dry
+J16_BIG_LULL_001,big_lull,stops,each,They were very generous when I stood up.,Content
+J16_BIG_LULL_002,big_lull,stops,last,New trousers for the tenors. It is a good day.,Content
+J17_NANA_001,nana,offer,start,"Lull has rehearsal. Nobody is to know, and you're to be gentle.",Kind
+J17_NANA_002,nana,offer,start,Choir night. Lull's throat is delicate. Close the windows.,Kind
+J17_BIG_LULL_001,big_lull,pickup,start,No bumps. I am resting my voice.,"Whisper, still very deep"
+J17_BIG_LULL_002,big_lull,dropoff,end,"You may listen from outside. Outside is best, for size.",Shy
+J18_NANA_001,nana,offer,start,The Choir has found a piano. Its owner hasn't noticed yet.,Amused
+J18_NANA_002,nana,offer,start,"One piano, going down. Try to make it go down slowly.",Amused
+J18_TICK_001,tick,load,end,The suspension has asked me to pass on a message.,Strained
+J18_TICK_002,tick,drive,crash,B flat.,After a crash and a chord
+J18_NANA_003,nana,deliver,cargo_perfect,"Still in tune. They're crying, the big soft things.",Touched
+J19_NANA_001,nana,offer,start,Sixpence has opened something. Now it won't shut.,Brisk
+J19_SIXPENCE_001,sixpence,pickup,start,"Hello! I have been a good robot, mostly!","Bright, crackling"
+J19_SIXPENCE_002,sixpence,escape,end,There is a spoon on our roof. May I keep it?,Hopeful
+J20_NANA_001,nana,offer,start,Father Grin is visiting the sick. He's not a priest and they're not sick.,Dry
+J20_FATHER_GRIN_001,father_grin,pickup,start,"Bless you, my child. Is that a police car?","Rich, warm"
+J20_FATHER_GRIN_002,father_grin,dropoff,end,I came to rob her and I fixed her sink. I worry about myself.,Puzzled
+J21_NANA_001,nana,offer,start,Medicine for the doctor. It dislikes corners. And drops. And you.,Careful
+J21_DR_SORREL_001,dr_sorrel,load,end,"If it turns blue, open a window. If it turns green, do not bother.",Brisk
+J21_DR_SORREL_002,dr_sorrel,deliver,end,Eleven people will sleep tonight. Thank you.,"Tired, sincere"
+J22_NANA_001,nana,offer,start,The Lowtide have found something heavy. They won't say what it was.,Curious
+J22_TICK_001,tick,load,end,It is dripping. It may be a fridge. It may be a boat.,Prim
+J22_NANA_002,nana,deliver,end,It was a fridge *and* a boat.,Pleased to know
+J23_NANA_001,nana,offer,start,Marguerite is calling on old friends. They won't be pleased.,Respectful
+J23_MARGUERITE_001,marguerite,stops,each,He'd kept my knife all these years. How sweet.,Fond
+J23_MARGUERITE_002,marguerite,stops,last,I only wanted to say hello. You should have seen his face.,Delighted
+J24_NANA_001,nana,offer,start,They all know your cab now. The family would like to rent that.,Amused
+J24_TICK_001,tick,be_seen,start,You are on two radio stations. I have asked for a fee.,Vain
+J24_NANA_002,nana,escape,end,They had the whole street to themselves. You're a star.,Warm
+J25_NANA_001,nana,offer,start,Wren wants a slow drive past some very fast computers.,Dry
+J25_WREN_001,wren,drive,start,Hold it steady. Steadier. I'm in somebody's lunch orders.,"Fast, focused"
+J25_WREN_002,wren,dropoff,end,Got it. Also they owe the canteen a fortune.,Grinning
+J26_NANA_001,nana,offer,start,"Your next fare is Nobody. No, that's the name.",Patient
+J26_NOBODY_001,nobody,drive,half_time,Not there. Somewhere else. I was somebody else when I said that.,Changing voice mid-sentence
+J26_NOBODY_002,nobody,dropoff,end,Did I pay you? Which one of me?,Vague
+J27_NANA_001,nana,offer,start,"Oriel's in the Halo, dressed as a duchess. The real one's just arrived.",Delighted
+J27_ORIEL_001,oriel,pickup,start,We met on the stairs. She complimented my necklace. It is hers.,Thrilled
+J27_ORIEL_002,oriel,dropoff,end,I believe we shall be great friends.,Sincere

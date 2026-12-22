@@ -1,0 +1,38 @@
+id,speaker,step,trigger,text,direction
+M03_ASTRID_001,astrid,pickup,start,"Good afternoon. Tangle Market, then down. We are not in a hurry.","Calm, over an alarm bell"
+M03_ANDERS_001,anders,pickup,start,WE ARE IN A HURRY.,"Shouting, falling in"
+M03_ASTRID_002,astrid,pickup,start,"We are not in a hurry, because people in a hurry are looked at.",Flat
+M03_TICK_001,tick,quiet,start,"The meter shows two passengers, five bags and one alarm bell. The bell appears to be in a bag.",Prim
+M03_DELL_001,dell,quiet,start,You brought the alarm with you?,Disbelief
+M03_ANDERS_002,anders,quiet,start,It was *loud*.,Proud
+M03_ASTRID_003,astrid,quiet,heat_clear,"You see, Anders? Boring. It is a kind of armour.",Approving
+M03_ANDERS_003,anders,quiet,after_s:15,This one's not shut properly.,Curious
+M03_ASTRID_004,astrid,bag,start,"That was the rent, Anders.",Flat
+M03_ANDERS_004,anders,bag,start,It's still the rent. It's just also outside.,Small
+M03_FOREMAN_001,foreman,bag,start,All units. Please follow the money.,Perfectly even
+M03_NANA_001,nana,chase,start,"Two patrols and a fast one. The fast one can't turn, so make it turn.",Focused
+M03_ASTRID_005,astrid,chase,start,Under the market there is a rubbish chute. Number seven. It leads to the Shade.,Precise
+M03_DELL_002,dell,chase,start,My licence stops at three fifty.,Tense
+M03_ASTRID_006,astrid,chase,start,Your licence belongs to Philip.,Flat
+M03_ANDERS_005,anders,chase,after_s:20,I'm helping!,Over a bang
+M03_TICK_002,tick,chase,after_s:20,He is not helping. I have added a surcharge for the help.,Prim
+M03_ASTRID_007,astrid,chase,missed_chute,That was the chute. Behind us. Now.,Flat
+M03_OZZIE_001,ozzie,chute,start,"Compactor's on a timer! Open for five, shut for three! Don't be there for the three!",Shouting over static
+M03_ANDERS_006,anders,chute,start,I've changed my mind about the chute.,High
+M03_TICK_003,tick,chute,end,Altitude limiter exceeded. Altitude limiter broken. Altitude limiter is gone.,Three stages of grief
+M03_ASTRID_008,astrid,hide,start,"Now turn everything off. The lights, the engine, my brother.",Whisper
+M03_ANDERS_007,anders,hide,after_s:12,How long do we,"Whisper, cut off"
+M03_ASTRID_009,astrid,hide,after_s:12,Shh.,Barely a sound
+M03_DELL_003,dell,hide,crowd,Two hundred people just looked at us and went back to their sandwiches.,Whisper
+M03_DELL_004,dell,hide,end,They went right past.,"Breathless, nearly laughing"
+M03_ASTRID_010,astrid,hide,end,You are smiling. I can see it in the mirror.,Observing
+M03_ANDERS_008,anders,to_club,start,You ever do this before?,Friendly
+M03_DELL_005,dell,to_club,start,I flew trams.,After a pause
+M03_ANDERS_009,anders,to_club,start,Must've been boring.,Friendly
+M03_DELL_006,dell,to_club,start,It was the best job in the world.,Quiet
+M03_ASTRID_011,astrid,dropoff,end,"Four thousand, less eleven hundred my brother gave to the public.",Counting
+M03_ANDERS_010,anders,dropoff,end,"They looked so happy, though.",Sincere
+M03_ASTRID_012,astrid,dropoff,end,You may call us again. I do not say that. Write it down.,"Flat, warm underneath"
+M03_TICK_004,tick,bonus,collect,Recovered: one banknote. Damp.,Prim
+M03_ASTRID_013,astrid,fail,busted,"We were never here. You have never met us. Anders, stop waving.",Flat
+M03_NANA_002,nana,fail,chute_missed,Three times past a hole that size. Come home and have some soup.,Kind

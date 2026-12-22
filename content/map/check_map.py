@@ -54,7 +54,7 @@ def graph(official, mission=18):
             for s, t in ((p, q), (q, p))[:1 if e['one_way'] else 2]:
                 if e['official']: v = e['speed_kmh'] / 3.6
                 else: v = FREE[e['kind']][t['floor'] > s['floor'] + 3]
-                if v: g.setdefault(s['id'], []).append((t['id'], m / v + turn, m))
+                if v: g.setdefault(s['id'], []).append((t['id'], m / v + turn, m, e['id']))
     return g
 OFFICIAL = {i for e in net['lines'] if e['official'] for i in (e['from'], e['to'])} | {p['id'] for p in PT.values() if 'joins' in p}
 def route(g, a, b):
@@ -74,8 +74,8 @@ def route(g, a, b):
         if i in best: continue
         best[i] = 1
         if i in goal and (not end or t + goal[i] / 22 < end[0]): end = (t + goal[i] / 22, m + goal[i], used)
-        for j, w, length in g.get(i, []):
-            if j not in best: n += 1; heapq.heappush(q, (t + w, n, j, m + length, used + [j]))
+        for j, w, length, by in g.get(i, []):
+            if j not in best: n += 1; heapq.heappush(q, (t + w, n, j, m + length, used + [by]))
     return end
 
 for e in net['lines']:
@@ -90,7 +90,7 @@ off = graph(True)
 seen, todo = set(), ['noodle_heights_hub']
 while todo:
     i = todo.pop()
-    if i not in seen: seen.add(i); todo += [j for j, _, _ in off[i]]
+    if i not in seen: seen.add(i); todo += [j for j, *_ in off[i]]
 need(seen == set(off), f'official network is split: {sorted(set(off) - seen)}')
 touched = {i for e in net['lines'] for i in (e['from'], e['to'])}
 for p in PT: need(p in touched, f'{p} is not joined to anything')
@@ -112,7 +112,7 @@ for p in PT.values():
     if 'joins' in p:
         e = LINE.get(p['joins']); need(e and e['kind'] == 'lane', f"{p['id']} joins a lane that does not exist")
         if e: need(off_line(pos(p), *path(e)) < 2, f"{p['id']} is not on the lane it joins")
-KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'glassline middles shade sump', 'steam_vent': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles', 'garage': 'halo glassline middles shade sump'}
+KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'glassline middles shade sump', 'steam_vent': 'shade', 'crowd': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles', 'garage': 'halo glassline middles shade sump'}
 TYPES = {'laundry_run': 6, 'zigzag': 12, 'slot': 1.8, 'fork': 7, 'through_room': 3.5, 'chimney': 5, 'closing_gap': 4, 'street': 20, 'pipe': 12}
 PLACED = {'glassline', 'middles', 'shade'}  # layers whose district sheets are written
 hide = [p for p in places if p['kind'] == 'hiding']; finds = [p for p in places if p['kind'] == 'hidden']
@@ -167,6 +167,45 @@ for m in trips:
             need(not q or q[0] <= r[0] + .1, f"mission {m['mission']}: the quickest route is slower than the official one")
         else: okO = False
     print(f"| {m['mission']}. {m['title']} | {' → '.join(PL[i]['name'] for i in m['stops'])} | {fmt(O) if okO else 'None. Includes the Sump'} | {fmt(Q)} |")
+
+# Side jobs: is every journey possible, long enough, and fairly paid?
+jobs = json.loads((H.parent / 'jobs.json').read_text()); tune = json.loads((H.parent / 'tuning.json').read_text())
+pay, rule = tune['pay'], tune['jobs']; graphs = {}; known = {}
+PL.update({p['id']: p for p in PT.values() if p['id'] not in PL})
+def trip(m, a, b):
+    """Official and quickest route between two places, with the layers open after mission m."""
+    if m not in graphs: graphs[m] = graph(True, m), graph(False, m)
+    if (m, a, b) not in known: known[m, a, b] = tuple(None if g is graphs[m][0] and 'sump' in (PL[a]['layer'], PL[b]['layer']) else route(g, PL[a], PL[b]) for g in graphs[m])
+    return known[m, a, b]
+def pool(names): return [q for n in names for q in ([p['id'] for p in places if p['kind'] == 'passenger_stop' and p['layer'] == n[6:]] if n.startswith('stops:') else [n])]
+def base(j, km, layers):
+    p = (pay['job_base'] + pay['per_km'] * km + max(pay['layer_bonus'][l] for l in layers)) * pay['job_types'][j['type']]
+    return min(pay['max_base'], round(p * (rule['better_job_pay'] if j.get('min_reputation') else 1), -1))
+print('\n| Job | Type | Journeys | Distance | Base pay |\n|---|---|---|---|---|')
+for j in jobs['templates']:
+    m = int(j['opens_after'][1:]); near, far = rule['journey_km']; good = []
+    if j['type'] == 'decoy': good = [(j['pay_km'], [PL[p]['layer']]) for p in pool(j['from'])]
+    else:
+        pairs = j.get('journeys') or [(a, b) for a in pool(j['from']) for b in pool(j['to'])]
+        for a, b in pairs:
+            legs = [(a, b)]
+            if j['type'] == 'errands':
+                s = [p for p in pool(j['stops']) if p not in (a, b)]
+                need(len(s) >= j['stop_count'] + 2, f"{j['id']}: too few stops to choose from")
+                legs = list(zip([a] + s[::max(1, len(s) // j['stop_count'])][:j['stop_count']], s[::max(1, len(s) // j['stop_count'])][:j['stop_count']] + [b]))
+            elif a == b: continue
+            R = [trip(m, *l) for l in legs]
+            if not all(r[1] for r in R): need(False, f"{j['id']}: no way from {a} to {b} after mission {m}"); continue
+            km = sum((o or q)[1] for o, q in R) / 1000
+            if near <= km <= far: good.append((km, [PL[p]['layer'] for l in legs for p in l]))
+            elif j['type'] == 'rush': need(False, f"{j['id']}: {a} to {b} is {km:.1f} km")
+            if j['type'] == 'rush':
+                o, q = R[0]; need(q[0] <= .85 * j['limit_share'] * o[0], f"{j['id']}: {a} to {b} cannot be done in time ({q[0]:.0f} s of {j['limit_share'] * o[0]:.0f})")
+    ways = len(good) * (math.comb(len(pool(j['stops'])), j['stop_count']) if j['type'] == 'errands' else 1)
+    need(ways >= 4, f"{j['id']}: only {ways} usable journeys")
+    if not good: continue
+    P = [base(j, *g) for g in good]; K = [g[0] for g in good]
+    print(f"| {j['id']} {j['title']} | {jobs['types'][j['type']]['name']} | {ways:,} | {min(K):.1f}–{max(K):.1f} km | {min(P):,.0f}–{max(P):,.0f} |")
 
 # diagram: five plans and one side view
 COL = {'halo': '#f3dfa8', 'glassline': '#a9dde0', 'middles': '#ffc089', 'shade': '#c9a6e4', 'sump': '#c4b67d'}
