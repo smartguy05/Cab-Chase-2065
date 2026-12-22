@@ -1,0 +1,62 @@
+# Act 2 script
+
+The lines for missions 5 to 9, and the news after each one. First draft: 272 mission lines and 15 bulletins, never read aloud. The lines are in `content/script/M05.csv` to `M09.csv`, and the news is in `radio.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
+
+**To review it,** use the page kept in `review-site/script/act-2/`. After changing a line, run `python3 review-site/script/build.py`, which makes this page and the Act 1 page.
+
+The rules on [who may speak, and when](act-1-script/README.md#who-may-speak-and-when) are the same as in Act 1.
+
+## How the new people talk
+
+These add to the [Act 1 habits](act-1-script/README.md#how-they-talk).
+
+| Character | Sentences | Habit |
+|---|---|---|
+| **Sixpence** | Short, bright, often with "!" | Polite to objects. Never understands that it is a crime |
+| **Hettie** | Blunt and practical | Orders people to eat |
+| **Father Grin** | Rolling and grand, until he means it. Then short | "My child". Cross with himself for being good |
+| **Teddy** | Polite and hurried | Always knows the time |
+| **Dr. Sorrel** | Exact, no comfort in them | States awful things as facts |
+| **Marguerite** | Sweet and unhurried | "Dear". Never says what she did |
+| **Tolliver** | Loud, for the cameras. Quiet and good when they are off | Talks about how he looks |
+| **Nobody** | Pleasant and vague | Unsure of things people are always sure of |
+
+## Clues, and who says them
+
+| Mission | Line | What it sets up |
+|---|---|---|
+| 5 | Sixpence: "They have only coloured in the top" | The Cut |
+| 5 | Nana: "The less this office knows about those, the better" | She has dealt with Ascendant before |
+| 6 | Stranger: "I signed it. There was a lunch" | Pell, in mission 12 |
+| 7 | Sorrel: "It was four last week. It is five now" | The flicker grows |
+| 7 | Sorrel, to an old man: "Eat something that didn't grow under a lamp" | Hask. With the tomato plant beside him, it can be linked to mission 8 |
+| 7 | Old man: "You land like a tram pilot" | He knows who Dell is |
+| 8 | Dell: "Nobody pays to silence a man who saw nothing" | Dell's first doubt |
+| 8 | Dell: "Nana?" and no answer | Nana's secret, in mission 14 |
+| 9 | Advert: "A better city, starting at the top" | The Cut, in public |
+
+**Dell never mentions the tomato plant.** If they did, they would have to recognise the witness in mission 8. Players may get there first.
+
+**Nana really has not heard of the Cut.** She sold access codes without knowing what they were for. So her answer in mission 6 is honest, and her silence in mission 8 is not.
+
+## Names that stay hidden
+
+Subtitles would give people away, so `shown_as` in the mission file replaces the name on screen: **Customer** for Nobody, **Stranger** for Pell and **Old man** for Hask. Their voices do not change.
+
+## Invented here, and worth a second look
+
+- **Benny's cousin was on Line 9.** In mission 1 Benny said a cousin "used to ride" it. In mission 9 Benny gives the name, Frankie, and Dell knows the seat: "Row six. By the window." Benny has always known who Dell was, and kept asking for them.
+- **Hask recognises Dell** as a tram pilot, and says only "Yes."
+- **Uncle Bao commentates on the race.** It plays from every screen, so you hear him whatever your radio is doing.
+- **Sergeant Tolliver means it.** Off the microphone he says "That was real flying."
+- **Grin keeps the button** and gives back the rest.
+
+## People without lines
+
+The waiter, the man in the dressing gown, the officer at the check, the florist, the caller and the trumpeter never speak. Others tell you what they did. That keeps the number of voices down.
+
+## Still to write
+
+- **Everyday lines** for Sixpence, Grin, Sorrel and Marguerite in side jobs, 9 each.
+- **Darker adverts,** the second stage, for Act 2.
+- **More host chatter** for the radio. It still has only its Act 1 lines.

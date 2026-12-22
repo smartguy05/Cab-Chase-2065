@@ -137,7 +137,8 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `suggest`, `suggest_after_s` | Hiding places marked if the player has not found one in time. If they are far apart, only the nearest is marked |
 | `approach` | At `at_s`, the nearest `unit` is sent to within `to_m` of the cab. If none is left, a new one arrives, never closer than police may appear |
 | `people` | Named characters standing at `place`, by voice ID. They are seen, but do not get in. `people_at` does the same for a step with no `place` |
-| `after_stills` | Story pictures after the drop-off |
+| `after_stills` | Story pictures after the drop-off. Their lines use the step `after` |
+| `shown_as` | A name to show in subtitles instead of the real one, by voice ID, for people who are not known yet |
 | `must_play` | Lines the step waits for. It does not end until they have finished, and nothing may drop them |
 | `teaches` | Prompts to show if the player has not done this before |
 | `target_time_s` | Counted from the first pickup |
@@ -149,6 +150,22 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 **The help** are in `content/fares.json` under `help`, in the same form as fares, so a job can carry them. Their favours and `base_share` are in `content/tuning.json`. The favour a player holds is part of the save.
 
 **Script files:** one CSV for each mission in `content/script/`. `step` says when, with `any`, `fail` and `bonus` for lines not tied to one step. `trigger` says what sets it off: `start` and `end` play in order, and the others play if that thing happens. No line repeats in one attempt.
+
+Triggers added for Act 2:
+
+| Trigger | When |
+|---|---|
+| `metal:2`, `shaken_off` | The second piece of metal sticks to the cab, or a drift shakes them off |
+| `lift_doors` | The doors of a freight lift shut with you inside |
+| `check_run`, `check_avoided` | You fly past a police check, or go round it unseen |
+| `refused` | You fly on past someone in trouble |
+| `shake:50`, `exploded` | The shake meter reaches 50, or fills |
+| `via:PLACE` | You take that way, in a step with `any_of` |
+| `at:PLACE`, `after_stop:1` | At the end of that stop, or as you leave the first one, in a step with `places` |
+| `dead_zone`, `dead_zone_end`, `water` | You enter a dead zone, leave it, or touch the water |
+| `seen` | Any police unit in this step sees you |
+| `fall:1`, `missed_ring`, `fainted` | The first fall of a race, a ring you missed, or a passenger at 0 mood |
+| `rival_ahead`, `rival_behind`, `rival_dead_zone`, `race_lost` | The rival is far enough ahead to show off, falls behind, enters a dead zone, or finishes first |
 
 **Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
 

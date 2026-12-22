@@ -97,7 +97,7 @@ They are not a crime faction. They have no boss, and no reputation meter.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
 - **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
 - **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
-- **Still to write:** their lines in missions 5, 6, 10, 12 and 17, which come with those missions.
+- **Still to write:** their lines in missions 10, 12 and 17, which come with those missions.
 
 **Posy in Act 1:** she waves Dell in during mission 2, because Nana has known her for years. She works out what people have done from how they treat the staff.
 

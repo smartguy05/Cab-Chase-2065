@@ -11,6 +11,9 @@
   "time_of_day": "12:20",
   "weather": "clear"
  },
+ "shown_as": {
+  "nobody": "Customer"
+ },
  "steps": [
   {
    "id": "pickup",
@@ -73,7 +76,18 @@
   },
   {
    "id": "papers",
-   "type": "event"
+   "type": "event",
+   "must_play": [
+    "M05_DELL_006",
+    "M05_SIXPENCE_012",
+    "M05_TICK_006",
+    "M05_SIXPENCE_013",
+    "M05_DELL_007",
+    "M05_SIXPENCE_014",
+    "M05_DELL_008",
+    "M05_SIXPENCE_015",
+    "M05_DELL_009"
+   ]
   },
   {
    "id": "to_cafe",

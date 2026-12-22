@@ -51,7 +51,7 @@ flowchart LR
 | [Script for Act 1](../story/act-1-script/README.md) | First draft written. Not read aloud | Phase 3 |
 | [Asset list for milestone 1](../production/milestone-1-assets.md) | First draft written, with [music prompts](../audio/radio-voice-and-sound.md#making-the-music) | Steps 2.A to 2.E, and 3.5 |
 | Two-player play areas | To write | Milestone 2 |
-| [Missions 5 to 9](../story/missions/act-2.md) in detail | First draft written. No script yet | Milestone 3 |
+| [Missions 5 to 9](../story/missions/act-2.md) in detail | First draft written, with a [first draft script](../story/act-2-script.md). Not read aloud | Milestone 3 |
 | Acts 3 and 4 in detail | To write | Milestone 3 |
 
 "Ready" means a programmer should not have to guess. It does not mean the numbers are right. Only playing will tell us that.

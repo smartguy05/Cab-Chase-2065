@@ -26,7 +26,13 @@
    "police": {
     "snake": 1
    },
-   "police_mode": "talk"
+   "police_mode": "talk",
+   "must_play": [
+    "M09_TOLLIVER_001",
+    "M09_TOLLIVER_002",
+    "M09_DELL_003",
+    "M09_TOLLIVER_003"
+   ]
   },
   {
    "id": "to_line",
@@ -89,7 +95,13 @@
   },
   {
    "id": "splash",
-   "type": "event"
+   "type": "event",
+   "must_play": [
+    "M09_DELL_004",
+    "M09_TOLLIVER_009",
+    "M09_TOLLIVER_010",
+    "M09_TOLLIVER_011"
+   ]
   },
   {
    "id": "everyone",
@@ -100,7 +112,10 @@
     "drip": 3
    },
    "spawn_m": 250,
-   "checkpoint": true
+   "checkpoint": true,
+   "must_play": [
+    "M09_FOREMAN_001"
+   ]
   },
   {
    "id": "hide",
@@ -117,7 +132,16 @@
   {
    "id": "to_dock",
    "type": "reach",
-   "place": "lowtide_dock"
+   "place": "lowtide_dock",
+   "must_play": [
+    "M09_BENNY_013",
+    "M09_DELL_005",
+    "M09_BENNY_014",
+    "M09_DELL_006",
+    "M09_BENNY_015",
+    "M09_DELL_007",
+    "M09_BENNY_016"
+   ]
   },
   {
    "id": "dropoff",

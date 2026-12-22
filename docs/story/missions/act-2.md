@@ -1,6 +1,6 @@
 # Act 2 missions
 
-Missions 5 to 9, step by step. First draft: worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. The lines come next, so the script is not here yet.
+Missions 5 to 9, step by step. First draft: worked out on paper and on the map, never flown. The game reads `content/missions/` and `content/script/`, and this page explains the thinking. The [Act 2 script](../act-2-script.md) page is about the lines.
 
 | # | Mission | Teaches | The feeling |
 |---|---|---|---|
@@ -111,7 +111,7 @@ After the vault, police are checking cabs all over the Glassline.
 | Time | About 2:35 with both good deeds | About 3:20, or 4:30 with a chase |
 | Pay | 1,000 + 250 + 150 + 100, a tip up to 200, and 150 bonus: **1,850** at best | About 1,150, less repairs |
 
-**Check in play:** the confession is 40 seconds, and starts 3 seconds after the stranger gets in. Jingle Street reaches the Three Smiles at about 45. If a line is still running there, the man in the dressing gown waits for it.
+**Check in play:** the confession is about 40 seconds with its pauses, and starts 3 seconds after the stranger gets in. Jingle Street reaches the Three Smiles at about 45. If a line is still running there, the man in the dressing gown waits for it.
 
 ## 7. Do Not Shake
 
@@ -310,7 +310,7 @@ New in this act, and approved:
 
 ## Still to write
 
-- **The script,** with lines for Hettie and Teddy, and the news after each mission.
+- **Everyday lines and adverts.** The missions and their news have a [first draft](../act-2-script.md).
 - **District sheets for the Sump.** These missions have only what they need: four dead zones and four hiding places.
 - **What the act needs made.** The [asset list](../../production/milestone-1-assets.md) covers Act 1 only.
 - **Two sets of story pictures:** the fitting before mission 7, and the end of the act.

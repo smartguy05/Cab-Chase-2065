@@ -1,0 +1,51 @@
+id,speaker,step,trigger,text,direction
+M05_NANA_001,nana,pickup,start,You want the toy stall at Tangle Market. Your passenger is the one with a price on.,"On the radio, enjoying this"
+M05_SIXPENCE_001,sixpence,pickup,start,Hello! I am half price!,"Bright, crackling, from a shelf"
+M05_DELL_001,dell,pickup,start,I was told to collect a safecracker.,Flat
+M05_SIXPENCE_002,sixpence,pickup,start,That is me! I also do colours and shapes.,Proud
+M05_TICK_001,tick,pickup,end,"One passenger, or one item of luggage. The fees differ. I shall decide later.",Prim
+M05_SIXPENCE_003,sixpence,to_vault,start,"Ledger Row, please! There is a very big box there, and nobody plays with it.",Bright
+M05_SIXPENCE_004,sixpence,to_vault,metal:1,"A spoon! Hello, spoon.",Delighted
+M05_OZZIE_001,ozzie,to_vault,metal:1,"That's the magnets. Things stick, and they slow you down. Swing the tail out and they'll let go.","On the radio, cheerful"
+M05_TICK_002,tick,to_vault,metal:2,We have acquired more cutlery. I am weighing us by the piece.,Pained
+M05_SIXPENCE_005,sixpence,to_vault,metal:3,A shiny badge! Somebody dropped it. Off his coat.,Innocent
+M05_TICK_003,tick,to_vault,shaken_off,The cutlery has left us. Somebody below is about to have a surprising lunch.,Relieved
+M05_HETTIE_001,hettie,to_vault,after_s:80,"Hettie Lum. I cook for Ledger Row. It's pie day, so your guards are sitting down.","On the radio, stern, over pans"
+M05_DELL_002,dell,to_vault,after_s:80,You baked for the guards?,Impressed
+M05_HETTIE_002,hettie,to_vault,after_s:80,Two helpings each. You've got until the custard.,Grim satisfaction
+M05_SIXPENCE_006,sixpence,vault,start,"Please wait here. I will be very, very quiet.","Whisper, still crackling"
+M05_DELL_003,dell,vault,end,That was quick.,Surprised
+M05_SIXPENCE_007,sixpence,vault,end,It was a nice box. It only wanted somebody to ask.,Kind
+M05_SIXPENCE_008,sixpence,tune,start,I did it! I did it all by myself!,Overjoyed. A loud toy tune begins
+M05_DELL_004,dell,tune,start,What is that noise?,"Horrified, over the tune"
+M05_SIXPENCE_009,sixpence,tune,start,That is my proud song. It stops when I stop being proud.,Shouting happily over the tune
+M05_FOREMAN_001,foreman,tune,start,All units. A vault on Ledger Row is playing music. Please close the shutters.,Perfectly even
+M05_HETTIE_003,hettie,chase,start,"Freight lift, end of the Row. I'm holding the doors, and I'm not a patient woman.","On the radio, gruff"
+M05_SIXPENCE_010,sixpence,chase,start,There is a shutter in the way. I am good with shutters. Shall I ask it?,Helpful
+M05_SIXPENCE_011,sixpence,chase,assist,"Open, please! Thank you! Goodbye!","Bright, manners first"
+M05_HETTIE_004,hettie,chase,lift_doors,In. Heads down. That's the doors.,Through the closing doors
+M05_DELL_005,dell,chase,lift_doors,I owe you one.,Out of breath
+M05_HETTIE_005,hettie,chase,lift_doors,You owe me a clean plate. You're thin. I can see it from here.,"Stern, which is how she is kind"
+M05_TICK_004,tick,chase,lift_doors,Nobody can see us in here. I have begun charging by the floor.,Settling
+M05_TICK_005,tick,chase,end,Search abandoned. I am told several officers are still humming.,Satisfied
+M05_DELL_006,dell,papers,start,So. How much did we get?,Hopeful
+M05_SIXPENCE_012,sixpence,papers,start,No money! Money was only on a shelf. This was in the box inside the box inside the box.,Explaining a game
+M05_TICK_006,tick,papers,start,Contents: paper.,Disappointed
+M05_SIXPENCE_013,sixpence,papers,start,"Drawings! This one is our city. Somebody was colouring it in, and then they stopped.",Fascinated
+M05_DELL_007,dell,papers,start,Stopped where?,Half listening
+M05_SIXPENCE_014,sixpence,papers,start,They have only coloured in the top. Everything under it is just lines. Perhaps they ran out of crayons.,"Puzzled, a little sad"
+M05_DELL_008,dell,papers,start,Whose is it?,Listening now
+M05_SIXPENCE_015,sixpence,papers,start,It says Ascendant Lift. They have very neat handwriting.,Admiring
+M05_DELL_009,dell,papers,start,That's a lot of locks for a colouring book.,Slow
+M05_DELL_010,dell,to_cafe,start,So who's buying it?,Curious
+M05_SIXPENCE_016,sixpence,to_cafe,start,A customer. They asked for whatever had the most locks. I like that sort of customer.,Happy
+M05_DELL_011,dell,to_cafe,start,What do they look like?,Patient
+M05_SIXPENCE_017,sixpence,to_cafe,start,Yes!,Certain
+M05_NOBODY_001,nobody,dropoff,end,"On the table, please. Thank you. We've never met. I'm fairly sure of that.","Pleasant, slightly unsure"
+M05_DELL_012,dell,dropoff,end,Who was that?,Lost
+M05_SIXPENCE_018,sixpence,dropoff,end,A lady! Or a man. They had a face.,Trying hard
+M05_TICK_007,tick,dropoff,end,I recorded them very clearly. I appear to have recorded a coat.,Disturbed
+M05_NANA_002,nana,dropoff,end,"Ascendant papers, was it? Well. The less this office knows about those, the better.",A shade too light
+M05_SIXPENCE_019,sixpence,bonus,end,I have a collection now! I am going to call them all Spoon.,Bursting with joy
+M05_SIXPENCE_020,sixpence,fail,busted,They are putting a ticket on me. I am evidence! Is that good?,Hopeful
+M05_SIXPENCE_021,sixpence,fail,wrecked,My leg has come off. It is all right. It does that.,Comforting

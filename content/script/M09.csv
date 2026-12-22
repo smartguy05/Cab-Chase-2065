@@ -1,0 +1,57 @@
+id,speaker,step,trigger,text,direction
+M09_BENNY_001,benny,pickup,start,"There you are! The legend! Quick, sign this. Sign forty of these.","Thrilled, whispering loudly"
+M09_DELL_001,dell,pickup,start,What are they?,Tired
+M09_BENNY_002,benny,pickup,start,"Your autograph! I've been doing it myself, but people say I've got your D wrong.",Proud
+M09_BENNY_003,benny,pickup,start,"I'm running a book on you. Is the cab real, yes or no? You're ten to one. Don't wave at anyone.",Delighted
+M09_BENNY_004,benny,pickup,end,You've gone quiet. Quieter.,Noticing
+M09_DELL_002,dell,pickup,end,Long week.,Flat
+M09_BENNY_005,benny,pickup,end,You want a coat? I've got two.,Shy. He means it
+M09_TOLLIVER_001,tolliver,challenge,start,"Good evening, city! Sergeant Buck Tolliver here, and look who I've found!",Huge. For the cameras
+M09_BENNY_006,benny,challenge,start,That's Tolly! I've got his poster! I've sold his poster!,Starstruck
+M09_TOLLIVER_002,tolliver,challenge,start,"Here's the deal, cabbie. You and me, down the Drop, live on every screen. Beat me, and I never saw you.",Showman
+M09_DELL_003,dell,challenge,start,And if I lose?,Dry
+M09_TOLLIVER_003,tolliver,challenge,start,Then I saw you beautifully.,A smile you can hear
+M09_BENNY_007,benny,challenge,end,Down the what? Down the WHAT?,It has just reached him
+M09_UNCLE_BAO_001,uncle_bao,to_line,start,"This is Noodle Heights 88, and I have put down my ladle! Tolly against the cab, live! Somebody hold my soup!",Beside himself. Playing from every screen
+M09_OZZIE_001,ozzie,to_line,start,Stay tight and he'll go wide. He always goes where the cameras are.,"Quick, on the radio"
+M09_NANA_001,nana,to_line,start,"Everyone will see you, Dell. I'd rather they didn't.","Low, worried"
+M09_TOLLIVER_004,tolliver,race,start,Three. Two. How's my hair? Go!,Grinning
+M09_BENNY_008,benny,race,fall:1,No no no no no no!,Going up as they go down
+M09_UNCLE_BAO_002,uncle_bao,race,fall:1,They've dropped! Both of them! I'm holding on to my stool and I'm in a kitchen!,Yelling
+M09_BENNY_009,benny,race,fall:2,I can see my flat! It's going UP!,Shrieking
+M09_TOLLIVER_005,tolliver,race,fall:3,"Last one, folks! I'm saving something special for the bottom!",Shouting over wind
+M09_TOLLIVER_006,tolliver,race,rival_ahead,I'm waving! Is he getting this? I'm waving!,Delighted with himself
+M09_TOLLIVER_007,tolliver,race,rival_behind,All right. Smile off. Let's fly.,Suddenly a real pilot
+M09_BENNY_010,benny,race,crash,That's the good coat!,Yelp
+M09_TICK_001,tick,race,missed_ring,You have missed a ring. It is still there. It looks disappointed.,Strained
+M09_TICK_002,tick,race,fainted,The passenger has fainted. The screaming has been removed from the bill.,Almost peaceful
+M09_TOLLIVER_008,tolliver,race,rival_dead_zone,"And now, the Tolliver Roll! Why is the dust falling?","Triumph, then a very honest question"
+M09_UNCLE_BAO_003,uncle_bao,race,rival_dead_zone,He's in the water! Tolly's in the water! I've dropped the soup!,Hysterical
+M09_DELL_004,dell,splash,start,You all right down there?,Meaning it
+M09_TOLLIVER_009,tolliver,splash,start,"I'm soaked, and I'm on every screen in the city. Never better.","Coughing, still smiling"
+M09_TOLLIVER_010,tolliver,splash,start,"A deal's a deal, folks. I never saw that cab. I've got water in my eyes.","To the cameras. Then quieter, and sincere"
+M09_TOLLIVER_011,tolliver,splash,start,"That was flying, cabbie. That was real flying.",Off the microphone
+M09_FOREMAN_001,foreman,everyone,start,"Sergeant Tolliver did not see the cab. Everyone else did. Thank you, everyone.",Perfectly even
+M09_BENNY_011,benny,everyone,start,But we won! That's not fair! We won!,"Outraged, eyes shut"
+M09_NANA_002,nana,hide,start,"Into the smog, and go in slowly. Rush it and it opens up behind you.",Focused
+M09_TICK_003,tick,hide,end,"Search abandoned. We are the most watched cab in the city, and nobody can see us.",Wondering
+M09_BENNY_012,benny,to_dock,start,Are we down? Is it over? I can't open my eyes. How much did I win?,Trembling
+M09_TICK_004,tick,to_dock,start,A sum that I am obliged to describe as suspicious.,Prim
+M09_BENNY_013,benny,to_dock,after_s:12,They were cheering you. The whole city. How's it feel?,Happy for them
+M09_DELL_005,dell,to_dock,after_s:12,"Last time the whole city knew about me, it was Line 9.",Quiet
+M09_BENNY_014,benny,to_dock,after_s:12,I know. I've always known who you were. My cousin was on it.,No joke in his voice at all
+M09_DELL_006,dell,to_dock,after_s:12,What was your cousin's name?,Very careful
+M09_BENNY_015,benny,to_dock,after_s:12,Frankie.,Small
+M09_DELL_007,dell,to_dock,after_s:12,Row six. By the window.,At once. They know every name
+M09_BENNY_016,benny,to_dock,after_s:12,Yeah. Always had to have the window.,"Half a laugh, half not"
+M09_BENNY_017,benny,dropoff,end,"I asked for you again, you know. After that first time. I'd still ask.","Awkward, warm"
+M09_BENNY_018,benny,dropoff,end,Right. Which way's the floor?,Eyes still shut
+M09_BENNY_019,benny,bonus,end,You never touched the sides! Somebody told me. I wasn't looking.,Awed
+M09_TOLLIVER_012,tolliver,fail,race_lost,Don't take it hard. Everybody loses to me. Go again? The light's perfect.,"Generous, unbearable"
+M09_BENNY_020,benny,fail,busted,I've never met this driver. Can I still have the autographs?,Hands up
+M09_BENNY_021,benny,fail,wrecked,"Am I alive? Which way's up? No, don't tell me.",Eyes shut
+M09_UNCLE_BAO_004,uncle_bao,after,start,"I have no voice left! The cab won! They're painting it on my shutters, and I'm letting them!","Hoarse, over the pictures of billboards and children"
+M09_NANA_003,nana,after,start,That's the most this office has ever made in a night.,Counting money. No pleasure in it
+M09_DELL_008,dell,after,start,You don't look pleased.,Watching her
+M09_NANA_004,nana,after,start,"No, dear.",Nothing more
+M09_AD_ASCENDANT_001,ad_ascendant,after,start,"Ascendant Lift presents the Lift Renewal Programme. Phase One. A better city, starting at the top.","Warm and polished. Over the city, coloured in only at the top"

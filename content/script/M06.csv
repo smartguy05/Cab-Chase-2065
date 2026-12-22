@@ -1,0 +1,63 @@
+id,speaker,step,trigger,text,direction
+M06_NANA_001,nana,pickup,start,"Somebody robbed Ledger Row, so they're checking every cab uptown. I can't think who that was.",Dry
+M06_FATHER_GRIN_001,father_grin,pickup,start,"Drive on, my child, and gently. Charity is heavier than it looks.","Rich, warm, clinking"
+M06_DELL_001,dell,pickup,start,That's the collection plate.,Flat
+M06_FATHER_GRIN_002,father_grin,pickup,start,"That is the plate, yes. And the collection. I could not bear to separate them.",Tender
+M06_TICK_001,tick,pickup,end,"Cargo: charity, one plate. I have concerns.",Prim
+M06_FOREMAN_001,foreman,check_1,start,"Good morning. A routine check. Please form a line, and feel safe.",Perfectly even
+M06_TICK_002,tick,check_1,start,"If we stop, they look at faces. If we do not stop, they look for us.",Quiet
+M06_FATHER_GRIN_003,father_grin,check_1,start,"Draw up beside him, my child, and leave the window to me.",Confident
+M06_FATHER_GRIN_004,father_grin,check_1,assist,"Bless you, officer. You look tired. Is it your mother? It is always the mother. Go home and ring her.",Pouring it on
+M06_TICK_003,tick,check_1,assist,He saluted. We were not asked for anything. I do not know how to itemise that.,Shaken
+M06_TICK_004,tick,check_1,check_run,That was an order to stop. We have declined it at speed.,Alarmed
+M06_FATHER_GRIN_005,father_grin,help_1,start,"Wait. Look at that poor waiter. His cart has died, and the soup is going over the side.",Forgetting to be grand
+M06_DELL_002,dell,help_1,start,You want to stop? For soup?,Disbelief
+M06_FATHER_GRIN_006,father_grin,help_1,start,I want to keep going. I find that I can't. It is extremely annoying.,"Honest, and cross about it"
+M06_FATHER_GRIN_007,father_grin,help_1,end,First time! Did you hear that engine? He tried to tip me. Me. I nearly let him.,Glowing
+M06_FATHER_GRIN_008,father_grin,help_1,refused,No? Well. I expect somebody else will come along. That is what everybody expects.,"Light, but it stings"
+M06_DELL_003,dell,to_door,start,"Do you rob people, or do you help them?",Curious
+M06_FATHER_GRIN_009,father_grin,to_door,start,It used to be such a simple question.,Rueful
+M06_TEDDY_001,teddy,to_door,end,Excuse me. Teddy Voss. I drive the banker over there. They've moved the checks.,"Polite, hurried, at the cab window"
+M06_TEDDY_002,teddy,to_door,end,"Ledger gate and Sunset gate. If you go back by Jingle Street, you only meet the one.","Low, checking the time"
+M06_DELL_004,dell,to_door,end,Why tell me?,Wary
+M06_TEDDY_003,teddy,to_door,end,"Posy says you're one of us. I must run. He'll be down in four minutes, and he notices minutes.","Warm, already leaving"
+M06_PELL_001,pell,stranger,start,"Is this cab taken? I need a priest. He is a priest, isn't he?","Whisper, from under a hood. Shaking"
+M06_FATHER_GRIN_010,father_grin,stranger,start,"In a manner of speaking. Get in, my son. Mind the plate. What a very good watch.","Warm, sizing him up"
+M06_DELL_005,dell,stranger,start,Grin.,Warning
+M06_FATHER_GRIN_011,father_grin,stranger,start,I only admired it.,Injured
+M06_TICK_005,tick,confession,start,This conversation is private. I am switching off my microphone. I have never done that before.,"Small, then a click"
+M06_PELL_002,pell,confession,start,They call it the Cut. Such a little word.,Hushed
+M06_FATHER_GRIN_012,father_grin,confession,start,"Take your time, my son. What is it you've cut?",Still performing
+M06_PELL_003,pell,confession,after_s:14,Nothing yet. Soon. Everything below. I asked them what happens to the people.,Broken by the engine noise
+M06_FATHER_GRIN_013,father_grin,confession,after_s:14,And what did they say?,The performance slipping
+M06_PELL_004,pell,confession,after_s:14,That there was a page about that.,Dull
+M06_FATHER_GRIN_014,father_grin,confession,after_s:28,And what did you do?,No performance left
+M06_PELL_005,pell,confession,after_s:28,I signed it. There was a lunch.,Barely a voice
+M06_FATHER_GRIN_015,father_grin,help_2,start,"There is a man locked out on the Three Smiles, in his dressing gown. Oh, thank heaven.",Seizing on it
+M06_DELL_006,dell,help_2,start,You want to stop now?,Quiet
+M06_FATHER_GRIN_016,father_grin,help_2,start,"I should like, very much, to do something simple.",Plain
+M06_TICK_006,tick,help_2,end,"There are slipper marks on our roof. I am back, by the way. Did I miss anything?","Prim, a little too casual"
+M06_FATHER_GRIN_017,father_grin,help_2,refused,"On we go, then. I suppose that is how it is done.",Flat
+M06_FOREMAN_002,foreman,check_2,start,Good morning. This check is new. Thank you for not being surprised.,Perfectly even
+M06_FATHER_GRIN_018,father_grin,check_2,start,"Stop for him, or slip round him, my child. For once I have no advice.",Tired
+M06_FATHER_GRIN_019,father_grin,check_2,check_ok,"My friend is in mourning, officer. I would leave the hood. If you must write a name down, write mine.","Gentle, immovable"
+M06_FOREMAN_003,foreman,check_2,check_ok,"Our condolences. Your name has been noted, Father. So has your kindness.",Perfectly even
+M06_TICK_007,tick,check_2,check_avoided,We appear to have missed the check. How careless of it.,Innocent
+M06_TICK_008,tick,check_2,check_run,We did not stop. They have noticed us not stopping.,Tight
+M06_PELL_006,pell,to_ledge,start,Can a thing like that be forgiven?,Small
+M06_FATHER_GRIN_020,father_grin,to_ledge,start,I have always said yes to that. It was quicker.,Slow. Hearing himself
+M06_FATHER_GRIN_021,father_grin,to_ledge,start,I think you have to stop it first.,Meaning it
+M06_PELL_007,pell,to_ledge,start,Just the ledge. Please. Just let me out.,Frightened
+M06_PELL_008,pell,dropoff,end,You never saw me.,"From outside, pulling the hood down"
+M06_TICK_009,tick,dropoff,end,One of my passengers was somebody. I will not say who. I will not say that I know.,Very quiet
+M06_FATHER_GRIN_022,father_grin,dropoff,end,I got him in here to rob him. I had my hand on that watch.,Bewildered
+M06_DELL_007,dell,dropoff,end,And?,Gentle
+M06_FATHER_GRIN_023,father_grin,dropoff,end,"And I held his hand instead. It was dreadful. Here, take the plate.",Pushing it away
+M06_FATHER_GRIN_024,father_grin,dropoff,end,There are staff doors down in the Gorge. Post it through one. And never say which priest.,Gruff
+M06_DELL_008,dell,dropoff,end,Is this all of it?,Dry
+M06_FATHER_GRIN_025,father_grin,dropoff,end,I kept the button. A man has his pride.,Dignity returning
+M06_DELL_009,dell,dropoff,end,Nana. Have you ever heard of something called the Cut?,Trying to sound casual
+M06_NANA_002,nana,dropoff,end,"Sounds like a barber's. Come home, dear.",Easy. She really has not
+M06_FATHER_GRIN_026,father_grin,bonus,end,"Two good deeds before nine o'clock. If this gets about, I am finished.",Secretly delighted
+M06_FATHER_GRIN_027,father_grin,fail,busted,Leave the sergeant to me. He has the look of a man with something to tell. We'll be out by lunch.,Unworried
+M06_FATHER_GRIN_028,father_grin,fail,wrecked,"I have often wondered. Not today, it seems.",Dusty
