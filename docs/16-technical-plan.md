@@ -161,7 +161,7 @@ The game loads its content as packs. Its own content is the first pack, and mods
 | 3 | New 3D models: cabs, buildings, districts | After milestone 1. Hardest in Unreal, so it needs a trial first |
 | 4 | Sharing through Steam Workshop | Only if the game is released |
 
-**Vehicles** have their own [guide](23-making-vehicles.md) and checker, which can be used before stage 3 is ready.
+**Vehicles** have their own [guide](24-making-vehicles.md) and checker, which can be used before stage 3 is ready.
 
 **For Unreal:** its packaged games lock their files away, so our data files are kept as ordinary readable files beside the game. Modders may need Unreal itself to make models, so check what Epic's licence allows us to share. **For Godot:** loading extra packs is built in, which makes stage 3 easier.
 

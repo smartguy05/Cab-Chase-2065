@@ -1,4 +1,4 @@
-# 23 Making vehicles
+# 24 Making vehicles
 
 How to make a new vehicle: a cab to drive, or traffic to fill the lanes. It is written so that a person or an AI such as Codex can follow it from start to finish.
 
@@ -183,7 +183,7 @@ codex --sandbox workspace-write --add-dir ~/my-packs
 Ask for **one vehicle at a time**: the results are better, and mistakes are not repeated five times. Fill in the capitals.
 
 ```
-Read docs/23-making-vehicles.md and tools/vehicles/example/vehicles/hackney/build.py.
+Read docs/24-making-vehicles.md and tools/vehicles/example/vehicles/hackney/build.py.
 Make one new vehicle in the pack at PACK_FOLDER. Create the pack from the
 example if it is not there. Change nothing in this repository.
 
@@ -204,7 +204,7 @@ Finish only when check_vehicle.py says "All checks passed." Then tell me what
 you made, its size and triangles, and what you are still unhappy with.
 ```
 
-**Ideas to start with.** The game needs [12 traffic vehicles](09-art-production-and-steam.md#what-needs-making), and these are only suggestions:
+**Ideas to start with.** The game needs [12 traffic vehicles](09-art-production-and-steam.md#what-needs-making), with [a first list of kinds](23-milestone-1-assets.md#traffic-the-twelve-kinds). These are only suggestions:
 
 | Idea | Layer | What you notice first |
 |---|---|---|

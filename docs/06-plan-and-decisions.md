@@ -51,7 +51,7 @@
 | D46 | How do favours from the help work? | Hold one, choose when to use it, and keep it if the job fails. See the [rules](13-systems-reference.md#favours-from-the-help) |
 | D47 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](14-traffic-police-and-gps.md#lane-markers) |
 | D48 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](11-flight-feel.md#lane-assist) |
-| D49 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](23-making-vehicles.md) |
+| D49 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](24-making-vehicles.md) |
 
 Also settled:
 

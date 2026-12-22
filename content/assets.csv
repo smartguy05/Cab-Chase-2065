@@ -1,0 +1,315 @@
+id,name,kind,group,step,need,count,covers,used_in,brief,tool,licence,status
+guide_test-scene,"First art test: one cab, one tower, one corner",picture,Art guide,2.A,must,3,,Decides the look of everything,"Same scene in day, night and smog light. Uses the Hackney, one Middles tower and one street corner. Nothing else is final until you like this","Blender, GIMP",Own work,to make
+guide_art-guide,Art guide,picture,Art guide,2.A,must,1,,Everything made after it,"One page: outline width, how many bands of light, colours for each layer, how worn things look, and a size budget for each kind of model","Blender, GIMP",Own work,to make
+cab_hackney,The Hackney,model,Cabs,2.A,must,1,cab:hackney,Everywhere. The first cab,"Rounded yellow cab in the style of the 1940s, with a checkered stripe, metal skirt, tall grille and teal thrusters. Dented and patched. 2.4 × 1.9 × 5.2 m",Blender,Own work,started
+cab_wasp,The Wasp,model,Cabs,2.D,must,1,cab:wasp,Bought with Understory reputation,"Narrow single-seater with a passenger pod bolted on behind. 1.5 × 1.6 × 4.4 m, so it fits a slot",Blender,Own work,to make
+cab_brick,The Brick,model,Cabs,2.D,must,1,cab:brick,Bought with Brass Choir reputation,Former bank security van. The bank's logo still shows under the paint. 2.8 × 2.5 × 6.0 m,Blender,Own work,to make
+cab_hackney_damage,Hackney damage,model,Cabs,2.D,must,6,damage:hackney,Crashes,"Front, rear, left, right, roof and underside. Each goes from scuffed to dented to missing panels. One door hangs open",Blender,Own work,to make
+cab_wasp_damage,Wasp damage,model,Cabs,2.D,must,6,damage:wasp,Crashes,The same six areas and stages,Blender,Own work,to make
+cab_brick_damage,Brick damage,model,Cabs,2.D,must,6,damage:brick,Crashes,"The same six areas and stages. It dents, but it does not crumple",Blender,Own work,to make
+cab_inside,Inside of the cab,model,Cabs,2.D,must,3,,"The passenger mirror, story pictures","Back seat, dashboard and mirror for each cab. Simple, because it is only seen in the mirror and in pictures",Blender,Own work,to make
+cab_tick,"Tick, the meter",model,Cabs,2.D,must,1,character:tick,The dashboard in every cab,"Small old meter with a screen for a face. A few expressions, and it lights up when talking",Blender,Own work,to make
+cab_roof-signs,Roof signs,model,Cabs,2.D,must,3,look:roof_sign,"On every cab, and on wanted billboards",One for each cab. It flickers when the cab is damaged,Blender,Own work,to make
+cab_ornaments,Dashboard ornaments and seat covers,model,Cabs,2.D,can wait,6,look:ornament,"Garage, Paint tab","First few of each, to prove they fit",Blender,Own work,to make
+cab_police-yard-wreck,Impounded cars,model,Cabs,3.5,can wait,3,place:police_yard,Police pound,"Reuse damaged traffic, with clamps and tape",Blender,Own work,to make
+accessory_smoke-pot,Smoke pot,model,Accessories,2.D,must,1,accessory:smoke_pot,Fitted at the back,Dented can on a bracket,Blender,Own work,to make
+accessory_decoy-sign,Decoy sign,model,Accessories,2.D,must,1,accessory:decoy_sign,"Roof, then flies off",A second roof sign that drives away on its own,Blender,Own work,to make
+accessory_grapple-line,Grapple line,model,Accessories,2.D,must,1,accessory:grapple_line,Under the front,"Hook, reel and a line that stretches 60 m",Blender,Own work,to make
+accessory_pulse-horn,Pulse horn,model,Accessories,2.D,must,1,accessory:pulse_horn,Front bumper,Much too large a horn,Blender,Own work,to make
+accessory_ejector-cushion,Ejector cushion,model,Accessories,2.D,must,1,accessory:ejector_cushion,Round the sides,Bags that burst out all round the cab,Blender,Own work,to make
+accessory_plate-flipper,Plate flipper,model,Accessories,2.D,must,1,accessory:plate_flipper,Number plate,Two plates on a spindle,Blender,Own work,to make
+accessory_ghost-lights,Ghost lights,model,Accessories,2.D,must,1,accessory:ghost_lights,Roof edges. Rank 4,Lamps that copy an ordinary vehicle's lights,Blender,Own work,to make
+accessory_grip-fins,Grip fins,model,Accessories,2.D,must,1,accessory:grip_fins,Rear corners,Small fins that bite in a drift,Blender,Own work,to make
+accessory_long-burn-tank,Long-burn tank,model,Accessories,2.D,must,1,accessory:long_burn_tank,Rear,"An extra tank, strapped on",Blender,Own work,to make
+accessory_aerials,Scanner lead and police radio,model,Accessories,2.D,must,2,accessory:scanner_lead accessory:police_radio,Roof,A lead box and a bent aerial,Blender,Own work,to make
+accessory_under-parts,"Kickstart coil, quick-charge cell and shock cradle",model,Accessories,2.D,must,3,accessory:kickstart_coil accessory:quick_charge_cell accessory:shock_cradle,Under the cab,Small parts that glow or move a little,Blender,Own work,to make
+accessory_wall-clamp,Wall clamp,model,Accessories,2.D,can wait,1,accessory:wall_clamp,Side of the cab. Rank 9,Folding claw,Blender,Own work,to make
+accessory_echo-second,Echo map and second wind,model,Accessories,2.D,can wait,2,accessory:echo_map accessory:second_wind,Ranks 13 and 17,Small box and small bottle. Few people get this far in Act 1,Blender,Own work,to make
+accessory_lift-stabiliser,Lift stabiliser,model,Accessories,2.D,can wait,1,accessory:lift_stabiliser,Needs Lowtide reputation,"Lowtide gives no jobs in Act 1, so this is not needed yet",Blender,Own work,to make
+police_wrench,Wrench patrol skiff,model,Police,2.D,must,1,police:wrench,From Heat level 1. All four missions,"Stubby and square, with a scanner arm. 2.4 × 2 × 5.2 m. Easy to know by its outline",Blender,Own work,to make
+police_snake,Snake interceptor,model,Police,2.D,must,1,police:snake,From Heat level 3. Missions 3 and 4,"Long, low and thin. 2.2 × 1.7 × 6 m",Blender,Own work,to make
+police_drip,Drip drone,model,Police,2.D,must,1,police:drip,From Heat level 3,"Round, one eye, hangs like a drop. 0.8 × 0.5 × 0.8 m",Blender,Own work,to make
+police_damage,Police damage,model,Police,2.D,must,3,,Crashes and rams,One dented version of each,Blender,Own work,to make
+police_searchlight,Searchlight and beam,model,Police,2.D,must,1,police:searchlight,"All units, at night and in smog","Lamp that turns, with a beam you can see from far away. 20 degrees wide",Blender,Own work,to make
+police_loudhailer,Loudhailer,model,Police,2.D,must,1,,"Mission 4, when Varga speaks",Fitted to one Wrench,Blender,Own work,to make
+police_heavy,Stopper and Plunger,model,Police,2.D,can wait,2,police:stopper police:plunger,Heat levels 4 and 5,Wait for milestone 3,Blender,Own work,to make
+street_camera,Street camera,model,Police,2.D,must,1,kind:camera,27 places,Turns to look. A light shows when it has seen you,Blender,Own work,to make
+street_scanner-gate,Scanner gate,model,Police,2.D,must,1,kind:scanner_gate,13 gates in the three layers,"A frame across a lane, with a sheet of light. Calm, warning and alarm looks",Blender,Own work,to make
+traffic_city-car,City car,model,Traffic,2.D,must,1,traffic:1,All three layers,Small and round. The most common thing in the air,Blender,Own work,to make
+traffic_saloon,Family saloon,model,Traffic,2.D,must,1,traffic:2,"Middles, Glassline","Plain, with luggage on the roof sometimes",Blender,Own work,to make
+traffic_limousine,Executive car,model,Traffic,2.D,must,1,traffic:3,Glassline,"Long, dark and polished",Blender,Own work,to make
+traffic_van,Delivery van,model,Traffic,2.D,must,1,traffic:4,All three layers,Swaps names on the side,Blender,Own work,to make
+traffic_bike,Delivery bike,model,Traffic,2.D,must,1,traffic:5,"Middles, Shade",Rider and a big food box,Blender,Own work,to make
+traffic_box-truck,Box truck,model,Traffic,2.D,must,1,traffic:6,"Middles, Shade","Tall sides, shutters at the back",Blender,Own work,to make
+traffic_hauler,Freight hauler,model,Traffic,2.D,must,1,traffic:7 hiding:hauler spawn:hauler_convoy,Hiding underneath. The convoy in mission 2,"Long and flat underneath, with room for a cab. Every load fits this one body",Blender,Own work,to make
+traffic_other-cab,Other cabs,model,Traffic,2.D,must,1,traffic:8,One vehicle in ten in the Middles,Tired rival cabs in several colours. You must be able to blend in with them,Blender,Own work,to make
+traffic_air-bus,Air bus,model,Traffic,2.D,must,1,traffic:9,"Middles, Glassline",Slow and full of faces,Blender,Own work,to make
+traffic_tram,Tram,model,Traffic,2.D,must,1,traffic:10,Tramway Cross,Two or three cars on an overhead line. Also used for the broken Line 9,Blender,Own work,to make
+traffic_rubbish-barge,Rubbish barge,model,Traffic,2.D,must,1,traffic:11,"Shade, near the chutes","Rusty, overfull, dripping",Blender,Own work,to make
+traffic_delivery-drones,Delivery drones,model,Traffic,2.D,must,1,traffic:12,Glassline,Tiny parcels in a swarm,Blender,Own work,to make
+traffic_hauler-loads,Hauler loads,model,Traffic,2.D,must,6,,Six named haulers,"Noodle flour, melons, tram parts, armoured cash box, rolled-up billboard, and Ascendant servers",Blender,Own work,to make
+traffic_sports-cars,Sports cars,model,Traffic,2.D,must,2,,Glassline,"Lancet, a red courier racer, and Vesper, a purple car with tall fins. First drafts in tools/vehicles/highline",Blender,Own work,started
+traffic_far-away,Far-away traffic,model,Traffic,2.D,must,12,,150 to 800 m away,"A very simple version of each, for speed",Blender,Own work,to make
+traffic_far-lights,Streams of lights,model,Traffic,2.D,must,1,,Beyond 800 m,Moving lights only,Engine,Own work,to make
+person_benny,Benny Two-Coats,model,People,2.D,must,1,character:benny,"Mission 1, side jobs","Always overdressed, two coats, forty-one watches inside them",Blender,Own work,to make
+person_oriel,Madame Oriel Vance,model,People,2.D,must,1,character:oriel,"Mission 2, side jobs","Grand, dressed for the opera, wearing somebody else's necklace",Blender,Own work,to make
+person_astrid,Astrid Lindqvist,model,People,2.D,must,1,character:astrid,"Mission 3, side jobs",Neat and still. Clearly Anders's twin,Blender,Own work,to make
+person_anders,Anders Lindqvist,model,People,2.D,must,1,character:anders,"Mission 3, side jobs","The same face, having a much better time",Blender,Own work,to make
+person_big-lull,Big Lull,model,People,2.D,must,1,character:big_lull,"Mission 4, side jobs",Enormous and gentle. The cab sinks when he sits,Blender,Own work,to make
+person_posy,Posy,model,People,2.D,must,1,character:posy,"Mission 2, her side job",Uses a passenger body with her own head and a waiting uniform and tray,Blender,Own work,to make
+person_nana,Nana Quill,model,People,2.D,must,1,character:nana,Story pictures,"71, warm and alarming. In Act 1 she is seen only in pictures, so she needs no walking",Blender,Own work,to make
+person_ozzie,Ozzie Fen,model,People,2.D,must,1,character:ozzie,"Garage, story pictures","29, overalls, boots that stick out from under cabs",Blender,Own work,to make
+person_dell_back,"Dell, from behind",model,People,2.D,must,1,character:dell,Story pictures,"Coat, hat and hands. Never the face",Blender,Own work,to make
+person_dell_looks,Dell's looks to choose from,model,People,2.D,decide,1,,Where the player picks Dell's look,"How many looks, and where you see them, is not decided. The docs say only that the player chooses",Blender,Own work,to make
+person_stallholder,The watch stallholder,model,People,2.D,must,1,,Mission 1,"Recognises his own watch. No lines, so his face has to do it",Blender,Own work,to make
+person_ordinary_bodies,Passenger bodies,model,People,2.D,must,3,,All ordinary passengers,Three builds that everybody shares,Blender,Own work,to make
+person_commuter,Commuter,model,People,2.D,must,1,passenger:commuter,Free flight,"Briefcase, eyes on the time",Blender,Own work,to make
+person_tourist,Tourist,model,People,2.D,must,1,passenger:tourist,Free flight,"Camera, hat, delighted",Blender,Own work,to make
+person_newlyweds,Newlyweds,model,People,2.D,must,2,passenger:newlyweds,Free flight,"Two people, one very large dress",Blender,Own work,to make
+person_shopper,Shopper,model,People,2.D,must,1,passenger:shopper,Free flight,Hidden behind bags,Blender,Own work,to make
+person_student,Student,model,People,2.D,must,1,passenger:student,Free flight,Half asleep,Blender,Own work,to make
+person_nervous-flyer,Nervous flyer,model,People,2.D,must,1,passenger:nervous_flyer,Free flight,Holding on before the cab has moved,Blender,Own work,to make
+person_off-duty-officer,Off-duty officer,model,People,2.D,must,1,passenger:off_duty_officer,Free flight,"Plain clothes, police boots",Blender,Own work,to make
+person_chatterbox,Chatterbox,model,People,2.D,must,1,passenger:chatterbox,Free flight,Already talking,Blender,Own work,to make
+person_street-crowd,People on balconies and platforms,model,People,2.D,must,8,,All three layers,"Shared bodies with clothes for each layer. Very simple, because they are seen from a cab",Blender,Own work,to make
+person_choir,The Brass Choir,model,People,2.D,must,6,,"Mission 4, rehearsal hall","Big people with small instruments, and one trombone",Blender,Own work,to make
+person_hiding-crowds,Hiding crowds,model,People,2.D,must,4,hiding:crowd,Four places in the Shade,"Pump workers, Choir fans, the Paper Tiger queue, ballroom dancers. They scatter if you arrive too fast",Blender,Own work,to make
+person_movement,Movements,model,People,2.D,must,14,,Everyone,"Sit, talk, laugh, scared, asleep, lean in a turn, hail, get in, get out, walk, stand, dance, run away, throw",Blender,Own work,to make
+kit_middles_tower,One Middles tower,model,Building kits,2.A,must,1,,"The first art test, then the kit","Balconies, kitchens and washing. Becomes the pattern for the rest",Blender,Own work,to make
+kit_middles_corner,One street corner,model,Building kits,2.A,must,1,,"The first art test, then the kit","Where two lanes meet, with signs and lamps",Blender,Own work,to make
+kit_middles,Middles kit,model,Building kits,2.D,must,40,layer:middles,Everywhere from floor 350 to 600,"Walls, balconies, shops, kitchens, pipes, washing, awnings, stairs. Reused everywhere. The count is a guess",Blender,Own work,to make
+kit_glassline,Glassline kit,model,Building kits,2.D,must,30,layer:glassline,Floors 600 to 850,"Mirrored glass, steel ribs, white light, clean ledges. The backs of the Gorge boards have homes on them. The count is a guess",Blender,Own work,to make
+kit_shade,Shade kit,model,Building kits,2.D,must,40,layer:shade,Floors 120 to 350,"Wet black walls, pipes of every size, neon, broken signs. The count is a guess",Blender,Own work,to make
+kit_far-towers,Far-away towers,model,Building kits,2.D,must,12,,Anything more than about 800 m away,"Very simple towers with lit windows, for every layer",Blender,Own work,to make
+kit_lane-signs,Lane signs and markers,model,Building kits,2.D,must,10,route:lane,Every official lane,"Floating markers, arrows, speed signs, floor numbers, and one dead-end sign for each district",Blender,Own work,to make
+kit_ramps-shafts,Ramps and shafts,model,Building kits,2.D,must,6,route:ramp route:shaft,Ways between layers,"Spiral ramp pieces, and long shaft walls that look right at falling speed",Blender,Own work,to make
+kit_chutes,Rubbish chute and compactor,model,Building kits,2.D,must,3,route:chute,Mission 3 and the shortcuts,"Chute wall, mouth, and jaws that open for 5 seconds and shut for 3",Blender,Own work,to make
+kit_freight-lift,Freight lift,model,Building kits,2.D,must,1,route:freight_lift,Four lifts,A platform that carries the cab,Blender,Own work,to make
+kit_tram-line,Tram lines and stops,model,Building kits,2.D,must,5,route:tram,Tramway Cross,"Overhead line, posts, platform, shelter, and one broken end",Blender,Own work,to make
+kit_slot,Slot alley pieces,model,Building kits,2.D,must,4,route:slot,Nine alleys,Tight walls that only the narrow can pass,Blender,Own work,to make
+kit_fork,Fork alley pieces,model,Building kits,2.D,must,3,route:fork,Three forks,"Two ways that look alike, and the lamp that tells you",Blender,Own work,to make
+kit_laundry,Laundry run pieces,model,Building kits,2.D,must,4,route:laundry_run,"Laundry Line, Stall Run","Sheets, shirts and awnings that catch on the cab",Blender,Own work,to make
+kit_chimney,Chimney alley pieces,model,Building kits,2.D,must,3,route:chimney,Five climbs,"Straight up, with ledges and pipes",Blender,Own work,to make
+kit_zigzag,Zigzag alley pieces,model,Building kits,2.D,must,3,route:zigzag,Five alleys,"Three corners, with scrapes where Snakes have hit",Blender,Own work,to make
+kit_closing-gap,Closing gaps,model,Building kits,2.D,must,4,route:closing_gap,Five alleys,"Shutters, doors and goods gates, with a light that warns you",Blender,Own work,to make
+kit_street,Side street pieces,model,Building kits,2.D,must,6,route:street,Eleven streets,"Wide gap between buildings, dressed for each layer",Blender,Own work,to make
+kit_pipe,Big Pipe and tunnels,model,Building kits,2.D,must,3,route:pipe route:tunnel,Pipeworks,A pipe wide enough to race in,Blender,Own work,to make
+kit_parking-tower,Parking tower,model,Building kits,2.D,must,1,hiding:parking_tower,Six hiding places,"Open levels, one way out. One for each of two layers, by changing the skin",Blender,Own work,to make
+kit_cab-rank,Cab rank,model,Building kits,2.D,must,1,hiding:cab_rank,Six hiding places,"A line of bays, a sign and a kettle",Blender,Own work,to make
+kit_ledges,Ledges and gantries,model,Building kits,2.D,must,6,hiding:ledge,21 hiding places,A few shapes that a cab can settle on,Blender,Own work,to make
+kit_steam-vent,Steam vent,model,Building kits,2.D,must,2,hiding:steam_vent,Six hiding places in the Shade,Grille and burst pipe. The steam is a separate effect,Blender,Own work,to make
+kit_respray,Respray booth,model,Building kits,2.D,must,1,kind:respray_booth,Nine booths,"One shed and nine signs, from Vic's Panels to Level Best Repairs",Blender,Own work,to make
+kit_passenger-stop,Passenger stop,model,Building kits,2.D,must,3,kind:passenger_stop,33 stops,"Balcony, platform and steps",Blender,Own work,to make
+kit_clutter,Small clutter,model,Building kits,2.D,can wait,20,,Everywhere,"Bins, crates, plants, chairs, vents, bicycles, aerials",Blender,Own work,to make
+landmark_ladle,The Ladle,model,Landmarks,3.5,must,1,place:landmark_middles_01,"Noodle Heights, floor 486","A neon ladle forty metres long, pouring neon soup. Always lit, always flickering on the handle",Blender,Own work,to make
+landmark_last-call-roof-sign,Last Call roof sign,model,Landmarks,3.5,must,1,place:landmark_middles_02,"Noodle Heights, floor 462",Reads LAST ALL. The C fell off years ago and hit somebody,Blender,Own work,to make
+landmark_steam-stacks,The Steam Stacks,model,Landmarks,3.5,must,1,place:landmark_middles_03,"Noodle Heights, floor 500",Twelve kitchen chimneys in a row. Visible from the far side of the layer,Blender,Own work,to make
+landmark_big-scale,The Big Scale,model,Landmarks,3.5,must,1,place:landmark_middles_04,"Tangle Market, floor 500",A market scale the size of a house. It has never balanced,Blender,Own work,to make
+landmark_lantern-net,The Lantern Net,model,Landmarks,3.5,must,1,place:landmark_middles_05,"Tangle Market, floor 515",Four thousand lamps strung under the top floor,Blender,Own work,to make
+landmark_tuna,The Tuna,model,Landmarks,3.5,must,1,place:landmark_middles_06,"Tangle Market, floor 470",A giant painted fish over the seafood stalls. One eye is a camera,Blender,Own work,to make
+landmark_star,The Star,model,Landmarks,3.5,must,1,place:landmark_middles_07,"Tramway Cross, floor 480",Six tram lines meeting in mid-air. You can hear it before you see it,Blender,Own work,to make
+landmark_stopped-clock,The stopped clock,model,Landmarks,3.5,must,1,place:landmark_middles_08,"Tramway Cross, floor 490","Stopped at 8:14, the minute Line 9 fell. Nobody will let them fix it",Blender,Own work,to make
+landmark_line-9-memorial,Line 9 memorial,model,Landmarks,3.5,must,1,place:landmark_middles_09,"Tramway Cross, floor 470",Two hundred and twelve lamps. One is always being replaced,Blender,Own work,to make
+landmark_balance,The Balance,model,Landmarks,3.5,must,1,place:landmark_glassline_01,"Ledger Row, floor 760","Two towers joined by a glass bridge. One is slightly taller, and they argue about it",Blender,Own work,to make
+landmark_ticker,The Ticker,model,Landmarks,3.5,must,1,place:landmark_glassline_02,"Ledger Row, floor 720",Share prices running round a whole block. Watch for LIFT going up after every blackout,Blender,Own work,to make
+landmark_golden-door,The Golden Door,model,Landmarks,3.5,must,1,place:landmark_glassline_03,"Ledger Row, floor 684","Forty metres high, solid gold, and painted on",Blender,Own work,to make
+landmark_three-smiles,The Three Smiles,model,Landmarks,3.5,must,1,place:landmark_glassline_04,"Billboard Gorge, floor 700","Three identical mouths, thirty floors tall. Learn which one has the gold tooth",Blender,Own work,to make
+landmark_woman-with-the-soap,The Woman with the Soap,model,Landmarks,3.5,must,1,place:landmark_glassline_05,"Billboard Gorge, floor 760",An advert that turns to watch you pass. It is only a loop. Probably,Blender,Own work,to make
+landmark_blank,The Blank,model,Landmarks,3.5,must,1,place:landmark_glassline_06,"Billboard Gorge, floor 720",The one empty board in the Gorge. Nobody knows who pays for it,Blender,Own work,to make
+landmark_needle,The Needle,model,Landmarks,3.5,must,1,place:landmark_glassline_07,"Ascendant Plaza, floor 845","Ascendant headquarters. The light at the tip pulses with the lift grid, and lately it stutters",Blender,Own work,to make
+landmark_wheel,The Wheel,model,Landmarks,3.5,must,1,place:landmark_glassline_08,"Ascendant Plaza, floor 740",A turning sculpture of a lift ring. It creaks,Blender,Own work,to make
+landmark_promise,The Promise,model,Landmarks,3.5,must,1,place:landmark_glassline_09,"Ascendant Plaza, floor 700",A slogan in letters ten floors high: WE HOLD YOU UP,Blender,Own work,to make
+landmark_heart,The Heart,model,Landmarks,3.5,must,1,place:landmark_shade_01,"Pipeworks, floor 300","A pump as big as a tower. One slow beat every four seconds, felt more than heard",Blender,Own work,to make
+landmark_organ,The Organ,model,Landmarks,3.5,must,1,place:landmark_shade_02,"Pipeworks, floor 290",Sixty broken pipes that whistle in the wind. The Choir says it is in B flat,Blender,Own work,to make
+landmark_chute-7-mouth,Chute 7 mouth,model,Landmarks,3.5,must,1,place:landmark_shade_03,"Pipeworks, floor 252","Rubbish falls every minute, so listen first",Blender,Own work,to make
+landmark_paper-tiger,The Paper Tiger,model,Landmarks,3.5,must,1,place:landmark_shade_04,"Lantern Row, floor 285","A tiger made of lanterns, eight floors high. Its tail points at the door",Blender,Own work,to make
+landmark_red-mile,The Red Mile,model,Landmarks,3.5,must,1,place:landmark_shade_05,"Lantern Row, floor 250","A straight row of red lamps, easy to follow at speed",Blender,Own work,to make
+landmark_bass-bins,The Bass Bins,model,Landmarks,3.5,must,1,place:landmark_shade_06,"Lantern Row, floor 260",A wall of speakers. Loose parts of your cab will rattle,Blender,Own work,to make
+landmark_kiss,The Kiss,model,Landmarks,3.5,must,1,place:landmark_shade_07,"The Slant, floor 330",The point where the fallen tower touches its neighbour,Blender,Own work,to make
+landmark_sideways-chandelier,The sideways chandelier,model,Landmarks,3.5,must,1,place:landmark_shade_08,"The Slant, floor 228",Still lit. People in the Slant take turns paying for it,Blender,Own work,to make
+landmark_plumb-line,The Plumb Line,model,Landmarks,3.5,must,1,place:landmark_shade_09,"The Slant, floor 250","A weight on a very long wire, hung by residents to show how far the tower has moved this year",Blender,Own work,to make
+place_last-call,Last Call Cabs: garage and office,model,Places,3.5,must,1,place:last_call,"Home. Garage screen, story pictures","Behind a noodle shop. Room to turn a cab round in view, a wall of keys with one empty hook, Nana's desk and window",Blender,Own work,to make
+place_party-terrace,Party terrace,model,Places,3.5,must,1,place:party_terrace,Mission 2,"Lights, trays and rich people, right above the Gorge boards",Blender,Own work,to make
+place_posys-door,Posy's door,model,Places,3.5,must,1,place:posys_door,Her side job,"A small front door behind a very bright board, floor 700",Blender,Own work,to make
+place_middles-bank,Middles Mutual Bank,model,Places,3.5,must,1,place:bank_middles,Mission 3,"Shut, ringing, with the door open",Blender,Own work,to make
+place_tangle-stalls,Tangle Market stalls,model,Places,3.5,must,8,place:tangle_stalls place:tangle_market_gate,Missions 1 and 3,"Eight kinds of stall, hung on cables, plus the north gate. One sells watches",Blender,Own work,to make
+place_flats,Front doors of flats,model,Places,3.5,must,3,place:bennys_flat place:marguerites_flat place:shade_shelter,"Missions 1, 2 and 4","Benny's flat, Marguerite's flat, and the sagging shelter that stops creaking",Blender,Own work,to make
+place_tram-platform,Tramway west platform,model,Places,3.5,must,1,place:tram_platform_west,Mission 1,A busy platform with room to hover,Blender,Own work,to make
+place_choir-hall,Brass Choir rehearsal hall,model,Places,3.5,must,1,place:choir_hall,Mission 4,"Loading door, chairs, music stands, one very large machine",Blender,Own work,to make
+place_paper-tiger,Paper Tiger club front,model,Places,3.5,must,1,place:lantern_row_club,Missions 3 and 4,"The door under the lantern tiger, and its queue",Blender,Own work,to make
+place_middles-stops,Middles stops,model,Places,3.5,must,5,place:noodle_plaza place:nobody_cafe place:bingo_hall place:florist place:memorial,Side jobs,"Plaza, corner café, bingo hall, florist, and the way up to the memorial. Kit pieces with their own signs",Blender,Own work,to make
+place_glassline-stops,Glassline stops,model,Places,3.5,must,6,place:ascendant_lobby place:ascendant_roof place:billboard_ledge place:chapel_of_calm place:ledger_service_door place:ledger_vault,Side jobs,"Lobby, server roof, ledge, Chapel of Calm, service door and vault. Kit pieces with their own signs",Blender,Own work,to make
+place_shade-stops,Shade stops,model,Places,3.5,must,2,place:slant_refuge place:sorrel_clinic,"Side jobs, free flight",The refuge in the Slant and the clinic. Kit pieces with their own signs,Blender,Own work,to make
+place_friendly-garages,Friendly garages,model,Places,3.5,must,4,hiding:garage,Hiding places at reputation 60,"Choir practice, the Members' Entrance, Family Plumbing, Cousin's Garage",Blender,Own work,to make
+room_okafors-kitchen,Mrs. Okafor's Kitchen,model,Places,3.5,must,1,route:MID_NH_A02,Fly through it,"Balcony, stove and bedroom. 3.5 m at its narrowest",Blender,Own work,to make
+room_ticket-hall,The Ticket Hall,model,Places,3.5,must,1,route:MID_TC_A02,Fly through it,Old booking hall under the stopped clock,Blender,Own work,to make
+room_staff-canteen,Staff Canteen,model,Places,3.5,must,1,route:GLA_AP_A03,Fly through it,Two hundred people look up from the same lunch,Blender,Own work,to make
+room_paper-tiger-kitchens,Paper Tiger Kitchens,model,Places,3.5,must,1,route:SHA_LN_A01,Fly through it,"Steam, pans, and cooks who step aside",Blender,Own work,to make
+room_tilted-ballroom,The Tilted Ballroom,model,Places,3.5,must,1,route:SHA_SL_A01,Fly through it,"Thirty degrees off level, with dancers",Blender,Own work,to make
+hidden_nodding-dog,Nodding dog,model,Hidden things and props,2.D,must,1,hidden:dogs,15 places,"One dog, several colours. The head nods",Blender,Own work,to make
+hidden_missing-cat,Missing cat,model,Hidden things and props,2.D,must,3,hidden:cats,12 places,"Asleep, sitting and walking. Jumps in when you hover",Blender,Own work,to make
+hidden_street-sign,Old street sign,model,Hidden things and props,2.D,must,4,hidden:signs,Four places in the Shade,Rusty signs from the old ground-level city,Blender,Own work,to make
+hidden_booster,Pirate booster,model,Hidden things and props,2.D,must,1,hidden:boosters,Six masts,Home-made aerial box with a blinking light,Blender,Own work,to make
+hidden_record-case,Evidence case,model,Hidden things and props,2.D,must,1,hidden:records,17 places,One case for every Line 9 Record,Blender,Own work,to make
+hidden_records_first,Line 9 Records you can find in Act 1,model,Hidden things and props,2.D,must,8,,Case file,"Lunchbox, child's drawing, work badge, last message, cab recorder, lift gauge log, platform photo, witness note",Blender,Own work,to make
+hidden_gap-markers,Daredevil gap markers,model,Hidden things and props,2.D,must,1,hidden:gaps,14 gaps,"Something small that shows a stunt is possible, without spoiling it",Blender,Own work,to make
+prop_watches,Stolen watches,model,Hidden things and props,2.D,must,1,mission:M01,Mission 1,"Forty-one, on the inside of a coat. One goes to the stall",Blender,Own work,to make
+prop_necklace,The Duchess's necklace and a throwing jewel,model,Hidden things and props,2.D,must,2,mission:M02,"Mission 2, Oriel's help",Sparkles at gates,Blender,Own work,to make
+prop_money-bags,Money bags and an alarm bell,model,Hidden things and props,2.D,must,2,mission:M03,Mission 3,"Five bags. One bursts, and the bell goes with it",Blender,Own work,to make
+prop_smoke-bomb,Smoke bomb,model,Hidden things and props,2.D,must,1,,The Twins' help,"Small, round and obvious",Blender,Own work,to make
+prop_lift-regulator,Lift regulator with a tracker,model,Hidden things and props,2.D,must,1,mission:M04,Mission 4,"Large, humming, with one blinking light",Blender,Own work,to make
+prop_soup,Pot of soup,model,Hidden things and props,2.D,must,1,cargo:fragile,Mrs. Okafor's Soup,Sloshes,Blender,Own work,to make
+prop_vase,The vase,model,Hidden things and props,2.D,must,1,,The Vase,Ugly and priceless,Blender,Own work,to make
+prop_crate,Trackable crate,model,Hidden things and props,2.D,must,1,cargo:trackable,Probably Fine,Beeps,Blender,Own work,to make
+prop_piano,Piano,model,Hidden things and props,2.D,must,1,cargo:heavy,The Piano,"Tied to the roof, too big",Blender,Own work,to make
+prop_food-boxes,Food boxes,model,Hidden things and props,2.D,must,1,,Leftovers,"Stacked, with labels in Posy's writing",Blender,Own work,to make
+still_s01_1,Hired 1: the cancelled licence,picture,Story pictures,3.4,must,1,still:S01_hired_1,Mission 1,A tram licence stamped CANCELLED. The photo is under Nana's thumb. Slow push in,"Blender, GIMP",Own work,to make
+still_s01_2,Hired 2: Dell at the window,picture,Story pictures,3.4,must,1,still:S01_hired_2,Mission 1,"From behind, hat in hand, city lights fading down into fog. Slow drift","Blender, GIMP",Own work,to make
+still_s01_3,Hired 3: Nana's desk,picture,Story pictures,3.4,must,1,still:S01_hired_3,Mission 1,Nana filling in the wrong name. A wall of keys and one empty hook. Slow pull back,"Blender, GIMP",Own work,to make
+still_s01_4,Hired 4: the key,picture,Story pictures,3.4,must,1,still:S01_hired_4,Mission 1,"A key dropping into Dell's hand. The Hackney beyond, with Ozzie's boots under it. Only the key moves","Blender, GIMP",Own work,to make
+billboard_ascendant,Ascendant Lift advert,picture,Billboards and signs,2.D,must,1,advertiser:ad_ascendant,Billboards,Calm people floating. WE HOLD YOU UP,"Blender, GIMP",Own work,to make
+billboard_halo-heights,Halo Heights Homes advert,picture,Billboards and signs,2.D,must,1,advertiser:ad_halo_heights,Billboards,"A lawn, a sky, and a price","Blender, GIMP",Own work,to make
+billboard_gleam,Gleam toothpaste advert,picture,Billboards and signs,2.D,must,3,advertiser:ad_gleam,"The Three Smiles, billboards",Three matching mouths. One has a gold tooth,"Blender, GIMP",Own work,to make
+billboard_lather-light,Lather and Light soap advert,picture,Billboards and signs,2.D,must,1,advertiser:ad_lather_light,The Woman with the Soap,She turns to watch you pass. Loops without a join,"Blender, GIMP",Own work,to make
+billboard_soft-landing,Soft Landing Insurance advert,picture,Billboards and signs,2.D,must,1,advertiser:ad_soft_landing,Billboards,"Somebody falling, quite happily","Blender, GIMP",Own work,to make
+billboard_upward-academy,Upward Academy advert,picture,Billboards and signs,2.D,must,1,advertiser:ad_upward_academy,Billboards,Children looking up,"Blender, GIMP",Own work,to make
+billboard_uncle-bao,Uncle Bao's Noodles advert,picture,Billboards and signs,2.D,must,1,advertiser:uncle_bao,Middles,"Noodles, steam, a very proud man","Blender, GIMP",Own work,to make
+billboard_last-call,Last Call Cabs advert,picture,Billboards and signs,2.D,must,1,advertiser:nana,Middles,"Cheap, crooked, and missing a letter","Blender, GIMP",Own work,to make
+billboard_constabulary,Constabulary advert,picture,Billboards and signs,2.D,must,1,advertiser:foreman,Billboards,"Clean, even and slightly wrong","Blender, GIMP",Own work,to make
+billboard_krill,Krill! Krill! Krill! advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio","Pop art with halftone dots, orange and lime",Codex image generation,Check OpenAI's terms,started
+billboard_limbs,Gently Used Limbs advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio","Robot arms, like a catalogue photograph",Codex image generation,Check OpenAI's terms,started
+billboard_second-sky,Second Sky advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio",A sunny meadow peeling off a concrete wall,Codex image generation,Check OpenAI's terms,started
+billboard_big-drop,Big Drop Lotto advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio","Flat casino shapes in red, gold and black",Codex image generation,Check OpenAI's terms,started
+billboard_madame-static,Madame Static advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio",Black and white woodcut with one green eye,Codex image generation,Check OpenAI's terms,started
+billboard_clockwork-pets,Windup and Sons Pets advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio",A clay robot puppy and kitten,Codex image generation,Check OpenAI's terms,started
+billboard_wanted,Wanted picture frame,picture,Billboards and signs,2.D,must,1,wanted:frame,From Heat level 3,"A frame that holds your real cab, with its colours, sign and plate, and a glitch on the way in and out","Blender, GIMP",Own work,to make
+billboard_broken,Broken board,picture,Billboards and signs,2.D,must,2,,Shade,"Dead stripes and flicker, laid over any advert",Engine,Own work,to make
+sign_neon,Neon and shop signs,picture,Billboards and signs,2.D,must,40,,Middles and Shade,"Noodles, repairs, rooms, pawn, bingo. Shapes and pictures more than words. The count is a guess","Blender, GIMP",Own work,to make
+sign_place-names,Named signs,picture,Billboards and signs,2.D,must,20,,"Stops, booths and shops",The names in the map data. Words stay separate from pictures so they can be translated,"Blender, GIMP",Own work,to make
+texture_materials,Shared materials,picture,Billboards and signs,2.D,must,25,,Every model,"Painted metal, bare metal, rust, wet wall, glass, concrete, cloth, neon tube. The count is a guess","Blender, or a public-domain library","Own work, or public domain with a record",to make
+sky_sets,Sky and light setups,picture,Billboards and signs,2.D,must,6,,All three layers,"Day, dusk, night, rain, fog and deep Shade",Engine,Own work,to make
+icon_heat-id,"Heat ring, wanted poster and mood",picture,Screen art,2.6,must,3,,In flight,Heat has numbers as well as colour,"Blender, GIMP",Own work,to make
+icon_flight,"Boost, damage outline, height, warning, boxed-in ring",picture,Screen art,2.6,must,7,,In flight,"One damage outline for each of the three cabs, and one each of the rest","Blender, GIMP",Own work,to make
+icon_minimap,Mini-map marks,picture,Screen art,2.4,must,14,,In flight and city map,"A different shape for each police unit, never only a colour. Also hiding kinds, stops, booths, gates and garages","Blender, GIMP",Own work,to make
+icon_route,"Route ribbon, turn arrows and compass",picture,Screen art,2.4,must,3,,GPS,"A soft line in the air, with arrows that tilt for climbs and drops","Blender, GIMP",Own work,to make
+icon_accessories,Accessory icons,picture,Screen art,2.D,must,18,icons:accessories,"In flight, garage",One for each accessory,"Blender, GIMP",Own work,to make
+icon_achievements,Achievement icons,picture,Screen art,2.D,can wait,60,icons:achievements,Steam and the progress screen,"Thirty, each with a locked version","Blender, GIMP",Own work,to make
+icon_controls,Button pictures,picture,Screen art,2.1,must,30,,Every screen,"Controller, Steam Deck and keyboard. Look for a free set first","Free-licence set, GIMP",Check before use,to make
+icon_menus,Menu and garage icons,picture,Screen art,2.8,must,20,,"Garage, job board, settings","Upgrade tracks, job types, factions, pay. The count is a guess","Blender, GIMP",Own work,to make
+icon_stations,Station logos,picture,Screen art,2.D,must,6,icons:stations,Radio display,One for each Act 1 station,"Blender, GIMP",Own work,to make
+portrait_fares,Passenger portraits,picture,Screen art,2.D,must,6,portrait:benny portrait:oriel portrait:lindqvist_twins portrait:big_lull portrait:posy,"Wanted poster, mirror, job offers, billboards","Benny, Oriel, Astrid, Anders, Lull and Posy. Rendered from the models. The game does the blur","Blender, GIMP",Own work,to make
+portrait_callers,Caller portraits,picture,Screen art,2.D,can wait,3,,Subtitles and calls,"Nana, Ozzie and Varga. A police badge would do for Varga, who is not seen yet","Blender, GIMP",Own work,to make
+map_city,City map pictures,picture,Screen art,2.8,must,4,,City map screen,"One for each open layer and one side view, redrawn from the map data","Blender, GIMP",Own work,to make
+logo_title,Game logo and title screen,picture,Screen art,2.D,can wait,2,,Title,"The name in the game's own lettering, over the city","Blender, GIMP",Own work,to make
+font_display,Sign lettering,picture,Screen art,2.6,must,1,,"Titles, signs, meter","Must include accents, and allow use in a game you sell",Choose a free font,Check before use,to make
+font_body,Reading font,picture,Screen art,2.6,must,1,,"Subtitles, menus",Very readable on a 7-inch screen,Choose a free font,Check before use,to make
+paint_patterns,Paint patterns,picture,Screen art,2.8,must,6,look:pattern,"Garage, Paint tab","Checks, stripes, flames, circuit, faction and rain streaks","Blender, GIMP",Own work,to make
+paint_finishes,Paint finishes,picture,Screen art,2.8,must,6,look:finish,"Garage, Paint tab","Matte, gloss, chrome, rust, pearlescent and colour-shift. Scratches show bare metal under all of them",Engine,Own work,to make
+paint_faction,Faction badges and paint,picture,Screen art,2.D,can wait,4,,Reputation 80 reward,"Brass Choir, Understory, Velvet Table and Lowtide","Blender, GIMP",Own work,to make
+paint_door-slogans,Door slogans,picture,Screen art,2.D,can wait,8,,"Garage, Paint tab",Short jokes for the passenger door. The words are not written yet,"Blender, GIMP",Own work,to make
+effect_thrusters,Thruster glow and boost,effect,Effects,2.D,must,3,,Every cab,"Teal flame that stretches with speed, coughs when damaged",Engine,Own work,to make
+effect_smog,Smog and trails,effect,Effects,2.D,must,1,,"Shade edges now, the Sump later","Thick, slow, and torn open behind anything fast. A trail closes in 4 seconds",Engine,Own work,to make
+effect_fog-below,Fog that hides the ground,effect,Effects,2.D,must,1,,All layers,"The city fades away below you, with lights glowing through",Engine,Own work,to make
+effect_rain,Rain,effect,Effects,2.D,must,1,,"Middles, Shade","Clean higher up, grey lower down. Drips on the camera are optional",Engine,Own work,to make
+effect_steam,Steam,effect,Effects,2.D,must,2,,"Vents, kitchens, chimneys","Thick enough to hide in, and a thin one for looks",Engine,Own work,to make
+effect_damage,"Sparks, smoke and flames",effect,Effects,2.D,must,3,damage:effects,Cab below half health,"Sparks from 49%, smoke from 24%, flames from 9%",Engine,Own work,to make
+effect_smoke-screen,Smoke pot and smoke bomb,effect,Effects,2.D,must,1,,"Accessory, the Twins' help",Blocks sight for 4 seconds,Engine,Own work,to make
+effect_scan,Scanner light and pulse,effect,Effects,2.D,must,2,,"Gates, drones, pulse horn","A sweeping sheet, and a ring that spreads 40 m",Engine,Own work,to make
+effect_falling-cash,Falling banknotes,effect,Effects,2.D,must,1,spawn:falling_cash,Mission 3,"A cloud of notes, ten of them worth catching",Engine,Own work,to make
+effect_rubbish,Falling rubbish,effect,Effects,2.D,must,1,,Chute 7,Falls every minute. Light things only,Engine,Own work,to make
+effect_glint,Glint on hidden things,effect,Effects,2.D,must,1,,Every hidden thing,"Small, and only when close",Engine,Own work,to make
+effect_underglow,Underglow,effect,Effects,2.8,can wait,1,look:underglow,"Garage, Paint tab",Coloured light under the cab,Engine,Own work,to make
+effect_speed,Speed lines and camera shake,effect,Effects,2.D,must,2,,"Boost, falls and hits",Must switch off in the comfort settings,Engine,Own work,to make
+effect_lift-flicker,Lift flicker,effect,Effects,2.D,must,1,,"Mission 4, lift failures",Lights dip and every vehicle drops a little,Engine,Own work,to make
+effect_wet-lens,Lens glow and outline,effect,Effects,2.A,must,2,,Whole picture,The cel-shaded outline and the glow from neon,Engine,Own work,to make
+voice_nana,Nana Quill,voice,Voices,3.4,must,76,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_dell,Dell Marrow,voice,Voices,3.4,must,84,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
+voice_tick,Tick,voice,Voices,3.4,must,101,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,33,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
+voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Police radio, then a loudhailer. Four lines, and one of them matters most. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
+voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
+voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_oriel,Madame Oriel Vance,voice,Voices,3.4,must,29,speaker:oriel,Fares,Grand accent that slips when she is frightened. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_astrid,Astrid Lindqvist,voice,Voices,3.4,must,28,speaker:astrid,Fares,Flat and controlled. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_anders,Anders Lindqvist,voice,Voices,3.4,must,23,speaker:anders,Fares,Loud and delighted. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_big-lull,Big Lull,voice,Voices,3.4,must,28,speaker:big_lull,Fares,Very low and gentle. His singing is a separate song. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_posy,Posy,voice,Voices,3.4,must,22,speaker:posy,Fares,"Low and close, with a party behind her when she rings. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ledger-news,Ledger FM newsreader,voice,Voices,3.4,must,27,speaker:ledger_news,Radio,Clean broadcast. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_adstream,Adstream,voice,Voices,3.4,must,1,speaker:adstream,Radio,Bright and clipped. One line. Recipe in doc 12.,Piper,Check this exact voice,to make
+voice_uncle-bao,Uncle Bao,voice,Voices,3.4,must,17,speaker:uncle_bao,Radio,Cheap microphone and kitchen noise. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_tramline-host,Tramline host,voice,Voices,3.4,must,23,speaker:tramline_host,Radio,Station loudspeaker. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_dj-moth,DJ Moth,voice,Voices,3.4,must,11,speaker:dj_moth,Radio,Whisper with a deep echo. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_understory-host,Radio Understory host,voice,Voices,3.4,must,27,speaker:understory_host,Radio,Pirate static. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_ad-ascendant,Ascendant Lift advert voice,voice,Voices,3.4,must,2,speaker:ad_ascendant,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
+voice_ad-halo-heights,Halo Heights advert voice,voice,Voices,3.4,must,2,speaker:ad_halo_heights,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
+voice_ad-gleam,Gleam advert voice,voice,Voices,3.4,must,2,speaker:ad_gleam,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
+voice_ad-lather-light,Lather and Light advert voice,voice,Voices,3.4,must,2,speaker:ad_lather_light,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
+voice_ad-soft-landing,Soft Landing advert voice,voice,Voices,3.4,must,2,speaker:ad_soft_landing,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
+voice_ad-upward-academy,Upward Academy advert voice,voice,Voices,3.4,must,2,speaker:ad_upward_academy,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
+voice_commuter,Commuter,voice,Voices,3.4,must,5,speaker:commuter,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
+voice_tourist,Tourist,voice,Voices,3.4,must,5,speaker:tourist,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
+voice_newlyweds,Newlyweds,voice,Voices,3.4,must,5,speaker:newlyweds,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
+voice_shopper,Shopper,voice,Voices,3.4,must,5,speaker:shopper,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
+voice_student,Student,voice,Voices,3.4,must,5,speaker:student,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
+voice_nervous-flyer,Nervous flyer,voice,Voices,3.4,must,5,speaker:nervous_flyer,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
+voice_off-duty-officer,Off-duty officer,voice,Voices,3.4,must,5,speaker:off_duty_officer,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
+voice_chatterbox,Chatterbox,voice,Voices,3.4,must,5,speaker:chatterbox,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
+voice_gps-standard,GPS: Standard,voice,Voices,3.4,must,126,speaker:gps_standard,GPS,Plain and patient. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-executive,GPS: Executive,voice,Voices,3.4,must,126,speaker:gps_executive,GPS,Smooth and a little superior. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-night-shift,GPS: Night Shift,voice,Voices,3.4,must,126,speaker:gps_night_shift,GPS,Tired. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-old-hand,GPS: Old Hand,voice,Voices,3.4,must,126,speaker:gps_old_hand,GPS,Has driven this road before. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-budget,GPS: Budget,voice,Voices,3.4,must,126,speaker:gps_budget,GPS,"Cheap robot, on purpose. Includes 107 numbers and joining words. Recipe in doc 12.",eSpeak NG,Check before use,to make
+voice_audition,Voice audition,voice,Voices,2.B,must,37,,Before any final line,"A few lines for every voice on this list, starting with Dell, Nana, Tick and Varga. Then lock the recipes","Kokoro, Piper, eSpeak NG",Check each voice,to make
+song_test,Music test,song,Music,2.C,must,9,,Chooses the tool,"The same three songs from three tools: Noodle Heights 88, Lantern Bass and Halo Classical. Pick by ear","Suno, Lyria, ACE-Step","Check the tool, keep the receipt",to make
+song_ledger-fm,Ledger FM songs,song,Music,2.C,must,6,station:ledger_fm,Glassline radio,Clean electronic,Winner of the music test,"Check the tool, keep the receipt",to make
+song_adstream,Adstream songs,song,Music,2.C,must,6,station:adstream,Glassline radio,Techno made from jingles. Every song turns out to be an advert,Winner of the music test,"Check the tool, keep the receipt",to make
+song_noodle-heights-88,Noodle Heights 88 songs,song,Music,2.C,must,6,station:noodle_heights_88,Middles radio,Funk and soul,Winner of the music test,"Check the tool, keep the receipt",to make
+song_tramline,Tramline songs,song,Music,2.C,must,6,station:tramline,Middles radio,"Old favourites, newly written",Winner of the music test,"Check the tool, keep the receipt",to make
+song_lantern-bass,Lantern Bass songs,song,Music,2.C,must,6,station:lantern_bass,Shade radio,Heavy club music,Winner of the music test,"Check the tool, keep the receipt",to make
+song_radio-understory,Radio Understory songs,song,Music,2.C,must,6,station:radio_understory,Shade radio,Dub and hip-hop,Winner of the music test,"Check the tool, keep the receipt",to make
+song_station-jingles,Station jingles,song,Music,2.C,must,6,jingles:stations,Between songs,One short jingle for each station,Winner of the music test,"Check the tool, keep the receipt",to make
+song_lull-solo,Big Lull's song,song,Music,2.C,must,1,,"Mission 4, Rehearsal","He sings without noticing, for about 45 seconds. Works alone and stops cleanly at any bump",Winner of the music test,"Check the tool, keep the receipt",to make
+song_choir,Brass Choir rehearsing,song,Music,2.C,must,1,,"Rehearsal hall, Pipeworks","A choir with brass, heard through a wall. B flat",Winner of the music test,"Check the tool, keep the receipt",to make
+song_chase,Chase music,song,Music,2.C,must,1,,Fades in during every chase. Has its own off switch,"Builds in layers as Heat rises, and drops away while you hide",Winner of the music test,"Check the tool, keep the receipt",to make
+song_title,Title music,song,Music,2.C,decide,1,,Title and garage,The docs do not say whether the title and garage have music or just the radio,Winner of the music test,"Check the tool, keep the receipt",to make
+sound_engine_hackney,Hackney engine,sound,Cab sounds,2.E,must,4,engine:hackney,Always,"Heavy and patched. Idle, cruise, strain and boost, blended by speed","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_engine_wasp,Wasp engine,sound,Cab sounds,2.E,must,4,engine:wasp,Always,Thin and angry,"Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_engine_brick,Brick engine,sound,Cab sounds,2.E,must,4,engine:brick,Always,"Slow, deep and stubborn","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_engine_changes,"Damaged, smoggy and weak-lift engine",sound,Cab sounds,2.E,must,4,,"Damage, smog, lift trouble","A cough, a rattle, a choke and a sinking groan, laid over any engine","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_cab_controls,Cab switches,sound,Cab sounds,2.E,must,8,,Always,"Lights on and off, going dark, starting up, door open and shut, drift, clamp down, let go","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_cab_horns,Horns,sound,Cab sounds,2.E,must,4,look:horn,Press the left stick,"One for each cab, and the horn that sings, which Big Lull leaves behind","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_cab_warning,Collision warning,sound,Cab sounds,2.E,must,1,,1.5 seconds before a hit,Comes from the side of the danger. Never annoying,"Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_hit,Hits and scrapes,sound,Cab sounds,2.E,must,12,damage:sounds,Crashes,"Light, medium and hard, against metal, glass, cloth and another vehicle","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_damage_stages,Damage sounds,sound,Cab sounds,2.E,must,6,damage:stages,As health falls,"Loose panel, rattle, sparks, coughing thruster, flames and alarm","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_accessories,Accessory sounds,sound,Cab sounds,2.E,must,10,,When used,"Smoke, decoy, grapple, pulse, cushion, plate, ghost lights, clamp, second wind, and an empty click","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_wind,Wind on the cab,sound,Cab sounds,2.E,must,3,,By speed,"Slow, fast and falling","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_tick,Tick's chimes,sound,Cab sounds,2.E,must,6,,"Heat, ID, pay",Small and disapproving. Includes the unhappy switch-on chime in the first story picture,"Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_siren_wrench,Wrench siren and engine,sound,Police sounds,2.E,must,2,siren:wrench,Heat level 1 up,Old-fashioned two-note. Known by ear from behind,"Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_siren_snake,Snake siren and engine,sound,Police sounds,2.E,must,2,siren:snake,Heat level 3 up,"High, sliding and fast","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_drip,Drip hum and ping,sound,Police sounds,2.E,must,2,siren:drip,Heat level 3 up,A drip and a ping. Quicker when it is close,"Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_police-radio,Radio crackle and loudhailer,sound,Police sounds,2.E,must,3,,Foreman and Varga lines,"On, off, and an echo through alleys","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_scan,Scanner gate and camera,sound,Police sounds,2.E,must,5,,Gates and cameras,"Hum, pass, warning, alarm, and a camera turning","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_boxed-in,"Being boxed in, caught, and escaped",sound,Police sounds,2.E,must,3,,Chases,"Rising tension, a clunk, and relief","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_middles,Middles background,sound,City sounds,2.E,must,3,ambient:middles,Middles,"Kitchens, neighbours, washing. Day, night and quiet","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_glassline,Glassline background,sound,City sounds,2.E,must,3,ambient:glassline,Glassline,"Clean hum, distant announcements, lifts","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_shade,Shade background,sound,City sounds,2.E,must,3,ambient:shade,Shade,"Drips, pipes, bass through walls, one slow heartbeat","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_tower-hum,Lift grid hum,sound,City sounds,2.E,must,2,,"Everywhere, loudest at Ascendant Plaza","Steady, and stuttering for lift trouble","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_traffic,Traffic,sound,City sounds,2.E,must,8,,Everywhere,"Small, large, bike, bus, hauler, tram, horns and a near miss","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_trams,Trams at the Star,sound,City sounds,2.E,must,3,,Tramway Cross,"Sparks, bell and brake. Heard before it is seen","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_crowds,Crowds,sound,City sounds,2.E,must,6,,"Markets, platforms, hiding crowds","Busy, party, dancing, workers, gasp and scatter. No clear words","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_landmarks,Landmark sounds,sound,City sounds,2.E,must,9,,At each landmark,"Neon buzz, scale creak, Ticker, soap jingle, Wheel creak, Heart, Organ, Bass Bins, Slant groan","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_weather,"Rain, steam and smog",sound,City sounds,2.E,must,4,,Weather,"Light rain, heavy rain, steam and thick air","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_moving-parts,"Compactor, shutters and lifts",sound,City sounds,2.E,must,5,,"Chutes, gaps and freight lifts",Always warn before they shut,"Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_rubbish,Falling rubbish,sound,City sounds,2.E,must,1,,Chute 7,"Listen first, then go","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_flicker,The lift failing,sound,City sounds,2.E,must,1,,Mission 4,"Four seconds. Everything stops humming, then comes back","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_m01,Mission 1 sounds,sound,Mission and screen sounds,2.E,must,2,,First Fare,"Forty-one watches ticking, and an angry stallholder with no words","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_m02,Mission 2 sounds,sound,Mission and screen sounds,2.E,must,2,,Smooth Ride,"Jewels chiming, and a far-off alarm","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_m03,Mission 3 sounds,sound,Mission and screen sounds,2.E,must,4,,The Withdrawal,"Bank bell, bag bursting, a caught banknote, and Anders's little gun","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_m04,Mission 4 sounds,sound,Mission and screen sounds,2.E,must,4,,Heavy Load,"Springs groaning, the machine's hum, tracker beep, and the shelter creaking until it stops","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_cargo,Cargo sounds,sound,Mission and screen sounds,2.E,must,4,,Package jobs,"Slosh, crate beep, piano strings, food boxes","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_passengers,Passenger noises,sound,Mission and screen sounds,2.E,must,8,,Everybody aboard,"Gasp, scream, laugh, snore, camera, bags, seat belt, door thump. Voices with lines need their own gasps from their own recipe","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_hidden,Hidden thing sounds,sound,Mission and screen sounds,2.E,must,6,,When near and when found,"A different hint for each kind: nod, purr, creak, static, paper and whoosh","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_radio-tuning,Radio tuning and static,sound,Mission and screen sounds,2.E,must,3,,Changing station,Also weak signal at the edge of a layer,"Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_screens,Menu sounds,sound,Mission and screen sounds,2.E,must,10,,Every screen,"Move, choose, back, error, offer, buy, paint, repair, rank up, achievement","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_money,Pay and results,sound,Mission and screen sounds,2.E,must,3,,End of a job,"Meter ticking up, bonus, and a sad small coin","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_gps,GPS chime,sound,Mission and screen sounds,2.E,must,2,,GPS,"New route, and arrived","Free-licence library or own recording, FFmpeg",Check each source,to make
