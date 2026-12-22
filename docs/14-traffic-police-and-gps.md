@@ -43,6 +43,27 @@ In split screen, each player gets half.
 - Appears and disappears only out of view or beyond 800 m.
 - One vehicle in ten in the Middles is another cab, and one in twenty elsewhere above the Sump.
 
+## Giants
+
+First draft, not tested. Enormous slow freighters that supply the city: container carriers, tankers, transporters and flying depots. They are to ordinary traffic what a container ship is to a rowing boat.
+
+| | Ordinary traffic | Giants |
+|---|---|---|
+| **Length** | Up to 14 m | 28 to 56 m |
+| **Width and height** | Up to 3.5 × 4 m | 7–14 × 6–16 m |
+| **Speed** | The lane's limit | 40 km/h |
+| **Within 800 m of you** | Hundreds | 3 at most. 2 on the Steam Deck |
+
+- **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide routes about 40 m above the ring-road lanes of the Glassline, Middles and Shade, and along main canyons at least 60 m wide. The map does not have these routes yet.
+- **They never swerve or stop,** not for you, and not for sirens. A deep horn sounds when you are 5 seconds from hitting one.
+- **Hitting one is like hitting a building.** It does not notice.
+- **Delivery drones** stream off the depots to nearby windows and back, 12 around each one. They dodge you, and hitting one only scratches the cab.
+- **You see them coming.** Rows of slow red lights show through fog long before the shape does.
+- **Hiding underneath** works as it does for any [hauler](02-gameplay-systems.md#escaping-and-hiding), with room for more than one cab.
+- **A moving wall.** They block sight, searchlights and scanners, so putting one between you and the police is a real escape.
+- **Gaps between the cargo** are wide enough to fly through on some of them, for those who dare.
+- **In split screen** both players see the same giants.
+
 ## Lane markers
 
 First draft, not tested. Holograms floating in the air show where the lanes are and which way they go. The city puts them there, so everyone sees them, unlike the GPS ribbon, which is only yours.

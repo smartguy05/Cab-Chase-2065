@@ -1,6 +1,6 @@
 # 23 Milestone 1 asset list
 
-Everything to make for Act 1. First draft: 316 rows, in `content/assets.csv`. The rows marked `started` have a first draft, and nothing is final.
+Everything to make for Act 1. First draft: 317 rows, in `content/assets.csv`. The rows marked `started` have a first draft, and nothing is final.
 
 **To use it,** open the asset list page, kept in `review-site/assets/`. It has filters, ticks and notes. After changing the list, run `python3 review-site/assets/build.py` and publish the page again. Notes stay with their rows.
 
@@ -8,7 +8,7 @@ All of it is made on your computer, except songs, which may come from an online 
 
 | Kind | Rows | Pieces |
 |---|---|---|
-| Models | 162 | 469 |
+| Models | 163 | 472 |
 | Pictures, icons, fonts and paint | 46 | 324 |
 | Effects, made in the engine | 15 | 23 |
 | Sounds | 41 | 179 |
@@ -28,7 +28,7 @@ Counts for the building kits, shop signs, materials and menu icons are guesses u
 
 ## Not needed yet
 
-13 rows are marked "can wait": dashboard ornaments and seat covers, impounded cars, wall clamp, echo map and second wind, lift stabiliser, Stopper and Plunger, small clutter, achievement icons, caller portraits, game logo and title screen, faction badges and paint, door slogans, underglow.
+14 rows are marked "can wait": giants, dashboard ornaments and seat covers, impounded cars, wall clamp, echo map and second wind, lift stabiliser, Stopper and Plunger, small clutter, achievement icons, caller portraits, game logo and title screen, faction badges and paint, door slogans, underglow.
 
 - **Left off completely:** the other four cabs, the Halo, the Sump, Tolliver, Roe, and everyone first met after mission 4. Varga is only a voice in Act 1.
 - **The garage must show the other four cabs as not available yet.** Somebody who plays side jobs for long enough could reach the rank or reputation for the Niner or the Longboat before there is a model for them.

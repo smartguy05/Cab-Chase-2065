@@ -49,6 +49,7 @@ traffic_rubbish-barge,Rubbish barge,model,Traffic,2.D,must,1,traffic:11,"Shade, 
 traffic_delivery-drones,Delivery drones,model,Traffic,2.D,must,1,traffic:12,Glassline,Tiny parcels in a swarm,Blender,Own work,to make
 traffic_hauler-loads,Hauler loads,model,Traffic,2.D,must,6,,Six named haulers,"Noodle flour, melons, tram parts, armoured cash box, rolled-up billboard, and Ascendant servers",Blender,Own work,to make
 traffic_sports-cars,Sports cars,model,Traffic,2.D,must,2,,Glassline,"Lancet, a red courier racer, and Vesper, a purple car with tall fins. First drafts in tools/vehicles/highline",Blender,Own work,started
+traffic_giants,Giants,model,Traffic,2.D,can wait,3,,Freight ways in all three layers,"Sky freighters 28 to 56 m long: container carrier, tanker and flying depot, each with a far-away version. One is enough to start",Blender,Own work,to make
 traffic_far-away,Far-away traffic,model,Traffic,2.D,must,12,,150 to 800 m away,"A very simple version of each, for speed",Blender,Own work,to make
 traffic_far-lights,Streams of lights,model,Traffic,2.D,must,1,,Beyond 800 m,Moving lights only,Engine,Own work,to make
 person_benny,Benny Two-Coats,model,People,2.D,must,1,character:benny,"Mission 1, side jobs","Always overdressed, two coats, forty-one watches inside them",Blender,Own work,to make

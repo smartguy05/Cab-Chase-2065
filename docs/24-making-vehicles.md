@@ -12,7 +12,7 @@ First draft, not tested. The [Hackney example](../tools/vehicles/example/) follo
 | Adding a cab's numbers through a [pack](16-technical-plan.md#packs-mods-and-extra-content) | From build step 2.1 |
 | Adding a new 3D model through a pack | After milestone 1, once it has been tried in the chosen engine |
 
-Vehicles made now are not wasted: we can bring good ones into the game ourselves. The pack layout may still change a little, and new police units need a change to the game, so this guide covers only cabs and traffic.
+Vehicles made now are not wasted: we can bring good ones into the game ourselves. The pack layout may still change a little, and new police units need a change to the game, so this guide covers only cabs, traffic and giants.
 
 ## Quick start
 
@@ -48,6 +48,8 @@ my_pack/
       view_front.png        pictures for checking
 ```
 
+Giants follow the same layout as traffic.
+
 **`vehicle.json`:**
 
 ```json
@@ -66,7 +68,7 @@ my_pack/
 ```
 
 - `id` is the folder's name, in small letters, digits and `_`.
-- `kind` is `cab` or `traffic`.
+- `kind` is `cab`, `traffic` or `giant`.
 - `size_m` is width, height, length.
 - `layers` is where traffic flies: `halo`, `glassline`, `middles`, `shade`, `sump`.
 - `sources` lists anything you did not make yourself, with its licence. Empty is best.
@@ -92,6 +94,26 @@ my_pack/
 
 **Keep it original.** Styles and periods are free to use, such as a 1940s sedan. Do not copy a vehicle from a film, game, toy or real maker, or use their names, badges or markings. Never give an AI somebody else's picture and ask for the same thing.
 
+## Giants
+
+Slow freighters, two to four times the size of the largest ordinary traffic. How they fly is in the [traffic doc](14-traffic-police-and-gps.md#giants).
+
+- **Make it feel huge with small things.** Size only shows next to something you know: doors, railings, ladders, windows with lights on, a tiny crew cabin. Without those it looks like a toy close up.
+- **One simple outline, repeated cargo.** A long spine with rows of containers, tanks or crates. Build one crate and repeat it in a few colours.
+- **Think of a ship, not a lorry:** a bridge high at one end, cranes, decks and a deep hull.
+- **Many small thrusters** in long rows underneath, not four big ones.
+- **Rows of red lights** along the edges and corners, using `glow_tail`, so it can be seen in fog.
+- **Look at it from below.** The player often flies underneath, and may hide there, so give the belly pipes, hatches and lamps. Add a picture called `view_below.png`.
+- **Drone docks:** leave open bays or landing pads for delivery drones. Do not put flying drones in the model, because the game adds them. A drone is a separate vehicle of kind `traffic`, about 0.8 to 1.2 m wide.
+- **Leave a gap at least 6 m wide and 5 m high** through the cargo if you want players to fly through it.
+
+| Idea | Layer | What you notice first |
+|---|---|---|
+| Container carrier | Middles, Shade | A wall of mismatched crates with a tiny lit bridge |
+| Tanker | Shade | Three huge round tanks, dripping |
+| Flying depot | Glassline, Middles | A hive with drones coming and going from every side |
+| Vehicle transporter | Middles | Two open decks of brand new cars, locked in rows |
+
 ## Size
 
 1 unit is 1 metre. These are the limits that the checker uses.
@@ -100,6 +122,7 @@ my_pack/
 |---|---|---|---|
 | **Cab** | 1.4–2.8 m | 1.4–2.5 m | 4–8 m |
 | **Traffic** | 0.8–3.5 m | 0.8–4 m | 1.8–14 m |
+| **Giant** | 7–14 m | 6–16 m | 28–56 m |
 
 - **Height decides which gaps a cab can use.** It rolls onto its side to pass through a slot, so a cab under 2.2 m high fits a normal slot, and under 1.8 m wide and high fits the Wasp's.
 - **Alleys are 8 to 12 m wide,** and lanes are about 12 m wide and 8 m high.
@@ -123,6 +146,8 @@ my_pack/
 | Cab | 120,000 | 60,000–100,000 |
 | Traffic, close up | 20,000 | 8,000–15,000 |
 | Traffic, far away | 1,500 | 500–1,000 |
+| Giant, close up | 60,000 | 30,000–50,000 |
+| Giant, far away | 4,000 | 1,500–3,000 |
 
 Up to 80 close vehicles and 500 far ones are drawn at once on a PC, which is why traffic has to be so much lighter. The far-away model needs only the outline, the main colour and the lights.
 
@@ -187,14 +212,14 @@ Read docs/24-making-vehicles.md and tools/vehicles/example/vehicles/hackney/buil
 Make one new vehicle in the pack at PACK_FOLDER. Create the pack from the
 example if it is not there. Change nothing in this repository.
 
-Kind: TRAFFIC OR CAB
+Kind: TRAFFIC, GIANT OR CAB
 Idea: WHO DRIVES IT, WHAT FOR, AND THE ONE THING YOU NOTICE FIRST
 Layer: WHERE IT FLIES
 Size: WIDTH x HEIGHT x LENGTH in metres
 
 It has no wheels. The design is original, with no real brands and no words.
 Write build.py so that it makes the .blend, the .glb, the far-away model if it
-is traffic, and pictures from the front, back and side.
+is traffic or a giant, and pictures from the front, back and side.
 Run it with:
 /snap/blender/current/blender -b --factory-startup -P tools/vehicles/run_build.py -- BUILD_SCRIPT OUTPUT_FOLDER
 After each run, open all three pictures and list what looks wrong: floating

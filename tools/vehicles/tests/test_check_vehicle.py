@@ -47,6 +47,20 @@ class Pack(unittest.TestCase):
 
     def test_good_cab(self): self.assertEqual(self.problems(), [])
     def test_good_traffic(self): self.traffic(); self.assertEqual(self.problems(), [])
+    def giant(self, k=8, tall=8):
+        self.traffic(); self.info.update(kind='giant', size_m=[2.0 * k / 2, 1.6 * tall / 1, 5.0 * k])
+        grow = lambda v: [v[0] * k, v[1] * tall, v[2] * k / 2]
+        self.parts = [(m, t, grow(a), grow(b)) for m, t, a, b in self.parts]; self.simple = [(m, t, grow(a), grow(b)) for m, t, a, b in self.simple]
+
+    def test_good_giant(self): self.giant(); self.assertEqual(self.problems(), [])
+    def test_giant_may_have_more_detail(self): self.giant(); self.parts[0] = ('paint_main', 55000, *self.parts[0][2:]); self.simple[0] = ('paint_main', 3000, *self.simple[0][2:]); self.assertEqual(self.problems(), [])
+    def test_giant_too_small(self): self.giant(k=4); self.has('long')
+    def test_giant_too_long(self): self.giant(k=13); self.has('long')
+    def test_giant_needs_simple_model(self): self.giant(); del self.info['simple_model']; self.has('simple_model')
+    def test_giant_needs_layers(self): self.giant(); del self.info['layers']; self.has('layers')
+    def test_giants_are_two_to_four_times_the_largest_traffic(self):
+        for i in (0, 2):
+            most = cv.KINDS['traffic']['size'][i][1]; self.assertEqual(cv.KINDS['giant']['size'][i], (2 * most, 4 * most))
     def test_wrong_size(self): self.info['size_m'] = [2.0, 1.6, 6.0]; self.rows = [ROW.replace(',5.0,,', ',6.0,,')]; self.has('long')
     def test_centimetres(self): self.scale = [100, 100, 100]; self.has('long')
     def test_node_scale_is_counted(self): self.scale = [2, 1, 1]; self.has('long')

@@ -10,8 +10,10 @@ STATS = ('speed', 'acceleration', 'handling', 'toughness', 'low_profile')
 LAYERS = ('sump', 'shade', 'middles', 'glassline', 'halo')
 # First draft, not tested. Smallest and largest width, height and length in metres, then the most triangles
 KINDS = {'cab': {'size': ((1.4, 2.8), (1.4, 2.5), (4.0, 8.0)), 'triangles': 120000, 'materials': ('paint_main', 'glass', 'glow_head', 'glow_tail', 'glow_thruster', 'glow_sign')},
-         'traffic': {'size': ((0.8, 3.5), (0.8, 4.0), (1.8, 14.0)), 'triangles': 20000, 'materials': ('paint_main', 'glow_head', 'glow_tail', 'glow_thruster')}}
-SIMPLE_TRIANGLES, STAT_TOTAL, SIZE_ERROR = 1500, 26, 0.05
+         'traffic': {'size': ((0.8, 3.5), (0.8, 4.0), (1.8, 14.0)), 'triangles': 20000, 'materials': ('paint_main', 'glow_head', 'glow_tail', 'glow_thruster')},
+         'giant': {'size': ((7.0, 14.0), (6.0, 16.0), (28.0, 56.0)), 'triangles': 60000, 'materials': ('paint_main', 'glow_head', 'glow_tail', 'glow_thruster')}}
+SIMPLE_TRIANGLES = {'cab': 1500, 'traffic': 1500, 'giant': 4000}
+STAT_TOTAL, SIZE_ERROR = 26, 0.05
 WORDS = ('wide', 'high', 'long')
 
 
@@ -60,7 +62,7 @@ def limit_problems(kind, size):
 
 
 def model_problems(kind, size, path, simple=False):
-    tris, boxes = read_glb(path); most = SIMPLE_TRIANGLES if simple else KINDS[kind]['triangles']; out = []
+    tris, boxes = read_glb(path); most = SIMPLE_TRIANGLES[kind] if simple else KINDS[kind]['triangles']; out = []
     lo = [min(b[0][i] for b in boxes.values()) for i in range(3)]; hi = [max(b[1][i] for b in boxes.values()) for i in range(3)]
     real = (hi[1] - lo[1], hi[2] - lo[2], hi[0] - lo[0])
     for have, want, w in zip(real, size, WORDS):
@@ -97,12 +99,12 @@ def check_vehicle(folder, pack_id, rows):
     for key, simple in (('model', False), ('simple_model', True)):
         name = d.get(key)
         if simple and name is None:
-            if kind == 'traffic': out.append('traffic needs a simple_model for far away')
+            if kind != 'cab': out.append(f'{kind} needs a simple_model for far away')
         elif not isinstance(name, str) or Path(name).name != name: out.append(f'{key} must be the name of a file in the same folder')
         else:
             try: out += model_problems(kind, size, folder / name, simple)
             except ValueError as e: out.append(str(e))
-    if kind == 'traffic' and not (d.get('layers') and isinstance(d['layers'], list) and all(x in LAYERS for x in d['layers'])): out.append(f"layers must be one or more of: {', '.join(LAYERS)}")
+    if kind != 'cab' and not (d.get('layers') and isinstance(d['layers'], list) and all(x in LAYERS for x in d['layers'])): out.append(f"layers must be one or more of: {', '.join(LAYERS)}")
     if kind == 'cab':
         full = f'{pack_id}:{folder.name}'; row = next((r for r in rows if r.get('id') == full), None)
         if row is None: return out + [f'cabs.csv has no row with the ID {full}']

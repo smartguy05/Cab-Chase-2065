@@ -439,6 +439,17 @@
   },
   "attackers_per_s": 2
  },
+ "giants": {
+  "speed_kmh": 40,
+  "most_within_800_m": {
+   "desktop": 3,
+   "steam_deck": 2
+  },
+  "above_lanes_m": 40,
+  "narrowest_canyon_m": 60,
+  "horn_s": 5,
+  "drones_each": 12
+ },
  "traffic": {
   "full_m": 150,
   "simple_m": 800,
