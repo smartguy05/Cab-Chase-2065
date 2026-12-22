@@ -32,6 +32,20 @@
 | D27 | Day, night and weather? | Yes. A 48-minute day in free flight, and missions set their own |
 | D28 | How are scenes shown? | In-cab conversation, plus illustrated stills made in Blender |
 | D29 | What is the first finish line? | Act 1. See [milestones](#milestones) |
+| D30 | How fast should it run on the Steam Deck and in split screen? | 60 frames a second is the goal, and 30 is acceptable |
+| D31 | Does the Steam Deck have split screen? | No. The option is hidden there |
+| D32 | Can you see the ground from high up? | No. Fog always hides it. It stays when you get there, and the Sump is always in smog |
+| D33 | Can each player have their own monitor when the computer has two? | Yes, as an option beside normal split screen. A follow-up in milestone 4, once there is a playable game |
+| D34 | How do police cope with fog and bad weather? | Searchlights, which you can see coming. See the [police doc](14-traffic-police-and-gps.md#searchlights) |
+| D35 | What does smog do to you? | No damage. It slows the cab, wears off slowly once you leave, and swirls more the faster you go, which can give you away. See the [rules](13-systems-reference.md#smog) |
+| D36 | Can the player switch the headlights? | Yes, at any time. On helps you see where you are going, off helps you hide. See the [rules](13-systems-reference.md#headlights) |
+| D37 | Are there video billboards? | Yes, huge ones for invented businesses, shared with the radio adverts. See the [city doc](03-city.md#video-billboards) |
+| D38 | Do billboards react to a chase? | Yes. From Heat level 3 they show your cab as wanted, and your passenger too once Made. For show only. See the [city doc](03-city.md#wanted-pictures) |
+| D39 | Where are the adverts and neon? | More the lower you go, because the rich keep them away. Billboard Gorge is the one exception high up, because "the help" lives there. See the [city doc](03-city.md#video-billboards) |
+| D40 | Who are "the help"? | The servants of the rich. They live in Billboard Gorge, under the party terraces, and make the best informants. See [the notes](04-characters-and-story.md#the-help) |
+| D41 | Can players mod it? | Yes. Mods and extra content use one pack system, data only at first. See the [technical plan](16-technical-plan.md#packs-mods-and-extra-content) |
+| D42 | Is there a collision warning? | Yes, by sight, sound and rumble, 1.5 seconds ahead. It never steers for you. See [flight feel](11-flight-feel.md#collision-warning) |
+| D43 | What does the Hackney look like? | A boxy, patched-up yellow van of a cab, as in the Last Call Cabs billboard picture. See the [garage doc](05-cabs-and-garage.md) |
 
 Also settled:
 
@@ -86,7 +100,7 @@ Each one is a complete, playable game. Stopping after any of them is fine.
 | 1 | **Act 1** | Middles, Glassline and Shade. Missions 1 to 4. Hackney, Wasp and Brick. Free flight, GPS, side jobs, ordinary passengers and the six stations of those layers |
 | 2 | **Two players** | Split screen, with Cops and Cabbies first |
 | 3 | **The full story** | Acts 2 to 4, the Sump and the Halo, all cabs, accessories, hidden things and achievements |
-| 4 | **More for two** | Rival Cabs and Partners |
+| 4 | **More for two** | Rival Cabs and Partners, and a monitor for each player |
 | 5 | **Online** | The two-player modes over the internet |
 | 6 | **Reach goals** | Everything in the list below |
 
@@ -114,5 +128,12 @@ Wanted, but only after the full game above works. Nothing else may depend on the
 - **Photo mode.**
 - **Rival cab firms** that race you to pickups.
 - **The noodle shop on foot:** walk around as Dell between jobs.
+
+**Ideas for extra content.** Each would be a [pack](16-technical-plan.md#packs-mods-and-extra-content):
+
+- **The Help:** a story told from behind the billboards of the Gorge, with a heist on the party terraces.
+- **Night shift,** from the list above.
+- **New fares:** a few passengers with new quirks, and a mission each. Probably the easiest to make.
+- **A new district,** in the parts of the city between the 13 that have no landmarks yet.
 
 Ordinary passengers and local two-player used to be on this list. They are now part of the main plan.

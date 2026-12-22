@@ -59,9 +59,9 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 
 | | Your computer | Steam Deck |
 |---|---|---|
-| Target | 60 frames a second, 16.6 ms each | 30 frames a second, 33.3 ms each |
-| Drawing | 10 ms | 22 ms |
-| Game logic | 5 ms | 9 ms |
+| Target | 60 frames a second, 16.6 ms each | Goal of 60 frames a second, 16.6 ms each. 30 is acceptable, 33.3 ms each |
+| Drawing | 10 ms | 22 ms at most, 10 ms for the goal |
+| Game logic | 5 ms | 9 ms at most, 5 ms for the goal |
 | Graphics memory | 6 GB, leaving room for the system | 4 GB of shared memory |
 | Game memory | 8 GB | 6 GB |
 | Size on disk | Under 40 GB | Under 40 GB |
@@ -131,6 +131,30 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 **Script files:** one CSV for each mission in `content/script/`. `step` says when, with `any`, `fail` and `bonus` for lines not tied to one step. `trigger` says what sets it off: `start` and `end` play in order, and the others play if that thing happens. No line repeats in one attempt.
 
 **Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](22-act-1-script.md#who-may-speak-and-when).
+
+## Packs: mods and extra content
+
+The game loads its content as packs. Its own content is the first pack, and mods and any later DLC use the same system. If our own game needs it, modders get it for free.
+
+- **A pack is a folder** with a small `pack.json` (ID, name, version, author, game version, other packs it needs) and files in the same layout as `content/`.
+- **A pack can add or change** anything in the data files: missions, fares, cabs, accessories, radio, script, adverts, map places and tuning numbers. A change names an existing ID and gives only what is different.
+- **IDs begin with the pack's ID,** such as `mypack:red_cab`, so two packs never clash. The game's own IDs need no prefix.
+- **Order matters** when two packs change the same thing. The player sets the order, the last one wins, and the game shows what was overridden.
+- **Every pack goes through the same checks** as our own content. A broken pack is switched off with a plain message, and never stops the game from starting.
+- **Saves list the packs they used.** If one is missing, the save still loads. Its cabs and missions are set aside, not deleted, and come back with the pack.
+- **Data only, no code.** A pack cannot run programs, so installing a stranger's mod is safe. New kinds of rule need a change to the game.
+- **With mods on,** saves are marked, and Steam achievements are switched off. Online play later needs both players to have the same packs.
+
+**In stages:**
+
+| Stage | What modders can do | When |
+|---|---|---|
+| 1 | Text and numbers: missions, dialogue, prices, handling | Step 2.1, as part of data loading |
+| 2 | Pictures and sounds: adverts, paint, radio songs, voices | With the systems that use them |
+| 3 | New 3D models: cabs, buildings, districts | After milestone 1. Hardest in Unreal, so it needs a trial first |
+| 4 | Sharing through Steam Workshop | Only if the game is released |
+
+**For Unreal:** its packaged games lock their files away, so our data files are kept as ordinary readable files beside the game. Modders may need Unreal itself to make models, so check what Epic's licence allows us to share. **For Godot:** loading extra packs is built in, which makes stage 3 easier.
 
 ## Saves
 

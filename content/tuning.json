@@ -56,7 +56,8 @@
   "assists": {
    "level_s": 0.6,
    "wall_glide_deg": 20,
-   "steady_after_hit_s": 1
+   "steady_after_hit_s": 1,
+   "collision_warning_s": 1.5
   },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15
@@ -152,6 +153,7 @@
   "offences": {
    "leave_lane": 5,
    "speeding_per_s": 2,
+   "no_lights_per_s": 1,
    "against_traffic_per_s": 4,
    "hit_vehicle": 10,
    "hit_property": 10,
@@ -209,10 +211,12 @@
   },
   "range_changes": {
    "night_below_halo": -0.15,
-   "rain_scanners_drones": -0.25
+   "rain_scanners_drones": -0.25,
+   "headlights_off_in_dark_eyes": -0.2
   },
   "limits_m": {
    "smog": 60,
+   "smog_headlights_off": 45,
    "dark": 40,
    "hidden": 15
   },
@@ -220,6 +224,18 @@
    "m": 120,
    "deg": 20
   }
+ },
+ "headlights": {
+  "reach_m": 100,
+  "reach_in_smog_m": 40,
+  "offence_after_s": 3
+ },
+ "wanted_billboards": {
+  "from_heat_level": 3,
+  "share_at_level_3": 0.33,
+  "all_from_heat_level": 4,
+  "switch_ahead_m": 400,
+  "back_after_m": 800
  },
  "smog": {
   "speed_and_acceleration": 0.7,

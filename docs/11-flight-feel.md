@@ -80,8 +80,21 @@ Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86
 | **Lane pull** | A gentle nudge keeps you centred in a lane. Any real steering overrides it |
 | **Tuck** | Line up with a gap too narrow to fit flat, and the cab rolls onto its side by itself |
 | **Catch** | After a heavy hit, the cab steadies itself within a second |
+| **Collision warning** | Tells you when you are about to hit something, and from which side |
 
 Each can be set to full, light or off. Full is the default.
+
+### Collision warning
+
+First draft, not tested.
+
+- **When:** on your present course you would hit something within 1.5 seconds, hard enough to do damage. It covers towers, vehicles and anything else solid, including things coming at you from the side, above or below.
+- **What you get:** a mark at the edge of the screen on the side of the danger, a beep that quickens as it gets closer, and a pulse in the controller. The mark has a shape as well as a colour.
+- **It stays quiet** for glancing hits that would only slide along a wall, or it would never stop in an alley.
+- **It sees through smog and darkness,** so it matters most in the Sump.
+- **It is off while you are dark,** because the engine is off.
+- **It warns, and never steers.** Crashing is still your decision.
+- **Light** keeps the mark and the pulse, without the beep.
 
 ## Flying in smog
 

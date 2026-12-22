@@ -1,0 +1,11 @@
+# Unreal builds these again from the text files.
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Packaged/
+Build/
+Content/Generated/
+
+# The editor writes its standard input settings here on every start. The scene takes no input.
+Config/DefaultInput.ini

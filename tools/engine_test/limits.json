@@ -1,0 +1,8 @@
+{
+  "editor_stays_open": { "minutes": 60 },
+  "busy_scene": { "min_average_fps": 60, "max_p99_ms": 20.0, "min_seconds": 60 },
+  "drop": { "max_p99_ms": 33.4, "max_worst_ms": 100.0, "min_seconds": 10 },
+  "split_screen": { "min_average_fps": 30, "max_p99_ms": 33.4, "min_seconds": 60 },
+  "steam_deck": { "min_average_fps": 30, "max_p99_ms": 40.0, "min_seconds": 60 },
+  "disk": { "min_free_gb": 100 }
+}

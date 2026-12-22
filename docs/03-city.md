@@ -40,7 +40,7 @@ Two rules hold everywhere:
 | **The Aviary** | A giant glass garden dome with traffic routed through it | A chase among trees and startled birds |
 
 ### The Glassline, floors 600–850
-*Mirrored canyons and adverts thirty floors high.*
+*Mirrored canyons, kept tastefully free of adverts. Except one.*
 
 - **Who:** office workers, executives, corporate security.
 - **Traffic:** fast, dense and orderly. The best lanes to blend into.
@@ -51,7 +51,7 @@ Two rules hold everywhere:
 | District | Description | Good for |
 |---|---|---|
 | **Ledger Row** | Bank canyon with strict lanes | Quiet rides, bank jobs |
-| **Billboard Gorge** | Holographic adverts you can fly through. Some hide real walls | Losing pursuers |
+| **Billboard Gorge** | Where "the help" lives, behind the only adverts allowed up here. Some you can fly through, and some hide real walls | Losing pursuers |
 | **Ascendant Plaza** | Headquarters of the company that runs the lift grid | Story missions |
 
 ### The Middles, floors 350–600
@@ -155,6 +155,48 @@ A reusable set of building blocks for level design:
 - **Built in district blocks.** Each of the 13 districts is designed and finished as its own block, then joined to its neighbours. Generic towers and lanes fill the space between them.
 - **Only what is nearby is fully loaded.** Distant towers use simple versions. The view straight down the Drop is the hardest case, so it is tested first.
 - **Missions borrow the city.** A mission can close a route, add traffic or change the weather, then puts everything back afterwards.
+
+## Video billboards
+
+Huge moving adverts for businesses that do not exist, from van-sized up to thirty floors high.
+
+- **They share their advertisers with the radio,** so you fly past the toothpaste you have just heard about. The list is in `content/radio.json`, and the jokes are in the [radio doc](08-radio-voice-and-sound.md#news-traffic-and-adverts).
+- **They change with the story,** silly at first and sinister later, in the same three stages as the radio adverts.
+- **The lower you go, the more there are,** of billboards, small adverts and neon alike. Rich people do not want them outside their windows, and can keep them away. Everyone else gets the light.
+
+| Layer | How much | What it looks like |
+|---|---|---|
+| **Halo** | None | The absence is the luxury. Plain stone and real sky |
+| **Glassline** | Very little | Small, polite, expensive signs. **Billboard Gorge is the exception:** the one canyon where adverts are allowed, because only "the help" lives there |
+| **Middles** | A lot | Shop neon, menus, cheap video boards bolted to balconies |
+| **Shade** | Packed | Signs on top of signs, neon in every gap, half of it broken. The main source of light |
+| **Sump** | The most, and the oldest | Generations of signs that fell or were dumped. Most are dead, but enough still flicker to fill the smog with colour |
+
+You can tell how far down you are by how much is being sold to you.
+
+**Why the Gorge?** The rich need cleaners, cooks, nannies and drivers within reach, but not within view. So the people who keep the Glassline and the Halo running live in one canyon, in small flats behind the boards. The adverts hide the homes from the towers, and the rent is cheap because the light never goes off.
+
+- **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
+- **Words are kept separate from the pictures,** so they stay sharp and can be translated.
+- Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
+
+### Wanted pictures
+
+First draft, not tested. When things get bad enough, the police take over the billboards near you.
+
+| When | What the billboards show |
+|---|---|
+| **Heat level 3** | About one in three nearby cuts from its advert to your cab, in its real colours, with its roof sign and number plate |
+| **Heat level 4 and 5** | All of them, one after another as you fly past |
+| **ID at 100, Made** | Your passenger's face joins the cab, thirty floors high, using the same picture as the wanted poster |
+
+- **They follow you.** The adverts flicker, glitch and switch about 400 m ahead of you, and switch back once you are 800 m away. When Heat drops to zero, the adverts return as if nothing had happened.
+- **It is for show.** They add no Heat or ID and do not help the police find you. You already know you are in trouble. This is the city knowing it too.
+- An ordinary passenger never appears, because they are not wanted. Only the cab does.
+- In mission 1 the passenger never appears, because ID has not started.
+- They are not used in two-player modes, where they would give away which cab is the real one.
+- In the Halo there is nothing to show you on, and little in the Glassline outside the Gorge. The rich do not want to look at you either.
+- In the Shade half the screens are too broken to show you properly, and in the Sump nearly all of them are.
 
 ## Day, night and weather
 

@@ -7,6 +7,8 @@ ANY_TICK_005,tick,heat,leave_lane,The lane was over there. It was very easy to s
 ANY_TICK_006,tick,heat,speeding,You are exceeding the limit. So is my anxiety.,Tight
 ANY_TICK_007,tick,heat,speeding,Speeding is charged by the second. I am counting quickly.,Quick
 ANY_TICK_008,tick,heat,speeding,"There is a number on that sign. It was a suggestion to other people, evidently.",Dry
+ANY_TICK_101,tick,heat,no_lights,Your lights are off. I mention it because I cannot see either.,Tight
+ANY_TICK_102,tick,heat,no_lights,Flying without lights. I have written it down. In the dark.,Prim
 ANY_TICK_009,tick,heat,against_traffic,Everyone is going the other way. I believe it is us.,Alarmed
 ANY_TICK_010,tick,heat,against_traffic,You are now the wrong way round. Please be the right way round.,Alarmed
 ANY_TICK_011,tick,heat,against_traffic,I should like to be switched off for this part.,Small voice

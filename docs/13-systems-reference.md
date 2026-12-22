@@ -24,6 +24,8 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 | Rain | −25% for scanners and drones |
 | Smog or steam | Nothing sees past 60 m, except along a [searchlight](14-traffic-police-and-gps.md#searchlights). The Sump is always in smog |
 | Searchlight, in smog or steam | 120 m inside the beam, 20° wide |
+| Headlights off, in the dark | −20% for eyes |
+| Headlights off, in smog or steam | Eyes see 45 m instead of 60 m. A searchlight still sees its full 120 m |
 | Going dark | 40 m for eyes. No limit change for heat until 5 seconds pass |
 | In a hiding place | Not seen unless a unit comes within 15 m |
 
@@ -46,6 +48,20 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 ## Hiding in steam
 
 A steam vent costs 1% health every 4 seconds while you hide in it. It never takes the cab below 10%.
+
+## Headlights
+
+First draft, not tested. The player can switch them at any time, and the engine keeps running.
+
+- **On:** they light up walls, gaps and signs about 100 m ahead, or 40 m in smog. The glow makes you easier to notice.
+- **Off:** you are harder to see in the dark and in smog, as in [being seen](#being-seen), but you have only signs, windows and other vehicles to steer by.
+- **"The dark"** means night below the Halo, and any time of day in the Shade and the Sump.
+- In daylight above the Shade, they change nothing about being seen.
+- They do not affect scanners, cameras or engine heat.
+- **Flying without lights is an offence** in the lanes of the Middles, Glassline and Halo, at night or in rain, fog or smog. It adds 1 Heat a second while witnessed, after 3 seconds' grace. Going dark in a lane counts too.
+- It is not an offence in clear daylight, outside the lanes, or in the Shade and the Sump, where half the traffic has no lights anyway.
+- **Going dark** turns them off with the engine. When the engine comes back, the lights return to how you had them.
+- The dashboard always shows whether they are on, because it is easy to forget.
 
 ## Smog
 

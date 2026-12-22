@@ -77,8 +77,8 @@ Not having an image generator is no loss. This art style needs clean, consistent
 | | Ubuntu computer | Steam Deck | Windows computer |
 |---|---|---|---|
 | **Version** | Linux | Linux, or the Windows version through Steam's compatibility layer, whichever runs better | Windows |
-| **Target** | 1080p, 60 frames a second, medium | 1280 × 800, 30 frames a second, low | 1080p, 60 frames a second, on a card like yours |
-| **Split screen** | Yes | Only on a TV or monitor, as a bonus | Yes |
+| **Target** | 1080p, 60 frames a second, medium | 1280 × 800, low. Goal of 60 frames a second, 30 is acceptable | 1080p, 60 frames a second, on a card like yours |
+| **Split screen** | Yes. Goal of 60 frames a second, 30 is acceptable | No. The option is hidden | Yes, as on Ubuntu |
 | **Tested** | Every day | At each milestone | At each milestone |
 
 - **The Steam Deck sets the limit.** It is much weaker than your computer, so a 5 km city has to be planned around it from the start: traffic numbers, view distance and lighting all need a low setting that still looks good.
@@ -97,11 +97,11 @@ Not having an image generator is no loss. This art style needs clean, consistent
 **The test (step 2.0 in the [build guide](17-build-guide.md)):** install it, open one of Epic's free sample scenes, and check that:
 
 1. the editor stays open for an hour without crashing
-2. a busy scene holds 60 frames a second at 1080p on medium settings
+2. a busy scene holds 60 frames a second at 1080p on medium settings. Unreal's own medium counts, which draws at about 1363 × 767 and sharpens it up to 1080p. Full 1080p is recorded as well, for comparison only
 3. it loads smoothly while the camera drops straight down past tall buildings
-4. the same scene in split screen stays above 30 frames a second
+4. the same scene in split screen on your computer stays above 30 frames a second. The goal is 60
 5. a Linux version builds and runs in Ubuntu, and a Windows version builds and runs in Windows
-6. a sample scene runs at 30 frames a second on a Steam Deck, or on the lowest settings if you do not have one yet
+6. a sample scene runs at 30 frames a second on your Steam Deck, for one player. The goal is 60, so also try the lightest settings and note how close it gets
 7. at least 100 GB stays free on the drive it is installed on
 
 **If it fails, use Godot 4.** It is already installed, makes Windows versions from Linux and has no royalties. The cost is building our own city loading, and simpler lighting.

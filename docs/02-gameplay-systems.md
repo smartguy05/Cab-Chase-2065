@@ -15,6 +15,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 | Boost, 3 seconds from a full tank | A | Left Shift |
 | Hard drop, the signature escape move | B | F |
 | Drift around tight corners | X | Q |
+| Headlights on or off | Tap Y | L |
 | Go dark: engine and lights off, glide or perch | Hold Y | Hold C |
 | Accessories 1 and 2 | Shoulder buttons | 1 and 2 |
 | Ask the passenger for their assist, or review a job offer when the cab is empty | D-pad down | E |
@@ -26,7 +27,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 | City map | View | M |
 | Pause | Menu | Esc |
 
-**Every control can be remapped**, on both controller and keyboard. The remapping screen warns about clashes, saves separate layouts for each device, and can reset to these defaults. Vertical controls can be inverted, and holds can be changed to toggles. On-screen prompts always show the player's own buttons.
+**Every control can be remapped**, on both controller and keyboard. The remapping screen warns about clashes, saves separate layouts for each device, and can reset to these defaults. Vertical controls can be inverted, and holds can be changed to toggles. If going dark is made a toggle, headlights move to a double tap of Y. On-screen prompts always show the player's own buttons.
 
 **Main test controller: Manba One.** It has four programmable back buttons and Hall effect sticks and triggers. The back buttons are set up on the controller itself, so the game should see them as whichever standard button they copy (to confirm on the real controller). Suggested setup: boost, hard drop, drift and passenger assist, so your thumbs never leave the sticks. The game must never *require* back buttons, because most controllers have none.
 
@@ -78,6 +79,7 @@ Driving offences count only when **witnessed** by a police unit with a clear vie
 |---|---|
 | Leaving a lane | +5 |
 | Speeding, per second | +2 |
+| Flying in a lane without lights in the dark, per second. Middles and above | +1 |
 | Flying against traffic, per second | +4 |
 | Hitting another vehicle | +10 |
 | Damaging property | +10 |

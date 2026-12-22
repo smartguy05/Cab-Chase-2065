@@ -189,7 +189,11 @@ Steel, white light and straight edges. So clean that a dented cab is the most co
 
 ### Billboard Gorge
 
-Adverts thirty floors high on both sides. Colour everywhere, and every surface might be light or might be concrete.
+The one canyon in the Glassline where adverts are allowed, so all of them are here, thirty floors high on both sides. Colour everywhere, and every surface might be light or might be concrete.
+
+**Who lives here:** "the help". Cleaners, cooks, nannies, window crews and drivers for the Glassline and the Halo, in small flats behind the boards. Their employers never mention the place. Washing dries in the warmth of the screens, curtains glow in whatever colour is being advertised, and everyone can sleep through a jingle.
+
+**The party terraces** sit along the top, over the boards. The rich come to drink above the bright lights, and find it daring. They have no idea that the people carrying the trays live directly underneath, and nobody has told them. The music upstairs comes through the ceilings downstairs. Mission 2 picks up Madame Oriel Vance here.
 
 **Used by:** Missions 2, 6, 10, 12 and 17. The best place in the Glassline to lose a pursuer.
 
@@ -203,7 +207,7 @@ Adverts thirty floors high on both sides. Colour everywhere, and every surface m
 |---|---|---|---|---|
 | 1 | **Three Smiles** | Fork | 8 m | Three toothpaste adverts in a row. Two are light. The one with a gold tooth is a wall |
 | 2 | **The Scaffold** | Slot | 2.2 m | Poles, planks and one very calm painter |
-| 3 | **Behind the Boards** | Zigzag | 12 m | The dark side of the adverts. Bright outside, black inside, so eyes take a moment |
+| 3 | **Behind the Boards** | Zigzag | 12 m | The dark side of the adverts. Bright outside, black inside, so eyes take a moment. Front doors, bicycles and pot plants all along it |
 | 4 | **Projector Shaft** | Chimney | 5 m | Climb the light beam to the party terraces |
 | 5 | **Jingle Street** | Street | 20 m | Every advert sings as you pass. The quick way to Ledger Row |
 | 6 | **Skyline Cut** | Street | 20 m | A long open gap with nothing in it. Fast, and easy to be seen in |
@@ -413,3 +417,4 @@ A whole tower leaning on another. Floors are walls. People have built homes at e
 
 - **Things bunch up near the middle of each district.** The outer parts are emptier. That is good for speed, but may feel bare, so look at it once it can be flown.
 - **Everyday city between districts** has streets passing through, but no landmarks yet.
+- **"The help" in Billboard Gorge:** who the first informant is, and how they are met. See [the notes](04-characters-and-story.md#the-help).
