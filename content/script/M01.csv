@@ -1,6 +1,8 @@
 id,speaker,step,trigger,text,direction
 M01_NANA_001,nana,stills,start,You're Dell Marrow. You used to fly trams.,Not unkind
 M01_DELL_001,dell,stills,start,I used to do a lot of things.,Dry
+M01_NANA_008,nana,stills,start,They took your tram licence. Nobody thought to take the one for cabs.,Practical
+M01_DELL_007,dell,stills,start,Nobody else has rung.,"Dry, and true"
 M01_NANA_002,nana,stills,start,I don't ask what my drivers did. I don't ask what my passengers did. You'll find it a very quiet office.,"Warm, final"
 M01_NANA_003,nana,to_benny,start,"First fare's at Tramway Cross, west platform. Follow the nice voice and stay in your lane.",On the radio
 M01_TICK_001,tick,to_benny,start,"Meter running. I am obliged to itemise all charges, including criminal ones.",Prim
@@ -9,7 +11,7 @@ M01_TICK_002,tick,to_benny,leaves_lane,That was not a lane. Nobody saw. I saw.,P
 M01_BENNY_001,benny,pickup,start,"You the cab? Course you're the cab, it says cab. Go, go, go. Normally! Go normally!",Out of breath
 M01_DELL_002,dell,pickup,end,Two coats?,Flat
 M01_BENNY_002,benny,pickup,end,I get cold.,Ticking faintly
-M01_BENNY_003,benny,to_market,start,"Tangle Market. And no drops, yeah? I've got a thing about heights.",Nervous
+M01_BENNY_003,benny,to_market,start,"Tangle Market, then home. Floor four-eighty. And no drops, yeah? I've got a thing about heights.",Nervous
 M01_DELL_003,dell,to_market,after_s:8,You live on floor four hundred and eighty.,Dry
 M01_BENNY_004,benny,to_market,after_s:8,"I don't look down, do I?",Offended
 M01_TICK_003,tick,to_market,police_near,"Patrol ahead. Remain in lane, at lane speed, and look bored.",Quiet

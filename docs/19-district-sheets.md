@@ -131,7 +131,7 @@ Six lines of trams crossing in open air, sparks, brass and timetables. One line 
 | **Commuter parking** | Parking tower | Full by eight every morning |
 | **Behind the clock** | Ledge | The works are silent, so keep quiet too |
 | **Signal gantry** | Ledge | You can see every tram coming |
-| **Tram parts hauler** | Hauler | Carries wheels round the junction |
+| **Tram parts hauler** | Hauler | Carries lift coils round the junction |
 
 **Watched by:** 4 street cameras (West platform, Star junction, East junction, Memorial) and 3 scanner gates.
 
@@ -142,7 +142,7 @@ Six lines of trams crossing in open air, sparks, brass and timetables. One line 
 | **Nodding Dogs** | Under the stopped clock |
 | **Missing Cats** | In the ticket office drawer. Asleep in a signal box |
 | **Pirate Boosters** | Tramline mast |
-| **Line 9 Records** | Lost property office (passengers). Among the memorial flowers (passengers). Under a seat on the west platform (passengers). Snagged on the broken rail (passengers). Lift gauge room, below the break (night). Camera mast on the west platform (night) |
+| **Line 9 Records** | Lost property office (passengers). Among the memorial flowers (passengers). Under a seat on the west platform (passengers). Snagged on the broken end of Line 9 (passengers). Lift gauge room, below the break (night). Camera mast on the west platform (night) |
 | **Daredevil Gaps** | Between two passing trams: pass between two trams going opposite ways. Through the hole Line 9 left: the Line 9 Gap, without slowing below 80 km/h |
 
 ## The Glassline

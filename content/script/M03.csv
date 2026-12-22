@@ -4,16 +4,18 @@ M03_ANDERS_001,anders,pickup,start,WE ARE IN A HURRY.,"Shouting, falling in"
 M03_ASTRID_002,astrid,pickup,start,"We are not in a hurry, because people in a hurry are looked at.",Flat
 M03_TICK_001,tick,quiet,start,"The meter shows two passengers, five bags and one alarm bell. The bell appears to be in a bag.",Prim
 M03_DELL_001,dell,quiet,start,You brought the alarm with you?,Disbelief
-M03_ANDERS_002,anders,quiet,start,It was *loud*.,Proud
+M03_ANDERS_002,anders,quiet,start,It was loud.,Proud
 M03_ASTRID_003,astrid,quiet,heat_clear,"You see, Anders? Boring. It is a kind of armour.",Approving
 M03_ANDERS_003,anders,quiet,after_s:15,This one's not shut properly.,Curious
 M03_ASTRID_004,astrid,bag,start,"That was the rent, Anders.",Flat
 M03_ANDERS_004,anders,bag,start,It's still the rent. It's just also outside.,Small
+M03_TICK_005,tick,bag,start,The alarm bell has also left us. I can hear it leaving.,Relieved
 M03_FOREMAN_001,foreman,bag,start,All units. Please follow the money.,Perfectly even
 M03_NANA_001,nana,chase,start,"Two patrols and a fast one. The fast one can't turn, so make it turn.",Focused
 M03_ASTRID_005,astrid,chase,start,Under the market there is a rubbish chute. Number seven. It leads to the Shade.,Precise
-M03_DELL_002,dell,chase,start,My licence stops at three fifty.,Tense
+M03_DELL_002,dell,chase,start,My licence doesn't go below three fifty.,Tense
 M03_ASTRID_006,astrid,chase,start,Your licence belongs to Philip.,Flat
+M03_NANA_003,nana,chase,start,"Not any more. Philip's gone away, dear. Keep it.","On the radio, brisk"
 M03_ANDERS_005,anders,chase,after_s:20,I'm helping!,Over a bang
 M03_TICK_002,tick,chase,after_s:20,He is not helping. I have added a surcharge for the help.,Prim
 M03_ASTRID_007,astrid,chase,missed_chute,That was the chute. Behind us. Now.,Flat
@@ -30,7 +32,7 @@ M03_ANDERS_008,anders,to_club,start,You ever do this before?,Friendly
 M03_DELL_005,dell,to_club,start,I flew trams.,After a pause
 M03_ANDERS_009,anders,to_club,start,Must've been boring.,Friendly
 M03_DELL_006,dell,to_club,start,It was the best job in the world.,Quiet
-M03_ASTRID_011,astrid,dropoff,end,"Four thousand, less eleven hundred my brother gave to the public.",Counting
+M03_ASTRID_011,astrid,dropoff,end,"Fifty-five thousand, less eleven that my brother gave to the public. Your fare is not affected.",Counting
 M03_ANDERS_010,anders,dropoff,end,"They looked so happy, though.",Sincere
 M03_ASTRID_012,astrid,dropoff,end,You may call us again. I do not say that. Write it down.,"Flat, warm underneath"
 M03_TICK_004,tick,bonus,collect,Recovered: one banknote. Damp.,Prim

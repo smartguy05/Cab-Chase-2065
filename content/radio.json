@@ -206,5 +206,14 @@
   "RAD_LEDGER_NEWS_015",
   "RAD_UNCLE_BAO_017",
   "RAD_UNDERSTORY_HOST_015"
+ ],
+ "clock_lines": [
+  {
+   "line": "RAD_TRAMLINE_HOST_009",
+   "at": "20:14",
+   "once_a_day": true,
+   "skip_if_late_s": 60,
+   "silence_after_s": 10
+  }
  ]
 }

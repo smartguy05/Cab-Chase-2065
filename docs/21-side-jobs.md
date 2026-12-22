@@ -88,7 +88,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J03 | deliver, cargo perfect | Nana | Not a drop. She's put you on the good list. | Impressed |
 | J04 | offer, start | Nana | Benny's pawnbroker shuts in a minute and a bit. Go the short way. | Urgent |
 | J04 | offer, start | Nana | Benny's late for the pawnbroker. The nice voice will not get him there in time. | Urgent |
-| J04 | pickup, start | Benny | The sign says six. He shuts at six. He's a monster. | Frantic |
+| J04 | pickup, start | Benny | He shuts on the dot. Not after the dot. He's a monster. | Frantic |
 | J04 | drive, half time | Benny | Is this the quick way? Is there a quicker quick way? | Frantic |
 | J04 | fail, too late | Benny | Shut. He waved at me through the glass. | Broken |
 | J05 | offer, start | Nana | I need the police looking the other way for a minute. You're the other way. | Casual |
@@ -102,13 +102,13 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J06 | dropoff, end | Benny | I slept great. Tell people. | Pleased |
 | J07 | offer, start | Nana | Madame Oriel, going home from the opera. There was no opera. | Amused |
 | J07 | offer, start | Nana | Oriel would like to be driven as if she were a cake. | Amused |
-| J07 | pickup, start | Oriel | Smoothly, please. I am carrying something that belongs to a duke. | Silk |
-| J07 | drive, smooth:30 | Oriel | You see? Crime need not be bumpy. | Content |
-| J07 | dropoff, end | Oriel | The opera was dreadful. Do remember that. | Silk |
+| J07 | pickup, start | Oriel | Smoothly, if you would. I am carrying something that belongs to a duke, and he is so terribly attached to it. | Silk |
+| J07 | drive, smooth:30 | Oriel | You see? People will insist that crime has to be bumpy, and it simply is not so. | Content |
+| J07 | dropoff, end | Oriel | The opera was dreadful, the tenor was worse, and I should like you to remember both. | Silk |
 | J08 | offer, start | Nana | Oriel's leaving a party early. Through a window. | Brisk |
 | J08 | offer, start | Nana | Oriel has been recognised. She's furious about it. | Brisk |
-| J08 | pickup, start | Oriel | They have put my face on a list. It is not even a good list. | Offended |
-| J08 | escape, end | Oriel | Better. I dislike being followed by people in boots. | Composed |
+| J08 | pickup, start | Oriel | They have put my face on a list, if you can believe it, and it is not even a good list. | Offended |
+| J08 | escape, end | Oriel | Better. I have never minded being followed, but I do mind being followed by people in boots. | Composed |
 | J09 | offer, start | Nana | A vase for the Velvet Table. Older than the city. Please don't sneeze. | Careful |
 | J09 | offer, start | Nana | One vase. It's worth more than you, me and the noodle shop. | Careful |
 | J09 | load, end | Tick | Declared value: do not ask. | Faint |
@@ -116,9 +116,9 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J09 | deliver, cargo perfect | Nana | They've checked it with a little torch. Perfect. | Relieved |
 | J10 | offer, start | Nana | Oriel must be in two places at once. You're the bit in between. | Quick |
 | J10 | offer, start | Nana | Oriel's alibi starts in two minutes, and it's a long way down. | Quick |
-| J10 | pickup, start | Oriel | I shall close my eyes. Do whatever you must. | Brave |
-| J10 | dropoff, end | Oriel | I have aged. But I am on time. | Shaken, elegant |
-| J10 | fail, too late | Oriel | The curtain has gone up without me. How very small I feel. | Cold |
+| J10 | pickup, start | Oriel | I am going to close my eyes and think of the applause, and you are going to do whatever it is you do. | Brave |
+| J10 | dropoff, end | Oriel | I have aged a good ten years, but I have aged them punctually, and I thank you for it. | Shaken, elegant |
+| J10 | fail, too late | Oriel | The curtain has gone up without me, and nobody has even noticed. How very small one feels. | Cold |
 | J11 | offer, start | Nana | The Velvet Table would like a scene made, tastefully, uptown. | Dry |
 | J11 | offer, start | Nana | Somebody's borrowing a painting. Be louder than a painting. | Dry |
 | J11 | be seen, start | Tick | Offences are more expensive on this layer. I thought you should know. | Prim |
@@ -132,7 +132,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J13 | offer, start | Nana | Crate from the family. If it beeps, keep moving. | Light |
 | J13 | drive, ping | Tick | It has just told somebody where we are. | Tense |
 | J13 | drive, battery dead | Tick | The crate has stopped talking. I have rarely liked a crate more. | Relieved |
-| J14 | offer, start | Nana | The Twins are collecting rent. Anders isn't allowed to hold it. | Dry |
+| J14 | offer, start | Nana | The Twins are behind on their rent, so they're working it off by collecting everybody else's. Anders isn't allowed to hold it. | Dry |
 | J14 | offer, start | Nana | Rent round in the Shade. Three doors, one sensible twin. | Dry |
 | J14 | stops, each | Astrid | Paid. Anders, do not touch it. | Counting |
 | J14 | stops, each | Anders | I gave that lady hers back. She has a cat. | Unashamed |
@@ -140,14 +140,14 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J15 | offer, start | Nana | Anders has left something ticking somewhere. They'd like to go back for it. | Alarmingly calm |
 | J15 | offer, start | Nana | The Twins need the Shade, quickly. I didn't ask why. Don't you either. | Alarmingly calm |
 | J15 | pickup, start | Astrid | Down. Quickly. By the wrong way. | Precise |
-| J15 | pickup, start | Anders | It's not a *big* one. | Small |
+| J15 | pickup, start | Anders | It's not a big one. | Small |
 | J15 | dropoff, end | Anders | Oh, it was in my pocket. | Delighted |
 | J15 | fail, too late | Astrid | Listen. That was our kitchen. | After a distant thud |
 | J16 | offer, start | Nana | Big Lull is collecting for the Choir. He asks once. People pay. | Dry |
 | J16 | offer, start | Nana | Subscriptions are due. Take Lull round, and mind the suspension. | Dry |
 | J16 | stops, each | Big Lull | They were very generous when I stood up. | Content |
 | J16 | stops, last | Big Lull | New trousers for the tenors. It is a good day. | Content |
-| J17 | offer, start | Nana | Lull has rehearsal. Nobody is to know, and you're to be gentle. | Kind |
+| J17 | offer, start | Nana | Lull has a solo to practise. Nobody is to know, and you're to be gentle. | Kind |
 | J17 | offer, start | Nana | Choir night. Lull's throat is delicate. Close the windows. | Kind |
 | J17 | pickup, start | Big Lull | No bumps. I am resting my voice. | Whisper, still very deep |
 | J17 | dropoff, end | Big Lull | You may listen from outside. Outside is best, for size. | Shy |
@@ -173,6 +173,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J26 **Three Addresses** | Rush | Nobody | Velvet Table | 4 | 5.3–6.3 km | 740–810 |
 | J27 **The Other Duchess** | Quiet ride | Madame Oriel Vance | Velvet Table, reputation 20 | 9 | 4.5–9.1 km | 900–1,250 |
 
+- **The Other Duchess** wears the necklace from mission 2. Marguerite was only looking after it, so Oriel has collected it from the biscuit tin.
 - **Three Addresses** changes destination halfway. The new one comes from the same list, and the limit is worked out again from where you are.
 - **Night Delivery** carries Dr. Sorrel, so it uses her shake meter and not cargo condition.
 
@@ -192,7 +193,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J21 | deliver, end | Dr Sorrel | Eleven people will sleep tonight. Thank you. | Tired, sincere |
 | J22 | offer, start | Nana | The Lowtide have found something heavy. They won't say what it was. | Curious |
 | J22 | load, end | Tick | It is dripping. It may be a fridge. It may be a boat. | Prim |
-| J22 | deliver, end | Nana | It was a fridge *and* a boat. | Pleased to know |
+| J22 | deliver, end | Nana | It was a fridge and a boat. | Pleased to know |
 | J23 | offer, start | Nana | Marguerite is calling on old friends. They won't be pleased. | Respectful |
 | J23 | stops, each | Marguerite | He'd kept my knife all these years. How sweet. | Fond |
 | J23 | stops, last | Marguerite | I only wanted to say hello. You should have seen his face. | Delighted |
@@ -206,8 +207,8 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J26 | drive, half time | Nobody | Not there. Somewhere else. I was somebody else when I said that. | Changing voice mid-sentence |
 | J26 | dropoff, end | Nobody | Did I pay you? Which one of me? | Vague |
 | J27 | offer, start | Nana | Oriel's in the Halo, dressed as a duchess. The real one's just arrived. | Delighted |
-| J27 | pickup, start | Oriel | We met on the stairs. She complimented my necklace. It is hers. | Thrilled |
-| J27 | dropoff, end | Oriel | I believe we shall be great friends. | Sincere |
+| J27 | pickup, start | Oriel | I only fetched it back from the biscuit tin this morning, and there she was on the stairs, admiring it. Her own necklace! | Thrilled |
+| J27 | dropoff, end | Oriel | She has asked me to lunch, you know. I believe we shall be great friends, and I shall have to be so careful with the spoons. | Sincere |
 
 </details>
 

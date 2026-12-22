@@ -17,7 +17,7 @@ WHEN = dict(start='At the start', end='At the end', leaves_lane='You leave the l
     crash='You crash', crowd='You hide in a crowd', missed_chute='You miss the chute', chute_missed='You miss the chute', collect='You pick up a bag', assist='You use the passenger’s help', alongside='Police pull alongside', clean='Never identified',
     gate_blocked='A truck hides you at the gate', gate_seen='The gate scans you', flagged='Police want to check you', check_ok='You pass the check', song_done='The song finishes', each='At each stop', last='At the last stop', half_time='Halfway through',
     too_late='You run out of time', cargo_low='The cargo is badly shaken', cargo_perfect='The cargo is perfect', ping='The tracker goes off', battery_dead='The tracker’s battery dies', any='Any time', always='Station name', morning='In the morning', night='At night',
-    rain='In the rain', fog='In fog', after_chase='After you are chased', leave_lane='Leaving the lane', speeding='Speeding', against_traffic='Flying against traffic', hit_vehicle='Hitting a vehicle', hit_property='Hitting a building', restricted_airspace='Entering private airspace',
+    rain='In the rain', fog='In fog', after_chase='After you are chased', no_lights='Flying without lights', leave_lane='Leaving the lane', speeding='Speeding', against_traffic='Flying against traffic', hit_vehicle='Hitting a vehicle', hit_property='Hitting a building', restricted_airspace='Entering private airspace',
     ignore_stop='Ignoring an order to stop', hit_police='Hitting a police vehicle', gate='Scanned at a gate', drone='Seen by a drone', camera='Seen by a camera', police_alongside='Police look inside', tip_off='A bystander tips off the police', made='Passenger identified',
     near_miss='A near miss', paid='You get paid', clean_ride='A perfect ride', burned='Police know this cab', light_on='Roof light on', light_off='Roof light off', free_flight='Flying with nobody aboard', escaped='You get away', memorial='Near the Line 9 memorial', high_view='Looking down from high up',
     shade_first='First time in the Shade', search='Police lose sight of you', search_lights='Searchlights come on', same_hiding_kind='You hide the same way again', search_end='The search ends', roadblock='A roadblock goes up', check_order='Ordering a police check', caught='You get caught',
@@ -28,6 +28,7 @@ TRAFFIC = dict(roadblock='Roadblock', jam='Traffic jam', fog='Fog', your_chase='
 def when(t):
     k, _, v = t.partition(':')
     if not v: return WHEN.get(k) or k.replace('_', ' ').capitalize()
+    if k == 'clock': return f'At {v}, once a day'
     if k == 'after_s': return f'After {v} seconds'
     if k == 'smooth': return f'After {v} seconds of smooth flying'
     if k == 'heat_level': return f'Heat level {v}'
@@ -39,8 +40,9 @@ def when(t):
     if k == 'tip': return f'Tip about: {v}'
     return f'{TRAFFIC[k]}, {districts[v]}'
 used = set(); scenes = []
+CHANGED = json.loads((R / 'review-site/script/changes.json').read_text(encoding='utf-8'))  # line ID: the wording last reviewed, empty if new
 def line(r):
-    used.add(r['id']); return [r['id'], names[r['speaker']], when(r['trigger']), r['text'], r['direction']]
+    used.add(r['id']); return [r['id'], names[r['speaker']], when(r['trigger']), r['text'], r['direction']] + ([CHANGED[r['id']]] if r['id'] in CHANGED else [])
 def scene(id, group, title, blurb, blocks): scenes.append(dict(id=id, group=group, title=title, blurb=blurb, blocks=[dict(head=h, note=n, lines=[line(r) for r in rs]) for h, n, rs in blocks if rs]))
 STEPS = {
  'M01': ('Benny Two-Coats has forty-one stolen watches. Teaches flying, lanes, Heat and hiding.', dict(stills='Story pictures: Nana hires Dell', to_benny='Flying the empty cab to Tramway Cross', pickup='Benny gets in, ticking', to_market='To the market, with a patrol sharing the lane', stall='Hovering while Benny sells a watch', trouble='The stallholder recognises his own watch', hide='Break out of sight, then hide', to_flat='On the way to Benny’s flat', dropoff='Drop-off')),

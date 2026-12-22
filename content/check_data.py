@@ -91,6 +91,8 @@ for path in sorted((H / 'missions').glob('*.json')):
         need(l['text'].strip() and l['direction'].strip() and len(l['text']) <= 160, f"{l['id']}: empty, or too long for a subtitle")
 # Side jobs
 jobs = load('jobs.json'); kinds = jobs['types']; J = {j['id']: j for j in jobs['templates']}
+for f in (H / 'script').glob('*.csv'):
+    for l in rows(f'script/{f.name}'): need(not re.search(r'[*_#<>]', l['text']), f"{l['id']}: take out the marks, they would show in subtitles")
 need(set(kinds) == set(tune['pay']['job_types']), 'job types differ from tuning')
 for k in kinds.values():
     for s in k['steps']: need(s['type'] in STEPS, f"job step {s['type']} is unknown")
@@ -126,7 +128,7 @@ riders = {p['id'] for p in fares['ordinary_passengers']}
 ACT1 = ['M01', 'M02', 'M03', 'M04']; SITUATIONS = ('roadblock', 'jam', 'fog', 'your_chase')
 FARE = {'greet', 'chase', 'hard_drop', 'crash', 'near_miss', 'escaped', 'mood_low', 'mood_high', 'arrived'}
 RULES = {  # part of the script: who may speak, which triggers
-    'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase'}),
+    'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase', 'clock:20:14'}),
     'news': (set(hosts), {f'after:{m}' for m in missions}), 'traffic': (set(hosts), {f'{s}:{d}' for s in SITUATIONS for d in DIST}),
     'advert': (ads, {'stage:1', 'stage:2', 'stage:3'}), 'heat': ({'tick'}, offences),
     'id': ({'tick'}, {'gate', 'drone', 'camera', 'police_alongside', 'tip_off', 'flagged', 'made'}),

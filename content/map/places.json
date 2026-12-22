@@ -1105,7 +1105,7 @@
    "floor": 460,
    "hiding": "hauler",
    "line": "MID_TC_L003",
-   "note": "Carries wheels round the junction"
+   "note": "Carries lift coils round the junction"
   },
   {
    "id": "camera_middles_07",
@@ -1294,7 +1294,7 @@
   },
   {
    "id": "hidden_middles_19",
-   "name": "Snagged on the broken rail",
+   "name": "Snagged on the broken end of Line 9",
    "kind": "hidden",
    "layer": "middles",
    "district": "tramway_cross",

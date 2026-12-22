@@ -4,15 +4,15 @@ M02_DELL_001,dell,to_oriel,start,Who's Philip?,Dry
 M02_NANA_002,nana,to_oriel,start,He won't be needing it before Thursday.,Warm
 M02_OZZIE_001,ozzie,to_oriel,enters:glassline,Feel that? Proper lift. It's like flying through butter. Expensive butter.,Wistful
 M02_TICK_001,tick,to_oriel,after_s:60,This layer is monitored by scanner gates. They are not interested in you. They are interested in who is behind you.,Prim
-M02_ORIEL_001,oriel,pickup,start,Good evening. Do drive as though nothing has happened.,Silk
+M02_ORIEL_001,oriel,pickup,start,"Good evening. Do drive as though nothing whatever has happened, and as though it happened to somebody else.",Silk
 M02_DELL_002,dell,pickup,end,Has something happened?,Dry
-M02_ORIEL_002,oriel,pickup,end,Not until they open the box.,Pleased
+M02_ORIEL_002,oriel,pickup,end,"Not until they open the box, my dear, and they are still making speeches at it.",Pleased
 M02_TICK_002,tick,brief,start,There are four hundred and six diamonds in this vehicle. Scanners will find them twice as interesting.,"Alarmed, trying not to be"
-M02_ORIEL_003,oriel,brief,start,There is a gate on Sunset Lane. Most people simply fly through it. Most people are not wearing the Duchess's necklace.,Teaching
-M02_ORIEL_004,oriel,cover,start,"You see that large, ugly truck? Admire it from underneath.",Amused
+M02_ORIEL_003,oriel,brief,start,"There is a gate on Sunset Lane. Most people simply fly through it, but then most people are not wearing the Duchess's necklace.",Teaching
+M02_ORIEL_004,oriel,cover,start,"You see that large, ugly, perfectly wonderful truck? I should like us to admire it from underneath.",Amused
 M02_TICK_003,tick,cover,gate_blocked,Gate passed. Scanner reports one truck. Well.,Impressed
 M02_TICK_004,tick,cover,gate_seen,"Gate passed. Scanner reports a cab, a woman, and a very large amount of sparkle.",Wincing
-M02_ORIEL_005,oriel,cover,flagged,"They only want to look at us. Pull over and be dull. Or do not, and be interesting.",Calm
+M02_ORIEL_005,oriel,cover,flagged,"They only want to look at us. So pull over and be dull, or do not, and be interesting, which I find is always more expensive.",Calm
 M02_FOREMAN_001,foreman,cover,check_ok,"Thank you, driver. Philip. Have a level evening.",Perfectly even
 M02_FOREMAN_002,foreman,alarm,start,All units. An item has been removed from a party on the Glassline. Please look at everyone.,Perfectly even
 M02_ORIEL_006,oriel,alarm,start,Ah. They have opened the box.,Pleased
@@ -20,13 +20,13 @@ M02_NANA_003,nana,tail,start,"Patrol coming alongside for a look. Don't run, dea
 M02_TICK_005,tick,tail,alongside,"He is reading us. Increase the distance, or decrease the diamonds.",Tight
 M02_DELL_003,dell,tail,end,You're enjoying this.,Noticing
 M02_ORIEL_007,oriel,tail,end,"My dear, so are you.",Kind
-M02_ORIEL_008,oriel,any,crash,"That was a bump. I tip for silence and for smoothness, and that was neither.",Cool
+M02_ORIEL_008,oriel,any,crash,"That was a bump. I tip for silence, and I tip for smoothness, and that, I am sorry to say, was neither.",Cool
 M02_DELL_004,dell,to_marguerite,start,This is the Middles. Who buys diamonds in the Middles?,Curious
-M02_ORIEL_009,oriel,to_marguerite,start,Nobody. An old lady looks after things for me. One does not ask her what she did before.,Lower
+M02_ORIEL_009,oriel,to_marguerite,start,"Nobody does. But an old lady of eighty-four looks after things for me, and one does not ask what she did before she took up baking.",Lower
 M02_ORIEL_010,oriel,to_marguerite,after_s:15,"I was born under all this, you know. Down where it drips.",Accent slipping
 M02_DELL_005,dell,to_marguerite,after_s:15,Didn't ask.,Gentle
 M02_ORIEL_011,oriel,to_marguerite,after_s:15,No. That is why I am telling you.,Accent back
-M02_ORIEL_012,oriel,dropoff,end,"If anyone enquires, I was at the opera.",Silk
+M02_ORIEL_012,oriel,dropoff,end,"If anyone should enquire, I was at the opera all evening, and I cried at the end.",Silk
 M02_TICK_006,tick,dropoff,clean,Never identified. I find I am proud. Please do not itemise that.,Small voice
 M02_DELL_006,dell,dropoff,end,It's just driving.,"To themself, not convinced"
 M02_NANA_004,nana,fail,busted,She'll be out by Friday. She always is. You owe me a Philip.,Dry

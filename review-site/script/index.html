@@ -24,6 +24,7 @@ input,select,textarea{width:100%;background:var(--card);border:1.5px solid var(-
 .l{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:8px 20px;grid-template-columns:minmax(0,1fr) auto;align-items:start;outline-offset:5px}
 .l .m{font-size:14px;color:var(--soft)}.l .m b{color:var(--ink);font-size:15px}.l .t{font-size:20px;line-height:1.38;margin:2px 0;max-width:46ch;overflow-wrap:anywhere}.l .d{font-style:italic;color:var(--soft);font-size:15px}
 .l[data-m=cut] .t,.l .old{text-decoration:line-through;color:var(--soft)}.l .old{font-size:16px}.l .warn{color:var(--red);font-size:14px}
+.l .new{font-size:15px;color:var(--soft);margin-top:6px;max-width:56ch}.l .new b{background:var(--sign);color:var(--plum);border-radius:5px;padding:1px 7px}
 .seg{display:flex;gap:6px}.seg button,.btn{min-height:44px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--soft);background:var(--card);font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}.seg [data-k=keep][aria-pressed=true]{background:var(--teal);border-color:var(--teal)}.seg [data-k=cut][aria-pressed=true]{background:var(--red);border-color:var(--red)}
 .edit{grid-column:1/-1;display:grid;gap:10px;max-width:640px}.edit[hidden]{display:none}
@@ -41,7 +42,7 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 <header><div><div><h1>Act 1 script review</h1><p>Read each line aloud. Mark it keep, change or cut, and rewrite anything that falls flat. Skip whatever you like.</p></div>
 <div id="meter"><b id="done">0</b> <span id="of">lines marked</span><div class="bar"><i id="fill"></i></div></div></div></header>
 <main><nav id="nav" aria-label="Parts of the script"></nav>
-<section><div class="tools"><label class="pick">Part of the script<select id="part"></select></label><label>Search every line<input id="find" type="search" autocomplete="off"></label><label>Who<select id="who"><option value="">Everyone</option></select></label><label>Show<select id="show"><option value="">All lines</option><option value="none">Not marked yet</option><option value="change">Marked change</option><option value="cut">Marked cut</option><option value="note">With a note</option></select></label></div>
+<section><div class="tools"><label class="pick">Part of the script<select id="part"></select></label><label>Search every line<input id="find" type="search" autocomplete="off"></label><label>Who<select id="who"><option value="">Everyone</option></select></label><label>Show<select id="show"><option value="">All lines</option><option value="new">New or changed lines</option><option value="none">Not marked yet</option><option value="change">Marked change</option><option value="cut">Marked cut</option><option value="note">With a note</option></select></label></div>
 <div class="opts"><label><input type="checkbox" id="one"> One line at a time</label><label><input type="checkbox" id="hide"> Hide lines I have marked</label></div>
 <div id="list"><p>Loading the script…</p></div></section></main>
 <div id="tray"><span id="status" role="status">Loading your notes…</span><button class="btn go" id="copy">Copy my notes</button></div>
@@ -66,13 +67,13 @@ const count=()=>{const ids=Object.keys(L),d=ids.filter(i=>N[i]?.mark).length;$('
  for(const s of P){const e=document.querySelector(`#nav [data-s="${s.id}"] small`);if(e)e.textContent=(k=>k===s.ids.length?'✓ done':`${k}/${s.ids.length}`)(s.ids.filter(i=>N[i]?.mark).length)}};
 const noting=new Set(),open=i=>!!(noting.has(i)||N[i]?.note||['change','cut'].includes(N[i]?.mark));
 const inner=l=>{const n=N[l.id]||{},ed=n.mark==='change'&&n.text&&n.text!==l.t;
- return `<div><div class="m"><b>${esc(l.who)}</b> · ${esc(l.when)}</div>${ed?`<div class="old">${esc(l.t)}</div>`:''}<div class="t">${esc(ed?n.text:l.t)}</div><div class="d">${esc(l.d)}</div>${n.was&&n.was!==l.t?`<div class="warn">This line has changed since you marked it. It was: ${esc(n.was)}</div>`:''}</div>
+ return `<div><div class="m"><b>${esc(l.who)}</b> · ${esc(l.when)}</div>${ed?`<div class="old">${esc(l.t)}</div>`:''}<div class="t">${esc(ed?n.text:l.t)}</div><div class="d">${esc(l.d)}</div>${l.o!==undefined?`<div class="new"><b>${l.o?'Changed.':'New line'}</b>${l.o?' It was: '+esc(l.o):''}</div>`:''}${n.was&&n.was!==l.t&&n.was!==l.o?`<div class="warn">This line has changed since you marked it. It was: ${esc(n.was)}</div>`:''}</div>
 <div class="seg" role="group" aria-label="Mark this line">${[['keep','✓ Keep'],['change','Change'],['cut','Cut']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${n.mark===k}">${t}</button>`).join('')}<button data-k="note" aria-expanded="${open(l.id)}">Note</button></div>
 <div class="edit" ${open(l.id)?'':'hidden'}>${n.mark==='change'?`<label>Your version<textarea id="t-${l.id}" data-f="text">${esc(n.text||l.t)}</textarea></label>`:''}<label>Your note<textarea id="n-${l.id}" data-f="note">${esc(n.note)}</textarea></label></div>`};
 const row=l=>`<article class="l" tabindex="-1" id="l-${l.id}" data-id="${l.id}" data-m="${N[l.id]?.mark||''}">${inner(l)}</article>`;
 const redraw=id=>{const e=$('l-'+id);if(e){e.innerHTML=inner(L[id]);e.dataset.m=N[id]?.mark||''}};
 const hit=l=>{const q=$('find').value.trim().toLowerCase(),w=$('who').value,s=$('show').value,n=N[l.id]||{};
- return(!q||(l.t+' '+(n.text||'')+' '+l.who).toLowerCase().includes(q))&&(!w||l.who===w)&&(!s||(s==='none'?!n.mark:s==='note'?n.note:n.mark===s))};
+ return(!q||(l.t+' '+(n.text||'')+' '+l.who).toLowerCase().includes(q))&&(!w||l.who===w)&&(!s||(s==='new'?l.o!==undefined:s==='none'?!n.mark:s==='note'?n.note:n.mark===s))};
 const solo=(all,s,wide)=>{shown=all;let i=all.findIndex(l=>l.id===at);if(i<0&&at!=='end')i=all.findIndex(l=>!N[l.id]?.mark);const nx=!wide&&P[P.indexOf(s)+1],l=all[i];
  if(!l){at='end';return`<div class="solo"><h3 style="margin:0">${all.length?'✓ You reached the end of this list':'✓ Nothing left here'}</h3><p>${wide?'Clear the search to go back.':'Take a break, or carry on.'}</p><div class="end">${all.length?'<button class="btn" data-a="again">Start of this list</button>':''}${nx?`<button class="btn go" data-a="next">Next: ${esc(nx.title)}</button>`:''}</div></div>`}
  at=l.id;const pv=all[i-1];return`<div class="m">Line ${i+1} of ${all.length}</div><div class="bar"><i style="width:${(i+1)/all.length*100}%"></i></div>${l.b.head?`<h3>${esc(l.b.head)}</h3>`:''}${pv?`<div class="prev">Before this, ${esc(pv.who)}: “${esc(N[pv.id]?.mark==='change'&&N[pv.id].text||pv.t)}”</div>`:''}<div class="solo">${row(l)}</div><div class="end">${i?'<button class="btn" data-a="back">Back</button>':''}<button class="btn go" data-a="skip">Next line</button></div>`};
@@ -115,7 +116,7 @@ const sync=async()=>{say();db=await(window.claude?.use?.('db')??null);if(!db){sa
    if(a!==JSON.stringify(N[id]||null)){const r=$('l-'+id);if(r&&!r.contains(document.activeElement))redraw(id);if(id==='scene-'+cur&&$('scene-note')&&document.activeElement!==$('scene-note'))$('scene-note').value=N[id]?.note||''}}
   if(!s.metadata.fromCache){clearTimeout(late);ready=true;flush()}local();count();if(ready&&!busy)say()},()=>{clearTimeout(late);db=null;status('Notes are kept in this browser. Copy them before you leave')})};
 const start=async()=>{try{const r=await fetch('lines.json');if(!r.ok)throw 0;P=await r.json()}catch{$('list').innerHTML='<p>The script did not load. Reload the page to try again.</p>';return}
- for(const s of P){s.ids=[];for(const b of s.blocks)for(const l of b.lines){s.ids.push(l[0]);L[l[0]]={id:l[0],who:l[1],when:l[2],t:l[3],d:l[4],s,b}}}
+ for(const s of P){s.ids=[];for(const b of s.blocks)for(const l of b.lines){s.ids.push(l[0]);L[l[0]]={id:l[0],who:l[1],when:l[2],t:l[3],d:l[4],o:l[5],s,b}}}
  const G=[...new Set(P.map(s=>s.group))],of=g=>P.filter(s=>s.group===g);
  $('nav').innerHTML=G.map(g=>`<b>${esc(g)}</b>`+of(g).map(s=>`<button data-s="${s.id}"><span>${esc(s.title)}</span><small></small></button>`).join('')).join('');
  $('part').innerHTML=G.map(g=>`<optgroup label="${esc(g)}">${of(g).map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')}</optgroup>`).join('');
