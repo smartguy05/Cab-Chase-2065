@@ -31,24 +31,86 @@ The drawings on the review site are only placeholders and do not follow this sty
 | Planning, scripts, lists, data tables | Cloud or computer | This repository |
 | Game code, once planning is complete | Cloud or computer | Depends on the engine |
 | 3D models: cabs, characters, buildings, props | **Your computer** | Blender |
-| Textures, concept art, icons, store art | **Your computer** | To list |
-| Voices | **Your computer** | Your installed AI tools, to list |
-| Music and sound effects | **Your computer** | To list |
+| Textures, concept art, icons, store art | **Your computer** | Blender and GIMP |
+| Voices | **Your computer** | Kokoro first, then Piper, eSpeak NG and VOICEVOX |
+| Music and sound effects | **Your computer** | To choose (decision D19) |
 | Putting it together and playtesting | **Your computer** | Engine, Manba One controller |
 
 Claude can still help with the work on your computer, by running there or by connecting to it, but the files are generated on that machine.
 
-**Tools to list (decision D14):**
+## Your computer
 
-| Needed for | Tool and version | Licence allows selling the result? |
+| Part | What you have | What it means |
 |---|---|---|
-| Modelling | Blender, version to confirm | Yes. Blender's licence does not cover what you make with it |
-| Voice | | |
-| Music | | |
-| Sound effects | | |
-| Images and textures | | |
+| Graphics card | AMD Radeon RX 6600 XT, 8 GB | Fine for the game and for Blender. 8 GB is the tightest limit for the engine and local AI |
+| Processor | Ryzen 9 3900X, 12 cores | Strong. Good for building, and for running voices without the graphics card |
+| Memory | 64 GB, about 30 GB usually free | Comfortable. Close other apps when the engine is open |
+| Main drive | About 248 GB free | Enough, but the engine and its working files are big. Keep only the live project here |
+| Hard drive | 2.6 TB free | Blender originals, raw audio and backups |
+| System | Ubuntu 26.04 | The main complication. See [the engine](#the-engine) |
 
-Also needed: graphics card and its memory, processor, system memory and free disk space. These decide which engine and AI tools are practical.
+**Installed tools:**
+
+| Needed for | Tool | Can you sell what it makes? |
+|---|---|---|
+| 3D models | Blender 5.3.1, linked to Claude through Blender MCP | Yes |
+| Voice | Kokoro, Piper, VOICEVOX, eSpeak NG | See the [voice section](08-radio-voice-and-sound.md#voices) |
+| Music | None yet. See [making the music](08-radio-voice-and-sound.md#making-the-music) | Depends on the choice |
+| Sound effects | FFmpeg for editing only | Needs a source: free-licence libraries, or recording your own |
+| Textures and images | GIMP 3.2. No image generator | Yes. Blender's own procedural materials plus public-domain texture libraries should cover most of it |
+
+Not having an image generator is no loss. This art style needs clean, consistent materials more than generated pictures, and it leaves less to declare on Steam.
+
+## The engine
+
+**Choice: Unreal Engine 5, as long as it passes a test on your computer.**
+
+**Can your computer run it?** On paper, yes. Epic asks for 8 GB of graphics memory on Linux and lists the RX 6000 series for its Lumen lighting. Your card is on the weaker side of what Epic recommends, so expect medium settings, and it sets a sensible target for players too.
+
+**The catch is Linux.** Most Steam players use Windows, and Epic does not support making a Windows version from the Linux editor. Community workarounds exist but are unofficial. The safe answer is a Windows installation, on this computer or another, used only for making and testing that version.
+
+| | Unreal Engine 5 | Godot 4 (installed) | Unity 6 (installed) |
+|---|---|---|---|
+| **Huge open city** | Built-in tools | You build most of it yourself | Possible, more work than Unreal |
+| **Realistic light, cel-shaded finish** | Strongest | Good, simpler | Good |
+| **Works on Ubuntu 26.04** | Not on Epic's list, may work | Yes, you have it running | Newer versions list it |
+| **Windows version from Linux** | Not officially | Yes | Not with its faster build type |
+| **Cost** | Free until $1 million in sales | Free, always | Free under $200,000 a year |
+
+**The test (before Stage 4, no game code):** install it, open one of Epic's free sample scenes, and check that:
+
+1. the editor stays open for an hour without crashing
+2. a busy scene holds 60 frames a second at 1080p on medium settings
+3. it loads smoothly while the camera drops straight down past tall buildings
+4. there is a working way to make a Windows version
+5. at least 100 GB stays free on the main drive
+
+**If it fails, use Godot 4.** It is already installed, makes Windows versions from Linux and has no royalties. The cost is building our own city loading, and simpler lighting.
+
+### Unreal's licence, in plain terms
+
+This is a summary, not legal advice. It comes from Epic's announcements and change log. The licence itself could not be opened from here, and it was updated on 10 December 2026, so read the current version before releasing.
+
+- **Just for you:** free.
+- **Sold on Steam:** free until that game has earned **$1 million in total**. After that Epic takes 5% of what comes in above it. At $5 a copy, that is 200,000 copies.
+- **Seat fees** are for larger companies, not for you.
+- **What counts** is what players pay, before Steam takes its share.
+- **On release:** Epic has a Release Form. Fill it in when you publish.
+- **Credits:** include Epic's required notice.
+- **Using Claude with it:** Epic removed its restriction on giving engine code to AI tools on 30 October 2026. Items on Epic's store marked "NoAI" are still off limits.
+
+### If you sell it for a few dollars
+
+| Consider | What it means |
+|---|---|
+| **Upfront cost** | $100 to Steam, returned after $1,000 in sales |
+| **Steam's share** | Usually 30% |
+| **Tax** | Income from sales is taxable. Steam collects tax and bank details before you can sell |
+| **Licences** | Every voice, song, texture and font must allow commercial use. One bad file can block a release, so check as you go |
+| **AI disclosure** | Voices and music must be declared, and it appears on the store page. Some players avoid AI-made games |
+| **Copyright** | Purely AI-made songs or voices may not be protected, so others might be able to reuse them |
+| **Name** | Check that "Cab Chase 2165" is free to use |
+| **Support** | People who paid expect fixes, at least for a while |
 
 ## Asset rules
 
@@ -62,15 +124,16 @@ Also needed: graphics card and its memory, processor, system memory and free dis
 
 | Asset | Count | Notes |
 |---|---|---|
-| Player cabs | 6 | Each with damage for six areas, paintable, with roof signs |
+| Player cabs | 7 | Each with damage for six areas, paintable, with roof signs |
 | Police units | 5 | Wrench, Snake, Drip, Stopper, Plunger |
 | Named officers' vehicles | 2 | Varga, Tolliver |
 | Traffic vehicles | 12 | Shared parts, many colours |
 | Characters | 21 | 4 crew, 13 for the 12 fares (the Twins are two), 4 opposition. Tick and the Foreman are screens or objects |
+| Ordinary passengers | 8 | Shared bodies with swapped heads and clothes |
 | Landmarks | 13 or more | At least one for each district |
 | Building kits | 5 | One for each layer, made of reusable pieces |
-| Hidden things | 5 | Dogs, tokens, cats, signs, boosters |
-| Accessories | 14 | Small visible parts on the cab where possible |
+| Hidden things | 5 | Dogs, cats, signs, boosters, and one evidence case for the Line 9 Records |
+| Accessories | 18 | Small visible parts on the cab where possible |
 
 Reusable building kits are what make a city this size possible for one person.
 
@@ -83,6 +146,7 @@ The game is planned as Steam-ready from the start, even though releasing it is o
 | **Achievements** | The 30 in the [progress doc](07-exploration-and-progress.md#achievements), each with an ID and two icons |
 | **Cloud saves** | Yes. Three save slots |
 | **Controller** | Full support, correct button prompts, no launcher that needs a mouse |
+| **Co-op** | Shared-screen co-op listed. Steam's Remote Play Together can let a friend join from elsewhere |
 | **Overlay** | The game pauses when it opens |
 | **Without Steam** | Everything still works, and achievements are kept in the game |
 | **Steam Deck** | Readable text and the default controls. A goal, not a promise |

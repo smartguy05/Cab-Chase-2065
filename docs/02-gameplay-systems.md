@@ -17,7 +17,7 @@ Arcade handling, third-person camera behind the cab. The cab hovers and levels i
 | Drift around tight corners | X | Q |
 | Go dark: engine and lights off, glide or perch | Hold Y | Hold C |
 | Accessories 1 and 2 | Shoulder buttons | 1 and 2 |
-| Ask the passenger for their assist | D-pad down | E |
+| Ask the passenger for their assist, or review a job offer when the cab is empty | D-pad down | E |
 | Change radio station | D-pad left and right | Z and X |
 | GPS on or off | D-pad up | G |
 | Roof light: on duty or free flight | Hold D-pad up | T |
@@ -57,7 +57,7 @@ The cab starts each job with full health, unless you skipped repairs. Damage sho
 
 ## GPS
 
-Every job and every map marker has a turn-by-turn GPS, voiced by Tick. The [exploration doc](07-exploration-and-progress.md#gps) covers it in full.
+Every job and every map marker has a turn-by-turn GPS with a choice of voices, and a mini-map stays in the corner of the screen. The [exploration doc](07-exploration-and-progress.md#gps) covers it in full.
 
 ## Two meters: Heat and ID
 
@@ -182,6 +182,27 @@ Job types:
 - **Package:** fragile, heavy or trackable cargo.
 - **Decoy:** get chased on purpose, for a set time.
 - **Rush:** against the clock.
+
+### Ordinary passengers
+
+With the roof light on, ordinary people wave you down from balconies, platforms and cab ranks. They have no idea what sort of cab this is.
+
+| Passenger | What they want | Complication |
+|---|---|---|
+| **Commuter** | To get to work on time | Quotes the legal route at you |
+| **Tourist** | To see the sights, slowly | Takes photos, which add 5 ID to your next criminal fare |
+| **Newlyweds** | A smooth ride | Any bump ruins the mood |
+| **Shopper** | Home with far too many bags | Heavy cab |
+| **Student** | Anywhere, very late, very cheap | Falls asleep, then forgets the address |
+| **Nervous flyer** | To be on the ground | Calls the police if you frighten them: +20 Heat |
+| **Off-duty officer** | A quiet trip home | Every offence counts as witnessed |
+| **Chatterbox** | Somebody to listen | Gives away the location of a hidden thing if you fly well |
+
+- **Pay:** 60 to 250 marks and 100 experience. Quick, low-stakes work between bigger jobs.
+- **ID stays hidden**, because they are not wanted. Heat works as normal.
+- **They react.** A chase with an ordinary passenger on board is terrifying for them, and a few love it.
+- **Picking one up is optional.** Fly past and nothing happens.
+- Some come back. A regular commuter slowly works out what you do for a living.
 
 ## Failing
 

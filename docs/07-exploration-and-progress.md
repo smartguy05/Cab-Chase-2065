@@ -12,41 +12,61 @@ Every trip has a GPS that shows the "correct" way to go. It behaves like a real 
 |---|---|
 | **Route ribbon** | A soft line in the air ahead, following legal lanes, with arrows at turns |
 | **Height** | A floor counter with your floor and the target floor. The ribbon tilts to show climbs and drops |
-| **Mini-map** | Nearby lanes, with traffic above and below shown differently |
-| **Voice** | Tick reads directions: "In 300 metres, descend to floor 420." |
+| **Mini-map** | Always in the bottom left corner. Shows nearby lanes, the route and known police, with traffic above and below drawn differently. A strip beside it shows your height |
+| **Voice** | Reads directions: "In 300 metres, descend to floor 420." Choose from the list below |
 | **Arrival time** | Updates as you fly |
 
 **When you leave the route:**
 
-1. You are off route after 3 seconds away from the ribbon. Tick notices, usually with an opinion.
+1. You are off route after 3 seconds away from the ribbon. The voice says so.
 2. A new official route appears within 1 second, starting from where you are and the way you are facing.
 3. It asks for a U-turn only if there is no reasonable way forward.
-4. If you turn off five times in a row, Tick stops talking and just updates the line until you settle.
+4. If you turn off five times in a row, the voice stops talking and just updates the line until you settle.
 
 **Unofficial routes:**
 
 - The GPS never suggests a shaft, chute, alley or freight lift, even one you have used many times.
 - If you take one, it adapts. While you are inside it shows "No road data", then finds a new route when you come out.
-- *Proposed:* once discovered, shortcuts are drawn on the **city map** for you to study, but still never in the directions (decision D15).
+- Once discovered, shortcuts are drawn on the **city map** for you to study, but never in the directions.
 
 **During a chase** the GPS keeps going. It does not know about roadblocks unless you fit the Police radio accessory.
 
 **In the Sump** there is no coverage. You get a compass arrow, a distance and a floor difference.
 
-**Settings:** voice on or off, ribbon on, faint or off, and speech volume.
+**Voices.** None are story characters. Each has its own way of saying the same few lines:
+
+| Voice | Character | When you ignore it |
+|---|---|---|
+| **Standard** | Calm and neutral. The default | "Finding a new route." |
+| **Executive** | Expensive, slightly disappointed | "As you wish." |
+| **Night Shift** | Tired, friendly, on a third coffee | "Sure. That works too." |
+| **Old Hand** | A retired cabbie who knows better ways and is not allowed to say so | "I didn't see that." |
+| **Budget** | A cheap robot with terrible pronunciation | "Re. Cal. Cue. Late. Ing." |
+
+Tick still explains Heat and ID, but leaves directions to the GPS.
+
+**Settings:** voice choice and volume, ribbon on, faint or off, and mini-map size.
 
 ## Free flight
 
 Switch off the roof light and you are off duty. No fare, no timer, the whole city.
 
-- Available from the end of mission 1, any time you are not on a job.
+- Available from the end of mission 1, any time you are not on a job, in every layer you have opened. See [opening the layers](03-city.md#opening-the-layers).
 - **Heat works as normal.** Fly badly in view of the police and they chase you. ID is hidden, because there is nobody in the back.
 - Being caught costs a fine. Being wrecked puts you back at the garage with a repair bill.
 - Set your own markers, and the GPS will guide you to them.
-- Job offers come over the radio. Take one, or ignore it.
 - Switch the light on to go back to work from wherever you are.
 
-*Proposed:* the whole city is open from the start of free flight, apart from the sealed service spine (decision D12). The Halo and the Sump protect themselves: one is full of cameras, the other full of holes.
+### Job offers
+
+1. Nana calls on the radio with one line about the job. A small card appears beside the mini-map.
+2. **Press the review button** (D-pad down, or E) and the whole world pauses, so reading cannot cause a crash.
+3. The review screen shows the fare and their quirk, pickup, drop-off, layers crossed, pay, and expected police interest.
+4. **Accept, decline or save for later.** Then a 3-second countdown, and the world starts again exactly as it was.
+
+- An offer you do not review waits 30 seconds, then moves to the job board. Nothing is lost by ignoring it.
+- Declining has no penalty.
+- No offers arrive during a chase.
 
 ## Route lessons
 
@@ -70,13 +90,29 @@ There are 100, in six sets. Each set tells a small story, and finishing one give
 | Set | Number | Where | Finish the set to earn |
 |---|---|---|---|
 | **Missing Nodding Dogs** | 25 | Five in each layer. They fell off dashboards all over the city | A nodding dog that reacts to your driving |
-| **Line 9 Tokens** | 20 | Along the path the tram fell | A recording from the night of the crash, and a tram paint job |
+| **Line 9 Records** | 20 | Along the path the tram fell, and in Ascendant's offices | An extra scene at the memorial, and a tram paint job. See below |
 | **Missing Cats** | 15 | Ledges and balconies. Hover gently and they jump in | A cat asleep on the back shelf |
 | **Old Street Signs** | 12 | The Sump and lower Shade | A map of the city that was there before |
 | **Pirate Boosters** | 10 | Rooftops and masts, one for each radio station | Each one lets you hear its station everywhere |
 | **Daredevil Gaps** | 18 | Tight flying challenges, everywhere | Stunt trails for your boost |
 
-**Finding them:** a faint sound and a glint when close, hints from passengers and radio hosts, and a count for each district on the map. Exact locations are never shown on the map at first. A rank reward adds search areas for the last few.
+**Finding them:** a faint sound and a glint when close, hints from passengers and radio hosts, and a count for each district on the map. Things in a layer you have not opened are listed as "not yet". Exact locations are never shown on the map at first. A rank reward adds search areas for the last few.
+
+### Line 9 Records
+
+Twenty pieces of evidence about the tram crash. They add to the main story for players who look, and nothing essential is locked behind them. There are five groups of four. A group appears only once the story has reached that point, so nothing is spoiled.
+
+| Group | Appears after | What you find | What it reveals |
+|---|---|---|---|
+| **The passengers** | Mission 1 | A lunchbox, a child's drawing, a work badge, a last message home | Who was on board. The crash stops being a number |
+| **The night** | Mission 4 | The cab recorder, a lift gauge log, a platform camera still, a witness note | The lift failed four seconds *before* Dell touched the brakes |
+| **The inquiry** | Mission 8 | A page missing from the report, two versions of one graph, a payment, Varga's own doubts in a margin | Somebody changed the evidence before Varga saw it |
+| **The test** | Mission 10 | A test order, a schedule, an invoice for access codes, an evacuation plan nobody used | Ascendant chose Line 9 because it was the cheapest route to lose |
+| **The warning** | Mission 14 | Three memos from Hask and one reply from Roe | They were told exactly what would happen |
+
+- Each can be read or heard again from the garage. Dell says a line about each one.
+- Any record you find gives the next one in its group, so the order always makes sense.
+- **Finding all 20** unlocks a scene where Dell reads the passengers' names at the Tramway Cross memorial, and changes a few lines in both endings.
 
 ## Experience and driver rank
 
@@ -88,21 +124,26 @@ Everything you do earns **experience**, which raises your driver rank from 1 to 
 | Side job | 500 |
 | Route lesson | 500 |
 | Hidden thing | 200 |
+| Ordinary passenger | 100 |
 | Finishing a set | 1,000 |
 
 Going up from rank *n* costs 400 × *n*, so reaching 20 takes 76,000 in total. The story, lessons and every hidden thing add up to 56,000, and about 40 side jobs cover the rest.
 
-*Proposed:* rank gives looks and conveniences, never raw power (decision D13).
+Rank unlocks special accessories and one special cab, along with looks and conveniences. The accessories are described in the [garage doc](05-cabs-and-garage.md#rank-rewards).
 
 | Rank | Reward |
 |---|---|
 | 3 | Custom roof sign text |
+| 4 | **Ghost lights** accessory |
 | 5 | Second paint slot on each cab |
 | 8 | Garage discount, 5% |
+| 9 | **Wall clamp** accessory |
 | 10 | Search areas for hidden things on the map |
-| 12 | Choose where in the city you start free flight |
+| 12 | Choose where you start free flight, in any open layer |
+| 13 | **Echo map** accessory |
 | 15 | Garage discount, 10% |
-| 20 | "Legend of Last Call" gold meter and paint |
+| 17 | **Second wind** accessory |
+| 20 | **The Niner** cab, and the "Legend of Last Call" gold meter and paint |
 
 Other ranks give paint, patterns, horns and ornaments.
 
@@ -135,7 +176,7 @@ Thirty, stored in the game itself and copied to Steam when it is running there. 
 | Police | **Nothing to See Here** | Pass a police check and leave with 90 ID or more |
 | Police | **New Coat** | Go from Made to under 50 ID in one job |
 | Exploring | **Good Dogs** | Find every Nodding Dog |
-| Exploring | **Line 9 Remembered** | Find every tram token |
+| Exploring | **Line 9 Remembered** | Find every Line 9 record |
 | Exploring | **Cat Bus** | Find every missing cat |
 | Exploring | **Street Smart** | Find every old street sign |
 | Exploring | **Full Dial** | Find every pirate booster |

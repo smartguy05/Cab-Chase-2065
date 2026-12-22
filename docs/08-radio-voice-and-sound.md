@@ -26,8 +26,24 @@ At least two stations can be heard at any height, and up to four where layers ov
 - Stations keep playing when you are not listening, so changing back does not restart the song.
 - Hosts mention what you did: a chase, a crash, a mission just finished.
 - Police announcements cut in from Heat level 3.
-- Music dips when Tick or a passenger is talking.
+- Music dips when Tick, the GPS or a passenger is talking.
 - The radio can be switched off. A separate chase score fades in during pursuits, and can be switched off too.
+
+### Making the music
+
+There is no music tool on your computer yet. Two realistic options:
+
+| | Suno | ACE-Step 1.5 |
+|---|---|---|
+| **Where it runs** | Online, not on your computer | On your computer, free |
+| **Quality** | Strong, easy to use | Good on paper, untested on your card |
+| **Selling the game** | Commercial rights for songs downloaded while on a paid plan, and they last after you cancel. Never use free-plan songs | MIT licence |
+| **Limits** | Pro: 20 downloads a month. Premier: 60 | Your patience. It needs about 4 to 6 GB of graphics memory |
+| **Catch** | Breaks the "made on my computer" rule. Suno does not promise that its songs can be copyrighted | The instructions cover newer AMD cards, not the RX 6600 XT. It can fall back to the processor, slowly |
+
+**Recommended (decision D19):** try ACE-Step first. If it does not run or does not sound good enough, use one paid period of Suno for the songs. Sixty songs is three months of Pro or one month of Premier, if every download is a keeper. Listen in the browser and download only the winners. Save the receipt and the date with each song.
+
+**DJ chatter should not come from Suno.** Hosts have to say exact lines about what the player just did, so they use the same voice tools as everyone else.
 
 **First target for each station:** 6 songs, 10 host lines, 3 adverts or jingles and 4 lines that react to the story. That is 60 songs in total. Adstream has no host, so its 10 lines are extra adverts.
 
@@ -35,12 +51,26 @@ At least two stations can be heard at any height, and up to four where layers ov
 
 Fully voiced, using AI voice tools on your computer.
 
+| Tool | Use it for | Licence notes |
+|---|---|---|
+| **Kokoro** | Main cast, radio hosts and most GPS voices | Apache 2.0, fine for a game you sell |
+| **Piper** | Extra voices for passengers and crowds | Each voice has its own terms. Some are non-commercial, so check every one |
+| **eSpeak NG** | The Budget GPS voice, and old machines in the Sump | Its robotic sound is the joke |
+| **VOICEVOX** | Japanese announcements and adverts, for background colour | Each voice has its own terms and usually needs a credit. Check before use |
+
+**Limits to plan around:**
+
+- Kokoro has 28 English voices: 20 American and 8 British. The cast, hosts and GPS need about 35. Blending voices, changing pitch and speed, and adding radio or robot effects covers the gap.
+- These tools read clearly but do not *act* much. Comedy, fear and grief are the risk, and the story leans on all three. Big Lull's singing will need a music tool.
+- **Audition first (decision D20).** Make the same three lines for Dell, Nana, Tick and Varga. If they do not land, look for a more expressive local tool before writing the full script.
+
 | Character | Voice direction |
 |---|---|
 | **Dell**, two or more versions | Dry, tired, warm underneath. Never shouts unless falling |
 | **Nana Quill** | Low, unhurried. Sounds like a hug and a threat |
 | **Ozzie Fen** | Quick and bright, trips over words when excited |
 | **Tick** | Precise and prim. Very slightly robotic. Best comic timing in the game |
+| **GPS**, five voices | See the [GPS section](07-exploration-and-progress.md#gps) |
 | **Benny Two-Coats** | Nervous and breathless, laughs at the wrong time |
 | **Madame Oriel** | Grand accent that slips when she is frightened |
 | **Astrid and Anders** | Hers is flat and controlled, his is loud and delighted |
@@ -72,7 +102,8 @@ Each spoken line gets an ID, so text, audio and subtitles stay matched.
 | Line ID | Who | When | Text | Direction |
 |---|---|---|---|---|
 | `M03_ASTRID_010` | Astrid | Bag of cash bursts | "That was the *rent*, Anders." | Flat |
-| `GPS_TICK_004` | Tick | Leaves the route | "That is not the route. That is a laundry." | Prim |
+| `GPS_NIGHT_004` | Night Shift GPS | Leaves the route | "Sure. That works too." | Tired, kind |
+| `HEAT_TICK_011` | Tick | Leaves a lane in view of police | "That is not a lane. That is a laundry." | Prim |
 | `RAD_NH88_021` | Uncle Bao | After mission 3 | "If you're missing money over Tangle Market, no you're not." | Delighted |
 
 The full script is its own document, still to be written.

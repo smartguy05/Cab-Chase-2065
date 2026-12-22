@@ -14,7 +14,7 @@ The city of Plumb is a thousand floors tall. The top gets sunlight, and the bott
 
 Use these to settle arguments. A feature that supports none of them should probably be cut.
 
-The city is **one seamless open world**. Between jobs you can switch off your roof light and fly anywhere, to explore, learn shortcuts and find hidden things. The cab also **shows its damage** as it builds up, so a bad night is visible from the outside.
+The city is **one seamless open world**. Between jobs you can switch off your roof light and fly anywhere you have unlocked, to explore, learn shortcuts and find hidden things. The cab also **shows its damage** as it builds up, so a bad night is visible from the outside.
 
 ## Core loop
 
@@ -52,10 +52,10 @@ Funny, grubby and fast. The criminals are colourful and the police are competent
 
 | In | Out for now |
 |---|---|
-| Single-player story campaign, 18 missions | Multiplayer |
-| Repeatable side jobs | Leaving the cab on foot |
+| Story campaign, 18 missions, for one player or two on the same couch | Online multiplayer |
+| Repeatable side jobs and ordinary passengers | Leaving the cab on foot (reach goal) |
 | One seamless city: 5 layers, 13 districts | Player-fired weapons |
-| 6 cabs, 5 upgrade tracks, 14 accessories | Real-money purchases |
+| 7 cabs, 5 upgrade tracks, 18 accessories | Real-money purchases |
 | 12 fares with quirks, plus 2 special story passengers | A randomly generated city |
 | Free flight, 100 hidden things, 30 achievements | Consoles and phones |
 | GPS navigation, 10 radio stations, full voice acting | |

@@ -4,6 +4,8 @@
 
 The year is 2165. The lift grid was switched on in 2078, and the city has been climbing ever since. Nobody planned for it to carry this much, or to run this long.
 
+The player can piece together the night of the crash from 20 hidden [Line 9 Records](07-exploration-and-progress.md#line-9-records).
+
 Six years ago, tram Line 9 fell from the Middles and killed 212 people. The inquiry blamed the pilot, Dell Marrow. In truth **Ascendant Lift**, the company that runs the grid, had secretly tested cutting power to the lower city. The grid is wearing out. Their plan is **the Cut**: switch off lift to everything below floor 350, permanently, so that the Halo stays up.
 
 Dell does not know this at the start. The fares each hold a piece of it.
@@ -33,7 +35,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 ### Tick, the cab's meter
 - **What:** a fare meter with a legal obligation to itemise everything, including crimes.
 - **Personality:** prim, precise, slowly becoming an accomplice.
-- **Role in play:** is the voice of the GPS, and tells the player *why* Heat or ID went up. "Leaving a designated lane. Witnessed. How embarrassing."
+- **Role in play:** tells the player *why* Heat or ID went up. "Leaving a designated lane. Witnessed. How embarrassing."
 
 ## The fares
 

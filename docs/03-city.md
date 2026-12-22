@@ -113,6 +113,23 @@ The best escapes change layer, so these are landmarks players should learn.
 
 Each route is taught in the story and has a short optional lesson that explains why it is worth knowing. See [route lessons](07-exploration-and-progress.md#route-lessons). The GPS never suggests an unofficial route.
 
+## Opening the layers
+
+Layers open one at a time as the story goes on. The city is still one seamless place with no loading screens. What stops you is the cab.
+
+**The altitude licence.** Every cab has a limiter that keeps it inside its licensed floors. As you reach the edge, the lift cuts back and the cab settles gently into its own range again. Each new layer means Ozzie "adjusting" the limiter, with more or less paperwork each time.
+
+| Layer | Opens during | How |
+|---|---|---|
+| **Middles** | Mission 1 | A standard cab licence |
+| **Glassline** | Mission 2 | Madame Oriel arranges a permit. It has somebody else's name on it |
+| **Shade** | Mission 3 | Astrid breaks the lower limit on the way down |
+| **Sump** | Mission 7 | Ozzie fits a stronger lift unit so you survive the dead zones |
+| **Halo** | Mission 12 | Councillor Pell signs a pass, under pressure |
+| **Service spine** | Mission 18 | Tobias Hask knows the code |
+
+You can see into closed layers from the start, which is half the fun of finally getting there.
+
 ## Alley types
 
 A reusable set of building blocks for level design:
@@ -129,7 +146,8 @@ A reusable set of building blocks for level design:
 
 **Decided:** the city is one seamless open world with no loading screens between districts or layers. Missions, side jobs and free flight all happen in the same city.
 
-- **Proposed size:** 3 km across each way and about 3.5 km tall (decision D17). At 200 km/h that is just under a minute to cross.
+- **Size:** 5 km across each way and about 3.5 km tall. At 200 km/h that is 90 seconds to cross. It could grow later, but 5 km is the target to plan for.
+- **How that space gets filled.** If each district is about 1 km across, two or three of them cover only around a tenth of their layer. The rest is everyday city made from building kits, with its own traffic, alleys, passengers and hidden things, but no story missions. Districts sit close together around the Drop, and the city thins out towards the edges.
 - **Built in district blocks.** Each of the 13 districts is designed and finished as its own block, then joined to its neighbours. Generic towers and lanes fill the space between them.
 - **Only what is nearby is fully loaded.** Distant towers use simple versions. The view straight down the Drop is the hardest case, so it is tested first.
 - **Missions borrow the city.** A mission can close a route, add traffic or change the weather, then puts everything back afterwards.

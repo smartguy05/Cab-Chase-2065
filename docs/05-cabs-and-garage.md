@@ -18,6 +18,7 @@ Stats run from 1 to 10. **Low profile** is how little attention the cab attracts
 | **Longboat** | 6 | 4 | 3 | 6 | 7 | 2 → 3 | 10,000 |
 | **Comet** | 9 | 8 | 6 | 2 | 1 | 2 → 3 | 14,000 |
 | **Plumber's Special** | 7 | 6 | 5 | 6 | 2 | 2 → 3 | Story reward |
+| **The Niner** | 6 | 5 | 5 | 7 | 3 | 2 → 3 | Driver rank 20 |
 
 | Cab | Look and history | Special trait |
 |---|---|---|
@@ -27,6 +28,7 @@ Stats run from 1 to 10. **Low profile** is how little attention the cab attracts
 | **Longboat** | Stretched limousine cab, once hired for weddings | Not treated as suspicious in the Halo. Carries extra passengers |
 | **Comet** | Illegal racer wearing a taxi sign as a joke | Boost lasts 1 second longer |
 | **Plumber's Special** | Impounded police interceptor, poorly repainted | Patrols ignore it until Heat 20, and the siren clears traffic |
+| **The Niner** | Built by Ozzie around the front of an old Line 9 tram. Dell needs a minute before getting in | Rides tram lines at full speed without counting as leaving a lane |
 
 Wasp, Brick and Longboat also need reputation with a faction. The Comet goes on sale once you beat Tolliver in mission 9. The Special arrives with Varga in mission 16.
 
@@ -82,6 +84,17 @@ Rules:
 | **Grapple line** | Swing around a corner or hang from a hauler | Missing costs you speed | 2,500 |
 | **Pulse horn** | Stalls nearby vehicles for 2 seconds, two uses | Stalls civilians too, +15 Heat if witnessed | 2,800 |
 | **Ejector cushion** | Bounces you free when boxed in, one use | Costs 15% of the cab's health | 3,000 |
+
+### Rank rewards
+
+These cannot be bought. They arrive free with [driver rank](07-exploration-and-progress.md#experience-and-driver-rank), and follow the same rules: one slot each, and always a catch. They do unusual things and are not stronger than the ones in the shop.
+
+| Accessory | Rank | Type | Benefit | Catch |
+|---|---|---|---|---|
+| **Ghost lights** | 4 | Button | Drones see an ordinary vehicle for 6 seconds, two uses | Ends at once if you boost |
+| **Wall clamp** | 9 | Button | Park on any wall or the side of a hauler, engine off | Takes 2 seconds to let go |
+| **Echo map** | 13 | Always on | Outlines nearby alleys, openings and ledges | Boost refill takes 3 seconds longer |
+| **Second wind** | 17 | Button | Refills boost instantly, one use | Costs 10% of the cab's health |
 
 ### Example loadouts
 
