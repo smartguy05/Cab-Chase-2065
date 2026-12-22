@@ -96,6 +96,43 @@ Arrive faster and the crowd scatters. It gives no cover for the next 20 seconds.
 
 ID is not tracked until mission 2, which teaches it. In mission 1 the wanted poster is hidden and gates do nothing.
 
+## Rules added for Act 2
+
+First draft, not tested. They come from the [Act 2 missions](24-act-2-missions.md), and apply everywhere once that mission has been played. Numbers are in `content/tuning.json`.
+
+**Dead zones** (Sump)
+
+- Patches 40 to 80 m across and 60 m tall where lift falls to a fifth, as in the flicker in mission 4. The cab is pulled down at 8 m/s², while steering and boost still work.
+- **The faster you cross, the less you fall:** a 60 m zone costs 11 m of height at 130 km/h, and 29 m at 80 km/h. Lift returns at the far side and the cab catches itself. You can also fly over the top.
+- **You can see one from 100 m.** Everywhere else, dust and drops hang in the air. Here they fall.
+- They pull police and traffic down too. The Lift stabiliser cuts the pull by 80%.
+- **Water** counts as something solid. Only your downward speed does damage.
+
+**Freight lifts**
+
+- Fly within 30 m and the doors open. If the lift is elsewhere, it arrives within 10 seconds.
+- The doors shut 3 seconds after you are in. It moves at 45 km/h: 67 seconds from the Glassline to the Middles, 62 from there to the Shade.
+- **With the doors shut it is a hiding place,** and nothing can follow you in.
+- **If a unit within 100 m saw you go in,** one patrol waits at the next doors. Stay in for the stop after.
+
+**Shutters** open by timetable, or when Sixpence opens one. In a lockdown they stay shut. One that Sixpence opened drops again behind you.
+
+**Police checks at a gate**
+
+- Officers stop everyone, and the scanner there is switched off. Stopping costs 8 seconds and 30 ID, like any [check](02-gameplay-systems.md#what-raises-id-0-to-100).
+- Any check leaves you alone for 60 seconds, so a second one in that time waves you on. A check never leads straight to another.
+- Flying past is ignoring an order: +20 Heat, and a chase. Going round, out of sight, costs nothing.
+
+**People in trouble** (Father Grin)
+
+- Hover within 6 m for 6 seconds to help. Fly more than 150 m past, and that is a refusal.
+
+**Races**
+
+- No Heat, no ID, and no other police. You must pass every ring, 40 m wide. A missed ring waits for you.
+- The rival's top speed is 5% above yours, whatever you fly. When 150 m ahead they slow to 85% to show off.
+- Nobody can bail out. At 0 mood the passenger faints, and there is no tip.
+
 ## Being caught
 
 You are boxed in when your speed is under 15 km/h and either two units are within 6 m, or one unit is pressing you against something solid. A ring fills over 4 seconds and empties twice as fast if you break free.

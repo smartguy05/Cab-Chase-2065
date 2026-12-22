@@ -1,4 +1,4 @@
-# 24 Making vehicles
+# Making vehicles
 
 How to make a new vehicle: a cab to drive, or traffic to fill the lanes. It is written so that a person or an AI such as Codex can follow it from start to finish.
 
@@ -208,7 +208,7 @@ codex --sandbox workspace-write --add-dir ~/my-packs
 Ask for **one vehicle at a time**: the results are better, and mistakes are not repeated five times. Fill in the capitals.
 
 ```
-Read docs/24-making-vehicles.md and tools/vehicles/example/vehicles/hackney/build.py.
+Read docs/making-vehicles.md and tools/vehicles/example/vehicles/hackney/build.py.
 Make one new vehicle in the pack at PACK_FOLDER. Create the pack from the
 example if it is not there. Change nothing in this repository.
 

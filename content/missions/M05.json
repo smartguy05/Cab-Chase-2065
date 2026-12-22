@@ -1,0 +1,106 @@
+{
+ "id": "M05",
+ "title": "Carry-On",
+ "fare": "sixpence",
+ "base_pay": 900,
+ "target_time_s": 390,
+ "start": {
+  "place": "tangle_stalls",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "12:20",
+  "weather": "clear"
+ },
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "tangle_stalls"
+  },
+  {
+   "id": "to_vault",
+   "type": "reach",
+   "place": "ledger_vault",
+   "teaches": [
+    "metal"
+   ],
+   "police": {
+    "wrench": 1
+   },
+   "police_mode": "patrol"
+  },
+  {
+   "id": "vault",
+   "type": "stop",
+   "place": "ledger_vault",
+   "hold_s": 10
+  },
+  {
+   "id": "tune",
+   "type": "event",
+   "set_heat": 60,
+   "police": {
+    "wrench": 2,
+    "snake": 1
+   },
+   "spawn_m": 250,
+   "spawn": {
+    "what": "lockdown",
+    "shut_lines": [
+     "GLA_LR_A03"
+    ],
+    "shut_places": [
+     "freight_01_glassline"
+    ]
+   },
+   "checkpoint": true
+  },
+  {
+   "id": "chase",
+   "type": "escape",
+   "teaches": [
+    "assist",
+    "freight_lifts"
+   ],
+   "suggest": [
+    "freight_01_glassline"
+   ],
+   "suggest_after_s": 5,
+   "people_at": {
+    "hettie": "freight_01_glassline"
+   },
+   "lift_held": "freight_01_glassline"
+  },
+  {
+   "id": "papers",
+   "type": "event"
+  },
+  {
+   "id": "to_cafe",
+   "type": "reach",
+   "place": "nobody_cafe"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "nobody_cafe",
+   "people": [
+    "nobody"
+   ]
+  }
+ ],
+ "bonus": {
+  "type": "metal_at_least",
+  "count": 3,
+  "reward": 150
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "lesson:freight_lifts",
+  "side_jobs:lowtide"
+ ]
+}

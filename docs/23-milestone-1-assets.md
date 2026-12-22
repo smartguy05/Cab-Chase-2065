@@ -39,7 +39,7 @@ The prompts for all 51 tracks are in `content/music.json`: every song, jingle an
 
 ## Traffic: the twelve kinds
 
-The docs asked for twelve and did not name them. This is a first suggestion: city car, family saloon, executive car, delivery van, delivery bike, box truck, freight hauler, other cabs, air bus, tram, rubbish barge and delivery drones. Sports cars, civic vehicles and [giants](14-traffic-police-and-gps.md#giants) have been added since. See [making vehicles](24-making-vehicles.md).
+The docs asked for twelve and did not name them. This is a first suggestion: city car, family saloon, executive car, delivery van, delivery bike, box truck, freight hauler, other cabs, air bus, tram, rubbish barge and delivery drones. Sports cars, civic vehicles and [giants](14-traffic-police-and-gps.md#giants) have been added since. See [making vehicles](making-vehicles.md).
 
 ## How a row works
 

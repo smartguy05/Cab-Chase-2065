@@ -98,7 +98,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Rules:** IDs never change once used. Text is UTF-8. A checking script runs on every change and reports missing IDs, broken links between files and numbers out of range.
 
-**Mission files:** missions 1 to 4 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
+**Mission files:** missions 1 to 9 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
 
 | Step type | Finishes when |
 |---|---|
@@ -115,18 +115,28 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `visit_all` | You have hovered `hold_s` at every one of `places`, in any order |
 | `load`, `deliver` | As `pickup` and `dropoff`, for cargo |
 | `event` | At once. With `after_s` or `after_m`, it waits that long into the journey first |
-| `keep_tail`, `collect`, `race`, `police_check`, `protect`, `choose`, `change_destination` | For later missions |
+| `police_check` | You are waved through the check at `gate`, or went round it, or ran and lost the chase |
+| `help` | You help the person at `place`, or fly past. The next steps do not wait for it if it is `optional` |
+| `race` | Someone passes `finish`. `course` lists laps, falls and the finish in order. If `rival` wins, the mission fails with `race_lost` |
+| `keep_tail`, `collect`, `protect`, `choose`, `change_destination` | For later missions |
 
 | Field | Meaning |
 |---|---|
 | `police` | The most units during this step and until the next step that sets it. It replaces the normal numbers for the current Heat |
-| `police_mode` | `patrol` minds its business, `follow` tails you, `scan` tries to get alongside. Without it, they chase |
+| `police_mode` | `patrol` minds its business, `follow` tails you, `scan` tries to get alongside. Without it, they chase. `talk` flies beside you and does nothing else |
+| `officer` | Makes one of the units Varga or Tolliver |
+| `police_at` | The units stay at this place |
+| `waits_for_calm` | The step does not start during a chase or a search |
+| `checks_at`, `show_checks` | Gates where police stop everyone, and whether the GPS shows them |
+| `lift_held` | A freight lift that waits open, and shuts behind you |
+| `heat_after_each` | The least Heat after the first stop, the second, and so on |
 | `spawn_m` | How far away they appear |
-| `spawn` | Traffic to add, such as trucks to hide behind |
+| `spawn` | Traffic to add, such as trucks to hide behind. `lockdown` instead shuts the routes and lifts it lists |
 | `lift` | A temporary change to lift strength |
-| `suggest`, `suggest_after_s` | Hiding places marked if the player has not found one in time |
+| `suggest`, `suggest_after_s` | Hiding places marked if the player has not found one in time. If they are far apart, only the nearest is marked |
 | `approach` | At `at_s`, the nearest `unit` is sent to within `to_m` of the cab. If none is left, a new one arrives, never closer than police may appear |
-| `people` | Named characters standing at `place`, by voice ID. They are seen, but do not get in |
+| `people` | Named characters standing at `place`, by voice ID. They are seen, but do not get in. `people_at` does the same for a step with no `place` |
+| `after_stills` | Story pictures after the drop-off |
 | `must_play` | Lines the step waits for. It does not end until they have finished, and nothing may drop them |
 | `teaches` | Prompts to show if the player has not done this before |
 | `target_time_s` | Counted from the first pickup |
@@ -163,7 +173,7 @@ The game loads its content as packs. Its own content is the first pack, and mods
 | 3 | New 3D models: cabs, buildings, districts | After milestone 1. Hardest in Unreal, so it needs a trial first |
 | 4 | Sharing through Steam Workshop | Only if the game is released |
 
-**Vehicles** have their own [guide](24-making-vehicles.md) and checker, which can be used before stage 3 is ready.
+**Vehicles** have their own [guide](making-vehicles.md) and checker, which can be used before stage 3 is ready.
 
 **For Unreal:** its packaged games lock their files away, so our data files are kept as ordinary readable files beside the game. Modders may need Unreal itself to make models, so check what Epic's licence allows us to share. **For Godot:** loading extra packs is built in, which makes stage 3 easier.
 

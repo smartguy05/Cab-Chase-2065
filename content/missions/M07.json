@@ -1,0 +1,109 @@
+{
+ "id": "M07",
+ "title": "Do Not Shake",
+ "fare": "dr_sorrel",
+ "base_pay": 1100,
+ "target_time_s": 330,
+ "start": {
+  "place": "sorrel_clinic",
+  "heat": 0,
+  "id": 30,
+  "time_of_day": "02:00",
+  "weather": "clear"
+ },
+ "opens_layer": "sump",
+ "steps": [
+  {
+   "id": "fitting",
+   "type": "scene",
+   "stills": "S07_fitting"
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "sorrel_clinic",
+   "teaches": [
+    "shake_meter"
+   ]
+  },
+  {
+   "id": "to_shelter",
+   "type": "reach",
+   "place": "shade_shelter",
+   "police": {
+    "wrench": 1
+   },
+   "police_mode": "patrol"
+  },
+  {
+   "id": "shelter",
+   "type": "stop",
+   "place": "shade_shelter",
+   "hold_s": 10,
+   "checkpoint": true
+  },
+  {
+   "id": "down",
+   "type": "reach",
+   "any_of": [
+    "overflow_pool",
+    "drop_landing"
+   ],
+   "teaches": [
+    "overflow"
+   ],
+   "police": {
+    "drip": 3
+   },
+   "police_mode": "scan",
+   "police_at": "drop_shade"
+  },
+  {
+   "id": "sump",
+   "type": "event",
+   "teaches": [
+    "smog",
+    "dead_zones"
+   ],
+   "checkpoint": true
+  },
+  {
+   "id": "beams",
+   "type": "reach",
+   "place": "old_street_hub",
+   "police": {
+    "drip": 2
+   },
+   "police_mode": "patrol",
+   "spawn_m": 250
+  },
+  {
+   "id": "to_clinic",
+   "type": "reach",
+   "place": "sump_clinic"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "sump_clinic",
+   "people": [
+    "hask"
+   ]
+  }
+ ],
+ "bonus": {
+  "type": "shake_stays_under",
+  "value": 50,
+  "reward": 200
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out",
+  "exploded"
+ ],
+ "unlocks": [
+  "lesson:overflow",
+  "sump_stops"
+ ]
+}

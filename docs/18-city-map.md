@@ -10,7 +10,7 @@ Where everything is. First draft: positions are real and checked by a script, bu
 |---|---|
 | `content/map/districts.json` | Layers, and the size and place of 13 districts |
 | `content/map/routes.json` | 187 points joined by 299 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
-| `content/map/places.json` | 267 places: stops, garages, scanner gates, landmarks, hiding places, cameras, respray booths, passenger stops and hidden things |
+| `content/map/places.json` | 276 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
 After any change, run `python3 content/map/check_map.py`. It checks the map and redraws the picture above and the district plans.
@@ -82,7 +82,7 @@ Each journey was traced using lane speeds on official routes, and rough flying s
 | 5. Carry-On | Tangle Market, upper stalls → Ledger Row vault → Corner cafe | 10.2 km, 5:47 | 6.6 km, 4:07 |
 | 6. Sermon on the Move | Chapel of Calm → Ledger Row service door → Billboard ledge | 4.0 km, 2:18 | 3.7 km, 1:57 |
 | 7. Do Not Shake | Dr. Sorrel's clinic → Shade shelter → Lowtide clinic | None. Includes the Sump | 4.2 km, 2:20 |
-| 8. Errands | Marguerite's flat → Florist → Bingo hall → Brass Choir rehearsal hall | 11.3 km, 7:56 | 5.8 km, 3:23 |
+| 8. Errands | Marguerite's flat → Florist → Bingo hall → Brass Choir rehearsal hall → Marguerite's flat | 17.0 km, 12:13 | 9.2 km, 6:02 |
 | 9. Showboat | Ledger Row service door → Lowtide dock and backup garage | None. Includes the Sump | 4.2 km, 1:50 |
 | 10. Blind Spot | Billboard ledge → Ascendant server roof → Ledger Row service door | 4.8 km, 2:50 | 4.6 km, 2:35 |
 | 11. Somebody Else | Corner cafe → Ascendant lobby → Florist → Noodle plaza | 11.9 km, 6:55 | 8.0 km, 4:50 |
@@ -100,9 +100,11 @@ These are flying times only, with no chase, hiding or talking. Expect real missi
 
 - **Shortcuts matter most when changing layers.** In mission 3 the chute takes half the official time.
 - **Every Act 1 mission now has a quicker unofficial way.** Mission 4 saves about a minute by using streets the GPS will not mention.
-- **Mission 9 is short.** Straight down the Drop takes under two minutes, so the race needs a longer course, such as laps round the Drop Circles on the way down.
+- **Mission 9 is short,** so the race adds [two laps of each Drop Circle](24-act-2-missions.md#9-showboat) on the way down.
+- **Mission 8 depends on the order of its stops.** Shortcuts take between 5:34 and 6:46.
+- **Mission 7 is longer than shown,** because the story sends you down the Overflow and not the Drop.
 - **Mission 12 is the longest,** at over eight minutes with Pell on board, and still has no shortcut. That waits for the Halo's district sheets.
 
 ## Not placed yet
 
-The Halo and Sump need district sheets: alleys, hiding places, cameras, landmarks and the last 32 hidden things. Two-player play areas come with milestone 2. The other three layers are in the [district sheets](19-district-sheets.md).
+The Halo and Sump need district sheets: alleys, hiding places, cameras, landmarks and the last 32 hidden things. The Sump has only the four dead zones and four hiding places that Act 2 uses. Two-player play areas come with milestone 2. The other three layers are in the [district sheets](19-district-sheets.md).

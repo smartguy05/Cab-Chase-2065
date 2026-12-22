@@ -53,7 +53,7 @@
 | D48 | Do the title screen and garage have music? | Yes, made ahead of time like the songs. See [making the music](08-radio-voice-and-sound.md#making-the-music) |
 | D49 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](14-traffic-police-and-gps.md#lane-markers) |
 | D50 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](11-flight-feel.md#lane-assist) |
-| D51 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](24-making-vehicles.md) |
+| D51 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](making-vehicles.md) |
 | D52 | Are there really big vehicles? | Yes. Giants: slow sky freighters 28 to 56 m long, with delivery drones and their own routes. See the [traffic doc](14-traffic-police-and-gps.md#giants) |
 
 Also settled:
