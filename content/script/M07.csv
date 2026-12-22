@@ -1,0 +1,55 @@
+id,speaker,step,trigger,text,direction
+M07_OZZIE_001,ozzie,fitting,start,This is Gerald. He's off a cargo barge. He's stronger than he is polite.,"Proud, patting metal"
+M07_DELL_001,dell,fitting,start,What's he for?,Wary
+M07_OZZIE_002,ozzie,fitting,start,"Right at the bottom, there's places the lift just stops. Gerald won't save you from one. He'll get you out of it.",Serious for once
+M07_DELL_002,dell,fitting,start,And if he doesn't?,Dry
+M07_OZZIE_003,ozzie,fitting,start,Then you're in the water. And I'll want him back.,Gentle. He is not joking about the first part
+M07_NANA_001,nana,fitting,start,"Nobody goes down there for the money, dear. This one's for a doctor. So we go.",Final
+M07_DR_SORREL_001,dr_sorrel,pickup,start,Dr. Sorrel. This is medicine. It is also a bomb. Please do not treat those as separate facts.,Brisk
+M07_DELL_003,dell,pickup,start,How much shaking is too much?,Careful
+M07_DR_SORREL_002,dr_sorrel,pickup,start,"There's a meter. I have never seen the end of it, and nor has anyone I could ask.",Dry
+M07_TICK_001,tick,pickup,end,"I am the meter. I have been given a second thing to count, and I do not care for it.",Nervous
+M07_DR_SORREL_003,dr_sorrel,to_shelter,start,The shelter first. Half of this is theirs.,Brisk
+M07_DELL_004,dell,to_shelter,after_s:10,I know the place. We brought them a machine.,Quiet
+M07_DR_SORREL_004,dr_sorrel,to_shelter,after_s:10,That was you? It bought them time. I've been spending it.,Warmer
+M07_DR_SORREL_005,dr_sorrel,to_shelter,smooth:20,Good. Like that. You fly as if somebody were asleep in the back.,Relaxing a little
+M07_DELL_005,dell,to_shelter,smooth:20,Somebody usually was.,"Fond, remembering the trams"
+M07_DR_SORREL_006,dr_sorrel,any,shake:50,Gently. It is humming in the wrong key.,Tight
+M07_TICK_002,tick,any,shake:80,The second meter is at eighty. I should like to be a different meter.,Rising panic
+M07_DR_SORREL_007,dr_sorrel,any,crash,Mind the crate!,Sharp
+M07_DR_SORREL_008,dr_sorrel,any,hard_drop,Not with the crate!,Sharp
+M07_DR_SORREL_009,dr_sorrel,shelter,start,Hold it level. They have to lift this out by hand.,Low
+M07_DELL_006,dell,shelter,end,There's more beds than last time.,Shaken
+M07_DR_SORREL_010,dr_sorrel,shelter,end,"The lift goes, the floor drops, and people break. So I time every flicker.",Matter of fact
+M07_DR_SORREL_011,dr_sorrel,shelter,end,It was four last week. It is five now.,Quiet
+M07_DELL_007,dell,shelter,end,Ascendant says under four.,Flat
+M07_DR_SORREL_012,dr_sorrel,shelter,end,Ascendant has never had to set a hip.,Cold
+M07_DR_SORREL_013,dr_sorrel,down,start,My face is on a poster at every scanner in the Drop. There's another way. A waterfall.,Brisk
+M07_DELL_008,dell,down,start,You want to fly a bomb down a waterfall.,Checking
+M07_DR_SORREL_014,dr_sorrel,down,start,Slowly. Nobody scans water.,Reasonable
+M07_TICK_003,tick,down,via:overflow_pool,We are descending a waterfall. I have filed it under drains.,Overwhelmed
+M07_DR_SORREL_015,dr_sorrel,down,via:drop_landing,"The Drop, then. Three drones. I do hope they find something nicer to look at.",Resigned
+M07_DR_SORREL_016,dr_sorrel,any,assist,Hold your breath. It is mostly steam.,"Brisk, over a hiss"
+M07_TICK_004,tick,sump,start,This is the ground. I had understood it to be theoretical.,Awed
+M07_DELL_009,dell,sump,start,There's shop signs. There's a whole street down here.,Wondering
+M07_DR_SORREL_017,dr_sorrel,sump,start,"There was a whole city. They built yours on top of it, and stopped looking down.",Quiet
+M07_DR_SORREL_018,dr_sorrel,sump,start,"Watch the dust. Where it floats, there is lift. Where it falls, there is none.",Teaching
+M07_DR_SORREL_019,dr_sorrel,any,dead_zone_near,Dead spot ahead. Fast is safe for us. Slow is safe for the crate. Your choice.,Quick
+M07_TICK_005,tick,any,dead_zone_end,Lift restored. I have added Gerald to the bill.,Shaky
+M07_TICK_006,tick,any,water,That was water. We are not a boat. I have checked.,Dripping
+M07_DR_SORREL_020,dr_sorrel,beams,start,"Lamps. You'll see them long before they see you. Creep, and the smog won't even stir.",Whisper
+M07_FOREMAN_001,foreman,beams,seen,"Something is moving in the street. Good evening, something.",Perfectly even
+M07_DR_SORREL_021,dr_sorrel,beams,end,They come down here to look for me. They never ask what I'm doing here.,Bitter
+M07_DELL_010,dell,to_clinic,start,Who lives down here?,Quiet
+M07_DR_SORREL_022,dr_sorrel,to_clinic,start,Whoever was here when everyone else went up. And a few who came down so as not to be found.,Choosing her words
+M07_HASK_001,hask,flicker,start,Two. Three. Four. Five. And back.,"Counting with the flicker, hoarse. The lamps dim on “two” and come back on “and back”"
+M07_DR_SORREL_023,dr_sorrel,dropoff,end,"He's quicker than my watch. And you, old friend, eat something that didn't grow under a lamp.","Fond, scolding"
+M07_HASK_002,hask,dropoff,end,You land like a tram pilot.,"To Dell, after a moment"
+M07_DELL_011,dell,dropoff,end,I used to be one.,Guarded
+M07_HASK_003,hask,dropoff,end,Yes.,A long look. Nothing more
+M07_DR_SORREL_024,dr_sorrel,dropoff,end,Forty people will walk tomorrow because of this. I don't get to say that often. Thank you.,"Tired, sincere"
+M07_NANA_002,nana,dropoff,end,"You've been to the bottom, then. Come up slowly, dear. Your ears will pop.",Gentle
+M07_DR_SORREL_025,dr_sorrel,bonus,end,You never let it past half. I've known surgeons with worse hands.,Real respect
+M07_DR_SORREL_026,dr_sorrel,fail,busted,"Officer, please put that down. No. More slowly than that.",Very calm
+M07_DR_SORREL_027,dr_sorrel,fail,wrecked,Leave me. Is the crate all right?,Winded
+M07_TICK_007,tick,fail,exploded,The second meter is full. The second meter is also on fire.,Faint

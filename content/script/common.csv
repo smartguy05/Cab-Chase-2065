@@ -189,3 +189,57 @@ ANY_POSY_006,posy,fare,escaped,There. They've gone back to not seeing us.,Satisf
 ANY_POSY_007,posy,fare,mood_low,I've had fourteen hours of people being careless near me. Not you as well.,Flat
 ANY_POSY_008,posy,fare,mood_high,I might shut my eyes. That's a compliment.,Drowsy
 ANY_POSY_009,posy,fare,arrived,This is me. Mind the washing.,Fond
+ANY_SIXPENCE_001,sixpence,fare,greet,"Hello, cab! I remembered you. I remember everything. It is how I open things.","Bright, crackling"
+ANY_SIXPENCE_002,sixpence,fare,chase,They want to play! Shall we let them win?,Delighted
+ANY_SIXPENCE_003,sixpence,fare,hard_drop,Again! Again!,"Falling, thrilled"
+ANY_SIXPENCE_004,sixpence,fare,crash,Something fell off me. Never mind. It will come back.,Cheerful
+ANY_SIXPENCE_005,sixpence,fare,near_miss,Ooh! Nearly a new friend.,Admiring the other vehicle
+ANY_SIXPENCE_006,sixpence,fare,escaped,They have gone. I waved. I do not think they saw.,A little sad
+ANY_SIXPENCE_007,sixpence,fare,mood_low,I am not having my best day. I am having one of my other ones.,Small and careful
+ANY_SIXPENCE_008,sixpence,fare,mood_high,"This is my favourite game, and I do not even know the rules!",Joyful
+ANY_SIXPENCE_009,sixpence,fare,arrived,We are here! May I press the button? Any button?,Hopeful
+ANY_FATHER_GRIN_001,father_grin,fare,greet,"My child! Still flying, I see. I had put in a word.","Rich, warm"
+ANY_FATHER_GRIN_002,father_grin,fare,chase,Drive on. I shall forgive them as they fall behind.,Serene
+ANY_FATHER_GRIN_003,father_grin,fare,hard_drop,"Oh, good heavens! Good, good heavens!",All dignity gone
+ANY_FATHER_GRIN_004,father_grin,fare,crash,I felt that in my faith.,Winded
+ANY_FATHER_GRIN_005,father_grin,fare,near_miss,Mercy!,"A yelp, quickly made holy"
+ANY_FATHER_GRIN_006,father_grin,fare,escaped,"They have lost us. I would call it a miracle, but I should hate to share the credit.",Pleased
+ANY_FATHER_GRIN_007,father_grin,fare,mood_low,I have comforted people on their way to prison who were having a better ride.,Pained
+ANY_FATHER_GRIN_008,father_grin,fare,mood_high,So peaceful. I could almost write a sermon. A real one.,Surprised at himself
+ANY_FATHER_GRIN_009,father_grin,fare,arrived,"Here we are. Bless you. No, honestly. That one was real.","Caught out, sincere"
+ANY_DR_SORREL_001,dr_sorrel,fare,greet,You again. Good. I have stopped trusting the others.,"Brisk, a compliment"
+ANY_DR_SORREL_002,dr_sorrel,fare,chase,"If they catch us, eleven people don't get a second dose. I mention it for motivation.",Level
+ANY_DR_SORREL_003,dr_sorrel,fare,hard_drop,My stomach is now upstairs.,"Clinical, falling"
+ANY_DR_SORREL_004,dr_sorrel,fare,crash,Anything broken? I can fix people. Not cabs.,Quick
+ANY_DR_SORREL_005,dr_sorrel,fare,near_miss,I treat people who do that.,Sharp breath
+ANY_DR_SORREL_006,dr_sorrel,fare,escaped,"Heart rate, one hundred and thirty. Mine, too.",Letting go of the seat
+ANY_DR_SORREL_007,dr_sorrel,fare,mood_low,I have a sedative with me. I am deciding which of us needs it.,Cold
+ANY_DR_SORREL_008,dr_sorrel,fare,mood_high,My hands have stopped shaking. They do not usually do that.,Quiet surprise
+ANY_DR_SORREL_009,dr_sorrel,fare,arrived,"Thank you. Drink some water. That's advice, and it's free.","Tired, kind"
+ANY_MARGUERITE_001,marguerite,fare,greet,"Hello, dear. You've washed the cab. I do notice.",Sweet
+ANY_MARGUERITE_002,marguerite,fare,chase,Such a lot of fuss. In my day one simply didn't get seen.,Mild
+ANY_MARGUERITE_003,marguerite,fare,hard_drop,"My hat, dear.","Perfectly calm, holding it on"
+ANY_MARGUERITE_004,marguerite,fare,crash,Was that on purpose? I shan't mind if it was.,Interested
+ANY_MARGUERITE_005,marguerite,fare,near_miss,Very neat. You'd have done well.,Professional approval
+ANY_MARGUERITE_006,marguerite,fare,escaped,"There. They'll be home in time for tea, and so shall we.",Content
+ANY_MARGUERITE_007,marguerite,fare,mood_low,"I'm not cross, dear. You'd know if I were cross.",Pleasant. It is the pleasantness
+ANY_MARGUERITE_008,marguerite,fare,mood_high,I nearly nodded off. I haven't done that near another person since I was thirty.,Fond
+ANY_MARGUERITE_009,marguerite,fare,arrived,This will do nicely. Don't wait if you hear anything.,Sweet
+ANY_HETTIE_001,hettie,fare,greet,You again. Have you eaten? Don't lie to me.,Stern
+ANY_HETTIE_002,hettie,fare,chase,"I've had worse than them in my kitchen, sending back soup.",Unmoved
+ANY_HETTIE_003,hettie,fare,hard_drop,My knees! Mind my knees!,"Furious, falling"
+ANY_HETTIE_004,hettie,fare,crash,I've sacked people for less.,Flat
+ANY_HETTIE_005,hettie,fare,near_miss,Watch the pans!,"Barked, by habit"
+ANY_HETTIE_006,hettie,fare,escaped,"Gone, have they? Good. Nobody chases anybody on my shift.",Satisfied
+ANY_HETTIE_007,hettie,fare,mood_low,I'd not serve this ride to a dog.,Cold
+ANY_HETTIE_008,hettie,fare,mood_high,Hm. That's how you carry a full tray. Somebody taught you right.,"Grudging, warm"
+ANY_HETTIE_009,hettie,fare,arrived,"Here's me. There's a pie on the seat. It isn't a gift, it's lunch.",Gruff
+ANY_TEDDY_001,teddy,fare,greet,Good evening. You're forty seconds early. I can't tell you what that means to me.,"Polite, moved"
+ANY_TEDDY_002,teddy,fare,chase,I'm so sorry about this. I don't know why I'm apologising. I'm so sorry.,"Tense, courteous"
+ANY_TEDDY_003,teddy,fare,hard_drop,Oh! That's saved a minute!,"Falling, finding the good in it"
+ANY_TEDDY_004,teddy,fare,crash,He'd have docked me for that.,Wincing
+ANY_TEDDY_005,teddy,fare,near_miss,Beautifully judged. Please don't do it again.,"Breathless, polite"
+ANY_TEDDY_006,teddy,fare,escaped,Quite gone. And only two minutes down. Three at most.,Checking the time
+ANY_TEDDY_007,teddy,fare,mood_low,"I drive for a living, you know. I'm trying very hard not to say anything.",Strained
+ANY_TEDDY_008,teddy,fare,mood_high,Is this what it's like in the back? It's lovely in the back.,Wondering
+ANY_TEDDY_009,teddy,fare,arrived,"On the minute. Thank you. You've no idea. Well, you have.",Warm

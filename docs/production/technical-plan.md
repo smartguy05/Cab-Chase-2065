@@ -86,9 +86,12 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/music.json` | Every piece of music and the prompt that makes it |
 | `content/map/districts.json` | Position and size of each district |
 | `content/map/routes.json` | The route network |
+| `content/map/freight_ways.json` | [Freight ways](../world/city-map.md#freight-ways): loops for giants. The GPS never uses them |
 | `content/map/mission_trips.json` | Provisional mission stops, only for checking the map |
 | `content/map/places.json` | Pickups, hiding places, cameras, gates, garages, hidden things |
 | `content/achievements.csv` | ID, name, text, rule |
+
+**Freight ways:** `bends` is a closed loop, flown in the order written, at `floor`. `ships` is how many giants share the loop, evenly spaced, and `order` is which ones, repeated until all are placed. Round each bend with the `turn_radius_m` in `tuning.json`. A giant's place depends only on the game clock, so every player sees the same one.
 
 **Alleys:** `via` lists the bends between the two ends. `min_width_m` is the narrowest point, `type` is the kind of alley, `cycle_s` is how long a closing gap stays open and shut, and `dead_end` marks a way that stops. A point with `joins` is an opening partway along that lane. Openings are not junctions, so traffic and GPS ignore them.
 
@@ -127,7 +130,10 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `officer` | Makes one of the units Varga or Tolliver |
 | `police_at` | The units stay at this place |
 | `waits_for_calm` | The step does not start during a chase or a search |
-| `quiet` | No radio, meter remarks or music during this step |
+| `quiet` | Only this mission's own lines play during this step. The radio, music, GPS voice, Tick, the Foreman and everyday lines are all silent |
+| `mutes` | Everyday triggers that stay silent for the whole mission, such as `memorial` |
+| `landed`, `unloads` | The cab is set down, so it cannot fall. The cargo comes off, and its meter with it |
+| `afterwards` | Something optional to do once the mission is over. The save remembers it, and `event:ID` lines can play from then on |
 | `checks_at`, `show_checks` | Gates where police stop everyone, and whether the GPS shows them |
 | `lift_held` | A freight lift that waits open, and shuts behind you |
 | `heat_after_each` | The least Heat after the first stop, the second, and so on |
@@ -137,7 +143,8 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `suggest`, `suggest_after_s` | Hiding places marked if the player has not found one in time. If they are far apart, only the nearest is marked |
 | `approach` | At `at_s`, the nearest `unit` is sent to within `to_m` of the cab. If none is left, a new one arrives, never closer than police may appear |
 | `people` | Named characters standing at `place`, by voice ID. They are seen, but do not get in. `people_at` does the same for a step with no `place` |
-| `after_stills` | Story pictures after the drop-off |
+| `after_stills` | Story pictures after the drop-off. Their lines use the step `after` |
+| `shown_as` | A name to show in subtitles instead of the real one, by voice ID, for people who are not known yet |
 | `must_play` | Lines the step waits for. It does not end until they have finished, and nothing may drop them |
 | `teaches` | Prompts to show if the player has not done this before |
 | `target_time_s` | Counted from the first pickup |
@@ -150,7 +157,24 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Script files:** one CSV for each mission in `content/script/`. `step` says when, with `any`, `fail` and `bonus` for lines not tied to one step. `trigger` says what sets it off: `start` and `end` play in order, and the others play if that thing happens. No line repeats in one attempt.
 
-**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
+Triggers added for Act 2:
+
+| Trigger | When |
+|---|---|
+| `metal:2`, `shaken_off` | The second piece of metal sticks to the cab, or a drift shakes them off |
+| `lift_doors` | The doors of a freight lift shut with you inside |
+| `check_stop`, `check_run`, `check_avoided` | You stop at a police check, fly past it, or go round it unseen |
+| `refused` | You fly on past someone in trouble |
+| `shake:50`, `exploded` | The shake meter reaches 50, or fills |
+| `via:PLACE` | You take that way, in a step with `any_of` |
+| `at:PLACE`, `after_stop:1` | At the end of that stop, or as you leave the first one, in a step with `places` |
+| `dead_zone_near`, `dead_zone`, `dead_zone_end`, `water` | A dead zone is 250 m ahead, you enter it, leave it, or touch the water |
+| `seen` | Any police unit in this step sees you |
+| `fall:1`, `missed_ring`, `fainted` | The first fall of a race, a ring you missed, or a passenger at 0 mood |
+| `woken` | A passenger who fainted comes round. Plays before the step's `start` lines |
+| `rival_ahead`, `rival_behind`, `rival_dead_zone`, `race_lost` | The rival is far enough ahead to show off, falls behind, enters a dead zone, or finishes first |
+
+**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. News can depend on what the player did: `after:M06:if:help_2`, `after:M06:unless:help_2`, or `event:plate_posted` for the first break after it happens. Names in subtitles come from `subtitle_names` in `content/fares.json`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
 
 ## Packs: mods and extra content
 

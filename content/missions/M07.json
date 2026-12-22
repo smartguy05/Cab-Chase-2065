@@ -12,6 +12,9 @@
   "weather": "clear"
  },
  "opens_layer": "sump",
+ "shown_as": {
+  "hask": "Old man"
+ },
  "steps": [
   {
    "id": "fitting",
@@ -40,7 +43,14 @@
    "type": "stop",
    "place": "shade_shelter",
    "hold_s": 10,
-   "checkpoint": true
+   "checkpoint": true,
+   "must_play": [
+    "M07_DELL_006",
+    "M07_DR_SORREL_010",
+    "M07_DR_SORREL_011",
+    "M07_DELL_007",
+    "M07_DR_SORREL_012"
+   ]
   },
   {
    "id": "down",
@@ -65,7 +75,13 @@
     "smog",
     "dead_zones"
    ],
-   "checkpoint": true
+   "checkpoint": true,
+   "must_play": [
+    "M07_TICK_004",
+    "M07_DELL_009",
+    "M07_DR_SORREL_017",
+    "M07_DR_SORREL_018"
+   ]
   },
   {
    "id": "beams",
@@ -83,9 +99,39 @@
    "place": "sump_clinic"
   },
   {
+   "id": "unload",
+   "type": "stop",
+   "place": "sump_clinic",
+   "hold_s": 6,
+   "landed": true,
+   "unloads": "all",
+   "people": [
+    "hask"
+   ]
+  },
+  {
+   "id": "flicker",
+   "type": "event",
+   "landed": true,
+   "lift": {
+    "multiplier": 0.2,
+    "seconds": 5,
+    "no_damage": true
+   },
+   "must_play": [
+    "M07_HASK_001"
+   ]
+  },
+  {
    "id": "dropoff",
    "type": "dropoff",
    "place": "sump_clinic",
+   "must_play": [
+    "M07_DR_SORREL_023",
+    "M07_HASK_002",
+    "M07_DELL_011",
+    "M07_HASK_003"
+   ],
    "people": [
     "hask"
    ]

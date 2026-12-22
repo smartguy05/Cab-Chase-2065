@@ -11,6 +11,9 @@
   "time_of_day": "08:40",
   "weather": "clear"
  },
+ "shown_as": {
+  "pell": "Stranger"
+ },
  "steps": [
   {
    "id": "pickup",
@@ -50,7 +53,13 @@
    "type": "stop",
    "place": "ledger_service_door",
    "hold_s": 6,
-   "checkpoint": true
+   "checkpoint": true,
+   "must_play": [
+    "M06_PELL_001",
+    "M06_FATHER_GRIN_010",
+    "M06_DELL_005",
+    "M06_FATHER_GRIN_011"
+   ]
   },
   {
    "id": "confession",
@@ -61,7 +70,17 @@
     "gate_glassline_03",
     "gate_glassline_05"
    ],
-   "show_checks": true
+   "show_checks": true,
+   "must_play": [
+    "M06_TICK_005",
+    "M06_PELL_002",
+    "M06_FATHER_GRIN_012",
+    "M06_PELL_003",
+    "M06_FATHER_GRIN_013",
+    "M06_PELL_004",
+    "M06_FATHER_GRIN_014",
+    "M06_PELL_005"
+   ]
   },
   {
    "id": "help_2",
@@ -78,12 +97,26 @@
   {
    "id": "to_ledge",
    "type": "reach",
-   "place": "billboard_ledge"
+   "place": "billboard_ledge",
+   "must_play": [
+    "M06_PELL_006",
+    "M06_FATHER_GRIN_020",
+    "M06_FATHER_GRIN_021",
+    "M06_PELL_007"
+   ]
   },
   {
    "id": "dropoff",
    "type": "dropoff",
    "place": "billboard_ledge"
+  }
+ ],
+ "afterwards": [
+  {
+   "id": "plate_posted",
+   "type": "visit",
+   "place": "posys_door",
+   "optional": true
   }
  ],
  "bonus": {

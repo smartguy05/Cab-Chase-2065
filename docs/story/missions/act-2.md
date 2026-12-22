@@ -1,6 +1,6 @@
 # Act 2 missions
 
-Missions 5 to 9, step by step. First draft: worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. The lines come next, so the script is not here yet.
+Missions 5 to 9, step by step. First draft: worked out on paper and on the map, never flown. The game reads `content/missions/` and `content/script/`, and this page explains the thinking. The [Act 2 script](../act-2-script.md) page is about the lines.
 
 | # | Mission | Teaches | The feeling |
 |---|---|---|---|
@@ -84,7 +84,7 @@ After the vault, police are checking cabs all over the Glassline.
 | **The confession** | Tick switches off its own microphone. You catch pieces anyway, in three short parts: "the Cut", "everything below", "I signed it". Grin stops performing | The second piece, and it frightens him |
 | **Somebody else in trouble** | A man in a dressing gown is locked out on the Three Smiles. Hover while he climbs over your roof | A laugh, exactly when it is needed |
 | **Second check** | The assist is spent. Now you choose. If you stop, Grin says his friend is in mourning, and the officer leaves the hood alone. It is Grin they write down | The real lesson |
-| **Drop-off** | The Billboard ledge. The stranger goes. Grin gives you the plate, and asks you to post it through the staff doors in the Gorge | He is a worse crook than he was this morning |
+| **Drop-off** | The Billboard ledge. The stranger goes. Grin gives you the plate, and asks you to post it through a staff door in the Gorge | He is a worse crook than he was this morning |
 
 **The stranger is Councillor Pell.** Nobody says so, and no officer finds out: nobody lifts the hood of a mourner sitting beside a priest. His hood stays up, and Tick says only that one of its passengers is somebody. He has his own voice here, so players may recognise him when he gets in as himself in mission 12.
 
@@ -100,6 +100,7 @@ After the vault, police are checking cabs all over the Glassline.
 - **Fails if:** caught, wrecked, or Grin bails out.
 - **Bonus:** help both people, +150. Refusing one costs 15 mood.
 - **Opens:** **House Visits** and **Never Late**.
+- **Posting the plate is optional,** after the mission, and pays nothing. Posy's door is marked, about 280 m from the ledge. Two stations report it if you do.
 - **The confession never plays during a chase.** It waits, and the drop-off waits for it.
 
 **On paper**
@@ -111,7 +112,7 @@ After the vault, police are checking cabs all over the Glassline.
 | Time | About 2:35 with both good deeds | About 3:20, or 4:30 with a chase |
 | Pay | 1,000 + 250 + 150 + 100, a tip up to 200, and 150 bonus: **1,850** at best | About 1,150, less repairs |
 
-**Check in play:** the confession is 40 seconds, and starts 3 seconds after the stranger gets in. Jingle Street reaches the Three Smiles at about 45. If a line is still running there, the man in the dressing gown waits for it.
+**Check in play:** the confession is about 40 seconds with its pauses, and starts 3 seconds after the stranger gets in. Jingle Street reaches the Three Smiles at about 45. If a line is still running there, the man in the dressing gown waits for it.
 
 ## 7. Do Not Shake
 
@@ -125,8 +126,10 @@ After the vault, police are checking cabs all over the Glassline.
 | **The way down** | The Drop is closest, but three drones are scanning everyone who enters, and Sorrel's face is on every poster. She knows a waterfall | The Overflow, and a real choice |
 | **The Sump** | Smog, black water, a street with shop signs. **Checkpoint** | First sight of the bottom |
 | **Dead zones** | Three on the way. The dust stops floating and falls. Go in high and fast, or over the top | The new danger, against cargo that hates speed |
-| **The beams** | Two drones sweep Old Street with searchlights. You see the glow long before they see you | Hiding by flying gently |
-| **Drop-off** | The Lowtide clinic. An old man is listening to the wall with a screwdriver, counting. Beside him a tomato plant is growing under a lamp. He looks at Dell a moment too long | First sight of Tobias Hask. Nobody names him |
+| **The beams** | Two drones sweep Old Street with searchlights. You see the glow from 300 m, and they see you from 120 m at most | Hiding by flying gently |
+| **Unload** | The Lowtide clinic. You land, and the crate comes off | It is safe now |
+| **The flicker** | An old man is listening to the wall with a screwdriver, counting. The lamps dim and the cab sags on its legs as he counts, for five whole seconds | The player feels what everyone has been talking about |
+| **Drop-off** | He looks at Dell a moment too long. Beside him a tomato plant is growing under a lamp | First sight of Tobias Hask. Nobody names him |
 
 **"It was four last week."** Sorrel times every flicker, because her patients fall when the lift does. It is five seconds now. Ascendant's figures still say under four. This matches Act 1, where it grows by a second a week.
 
@@ -150,7 +153,8 @@ After the vault, police are checking cabs all over the Glassline.
 - **Fails if:** caught, wrecked, Sorrel bails out, or the crate explodes.
 - **Bonus:** keep the shake meter under 50 all the way, +200.
 - **Opens:** the Sump, the Overflow lesson, **Night Delivery** and **Found It**.
-- **The flicker does not strike in this mission.** It would shake the crate, and that would not be your fault.
+- **The flicker never strikes while the crate is on board.** It would shake it, and that would not be your fault. It comes once, after you have landed and unloaded.
+- **The tomato plant must be easy to see.** Its lamp is the brightest thing in the room, facing the place where you land, and it dims with the others and comes back first. Nobody mentions it.
 
 **On paper**
 
@@ -202,7 +206,8 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 - **Opens:** the third group of Line 9 Records, **Old Friends**.
 - **The window scene always plays.** It waits until nobody is chasing you, and lasts about 30 seconds. If you fly off, Varga simply keeps up.
 - **Her glare is separate.** You still have the assist for the escape: one unit backs off for 15 seconds. It works on the patrol. It never works on Varga, who gave you your fifteen seconds because of what she heard.
-- **The memorial always plays.** It comes after the escape, so nothing can interrupt it. Tick, passengers and the radio station all stay quiet.
+- **The memorial always plays.** It comes after the escape, and nothing may interrupt it. From the way there until the talk about the witness is over, only this mission's own lines play: no radio, music, GPS voice, Tick or Foreman.
+- **Dell's usual lines near the memorial** ("Evening, Rosie") are off for the whole mission, because the florist is only 380 m from it.
 - **The wreath is for Line 9.** Marguerite turned the job down and then told nobody for six years. That is her guilt, and why she finally speaks to Varga.
 
 **On paper**
@@ -224,7 +229,7 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 |---|---|---|
 | **Pickup** | The Ledger Row service door. Benny is running a book on whether you exist. Dell is not laughing today, and he notices: "You've gone quiet. Quieter" | You are a folk hero, he takes 10%, and mission 8 has not been forgotten |
 | **The challenge** | Sergeant Tolliver arrives with six camera drones. Beat him down the Drop, on live broadcast, and he never saw you | The boss, and his weakness: an audience |
-| **The race** | Two laps of the Drop Circle, then fall. Twice more. Then across the Sump to the Sunken Station. **Checkpoint** | Everything about falling, at full speed |
+| **The race** | Two laps of the Drop Circle, then fall. Twice more. Then across the Sump to the Sunken Station, ring by glowing ring. **Checkpoint** | Everything about falling, at full speed |
 | **The splash** | You come out of the last fall side by side. A dead zone lies across the last stretch. You learned about those in mission 7. Tolliver is doing a roll, right beside you | You win by knowing the bottom of the city |
 | **His word** | Tolliver, wet, on every screen in the city, keeps his promise. He never saw you | He is vain, and he is honest |
 | **Everyone else did** | The Foreman never promised anything. Heat 40, three drones. **Checkpoint** | Winning has a price |
@@ -247,7 +252,9 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 - **Bonus:** no crashes during the race, +200.
 - **Opens:** the Drop lesson, **Follow That Famous Cab**, and the Comet goes on sale. Achievements: **Showboat** and **Regulars**.
 - **During the race** there is no Heat, no ID, and nobody else interferes. You must pass every ring, 40 metres wide. Miss one and it waits for you.
-- **Benny hates this.** Three hard drops cost him 36 mood. He cannot bail out in the middle of the Drop, so at 0 he faints, and there is no tip.
+- **In the smog** you see 75 m, which is under 2 seconds at race speed. So the rings glow from 300 m and Tolliver's lights from 150 m.
+- **Benny hates this.** Three hard drops cost him 36 mood. He cannot bail out in the middle of the Drop, so at 0 he faints, and there is no tip. He wakes just after Tolliver has kept his word, and cannot faint again.
+- **The talk about Frankie always plays.** At the dock, the drop-off waits until it is over.
 
 **On paper, in a Hackney**
 
@@ -279,8 +286,12 @@ So a clean race wins by about 4 seconds, and one crash still wins. More than tha
 | **New places** | The Sump, and nothing in the Halo |
 | **New faces** | Sixpence, Father Grin, Dr. Sorrel, Marguerite, Tolliver, Hettie and Teddy. Glimpsed: Nobody, Pell, Hask, Ada and Roe |
 
-## Changed after the first review
+## Changed after your reviews
 
+- **One flicker in mission 7,** once the crate is off.
+- **Benny wakes** if he fainted in the race, and the dock waits for his talk about Frankie.
+- **The memorial is protected** from every other line.
+- **News only reports what you did.** The dressing gown has two versions, and the plate is news only if you post it.
 - **Dell reacts to the bribe.** A quiet stop at the Line 9 memorial in mission 8, and Nana goes silent on the radio.
 - **The wreath is for Line 9.** The card stays blank until the memorial.
 - **"It was four last week."** Sorrel now agrees with Act 1.
@@ -309,7 +320,7 @@ New in this act, and approved:
 
 ## Still to write
 
-- **The script,** with lines for Hettie and Teddy, and the news after each mission.
+- **Adverts and radio chatter.** The missions, news and everyday lines have a [first draft](../act-2-script.md).
 - **District sheets for the Sump.** These missions have only what they need: four dead zones and four hiding places.
 - **What the act needs made.** The [asset list](../../production/milestone-1-assets.md) covers Act 1 only.
 - **Two sets of story pictures:** the fitting before mission 7, and the end of the act.

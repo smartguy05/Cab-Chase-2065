@@ -11,6 +11,9 @@
   "time_of_day": "14:00",
   "weather": "rain"
  },
+ "mutes": [
+  "memorial"
+ ],
  "steps": [
   {
    "id": "pickup",
@@ -58,7 +61,17 @@
     "unit": "wrench",
     "at_s": 2,
     "to_m": 8
-   }
+   },
+   "must_play": [
+    "M08_MARGUERITE_010",
+    "M08_MARGUERITE_011",
+    "M08_VARGA_002",
+    "M08_MARGUERITE_012",
+    "M08_MARGUERITE_013",
+    "M08_VARGA_003",
+    "M08_DELL_004",
+    "M08_MARGUERITE_014"
+   ]
   },
   {
    "id": "head_start",
@@ -85,7 +98,12 @@
   {
    "id": "to_memorial",
    "type": "reach",
-   "place": "memorial"
+   "place": "memorial",
+   "must_play": [
+    "M08_MARGUERITE_017",
+    "M08_DELL_005"
+   ],
+   "quiet": true
   },
   {
    "id": "wreath",
@@ -93,12 +111,26 @@
    "place": "memorial",
    "hold_s": 12,
    "waits_for_calm": true,
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M08_MARGUERITE_018",
+    "M08_DELL_006",
+    "M08_DELL_007",
+    "M08_DELL_008",
+    "M08_DELL_009",
+    "M08_DELL_010"
+   ]
   },
   {
    "id": "to_flat",
    "type": "reach",
-   "place": "marguerites_flat"
+   "place": "marguerites_flat",
+   "must_play": [
+    "M08_DELL_011",
+    "M08_MARGUERITE_019",
+    "M08_MARGUERITE_020"
+   ],
+   "quiet": true
   },
   {
    "id": "dropoff",

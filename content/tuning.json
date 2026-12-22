@@ -448,7 +448,21 @@
   "above_lanes_m": 40,
   "narrowest_canyon_m": 60,
   "horn_s": 5,
-  "drones_each": 12
+  "drones_each": 12,
+  "turn_radius_m": 60,
+  "clear_m": {
+   "sideways": 15,
+   "above_below": 10,
+   "ramp": 150,
+   "chute": 100,
+   "lift": 40,
+   "drop": 300
+  },
+  "largest_m": [
+   14,
+   16,
+   56
+  ]
  },
  "traffic": {
   "full_m": 150,
@@ -712,8 +726,9 @@
   "lift_multiplier": 0.2,
   "pull_ms2": 8,
   "tall_m": 60,
-  "seen_from_m": 100,
-  "stabiliser": -0.8
+  "seen_from_m": 75,
+  "stabiliser": -0.8,
+  "warn_from_m": 250
  },
  "freight_lift": {
   "arrives_within_s": 10,
@@ -737,6 +752,12 @@
   "tracks_heat_and_id": false,
   "can_bail_out": false,
   "rival_real_speed_when_behind_s": 1,
-  "rival_line_wider": 0.04
+  "rival_line_wider": 0.04,
+  "wakes_with_mood": 25
+ },
+ "glow_in_smog_m": {
+  "searchlight": 300,
+  "race_ring": 300,
+  "rival": 150
  }
 }

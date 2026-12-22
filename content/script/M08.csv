@@ -1,0 +1,51 @@
+id,speaker,step,trigger,text,direction
+M08_NANA_001,nana,pickup,start,"This one's an old friend, Dell. Mind your manners. And don't ask what's in the biscuit tin.","Careful, for once"
+M08_MARGUERITE_001,marguerite,pickup,start,"What a nice clean cab. Three little errands, dear. The florist, the bingo and the rehearsal hall.","Sweet, unhurried"
+M08_DELL_001,dell,pickup,start,Any order?,Polite
+M08_MARGUERITE_002,marguerite,pickup,start,"Whatever you like. I'm eighty-four. I'm in no hurry, and nobody hurries me.",Pleasant
+M08_NANA_002,nana,pickup,end,I'd start with the bingo. It's all downhill from there.,"Light, helpful"
+M08_TICK_001,tick,pickup,end,The passenger has one handbag. It weighs nine kilograms. I have not asked.,Very quiet
+M08_MARGUERITE_003,marguerite,errands,at:florist,He had it all ready for me. Then he went out by the back window. Such a rush.,Mild surprise
+M08_DELL_002,dell,errands,at:florist,There's no name on that wreath.,Noticing
+M08_MARGUERITE_004,marguerite,errands,at:florist,"No, dear. I'm still deciding.","Closing the subject, sweetly"
+M08_MARGUERITE_005,marguerite,errands,at:bingo_hall,I won. And the caller has decided to retire. He said so quite suddenly.,Pleased
+M08_MARGUERITE_006,marguerite,errands,at:choir_hall,I gave that boy his mouthpiece back. I'd been keeping it until he learned to say please.,Fond
+M08_TICK_002,tick,errands,at:choir_hall,There was a dent in it. I have seen the wall it matched.,Whisper
+M08_TICK_003,tick,errands,after_stop:1,Heat has risen. No crime was reported. People simply rang the police and breathed.,Uneasy
+M08_DELL_003,dell,errands,after_stop:1,What did you do? Before the errands?,Carefully casual
+M08_MARGUERITE_007,marguerite,errands,after_stop:1,"I met people, dear. Usually only the once.",Warm
+M08_NANA_003,nana,errands,after_stop:2,"There's a patrol behind you that means it. Slow and dull, please.",Focused
+M08_MARGUERITE_008,marguerite,errands,after_stop:2,"I was never followed, not in forty years. The trick is to be furniture.",Teaching
+M08_TICK_004,tick,varga,start,"One police cab, alongside. It is not chasing us. I find that worse.",Whisper
+M08_VARGA_001,varga,varga,start,"Keep your hands where they are, Marrow. I only want to see who's in the back.","Calm, tired, cab to cab"
+M08_MARGUERITE_009,marguerite,varga,start,"Is that the one who wrote the report? Slow down, dear. I'd like a word.",Interested
+M08_MARGUERITE_010,marguerite,window,start,"Good afternoon, Inspector. Six years ago, a man from the lift company came to my flat.",The window winding down. Rain
+M08_MARGUERITE_011,marguerite,window,start,There was a witness to Line 9. He offered me a great deal of money to make him quiet. My sort of quiet.,"Plain, no sweetness in it"
+M08_VARGA_002,varga,window,start,There was no witness.,Certain
+M08_MARGUERITE_012,marguerite,window,start,"Not by the time you looked, no. I said no to the money, and I told him to run.",Gentle
+M08_MARGUERITE_013,marguerite,window,start,I should have told somebody. I am telling you.,Six years of it
+M08_VARGA_003,varga,window,end,"You have fifteen seconds, Marrow. One. Two.","After a long silence. Counting on, slowly, under the rest"
+M08_DELL_004,dell,window,end,She's letting us go.,Barely believing it
+M08_MARGUERITE_014,marguerite,window,end,"She's thinking, dear. She'll want the fifteen seconds too.",Kind
+M08_VARGA_004,varga,head_start,start,"Fifteen. All units, I have the cab. Middles, heading away from me.","Back to business, not quite steady"
+M08_NANA_004,nana,hide,start,She goes where you went last time. So go where you've never been.,Focused
+M08_MARGUERITE_015,marguerite,hide,assist,Young man. Look at me.,"Soft. Somewhere, brakes"
+M08_MARGUERITE_016,marguerite,hide,end,"She's very good, that one. She was only ever given the wrong things to be good with.",Thoughtful
+M08_MARGUERITE_017,marguerite,to_memorial,start,"One more stop, if you don't mind. The memorial. The Line 9 one.",Quiet
+M08_DELL_005,dell,to_memorial,start,I know where it is.,After a pause
+M08_MARGUERITE_018,marguerite,wreath,start,"Have you a pen, dear? There. Line 9. I don't know why that took me six years.","Writing. Rain, and no other sound"
+M08_DELL_006,dell,wreath,start,Your witness. He saw something.,"Slow, working it out"
+M08_DELL_007,dell,wreath,start,The report says there was nothing to see. It says it was me.,Quiet
+M08_DELL_008,dell,wreath,start,Nobody pays to silence a man who saw nothing.,Barely a voice
+M08_DELL_009,dell,wreath,end,Nana. Did you hear that?,To the radio. Then five seconds of nothing
+M08_DELL_010,dell,wreath,end,Nana?,Small. Nothing again. The radio light is on
+M08_DELL_011,dell,to_flat,start,Who was he?,Holding the voice steady
+M08_MARGUERITE_019,marguerite,to_flat,start,"I shan't say, dear. He may still be running. He grew tomatoes. He gave me one, on the doorstep.",Tender
+M08_MARGUERITE_020,marguerite,to_flat,start,People had given me a good many things on doorsteps. Never that.,Almost laughing
+M08_MARGUERITE_021,marguerite,dropoff,end,"You drove very nicely. Do come to tea. I don't ask people twice, but only because they never say no.",Sweet again
+M08_NANA_005,nana,dropoff,end,"Bring yourself home, Dell.","Flat, careful. Too late to be an answer"
+M08_DELL_012,dell,dropoff,end,You went quiet.,Waiting
+M08_NANA_006,nana,dropoff,end,"Did I? It's an old radio, dear.",Too light
+M08_MARGUERITE_022,marguerite,bonus,end,"Nobody looked at us twice. That is the whole of the trade, dear.",Highest praise
+M08_MARGUERITE_023,marguerite,fail,busted,Don't fret. I'll have a word with the desk sergeant. I knew his uncle. Briefly.,Comfortable
+M08_MARGUERITE_024,marguerite,fail,wrecked,"I'm quite all right, dear. I've come through worse roofs than that.",Brushing off glass

@@ -14,6 +14,12 @@ RAD_LEDGER_NEWS_012,ledger_news,news,after:M01,Forty-one watches were stolen in 
 RAD_LEDGER_NEWS_013,ledger_news,news,after:M02,A necklace worth nine million was borrowed without permission from a party on the Glassline. Insurers have asked everyone to look sad.,Smooth
 RAD_LEDGER_NEWS_014,ledger_news,news,after:M03,"Armed robbers took five bags of cash from Middles Mutual today, and gave one to the public. Economists have called the second part worrying.",Shocked by the second part
 RAD_LEDGER_NEWS_015,ledger_news,news,after:M04,"Ascendant Lift reports a minor flicker in the Shade lasting under four seconds. No customers were affected. A maintenance part was also stolen, by customers.",Reading a statement
+RAD_LEDGER_NEWS_028,ledger_news,news,after:M05,"Thieves have emptied a private vault on Ledger Row. The owner says nothing of value was taken, and is offering a very large reward for it.",Not hearing herself
+RAD_LEDGER_NEWS_033,ledger_news,news,after:M06,Police checks continue across the Glassline. Officers have now stopped four thousand cabs and found forty-one watches. They are calling it a start.,Smooth
+RAD_LEDGER_NEWS_029,ledger_news,news,event:plate_posted,Staff in Billboard Gorge have received a full collection plate through a door. They have been asked not to enjoy it.,Mildly disapproving
+RAD_LEDGER_NEWS_030,ledger_news,news,after:M07,Ascendant Lift confirms that flickers in the lower city remain under four seconds. Residents with watches are asked to stop using them.,Reading a statement
+RAD_LEDGER_NEWS_031,ledger_news,news,after:M08,A florist and a bingo caller have both retired this afternoon. Police stress that an elderly lady is not a suspect. They stressed it several times.,Puzzled
+RAD_LEDGER_NEWS_032,ledger_news,news,after:M09,Sergeant Buck Tolliver has confirmed that he did not see a cab. The recording of him not seeing it is now the most watched in the city's history.,"Straight-faced, only just"
 RAD_LEDGER_NEWS_016,ledger_news,traffic,roadblock:ledger_row,"Police have closed the lanes at Ledger Row. If you are the reason, please move along.",Brisk
 RAD_LEDGER_NEWS_017,ledger_news,traffic,jam:ledger_row,Ledger Row is slow in both directions. The cash hauler is in no hurry. It never is.,Brisk
 RAD_LEDGER_NEWS_018,ledger_news,traffic,fog:ledger_row,Low cloud at Ledger Row. You cannot see the bottom. You rarely can.,Dry
@@ -60,6 +66,12 @@ RAD_UNCLE_BAO_014,uncle_bao,news,after:M01,"A man in two coats ran through Tangl
 RAD_UNCLE_BAO_015,uncle_bao,news,after:M02,"Rich lady's lost her necklace. Everyone's looking uptown. Funny how nobody looks at the nice old ladies downtown, eh?",Knowing something
 RAD_UNCLE_BAO_016,uncle_bao,news,after:M03,"It rained money on Tangle Market today! Real money! I've had forty calls and nobody, nobody, caught any. You're all liars and I love you.",Delighted. Stress “nobody”
 RAD_UNCLE_BAO_017,uncle_bao,news,after:M04,"My cousin in the Shade says the lights went, and the floor went, and then it all came back. Four seconds. Four seconds is not a flicker. Ask anyone who was on a tram.",The joke leaving his voice
+RAD_UNCLE_BAO_018,uncle_bao,news,after:M05,Somebody robbed a vault and the vault played a song! I heard it once. Once! It's been in my head since lunch. I've burned two pans.,Humming between sentences
+RAD_UNCLE_BAO_019,uncle_bao,news,after:M06:if:help_2,"My brother-in-law got locked out in his dressing gown, and a priest let him climb over a cab! A priest! I'm going back to church. I've never been. I'm going back.",Astonished
+RAD_UNCLE_BAO_023,uncle_bao,news,after:M06:unless:help_2,My brother-in-law got locked out in his dressing gown this morning! Up on the Three Smiles! Three hours! He's been asked to come back tomorrow. They thought he was an advert.,Weeping with laughter
+RAD_UNCLE_BAO_020,uncle_bao,news,after:M07,"My cousin in the Shade doesn't call it a flicker now. Five seconds, my cousin says. Try it. Count to five and hold on to nothing.","No joke. He really does count, quietly"
+RAD_UNCLE_BAO_021,uncle_bao,news,after:M08,"The bingo caller's quit! Twenty years! He says he called a number, and a little old lady smiled at him. That's all he'll say. She smiled.","Loving it, a bit scared"
+RAD_UNCLE_BAO_022,uncle_bao,news,after:M09,Every child on my street wants to be a cab! Not drive one. Be one. They're running about with their arms out. Mind the noodles!,"Hoarse, happy"
 RAD_TRAMLINE_HOST_001,tramline_host,ident,always,This is Tramline. Please stand clear of the music.,"Kind, station loudspeaker"
 RAD_TRAMLINE_HOST_002,tramline_host,host,any,The next song is running four minutes late. We apologise to anyone waiting to dance.,Kind
 RAD_TRAMLINE_HOST_003,tramline_host,host,any,"Line 6 is on time. I've been told to say it again, because nobody believed me. Line 6 is on time.",Quiet wonder
@@ -109,6 +121,12 @@ RAD_UNDERSTORY_HOST_012,understory_host,news,after:M01,A man with two coats has 
 RAD_UNDERSTORY_HOST_013,understory_host,news,after:M02,"The lady went to the opera, the opera was lovely, and an old lady has put it in a biscuit tin. Not the old lady with the cabs. A quieter one. No more on that.",Amused
 RAD_UNDERSTORY_HOST_014,understory_host,news,after:M03,Two of the family came down the chute today with a new driver. The driver is good. The driver used to fly something bigger. Be kind about it.,"Lower, sincere"
 RAD_UNDERSTORY_HOST_015,understory_host,news,after:M04,"The shelter has stopped creaking. The Choir says it was nobody. Count your flickers, family. Write them down. Four seconds this week. It was three last week.",No jokes at all
+RAD_UNDERSTORY_HOST_028,understory_host,news,after:M05,Somebody small walked into a very big vault today and walked out singing. To whoever has those papers now: read them before you sell them.,"Amused, then not"
+RAD_UNDERSTORY_HOST_033,understory_host,news,after:M06,"Somebody who matters took a cab this morning with his hood up. He looked ill. Family, when the top floors look ill, check your own.","Thoughtful, not joking"
+RAD_UNDERSTORY_HOST_029,understory_host,news,event:plate_posted,A whole collection plate came through a staff door in the Gorge today. One button missing. Nobody saw a priest. Everybody is very clear about that.,Warm
+RAD_UNDERSTORY_HOST_030,understory_host,news,after:M07,The doctor got through. Forty of the family will walk tomorrow. It's five seconds now. They're still saying under four. Keep writing it down.,"Proud, then steady"
+RAD_UNDERSTORY_HOST_031,understory_host,news,after:M08,"There's a new wreath at the Line 9 memorial. Family, if you were there that night and you saw something, nobody ever asked you. Somebody should have.",Very quiet
+RAD_UNDERSTORY_HOST_032,understory_host,news,after:M09,"Everybody knows our driver now. So if somebody nice asks where that cab sleeps, you say you don't know. And if they ask twice, you tell us.","Friendly, and a warning"
 RAD_UNDERSTORY_HOST_016,understory_host,traffic,roadblock:pipeworks,The plumbers are at the Pipeworks. The other plumbers. Go round by the drain.,Dry
 RAD_UNDERSTORY_HOST_017,understory_host,traffic,jam:pipeworks,Shift change at the Pipeworks. Two hundred people and one door. Wave to them.,Warm
 RAD_UNDERSTORY_HOST_018,understory_host,traffic,fog:pipeworks,"The Heart's blowing steam. Can't see a hand in front of your face, or who it belongs to.",Pleased

@@ -54,7 +54,7 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 | **Speed** | The lane's limit | 40 km/h |
 | **Within 800 m of you** | Hundreds | 3 at most. 2 on the Steam Deck |
 
-- **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide routes about 40 m above the ring-road lanes of the Glassline, Middles and Shade, and along main canyons at least 60 m wide. The map does not have these routes yet.
+- **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide [routes on the map](../world/city-map.md#freight-ways), at least 40 m above the lanes of the Glassline, Middles and Shade: round the ring road, and inwards along main canyons at least 60 m wide. In the Middles they fly 87 m above, to clear the tram wires.
 - **They never swerve or stop,** not for you, and not for sirens. A deep horn sounds when you are 5 seconds from hitting one.
 - **Hitting one is like hitting a building.** It does not notice.
 - **Delivery drones** stream off the depots to nearby windows and back, 12 around each one. They dodge you, and hitting one only scratches the cab.
@@ -170,7 +170,7 @@ First draft, not tested. All police units except the Stopper carry one.
 - **When:** switched on in smog, steam or rain, and at night in the Shade and the Sump. Units on patrol use them too.
 - **What it does:** in smog or steam, a unit sees 120 m along its beam instead of 60 m. The beam is 20° wide. It never sees further than the unit's normal range, and it does not reach into hiding places or through walls. In rain or darkness on their own it changes nothing about range. It is there for you to see.
 - **How it moves:** it sweeps slowly from side to side on patrol and in a search, and stays on you in a chase.
-- **Why it is fair:** you see the beam glowing in the fog from much further away than it can see you. In the Sump that glow is often your first warning, and slipping between beams is the game.
+- **Why it is fair:** you see the beam glowing in the fog from [300 m](systems-reference.md#smog), much further away than it can see you. In the Sump that glow is often your first warning, and slipping between beams is the game.
 
 ## The Foreman
 

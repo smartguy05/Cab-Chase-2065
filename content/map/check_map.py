@@ -150,7 +150,55 @@ for k, v in sets.items(): need(v <= TOTAL.get(k, 0), f'too many hidden things in
 for l in PLACED: need(sum(p['layer'] == l and p['set'] == 'dogs' for p in finds) == 5, f'{l} does not have five Nodding Dogs')
 for g, v in collections.Counter(p.get('group') for p in finds if p['set'] == 'records').items(): need(v <= 4 and g, f'record group {g} has {v}')
 
+# Freight ways: loops for giants, clear of everything else, and never crowded
+WAYS = load('freight_ways.json')['ways']; G = json.loads((H.parent / 'tuning.json').read_text())['giants']; CLEAR = G['clear_m']; WIDE, TALL, LONG = G['largest_m']
+def walk(P, step):
+    """Points along a path, about `step` metres apart."""
+    for a, b in zip(P, P[1:]):
+        n = max(1, round(math.dist(a, b) / step))
+        for k in range(n): yield tuple(i + (j - i) * k / n for i, j in zip(a, b))
+    yield P[-1]
+def loop(w): B = [(b['x'], b['y'], w['floor'] * 3.5) for b in w['bends']]; return B + B[:1]
+MODELS = {}
+for f in (H.parents[1] / 'tools/vehicles').glob('*/vehicles/*/vehicle.json'):
+    v = json.loads(f.read_text(encoding='utf-8'))
+    if v['kind'] == 'giant': MODELS[v['id']] = v
+crowd = {k: collections.defaultdict(int) for k in G['most_within_800_m']}
+for w in WAYS:
+    P = loop(w); z = w['floor'] * 3.5; line = list(walk(P, 10)); L = w['length_m'] = sum(math.dist(a, b) for a, b in zip(P, P[1:]))
+    need(LAY[w['layer']]['floors'][0] <= w['floor'] <= LAY[w['layer']]['floors'][1], f"{w['id']} is outside its layer")
+    need(z - LAY[w['layer']]['main_lane_floor'] * 3.5 >= G['above_lanes_m'], f"{w['id']} is too low over the lanes")
+    for v in w['order']:
+        need(v in MODELS and w['layer'] in MODELS[v]['layers'], f"{w['id']}: {v} is not a giant for this layer")
+        if v in MODELS: need(all(a <= b for a, b in zip(MODELS[v]['size_m'], G['largest_m'])), f'{v} is larger than giants may be')
+    for a, b, c in zip(P[-2:-1] + P, P, P[1:]):
+        turn = abs((math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]) + math.pi) % (2 * math.pi) - math.pi)
+        need(math.degrees(turn) <= 75, f"{w['id']} turns too sharply at {b[:2]}: {math.degrees(turn):.0f} degrees")
+        need(G['turn_radius_m'] * math.tan(turn / 2) * 2 <= min(math.dist(a, b), math.dist(b, c)), f"{w['id']} has no room to turn at {b[:2]}")
+    need(min(math.hypot(x, y) for x, y, _ in line) >= CLEAR['drop'], f"{w['id']} is too close to the Drop")
+    for e in net['lines']:
+        room = CLEAR.get(e['kind'], WIDE / 2 + e['width_m'] / 2 + CLEAR['sideways'])
+        near = [math.dist(p[:2], q[:2]) for p in walk(path(e), 10) if abs(p[2] - z) < TALL / 2 + e['height_m'] / 2 + CLEAR['above_below'] for q in line]
+        need(not near or min(near) >= room, f"{w['id']} passes {min(near, default=0):.0f} m from {e['id']} ({e.get('name', e['kind'])})")
+    for p in places:
+        if abs(p['floor'] * 3.5 - z) < 30:
+            d = min(math.dist(pos(p)[:2], q[:2]) for q in line); need(d >= 60, f"{w['id']} passes {d:.0f} m from {p['id']} ({p['name']})")
+# The most giants that could ever be within 800 m of one spot. Loops take different times, so each is counted at its worst.
+spots = {(x + i, y + j) for w in WAYS for x, y, _ in walk(loop(w), 200) for i in (-300, 0, 300) for j in (-300, 0, 300)}
+heights = sorted(w['floor'] * 3.5 for w in WAYS); heights += [(a + b) / 2 for a, b in zip(heights, heights[1:])]
+for w in WAYS:
+    P = list(walk(loop(w), 25))[:-1]
+    for kind, n in w['ships'].items():
+        when_ = [[P[int((k + t / 16) * len(P) / n) % len(P)] for k in range(n)] for t in range(16)]
+        for s in spots:
+            for h in heights:
+                if abs(h - w['floor'] * 3.5) < 800: crowd[kind][s, h] += max(sum(math.dist((*s, h), q) <= 800 for q in ships) for ships in when_)
+for kind, c in crowd.items(): need(max(c.values()) <= G['most_within_800_m'][kind], f'{max(c.values())} giants can be within 800 m at once on {kind}, at {max(c, key=c.get)}')
+
 print(f"{len(D)} districts, {len(PT)} points, {len(net['lines'])} lines, {len(places)} places, {len(hide)} hiding places, {len(finds)} of {sum(TOTAL.values())} hidden things")
+print('\n| Freight way | Floor | Length | Once round | One passes every |\n|---|---|---|---|---|')
+mins = lambda s: f'{int(s // 60)}:{int(s % 60):02d}'
+for w in WAYS: T_ = w['length_m'] / (G['speed_kmh'] / 3.6); print(f"| {w['name']} | {w['floor']} | {w['length_m'] / 1000:.1f} km | {mins(T_)} | {mins(T_ / w['ships']['desktop'])}, or {mins(T_ / w['ships']['steam_deck'])} on the Steam Deck |")
 print('\n| Mission | Journey | Official route | Quickest with shortcuts |\n|---|---|---|---|')
 fmt = lambda r: f"{r[1] / 1000:.1f} km, {int(r[0] // 60)}:{int(r[0] % 60):02d}"
 for m in trips:
@@ -219,6 +267,8 @@ for n, l in enumerate(['halo', 'glassline', 'middles', 'shade', 'sump']):
     out.append(f'<rect x="{ox}" y="{oy}" width="{S}" height="{S}" fill="{COL[l]}"/>')
     for d in D:
         if d['layer'] == l: out.append(f'<rect x="{X(d["x"] - d["size_x"] / 2):.1f}" y="{Y(d["y"] + d["size_y"] / 2):.1f}" width="{d["size_x"] * k:.1f}" height="{d["size_y"] * k:.1f}" fill="#fff" fill-opacity=".75"/>')
+    for w in WAYS:
+        if w['layer'] == l: out.append(f'<path fill="none" d="M{"L".join(f"{X(q[0]):.1f} {Y(q[1]):.1f}" for q in loop(w))}Z" stroke="#1f5fae" stroke-opacity=".45" stroke-width="6" stroke-linejoin="round"/>')
     for e in net['lines']:
         a, b = PT[e['from']], PT[e['to']]
         if a['layer'] == b['layer'] == l and e['kind'] != 'tram' and e.get('type', 'street') == 'street': out.append(f'<path fill="none" d="M{"L".join(f"{X(q[0]):.1f} {Y(q[1]):.1f}" for q in path(e))}" stroke="{"#34102f" if e["official"] else "#c22f2a"}" stroke-width="{1.4 if e["official"] else 1.2}" {"" if e["official"] else "stroke-dasharray=\'3 2\'"}/>')
@@ -237,7 +287,7 @@ for e in net['lines']:
     a, b = PT[e['from']], PT[e['to']]
     if e['kind'] in ('ramp', 'shaft', 'chute', 'lift'): out.append(f'<path d="M{X(a["x"]):.1f} {Z(a["floor"]):.1f}L{X(b["x"]):.1f} {Z(b["floor"]):.1f}" stroke="{"#34102f" if e["official"] else "#c22f2a"}" stroke-width="{5 if e.get("name") == "The Drop" else 2}"/>')
 W, HH = 3 * S + 80, 2 * S + 130
-T(20, HH - 14, 'Dark lines: official lanes and ramps, used by the GPS. Red: shortcuts and side streets. Dots: places to change layer. North is up. Each square is 5 km across.', 13, 400, 'start')
+T(20, HH - 14, 'Dark lines: official lanes and ramps, used by the GPS. Red: shortcuts and side streets. Wide blue: freight ways for giants. Dots: places to change layer. North is up. Squares are 5 km.', 13, 400, 'start')
 (H.parent.parent / 'docs' / 'world' / 'city-map.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out).replace("\\'", "'") + '</svg>')
 
 # diagram: a plan of each finished district
