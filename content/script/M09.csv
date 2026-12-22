@@ -31,6 +31,8 @@ M09_DELL_004,dell,splash,start,You all right down there?,Meaning it
 M09_TOLLIVER_009,tolliver,splash,start,"I'm soaked, and I'm on every screen in the city. Never better.","Coughing, still smiling"
 M09_TOLLIVER_010,tolliver,splash,start,"A deal's a deal, folks. I never saw that cab. I've got water in my eyes.","To the cameras. Then quieter, and sincere"
 M09_TOLLIVER_011,tolliver,splash,start,"That was flying, cabbie. That was real flying.",Off the microphone
+M09_BENNY_022,benny,everyone,woken,Did I miss it? Did we win? Did we die?,"Coming round, in that order of importance"
+M09_DELL_009,dell,everyone,woken,We won. Stay lying down.,Kind
 M09_FOREMAN_001,foreman,everyone,start,"Sergeant Tolliver did not see the cab. Everyone else did. Thank you, everyone.",Perfectly even
 M09_BENNY_011,benny,everyone,start,But we won! That's not fair! We won!,"Outraged, eyes shut"
 M09_NANA_002,nana,hide,start,"Into the smog, and go in slowly. Rush it and it opens up behind you.",Focused

@@ -127,7 +127,10 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `officer` | Makes one of the units Varga or Tolliver |
 | `police_at` | The units stay at this place |
 | `waits_for_calm` | The step does not start during a chase or a search |
-| `quiet` | No radio, meter remarks or music during this step |
+| `quiet` | Only this mission's own lines play during this step. The radio, music, GPS voice, Tick, the Foreman and everyday lines are all silent |
+| `mutes` | Everyday triggers that stay silent for the whole mission, such as `memorial` |
+| `landed`, `unloads` | The cab is set down, so it cannot fall. The cargo comes off, and its meter with it |
+| `afterwards` | Something optional to do once the mission is over. The save remembers it, and `event:ID` lines can play from then on |
 | `checks_at`, `show_checks` | Gates where police stop everyone, and whether the GPS shows them |
 | `lift_held` | A freight lift that waits open, and shuts behind you |
 | `heat_after_each` | The least Heat after the first stop, the second, and so on |
@@ -157,17 +160,18 @@ Triggers added for Act 2:
 |---|---|
 | `metal:2`, `shaken_off` | The second piece of metal sticks to the cab, or a drift shakes them off |
 | `lift_doors` | The doors of a freight lift shut with you inside |
-| `check_run`, `check_avoided` | You fly past a police check, or go round it unseen |
+| `check_stop`, `check_run`, `check_avoided` | You stop at a police check, fly past it, or go round it unseen |
 | `refused` | You fly on past someone in trouble |
 | `shake:50`, `exploded` | The shake meter reaches 50, or fills |
 | `via:PLACE` | You take that way, in a step with `any_of` |
 | `at:PLACE`, `after_stop:1` | At the end of that stop, or as you leave the first one, in a step with `places` |
-| `dead_zone`, `dead_zone_end`, `water` | You enter a dead zone, leave it, or touch the water |
+| `dead_zone_near`, `dead_zone`, `dead_zone_end`, `water` | A dead zone is 250 m ahead, you enter it, leave it, or touch the water |
 | `seen` | Any police unit in this step sees you |
 | `fall:1`, `missed_ring`, `fainted` | The first fall of a race, a ring you missed, or a passenger at 0 mood |
+| `woken` | A passenger who fainted comes round. Plays before the step's `start` lines |
 | `rival_ahead`, `rival_behind`, `rival_dead_zone`, `race_lost` | The rival is far enough ahead to show off, falls behind, enters a dead zone, or finishes first |
 
-**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
+**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. News can depend on what the player did: `after:M06:if:help_2`, `after:M06:unless:help_2`, or `event:plate_posted` for the first break after it happens. Names in subtitles come from `subtitle_names` in `content/fares.json`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
 
 ## Packs: mods and extra content
 

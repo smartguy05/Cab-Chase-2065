@@ -713,7 +713,8 @@
   "pull_ms2": 8,
   "tall_m": 60,
   "seen_from_m": 75,
-  "stabiliser": -0.8
+  "stabiliser": -0.8,
+  "warn_from_m": 250
  },
  "freight_lift": {
   "arrives_within_s": 10,
@@ -737,7 +738,8 @@
   "tracks_heat_and_id": false,
   "can_bail_out": false,
   "rival_real_speed_when_behind_s": 1,
-  "rival_line_wider": 0.04
+  "rival_line_wider": 0.04,
+  "wakes_with_mood": 25
  },
  "glow_in_smog_m": {
   "searchlight": 300,

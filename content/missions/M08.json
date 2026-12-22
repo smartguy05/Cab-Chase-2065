@@ -11,6 +11,9 @@
   "time_of_day": "14:00",
   "weather": "rain"
  },
+ "mutes": [
+  "memorial"
+ ],
  "steps": [
   {
    "id": "pickup",
@@ -99,7 +102,8 @@
    "must_play": [
     "M08_MARGUERITE_017",
     "M08_DELL_005"
-   ]
+   ],
+   "quiet": true
   },
   {
    "id": "wreath",
@@ -125,7 +129,8 @@
     "M08_DELL_011",
     "M08_MARGUERITE_019",
     "M08_MARGUERITE_020"
-   ]
+   ],
+   "quiet": true
   },
   {
    "id": "dropoff",

@@ -116,7 +116,7 @@ First draft, not tested. They come from the [Act 2 missions](../story/missions/a
 
 - Patches 40 to 80 m across and 60 m tall where lift falls to a fifth, as in the flicker in mission 4. The cab is pulled down at 8 m/s², while steering and boost still work.
 - **The faster you cross, the less you fall:** a 60 m zone costs 11 m of height at 130 km/h, and 29 m at 80 km/h. Lift returns at the far side and the cab catches itself. You can also fly over the top.
-- **You can see one from 75 m,** which is as far as you can see anything in the Sump. Everywhere else, dust and drops hang in the air. Here they fall.
+- **You can see one from 75 m,** which is as far as you can see anything in the Sump. In mission 7 Dr. Sorrel warns you from 250 m. Everywhere else, dust and drops hang in the air. Here they fall.
 - They pull police and traffic down too. The Lift stabiliser cuts the pull by 80%.
 - **Water** counts as something solid. Only your downward speed does damage.
 
@@ -145,7 +145,7 @@ First draft, not tested. They come from the [Act 2 missions](../story/missions/a
 - **Rings are lit,** and so is the rival. Both [glow through smog](#smog).
 - The rival's top speed is 8% above yours, whatever you fly. When 150 m ahead they slow to 85% to show off.
 - When more than 1 second behind, they use their vehicle's real top speed if that is higher. For Tolliver that is 320 km/h. This replaces the usual [catching up](traffic-police-and-gps.md#playing-fair).
-- Nobody can bail out. At 0 mood the passenger faints, and there is no tip.
+- Nobody can bail out. At 0 mood the passenger faints, and there is no tip. They wake after the race with 25 mood.
 
 ## Being caught
 

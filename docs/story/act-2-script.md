@@ -1,6 +1,6 @@
 # Act 2 script
 
-The lines for missions 5 to 9, and the news after each one. First draft: 272 mission lines and 15 bulletins, never read aloud. The lines are in `content/script/M05.csv` to `M09.csv`, and the news is in `radio.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
+The lines for missions 5 to 9, the news after each one, and what the new people say in side jobs. Second draft: 274 mission lines, 18 bulletins and 54 everyday lines, never read aloud. The missions are in `content/script/M05.csv` to `M09.csv`, the news in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
 
 **To review it,** use the page kept in `review-site/script/act-2/`. After changing a line, run `python3 review-site/script/build.py`, which makes this page and the Act 1 page.
 
@@ -43,7 +43,16 @@ These add to the [Act 1 habits](act-1-script/README.md#how-they-talk).
 
 Subtitles would give people away, so `shown_as` in the mission file replaces the name on screen: **Customer** for Nobody, **Stranger** for Pell and **Old man** for Hask. Their voices do not change.
 
-## Invented here, and worth a second look
+## Story pictures
+
+| Set | Pictures |
+|---|---|
+| `S07_fitting` | Ozzie under the cab with Gerald, the new lift unit. Then Nana in the doorway |
+| `S09_regulars` | 1. The cab on every billboard. 2. Children playing cabs. 3. Nana counting money, not smiling. 4. **Ada emptying the bin in Roe's office,** with Roe at the window, seen from behind. 5. The advert, with only the top of the city coloured in |
+
+Nobody names Ada or Roe, and she has no line. Players should know her face again in mission 12.
+
+## Agreed ideas
 
 - **Benny's cousin was on Line 9.** In mission 1 Benny said a cousin "used to ride" it. In mission 9 Benny gives the name, Frankie, and Dell knows the seat: "Row six. By the window." Benny has always known who Dell was, and kept asking for them.
 - **Hask recognises Dell** as a tram pilot, and says only "Yes."
@@ -57,6 +66,5 @@ The waiter, the man in the dressing gown, the officer at the check, the florist,
 
 ## Still to write
 
-- **Everyday lines** for Sixpence, Grin, Sorrel and Marguerite in side jobs, 9 each.
 - **Darker adverts,** the second stage, for Act 2.
 - **More host chatter** for the radio. It still has only its Act 1 lines.

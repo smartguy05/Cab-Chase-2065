@@ -6,8 +6,8 @@ Everything said in Act 1 outside the missions and side jobs. Second draft: 554 l
 
 | File | What is in it | Lines |
 |---|---|---|
-| `radio.csv` | Six stations: hosts, news, traffic and adverts | 122, plus 15 for [Act 2](../act-2-script.md) |
-| `common.csv` | Tick, the Foreman, Nana, Ozzie, Dell, and Act 1 fares and Posy in side jobs | 190 |
+| `radio.csv` | Six stations: hosts, news, traffic and adverts | 122, plus 18 for [Act 2](../act-2-script.md) |
+| `common.csv` | Tick, the Foreman, Nana, Ozzie, Dell, and Act 1 fares and Posy in side jobs | 190, plus 54 for [Act 2](../act-2-script.md) |
 | `passengers.csv` | The eight ordinary passengers | 40 |
 | `gps.csv` | Five GPS voices, 19 lines each | 95 |
 | `gps_numbers.csv` | Floors and distances, said by every GPS voice | 107, recorded five times |

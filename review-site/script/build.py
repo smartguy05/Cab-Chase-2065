@@ -6,9 +6,9 @@ load = lambda n: json.loads((C / n).read_text(encoding='utf-8'))
 fares = load('fares.json'); names = {}
 for f in fares['fares'] + fares['help'] + fares['ordinary_passengers']:
     for v in f.get('voices', [f['id']]): names[v] = f['name']
-names.update(astrid='Astrid', anders='Anders', benny='Benny', oriel='Madame Oriel', big_lull='Big Lull', nana='Nana', dell='Dell', tick='Tick', ozzie='Ozzie', foreman='The Foreman',
-    varga='Inspector Varga', posy='Posy', hettie='Hettie', teddy='Teddy', colm='Colm', bram='Bram', ada='Ada', ledger_news='Ledger FM', adstream='Adstream', uncle_bao='Uncle Bao', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host',
-    ad_ascendant='Ascendant advert', ad_halo_heights='Halo Heights advert', ad_gleam='Gleam advert', ad_lather_light='Lather and Light advert', ad_soft_landing='Soft Landing advert', ad_upward_academy='Upward Academy advert', sixpence='Sixpence', father_grin='Father Grin', dr_sorrel='Dr. Sorrel', marguerite='Marguerite', tolliver='Sergeant Tolliver', nobody='Nobody', pell='Pell', hask='Hask')
+names.update(fares['subtitle_names'])  # the same names the game shows
+names.update(ledger_news='Ledger FM', adstream='Adstream', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host',
+    ad_ascendant='Ascendant advert', ad_halo_heights='Halo Heights advert', ad_gleam='Gleam advert', ad_lather_light='Lather and Light advert', ad_soft_landing='Soft Landing advert', ad_upward_academy='Upward Academy advert')
 names.update({f'gps_{v}': f"{v.replace('_', ' ').title()} GPS" for v in ('standard', 'executive', 'night_shift', 'old_hand', 'budget')})
 districts = {d['id']: d['name'] for d in load('map/districts.json')['districts']}
 places = {a['id']: a['name'] for a in load('map/places.json')['places'] if a.get('name')}
@@ -23,7 +23,7 @@ WHEN = dict(start='At the start', end='At the end', leaves_lane='You leave the l
     shade_first='First time in the Shade', search='Police lose sight of you', search_lights='Searchlights come on', same_hiding_kind='You hide the same way again', search_end='The search ends', roadblock='A roadblock goes up', check_order='Ordering a police check', caught='You get caught',
     ordinary_done='After an ordinary passenger', offer_waiting='A job is waiting', board_open='You open the job board', low_money='You are short of money', rank_up='You gain a rank', bad_streak='Several bad jobs in a row', greet='Hello', repair_light='A small repair', repair_heavy='A big repair',
     repair_free='A free repair', upgrade='Fitting an upgrade', paint='New paint', new_cab='Buying a cab', chase='Being chased', mood_low='Unhappy passenger', mood_high='Happy passenger', arrived='Arriving', hail='Getting in', quirk='Their habit',
-    off_route='You leave the route', refused='You fly on without helping', shaken_off='You shake the metal off', exploded='The crate explodes', race_lost='You lose the race', missed_ring='You miss a ring', rival_ahead='Tolliver is far ahead', rival_behind='Tolliver falls behind', rival_dead_zone='Tolliver hits the dead zone', fainted='Benny faints',
+    off_route='You leave the route', woken='Benny wakes up, only if he fainted', check_stop='You stop at the check', dead_zone_near='A dead zone is ahead', refused='You fly on without helping', shaken_off='You shake the metal off', exploded='The crate explodes', race_lost='You lose the race', missed_ring='You miss a ring', rival_ahead='Tolliver is far ahead', rival_behind='Tolliver falls behind', rival_dead_zone='Tolliver hits the dead zone', fainted='Benny faints',
     dead_zone='You enter a dead zone', dead_zone_end='You leave the dead zone', water='You touch the water', seen='A drone sees you', check_run='You fly past the check', check_avoided='You go round the check', lift_doors='The lift doors shut', climb_to='Climb to (a floor)', descend_to='Descend to (a floor)', u_turn='Turn round')
 TRAFFIC = dict(roadblock='Roadblock', jam='Traffic jam', fog='Fog', your_chase='Your own chase')
 def when(t):
@@ -41,12 +41,15 @@ def when(t):
     if k == 'at': return f'Stop: {places[v]}'
     if k == 'via': return dict(overflow_pool='You take the waterfall', drop_landing='You take the Drop')[v]
     if k == 'enters': return f'Entering the {v.title()}'
-    if k == 'after': return f'After mission {int(v[1:])}'
+    if k == 'after':
+        m, _, c = v.partition(':'); return f'After mission {int(m[1:])}' + {'': '', 'if:help_2': ', if you helped him', 'unless:help_2': ', if you flew past him'}[c]
+    if k == 'event': return 'Later, only if you post the plate'
     if k == 'stage': return 'Act 1'
     if k == 'buy': return f'Buying: {parts[v]}'
     if k == 'tip': return f'Tip about: {v}'
     return f'{TRAFFIC[k]}, {districts[v]}'
-late = lambda r: r['step'] == 'news' and r['trigger'][6:] > 'M04'  # news for Act 2
+AFTER = {v: f['first_mission'] for f in fares['fares'] + fares['help'] for v in f['voices']}
+late = lambda r: r['step'] == 'news' and r['trigger'][6:] > 'M04' or r['step'] == 'fare' and AFTER[r['speaker']] > 'M04'  # belongs to Act 2
 used = set(); scenes = []
 CHANGED = json.loads((R / 'review-site/script/changes.json').read_text(encoding='utf-8'))  # line ID: the wording last reviewed, empty if new
 def line(r):
@@ -74,7 +77,7 @@ def job(t):
     return (t['title'], f'{kind}, {who}' + (', one of the help' if t['fare'] in {f['id'] for f in fares['help']} else ''), jl[t['id']])
 for n in range(1, 5): scene(f'jobs-{n}', 'Side jobs', f'After mission {n}', 'Nana has more than one way to offer each job, and the game picks one.', [job(t) for t in jobs['templates'] if t['opens_after'] == f'M{n:02d}'])
 scene('jobs-later', 'Side jobs', 'Later acts', 'Not needed for Act 1. Read these last, or not yet.', [job(t) for t in jobs['templates'] if t['opens_after'] > 'M04'])
-radio, common, riders, gps = [r for r in rows('radio') if not late(r)], rows('common'), rows('passengers'), rows('gps')
+radio, common, riders, gps = [r for r in rows('radio') if not late(r)], [r for r in rows('common') if not late(r)], rows('passengers'), rows('gps')
 RH = dict(ident='Station name', host='Between songs', news='News', traffic='Traffic')
 for s in load('radio.json')['stations']:
     rs = [r for r in radio if r['speaker'] == s['host'] and r['step'] != 'advert']
@@ -96,14 +99,17 @@ act1, scenes = scenes, []
 ACT2 = {
  'M05': ('Sixpence robs a vault. Teaches freight lifts, shutters and shaking off metal.', dict(pickup='On a toy stall, with a price tag', to_vault='To the vault, collecting cutlery', vault='Hovering at the hatch', tune='The proud song sets off the alarm', chase='Escape, with Hettie holding a lift', papers='In the lift: what was in the box', to_cafe='To the cafe', dropoff='The customer nobody can describe')),
  'M06': ('Father Grin has a full collection plate. Teaches police checks.', dict(pickup='Leaving the chapel', check_1='The first police check', help_1='A waiter in trouble', to_door='To the service door, where Teddy is waiting', stranger='A man in a hood gets in. Subtitles call him “Stranger”', confession='The confession, in three short parts', help_2='A man in a dressing gown', check_2='The second police check', to_ledge='To the ledge', dropoff='Drop-off')),
- 'M07': ('Dr. Sorrel has medicine that explodes. First time in the Sump.', dict(fitting='Story pictures: Ozzie fits a lift unit', pickup='The clinic', to_shelter='To the shelter', shelter='The shelter, a week later', down='The way down', sump='First sight of the bottom', beams='Searchlights on Old Street', to_clinic='To the clinic', dropoff='The old man listening to the wall. Subtitles call him “Old man”')),
+ 'M07': ('Dr. Sorrel has medicine that explodes. First time in the Sump.', dict(fitting='Story pictures: Ozzie fits a lift unit', pickup='The clinic', to_shelter='To the shelter', shelter='The shelter, a week later', down='The way down', sump='First sight of the bottom', beams='Searchlights on Old Street', to_clinic='To the clinic', unload='The crate comes off', flicker='Five seconds. The lamps dim and the cab sags on its legs', dropoff='The old man listening to the wall. Subtitles call him “Old man”')),
  'M08': ('Marguerite has three errands. Then Varga pulls up beside you.', dict(pickup='Her flat', errands='Three stops, in any order', varga='A police cab slides in beside you', window='The window', head_start='Fifteen seconds later', hide='Getting away from Varga', to_memorial='One more stop', wreath='The memorial. No music, and Tick is silent', to_flat='The way home', dropoff='Drop-off')),
  'M09': ('Benny is selling your autograph, and Tolliver wants a race.', dict(pickup='Benny gets in', challenge='Tolliver’s challenge', to_line='To the start line', race='The race', splash='Tolliver keeps his word', everyone='Everyone else saw you', hide='Into the smog', to_dock='To the dock', dropoff='Drop-off', after='Story pictures: the end of the act'))}
+NOTES = {('M09', 'after'): 'Pictures: the cab on every billboard. Children playing cabs. Nana counting money. Ada emptying the bin in Roe’s office, neither of them named. Then the advert.',
+    ('M07', 'dropoff'): 'A tomato plant under a bright lamp is right beside him, in plain view of the cab.', ('M08', 'wreath'): 'Nothing else may speak here, not even Dell’s usual lines near the memorial.'}
 for m, (blurb, steps) in ACT2.items():
     b = by(rows(m), 'step'); extra = dict(bonus='If you earn the bonus', fail='If it goes wrong', any='At any time'); order = [*steps, 'any', 'bonus', 'fail']
     assert set(b) <= set(order), set(b) - set(order)
-    scene(m.lower(), 'Missions', f"{int(m[1:])}. {load(f'missions/{m}.json')['title']}", blurb, [({**steps, **extra}[s], '', b[s]) for s in order if s in b])
+    scene(m.lower(), 'Missions', f"{int(m[1:])}. {load(f'missions/{m}.json')['title']}", blurb, [({**steps, **extra}[s], NOTES.get((m, s), ''), b[s]) for s in order if s in b])
 scene('news-2', 'Radio', 'News after each mission', 'Three stations, one bulletin each.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if late(r)], 'trigger').items()])
+scene('fares-2', 'Everyday lines', 'Act 2 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if late(r)], 'speaker').items()])
 act2 = scenes
 every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)}
 assert used == every and len(every) == sum(len(b['lines']) for s in act1 + act2 for b in s['blocks']), every ^ used

@@ -41,7 +41,7 @@ order = lambda p: not p['title'].startswith('Changed')
 parts.sort(key=order)
 sums = parts.pop(next(i for i, p in enumerate(parts) if p['title'].startswith('What the act'))); sums['items'][0]['name'] = 'What it adds up to'; parts[1]['items'] += sums['items']
 for p in parts:
-    if p['title'].startswith('Changed'): p.update(title='What changed', blurb='The fixes from your review. Your nine ideas are agreed, so they are not listed again.')
+    if p['title'].startswith('Changed'): p.update(title='What changed', blurb='The fixes from both reviews, newest first. Your nine ideas are agreed, so they are not listed again.')
 ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
 (H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in parts) + '\n]\n', encoding='utf-8')
 print(len(ids), 'things,', len(parts), 'parts')

@@ -40,7 +40,7 @@ M06_TICK_006,tick,help_2,end,"There are slipper marks on our roof. I am back, by
 M06_FATHER_GRIN_017,father_grin,help_2,refused,"On we go, then. I suppose that is how it is done.",Flat
 M06_FOREMAN_002,foreman,check_2,start,Good morning. This check is new. Thank you for not being surprised.,Perfectly even
 M06_FATHER_GRIN_018,father_grin,check_2,start,"Stop for him, or slip round him, my child. For once I have no advice.",Tired
-M06_FATHER_GRIN_019,father_grin,check_2,check_ok,"My friend is in mourning, officer. I would leave the hood. If you must write a name down, write mine.","Gentle, immovable"
+M06_FATHER_GRIN_019,father_grin,check_2,check_stop,"My friend is in mourning, officer. I would leave the hood. If you must write a name down, write mine.","Gentle, immovable"
 M06_FOREMAN_003,foreman,check_2,check_ok,"Our condolences. Your name has been noted, Father. So has your kindness.",Perfectly even
 M06_TICK_007,tick,check_2,check_avoided,We appear to have missed the check. How careless of it.,Innocent
 M06_TICK_008,tick,check_2,check_run,We did not stop. They have noticed us not stopping.,Tight

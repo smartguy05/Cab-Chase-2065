@@ -99,18 +99,41 @@
    "place": "sump_clinic"
   },
   {
+   "id": "unload",
+   "type": "stop",
+   "place": "sump_clinic",
+   "hold_s": 6,
+   "landed": true,
+   "unloads": "all",
+   "people": [
+    "hask"
+   ]
+  },
+  {
+   "id": "flicker",
+   "type": "event",
+   "landed": true,
+   "lift": {
+    "multiplier": 0.2,
+    "seconds": 5,
+    "no_damage": true
+   },
+   "must_play": [
+    "M07_HASK_001"
+   ]
+  },
+  {
    "id": "dropoff",
    "type": "dropoff",
    "place": "sump_clinic",
-   "people": [
-    "hask"
-   ],
    "must_play": [
-    "M07_HASK_001",
     "M07_DR_SORREL_023",
     "M07_HASK_002",
     "M07_DELL_011",
     "M07_HASK_003"
+   ],
+   "people": [
+    "hask"
    ]
   }
  ],
