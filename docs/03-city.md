@@ -51,7 +51,7 @@ Two rules hold everywhere:
 | District | Description | Good for |
 |---|---|---|
 | **Ledger Row** | Bank canyon with strict lanes | Quiet rides, bank jobs |
-| **Billboard Gorge** | Holographic adverts you can fly through. Some hide real walls | Losing pursuers |
+| **Billboard Gorge** | Where "the help" lives, behind the only adverts allowed up here. Some you can fly through, and some hide real walls | Losing pursuers |
 | **Ascendant Plaza** | Headquarters of the company that runs the lift grid | Story missions |
 
 ### The Middles, floors 350–600
@@ -167,12 +167,14 @@ Huge moving adverts for businesses that do not exist, from van-sized up to thirt
 | Layer | How much | What it looks like |
 |---|---|---|
 | **Halo** | None | The absence is the luxury. Plain stone and real sky |
-| **Glassline** | Very little | Small, polite, expensive signs. **Billboard Gorge is the exception:** the one canyon where adverts are allowed, packed with all of them |
+| **Glassline** | Very little | Small, polite, expensive signs. **Billboard Gorge is the exception:** the one canyon where adverts are allowed, because only "the help" lives there |
 | **Middles** | A lot | Shop neon, menus, cheap video boards bolted to balconies |
 | **Shade** | Packed | Signs on top of signs, neon in every gap, half of it broken. The main source of light |
 | **Sump** | The most, and the oldest | Generations of signs that fell or were dumped. Most are dead, but enough still flicker to fill the smog with colour |
 
 You can tell how far down you are by how much is being sold to you.
+
+**Why the Gorge?** The rich need cleaners, cooks, nannies and drivers within reach, but not within view. So the people who keep the Glassline and the Halo running live in one canyon, in small flats behind the boards. The adverts hide the homes from the towers, and the rent is cheap because the light never goes off.
 
 - **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
 - **Words are kept separate from the pictures,** so they stay sharp and can be translated.
