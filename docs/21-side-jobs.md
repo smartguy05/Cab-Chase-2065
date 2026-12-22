@@ -33,7 +33,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 - **Rush jobs** always earn the quick bonus, because finishing at all means you were quick.
 - **Better jobs** need 20 reputation with that faction, and pay 25% more.
 
-- **The help** pay half, and give a [tip](13-systems-reference.md#tips-from-the-help) as well.
+- **The help** pay half the base fare, shown above. Bonuses are worked out on the full fare, experience is unchanged, and you earn a [favour](13-systems-reference.md#favours-from-the-help). Nana always says the pay is low before you accept.
 
 ## What gets offered
 
@@ -160,8 +160,8 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J18 | load, end | Tick | The suspension has asked me to pass on a message. | Strained |
 | J18 | drive, crash | Tick | B flat. | After a crash and a chord |
 | J18 | deliver, cargo perfect | Nana | Still in tune. They're crying, the big soft things. | Touched |
-| J28 | offer, start | Nana | Posy wants a lift home. It's ninety floors, straight down. It won't be straight. | Fond |
-| J28 | offer, start | Nana | Posy's off shift, and she's bringing the leftovers. You did promise. | Fond |
+| J28 | offer, start | Nana | Posy wants a lift home. It's ninety floors, and it won't be straight. She can't pay much, but she'll see you right. | Fond |
+| J28 | offer, start | Nana | Posy's off shift, and she's bringing the leftovers. You did promise. She'll pay what she can, and she'll remember it. | Fond |
 | J28 | pickup, start | Posy | Straight down, only there's people on nights who haven't eaten. Three stops. Little ones. | Low and quick, arms full of boxes |
 | J28 | pickup, end | Tick | Cargo: small pastries, sixty. Declared value: they were going in the bin. | Prim, then less so |
 | J28 | stops, each | Posy | It's salmon. Somebody paid a week's wages for that, then talked over it. | Handing a box through the window |
@@ -230,26 +230,26 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J27 | offer, start | Nana | Oriel's in the Halo, dressed as a duchess. The real one's just arrived. | Delighted |
 | J27 | pickup, start | Oriel | I only fetched it back from the biscuit tin this morning, and there she was on the stairs, admiring it. Her own necklace! | Thrilled |
 | J27 | dropoff, end | Oriel | She has asked me to lunch, you know. I believe we shall be great friends, and I shall have to be so careful with the spoons. | Sincere |
-| J29 | offer, start | Nana | Hettie's made a cake the size of a door, and the good lifts are for guests. | Dry |
+| J29 | offer, start | Nana | Hettie's made a cake the size of a door, and the good lifts are for guests. The money's poor. You want Hettie on your side, though. | Dry |
 | J29 | load, end | Hettie | Four tiers. Nine hours. If it leans, you lean. | Stern |
 | J29 | drive, crash | Hettie | That was the third tier. I know her voice. | Cold |
 | J29 | deliver, cargo perfect | Hettie | Not a crumb. Sit. Eat something. Nobody that thin should be driving. | Stern, which is how she is kind |
 | J29 | deliver, end | Hettie | There's a freight lift that opens when I tell it to. Say Hettie sent you. | Gruff |
-| J30 | offer, start | Nana | Teddy drives a banker. Teddy's car has broken down, and the banker doesn't know yet. | Quick |
+| J30 | offer, start | Nana | Teddy drives a banker. Teddy's car has broken down, and the banker doesn't know. It's half fare, but he never forgets a kindness. | Quick |
 | J30 | pickup, start | Teddy | Eleven years, and he's never asked my name. He'd notice one minute, though. | Polite, sweating |
 | J30 | drive, half time | Teddy | Quickly, please, but calmly. He can smell hurry on a person. | Tight |
 | J30 | dropoff, end | Teddy | To the second. Now, they're checking licences tonight, and I know where. | Breathing out |
 | J30 | fail, too late | Teddy | He's got into somebody else's car. He hasn't noticed. | Quiet |
-| J31 | offer, start | Nana | Colm cleans Ascendant's windows. Today he did one of them very slowly. | Interested |
+| J31 | offer, start | Nana | Colm cleans Ascendant's windows. Today he did one very slowly. He can't pay much, but he does notice things. | Interested |
 | J31 | pickup, start | Colm | You'd not believe what they leave on a desk. They think glass only works one way. | Easy, amused |
 | J31 | drive, smooth:30 | Colm | Isn't that nice, now. I'm not used to being on the inside. | Content |
 | J31 | dropoff, end | Colm | I do the cameras tomorrow. I might go heavy on the soap. | Innocent |
-| J32 | offer, start | Nana | Bram's a nanny up in the Halo. A bear is missing, and nobody's sleeping till it's found. | Serious |
+| J32 | offer, start | Nana | Bram's a nanny up in the Halo. A bear is missing, and nobody's sleeping. He's got half a fare and a very good heart. | Serious |
 | J32 | pickup, start | Bram | Brown, one ear, answers to Minister. We definitely had him at lunch. | Very tired, very kind |
 | J32 | stops, each | Bram | Not here, but the cleaner's seen him. The cleaner's always seen him. | Hopeful |
 | J32 | stops, last | Bram | Good evening, Minister. You are in a great deal of trouble. | To a bear |
-| J32 | dropoff, end | Bram | Asleep, both of them. I'll have a word with my friend on the gate for you. | Whisper |
-| J33 | offer, start | Nana | Ada cleans for Cassian Roe. She's just left by the back, with his bins. | Careful |
+| J32 | dropoff, end | Bram | Asleep, both of them. Take my emergency bag. Biscuits, a blanket. It works on grown-ups too. | Whisper |
+| J33 | offer, start | Nana | Ada cleans for Cassian Roe. She's left by the back, with his bins. She can only pay half. I'd have done it for nothing. | Careful |
 | J33 | pickup, start | Ada | Thirty years I've emptied that man's bins. Tonight he told me to put one back. | Steady, out of breath |
 | J33 | escape, end | Ada | All this for paper. He shreds it in strips. Nobody's told him that's only a jigsaw. | Calm again |
 | J33 | dropoff, end | Ada | I'll want a big table and some quiet nights. Take my pass, dear. They never look at the photograph. | Thoughtful |

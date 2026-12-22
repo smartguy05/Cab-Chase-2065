@@ -181,7 +181,7 @@ HELP = {f['id'] for f in json.loads((H.parent / 'fares.json').read_text())['help
 def pool(names): return [q for n in names for q in ([p['id'] for p in places if p['kind'] == 'passenger_stop' and p['layer'] == n[6:]] if n.startswith('stops:') else [n])]
 def base(j, km, layers):
     p = (pay['job_base'] + pay['per_km'] * km + max(pay['layer_bonus'][l] for l in layers)) * pay['job_types'][j['type']]
-    if j['fare'] in HELP: p *= tune['help']['pay_share']
+    if j['fare'] in HELP: p *= tune['help']['base_share']
     return min(pay['max_base'], round(p * (rule['better_job_pay'] if j.get('min_reputation') else 1), -1))
 print('\n| Job | Type | Journeys | Distance | Base pay |\n|---|---|---|---|---|')
 for j in jobs['templates']:

@@ -115,8 +115,9 @@ for i, j in J.items():
     for p in (j['from'] or []) + j.get('to', []) + j.get('stops', []) + [p for r in j.get('journeys', []) for p in r]:
         need(p in PL or (p.startswith('stops:') and p[6:] in LAYERS), f'{i}: no place called {p}')
 for f in fares['help']:
-    need(f['id'] in tune['help']['tips'], f"{f['id']}: no tip")
+    need(f['id'] in tune['help']['favours'], f"{f['id']}: no favour")
     need(any(j['fare'] == f['id'] for j in J.values()), f"{f['id']}: has no side job")
+need(len({v['kind'] for v in tune['help']['favours'].values()}) == len(fares['help']), 'two of the help give the same favour')
 said = {}
 for l in rows('script/jobs.csv'):
     count += 1; i = l['id'][:3]

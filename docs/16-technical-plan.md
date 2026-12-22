@@ -133,7 +133,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 `first_offer` means it is the first job offered once it opens.
 
-**The help** are in `content/fares.json` under `help`, in the same form as fares, so a job can carry them. Their tips and `pay_share` are in `content/tuning.json`.
+**The help** are in `content/fares.json` under `help`, in the same form as fares, so a job can carry them. Their favours and `base_share` are in `content/tuning.json`. The favour a player holds is part of the save.
 
 **Script files:** one CSV for each mission in `content/script/`. `step` says when, with `any`, `fail` and `bonus` for lines not tied to one step. `trigger` says what sets it off: `start` and `end` play in order, and the others play if that thing happens. No line repeats in one attempt.
 
