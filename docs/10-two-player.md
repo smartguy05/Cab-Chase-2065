@@ -60,6 +60,7 @@ Split screen draws the city twice, which is hard on an 8 GB graphics card.
 - **Matches use part of the city,** about 2 km across and running through at least three layers, instead of all 5 km. This keeps players close enough to meet as well.
 - Lower detail settings apply automatically in split screen.
 - **Target:** 60 frames a second at 1080p, and never below 30.
+- **Not on the Steam Deck.** The game checks what it is running on and hides the two-player modes there, including when it is connected to a TV.
 - Split screen is part of the [engine test](09-art-production-and-steam.md#the-engine), so we find out early.
 
 ## Going online later

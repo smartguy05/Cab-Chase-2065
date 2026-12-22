@@ -59,9 +59,9 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 
 | | Your computer | Steam Deck |
 |---|---|---|
-| Target | 60 frames a second, 16.6 ms each | 30 frames a second, 33.3 ms each |
-| Drawing | 10 ms | 22 ms |
-| Game logic | 5 ms | 9 ms |
+| Target | 60 frames a second, 16.6 ms each | Goal of 60 frames a second, 16.6 ms each. 30 is acceptable, 33.3 ms each |
+| Drawing | 10 ms | 22 ms at most, 10 ms for the goal |
+| Game logic | 5 ms | 9 ms at most, 5 ms for the goal |
 | Graphics memory | 6 GB, leaving room for the system | 4 GB of shared memory |
 | Game memory | 8 GB | 6 GB |
 | Size on disk | Under 40 GB | Under 40 GB |
