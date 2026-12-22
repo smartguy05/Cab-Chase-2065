@@ -35,7 +35,14 @@
    ],
    "host": "ledger_news",
    "ready": true,
-   "songs": []
+   "songs": [
+    "mus_ledger_01",
+    "mus_ledger_02",
+    "mus_ledger_03",
+    "mus_ledger_04",
+    "mus_ledger_05",
+    "mus_ledger_06"
+   ]
   },
   {
    "id": "adstream",
@@ -47,7 +54,14 @@
    ],
    "host": "adstream",
    "ready": true,
-   "songs": []
+   "songs": [
+    "mus_adstream_01",
+    "mus_adstream_02",
+    "mus_adstream_03",
+    "mus_adstream_04",
+    "mus_adstream_05",
+    "mus_adstream_06"
+   ]
   },
   {
    "id": "noodle_heights_88",
@@ -59,7 +73,14 @@
    ],
    "host": "uncle_bao",
    "ready": true,
-   "songs": []
+   "songs": [
+    "mus_noodle_01",
+    "mus_noodle_02",
+    "mus_noodle_03",
+    "mus_noodle_04",
+    "mus_noodle_05",
+    "mus_noodle_06"
+   ]
   },
   {
    "id": "tramline",
@@ -71,7 +92,14 @@
    ],
    "host": "tramline_host",
    "ready": true,
-   "songs": []
+   "songs": [
+    "mus_tramline_01",
+    "mus_tramline_02",
+    "mus_tramline_03",
+    "mus_tramline_04",
+    "mus_tramline_05",
+    "mus_tramline_06"
+   ]
   },
   {
    "id": "lantern_bass",
@@ -83,7 +111,14 @@
    ],
    "host": "dj_moth",
    "ready": true,
-   "songs": []
+   "songs": [
+    "mus_lantern_01",
+    "mus_lantern_02",
+    "mus_lantern_03",
+    "mus_lantern_04",
+    "mus_lantern_05",
+    "mus_lantern_06"
+   ]
   },
   {
    "id": "radio_understory",
@@ -95,7 +130,14 @@
    ],
    "host": "understory_host",
    "ready": true,
-   "songs": []
+   "songs": [
+    "mus_understory_01",
+    "mus_understory_02",
+    "mus_understory_03",
+    "mus_understory_04",
+    "mus_understory_05",
+    "mus_understory_06"
+   ]
   },
   {
    "id": "old_world_radio",

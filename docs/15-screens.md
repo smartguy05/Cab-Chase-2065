@@ -57,6 +57,17 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Stills** | Story pictures with subtitles. Pause, skip |
 | **Two-player setup** | Mode, sides, vehicles, play area, handicap, controller check |
 
+## Starting a new game
+
+1. Pick one of three save slots.
+2. **Choose Dell's look and voice.** Four looks and two voices, in any mix. Turn the look around, and press a button to hear the voice. The number of looks is a first suggestion.
+3. The story pictures begin.
+
+- **It is fixed for that save, for now.** The choices are in `content/dell.json`, and the save stores their IDs, not a position in a list. New looks can be added at any time, and `can_change_later` is there for a changing screen in future.
+- **If a saved look is missing,** such as one from a pack that was removed, the first look is used and the save keeps the old ID.
+- **Every player has their own.** In two-player modes each player picks a look on the setup screen, and it is not part of the story save.
+- All looks share one body, coat, hat and gloves, so story pictures need little extra work. Only picture 2 of the opening shows the back of Dell's head, so it is made once for each look.
+
 ## Rules for all screens
 
 - Everything works with a gamepad alone, a keyboard alone, or a mouse.

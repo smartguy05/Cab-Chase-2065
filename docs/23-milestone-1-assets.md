@@ -1,6 +1,6 @@
 # 23 Milestone 1 asset list
 
-Everything to make for Act 1. First draft: 307 rows, in `content/assets.csv`. Nothing on it has been made yet.
+Everything to make for Act 1. First draft: 309 rows, in `content/assets.csv`. Nothing on it has been made yet.
 
 **To use it,** open the asset list page, kept in `review-site/assets/`. It has filters, ticks and notes. After changing the list, run `python3 review-site/assets/build.py` and publish the page again. Notes stay with their rows.
 
@@ -8,11 +8,11 @@ All of it is made on your computer, except songs, which may come from an online 
 
 | Kind | Rows | Pieces |
 |---|---|---|
-| Models | 161 | 464 |
-| Pictures, icons, fonts and paint | 40 | 315 |
+| Models | 161 | 467 |
+| Pictures, icons, fonts and paint | 40 | 318 |
 | Effects, made in the engine | 15 | 23 |
 | Sounds | 41 | 179 |
-| Songs and music | 12 | 55 |
+| Songs and music | 14 | 59 |
 | Voices | 38 | 1305 recordings |
 
 Counts for the building kits, shop signs, materials and menu icons are guesses until the art test. The rest come from the docs and the game data, or are first ideas.
@@ -33,12 +33,9 @@ Counts for the building kits, shop signs, materials and menu icons are guesses u
 - **Left off completely:** the other four cabs, the Halo, the Sump, Tolliver, Roe, and everyone first met after mission 4. Varga is only a voice in Act 1.
 - **The garage must show the other four cabs as not available yet.** Somebody who plays side jobs for long enough could reach the rank or reputation for the Niner or the Longboat before there is a model for them.
 
-## Still to decide
+## Music
 
-| Question | Why it matters |
-|---|---|
-| **How many looks can Dell have, and where do you see them?** | The docs say the player chooses Dell's look. In Act 1 nothing shows more than Dell's back and hands |
-| **Is there music on the title screen and in the garage?** | The docs mention only the radio and the chase score |
+The prompts for all 51 tracks are in `content/music.json`: every song, jingle and loop, plus one Halo Classical song for the music test. Use the music prompt page, kept in `review-site/music/`, which words each prompt for the tool you choose. After changing a prompt, run `python3 review-site/music/build.py` and publish the page again. Nothing has been generated or heard yet.
 
 ## Traffic: the twelve kinds
 

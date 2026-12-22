@@ -1,0 +1,39 @@
+{
+ "version": 1,
+ "chosen": "new_game",
+ "can_change_later": false,
+ "looks": [
+  {
+   "id": "dell_1",
+   "name": "Look 1",
+   "note": "Dark brown skin, short greying hair, tired eyes"
+  },
+  {
+   "id": "dell_2",
+   "name": "Look 2",
+   "note": "Light skin, untidy red-brown hair, crooked nose"
+  },
+  {
+   "id": "dell_3",
+   "name": "Look 3",
+   "note": "Light brown skin, long dark hair tied back, small scar on the chin"
+  },
+  {
+   "id": "dell_4",
+   "name": "Look 4",
+   "note": "Tan skin, shaved head, thick eyebrows"
+  }
+ ],
+ "voices": [
+  {
+   "id": "dell_voice_1",
+   "name": "Voice 1",
+   "recipe": "Dell, option 1"
+  },
+  {
+   "id": "dell_voice_2",
+   "name": "Voice 2",
+   "recipe": "Dell, option 2"
+  }
+ ]
+}

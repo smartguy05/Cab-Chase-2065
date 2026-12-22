@@ -534,6 +534,6 @@ A direction is built from pieces: "In two hundred metres," + "turn left." or "Cl
 | # | Picture | Camera | Line |
 |---|---|---|---|
 | 1 | A tram licence on a desk, stamped CANCELLED. The photo is hidden by Nana's thumb | Slow push in | "You're Dell Marrow. You used to fly trams." |
-| 2 | Dell from behind in the office chair, hat in hand. The window is full of lights fading down into fog, with no ground to be seen | Slow drift to the window | "I used to do a lot of things." Then Nana: "They took your tram licence. Nobody thought to take the one for cabs." |
+| 2 | Dell from behind in the office chair, hat in hand. Made once for each look. The window is full of lights fading down into fog, with no ground to be seen | Slow drift to the window | "I used to do a lot of things." Then Nana: "They took your tram licence. Nobody thought to take the one for cabs." |
 | 3 | Nana across the desk, filling in the wrong name on a form. Behind her, a wall of keys and one empty hook | Slow pull back | "Nobody else has rung." Then Nana: "I don't ask what my drivers did..." |
-| 4 | The key dropping into Dell's open hand. Beyond it, the Hackney, with Ozzie's boots sticking out from under it | Still. Only the key swings | No line. Tick switches on with a small, unhappy chime |
+| 4 | The key dropping into Dell's open, gloved hand. Beyond it, the Hackney, with Ozzie's boots sticking out from under it | Still. Only the key swings | No line. Tick switches on with a small, unhappy chime |
