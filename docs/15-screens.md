@@ -60,7 +60,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 ## Starting a new game
 
 1. Pick one of three save slots.
-2. **Choose Dell's look and voice.** Four looks and two voices, in any mix. Turn the look around, and press a button to hear the voice. The number of looks is a first suggestion.
+2. **Choose Dell's look and voice.** Four looks and two voices, in any mix. Turn the look around, and press a button to hear the voice.
 3. The story pictures begin.
 
 - **It is fixed for that save, for now.** The choices are in `content/dell.json`, and the save stores their IDs, not a position in a list. New looks can be added at any time, and `can_change_later` is there for a changing screen in future.

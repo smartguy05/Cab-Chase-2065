@@ -49,7 +49,7 @@
 | D44 | How does Dell learn the grid can be repaired? | From Ada, who cleans for Roe, at the start of mission 17. Hask confirms it. See [the help](04-characters-and-story.md#the-help) |
 | D45 | What does the quiet ending cost? | The city is saved, but Roe stays in charge and the truth about Line 9 is buried. See [the endings](04-characters-and-story.md#the-two-endings) |
 | D46 | How do favours from the help work? | Hold one, choose when to use it, and keep it if the job fails. See the [rules](13-systems-reference.md#favours-from-the-help) |
-| D47 | When does the player choose Dell's look? | When starting a new game. It cannot be changed later for now, but the list is in a data file so more looks, and a way to change, can be added. See [new game](15-screens.md#starting-a-new-game) |
+| D47 | When does the player choose Dell's look? | When starting a new game, from four looks. It cannot be changed later for now, but the list is in a data file so more looks, and a way to change, can be added. See [new game](15-screens.md#starting-a-new-game) |
 | D48 | Do the title screen and garage have music? | Yes, made ahead of time like the songs. See [making the music](08-radio-voice-and-sound.md#making-the-music) |
 
 Also settled:
