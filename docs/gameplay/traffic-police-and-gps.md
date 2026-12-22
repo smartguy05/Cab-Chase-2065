@@ -54,7 +54,7 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 | **Speed** | The lane's limit | 40 km/h |
 | **Within 800 m of you** | Hundreds | 3 at most. 2 on the Steam Deck |
 
-- **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide routes about 40 m above the ring-road lanes of the Glassline, Middles and Shade, and along main canyons at least 60 m wide. The map does not have these routes yet.
+- **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide [routes on the map](../world/city-map.md#freight-ways), at least 40 m above the lanes of the Glassline, Middles and Shade: round the ring road, and inwards along main canyons at least 60 m wide. In the Middles they fly 87 m above, to clear the tram wires.
 - **They never swerve or stop,** not for you, and not for sirens. A deep horn sounds when you are 5 seconds from hitting one.
 - **Hitting one is like hitting a building.** It does not notice.
 - **Delivery drones** stream off the depots to nearby windows and back, 12 around each one. They dodge you, and hitting one only scratches the cab.

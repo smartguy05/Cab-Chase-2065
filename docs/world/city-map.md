@@ -10,6 +10,7 @@ Where everything is. First draft: positions are real and checked by a script, bu
 |---|---|
 | `content/map/districts.json` | Layers, and the size and place of 13 districts |
 | `content/map/routes.json` | 187 points joined by 299 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
+| `content/map/freight_ways.json` | Three loops for [giants](#freight-ways) |
 | `content/map/places.json` | 276 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
@@ -68,6 +69,22 @@ Ramps are long spirals. Nothing official goes into the Sump.
 | **Service spine** | 1 | Sump to Halo. Sealed until mission 18 |
 
 Six tram lines meet at Tramway Cross: 2, 3, 4, 6, 7 and 8. A broken stub of Line 9 still points towards the memorial.
+
+## Freight ways
+
+First draft, not tested. Three closed loops for [giants](../gameplay/traffic-police-and-gps.md#giants), one in each layer that has them. They are the wide blue lines on the map. The GPS never uses them, so journey times and pay are the same as before.
+
+| Freight way | Layer | Floor | Length | Once round | One passes every | On the Steam Deck |
+|---|---|---|---|---|---|---|
+| **High Freight** | Glassline | 712 | 13.6 km | 20:27 | 2:16 | 4:05 |
+| **Market Freight** | Middles | 485 | 12.6 km | 18:53 | 3:46 | 3:46 |
+| **Low Freight** | Shade | 252 | 11.3 km | 16:58 | 1:53 | 3:23 |
+
+- **Most of each loop is the ring road.** Then it turns inwards along main canyons. High Freight passes Ledger Row and Ascendant Plaza, Market Freight passes Tangle Market, and Low Freight passes Pipeworks.
+- **One way only,** so two giants never meet. From above, High Freight and Low Freight go clockwise, and Market Freight goes the other way.
+- **They stay clear** of the Drop by 300 m, ramps by 150 m, chutes by 100 m and freight lifts by 40 m. Lanes, alleys, trams and places are checked too.
+- **How many there are** is set so that no spot in the city can have more than 3 within 800 m, or 2 on the Steam Deck. That includes spots between two layers.
+- **When building a canyon,** keep a clear space 60 m wide along the loop, with nothing hanging across it.
 
 ## Does every mission work?
 

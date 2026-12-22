@@ -448,7 +448,21 @@
   "above_lanes_m": 40,
   "narrowest_canyon_m": 60,
   "horn_s": 5,
-  "drones_each": 12
+  "drones_each": 12,
+  "turn_radius_m": 60,
+  "clear_m": {
+   "sideways": 15,
+   "above_below": 10,
+   "ramp": 150,
+   "chute": 100,
+   "lift": 40,
+   "drop": 300
+  },
+  "largest_m": [
+   14,
+   16,
+   56
+  ]
  },
  "traffic": {
   "full_m": 150,
