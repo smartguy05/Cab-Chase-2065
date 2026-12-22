@@ -29,6 +29,54 @@ At least two stations can be heard at any height, and up to four where layers ov
 - Music dips when Tick, the GPS or a passenger is talking.
 - The radio can be switched off. A separate chase score fades in during pursuits, and can be switched off too.
 
+### News, traffic and adverts
+
+Every station breaks for short spoken pieces, like real radio. The writing and voices are made ahead of time with the voice tools on your computer, then chosen by the game to match what is happening. Nothing is generated while you play.
+
+**News carries the story.** After each mission, stations report what happened, and they do not agree with each other. Ledger FM repeats Ascendant's version. Noodle Heights 88 has what callers saw. Radio Understory has the truth, in code. Players who change stations piece together more than Dell is told.
+
+| Act | What the news says | What is really happening |
+|---|---|---|
+| **1: Off the Meter** | A bank robbery, a stolen necklace, a "minor lift flicker" in the Shade | The flickers are the first sign of the grid failing |
+| **2: Regulars** | A mystery cabbie becomes a folk hero. Ascendant announces a "Lift Renewal Programme" | The programme is the Cut, with a friendly name |
+| **3: Load-Shedding** | Leaked grid logs are "forgeries". The Shade blackout is blamed on residents overloading the system | It was a test. A Tramline host stops reading the script and says so |
+| **4: All the Way Up** | Stations go silent one by one, or all read the same statement | Ascendant is taking them over. Pirate signals fill the gaps |
+| **After the ending** | Every station covers it, differently for each ending | |
+
+**Adverts tell the story from the side.** They start silly and turn sinister, and most are for things you can see in the city.
+
+| Advertiser | Early | Later |
+|---|---|---|
+| **Ascendant Lift** | "Holding you up since 2078." | "Do you really need to live so low?" Then relocation offers for the Shade, with very small print |
+| **Halo Heights Homes** | Sunlight by the hour | Panic selling |
+| **Uncle Bao's Noodles** | A jingle that never leaves you | Free meals for people from the blackout |
+| **Last Call Cabs** | "We don't ask. Please don't tell." | Off the air after the raid in mission 14, then back again |
+| **Plumb Airspace Constabulary** | "See something? Say something." | Your own cab, described badly, with a reward |
+
+**Traffic reports are useful as well as funny.** They describe things that are really happening in the game, so listening gives you an edge:
+
+- a roadblock, tram strike, closed lane or smog bank, by district
+- the chase you just caused, reported a minute later
+- jams on the official GPS route, which is a hint to take a shortcut
+
+**How it behaves:**
+
+- A break lasts 15 to 40 seconds, about every two or three songs. Chases and passenger conversations hold it back.
+- News waits until a mission is finished, so it never spoils one.
+- Nothing essential is *only* on the radio. A player who never turns it on still follows the story.
+- Important bulletins can be replayed in the garage.
+
+**First target:**
+
+| Type | How many | How it is counted |
+|---|---|---|
+| News | 54 | Three versions for each of the 18 missions |
+| Traffic | 52 | Four situations for each of the 13 districts |
+| Adverts | 30 | About ten advertisers, three stages each |
+| Endings | 10 | Five stations, two endings |
+
+That is 146 short pieces, or roughly an hour of speech at 25 seconds each.
+
 ### Making the music
 
 **Decided:** songs may come from an online service, as long as they are all made ahead of time. Nothing is generated while the game runs, so there is no ongoing cost.
@@ -46,7 +94,7 @@ Prices come from third-party reports, so check them before paying. Keep the rece
 
 **DJ chatter is made with the voice tools on your computer.** Hosts have to say exact lines about what the player just did, so they use the same voice tools as everyone else.
 
-**First target for each station:** 6 songs, 10 host lines, 3 adverts or jingles and 4 lines that react to the story. That is 60 songs in total. Adstream has no host, so its 10 lines are extra adverts.
+**First target for each station:** 6 songs, 10 host lines and a station jingle. News, traffic and adverts are counted separately above, and are shared between stations. That is 60 songs in total. Adstream has no host, so its 10 lines are extra adverts.
 
 ## Voices
 
@@ -105,6 +153,7 @@ Each spoken line gets an ID, so text, audio and subtitles stay matched.
 | `M03_ASTRID_010` | Astrid | Bag of cash bursts | "That was the *rent*, Anders." | Flat |
 | `GPS_NIGHT_004` | Night Shift GPS | Leaves the route | "Sure. That works too." | Tired, kind |
 | `HEAT_TICK_011` | Tick | Leaves a lane in view of police | "That is not a lane. That is a laundry." | Prim |
+| `NEWS_LFM_013` | Ledger FM | After mission 13 | "Ascendant has thanked Shade residents for their patience, and asked them to use less." | Smooth |
 | `RAD_NH88_021` | Uncle Bao | After mission 3 | "If you're missing money over Tangle Market, no you're not." | Delighted |
 
 The full script is its own document, still to be written.

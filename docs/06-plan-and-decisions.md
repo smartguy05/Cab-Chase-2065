@@ -30,7 +30,7 @@ Also settled:
 - All characters, story missions, cabs, factions and districts are approved as written.
 - Graphics and AI audio are made on your computer, with models in Blender. Songs are the one exception.
 - The game is planned to be Steam-ready.
-- New features: visible damage, remappable controls, GPS, free flight, hidden things, experience, achievements, route lessons, radio stations, job offers that pause the world, Line 9 Records, ordinary passengers and split-screen modes.
+- New features: visible damage, remappable controls, GPS, free flight, hidden things, experience, achievements, route lessons, radio stations with story news and adverts, job offers that pause the world, Line 9 Records, ordinary passengers and split-screen modes.
 
 ## Decisions needed
 
@@ -86,7 +86,7 @@ Also settled:
 10. Economy and experience table: income, prices and rank across the whole game.
 11. Two-player sheet: rules, police vehicles and play areas.
 12. Screens: in-flight display, mini-map, job offer, job board, garage, map, settings, remapping.
-13. Full script: every spoken line with its ID, including radio.
+13. Full script: every spoken line with its ID, including radio news, traffic and adverts.
 14. Art guide and asset list.
 15. Sound and music list.
 
