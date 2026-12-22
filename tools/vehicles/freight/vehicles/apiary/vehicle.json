@@ -1,0 +1,19 @@
+{
+  "id": "apiary",
+  "name": "Apiary Drone Depot",
+  "kind": "giant",
+  "size_m": [
+    13.84,
+    15.39,
+    42.49
+  ],
+  "model": "apiary.glb",
+  "simple_model": "apiary_simple.glb",
+  "layers": [
+    "glassline",
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

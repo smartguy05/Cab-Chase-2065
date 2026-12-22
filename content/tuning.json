@@ -57,7 +57,15 @@
    "level_s": 0.6,
    "wall_glide_deg": 20,
    "steady_after_hit_s": 1,
-   "collision_warning_s": 1.5
+   "collision_warning_s": 1.5,
+   "lane_assist": {
+    "join_within_m": 6,
+    "join_within_deg": 30,
+    "ease_in_s": 1,
+    "leave_stick": 0.5,
+    "leave_hold_s": 0.4,
+    "rejoin_after_s": 2
+   }
   },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15
@@ -230,12 +238,25 @@
   "reach_in_smog_m": 40,
   "offence_after_s": 3
  },
+ "lane_markers": {
+  "edge_every_m": 25,
+  "arrow_every_m": 100,
+  "junction_sign_before_m": 150,
+  "fade_in_m": 300
+ },
  "wanted_billboards": {
   "from_heat_level": 3,
   "share_at_level_3": 0.33,
   "all_from_heat_level": 4,
   "switch_ahead_m": 400,
   "back_after_m": 800
+ },
+ "view_distance_m": {
+  "halo_bottom": 5000,
+  "glassline_bottom": 2000,
+  "middles_bottom": 600,
+  "shade_bottom": 200,
+  "sump": 75
  },
  "smog": {
   "speed_and_acceleration": 0.7,
@@ -417,6 +438,17 @@
    "speed": 0.05
   },
   "attackers_per_s": 2
+ },
+ "giants": {
+  "speed_kmh": 40,
+  "most_within_800_m": {
+   "desktop": 3,
+   "steam_deck": 2
+  },
+  "above_lanes_m": 40,
+  "narrowest_canyon_m": 60,
+  "horn_s": 5,
+  "drones_each": 12
  },
  "traffic": {
   "full_m": 150,

@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "billboard_only": [
+  {"id": "krill", "name": "Krill! Krill! Krill!", "slogan": "They were having a lovely day.", "shape": "tall", "style": "Pop art with halftone dots, orange and lime"},
+  {"id": "limbs", "name": "Gently Used Limbs", "slogan": "One careful owner. Mostly.", "shape": "wide", "style": "Catalogue photograph on mint green"},
+  {"id": "second_sky", "name": "Second Sky", "slogan": "The window you can't afford, on the wall you can.", "shape": "wide", "style": "Sunlit meadow photograph, peeling at one corner"},
+  {"id": "big_drop", "name": "Big Drop Lotto", "slogan": "Somebody has to win. Relax, it isn't you.", "shape": "wide", "style": "Flat casino geometry in red, gold and black"},
+  {"id": "madame_static", "name": "Madame Static", "slogan": "I saw you coming. So did the cameras.", "shape": "tall", "style": "Black and white woodcut with one acid green eye"},
+  {"id": "clockwork_pets", "name": "Windup and Sons Pets", "slogan": "Loves you until the spring runs out.", "shape": "wide", "style": "Clay stop-motion on bright turquoise"}
+ ]
+}

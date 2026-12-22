@@ -1,0 +1,19 @@
+{
+  "id": "ballast",
+  "name": "Ballast Aggregate Barge",
+  "kind": "giant",
+  "size_m": [
+    12.05,
+    13.49,
+    33.59
+  ],
+  "model": "ballast.glb",
+  "simple_model": "ballast_simple.glb",
+  "layers": [
+    "middles",
+    "shade"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

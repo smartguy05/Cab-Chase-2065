@@ -1,0 +1,6 @@
+# Models and pictures are made by each build.py. They are too large for ordinary Git
+*.blend
+*.blend1
+*.fbx
+*.glb
+*.png

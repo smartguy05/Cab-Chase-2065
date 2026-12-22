@@ -1,4 +1,4 @@
-"""Checks the city map and redraws the diagrams in docs/. Run: python3 content/map/check_map.py
+"""Checks the city map and redraws the diagrams in docs/world/. Run: python3 content/map/check_map.py
 Standard library only. Exits with an error if anything is wrong."""
 import collections, json, math, heapq, pathlib, sys
 H = pathlib.Path(__file__).parent
@@ -238,7 +238,7 @@ for e in net['lines']:
     if e['kind'] in ('ramp', 'shaft', 'chute', 'lift'): out.append(f'<path d="M{X(a["x"]):.1f} {Z(a["floor"]):.1f}L{X(b["x"]):.1f} {Z(b["floor"]):.1f}" stroke="{"#34102f" if e["official"] else "#c22f2a"}" stroke-width="{5 if e.get("name") == "The Drop" else 2}"/>')
 W, HH = 3 * S + 80, 2 * S + 130
 T(20, HH - 14, 'Dark lines: official lanes and ramps, used by the GPS. Red: shortcuts and side streets. Dots: places to change layer. North is up. Each square is 5 km across.', 13, 400, 'start')
-(H.parent.parent / 'docs' / 'city-map.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out).replace("\\'", "'") + '</svg>')
+(H.parent.parent / 'docs' / 'world' / 'city-map.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out).replace("\\'", "'") + '</svg>')
 
 # diagram: a plan of each finished district
 S, G, out = 430, 26, []
@@ -267,6 +267,6 @@ for n, d in enumerate(todo):
 W, HH = 3 * S + 2 * G + 40, 48 + 3 * (S + 56) + 16
 T(20, HH - 24, 'L landmark, H hiding place, C camera, R respray booth, P passenger stop, yellow diamond: hidden thing. Each square is 1.4 km.', 13, 400, 'start')
 T(20, HH - 6, 'Wide pale lines: official lanes. Red with a number: routes in the district sheet, wide for streets. Dashed: dead end.', 13, 400, 'start')
-(H.parent.parent / 'docs' / 'district-plans.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out) + '</svg>')
+(H.parent.parent / 'docs' / 'world' / 'district-plans.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out) + '</svg>')
 if bad: print('\nPROBLEMS\n' + '\n'.join('- ' + b for b in bad)); sys.exit(1)
 print('\nAll checks passed.')

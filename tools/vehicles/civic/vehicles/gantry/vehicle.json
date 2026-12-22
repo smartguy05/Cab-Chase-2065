@@ -1,0 +1,20 @@
+{
+  "id": "gantry",
+  "name": "Gantry Lift Crane",
+  "kind": "traffic",
+  "size_m": [
+    2.96,
+    3.67,
+    7.98
+  ],
+  "model": "gantry.glb",
+  "simple_model": "gantry_simple.glb",
+  "layers": [
+    "middles",
+    "shade",
+    "sump"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

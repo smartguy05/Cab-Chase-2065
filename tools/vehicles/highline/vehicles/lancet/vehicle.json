@@ -1,0 +1,18 @@
+{
+  "id": "lancet",
+  "name": "Lancet",
+  "kind": "traffic",
+  "size_m": [
+    3.08,
+    1.38,
+    5.455
+  ],
+  "model": "lancet.glb",
+  "simple_model": "lancet_simple.glb",
+  "layers": [
+    "glassline"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

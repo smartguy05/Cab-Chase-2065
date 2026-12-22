@@ -1,0 +1,151 @@
+# Plan and decisions
+
+## Settled decisions
+
+| # | Question | Decision |
+|---|---|---|
+| D1 | When is it set? | 2165. The title is now Cab Chase 2165 |
+| D2 | One city or separate maps? | One seamless open city |
+| D3 | How does flying work? | Full 3D, self-levelling, camera behind the cab |
+| D4 | Which platform? | Ubuntu, Steam Deck and Windows, designed for a gamepad. The Manba One is the main test controller |
+| D5 | What visual style? | Realistic with a cel-shaded feel |
+| D6 | How much story? | Radio chatter in flight and short scenes between jobs, voiced with AI tools |
+| D7 | Is Dell customisable? | Fixed story, selectable look and voice |
+| D8 | Can the player shoot? | No. Passengers and gadgets only |
+| D9 | Who is making it? | One person, as a hobby. Released only if it is really good and fun |
+| D10 | Which game engine? | Unreal Engine 5, if it passes a [test on your computer](../production/art-production-and-steam.md#the-engine). If not, Godot 4 |
+| D11 | When does coding start? | Once everything the game systems need is specified. Story, missions and map continue alongside. (Changed from "detail the whole game first") |
+| D12 | How does the city open up? | One layer at a time as the story goes on |
+| D13 | What does driver rank unlock? | Four special accessories and one special cab, plus looks and conveniences |
+| D14 | Your computer and tools | Recorded in the [production doc](../production/art-production-and-steam.md#your-computer) |
+| D15 | Do found shortcuts show on the map? | Yes on the city map, never in GPS directions |
+| D16 | Who voices the GPS? | A choice of five voices, none of them story characters |
+| D17 | How big is the city? | 5 km across, about 3.5 km tall |
+| D18 | How is the Windows version made? | In Windows, on the same dual-boot computer |
+| D19 | How is the music made? | An online service or a local tool, always ahead of time. DJ chatter uses local tools |
+| D21 | What does the second player do? | Flies their own vehicle in split screen: as the police, a rival cabbie or a partner. Online later |
+| D22 | Can two players play the story? | No. Two-player modes are separate |
+| D23 | Prepare for online? | Yes, from the start. Built only after single-player and local two-player |
+| D24 | Where is the game made, and where does it run? | Made in Ubuntu. Runs on Ubuntu, Steam Deck and Windows |
+| D25 | How does the cab feel? | Weighty but forgiving. See [flight feel](../gameplay/flight-feel.md) |
+| D26 | How forgiving is it? | Three difficulty levels, and a checkpoint when each mission's chase begins |
+| D27 | Day, night and weather? | Yes. A 48-minute day in free flight, and missions set their own |
+| D28 | How are scenes shown? | In-cab conversation, plus illustrated stills made in Blender |
+| D29 | What is the first finish line? | Act 1. See [milestones](#milestones) |
+| D30 | How fast should it run on the Steam Deck and in split screen? | 60 frames a second is the goal, and 30 is acceptable |
+| D31 | Does the Steam Deck have split screen? | No. The option is hidden there |
+| D32 | Can you see the ground from high up? | No. Fog always hides it. It stays when you get there, and the Sump is always in smog |
+| D33 | Can each player have their own monitor when the computer has two? | Yes, as an option beside normal split screen. A follow-up in milestone 4, once there is a playable game |
+| D34 | How do police cope with fog and bad weather? | Searchlights, which you can see coming. See the [police doc](../gameplay/traffic-police-and-gps.md#searchlights) |
+| D35 | What does smog do to you? | No damage. It slows the cab, wears off slowly once you leave, and swirls more the faster you go, which can give you away. See the [rules](../gameplay/systems-reference.md#smog) |
+| D36 | Can the player switch the headlights? | Yes, at any time. On helps you see where you are going, off helps you hide. See the [rules](../gameplay/systems-reference.md#headlights) |
+| D37 | Are there video billboards? | Yes, huge ones for invented businesses, shared with the radio adverts. See the [city doc](../world/city.md#video-billboards) |
+| D38 | Do billboards react to a chase? | Yes. From Heat level 3 they show your cab as wanted, and your passenger too once Made. For show only. See the [city doc](../world/city.md#wanted-pictures) |
+| D39 | Where are the adverts and neon? | More the lower you go, because the rich keep them away. Billboard Gorge is the one exception high up, because "the help" lives there. See the [city doc](../world/city.md#video-billboards) |
+| D40 | Who are "the help"? | The servants of the rich. They live in Billboard Gorge, under the party terraces, and make the best informants. There are six, met one at a time across the story. See [the notes](../story/characters-and-story.md#the-help) |
+| D41 | Can players mod it? | Yes. Mods and extra content use one pack system, data only at first. See the [technical plan](../production/technical-plan.md#packs-mods-and-extra-content) |
+| D42 | Is there a collision warning? | Yes, by sight, sound and rumble, 1.5 seconds ahead. It never steers for you. See [flight feel](../gameplay/flight-feel.md#collision-warning) |
+| D43 | What does the Hackney look like? | A streamlined, rounded yellow cab in the style of the 1940s, with a checkered stripe and a metal skirt, dented and patched. Our own design, not a copy of any film or toy cab. (Changed from a boxy van.) See the [garage doc](../gameplay/cabs-and-garage.md) |
+| D44 | How does Dell learn the grid can be repaired? | From Ada, who cleans for Roe, at the start of mission 17. Hask confirms it. See [the help](../story/characters-and-story.md#the-help) |
+| D45 | What does the quiet ending cost? | The city is saved, but Roe stays in charge and the truth about Line 9 is buried. See [the endings](../story/characters-and-story.md#the-two-endings) |
+| D46 | How do favours from the help work? | Hold one, choose when to use it, and keep it if the job fails. See the [rules](../gameplay/systems-reference.md#favours-from-the-help) |
+| D47 | When does the player choose Dell's look? | When starting a new game, from four looks. It cannot be changed later for now, but the list is in a data file so more looks, and a way to change, can be added. See [new game](../gameplay/screens.md#starting-a-new-game) |
+| D48 | Do the title screen and garage have music? | Yes, made ahead of time like the songs. See [making the music](../audio/radio-voice-and-sound.md#making-the-music) |
+| D49 | Who is the Line 9 witness Marguerite refused to silence? | Tobias Hask. He is glimpsed in mission 7, and named in Act 3. See [Act 2](../story/missions/act-2.md#agreed-ideas) |
+| D50 | Who confesses to Father Grin? | Councillor Pell, unnamed until mission 12 |
+| D51 | When does Dell first doubt the report? | Mission 8, at the memorial, after Marguerite tells Varga about the bribe. Her wreath is for Line 9 |
+| D52 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](../gameplay/traffic-police-and-gps.md#lane-markers) |
+| D53 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](../gameplay/flight-feel.md#lane-assist) |
+| D54 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](../production/making-vehicles.md) |
+| D55 | Are there really big vehicles? | Yes. Giants: slow sky freighters 28 to 56 m long, with delivery drones and their own routes. See the [traffic doc](../gameplay/traffic-police-and-gps.md#giants) |
+
+Also settled:
+
+- All characters, story missions, cabs, factions and districts are approved as written.
+- Graphics and AI audio are made on your computer, with models in Blender. Songs are the one exception.
+- Every character has a unique voice and always keeps it.
+- The game is planned to be Steam-ready.
+- New features: visible damage, remappable controls, GPS, free flight, hidden things, experience, achievements, route lessons, radio stations with story news and adverts, job offers that pause the world, Line 9 Records, ordinary passengers and split-screen modes.
+
+## Decisions needed
+
+| # | Question | Recommendation | Why | Status |
+|---|---|---|---|---|
+| D20 | Are the installed voices good enough? | Run round 1 of the [audition](../audio/voice-casting.md#audition) before writing the full script | They read clearly but may not act well enough | Open, needs a test on your computer |
+
+**Assumed unless you say otherwise:** English voices, with all text kept separate so it can be translated later. Autosave with three save slots. Colour-blind, subtitle and reduced-motion options from the start. No blood, no strong swearing.
+
+## Biggest risks
+
+| Risk | What we do about it |
+|---|---|
+| **A 5 km seamless city, 18 voiced missions, 7 cabs and split-screen modes is a lot for one person** | Reusable building kits, one district finished at a time, and an agreed order for what to cut |
+| **Story and game are made at the same time, and could drift apart** | Shared data files with fixed IDs, a checking script, and docs changed in the same commit as the code |
+| Engines usually load open worlds sideways, and this city is tall | Test loading straight up and down the Drop before building districts |
+| 3D flight in tight spaces is hard to control or makes people queasy | Self-levelling, steady camera, comfort settings |
+| Players get lost when up and down matter | GPS, floor counter, landmarks, and a strong colour and sound for each layer |
+| Heat and ID confuse people | Teach them in separate missions, and have Tick explain every change |
+| The Steam Deck cannot handle a 5 km city | Plan traffic, view distance and lighting for it from the start, and test at every milestone |
+| Unreal struggles on Ubuntu 26.04 or an 8 GB card, especially in split screen | Test it before anything else is built. Godot 4 is the fallback |
+| Much of a 5 km city feels empty or repeated | Keep districts close together, vary the building kits, put passengers and hidden things in between |
+| AI voices fall flat in emotional scenes | Audition early, and write lines that suit them |
+| AI tools whose licence forbids selling the result | Check each tool before making final assets, and record the source of every file |
+| Hiding is boring | Keep searches short, with close calls and passenger chatter |
+
+**Proposed order for cuts, if it gets too big:** radio songs per station, traffic vehicle types, side job variety, then the number of hidden things. Never the flying, the chases or the story missions.
+
+## The four phases
+
+1. **Story and world,** in the cloud.
+2. **Engine and assets,** on your computer, at the same time as phase 1.
+3. **Put it together** into a working game.
+4. **Final testing.**
+
+The steps in each are in the [build guide](build-guide.md). The four phases are repeated for each milestone below, starting with Act 1.
+
+## Milestones
+
+Each one is a complete, playable game. Stopping after any of them is fine.
+
+| # | Milestone | What is in it |
+|---|---|---|
+| 1 | **Act 1** | Middles, Glassline and Shade. Missions 1 to 4. Hackney, Wasp and Brick. Free flight, GPS, side jobs, ordinary passengers and the six stations of those layers |
+| 2 | **Two players** | Split screen, with Cops and Cabbies first |
+| 3 | **The full story** | Acts 2 to 4, the Sump and the Halo, all cabs, accessories, hidden things and achievements |
+| 4 | **More for two** | Rival Cabs and Partners, and a monitor for each player |
+| 5 | **Online** | The two-player modes over the internet |
+| 6 | **Reach goals** | Everything in the list below |
+
+## Before coding starts
+
+- [ ] You have read and agreed the [systems reference](../gameplay/systems-reference.md), [police doc](../gameplay/traffic-police-and-gps.md), [screens](../gameplay/screens.md) and [technical plan](../production/technical-plan.md)
+- [ ] The engine test is passed, and the version locked
+- [ ] The docs are merged into `main`
+
+What each later step needs is listed in the [build guide](build-guide.md#is-the-spec-ready).
+
+## Before anything is released
+
+- [ ] Voice audition passed (D20), and every voice recipe locked
+- [ ] Every AI tool, voice, song and texture has its licence checked and recorded
+- [ ] Steam's current rules and Unreal's current licence read
+- [ ] Tested on Ubuntu, Steam Deck and Windows
+
+## Reach goals
+
+Wanted, but only after the full game above works. Nothing else may depend on them.
+
+- **Online play** for the two-player modes. See [going online later](../gameplay/two-player.md#going-online-later).
+- **Night shift:** an endless mode with rising Heat and a leaderboard.
+- **Photo mode.**
+- **Rival cab firms** that race you to pickups.
+- **The noodle shop on foot:** walk around as Dell between jobs.
+
+**Ideas for extra content.** Each would be a [pack](../production/technical-plan.md#packs-mods-and-extra-content):
+
+- **The Help:** a story told from behind the billboards of the Gorge, with a heist on the party terraces.
+- **Night shift,** from the list above.
+- **New fares:** a few passengers with new quirks, and a mission each. Probably the easiest to make.
+- **A new district,** in the parts of the city between the 13 that have no landmarks yet.
+
+Ordinary passengers and local two-player used to be on this list. They are now part of the main plan.

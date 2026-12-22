@@ -1,0 +1,20 @@
+{
+  "id": "deluge",
+  "name": "Deluge Fire Tanker",
+  "kind": "traffic",
+  "size_m": [
+    3.17,
+    3.84,
+    8.56
+  ],
+  "model": "deluge.glb",
+  "simple_model": "deluge_simple.glb",
+  "layers": [
+    "glassline",
+    "middles",
+    "shade"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

@@ -1,0 +1,19 @@
+{
+  "id": "loop",
+  "name": "Loop Transit Bus",
+  "kind": "traffic",
+  "size_m": [
+    2.99,
+    3.29,
+    12.33
+  ],
+  "model": "loop.glb",
+  "simple_model": "loop_simple.glb",
+  "layers": [
+    "middles",
+    "glassline"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

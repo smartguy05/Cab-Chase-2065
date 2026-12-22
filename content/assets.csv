@@ -1,7 +1,7 @@
 id,name,kind,group,step,need,count,covers,used_in,brief,tool,licence,status
 guide_test-scene,"First art test: one cab, one tower, one corner",picture,Art guide,2.A,must,3,,Decides the look of everything,"Same scene in day, night and smog light. Uses the Hackney, one Middles tower and one street corner. Nothing else is final until you like this","Blender, GIMP",Own work,to make
 guide_art-guide,Art guide,picture,Art guide,2.A,must,1,,Everything made after it,"One page: outline width, how many bands of light, colours for each layer, how worn things look, and a size budget for each kind of model","Blender, GIMP",Own work,to make
-cab_hackney,The Hackney,model,Cabs,2.A,must,1,cab:hackney,Everywhere. The first cab,"Boxy yellow van, patched, pipes on the outside, sliding door, teal thrusters. 2.4 × 1.9 × 5.2 m",Blender,Own work,to make
+cab_hackney,The Hackney,model,Cabs,2.A,must,1,cab:hackney,Everywhere. The first cab,"Rounded yellow cab in the style of the 1940s, with a checkered stripe, metal skirt, tall grille and teal thrusters. Dented and patched. 2.4 × 1.9 × 5.2 m",Blender,Own work,started
 cab_wasp,The Wasp,model,Cabs,2.D,must,1,cab:wasp,Bought with Understory reputation,"Narrow single-seater with a passenger pod bolted on behind. 1.5 × 1.6 × 4.4 m, so it fits a slot",Blender,Own work,to make
 cab_brick,The Brick,model,Cabs,2.D,must,1,cab:brick,Bought with Brass Choir reputation,Former bank security van. The bank's logo still shows under the paint. 2.8 × 2.5 × 6.0 m,Blender,Own work,to make
 cab_hackney_damage,Hackney damage,model,Cabs,2.D,must,6,damage:hackney,Crashes,"Front, rear, left, right, roof and underside. Each goes from scuffed to dented to missing panels. One door hangs open",Blender,Own work,to make
@@ -43,11 +43,14 @@ traffic_bike,Delivery bike,model,Traffic,2.D,must,1,traffic:5,"Middles, Shade",R
 traffic_box-truck,Box truck,model,Traffic,2.D,must,1,traffic:6,"Middles, Shade","Tall sides, shutters at the back",Blender,Own work,to make
 traffic_hauler,Freight hauler,model,Traffic,2.D,must,1,traffic:7 hiding:hauler spawn:hauler_convoy,Hiding underneath. The convoy in mission 2,"Long and flat underneath, with room for a cab. Every load fits this one body",Blender,Own work,to make
 traffic_other-cab,Other cabs,model,Traffic,2.D,must,1,traffic:8,One vehicle in ten in the Middles,Tired rival cabs in several colours. You must be able to blend in with them,Blender,Own work,to make
-traffic_air-bus,Air bus,model,Traffic,2.D,must,1,traffic:9,"Middles, Glassline",Slow and full of faces,Blender,Own work,to make
+traffic_air-bus,Air bus,model,Traffic,2.D,must,1,traffic:9,"Middles, Glassline",Slow and full of faces. First draft: Loop,Blender,Own work,started
 traffic_tram,Tram,model,Traffic,2.D,must,1,traffic:10,Tramway Cross,Two or three cars on an overhead line. Also used for the broken Line 9,Blender,Own work,to make
-traffic_rubbish-barge,Rubbish barge,model,Traffic,2.D,must,1,traffic:11,"Shade, near the chutes","Rusty, overfull, dripping",Blender,Own work,to make
-traffic_delivery-drones,Delivery drones,model,Traffic,2.D,must,1,traffic:12,Glassline,Tiny parcels in a swarm,Blender,Own work,to make
+traffic_rubbish-barge,Rubbish barge,model,Traffic,2.D,must,1,traffic:11,"Shade, near the chutes","Rusty, overfull, dripping. First draft: Baler, a truck that needs more rust and dripping",Blender,Own work,started
+traffic_delivery-drones,Delivery drones,model,Traffic,2.D,must,1,traffic:12,Glassline,Tiny parcels in a swarm. First draft: Skiff,Blender,Own work,started
 traffic_hauler-loads,Hauler loads,model,Traffic,2.D,must,6,,Six named haulers,"Noodle flour, melons, tram parts, armoured cash box, rolled-up billboard, and Ascendant servers",Blender,Own work,to make
+traffic_sports-cars,Sports cars,model,Traffic,2.D,must,2,,Glassline,"Lancet, a red courier racer, and Vesper, a purple car with tall fins. First drafts in tools/vehicles/highline",Blender,Own work,started
+traffic_civic,Civic vehicles,model,Traffic,2.D,must,3,,"Glassline, Middles and Shade","First drafts: Pulse, an ambulance; Deluge, a fire tanker; Gantry, a repair crane",Blender,Own work,started
+traffic_giants,Giants,model,Traffic,2.D,can wait,5,,Freight ways in all three layers,"Sky freighters 28 to 56 m long, each with a far-away version. First drafts: Quay, a container carrier; Cistern, a tanker; Apiary, a drone depot; Ballast, a barge; Porter, a cold transport",Blender,Own work,started
 traffic_far-away,Far-away traffic,model,Traffic,2.D,must,12,,150 to 800 m away,"A very simple version of each, for speed",Blender,Own work,to make
 traffic_far-lights,Streams of lights,model,Traffic,2.D,must,1,,Beyond 800 m,Moving lights only,Engine,Own work,to make
 person_benny,Benny Two-Coats,model,People,2.D,must,1,character:benny,"Mission 1, side jobs","Always overdressed, two coats, forty-one watches inside them",Blender,Own work,to make
@@ -175,6 +178,12 @@ billboard_upward-academy,Upward Academy advert,picture,Billboards and signs,2.D,
 billboard_uncle-bao,Uncle Bao's Noodles advert,picture,Billboards and signs,2.D,must,1,advertiser:uncle_bao,Middles,"Noodles, steam, a very proud man","Blender, GIMP",Own work,to make
 billboard_last-call,Last Call Cabs advert,picture,Billboards and signs,2.D,must,1,advertiser:nana,Middles,"Cheap, crooked, and missing a letter","Blender, GIMP",Own work,to make
 billboard_constabulary,Constabulary advert,picture,Billboards and signs,2.D,must,1,advertiser:foreman,Billboards,"Clean, even and slightly wrong","Blender, GIMP",Own work,to make
+billboard_krill,Krill! Krill! Krill! advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio","Pop art with halftone dots, orange and lime",Codex image generation,Check OpenAI's terms,started
+billboard_limbs,Gently Used Limbs advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio","Robot arms, like a catalogue photograph",Codex image generation,Check OpenAI's terms,started
+billboard_second-sky,Second Sky advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio",A sunny meadow peeling off a concrete wall,Codex image generation,Check OpenAI's terms,started
+billboard_big-drop,Big Drop Lotto advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio","Flat casino shapes in red, gold and black",Codex image generation,Check OpenAI's terms,started
+billboard_madame-static,Madame Static advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio",Black and white woodcut with one green eye,Codex image generation,Check OpenAI's terms,started
+billboard_clockwork-pets,Windup and Sons Pets advert,picture,Billboards and signs,2.D,must,1,,"Billboards only, not the radio",A clay robot puppy and kitten,Codex image generation,Check OpenAI's terms,started
 billboard_wanted,Wanted picture frame,picture,Billboards and signs,2.D,must,1,wanted:frame,From Heat level 3,"A frame that holds your real cab, with its colours, sign and plate, and a glitch on the way in and out","Blender, GIMP",Own work,to make
 billboard_broken,Broken board,picture,Billboards and signs,2.D,must,2,,Shade,"Dead stripes and flicker, laid over any advert",Engine,Own work,to make
 sign_neon,Neon and shop signs,picture,Billboards and signs,2.D,must,40,,Middles and Shade,"Noodles, repairs, rooms, pawn, bingo. Shapes and pictures more than words. The count is a guess","Blender, GIMP",Own work,to make
@@ -215,43 +224,43 @@ effect_underglow,Underglow,effect,Effects,2.8,can wait,1,look:underglow,"Garage,
 effect_speed,Speed lines and camera shake,effect,Effects,2.D,must,2,,"Boost, falls and hits",Must switch off in the comfort settings,Engine,Own work,to make
 effect_lift-flicker,Lift flicker,effect,Effects,2.D,must,1,,"Mission 4, lift failures",Lights dip and every vehicle drops a little,Engine,Own work,to make
 effect_wet-lens,Lens glow and outline,effect,Effects,2.A,must,2,,Whole picture,The cel-shaded outline and the glow from neon,Engine,Own work,to make
-voice_nana,Nana Quill,voice,Voices,3.4,must,76,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_dell,Dell Marrow,voice,Voices,3.4,must,84,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_tick,Tick,voice,Voices,3.4,must,101,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,33,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Police radio, then a loudhailer. Four lines, and one of them matters most. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_oriel,Madame Oriel Vance,voice,Voices,3.4,must,29,speaker:oriel,Fares,Grand accent that slips when she is frightened. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_astrid,Astrid Lindqvist,voice,Voices,3.4,must,28,speaker:astrid,Fares,Flat and controlled. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_anders,Anders Lindqvist,voice,Voices,3.4,must,23,speaker:anders,Fares,Loud and delighted. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_big-lull,Big Lull,voice,Voices,3.4,must,28,speaker:big_lull,Fares,Very low and gentle. His singing is a separate song. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_posy,Posy,voice,Voices,3.4,must,22,speaker:posy,Fares,"Low and close, with a party behind her when she rings. Recipe in doc 12.",Kokoro,Kokoro is Apache 2.0,to make
-voice_ledger-news,Ledger FM newsreader,voice,Voices,3.4,must,27,speaker:ledger_news,Radio,Clean broadcast. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_adstream,Adstream,voice,Voices,3.4,must,1,speaker:adstream,Radio,Bright and clipped. One line. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_uncle-bao,Uncle Bao,voice,Voices,3.4,must,17,speaker:uncle_bao,Radio,Cheap microphone and kitchen noise. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_tramline-host,Tramline host,voice,Voices,3.4,must,23,speaker:tramline_host,Radio,Station loudspeaker. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_dj-moth,DJ Moth,voice,Voices,3.4,must,11,speaker:dj_moth,Radio,Whisper with a deep echo. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_understory-host,Radio Understory host,voice,Voices,3.4,must,27,speaker:understory_host,Radio,Pirate static. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_ad-ascendant,Ascendant Lift advert voice,voice,Voices,3.4,must,2,speaker:ad_ascendant,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-halo-heights,Halo Heights advert voice,voice,Voices,3.4,must,2,speaker:ad_halo_heights,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-gleam,Gleam advert voice,voice,Voices,3.4,must,2,speaker:ad_gleam,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-lather-light,Lather and Light advert voice,voice,Voices,3.4,must,2,speaker:ad_lather_light,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-soft-landing,Soft Landing advert voice,voice,Voices,3.4,must,2,speaker:ad_soft_landing,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_ad-upward-academy,Upward Academy advert voice,voice,Voices,3.4,must,2,speaker:ad_upward_academy,Radio,One fixed voice for this advertiser. Recipe in doc 12.,Piper,Check this exact voice,to make
-voice_commuter,Commuter,voice,Voices,3.4,must,5,speaker:commuter,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_tourist,Tourist,voice,Voices,3.4,must,5,speaker:tourist,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_newlyweds,Newlyweds,voice,Voices,3.4,must,5,speaker:newlyweds,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_shopper,Shopper,voice,Voices,3.4,must,5,speaker:shopper,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_student,Student,voice,Voices,3.4,must,5,speaker:student,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_nervous-flyer,Nervous flyer,voice,Voices,3.4,must,5,speaker:nervous_flyer,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_off-duty-officer,Off-duty officer,voice,Voices,3.4,must,5,speaker:off_duty_officer,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_chatterbox,Chatterbox,voice,Voices,3.4,must,5,speaker:chatterbox,Passengers,"Its own voice, used nowhere else. Recipe in doc 12.",Piper,Check this exact voice,to make
-voice_gps-standard,GPS: Standard,voice,Voices,3.4,must,126,speaker:gps_standard,GPS,Plain and patient. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_gps-executive,GPS: Executive,voice,Voices,3.4,must,126,speaker:gps_executive,GPS,Smooth and a little superior. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_gps-night-shift,GPS: Night Shift,voice,Voices,3.4,must,126,speaker:gps_night_shift,GPS,Tired. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_gps-old-hand,GPS: Old Hand,voice,Voices,3.4,must,126,speaker:gps_old_hand,GPS,Has driven this road before. Includes 107 numbers and joining words. Recipe in doc 12.,Kokoro,Kokoro is Apache 2.0,to make
-voice_gps-budget,GPS: Budget,voice,Voices,3.4,must,126,speaker:gps_budget,GPS,"Cheap robot, on purpose. Includes 107 numbers and joining words. Recipe in doc 12.",eSpeak NG,Check before use,to make
+voice_nana,Nana Quill,voice,Voices,3.4,must,76,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_dell,Dell Marrow,voice,Voices,3.4,must,84,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_tick,Tick,voice,Voices,3.4,must,101,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,33,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Police radio, then a loudhailer. Four lines, and one of them matters most. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_oriel,Madame Oriel Vance,voice,Voices,3.4,must,29,speaker:oriel,Fares,Grand accent that slips when she is frightened. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_astrid,Astrid Lindqvist,voice,Voices,3.4,must,28,speaker:astrid,Fares,Flat and controlled. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_anders,Anders Lindqvist,voice,Voices,3.4,must,23,speaker:anders,Fares,Loud and delighted. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_big-lull,Big Lull,voice,Voices,3.4,must,28,speaker:big_lull,Fares,Very low and gentle. His singing is a separate song. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_posy,Posy,voice,Voices,3.4,must,22,speaker:posy,Fares,"Low and close, with a party behind her when she rings. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ledger-news,Ledger FM newsreader,voice,Voices,3.4,must,27,speaker:ledger_news,Radio,Clean broadcast. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_adstream,Adstream,voice,Voices,3.4,must,1,speaker:adstream,Radio,Bright and clipped. One line. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_uncle-bao,Uncle Bao,voice,Voices,3.4,must,17,speaker:uncle_bao,Radio,Cheap microphone and kitchen noise. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_tramline-host,Tramline host,voice,Voices,3.4,must,23,speaker:tramline_host,Radio,Station loudspeaker. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_dj-moth,DJ Moth,voice,Voices,3.4,must,11,speaker:dj_moth,Radio,Whisper with a deep echo. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_understory-host,Radio Understory host,voice,Voices,3.4,must,27,speaker:understory_host,Radio,Pirate static. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_ad-ascendant,Ascendant Lift advert voice,voice,Voices,3.4,must,2,speaker:ad_ascendant,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-halo-heights,Halo Heights advert voice,voice,Voices,3.4,must,2,speaker:ad_halo_heights,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-gleam,Gleam advert voice,voice,Voices,3.4,must,2,speaker:ad_gleam,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-lather-light,Lather and Light advert voice,voice,Voices,3.4,must,2,speaker:ad_lather_light,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-soft-landing,Soft Landing advert voice,voice,Voices,3.4,must,2,speaker:ad_soft_landing,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_ad-upward-academy,Upward Academy advert voice,voice,Voices,3.4,must,2,speaker:ad_upward_academy,Radio,One fixed voice for this advertiser. Recipe in the voice casting doc.,Piper,Check this exact voice,to make
+voice_commuter,Commuter,voice,Voices,3.4,must,5,speaker:commuter,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_tourist,Tourist,voice,Voices,3.4,must,5,speaker:tourist,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_newlyweds,Newlyweds,voice,Voices,3.4,must,5,speaker:newlyweds,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_shopper,Shopper,voice,Voices,3.4,must,5,speaker:shopper,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_student,Student,voice,Voices,3.4,must,5,speaker:student,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_nervous-flyer,Nervous flyer,voice,Voices,3.4,must,5,speaker:nervous_flyer,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_off-duty-officer,Off-duty officer,voice,Voices,3.4,must,5,speaker:off_duty_officer,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_chatterbox,Chatterbox,voice,Voices,3.4,must,5,speaker:chatterbox,Passengers,"Its own voice, used nowhere else. Recipe in the voice casting doc.",Piper,Check this exact voice,to make
+voice_gps-standard,GPS: Standard,voice,Voices,3.4,must,126,speaker:gps_standard,GPS,Plain and patient. Includes 107 numbers and joining words. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-executive,GPS: Executive,voice,Voices,3.4,must,126,speaker:gps_executive,GPS,Smooth and a little superior. Includes 107 numbers and joining words. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-night-shift,GPS: Night Shift,voice,Voices,3.4,must,126,speaker:gps_night_shift,GPS,Tired. Includes 107 numbers and joining words. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-old-hand,GPS: Old Hand,voice,Voices,3.4,must,126,speaker:gps_old_hand,GPS,Has driven this road before. Includes 107 numbers and joining words. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_gps-budget,GPS: Budget,voice,Voices,3.4,must,126,speaker:gps_budget,GPS,"Cheap robot, on purpose. Includes 107 numbers and joining words. Recipe in the voice casting doc.",eSpeak NG,Check before use,to make
 voice_audition,Voice audition,voice,Voices,2.B,must,37,,Before any final line,"A few lines for every voice on this list, starting with Dell, Nana, Tick and Varga. Then lock the recipes","Kokoro, Piper, eSpeak NG",Check each voice,to make
 song_test,Music test,song,Music,2.C,must,9,,Chooses the tool,"The same three songs from three tools: Noodle Heights 88, Lantern Bass and Halo Classical. Pick by ear","Suno, Lyria, ACE-Step","Check the tool, keep the receipt",to make
 song_ledger-fm,Ledger FM songs,song,Music,2.C,must,6,station:ledger_fm,Glassline radio,Clean electronic. Prompts are in content/music.json,Winner of the music test,"Check the tool, keep the receipt",to make

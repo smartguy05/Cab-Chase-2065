@@ -1,0 +1,19 @@
+{
+  "id": "porter",
+  "name": "Porter Refrigerated Transport",
+  "kind": "giant",
+  "size_m": [
+    9.24,
+    9.66,
+    31.005
+  ],
+  "model": "porter.glb",
+  "simple_model": "porter_simple.glb",
+  "layers": [
+    "glassline",
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

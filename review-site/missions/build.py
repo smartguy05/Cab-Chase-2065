@@ -1,6 +1,6 @@
-"""Makes items.json for the Act 2 mission review page from docs/24-act-2-missions.md. Run: python3 review-site/missions/build.py"""
+"""Makes items.json for the Act 2 mission review page from docs/story/missions/act-2.md. Run: python3 review-site/missions/build.py"""
 import json, pathlib, re
-H = pathlib.Path(__file__).parent; DOC = H.parents[1] / 'docs/24-act-2-missions.md'
+H = pathlib.Path(__file__).parent; DOC = H.parents[1] / 'docs/story/missions/act-2.md'
 plain = lambda s: re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', s).replace('`', '').strip()
 name = lambda s: plain(s).replace('**', '').strip(' .,:')
 slug = lambda s: re.sub(r'[^a-z0-9]+', '-', name(s).lower().replace('’', '').replace("'", '')).strip('-')[:40].strip('-')

@@ -1,0 +1,20 @@
+{
+  "id": "baler",
+  "name": "Baler Refuse Truck",
+  "kind": "traffic",
+  "size_m": [
+    3.06,
+    3.54,
+    9.61
+  ],
+  "model": "baler.glb",
+  "simple_model": "baler_simple.glb",
+  "layers": [
+    "middles",
+    "shade",
+    "sump"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

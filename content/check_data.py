@@ -29,13 +29,13 @@ STATS = ['speed', 'acceleration', 'handling', 'toughness', 'low_profile']
 for c in cabs:
     unlock(c)
     for s in STATS: need(1 <= int(c[s]) <= 10, f"{c['id']}: {s} is out of range")
-    r = next(table('05-cabs-and-garage.md', c['name']))
-    need([int(x) for x in r[1:6]] == [int(c[s]) for s in STATS], f"{c['id']}: stats differ from doc 05")
-    need(r[6] == f"{c['slots_start']} → {c['slots_max']}" and num(r[7]) in (int(c['price']), 20), f"{c['id']}: slots or price differ from doc 05")
-    r = next(table('11-flight-feel.md', c['name'])); f = tune['flight']
+    r = next(table('gameplay/cabs-and-garage.md', c['name']))
+    need([int(x) for x in r[1:6]] == [int(c[s]) for s in STATS], f"{c['id']}: stats differ from cabs-and-garage.md")
+    need(r[6] == f"{c['slots_start']} → {c['slots_max']}" and num(r[7]) in (int(c['price']), 20), f"{c['id']}: slots or price differ from cabs-and-garage.md")
+    r = next(table('gameplay/flight-feel.md', c['name'])); f = tune['flight']
     top = f['top_speed_kmh']['base'] + f['top_speed_kmh']['per_speed'] * int(c['speed'])
-    need(int(r[1]) == top, f"{c['id']}: top speed {top} differs from doc 11")
-    need([float(x) for x in r[7].split('×')] == [float(c[k]) for k in ('width_m', 'height_m', 'length_m')], f"{c['id']}: size differs from doc 11")
+    need(int(r[1]) == top, f"{c['id']}: top speed {top} differs from flight-feel.md")
+    need([float(x) for x in r[7].split('×')] == [float(c[k]) for k in ('width_m', 'height_m', 'length_m')], f"{c['id']}: size differs from flight-feel.md")
 EFFECTS = set(re.findall(r'^\| `(\w+)` \|', (H / 'README.md').read_text(encoding='utf-8'), re.M))
 for a in acc:
     unlock(a)
@@ -44,8 +44,8 @@ for a in acc:
         k, _, v = e.partition(':')
         need(k in EFFECTS, f"{a['id']}: effect {k!r} is not explained in content/README.md")
         need(re.fullmatch(r'[+-]?\d+(\.\d+)?%?', v), f"{a['id']}: bad value {e!r}")
-    r = next(table('05-cabs-and-garage.md', a['name']))
-    need(num(r[3]) == int(a['price']) if a['unlock'].split(':')[0] != 'rank' else r[1] == a['unlock'][5:], f"{a['id']}: price or rank differs from doc 05")
+    r = next(table('gameplay/cabs-and-garage.md', a['name']))
+    need(num(r[3]) == int(a['price']) if a['unlock'].split(':')[0] != 'rank' else r[1] == a['unlock'][5:], f"{a['id']}: price or rank differs from cabs-and-garage.md")
 EVENTS = {'crash', 'hard_drop', 'chased', 'near_miss', 'smooth'}
 RIDES = fares['fares'] + fares['help']  # everyone who can be a passenger in a job
 for f in RIDES + fares['ordinary_passengers']: need(set(f['mood_multipliers']) <= EVENTS, f"{f['id']}: unknown mood event")
