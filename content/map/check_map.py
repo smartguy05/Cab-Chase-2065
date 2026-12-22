@@ -1,6 +1,6 @@
-"""Checks the city map and redraws the diagram in docs/. Run: python3 content/map/check_map.py
+"""Checks the city map and redraws the diagrams in docs/. Run: python3 content/map/check_map.py
 Standard library only. Exits with an error if anything is wrong."""
-import json, math, heapq, pathlib, sys
+import collections, json, math, heapq, pathlib, sys
 H = pathlib.Path(__file__).parent
 load = lambda n: json.loads((H / n).read_text())
 city, net, places, trips = load('districts.json'), load('routes.json'), load('places.json')['places'], load('mission_trips.json')['missions']
@@ -12,7 +12,7 @@ def need(ok, msg):
     if not ok: bad.append(msg)
 pos = lambda p: (p['x'], p['y'], p['floor'] * 3.5)
 # metres a second on routes that have no speed limit: (down or level, up)
-FREE = {'shaft': (90, 25), 'chute': (40, 0), 'lift': (12, 12), 'alley': (22, 22), 'tunnel': (25, 25), 'tram': (19, 19)}
+FREE = {'shaft': (90, 25), 'chute': (40, 0), 'lift': (12, 12), 'alley': (22, 22), 'tunnel': (25, 25), 'street': (41, 25), 'tram': (19, 19)}
 
 for name, items in (('point', net['points']), ('line', net['lines']), ('place', places), ('district', city['districts'])):
     ids = [i['id'] for i in items]
@@ -30,6 +30,18 @@ for a in D:
             need(abs(a['x'] - b['x']) >= (a['size_x'] + b['size_x']) / 2 or abs(a['y'] - b['y']) >= (a['size_y'] + b['size_y']) / 2, f"{a['id']} overlaps {b['id']}")
 
 OPENS = {'middles': 1, 'glassline': 2, 'shade': 3, 'sump': 7, 'halo': 12}  # the mission that opens each layer
+def path(e):
+    """Every bend of a line, from end to end."""
+    return [pos(PT[e['from']])] + [pos(v) for v in e.get('via', [])] + [pos(PT[e['to']])]
+OPENINGS = collections.defaultdict(list)  # places partway along a lane where an alley begins
+for p in PT.values():
+    if 'joins' in p: OPENINGS[p['joins']].append(p)
+def pieces(e):
+    """A lane cut into pieces at its openings, so a route can leave it partway."""
+    a, b = PT[e['from']], PT[e['to']]
+    stops = [a] + sorted(OPENINGS[e['id']], key=lambda p: math.dist(pos(p), pos(a))) + [b]
+    if len(stops) == 2: return [(a, b, e['length_m'], 3)]
+    return [(p, q, math.dist(pos(p), pos(q)), 3 / (len(stops) - 1)) for p, q in zip(stops, stops[1:])]
 def graph(official, mission=18):
     """The routes a player can use during a mission. The service spine opens in mission 18."""
     g = {}
@@ -38,12 +50,13 @@ def graph(official, mission=18):
         spine = mission >= 18 and 'spine' in a['id'] + b['id']
         if e['official'] < official or not (e['open'] or spine): continue
         if max(OPENS[a['layer']], OPENS[b['layer']]) > mission: continue
-        for s, t in ((a, b), (b, a))[:1 if e['one_way'] else 2]:
-            if e['official']: v = e['speed_kmh'] / 3.6
-            else: v = FREE[e['kind']][t['floor'] > s['floor'] + 3]
-            if v: g.setdefault(s['id'], []).append((t['id'], e['length_m'] / v + 3, e))
+        for p, q, m, turn in pieces(e):
+            for s, t in ((p, q), (q, p))[:1 if e['one_way'] else 2]:
+                if e['official']: v = e['speed_kmh'] / 3.6
+                else: v = FREE[e['kind']][t['floor'] > s['floor'] + 3]
+                if v: g.setdefault(s['id'], []).append((t['id'], m / v + turn, m))
     return g
-OFFICIAL = {i for e in net['lines'] if e['official'] for i in (e['from'], e['to'])}
+OFFICIAL = {i for e in net['lines'] if e['official'] for i in (e['from'], e['to'])} | {p['id'] for p in PT.values() if 'joins' in p}
 def route(g, a, b):
     """Quickest way between two places. Each joins the network at the three nearest points
     in its layer, and the three nearest on official lanes."""
@@ -61,8 +74,8 @@ def route(g, a, b):
         if i in best: continue
         best[i] = 1
         if i in goal and (not end or t + goal[i] / 22 < end[0]): end = (t + goal[i] / 22, m + goal[i], used)
-        for j, w, e in g.get(i, []):
-            if j not in best: n += 1; heapq.heappush(q, (t + w, n, j, m + e['length_m'], used + [e]))
+        for j, w, length in g.get(i, []):
+            if j not in best: n += 1; heapq.heappush(q, (t + w, n, j, m + length, used + [j]))
     return end
 
 for e in net['lines']:
@@ -88,7 +101,56 @@ for i, (e, a, b) in enumerate(seg):
         if a['layer'] == c['layer'] and len({a['id'], b['id'], c['id'], d['id']}) == 4:
             need(not (o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0), f"{e['id']} crosses {f['id']} with no junction")
 
-print(f"{len(D)} districts, {len(PT)} points, {len(net['lines'])} lines, {len(places)} places")
+# District details: alleys, hiding places, cameras and hidden things
+LINE = {e['id']: e for e in net['lines']}
+def off_line(p, a, b):
+    """Metres from a point to a straight piece of route."""
+    d = [j - i for i, j in zip(a, b)]; n = sum(x * x for x in d)
+    t = max(0, min(1, sum((x - i) * k for x, i, k in zip(p, a, d)) / n)) if n else 0
+    return math.dist(p, [i + t * k for i, k in zip(a, d)])
+for p in PT.values():
+    if 'joins' in p:
+        e = LINE.get(p['joins']); need(e and e['kind'] == 'lane', f"{p['id']} joins a lane that does not exist")
+        if e: need(off_line(pos(p), *path(e)) < 2, f"{p['id']} is not on the lane it joins")
+KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'glassline middles shade sump', 'steam_vent': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles', 'garage': 'halo glassline middles shade sump'}
+TYPES = {'laundry_run': 6, 'zigzag': 12, 'slot': 1.8, 'fork': 7, 'through_room': 3.5, 'chimney': 5, 'closing_gap': 4, 'street': 20, 'pipe': 12}
+PLACED = {'glassline', 'middles', 'shade'}  # layers whose district sheets are written
+hide = [p for p in places if p['kind'] == 'hiding']; finds = [p for p in places if p['kind'] == 'hidden']
+for e in net['lines']:
+    if 'type' not in e: continue
+    need(e['type'] in TYPES and TYPES.get(e['type'], 0) <= e['min_width_m'] <= e['width_m'], f"{e['id']} is too narrow, or an unknown type")
+    P = path(e)
+    need(abs(sum(math.dist(a, b) for a, b in zip(P, P[1:])) - e['length_m']) < 2, f"{e['id']} has the wrong length")
+    need(all(math.dist(a, b) >= 40 for a, b in zip(P, P[1:])), f"{e['id']} has two bends less than 40 m apart")
+    if e['type'] == 'closing_gap': need('cycle_s' in e, f"{e['id']} has no opening times")
+    if e['type'] != 'street' and not e.get('dead_end'):
+        l = PT[e['from']]['layer']
+        near = min(math.dist(pos(h), q) for h in hide if h['layer'] == l and h['hiding'] != 'garage' for q in (P[0], P[-1]))
+        need(near <= 350, f"{e['id']} ({e['name']}) has no hiding place within 350 m of either end: {near:.0f}")
+SEG = collections.defaultdict(list)
+for e in net['lines']:
+    P = path(e)
+    for a, b in zip(P, P[1:]):
+        for l in {PT[e['from']]['layer'], PT[e['to']]['layer']}: SEG[l].append((a, b))
+for p in places:
+    d = min(off_line(pos(p), a, b) for a, b in SEG[p['layer']])
+    p['_off'] = d
+    if p['layer'] in PLACED: need(d <= (700 if p['floor'] - LAY[p['layer']]['main_lane_floor'] > 60 else 300), f"{p['id']} ({p['name']}) is {d:.0f} m from any route")
+for h in hide: need(h['layer'] in KINDS.get(h.get('hiding'), '').split(), f"{h['id']}: {h.get('hiding')} is not allowed in this layer")
+for d in D:
+    if d['layer'] not in PLACED: continue
+    n = collections.Counter(p['kind'] for p in places if p['district'] == d['id'])
+    kinds = {h['hiding'] for h in hide if h['district'] == d['id'] and h['hiding'] != 'garage'}
+    alleys = {e['name'] for e in net['lines'] if e.get('type') and d['code'] in e['id'].split('_')}
+    need(n['landmark'] >= 3 and len(alleys) >= 4 and n['respray_booth'] and n['passenger_stop'] >= 3, f"{d['id']} is missing landmarks, alleys, stops or a respray booth")
+    need(sum(h['district'] == d['id'] for h in hide) >= 5 and len(kinds) >= 2, f"{d['id']} needs five hiding places of at least two kinds")
+TOTAL = {'dogs': 25, 'records': 20, 'cats': 15, 'signs': 12, 'boosters': 10, 'gaps': 18}
+sets = collections.Counter(p.get('set') for p in finds)
+for k, v in sets.items(): need(v <= TOTAL.get(k, 0), f'too many hidden things in the set {k}')
+for l in PLACED: need(sum(p['layer'] == l and p['set'] == 'dogs' for p in finds) == 5, f'{l} does not have five Nodding Dogs')
+for g, v in collections.Counter(p.get('group') for p in finds if p['set'] == 'records').items(): need(v <= 4 and g, f'record group {g} has {v}')
+
+print(f"{len(D)} districts, {len(PT)} points, {len(net['lines'])} lines, {len(places)} places, {len(hide)} hiding places, {len(finds)} of {sum(TOTAL.values())} hidden things")
 print('\n| Mission | Journey | Official route | Quickest with shortcuts |\n|---|---|---|---|')
 fmt = lambda r: f"{r[1] / 1000:.1f} km, {int(r[0] // 60)}:{int(r[0] % 60):02d}"
 for m in trips:
@@ -118,7 +180,7 @@ for n, l in enumerate(['halo', 'glassline', 'middles', 'shade', 'sump']):
         if d['layer'] == l: out.append(f'<rect x="{X(d["x"] - d["size_x"] / 2):.1f}" y="{Y(d["y"] + d["size_y"] / 2):.1f}" width="{d["size_x"] * k:.1f}" height="{d["size_y"] * k:.1f}" fill="#fff" fill-opacity=".75"/>')
     for e in net['lines']:
         a, b = PT[e['from']], PT[e['to']]
-        if a['layer'] == b['layer'] == l and e['kind'] != 'tram': out.append(f'<path d="M{X(a["x"]):.1f} {Y(a["y"]):.1f}L{X(b["x"]):.1f} {Y(b["y"]):.1f}" stroke="{"#34102f" if e["official"] else "#c22f2a"}" stroke-width="{1.4 if e["official"] else 1.2}" {"" if e["official"] else "stroke-dasharray=\'3 2\'"}/>')
+        if a['layer'] == b['layer'] == l and e['kind'] != 'tram' and e.get('type', 'street') == 'street': out.append(f'<path fill="none" d="M{"L".join(f"{X(q[0]):.1f} {Y(q[1]):.1f}" for q in path(e))}" stroke="{"#34102f" if e["official"] else "#c22f2a"}" stroke-width="{1.4 if e["official"] else 1.2}" {"" if e["official"] else "stroke-dasharray=\'3 2\'"}/>')
     for e in net['lines']:
         for p in (PT[e['from']], PT[e['to']]):
             if p['layer'] == l and e['kind'] in ('ramp', 'shaft', 'chute', 'lift'):
@@ -134,7 +196,36 @@ for e in net['lines']:
     a, b = PT[e['from']], PT[e['to']]
     if e['kind'] in ('ramp', 'shaft', 'chute', 'lift'): out.append(f'<path d="M{X(a["x"]):.1f} {Z(a["floor"]):.1f}L{X(b["x"]):.1f} {Z(b["floor"]):.1f}" stroke="{"#34102f" if e["official"] else "#c22f2a"}" stroke-width="{5 if e.get("name") == "The Drop" else 2}"/>')
 W, HH = 3 * S + 80, 2 * S + 130
-T(20, HH - 14, 'Dark lines: official lanes and ramps, used by the GPS. Red: shortcuts. Dots: places to change layer. North is up. Each square is 5 km across.', 13, 400, 'start')
+T(20, HH - 14, 'Dark lines: official lanes and ramps, used by the GPS. Red: shortcuts and side streets. Dots: places to change layer. North is up. Each square is 5 km across.', 13, 400, 'start')
 (H.parent.parent / 'docs' / 'city-map.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out).replace("\\'", "'") + '</svg>')
+
+# diagram: a plan of each finished district
+S, G, out = 430, 26, []
+ICON = {'landmark': ('#8a4fd0', 'L'), 'hiding': ('#1f7a4d', 'H'), 'camera': ('#c22f2a', 'C'), 'respray_booth': ('#0f7f93', 'R'), 'passenger_stop': ('#7d6a50', 'P')}
+todo = [d for d in D if d['layer'] in PLACED]; todo.sort(key=lambda d: ['middles', 'glassline', 'shade'].index(d['layer']))
+for n, d in enumerate(todo):
+    ox, oy = 20 + n % 3 * (S + G), 48 + n // 3 * (S + 56); k = S / 1400; l = d['layer']
+    X = lambda x: ox + S / 2 + (x - d['x']) * k; Y = lambda y: oy + S / 2 - (y - d['y']) * k
+    out.append(f'<svg x="{ox}" y="{oy}" width="{S}" height="{S}" viewBox="{ox} {oy} {S} {S}"><rect x="{ox}" y="{oy}" width="{S}" height="{S}" fill="{COL[l]}"/><rect x="{X(d["x"] - d["size_x"] / 2):.0f}" y="{Y(d["y"] + d["size_y"] / 2):.0f}" width="{d["size_x"] * k:.0f}" height="{d["size_y"] * k:.0f}" fill="#fff" fill-opacity=".72"/>')
+    key = []
+    for e in net['lines']:
+        if PT[e['from']]['layer'] == PT[e['to']]['layer'] == l and e['kind'] != 'tram':
+            own = e.get('type') and d['code'] in e['id'].split('_')
+            c, wd = ('#34102f', 7) if e['official'] else ('#c22f2a', 5 if e.get('type') == 'street' else 2.5) if own else ('#c22f2a', 1.2)
+            out.append(f'<path fill="none" stroke-linejoin="round" stroke="{c}" stroke-opacity="{.28 if e["official"] else 1 if own else .45}" stroke-width="{wd}" {"stroke-dasharray='5 4'" if e.get("dead_end") else ""} d="M{"L".join(f"{X(q[0]):.1f} {Y(q[1]):.1f}" for q in path(e))}"/>')
+            if own and e['name'] not in key:
+                key.append(e['name']); P = path(e); a, b = P[(len(P) - 1) // 2], P[(len(P) - 1) // 2 + 1]
+                x, y = X((a[0] + b[0]) / 2), Y((a[1] + b[1]) / 2)
+                out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="8.5" fill="#fff" stroke="#c22f2a" stroke-width="1.5"/>'); T(x, y + 4, len(key), 11, 700)
+    for p in places:
+        if p['layer'] == l and p['kind'] in ICON:
+            c, t = ICON[p['kind']]; x, y = X(p['x']), Y(p['y'])
+            out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="7" fill="{c}"/><text x="{x:.0f}" y="{y + 3.5:.0f}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">{t}</text>')
+        if p['layer'] == l and p['kind'] == 'hidden': out.append(f'<path d="M{X(p["x"]):.0f} {Y(p["y"]) - 5:.0f}l5 5l-5 5l-5 -5z" fill="#e0a100" stroke="#34102f"/>')
+    out.append('</svg>'); T(ox, oy - 10, f'{d["name"]} ({l.capitalize()})', 16, 700, 'start')
+W, HH = 3 * S + 2 * G + 40, 48 + 3 * (S + 56) + 16
+T(20, HH - 24, 'L landmark, H hiding place, C camera, R respray booth, P passenger stop, yellow diamond: hidden thing. Each square is 1.4 km.', 13, 400, 'start')
+T(20, HH - 6, 'Wide pale lines: official lanes. Red with a number: routes in the district sheet, wide for streets. Dashed: dead end.', 13, 400, 'start')
+(H.parent.parent / 'docs' / 'district-plans.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out) + '</svg>')
 if bad: print('\nPROBLEMS\n' + '\n'.join('- ' + b for b in bad)); sys.exit(1)
 print('\nAll checks passed.')

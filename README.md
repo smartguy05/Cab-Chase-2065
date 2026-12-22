@@ -26,6 +26,7 @@ You fly a cab for criminals in a city a thousand floors tall. Pick up the bad gu
 | [16 Technical plan](docs/16-technical-plan.md) | Systems, data files, saves, speed budget |
 | [17 Build guide](docs/17-build-guide.md) | The four phases, their steps, and what is ready |
 | [18 City map](docs/18-city-map.md) | Where every district, lane and shortcut is |
+| [19 District sheets](docs/19-district-sheets.md) | Landmarks, alleys, hiding places and hidden things in nine districts |
 | [Game content](content/README.md) | The data files the game reads, and how to check them |
 
 **Review pages:** [round 2](review-site/round-2.html) covers only what is new or undecided. [Round 1](review-site/round-1.html) is a snapshot of the first draft. Both are records of what was reviewed, and the docs are newer.

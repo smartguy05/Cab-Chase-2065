@@ -88,6 +88,10 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/map/places.json` | Pickups, hiding places, cameras, gates, garages, hidden things |
 | `content/achievements.csv` | ID, name, text, rule |
 
+**Alleys:** `via` lists the bends between the two ends. `min_width_m` is the narrowest point, `type` is the kind of alley, `cycle_s` is how long a closing gap stays open and shut, and `dead_end` marks a way that stops. A point with `joins` is an opening partway along that lane. Openings are not junctions, so traffic and GPS ignore them.
+
+**Hidden things:** `set` names the set. Records have a `group`, boosters a `station`, and gaps a `gap` describing the challenge. A hiding place of kind `hauler` moves along its `line`.
+
 **Free routes:** a line with a speed limit of 0 has no legal speed. An `open` of false means closed until the story or a mission opens it. Line positions are the middle of the route, and curves are added when the area is built.
 
 **Rules:** IDs never change once used. Text is UTF-8. A checking script runs on every change and reports missing IDs, broken links between files and numbers out of range.

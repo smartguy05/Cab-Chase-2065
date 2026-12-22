@@ -30,6 +30,7 @@ Repeated for each milestone. The first is Act 1 only.
 | Traffic, police, GPS | `docs/14-traffic-police-and-gps.md` |
 | Data files and their checker | `content/README.md` |
 | City map and its checker | `docs/18-city-map.md`, `content/map/` |
+| Districts, alleys, hiding places | `docs/19-district-sheets.md` |
 | Screens and controls | `docs/15-screens.md`, `docs/02-gameplay-systems.md` |
 | Architecture, data formats, saves, speed budget | `docs/16-technical-plan.md` |
 | Cabs and accessories | `docs/05-cabs-and-garage.md` |
