@@ -46,7 +46,7 @@ RAD_NANA_002,nana,advert,stage:1,"Last Call Cabs. Any hour, any floor, any reaso
 RAD_FOREMAN_001,foreman,advert,stage:1,This is the Plumb Airspace Constabulary. See something? Say something. See nothing? Say that too.,Perfectly even
 RAD_FOREMAN_002,foreman,advert,stage:1,"The Constabulary reminds you that lanes are there for your safety, and ours, and the lanes'.",Perfectly even
 RAD_UNCLE_BAO_003,uncle_bao,ident,always,Noodle Heights 88! You're listening! Good! Don't stop!,Shouting happily
-RAD_UNCLE_BAO_004,uncle_bao,host,any,"Caller says my sauce is too salty. Caller, your life is not salty enough.",Outraged
+RAD_UNCLE_BAO_004,uncle_bao,host,any,"Caller says my sauce is too salty. Caller, your life is not salty enough.",Outraged. Stress “life”
 RAD_UNCLE_BAO_005,uncle_bao,host,any,"This next song is for my wife, who is standing right here, telling me what song it is.",Lowering his voice
 RAD_UNCLE_BAO_006,uncle_bao,host,any,You're on the air! No? You're breathing on the air. Next!,Fast
 RAD_UNCLE_BAO_007,uncle_bao,host,any,Somebody left a tram seat outside my shop. I am not angry. I am sitting in it.,Content
@@ -54,11 +54,11 @@ RAD_UNCLE_BAO_008,uncle_bao,host,any,A man rang to complain about the last man w
 RAD_UNCLE_BAO_009,uncle_bao,host,morning,"Good morning, Middles! That bright thing is the sun. You have six minutes. Go!",Urgent
 RAD_UNCLE_BAO_010,uncle_bao,host,night,"If you're up this late, you're working, or you're in trouble. Either way, eat something.",Kind
 RAD_UNCLE_BAO_011,uncle_bao,host,rain,It's raining grey again. Bring in your washing. It's not washing any more.,Sympathetic
-RAD_UNCLE_BAO_012,uncle_bao,host,after_chase,Did you see that cab? My customers saw it! It went through somebody's lunch!,Thrilled
+RAD_UNCLE_BAO_012,uncle_bao,host,after_chase,Did you see that cab? My customers saw it! It went through somebody's lunch!,Thrilled. Stress “lunch”
 RAD_UNCLE_BAO_013,uncle_bao,host,after_chase,"Whoever is driving that cab, you owe Mrs. Okafor a window. She's not angry. She's worse.",Warning a friend
 RAD_UNCLE_BAO_014,uncle_bao,news,after:M01,"A man in two coats ran through Tangle Market, and he was ticking! If you've lost a watch, check a man in two coats!",Laughing
 RAD_UNCLE_BAO_015,uncle_bao,news,after:M02,"Rich lady's lost her necklace. Everyone's looking uptown. Funny how nobody looks at the nice old ladies downtown, eh?",Knowing something
-RAD_UNCLE_BAO_016,uncle_bao,news,after:M03,"It rained money on Tangle Market today! Real money! I've had forty calls and nobody, nobody, caught any. You're all liars and I love you.",Delighted
+RAD_UNCLE_BAO_016,uncle_bao,news,after:M03,"It rained money on Tangle Market today! Real money! I've had forty calls and nobody, nobody, caught any. You're all liars and I love you.",Delighted. Stress “nobody”
 RAD_UNCLE_BAO_017,uncle_bao,news,after:M04,"My cousin in the Shade says the lights went, and the floor went, and then it all came back. Four seconds. Four seconds is not a flicker. Ask anyone who was on a tram.",The joke leaving his voice
 RAD_TRAMLINE_HOST_001,tramline_host,ident,always,This is Tramline. Please stand clear of the music.,"Kind, station loudspeaker"
 RAD_TRAMLINE_HOST_002,tramline_host,host,any,The next song is running four minutes late. We apologise to anyone waiting to dance.,Kind
@@ -78,7 +78,7 @@ RAD_TRAMLINE_HOST_015,tramline_host,traffic,your_chase:noodle_heights,A cab and 
 RAD_TRAMLINE_HOST_016,tramline_host,traffic,roadblock:tangle_market,Tangle Market is closed by police. The shopkeepers are selling to the police.,Dry
 RAD_TRAMLINE_HOST_017,tramline_host,traffic,jam:tangle_market,A melon hauler has shed its load at Tangle Market. Please drive around the melons. Please don't race for them.,Kind
 RAD_TRAMLINE_HOST_018,tramline_host,traffic,fog:tangle_market,"Fog at Tangle Market. Follow the lamps. If the lamps move, that's a fishmonger.",Kind
-RAD_TRAMLINE_HOST_019,tramline_host,traffic,your_chase:tangle_market,We've had a report of a cab going under Tangle Market. There is no under. We've checked.,Puzzled
+RAD_TRAMLINE_HOST_019,tramline_host,traffic,your_chase:tangle_market,We've had a report of a cab going under Tangle Market. There is no under. We've checked.,Puzzled. Stress “under”
 RAD_TRAMLINE_HOST_020,tramline_host,traffic,roadblock:tramway_cross,There's a roadblock at Tramway Cross. Trams are running. Trams always run.,"Firm, gentle"
 RAD_TRAMLINE_HOST_021,tramline_host,traffic,jam:tramway_cross,"Five lines are on time at Tramway Cross, and one is being discussed.",Dry
 RAD_TRAMLINE_HOST_022,tramline_host,traffic,fog:tramway_cross,Mist at Tramway Cross. You'll hear the trams first. Give them room.,Kind
@@ -96,7 +96,7 @@ RAD_DJ_MOTH_010,dj_moth,host,after_chase,I heard sirens in that last one. They w
 RAD_DJ_MOTH_011,dj_moth,host,any,I used to shout. Nobody heard me. Then I stopped.,Whisper
 RAD_UNDERSTORY_HOST_001,understory_host,ident,always,Radio Understory. This broadcast is not happening.,"Low, amused, through static"
 RAD_UNDERSTORY_HOST_002,understory_host,host,any,Auntie says the soup is on at the usual place. Auntie has never made soup in her life.,Meaningful
-RAD_UNDERSTORY_HOST_003,understory_host,host,any,"To the gentleman with the blue crate. Left. No, your other left.",Patient
+RAD_UNDERSTORY_HOST_003,understory_host,host,any,"To the gentleman with the blue crate. Left. No, your other left.",Patient. Stress “other”
 RAD_UNDERSTORY_HOST_004,understory_host,host,any,"The cat is out, the kettle is warm, and Tuesday is cancelled. You know who you are.",Meaningful
 RAD_UNDERSTORY_HOST_005,understory_host,host,any,"If you hear knocking on the pipes, that's either family or plumbing. Knock back twice. Plumbing won't.",Dry
 RAD_UNDERSTORY_HOST_006,understory_host,host,any,Somebody's selling lift parts by the clinic. They're good parts. Don't ask what's stopped working.,Lower
@@ -120,4 +120,4 @@ RAD_UNDERSTORY_HOST_023,understory_host,traffic,your_chase:lantern_row,"A cab we
 RAD_UNDERSTORY_HOST_024,understory_host,traffic,roadblock:slant,They've blocked the way to the Slant. Nobody's told them it moves.,Dry
 RAD_UNDERSTORY_HOST_025,understory_host,traffic,jam:slant,Slow by the Slant tonight. They're measuring it again. Down another hand's width.,Quiet
 RAD_UNDERSTORY_HOST_026,understory_host,traffic,fog:slant,"Can't see the Slant from here. You can hear it, though. Give it some room.",Quiet
-RAD_UNDERSTORY_HOST_027,understory_host,traffic,your_chase:slant,Somebody flew through the ballroom. On a Thursday. There was a waltz on.,Scandalised
+RAD_UNDERSTORY_HOST_027,understory_host,traffic,your_chase:slant,Somebody flew through the ballroom. On a Thursday. There was a waltz on.,Scandalised. Stress “Thursday”

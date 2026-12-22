@@ -59,14 +59,14 @@ J13_NANA_002,nana,offer,start,"Crate from the family. If it beeps, keep moving."
 J13_TICK_001,tick,drive,ping,It has just told somebody where we are.,Tense
 J13_TICK_002,tick,drive,battery_dead,The crate has stopped talking. I have rarely liked a crate more.,Relieved
 J14_NANA_001,nana,offer,start,"The Twins are behind on their rent, so they're working it off by collecting everybody else's. Anders isn't allowed to hold it.",Dry
-J14_NANA_002,nana,offer,start,"Rent round in the Shade. Three doors, one sensible twin.",Dry
+J14_NANA_002,nana,offer,start,Rent round in the Shade. The Twins are paying theirs off in legwork.,Dry
 J14_ASTRID_001,astrid,stops,each,"Paid. Anders, do not touch it.",Counting
 J14_ANDERS_001,anders,stops,each,I gave that lady hers back. She has a cat.,Unashamed
 J14_ASTRID_002,astrid,stops,last,We have collected less than we began with.,Flat
 J15_NANA_001,nana,offer,start,Anders has left something ticking somewhere. They'd like to go back for it.,Alarmingly calm
 J15_NANA_002,nana,offer,start,"The Twins need the Shade, quickly. I didn't ask why. Don't you either.",Alarmingly calm
 J15_ASTRID_001,astrid,pickup,start,Down. Quickly. By the wrong way.,Precise
-J15_ANDERS_001,anders,pickup,start,It's not a big one.,Small
+J15_ANDERS_001,anders,pickup,start,It's not a big one.,Small. Stress “big”
 J15_ANDERS_002,anders,dropoff,end,"Oh, it was in my pocket.",Delighted
 J15_ASTRID_002,astrid,fail,too_late,Listen. That was our kitchen.,After a distant thud
 J16_NANA_001,nana,offer,start,Big Lull is collecting for the Choir. He asks once. People pay.,Dry
@@ -93,10 +93,10 @@ J21_DR_SORREL_001,dr_sorrel,load,end,"If it turns blue, open a window. If it tur
 J21_DR_SORREL_002,dr_sorrel,deliver,end,Eleven people will sleep tonight. Thank you.,"Tired, sincere"
 J22_NANA_001,nana,offer,start,The Lowtide have found something heavy. They won't say what it was.,Curious
 J22_TICK_001,tick,load,end,It is dripping. It may be a fridge. It may be a boat.,Prim
-J22_NANA_002,nana,deliver,end,It was a fridge and a boat.,Pleased to know
-J23_NANA_001,nana,offer,start,Marguerite is calling on old friends. They won't be pleased.,Respectful
+J22_NANA_002,nana,deliver,end,It was a fridge and a boat.,Pleased to know. Stress “and”
+J23_NANA_001,nana,offer,start,"Marguerite's been baking, and she's calling on old friends. They won't be pleased.",Respectful
 J23_MARGUERITE_001,marguerite,stops,each,He'd kept my knife all these years. How sweet.,Fond
-J23_MARGUERITE_002,marguerite,stops,last,I only wanted to say hello. You should have seen his face.,Delighted
+J23_MARGUERITE_002,marguerite,stops,last,I only wanted to give him a tin of biscuits. You should have seen his face.,Delighted
 J24_NANA_001,nana,offer,start,They all know your cab now. The family would like to rent that.,Amused
 J24_TICK_001,tick,be_seen,start,You are on two radio stations. I have asked for a fee.,Vain
 J24_NANA_002,nana,escape,end,They had the whole street to themselves. You're a star.,Warm

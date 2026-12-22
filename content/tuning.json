@@ -649,6 +649,9 @@
   "tick_any_s": 6,
   "fare_any_s": 12,
   "police_any_s": 15,
-  "repeat_after_all_heard": true
+  "repeat_after_all_heard": true,
+  "tick_quiet_while_hiding": [
+   "no_lights"
+  ]
  }
 }

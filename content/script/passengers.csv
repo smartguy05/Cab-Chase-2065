@@ -1,32 +1,32 @@
 id,speaker,step,trigger,text,direction
 PAS_COMMUTER_001,commuter,ordinary,hail,"Floor, please? Oh, you don't have a list. Tramway, then. By the correct lanes.",Brisk
 PAS_COMMUTER_002,commuter,ordinary,crash,I shall have to put that on a form.,Appalled
-PAS_COMMUTER_003,commuter,ordinary,chase,I'm going to be late because of a crime?,Appalled
+PAS_COMMUTER_003,commuter,ordinary,chase,I'm going to be late because of a crime?,Appalled. Stress “crime”
 PAS_COMMUTER_004,commuter,ordinary,quirk,The approved route is left. It's on the poster. It's a very clear poster.,"Helpful, unhelpfully"
 PAS_COMMUTER_005,commuter,ordinary,arrived,Two minutes early. I don't know what to do with two minutes.,Lost
 PAS_TOURIST_001,tourist,ordinary,hail,Hello! Drive slowly! We have come eleven floors for this!,Beaming
 PAS_TOURIST_002,tourist,ordinary,crash,Is that part of the tour?,Hopeful
-PAS_TOURIST_003,tourist,ordinary,chase,Real police! Get the sign in! Get the sign in!,Ecstatic
+PAS_TOURIST_003,tourist,ordinary,chase,Real police! Get the sign in! Get the sign in!,Ecstatic. Stress “sign”
 PAS_TOURIST_004,tourist,ordinary,quirk,Smile! That one's going to my sister. She works for the police.,Cheerful
 PAS_TOURIST_005,tourist,ordinary,arrived,You are the most authentic thing we have seen.,Sincere
 PAS_NEWLYWEDS_001,newlyweds,ordinary,hail,We're married! Since this morning! Don't bump us!,Giddy
-PAS_NEWLYWEDS_002,newlyweds,ordinary,crash,The cake!,Heartbroken
+PAS_NEWLYWEDS_002,newlyweds,ordinary,crash,The cake!,Heartbroken. Stress “cake”
 PAS_NEWLYWEDS_003,newlyweds,ordinary,chase,Is this going to be a story? I don't want it to be this story.,Tearful
 PAS_NEWLYWEDS_004,newlyweds,ordinary,quirk,You're driving so gently. He's gone to sleep on my flowers.,Whisper
 PAS_NEWLYWEDS_005,newlyweds,ordinary,arrived,You were the smoothest part of the whole day.,Fond
 PAS_SHOPPER_001,shopper,ordinary,hail,Can you open the back? And the front? And is the roof doing anything?,Muffled by bags
 PAS_SHOPPER_002,shopper,ordinary,crash,Eggs. I had eggs. I have a sort of egg.,Resigned
-PAS_SHOPPER_003,shopper,ordinary,chase,"If they stop us, the lamp was on offer.",Firm
+PAS_SHOPPER_003,shopper,ordinary,chase,"If they stop us, the lamp was on offer.",Firm. Stress “on offer”
 PAS_SHOPPER_004,shopper,ordinary,quirk,"Is it me, or are we low?",Muffled
 PAS_SHOPPER_005,shopper,ordinary,arrived,"Could you help me up nine flights? No. No, fair enough.","Hopeful, then not"
 PAS_STUDENT_001,student,ordinary,hail,How far can I get for thirty marks and an apple?,Exhausted
 PAS_STUDENT_002,student,ordinary,crash,I'm awake! It's osmosis!,Bolt upright
 PAS_STUDENT_003,student,ordinary,chase,Is this the exam?,Half asleep
-PAS_STUDENT_004,student,ordinary,quirk,"No, wait. I don't live there. I live at the other one.",Slowly waking
+PAS_STUDENT_004,student,ordinary,quirk,"No, wait. I don't live there. I live at the other one.",Slowly waking. Stress “other”
 PAS_STUDENT_005,student,ordinary,arrived,You've got a really calm car.,Half asleep
 PAS_NERVOUS_FLYER_001,nervous_flyer,ordinary,hail,Is it safe? Don't tell me. Is it?,Trembling
-PAS_NERVOUS_FLYER_002,nervous_flyer,ordinary,crash,"I knew it. I knew it. I said to my husband, I said, I know it.",Vindicated
-PAS_NERVOUS_FLYER_003,nervous_flyer,ordinary,chase,I'm calling the police. Oh. They're here. They're here!,Spiralling
+PAS_NERVOUS_FLYER_002,nervous_flyer,ordinary,crash,"I knew it. I knew it. I said to my husband, I said, I know it.",Vindicated. Stress “knew”
+PAS_NERVOUS_FLYER_003,nervous_flyer,ordinary,chase,I'm calling the police. Oh. They're here. They're here!,Spiralling. Stress “here”
 PAS_NERVOUS_FLYER_004,nervous_flyer,ordinary,quirk,I have rung them. I'm sorry. I had to ring someone.,Apologetic
 PAS_NERVOUS_FLYER_005,nervous_flyer,ordinary,arrived,Ground! Well. Balcony.,Weeping with relief
 PAS_OFF_DUTY_OFFICER_001,off_duty_officer,ordinary,hail,"Evening. Home, please. I've had enough law for one day.",Weary
@@ -38,4 +38,4 @@ PAS_CHATTERBOX_001,chatterbox,ordinary,hail,"Oh good, a talker. You look like a 
 PAS_CHATTERBOX_002,chatterbox,ordinary,crash,"Anyway, as I was saying.",Not pausing
 PAS_CHATTERBOX_003,chatterbox,ordinary,chase,My brother-in-law was chased once. By geese. It's a longer story than you'd think.,Happily
 PAS_CHATTERBOX_004,chatterbox,ordinary,quirk,"I'll tell you something, since you're a lovely driver. I saw something shiny near here. Tucked away. You have a look.",Confiding
-PAS_CHATTERBOX_005,chatterbox,ordinary,arrived,And that's only the first wedding. Same time next week?,Hopeful
+PAS_CHATTERBOX_005,chatterbox,ordinary,arrived,And that's only the first wedding. Same time next week?,Hopeful. Stress “first”

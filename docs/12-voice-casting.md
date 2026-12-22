@@ -30,6 +30,7 @@ Chosen from Kokoro's voice list by name and type, **without hearing them**. The 
 | **Sergeant Tolliver** | `am_eric` | 1.05 | Police radio, louder |
 | **The Foreman** | `bm_daniel` | 1.00 | Perfectly clean and even, which is what makes it unsettling |
 | **Cassian Roe** | `bm_lewis` | 0.90 | Clean, close |
+| **Posy** | Blend of `af_river` and `bf_lily` | 1.08 | Low and close. Radio with a party behind when calling |
 
 ### Fares
 

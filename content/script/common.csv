@@ -55,14 +55,14 @@ ANY_TICK_051,tick,cab,health:50,Something has fallen off. I do not think it was 
 ANY_TICK_052,tick,cab,health:25,There is a draught where the door was.,Flat
 ANY_TICK_053,tick,cab,health:10,We are on fire. I am told this is itemised separately.,Very calm
 ANY_TICK_054,tick,cab,near_miss,That was close. I have charged it as entertainment.,Breathless
-ANY_TICK_055,tick,cab,near_miss,I saw his face.,Faint
+ANY_TICK_055,tick,cab,near_miss,I saw his face.,Faint. Stress “face”
 ANY_TICK_056,tick,cab,near_miss,A hand's width. I measured.,Shaken
 ANY_TICK_057,tick,cab,hard_drop,Altitude: less. Altitude: less. Altitude:,Rising
 ANY_TICK_058,tick,cab,hard_drop,I have never liked this button.,Falling
 ANY_TICK_059,tick,cab,paid,Payment received. I have deducted nothing. I am unwell.,Suspicious of himself
 ANY_TICK_060,tick,cab,paid,Fare complete. Crimes: several. Tip: acceptable.,Prim
 ANY_TICK_061,tick,cab,paid,That is a good fare. I may frame the receipt.,Pleased
-ANY_TICK_062,tick,cab,clean_ride,Never identified. Never scratched. Who are you?,Awed
+ANY_TICK_062,tick,cab,clean_ride,Never identified. Never scratched. Who are you?,Awed. Stress “are”
 ANY_TICK_063,tick,cab,burned,This cab is known to the police now. Paint would help. Paint always helps.,Gentle
 ANY_TICK_064,tick,cab,light_off,"Roof light off. No fare, no charge. I shall simply watch.",At peace
 ANY_TICK_065,tick,cab,light_on,"Roof light on. Open for business, and for whatever this is.",Prim
@@ -101,7 +101,7 @@ ANY_OZZIE_002,ozzie,garage,greet,"Before you say anything, I've already forgiven
 ANY_OZZIE_003,ozzie,garage,greet,Mind the bucket. The bucket's structural.,Quick
 ANY_OZZIE_004,ozzie,garage,repair_light,That? That'll buff out. I love buffing.,Happy
 ANY_OZZIE_005,ozzie,garage,repair_heavy,"What did you do? No, don't tell me. No, tell me.","Horrified, thrilled"
-ANY_OZZIE_006,ozzie,garage,repair_heavy,She was round when you left.,Quietly devastated
+ANY_OZZIE_006,ozzie,garage,repair_heavy,She was round when you left.,Quietly devastated. Stress “round”
 ANY_OZZIE_007,ozzie,garage,repair_free,"It's not a repair, it's a favour. It only looks like tape.",Kind
 ANY_OZZIE_008,ozzie,garage,upgrade,"Ooh, you're going to feel that. Mostly in your neck.",Proud
 ANY_OZZIE_009,ozzie,garage,paint,Good colour. Police'll be looking for the other colour.,Approving
@@ -116,14 +116,14 @@ ANY_OZZIE_017,ozzie,garage,buy:police_radio,"Police radio! You hear them. Thing 
 ANY_OZZIE_018,ozzie,garage,buy:lift_stabiliser,Stabiliser. Dead zones'll hardly touch you. Shaves a bit off your boost.,Serious
 ANY_OZZIE_019,ozzie,garage,buy:plate_flipper,"Plate flipper. New name, same cab. Only works if nobody's watching.",Delighted
 ANY_OZZIE_020,ozzie,garage,buy:smoke_pot,"Two pots of smoke. If they see you do it, they do take it personally.",Quick
-ANY_OZZIE_021,ozzie,garage,buy:decoy_sign,Fires your roof light off and they chase that. You won't look like a cab after. Obviously.,Delighted
-ANY_OZZIE_022,ozzie,garage,buy:grapple_line,Grapple! Aim it at something. Something attached to something.,Barely contained
+ANY_OZZIE_021,ozzie,garage,buy:decoy_sign,Fires your roof light off and they chase that. You won't look like a cab after. Obviously.,Delighted. Stress “that”
+ANY_OZZIE_022,ozzie,garage,buy:grapple_line,Grapple! Aim it at something. Something attached to something.,Barely contained. Stress “attached”
 ANY_OZZIE_023,ozzie,garage,buy:pulse_horn,"One honk, everything stops. Everything. So does the nice family next to them.",Guilty
 ANY_OZZIE_024,ozzie,garage,buy:ejector_cushion,Boxed in? Bang. You're out. So's some of your bodywork.,Proud
 ANY_OZZIE_025,ozzie,garage,tip:wrench,Wrenches don't like corners. Nobody trained them on corners. I asked.,Confiding
 ANY_OZZIE_026,ozzie,garage,tip:snake,Snakes can't turn. I serviced one for a year. It's basically a drawer.,Confiding
 ANY_OZZIE_027,ozzie,garage,tip:drip,"Drips see heat. Engine off, count to five, think cold thoughts.",Confiding
-ANY_OZZIE_028,ozzie,garage,tip:searchlight,"If you can see a searchlight, you're fine. It's when it goes bright you want to worry.",Confiding
+ANY_OZZIE_028,ozzie,garage,tip:searchlight,"If you can see a searchlight, you're fine. It's when it goes bright you want to worry.",Confiding. Stress “bright”
 ANY_DELL_001,dell,cab,free_flight,Nobody in the back. Nobody to ask about it.,To themself
 ANY_DELL_002,dell,cab,free_flight,Used to do this with four hundred people and a timetable.,To themself
 ANY_DELL_003,dell,cab,near_miss,Fine. That was fine.,Not entirely fine
@@ -139,16 +139,16 @@ ANY_BENNY_001,benny,fare,greet,My favourite cab! My only cab!,Relieved
 ANY_BENNY_002,benny,fare,chase,I'm not here. I'm a coat. I'm two coats.,From under the coats
 ANY_BENNY_003,benny,fare,hard_drop,NOT THE DROP! NOT THE,Cut off by a scream
 ANY_BENNY_004,benny,fare,crash,That was my good elbow!,Yelp
-ANY_BENNY_005,benny,fare,near_miss,I saw my whole life! I was in this coat for most of it!,High
+ANY_BENNY_005,benny,fare,near_miss,I saw my whole life! I was in this coat for most of it!,High. Stress “this coat”
 ANY_BENNY_006,benny,fare,escaped,We lost them? We lost them! I never doubted. I doubted a lot.,Shaking laugh
 ANY_BENNY_007,benny,fare,mood_low,I could walk. I could take up walking.,Queasy
 ANY_BENNY_008,benny,fare,mood_high,You know what? This is nice. This is what cabs are meant to be.,Amazed
 ANY_BENNY_009,benny,fare,arrived,Same time tomorrow? Joke. Maybe not a joke.,Hopeful
 ANY_ORIEL_001,oriel,fare,greet,"Ah, the discreet one. I asked for you by name, and then of course I denied it.",Pleased
 ANY_ORIEL_002,oriel,fare,chase,"They seem upset. Do lose them, would you, before somebody becomes emotional and spoils the evening.",Silk
-ANY_ORIEL_003,oriel,fare,hard_drop,"One does not plummet, darling, one descends, and one is given a little more notice.",Plummeting
-ANY_ORIEL_004,oriel,fare,crash,"I felt that in a tooth, and it was one of the expensive ones.",Cold
-ANY_ORIEL_005,oriel,fare,near_miss,"Oh, that was very good, and I should be so grateful if you never did it again.","Thrilled, hiding it"
+ANY_ORIEL_003,oriel,fare,hard_drop,"One does not plummet, darling!",Plummeting. Stress “plummet”
+ANY_ORIEL_004,oriel,fare,crash,I felt that in a tooth.,Cold
+ANY_ORIEL_005,oriel,fare,near_miss,"Oh, very good. Never again.","Thrilled, hiding it"
 ANY_ORIEL_006,oriel,fare,escaped,"There. Now that nobody is shouting, we may go back to being charming.",Composed
 ANY_ORIEL_007,oriel,fare,mood_low,"I once left a duke for driving like this, and he had a much nicer car.",Icy
 ANY_ORIEL_008,oriel,fare,mood_high,"Do you know, I could be carrying a bowl of soup. I am not, but it is lovely to feel that I could.",Content
@@ -166,7 +166,7 @@ ANY_ANDERS_001,anders,fare,greet,"It's you! Astrid, it's them!",Delighted
 ANY_ANDERS_002,anders,fare,chase,There's loads of them! This is brilliant!,Joyful
 ANY_ANDERS_003,anders,fare,hard_drop,WAAAHEEEEY!,Pure joy
 ANY_ANDERS_004,anders,fare,crash,Again!,Delighted
-ANY_ANDERS_005,anders,fare,near_miss,He waved!,Delighted
+ANY_ANDERS_005,anders,fare,near_miss,He waved!,Delighted. Stress “waved”
 ANY_ANDERS_006,anders,fare,escaped,Aw. Is it over?,Let down
 ANY_ANDERS_007,anders,fare,mood_low,I think I've been sick in the bag. Not that bag. The money bag.,Small
 ANY_ANDERS_008,anders,fare,mood_high,Best one yet!,Joyful

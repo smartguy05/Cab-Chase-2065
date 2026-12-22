@@ -417,4 +417,4 @@ A whole tower leaning on another. Floors are walls. People have built homes at e
 
 - **Things bunch up near the middle of each district.** The outer parts are emptier. That is good for speed, but may feel bare, so look at it once it can be flown.
 - **Everyday city between districts** has streets passing through, but no landmarks yet.
-- **"The help" in Billboard Gorge:** who the first informant is, and how they are met. See [the notes](04-characters-and-story.md#the-help).
+- **"The help" in Billboard Gorge:** the first informant is Posy, met in mission 2. Her lift home, and any others, are still to be written. See [the notes](04-characters-and-story.md#the-help).

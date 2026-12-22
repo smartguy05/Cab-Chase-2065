@@ -12,7 +12,7 @@ M01_BENNY_001,benny,pickup,start,"You the cab? Course you're the cab, it says ca
 M01_DELL_002,dell,pickup,end,Two coats?,Flat
 M01_BENNY_002,benny,pickup,end,I get cold.,Ticking faintly
 M01_BENNY_003,benny,to_market,start,"Tangle Market, then home. Floor four-eighty. And no drops, yeah? I've got a thing about heights.",Nervous
-M01_DELL_003,dell,to_market,after_s:8,You live on floor four hundred and eighty.,Dry
+M01_DELL_003,dell,to_market,after_s:8,You live four hundred and eighty floors up.,Dry
 M01_BENNY_004,benny,to_market,after_s:8,"I don't look down, do I?",Offended
 M01_TICK_003,tick,to_market,police_near,"Patrol ahead. Remain in lane, at lane speed, and look bored.",Quiet
 M01_NANA_004,nana,to_market,heat_level:1,"You've picked up a friend, dear. Fly nicely and he'll get tired of you.",Calm
