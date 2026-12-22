@@ -33,7 +33,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 
 **Boost** refills in 10 seconds. Near misses refill it faster, which rewards risky flying.
 
-**Lanes** are visible streams of traffic at set heights. Staying in one at lane speed counts as lawful driving. Leaving one is what gets noticed.
+**Lanes** are visible streams of traffic at set heights, marked by [floating lights, arrows and signs](14-traffic-police-and-gps.md#lane-markers). Staying in one at lane speed counts as lawful driving. Leaving one is what gets noticed.
 
 **Lift** is the city-wide field that everything hovers on. It is strong at the top and patchy at the bottom, so the cab feels crisp in the Halo and loose in the Sump. Dead zones make the cab fall until you clear them.
 

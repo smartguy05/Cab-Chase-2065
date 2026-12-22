@@ -46,6 +46,7 @@
 | D41 | Can players mod it? | Yes. Mods and extra content use one pack system, data only at first. See the [technical plan](16-technical-plan.md#packs-mods-and-extra-content) |
 | D42 | Is there a collision warning? | Yes, by sight, sound and rumble, 1.5 seconds ahead. It never steers for you. See [flight feel](11-flight-feel.md#collision-warning) |
 | D43 | What does the Hackney look like? | A boxy, patched-up yellow van of a cab, as in the Last Call Cabs billboard picture. See the [garage doc](05-cabs-and-garage.md) |
+| D44 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](14-traffic-police-and-gps.md#lane-markers) |
 
 Also settled:
 

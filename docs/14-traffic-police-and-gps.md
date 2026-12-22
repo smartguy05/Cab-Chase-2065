@@ -43,6 +43,35 @@ In split screen, each player gets half.
 - Appears and disappears only out of view or beyond 800 m.
 - One vehicle in ten in the Middles is another cab, and one in twenty elsewhere above the Sump.
 
+## Lane markers
+
+First draft, not tested. Holograms floating in the air show where the lanes are and which way they go. The city puts them there, so everyone sees them, unlike the GPS ribbon, which is only yours.
+
+| Marker | What it looks like | Where |
+|---|---|---|
+| **Edge lights** | A thin dashed line of light along each side of the lane | Every 25 m |
+| **Direction arrows** | Chevrons in the middle of the lane, pulsing the way traffic flows | Every 100 m |
+| **Gates** | A floating frame you fly through, with the speed limit and the lane's destination | At the start of a lane and after each junction |
+| **Junction signs** | Floating boards with arrows and district names | 150 m before a junction |
+
+- **Two-way lanes** have a dividing line. You keep right, and the arrows on your own side point away from you. Coming at you the wrong way, they turn into a red cross, a shape as well as a colour.
+- **Leaving a lane** makes the edge light flicker as you cross it. That is the same moment it becomes an offence.
+- **Closed lanes** show crosses instead of arrows, and roadblocks do the same.
+- **They fade in** from about 300 m, and never hide traffic or walls. They glow in fog and rain, which is when you need them most.
+- **The GPS ribbon stays different:** one solid line in the player's own colour, drawn over the lane markers.
+
+| Layer | What the markers are like |
+|---|---|
+| **Halo** | Fine, pale and tasteful. Almost apologetic |
+| **Glassline** | Crisp, complete and perfectly aligned |
+| **Middles** | Bright, some flickering, some knocked crooked, with a few home-made signs |
+| **Shade** | Mostly dead. The working ones have been moved, and some of them lie |
+| **Sump** | None. There are no lanes |
+
+- **Only official lanes have them.** An alley, chute or shortcut never does, so no markers means nobody will help you and nobody is counting.
+- **A lying sign in the Shade** sends you to a dead end or a gang toll. The GPS is never fooled, and each one can be recognised by its hand-painted arrow.
+- **Settings:** full, light (edges and arrows only) or off.
+
 ## Police numbers
 
 **On patrol, within 1 km of the player, when nothing is wrong**

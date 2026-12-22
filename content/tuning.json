@@ -230,6 +230,12 @@
   "reach_in_smog_m": 40,
   "offence_after_s": 3
  },
+ "lane_markers": {
+  "edge_every_m": 25,
+  "arrow_every_m": 100,
+  "junction_sign_before_m": 150,
+  "fade_in_m": 300
+ },
  "wanted_billboards": {
   "from_heat_level": 3,
   "share_at_level_3": 0.33,
