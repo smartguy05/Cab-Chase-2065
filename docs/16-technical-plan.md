@@ -127,6 +127,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `officer` | Makes one of the units Varga or Tolliver |
 | `police_at` | The units stay at this place |
 | `waits_for_calm` | The step does not start during a chase or a search |
+| `quiet` | No radio, meter remarks or music during this step |
 | `checks_at`, `show_checks` | Gates where police stop everyone, and whether the GPS shows them |
 | `lift_held` | A freight lift that waits open, and shuts behind you |
 | `heat_after_each` | The least Heat after the first stop, the second, and so on |

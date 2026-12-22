@@ -51,10 +51,13 @@
 | D46 | How do favours from the help work? | Hold one, choose when to use it, and keep it if the job fails. See the [rules](13-systems-reference.md#favours-from-the-help) |
 | D47 | When does the player choose Dell's look? | When starting a new game, from four looks. It cannot be changed later for now, but the list is in a data file so more looks, and a way to change, can be added. See [new game](15-screens.md#starting-a-new-game) |
 | D48 | Do the title screen and garage have music? | Yes, made ahead of time like the songs. See [making the music](08-radio-voice-and-sound.md#making-the-music) |
-| D49 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](14-traffic-police-and-gps.md#lane-markers) |
-| D50 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](11-flight-feel.md#lane-assist) |
-| D51 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](making-vehicles.md) |
-| D52 | Are there really big vehicles? | Yes. Giants: slow sky freighters 28 to 56 m long, with delivery drones and their own routes. See the [traffic doc](14-traffic-police-and-gps.md#giants) |
+| D49 | Who is the Line 9 witness Marguerite refused to silence? | Tobias Hask. He is glimpsed in mission 7, and named in Act 3. See [Act 2](24-act-2-missions.md#agreed-ideas) |
+| D50 | Who confesses to Father Grin? | Councillor Pell, unnamed until mission 12 |
+| D51 | When does Dell first doubt the report? | Mission 8, at the memorial, after Marguerite tells Varga about the bribe. Her wreath is for Line 9 |
+| D52 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](14-traffic-police-and-gps.md#lane-markers) |
+| D53 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](11-flight-feel.md#lane-assist) |
+| D54 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](making-vehicles.md) |
+| D55 | Are there really big vehicles? | Yes. Giants: slow sky freighters 28 to 56 m long, with delivery drones and their own routes. See the [traffic doc](14-traffic-police-and-gps.md#giants) |
 
 Also settled:
 

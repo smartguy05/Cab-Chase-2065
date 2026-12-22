@@ -729,12 +729,14 @@
   "refused_beyond_m": 150
  },
  "race": {
-  "rival_speed_share": 1.05,
+  "rival_speed_share": 1.08,
   "ring_width_m": 40,
   "show_off_when_ahead_m": 150,
   "show_off_speed_share": 0.85,
   "roll_s": 1.5,
   "tracks_heat_and_id": false,
-  "can_bail_out": false
+  "can_bail_out": false,
+  "rival_real_speed_when_behind_s": 1,
+  "rival_line_wider": 0.04
  }
 }

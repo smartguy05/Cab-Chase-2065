@@ -17,10 +17,10 @@ Missions 5 to 9, step by step. First draft: worked out on paper and on the map, 
 | 5 | A picture of the city with only the top coloured in |
 | 6 | A frightened man, and the words "the Cut" |
 | 7 | Lift is already failing at the bottom, and somebody is counting |
-| 8 | Somebody paid to have a Line 9 witness silenced |
+| 8 | Somebody paid to have a Line 9 witness silenced, so there was something to see |
 | 9 | Now the whole city knows Dell's cab |
 
-**Dell** starts the act enjoying the work and ends it famous. That is the trouble: Line 9 made them famous once already.
+**Dell** starts the act enjoying the work. In mission 8 they hear, for the first time, that Line 9 may not have been their fault. In mission 9 they become famous, when they least want to be. Line 9 made them famous once already.
 
 **Two rules carried over from Act 1.** Hints wait 15 or 20 seconds, except in a first lesson. Anything the story needs always plays, whichever way you fly. The new rules these missions use are in the [systems reference](13-systems-reference.md#rules-added-for-act-2).
 
@@ -81,12 +81,12 @@ After the vault, police are checking cabs all over the Glassline.
 | **Somebody in trouble** | A waiter's tray cart has stalled at the Lunch terrace. Hover 6 seconds to jump-start it, or fly on. Grin minds if you fly on | His quirk, and he has started to mean it |
 | **The service door** | Teddy is waiting by his banker's car. He taps the window: they have moved the checks, and here is where. Both now show on the GPS | Teddy's first good deed |
 | **A stranger** | A man in a borrowed hood gets in and asks for a priest. **Checkpoint** | Grin meant to rob him |
-| **The confession** | Tick switches off its own microphone. You catch pieces anyway: "the Cut", "everything below", "I signed it". Grin stops performing | The second piece, and it frightens him |
+| **The confession** | Tick switches off its own microphone. You catch pieces anyway, in three short parts: "the Cut", "everything below", "I signed it". Grin stops performing | The second piece, and it frightens him |
 | **Somebody else in trouble** | A man in a dressing gown is locked out on the Three Smiles. Hover while he climbs over your roof | A laugh, exactly when it is needed |
-| **Second check** | The assist is spent. Now you choose | The real lesson |
+| **Second check** | The assist is spent. Now you choose. If you stop, Grin says his friend is in mourning, and the officer leaves the hood alone. It is Grin they write down | The real lesson |
 | **Drop-off** | The Billboard ledge. The stranger goes. Grin gives you the plate, and asks you to post it through the staff doors in the Gorge | He is a worse crook than he was this morning |
 
-**The stranger is Councillor Pell.** Nobody says so. His hood stays up, and Tick says only that one of its passengers is somebody. He has his own voice here, so players may recognise him when he gets in as himself in mission 12.
+**The stranger is Councillor Pell.** Nobody says so, and no officer finds out: nobody lifts the hood of a mourner sitting beside a priest. His hood stays up, and Tick says only that one of its passengers is somebody. He has his own voice here, so players may recognise him when he gets in as himself in mission 12.
 
 **Ways back, with a check at the Ledger gate and another at the Sunset gate**
 
@@ -111,7 +111,7 @@ After the vault, police are checking cabs all over the Glassline.
 | Time | About 2:35 with both good deeds | About 3:20, or 4:30 with a chase |
 | Pay | 1,000 + 250 + 150 + 100, a tip up to 200, and 150 bonus: **1,850** at best | About 1,150, less repairs |
 
-**Check in play:** the way back takes 75 to 95 seconds, so the confession must fit in 55.
+**Check in play:** the confession is 40 seconds, and starts 3 seconds after the stranger gets in. Jingle Street reaches the Three Smiles at about 45. If a line is still running there, the man in the dressing gown waits for it.
 
 ## 7. Do Not Shake
 
@@ -126,9 +126,9 @@ After the vault, police are checking cabs all over the Glassline.
 | **The Sump** | Smog, black water, a street with shop signs. **Checkpoint** | First sight of the bottom |
 | **Dead zones** | Three on the way. The dust stops floating and falls. Go in high and fast, or over the top | The new danger, against cargo that hates speed |
 | **The beams** | Two drones sweep Old Street with searchlights. You see the glow long before they see you | Hiding by flying gently |
-| **Drop-off** | The Lowtide clinic. An old man is listening to the wall with a screwdriver, counting. He looks at Dell a moment too long | First sight of Tobias Hask. Nobody names him |
+| **Drop-off** | The Lowtide clinic. An old man is listening to the wall with a screwdriver, counting. Beside him a tomato plant is growing under a lamp. He looks at Dell a moment too long | First sight of Tobias Hask. Nobody names him |
 
-**"It was four last month."** Sorrel times every flicker, because her patients fall when the lift does. It is five seconds now. Ascendant's figures still say under four.
+**"It was four last week."** Sorrel times every flicker, because her patients fall when the lift does. It is five seconds now. Ascendant's figures still say under four. This matches Act 1, where it grows by a second a week.
 
 **Ways down**
 
@@ -166,41 +166,44 @@ After the vault, police are checking cabs all over the Glassline.
 
 ## 8. Errands
 
-**Fare:** Old Marguerite. **When:** 14:00, rain. **Pay:** 1,000. **Target:** 9:30 from pickup.
+**Fare:** Old Marguerite. **When:** 14:00, rain. **Pay:** 1,000. **Target:** 10:00 from pickup.
 
 Three small errands and home for tea. She is 84. Every door she knocks on opens very politely.
 
 | Beat | What happens | Purpose |
 |---|---|---|
-| **Pickup** | Her flat, the one with the biscuit tin. Nana is on the radio, and for once she is careful | We know this address. Now it has a name |
-| **The florist** | She orders a wreath, and leaves the name blank for now | You never see what she does. You see who runs |
+| **Pickup** | Her flat, the one with the biscuit tin. Nana is on the radio, and for once she is careful. She suggests starting with the bingo: "It's downhill from there" | We know this address. Now it has a name, and the hint comes in time to use |
+| **The florist** | She collects a wreath. The card on it is blank | You never see what she does. You see who runs |
 | **The bingo hall** | She wins. The caller resigns | |
 | **The rehearsal hall** | She gives a trumpeter back his mouthpiece. It has a dent in it | Even the Choir is frightened |
 | **Hotter each time** | Heat starts at 15 after the first stop and 30 after the second. A patrol follows. Fly nicely and it leaves | The order is the puzzle |
 | **Varga** | On the way home a single police cab slides in beside you, close, and does not attack. **Checkpoint** | You expect a chase |
-| **The window** | Marguerite winds down the window. Six years ago a man from the lift company offered her a great deal of money to silence a Line 9 witness. She refused, and told him to run | The fourth piece, told to the one officer who will care |
+| **The window** | Marguerite winds down the window. Six years ago a man from the lift company offered her a great deal of money to silence a Line 9 witness. She refused, and told him to run. "I should have told somebody. I am telling you" | The fourth piece, told to the one officer who will care |
 | **Fifteen seconds** | Varga says nothing. Then she tells you that you have fifteen seconds, and she counts them. Heat 60 | Her doubt begins, and she still does her job |
 | **Escape** | Varga and one patrol. She always takes the exit you used last | First time you fly against her |
-| **Home** | Tea. Marguerite will not say who the witness was, only that he grew tomatoes | He is Hask |
+| **The memorial** | She asks to stop at the Line 9 memorial, and writes the card at last: Line 9. Hover for 12 seconds. No music, no meter. Dell works it out aloud: nobody pays to silence a man who saw nothing. Dell asks Nana if she heard. **The radio is silent** | Dell's first real doubt in six years, and the first crack in Nana |
+| **Home** | Marguerite will not say who the witness was, only that he grew tomatoes. Nana comes back on: "Bring yourself home, Dell." She does not mention it | He is Hask. Nana has something to hide |
 
-**The order matters.** Flying times only:
+**The order matters.** Flying times only, with the memorial and the way home:
 
 | Order | GPS route | With shortcuts |
 |---|---|---|
-| **Bingo, rehearsal, florist** | 11:18 | **5:34** |
-| Rehearsal, florist, bingo | 10:39 | 5:58 |
-| Florist, bingo, rehearsal | 12:13 | 6:02 |
-| Bingo, florist, rehearsal | 10:39 | 6:32 |
-| Rehearsal, bingo, florist | 12:13 | 6:40 |
-| Florist, rehearsal, bingo | 11:18 | 6:46 |
+| **Bingo, rehearsal, florist** | 11:17 | **5:38** |
+| Rehearsal, bingo, florist | 12:13 | 6:43 |
+| Florist, bingo, rehearsal | 13:09 | 6:51 |
+| Rehearsal, florist, bingo | 12:08 | 7:15 |
+| Bingo, florist, rehearsal | 11:35 | 7:21 |
+| Florist, rehearsal, bingo | 12:47 | 8:03 |
 
-The best order takes a rubbish chute between the first two stops. The GPS will never say so, but by now the player knows chutes. Nana gives a hint after the first stop.
+The best order takes a rubbish chute between the first two stops. The GPS will never say so, but by now the player knows chutes. Nana hints at it before you choose.
 
 - **Fails if:** caught, wrecked, or Marguerite bails out.
 - **Bonus:** Heat stays under 40 until Varga arrives, +150. She likes a driver nobody notices.
 - **Opens:** the third group of Line 9 Records, **Old Friends**.
 - **The window scene always plays.** It waits until nobody is chasing you, and lasts about 30 seconds. If you fly off, Varga simply keeps up.
-- **Her glare is separate.** You still have the assist for the escape: one unit backs off for 15 seconds. It works on the patrol. It does not work on Varga twice.
+- **Her glare is separate.** You still have the assist for the escape: one unit backs off for 15 seconds. It works on the patrol. It never works on Varga, who gave you your fifteen seconds because of what she heard.
+- **The memorial always plays.** It comes after the escape, so nothing can interrupt it. Tick, passengers and the radio station all stay quiet.
+- **The wreath is for Line 9.** Marguerite turned the job down and then told nobody for six years. That is her guilt, and why she finally speaks to Varga.
 
 **On paper**
 
@@ -208,7 +211,7 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 |---|---|---|
 | Errands | 4:00 flying and 24 seconds of stops. Heat 30 at worst | 9:40 on the GPS route. A bump after the second stop makes Heat 40, and a chase |
 | Varga | Heat 60, a 40-second search, or 20 hidden | Heat 70, 50 seconds, or 25 hidden |
-| Time | About 7:10 | About 12:30, past the target |
+| Time | About 8:00 | About 13:00, past the target |
 | Pay | 1,000 + 250 + 150 + 100, a tip up to 200, and 150 bonus: **1,850** at best | About 1,100, less repairs |
 
 **Check in play:** this is the longest mission so far. If it drags, move the bingo hall before you cut a stop.
@@ -219,29 +222,29 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 
 | Beat | What happens | Purpose |
 |---|---|---|
-| **Pickup** | The Ledger Row service door. Benny is running a book on whether you exist | You are a folk hero, and he takes 10% |
+| **Pickup** | The Ledger Row service door. Benny is running a book on whether you exist. Dell is not laughing today, and he notices: "You've gone quiet. Quieter" | You are a folk hero, he takes 10%, and mission 8 has not been forgotten |
 | **The challenge** | Sergeant Tolliver arrives with six camera drones. Beat him down the Drop, on live broadcast, and he never saw you | The boss, and his weakness: an audience |
 | **The race** | Two laps of the Drop Circle, then fall. Twice more. Then across the Sump to the Sunken Station. **Checkpoint** | Everything about falling, at full speed |
-| **The splash** | A dead zone lies across the last stretch. You learned about those in mission 7. Tolliver is doing a roll | You win by knowing the bottom of the city |
+| **The splash** | You come out of the last fall side by side. A dead zone lies across the last stretch. You learned about those in mission 7. Tolliver is doing a roll, right beside you | You win by knowing the bottom of the city |
 | **His word** | Tolliver, wet, on every screen in the city, keeps his promise. He never saw you | He is vain, and he is honest |
 | **Everyone else did** | The Foreman never promised anything. Heat 40, three drones. **Checkpoint** | Winning has a price |
 | **Hide** | The first smog bank. Go in slowly or it opens behind you | Hiding at the bottom |
 | **Drop-off** | The Lowtide dock. Benny has won a fortune, and cannot open his eyes | |
-| **After** | Story pictures: Dell's cab on every billboard. Children waving. Nana counting the money and not smiling. The last picture is Ascendant's new advert, for a Lift Renewal Programme. The city in it is coloured in only at the top | The end of Act 2 |
+| **After** | Story pictures: Dell's cab on every billboard. Children waving. Nana counting the money and not smiling. A cleaner emptying the bin in a grand office, beside a man at a window, seen from behind. The last picture is Ascendant's new advert: "Lift Renewal Programme. Phase One." The city in it is coloured in only at the top | The end of Act 2. The cleaner is Ada and the man is Roe. Nobody names them |
 
 **How Tolliver flies**
 
 | | |
 |---|---|
-| **Speed** | 5% faster than your own top speed, whatever you fly. A better cab makes a faster race, not an easier one |
-| **His line** | The outside of every lap, because that is where the cameras are |
-| **His roll** | 1.5 seconds before every fall and every pass. That is your moment |
+| **Speed** | 8% faster than your own top speed, whatever you fly. A better cab makes a faster race, not an easier one |
+| **His line** | A little wide on every lap, because that is where the cameras are |
+| **His roll** | 1.5 seconds before the first two falls and every pass. That is your moment. He saves the third for the last stretch, where everyone is watching |
 | **Ahead by 150 m** | He slows down and waves |
-| **Behind you** | He gets no secret help beyond the usual [catching up](14-traffic-police-and-gps.md#playing-fair) |
+| **More than 1 second behind** | He stops playing and flies at his interceptor's real top speed, 320 km/h. No cheating, and it brings him level for the last stretch |
 | **The dead zone** | He always ends up in the water, and loses 4 seconds |
 
 - **Fails if:** caught or wrecked, or Tolliver finishes first. He offers a rematch at once.
-- **Bonus:** win by 3 seconds, +200.
+- **Bonus:** no crashes during the race, +200.
 - **Opens:** the Drop lesson, **Follow That Famous Cab**, and the Comet goes on sale. Achievements: **Showboat** and **Regulars**.
 - **During the race** there is no Heat, no ID, and nobody else interferes. You must pass every ring, 40 metres wide. Miss one and it waits for you.
 - **Benny hates this.** Three hard drops cost him 36 mood. He cannot bail out in the middle of the Drop, so at 0 he faints, and there is no tip.
@@ -250,12 +253,13 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 
 | | You, flown well | Tolliver |
 |---|---|---|
-| Six laps, 4.8 km | 1:15 | 1:18. Faster, but the long way round |
-| Three falls, 2.4 km | 0:32 | 0:37, with three rolls |
-| The Sump, 860 m in smog | 0:19 | 0:23, with a swim |
-| **Finish** | **2:06** | **2:18** |
+| Six laps, 4.8 km | 1:15 | 1:12. Faster, but a little wide |
+| Three falls, 2.4 km | 0:32 | 0:35, with two rolls |
+| **Into the last stretch** | **1:47** | **1:47** |
+| The Sump, 860 m in smog | 0:19 | 0:23, with a roll and a swim |
+| **Finish** | **2:06** | **2:10** |
 
-So you can afford about three crashes, or one missed ring. Diving instead of a hard drop costs about 9 seconds each time, so nobody wins by diving.
+So a clean race wins by about 4 seconds, and one crash still wins. More than that and you need him to stop and wave, which he does. Diving instead of a hard drop costs about 9 seconds each time, so nobody wins by diving.
 
 | | Quick | Slow |
 |---|---|---|
@@ -263,7 +267,7 @@ So you can afford about three crashes, or one missed ring. Diving instead of a h
 | Time | About 3:30 | About 4:40, with no rematch |
 | Pay | 1,200 + 300 + 180 + 120, a tip of about 130, and 200 bonus: **2,130** at best | About 1,300, less repairs |
 
-**Check in play:** the last straight. If players are always ahead before the dead zone, the joke is wasted, so make Tolliver faster in the laps.
+**Check in play:** the last stretch. Tolliver must be beside you or just ahead when he hits the dead zone. If he falls in behind you, nobody sees the joke.
 
 ## What the act adds up to
 
@@ -271,23 +275,37 @@ So you can afford about three crashes, or one missed ring. Diving instead of a h
 |---|---|
 | **Base pay** | 5,200 |
 | **At best** | 9,580 |
-| **Flying and talking** | About 25 minutes if all goes well, and 35 if not |
+| **Flying and talking** | About 26 minutes if all goes well, and 36 if not |
 | **New places** | The Sump, and nothing in the Halo |
-| **New faces** | Sixpence, Father Grin, Dr. Sorrel, Marguerite, Tolliver, Hettie and Teddy. Glimpsed: Nobody, Pell and Hask |
+| **New faces** | Sixpence, Father Grin, Dr. Sorrel, Marguerite, Tolliver, Hettie and Teddy. Glimpsed: Nobody, Pell, Hask, Ada and Roe |
 
-## Invented here, and worth a second look
+## Changed after the first review
 
-None of this was in the earlier docs. Each could still be changed cheaply, because no lines are written yet.
+- **Dell reacts to the bribe.** A quiet stop at the Line 9 memorial in mission 8, and Nana goes silent on the radio.
+- **The wreath is for Line 9.** The card stays blank until the memorial.
+- **"It was four last week."** Sorrel now agrees with Act 1.
+- **Hask has a tomato plant** under a lamp in mission 7, so it can be linked to Marguerite's witness.
+- **Tolliver is level at the dead zone.** He is a little faster, flies less wide, and saves his last roll for it.
+- **The race bonus is for no crashes,** not for winning by 3 seconds.
+- **Pell stays hidden at the second check** because Grin says he is in mourning.
+- **The confession is 40 seconds,** down from 55, in three short parts.
+- **Nana's hint about the order** comes at pickup.
+- **Marguerite's glare never works on Varga.**
+- **The advert says "Phase One".**
+- **Ada empties Roe's bin** in the closing pictures.
 
-- **Sixpence sets off the alarm by being proud.** It is a toy, so it plays a tune when it does well. Nobody is to blame, and it is funny once.
-- **The man who confesses is Councillor Pell.** His hood stays up and nobody names him. Players who know his voice get a reward in mission 12, when he is the passenger.
-- **Hask is seen in mission 7.** He is the old man counting flickers in the clinic. Nobody names him until Act 3.
-- **Hask is the witness Marguerite refused to silence.** She told him to run, which is why he has been hiding in the Sump for six years.
-- **Marguerite tells Varga about the bribe herself.** It is what makes Varga start to doubt the file, and it gives Varga a scene in Act 2.
-- **Tolliver keeps his word.** He is vain and honest. The Foreman is polite and is not.
-- **The flicker keeps growing.** Three seconds, then four in Act 1, and five by mission 7.
-- **Marguerite gets a ride home.** The earlier plan ended at the rehearsal hall. The extra journey gives her story somewhere to be told.
-- **Father Grin gives the money back.** He asks Dell to post the collection through the staff doors in the Gorge.
+## Agreed ideas
+
+New in this act, and approved:
+
+- Sixpence sets off the alarm by being proud.
+- The man who confesses is Councillor Pell, and nobody names him until mission 12.
+- Hask is seen in mission 7. He is the witness Marguerite refused to silence.
+- Marguerite tells Varga about the bribe herself, which starts Varga's doubt.
+- Tolliver keeps his word. The Foreman does not.
+- The flicker grows by a second a week: three, four, five.
+- Marguerite gets a ride home.
+- Father Grin gives the money back.
 
 ## Still to write
 

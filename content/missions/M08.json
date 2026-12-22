@@ -3,7 +3,7 @@
  "title": "Errands",
  "fare": "marguerite",
  "base_pay": 1000,
- "target_time_s": 570,
+ "target_time_s": 600,
  "start": {
   "place": "marguerites_flat",
   "heat": 0,
@@ -81,6 +81,19 @@
     "hiding_shade_03"
    ],
    "suggest_after_s": 20
+  },
+  {
+   "id": "to_memorial",
+   "type": "reach",
+   "place": "memorial"
+  },
+  {
+   "id": "wreath",
+   "type": "stop",
+   "place": "memorial",
+   "hold_s": 12,
+   "waits_for_calm": true,
+   "quiet": true
   },
   {
    "id": "to_flat",

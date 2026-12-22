@@ -126,8 +126,8 @@
   }
  ],
  "bonus": {
-  "type": "win_by",
-  "seconds": 3,
+  "type": "no_crash",
+  "during": "race",
   "reward": 200
  },
  "fail_if": [

@@ -15,9 +15,9 @@ def lead(s):
     m = re.match(r'\*\*(.+?)\*\*[ ,:.]*(.*)', s, re.S); return (name(m[1]), m[2]) if m else ('', s)
 parts = []
 text = DOC.read_text(encoding='utf-8'); top, *rest = re.split(r'^## ', text, flags=re.M)
-sections = [('The whole act', top.split('\n', 1)[1])] + [(s.split('\n', 1)[0], s.split('\n', 1)[1]) for s in rest if not s.startswith('Still to write')]
+sections = [('The whole act', top.split('\n', 1)[1])] + [(s.split('\n', 1)[0], s.split('\n', 1)[1]) for s in rest if not s.startswith(('Still to write', 'Agreed'))]
 for title, body in sections:
-    key = 'm' + title[0] if title[0].isdigit() else 'new' if title.startswith('Invented') else slug(title); items = []; blurb = ''; head = ''; was = ''
+    key = 'm' + title[0] if title[0].isdigit() else 'changed' if title.startswith('Changed') else slug(title); items = []; blurb = ''; head = ''; was = ''
     def put(kind, t, b='', why='', table=None): items.append(dict(id=f'{key}-{slug(t)}', name=t, kind=kind, brief=b[:1].upper() + b[1:], why=why, table=table or []))
     for kind, b in blocks(body):
         if kind == 'text':
@@ -30,18 +30,18 @@ for title, body in sections:
             else: blurb += '\n' + b
         elif kind == 'list':
             for l in b:
-                t, r = lead(l); put('idea' if title.startswith('Invented') else 'rule', t or l, r)
+                t, r = lead(l); put('idea' if title.startswith('Changed') else 'rule', t or l, r)
         elif b[0][0] == 'Beat':
             for r in b[1:]: put('beat', name(r[0]), r[1], r[2])
         elif was == 'text' and items and items[-1]['name'] == head and not items[-1]['table']: items[-1]['table'] = b
         else: put('numbers' if head.startswith('On paper') else 'choice', 'After the race' if was == 'text' and any(i['name'] == head for i in items) else head if was == 'text' and head else 'At a glance', table=b)
         was = kind
     parts.append(dict(title=title, blurb=blurb, items=items))
-order = lambda p: not p['title'].startswith('Invented')
+order = lambda p: not p['title'].startswith('Changed')
 parts.sort(key=order)
 sums = parts.pop(next(i for i, p in enumerate(parts) if p['title'].startswith('What the act'))); sums['items'][0]['name'] = 'What it adds up to'; parts[1]['items'] += sums['items']
 for p in parts:
-    if p['title'].startswith('Invented'): p.update(title='Decide first', blurb='New ideas that were not in the docs. Is each one right for your story? Changing one now is cheap, because no lines are written yet.')
+    if p['title'].startswith('Changed'): p.update(title='What changed', blurb='The fixes from your review. Your nine ideas are agreed, so they are not listed again.')
 ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
 (H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in parts) + '\n]\n', encoding='utf-8')
 print(len(ids), 'things,', len(parts), 'parts')

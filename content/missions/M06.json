@@ -55,7 +55,7 @@
   {
    "id": "confession",
    "type": "event",
-   "after_s": 6,
+   "after_s": 3,
    "waits_for_calm": true,
    "checks_at": [
     "gate_glassline_03",
