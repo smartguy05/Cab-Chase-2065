@@ -1,0 +1,47 @@
+"""Makes items.json for the Act 2 mission review page from docs/24-act-2-missions.md. Run: python3 review-site/missions/build.py"""
+import json, pathlib, re
+H = pathlib.Path(__file__).parent; DOC = H.parents[1] / 'docs/24-act-2-missions.md'
+plain = lambda s: re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', s).replace('`', '').strip()
+name = lambda s: plain(s).replace('**', '').strip(' .,:')
+slug = lambda s: re.sub(r'[^a-z0-9]+', '-', name(s).lower().replace('’', '').replace("'", '')).strip('-')[:40].strip('-')
+cells = lambda l: [plain(c) for c in l.strip().strip('|').split('|')]
+def blocks(text):
+    """Paragraphs, lists and tables, in order."""
+    for b in re.split(r'\n\s*\n', text.strip()):
+        L = b.split('\n')
+        yield ('table', [cells(L[0])] + [cells(l) for l in L[2:]]) if L[0].startswith('|') else ('list', [plain(l[2:]) for l in L]) if L[0].startswith('- ') else ('text', plain(' '.join(L)))
+def lead(s):
+    """Splits '**Bold start.** The rest' into a title and a body."""
+    m = re.match(r'\*\*(.+?)\*\*[ ,:.]*(.*)', s, re.S); return (name(m[1]), m[2]) if m else ('', s)
+parts = []
+text = DOC.read_text(encoding='utf-8'); top, *rest = re.split(r'^## ', text, flags=re.M)
+sections = [('The whole act', top.split('\n', 1)[1])] + [(s.split('\n', 1)[0], s.split('\n', 1)[1]) for s in rest if not s.startswith('Still to write')]
+for title, body in sections:
+    key = 'm' + title[0] if title[0].isdigit() else 'new' if title.startswith('Invented') else slug(title); items = []; blurb = ''; head = ''; was = ''
+    def put(kind, t, b='', why='', table=None): items.append(dict(id=f'{key}-{slug(t)}', name=t, kind=kind, brief=b[:1].upper() + b[1:], why=why, table=table or []))
+    for kind, b in blocks(body):
+        if kind == 'text':
+            if b.startswith('**To review it'): continue
+            if not blurb: blurb = b; continue
+            t, r = lead(b)
+            if t and r: put('point', t, r); head = t
+            elif t: head = t
+            elif items: items[-1]['after'] = (items[-1].get('after', '') + ' ' + b).strip()
+            else: blurb += '\n' + b
+        elif kind == 'list':
+            for l in b:
+                t, r = lead(l); put('idea' if title.startswith('Invented') else 'rule', t or l, r)
+        elif b[0][0] == 'Beat':
+            for r in b[1:]: put('beat', name(r[0]), r[1], r[2])
+        elif was == 'text' and items and items[-1]['name'] == head and not items[-1]['table']: items[-1]['table'] = b
+        else: put('numbers' if head.startswith('On paper') else 'choice', 'After the race' if was == 'text' and any(i['name'] == head for i in items) else head if was == 'text' and head else 'At a glance', table=b)
+        was = kind
+    parts.append(dict(title=title, blurb=blurb, items=items))
+order = lambda p: not p['title'].startswith('Invented')
+parts.sort(key=order)
+sums = parts.pop(next(i for i, p in enumerate(parts) if p['title'].startswith('What the act'))); sums['items'][0]['name'] = 'What it adds up to'; parts[1]['items'] += sums['items']
+for p in parts:
+    if p['title'].startswith('Invented'): p.update(title='Decide first', blurb='New ideas that were not in the docs. Is each one right for your story? Changing one now is cheap, because no lines are written yet.')
+ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
+(H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in parts) + '\n]\n', encoding='utf-8')
+print(len(ids), 'things,', len(parts), 'parts')

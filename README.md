@@ -31,6 +31,7 @@ You fly a cab for criminals in a city a thousand floors tall. Pick up the bad gu
 | [21 Side jobs](docs/21-side-jobs.md) | 33 job templates, cargo, and what gets offered |
 | [22 Act 1 script](docs/22-act-1-script.md) | Radio, GPS, Tick, police and passenger lines, and the first story pictures |
 | [23 Milestone 1 asset list](docs/23-milestone-1-assets.md) | Every model, picture, sound, song and voice to make for Act 1 |
+| [24 Act 2 missions](docs/24-act-2-missions.md) | Missions 5 to 9, step by step. No script yet |
 | [Game content](content/README.md) | The data files the game reads, and how to check them |
 
 **Review pages:** [round 2](review-site/round-2.html) covers only what is new or undecided. [Round 1](review-site/round-1.html) is a snapshot of the first draft. Both are records of what was reviewed, and the docs are newer.

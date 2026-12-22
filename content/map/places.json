@@ -2978,6 +2978,98 @@
    "floor": 226,
    "hiding": "crowd",
    "note": "Everyone dances slightly downhill"
+  },
+  {
+   "id": "dead_zone_sump_01",
+   "name": "Outfall dead zone",
+   "kind": "dead_zone",
+   "layer": "sump",
+   "district": null,
+   "x": -900,
+   "y": -150,
+   "floor": 11,
+   "across_m": 40
+  },
+  {
+   "id": "dead_zone_sump_02",
+   "name": "Drowned Mile dead zone",
+   "kind": "dead_zone",
+   "layer": "sump",
+   "district": null,
+   "x": -300,
+   "y": -25,
+   "floor": 8,
+   "across_m": 60
+  },
+  {
+   "id": "dead_zone_sump_03",
+   "name": "Old Street dead zone",
+   "kind": "dead_zone",
+   "layer": "sump",
+   "district": "old_street",
+   "x": 200,
+   "y": 175,
+   "floor": 7,
+   "across_m": 50
+  },
+  {
+   "id": "dead_zone_sump_04",
+   "name": "Station dead zone",
+   "kind": "dead_zone",
+   "layer": "sump",
+   "district": null,
+   "x": 250,
+   "y": -350,
+   "floor": 6,
+   "across_m": 80
+  },
+  {
+   "id": "hiding_sump_01",
+   "name": "Drowned Mile smog bank",
+   "kind": "hiding",
+   "layer": "sump",
+   "district": null,
+   "x": -520,
+   "y": -160,
+   "floor": 9,
+   "hiding": "smog_bank",
+   "note": "So thick you can hear it. Go in slowly or it opens up behind you"
+  },
+  {
+   "id": "hiding_sump_02",
+   "name": "Shop window, Old Street",
+   "kind": "hiding",
+   "layer": "sump",
+   "district": "old_street",
+   "x": 330,
+   "y": 240,
+   "floor": 8,
+   "hiding": "ledge",
+   "note": "A department store. The dummies are still dressed for the sales"
+  },
+  {
+   "id": "hiding_sump_03",
+   "name": "Sunken Station smog bank",
+   "kind": "hiding",
+   "layer": "sump",
+   "district": null,
+   "x": 560,
+   "y": -580,
+   "floor": 8,
+   "hiding": "smog_bank",
+   "note": "It pours out of the old ticket hall and never stops"
+  },
+  {
+   "id": "hiding_sump_04",
+   "name": "Platform canopy",
+   "kind": "hiding",
+   "layer": "sump",
+   "district": null,
+   "x": 420,
+   "y": -760,
+   "floor": 7,
+   "hiding": "ledge",
+   "note": "Half a roof, and a sign asking you to mind the gap"
   }
  ]
 }

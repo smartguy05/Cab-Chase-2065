@@ -1,0 +1,142 @@
+{
+ "id": "M09",
+ "title": "Showboat",
+ "fare": "benny",
+ "base_pay": 1200,
+ "target_time_s": 300,
+ "start": {
+  "place": "ledger_service_door",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "22:00",
+  "weather": "clear"
+ },
+ "after_stills": "S09_regulars",
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "ledger_service_door"
+  },
+  {
+   "id": "challenge",
+   "type": "event",
+   "after_s": 8,
+   "officer": "tolliver",
+   "police": {
+    "snake": 1
+   },
+   "police_mode": "talk"
+  },
+  {
+   "id": "to_line",
+   "type": "reach",
+   "place": "glassline_circle_n"
+  },
+  {
+   "id": "race",
+   "type": "race",
+   "rival": "tolliver",
+   "checkpoint": true,
+   "teaches": [
+    "the_drop"
+   ],
+   "spawn": {
+    "what": "camera_drones",
+    "count": 6
+   },
+   "course": [
+    {
+     "laps": 2,
+     "rings": [
+      "glassline_circle_n",
+      "glassline_circle_e",
+      "glassline_circle_s",
+      "glassline_circle_w"
+     ]
+    },
+    {
+     "fall_to": "drop_middles"
+    },
+    {
+     "laps": 2,
+     "rings": [
+      "middles_circle_n",
+      "middles_circle_e",
+      "middles_circle_s",
+      "middles_circle_w"
+     ]
+    },
+    {
+     "fall_to": "drop_shade"
+    },
+    {
+     "laps": 2,
+     "rings": [
+      "shade_circle_n",
+      "shade_circle_e",
+      "shade_circle_s",
+      "shade_circle_w"
+     ]
+    },
+    {
+     "fall_to": "drop_landing"
+    },
+    {
+     "finish": "sunken_station"
+    }
+   ]
+  },
+  {
+   "id": "splash",
+   "type": "event"
+  },
+  {
+   "id": "everyone",
+   "type": "event",
+   "after_s": 6,
+   "set_heat": 40,
+   "police": {
+    "drip": 3
+   },
+   "spawn_m": 250,
+   "checkpoint": true
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "hiding_sump_03",
+    "hiding_sump_04"
+   ],
+   "suggest_after_s": 15,
+   "teaches": [
+    "smog_banks"
+   ]
+  },
+  {
+   "id": "to_dock",
+   "type": "reach",
+   "place": "lowtide_dock"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "lowtide_dock"
+  }
+ ],
+ "bonus": {
+  "type": "win_by",
+  "seconds": 3,
+  "reward": 200
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "race_lost"
+ ],
+ "unlocks": [
+  "lesson:the_drop",
+  "cab:comet"
+ ]
+}

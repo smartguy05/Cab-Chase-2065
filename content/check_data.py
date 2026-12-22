@@ -57,12 +57,13 @@ need(sum(tune['experience']['rank_cost_per_rank'] * n for n in range(1, 20)) == 
 trips = {f"M{m['mission']:02d}" for m in load('map/mission_trips.json')['missions']}
 need(trips == set(missions), 'missions differ between the map and tuning')
 # Missions and their script
-STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver'}
+ACT1 = ['M01', 'M02', 'M03', 'M04']
+STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver', 'help'}
 TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|(after_s|heat_level|smooth):\d+|enters:\w+')
 net = load('map/routes.json'); PL = {p['id'] for p in load('map/places.json')['places']} | {p['id'] for p in net['points']}
 CAST = {v for f in RIDES for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe'}
 trip = {f"M{m['mission']:02d}": m for m in load('map/mission_trips.json')['missions']}
-count = 0; seen = set()
+count = 0; seen = set(); unwritten = []
 for path in sorted((H / 'missions').glob('*.json')):
     m = json.loads(path.read_text(encoding='utf-8')); i = m['id']; steps = [s['id'] for s in m['steps']]
     need(path.stem == i and i in missions, f'{path.name}: wrong ID')
@@ -74,17 +75,21 @@ for path in sorted((H / 'missions').glob('*.json')):
     need(any(s.get('checkpoint') for s in m['steps']), f'{i}: no checkpoint')
     for s in m['steps']:
         need(s['type'] in STEPS, f"{i}: unknown step type {s['type']}")
-        for p in [s.get('place'), s.get('gate')] + s.get('any_of', []) + s.get('suggest', []): need(p is None or p in PL, f"{i} {s['id']}: no place called {p}")
+        for p in [s.get('place'), s.get('gate')] + s.get('any_of', []) + s.get('suggest', []) + s.get('places', []) + s.get('checks_at', []) + [s.get('police_at')] + list(s.get('people_at', {}).values()) + [p for leg in s.get('course', []) for p in leg.get('rings', []) + [leg.get('fall_to'), leg.get('finish')]]: need(p is None or p in PL, f"{i} {s['id']}: no place called {p}")
         need(set(s.get('police', {})) <= set(tune['police']['units']), f"{i} {s['id']}: unknown police unit")
         need(s.get('spawn_m', 999) >= tune['police']['no_spawn_within_m'], f"{i} {s['id']}: police appear too close")
-    at = [m['start']['place']] + [s['place'] for s in m['steps'] if 'place' in s]; k = 0
+    at = [m['start']['place']] + [p for s in m['steps'] for p in s.get('places', [s.get('place')]) if p]; k = 0
     for p in at: k += k < len(trip[i]['stops']) and p == trip[i]['stops'][k]
     stops = [p for p in trip[i]['stops']]
     need(all(p in at for p in stops) and k == len(stops), f'{i}: stops differ from map/mission_trips.json')
-    lines = rows(f'script/{i}.csv')
+    ready = (H / f'script/{i}.csv').exists(); need(ready or i not in ACT1, f'{i}: no script')
+    if not ready: unwritten.append(i)
+    lines = rows(f'script/{i}.csv') if ready else []
     for s in m['steps']:
         for w in s.get('must_play', []): need(any(l['id'] == w and l['step'] == s['id'] and re.fullmatch(r'start|end|after_s:\d+', l['trigger']) for l in lines), f"{i} {s['id']}: {w} must play, but it is missing or depends on something that may not happen")
         need(set(s.get('people', [])) <= CAST and ('people' not in s or 'place' in s), f"{i} {s['id']}: unknown person, or nowhere to stand")
+        need(set(s.get('people_at', {})) <= CAST and s.get('officer') in (None, 'varga', 'tolliver') and s.get('police_mode') in (None, 'patrol', 'follow', 'scan', 'talk'), f"{i} {s['id']}: unknown person, officer or police mode")
+        need(set(s.get('spawn', {}).get('shut_lines', [])) <= {l['id'] for l in net['lines']}, f"{i} {s['id']}: shuts a route that does not exist")
         need('approach' not in s or s['approach']['unit'] in tune['police']['units'], f"{i} {s['id']}: unknown unit in approach")
     for l in lines:
         count += 1
@@ -134,7 +139,7 @@ hosts = {s['host']: s for s in radio['stations']}; ads = {a['voice'] for a in ra
 offences = {k.removesuffix('_per_s') for k in tune['heat']['offences']}
 GPS_VOICES = {f'gps_{v}' for v in ('standard', 'executive', 'night_shift', 'old_hand', 'budget')}
 riders = {p['id'] for p in fares['ordinary_passengers']}
-ACT1 = ['M01', 'M02', 'M03', 'M04']; SITUATIONS = ('roadblock', 'jam', 'fog', 'your_chase')
+SITUATIONS = ('roadblock', 'jam', 'fog', 'your_chase')
 FARE = {'greet', 'chase', 'hard_drop', 'crash', 'near_miss', 'escaped', 'mood_low', 'mood_high', 'arrived'}
 RULES = {  # part of the script: who may speak, which triggers
     'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase', 'clock:20:14'}),
@@ -229,7 +234,7 @@ for s in radio['stations']: need(set(s['songs']) <= set(tracks) and (not s['read
 for w in sorted(want - covered): bad.append(f'asset list: nothing covers {w}')
 print(f'{len(assets)} rows in the asset list, {len(tracks)} music prompts')
 print(f"{len(J)} side jobs")
-print(f"{len(list((H / 'missions').glob('*.json')))} missions, {count} lines of script")
+print(f"{len(list((H / 'missions').glob('*.json')))} missions, {count} lines of script" + (f". Still to script: {', '.join(unwritten)}" if unwritten else ''))
 print(f'{len(cabs)} cabs, {len(acc)} accessories, {len(fares["fares"])} fares, {len(fares["ordinary_passengers"])} ordinary passengers, {len(ach)} achievements')
 if bad: print('\nPROBLEMS\n' + '\n'.join('- ' + b for b in bad)); sys.exit(1)
 print('All checks passed.')

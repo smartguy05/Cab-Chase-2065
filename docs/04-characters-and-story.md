@@ -187,4 +187,4 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 
 ## Missions in detail
 
-Missions 1 to 4 are written out in the [Act 1 missions](20-act-1-missions.md) doc. Every other mission needs the same treatment before it is built.
+Missions 1 to 4 are written out in the [Act 1 missions](20-act-1-missions.md) doc, and 5 to 9 in the [Act 2 missions](24-act-2-missions.md) doc. Every other mission needs the same treatment before it is built.

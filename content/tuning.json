@@ -675,5 +675,34 @@
   "tick_quiet_while_hiding": [
    "no_lights"
   ]
+ },
+ "dead_zones": {
+  "lift_multiplier": 0.2,
+  "pull_ms2": 8,
+  "tall_m": 60,
+  "seen_from_m": 100,
+  "stabiliser": -0.8
+ },
+ "freight_lift": {
+  "arrives_within_s": 10,
+  "opens_within_m": 30,
+  "doors_shut_after_s": 3,
+  "speed_ms": 12.5,
+  "seen_entering_m": 100,
+  "waiting_units": 1
+ },
+ "help_stop": {
+  "hover_m": 6,
+  "hold_s": 6,
+  "refused_beyond_m": 150
+ },
+ "race": {
+  "rival_speed_share": 1.05,
+  "ring_width_m": 40,
+  "show_off_when_ahead_m": 150,
+  "show_off_speed_share": 0.85,
+  "roll_s": 1.5,
+  "tracks_heat_and_id": false,
+  "can_bail_out": false
  }
 }

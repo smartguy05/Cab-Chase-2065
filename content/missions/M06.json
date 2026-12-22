@@ -1,0 +1,101 @@
+{
+ "id": "M06",
+ "title": "Sermon on the Move",
+ "fare": "father_grin",
+ "base_pay": 1000,
+ "target_time_s": 225,
+ "start": {
+  "place": "chapel_of_calm",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "08:40",
+  "weather": "clear"
+ },
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "chapel_of_calm"
+  },
+  {
+   "id": "check_1",
+   "type": "police_check",
+   "gate": "gate_glassline_04",
+   "police": {
+    "wrench": 2
+   },
+   "police_mode": "patrol",
+   "teaches": [
+    "police_check",
+    "assist"
+   ]
+  },
+  {
+   "id": "help_1",
+   "type": "help",
+   "place": "passenger_stop_glassline_03",
+   "what": "jump_start",
+   "optional": true
+  },
+  {
+   "id": "to_door",
+   "type": "reach",
+   "place": "ledger_service_door",
+   "people": [
+    "teddy"
+   ]
+  },
+  {
+   "id": "stranger",
+   "type": "stop",
+   "place": "ledger_service_door",
+   "hold_s": 6,
+   "checkpoint": true
+  },
+  {
+   "id": "confession",
+   "type": "event",
+   "after_s": 6,
+   "waits_for_calm": true,
+   "checks_at": [
+    "gate_glassline_03",
+    "gate_glassline_05"
+   ],
+   "show_checks": true
+  },
+  {
+   "id": "help_2",
+   "type": "help",
+   "place": "landmark_glassline_04",
+   "what": "climb_over",
+   "optional": true
+  },
+  {
+   "id": "check_2",
+   "type": "police_check",
+   "gate": "gate_glassline_05"
+  },
+  {
+   "id": "to_ledge",
+   "type": "reach",
+   "place": "billboard_ledge"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "billboard_ledge"
+  }
+ ],
+ "bonus": {
+  "type": "help_all",
+  "reward": 150
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "side_jobs:father_grin"
+ ]
+}
