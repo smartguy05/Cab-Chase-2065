@@ -54,7 +54,7 @@ def graph(official, mission=18):
             for s, t in ((p, q), (q, p))[:1 if e['one_way'] else 2]:
                 if e['official']: v = e['speed_kmh'] / 3.6
                 else: v = FREE[e['kind']][t['floor'] > s['floor'] + 3]
-                if v: g.setdefault(s['id'], []).append((t['id'], m / v + turn, m))
+                if v: g.setdefault(s['id'], []).append((t['id'], m / v + turn, m, e['id']))
     return g
 OFFICIAL = {i for e in net['lines'] if e['official'] for i in (e['from'], e['to'])} | {p['id'] for p in PT.values() if 'joins' in p}
 def route(g, a, b):
@@ -74,8 +74,8 @@ def route(g, a, b):
         if i in best: continue
         best[i] = 1
         if i in goal and (not end or t + goal[i] / 22 < end[0]): end = (t + goal[i] / 22, m + goal[i], used)
-        for j, w, length in g.get(i, []):
-            if j not in best: n += 1; heapq.heappush(q, (t + w, n, j, m + length, used + [j]))
+        for j, w, length, by in g.get(i, []):
+            if j not in best: n += 1; heapq.heappush(q, (t + w, n, j, m + length, used + [by]))
     return end
 
 for e in net['lines']:
@@ -90,7 +90,7 @@ off = graph(True)
 seen, todo = set(), ['noodle_heights_hub']
 while todo:
     i = todo.pop()
-    if i not in seen: seen.add(i); todo += [j for j, _, _ in off[i]]
+    if i not in seen: seen.add(i); todo += [j for j, *_ in off[i]]
 need(seen == set(off), f'official network is split: {sorted(set(off) - seen)}')
 touched = {i for e in net['lines'] for i in (e['from'], e['to'])}
 for p in PT: need(p in touched, f'{p} is not joined to anything')
@@ -112,7 +112,7 @@ for p in PT.values():
     if 'joins' in p:
         e = LINE.get(p['joins']); need(e and e['kind'] == 'lane', f"{p['id']} joins a lane that does not exist")
         if e: need(off_line(pos(p), *path(e)) < 2, f"{p['id']} is not on the lane it joins")
-KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'glassline middles shade sump', 'steam_vent': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles', 'garage': 'halo glassline middles shade sump'}
+KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'glassline middles shade sump', 'steam_vent': 'shade', 'crowd': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles', 'garage': 'halo glassline middles shade sump'}
 TYPES = {'laundry_run': 6, 'zigzag': 12, 'slot': 1.8, 'fork': 7, 'through_room': 3.5, 'chimney': 5, 'closing_gap': 4, 'street': 20, 'pipe': 12}
 PLACED = {'glassline', 'middles', 'shade'}  # layers whose district sheets are written
 hide = [p for p in places if p['kind'] == 'hiding']; finds = [p for p in places if p['kind'] == 'hidden']

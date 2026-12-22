@@ -2920,6 +2920,54 @@
    "floor": 262,
    "set": "records",
    "group": "inquiry"
+  },
+  {
+   "id": "hiding_shade_18",
+   "name": "Pump shift change",
+   "kind": "hiding",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 740,
+   "y": -570,
+   "floor": 240,
+   "hiding": "crowd",
+   "note": "Two hundred tired people and nobody looking up"
+  },
+  {
+   "id": "hiding_shade_19",
+   "name": "Rehearsal night",
+   "kind": "hiding",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 880,
+   "y": -380,
+   "floor": 232,
+   "hiding": "crowd",
+   "note": "The Choir has fans. They bring their own chairs"
+  },
+  {
+   "id": "hiding_shade_20",
+   "name": "Paper Tiger crowd",
+   "kind": "hiding",
+   "layer": "shade",
+   "district": "lantern_row",
+   "x": -390,
+   "y": -650,
+   "floor": 246,
+   "hiding": "crowd",
+   "note": "The queue never gets shorter, so you are doing them a favour"
+  },
+  {
+   "id": "hiding_shade_21",
+   "name": "Ballroom dance",
+   "kind": "hiding",
+   "layer": "shade",
+   "district": "slant",
+   "x": -640,
+   "y": 560,
+   "floor": 226,
+   "hiding": "crowd",
+   "note": "Everyone dances slightly downhill"
   }
  ]
 }

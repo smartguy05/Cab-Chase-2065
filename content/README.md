@@ -6,7 +6,8 @@ The numbers, words and places the game reads. Made in phase 1. How each file is 
 |---|---|
 | `cabs.csv`, `accessories.csv`, `fares.json`, `tuning.json`, `achievements.csv` | First draft |
 | `map/` | First draft. See the [city map](../docs/18-city-map.md) |
-| Missions, side jobs, script, radio | Not written yet |
+| `missions/`, `script/` | First draft of missions 1 to 4. See [Act 1 missions](../docs/20-act-1-missions.md) |
+| Side jobs, radio, GPS and other repeated lines | Not written yet |
 
 After any change, run both:
 

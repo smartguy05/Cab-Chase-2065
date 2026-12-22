@@ -137,21 +137,6 @@ Eighteen missions in four acts. Each early mission teaches one thing.
 
 **Ending choice:** broadcast the truth and stay an outlaw, or trade it quietly for Dell's name and licence. Both stop the Cut. Only the broadcast brings down Ascendant.
 
-## Example mission in detail: 3, The Withdrawal
+## Missions in detail
 
-This is the level of detail every mission needs before we build it. It is also the first mission to be built, because it uses the whole core loop.
-
-| Beat | What happens | Purpose |
-|---|---|---|
-| **Pickup** | Hover outside a bank in the Middles. An alarm rings. The Twins argue their way into the cab. Heat starts at 35 | Tension at rest |
-| **Quiet stretch** | Rejoin the lane. A patrol follows. About 8 seconds of lawful flying loses it | Tempt the player to stay calm |
-| **It goes wrong** | Anders drops a bag of cash and it bursts over the traffic. Heat jumps to 60 | The chase always happens |
-| **Chase** | Tangle Market. Two patrols and one interceptor. Three routes: through stalls, under the tram, or over the top | Route choice |
-| **The drop** | A rubbish chute into the Shade, dodging a compactor | Signature moment |
-| **Hide** | Three hiding places in Pipeworks. Astrid suggests going dark | Teach hiding |
-| **Drop-off** | Lantern Row. Pay is counted out, minus the bag Anders lost | Joke and reward |
-
-- **Fails if:** boxed in, wrecked, or the chute is missed three times.
-- **Base pay:** 800. **Target time:** 5:30.
-- **Bonus goal:** catch some of the falling cash, +150.
-- **Unlocks:** side jobs for the Understory, and the rubbish chutes lesson.
+Missions 1 to 4 are written out in the [Act 1 missions](20-act-1-missions.md) doc. Every other mission needs the same treatment before it is built.

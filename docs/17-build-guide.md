@@ -46,7 +46,8 @@ flowchart LR
 | Art guide | **To write, after the first art test** | Making final models |
 | Voice recipes | **Needs the audition** | Making final voices |
 | [City map](18-city-map.md) | First draft written, with [district sheets](19-district-sheets.md) for three layers | Phase 3 |
-| Missions 1, 2 and 4 in detail, and side job templates | **To write** | Phase 3 |
+| Missions 1 to 4 in detail | First draft written | Phase 3 |
+| Side job templates | **To write** | Phase 3 |
 | Script for Act 1 | **To write** | Phase 3 |
 | Two-player play areas | To write | Milestone 2 |
 | Acts 2 to 4 in detail | To write | Milestone 3 |
@@ -62,7 +63,7 @@ For milestone 1, in this order:
 | 1.1 | **[City map](18-city-map.md).** Draft done. All 13 districts placed, main lanes, routes between layers | Every mission's journey can be traced on it, and distances match the flight speeds |
 | 1.2 | **[Data files](../content/README.md).** Draft done. For cabs, accessories, fares and tuning numbers | They match the docs, and use the agreed formats |
 | 1.3 | **[District sheets](19-district-sheets.md).** Draft done. For the Middles, Glassline and Shade | Each has landmarks, routes, hiding places and hidden things placed |
-| 1.4 | **Mission sheets and files** for 1 to 4, and all side job templates | Each can be played through on paper with the Heat and ID numbers |
+| 1.4 | **[Mission sheets and files](20-act-1-missions.md)** for 1 to 4 (draft done), and all side job templates | Each can be played through on paper with the Heat and ID numbers |
 | 1.5 | **Script for Act 1,** including GPS lines and six radio stations | Read aloud from start to finish, and you laugh in the right places |
 | 1.6 | **Asset list** for milestone 1 | Every model, sound and picture phase 2 must make is on it |
 

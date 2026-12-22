@@ -181,7 +181,8 @@
    "left_alone_s": 60
   },
   "respray": -60,
-  "burned_start": 25
+  "burned_start": 25,
+  "tracked_from": "M02"
  },
  "senses": {
   "low_profile_range": {
@@ -235,6 +236,12 @@
    "within_m": 6,
    "seconds": 4,
    "empties_x": 2
+  },
+  "crowd": {
+   "arrive_below_kmh": 40,
+   "within_m": 20,
+   "must_be_dark": true,
+   "scatters_for_s": 20
   }
  },
  "police": {

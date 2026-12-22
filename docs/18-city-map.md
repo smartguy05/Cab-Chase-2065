@@ -10,7 +10,7 @@ Where everything is. First draft: positions are real and checked by a script, bu
 |---|---|
 | `content/map/districts.json` | Layers, and the size and place of 13 districts |
 | `content/map/routes.json` | 187 points joined by 299 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
-| `content/map/places.json` | 263 places: stops, garages, scanner gates, landmarks, hiding places, cameras, respray booths, passenger stops and hidden things |
+| `content/map/places.json` | 267 places: stops, garages, scanner gates, landmarks, hiding places, cameras, respray booths, passenger stops and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
 After any change, run `python3 content/map/check_map.py`. It checks the map and redraws the picture above and the district plans.

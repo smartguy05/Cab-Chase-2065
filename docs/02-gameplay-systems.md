@@ -166,6 +166,7 @@ stateDiagram-v2
 | Parking tower | Middles, Glassline | One exit |
 | Ledge or gantry, going dark | Everywhere below the Halo | Drones can see engine heat for the first 5 seconds |
 | Steam vent | Shade | Slowly damages the cab |
+| Crowd, going dark | Shade | Scatters if you arrive too fast |
 | Smog bank | Sump | You cannot see either |
 | Underneath a freight hauler | Glassline, Middles | You go where it goes |
 | Friendly garage | Unlocked through faction reputation | Costs marks |

@@ -1,0 +1,100 @@
+{
+ "id": "M04",
+ "title": "Heavy Load",
+ "fare": "big_lull",
+ "base_pay": 800,
+ "target_time_s": 270,
+ "start": {
+  "place": "lantern_row_club",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "23:00",
+  "weather": "clear"
+ },
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "lantern_row_club"
+  },
+  {
+   "id": "to_hall",
+   "type": "reach",
+   "place": "choir_hall",
+   "teaches": [
+    "weight"
+   ]
+  },
+  {
+   "id": "load",
+   "type": "stop",
+   "place": "choir_hall",
+   "hold_s": 8
+  },
+  {
+   "id": "flicker",
+   "type": "event",
+   "after_m": 250,
+   "lift": {
+    "multiplier": 0.2,
+    "seconds": 4,
+    "no_damage": true
+   }
+  },
+  {
+   "id": "tracker",
+   "type": "event",
+   "after_s": 6,
+   "set_heat": 60,
+   "police": {
+    "wrench": 2,
+    "snake": 1
+   },
+   "spawn_m": 300,
+   "checkpoint": true
+  },
+  {
+   "id": "chase",
+   "type": "survive",
+   "seconds": 25,
+   "teaches": [
+    "alleys",
+    "assist"
+   ]
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "hiding_shade_19",
+    "hiding_shade_03",
+    "hiding_shade_02"
+   ],
+   "suggest_after_s": 15
+  },
+  {
+   "id": "to_shelter",
+   "type": "reach",
+   "place": "shade_shelter"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "shade_shelter"
+  }
+ ],
+ "bonus": {
+  "type": "smooth_for",
+  "seconds": 45,
+  "reward": 150
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "records:night",
+  "side_jobs:brass_choir"
+ ]
+}

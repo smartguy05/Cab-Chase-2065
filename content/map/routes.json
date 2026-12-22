@@ -4420,7 +4420,11 @@
    "width_m": 5,
    "height_m": 5,
    "open": true,
-   "name": "Rubbish chute 1"
+   "name": "Rubbish chute 1",
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
   },
   {
    "id": "SHA_XX_L035",
@@ -4460,7 +4464,11 @@
    "width_m": 5,
    "height_m": 5,
    "open": true,
-   "name": "Rubbish chute 2"
+   "name": "Rubbish chute 2",
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
   },
   {
    "id": "SHA_LN_L005",
@@ -4500,7 +4508,11 @@
    "width_m": 5,
    "height_m": 5,
    "open": true,
-   "name": "Rubbish chute 3"
+   "name": "Rubbish chute 3",
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
   },
   {
    "id": "SHA_XX_L036",
@@ -4540,7 +4552,11 @@
    "width_m": 5,
    "height_m": 5,
    "open": true,
-   "name": "Rubbish chute 4"
+   "name": "Rubbish chute 4",
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
   },
   {
    "id": "SHA_XX_L037",
@@ -4580,7 +4596,11 @@
    "width_m": 5,
    "height_m": 5,
    "open": true,
-   "name": "Rubbish chute 5"
+   "name": "Rubbish chute 5",
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
   },
   {
    "id": "SHA_XX_L038",
@@ -4620,7 +4640,11 @@
    "width_m": 5,
    "height_m": 5,
    "open": true,
-   "name": "Rubbish chute 6"
+   "name": "Rubbish chute 6",
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
   },
   {
    "id": "SHA_PW_L007",
@@ -4660,7 +4684,11 @@
    "width_m": 5,
    "height_m": 5,
    "open": true,
-   "name": "Rubbish chute 7"
+   "name": "Rubbish chute 7",
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
   },
   {
    "id": "SHA_PW_L008",
@@ -4700,7 +4728,11 @@
    "width_m": 5,
    "height_m": 5,
    "open": true,
-   "name": "Rubbish chute 8"
+   "name": "Rubbish chute 8",
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
   },
   {
    "id": "SHA_XX_L039",

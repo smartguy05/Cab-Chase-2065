@@ -1,0 +1,36 @@
+id,speaker,step,trigger,text,direction
+M04_BIG_LULL_001,big_lull,pickup,start,You are the one the twins like.,"Deep, slow"
+M04_DELL_001,dell,pickup,start,I'm the one they paid.,Dry
+M04_TICK_001,tick,pickup,end,Please inform the passenger that the suspension is a shared resource.,Strained
+M04_BIG_LULL_002,big_lull,to_hall,start,We collect a machine from my rehearsal. We take it to the shelter. Nobody is hurt. It is a good day.,Content
+M04_BIG_LULL_003,big_lull,to_hall,smooth:20,"Low, slow, over the city, only the lamps know me.","Singing softly, unaware of it"
+M04_DELL_002,dell,to_hall,smooth:20,That's a good voice.,Surprised
+M04_BIG_LULL_004,big_lull,to_hall,smooth:20,You will tell nobody.,Instantly serious
+M04_DELL_003,dell,load,start,That's a lift regulator. That holds up a building.,Alarmed
+M04_BIG_LULL_005,big_lull,load,start,"Ascendant keeps twenty in a cupboard. The shelter has none, and it has begun to sag.",Reasonable
+M04_TICK_002,tick,load,end,Cargo weight recorded as considerable. Origin recorded as a cupboard.,Prim
+M04_DELL_004,dell,flicker,start,Lift's gone. Lift's gone. Hold on.,"Not joking, suddenly very fast"
+M04_DELL_005,dell,flicker,end,Four seconds.,Very quiet
+M04_BIG_LULL_006,big_lull,flicker,end,"It does this now. Every week, a little longer.",Low
+M04_DELL_006,dell,flicker,end,Four seconds is a long time.,To themself
+M04_TICK_003,tick,tracker,start,The machine is transmitting. I believe it is telling on us.,Whisper
+M04_VARGA_001,varga,tracker,start,"Cab on the Shade line, this is Inspector Varga. You are carrying stolen lift equipment. Put it down gently.","Calm, tired"
+M04_DELL_007,dell,tracker,start,It's for a shelter.,Before they can stop themself
+M04_VARGA_002,varga,tracker,start,I know that voice. Marrow.,A long pause in the middle
+M04_NANA_001,nana,tracker,start,"Radio off, Dell. Radio off now.",Sharp for the first time
+M04_BIG_LULL_007,big_lull,chase,start,Bring one beside us. I will move him.,Helpful
+M04_BIG_LULL_008,big_lull,chase,assist,Excuse me.,"Polite, then a crunch"
+M04_VARGA_003,varga,chase,after_s:25,"Two hundred and twelve people, Marrow, and you are flying again.",Cold
+M04_DELL_008,dell,chase,after_s:25,Somebody has to.,Through their teeth
+M04_BIG_LULL_009,big_lull,hide,start,In the crowd. They came to hear us sing. They will not tell.,Soft
+M04_TICK_004,tick,hide,end,Search abandoned. The transmitter has been sat on.,Relieved
+M04_BIG_LULL_010,big_lull,to_shelter,start,The Inspector knows you.,Careful
+M04_DELL_009,dell,to_shelter,start,She wrote the report.,Flat
+M04_BIG_LULL_011,big_lull,to_shelter,start,Was it true?,Gentle
+M04_DELL_010,dell,to_shelter,start,I used to be sure it was.,Quiet
+M04_BIG_LULL_012,big_lull,dropoff,end,Listen. It has stopped creaking.,Moved
+M04_TICK_005,tick,dropoff,end,"I appear to have recorded no charge for the cargo. A fault, I expect.",Embarrassed
+M04_NANA_002,nana,dropoff,end,Come home. I'll put the kettle on. We'll not talk about it.,Careful
+M04_BIG_LULL_013,big_lull,bonus,song_done,Now you have heard all of it. Four people have heard all of it.,Shy
+M04_VARGA_004,varga,fail,busted,"Go home, Marrow. Next time I won't be the one who comes.",Tired
+M04_BIG_LULL_014,big_lull,fail,wrecked,I can walk. I will carry it.,Patient
