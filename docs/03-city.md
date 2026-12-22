@@ -176,6 +176,8 @@ You can tell how far down you are by how much is being sold to you.
 
 **Why the Gorge?** The rich need cleaners, cooks, nannies and drivers within reach, but not within view. So the people who keep the Glassline and the Halo running live in one canyon, in small flats behind the boards. The adverts hide the homes from the towers, and the rent is cheap because the light never goes off.
 
+- **No two look alike.** Each business has its own medium, colours and layout: pop art, photographs, woodcut, clay, plain shapes. At most a third of them are built round a person's face, and neighbouring boards never show the same business.
+- **Fifteen businesses so far.** Nine also advertise on the [radio](08-radio-voice-and-sound.md). Six appear only on billboards, with their slogans in `content/billboards.json`: Krill! Krill! Krill!, Gently Used Limbs, Second Sky, Big Drop Lotto, Madame Static, and Windup and Sons Pets. First draft.
 - **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
 - **Words are kept separate from the pictures,** so they stay sharp and can be translated.
 - Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
