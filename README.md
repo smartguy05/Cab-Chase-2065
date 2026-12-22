@@ -2,7 +2,7 @@
 
 You fly a cab for criminals in a city a thousand floors tall. Pick up the bad guy, keep the police from working out who is in your back seat, and get away when they do.
 
-**Status:** planning. There is no code yet, and none gets written until the [ready-to-build checklist](docs/06-plan-and-decisions.md#ready-to-build-checklist) is complete.
+**Status:** planning. There is no code yet, The rules needed to build the game are written, and the [build guide](docs/17-build-guide.md) shows what is ready and what comes next.
 
 ## Documents
 
@@ -20,6 +20,11 @@ You fly a cab for criminals in a city a thousand floors tall. Pick up the bad gu
 | [10 Two players](docs/10-two-player.md) | Split-screen modes, including one player as the police |
 | [11 Flight feel](docs/11-flight-feel.md) | Speeds, turning, camera, crashes, sizes of streets and alleys |
 | [12 Voice casting](docs/12-voice-casting.md) | Which voice each character uses, and how it stays consistent |
+| [13 Systems reference](docs/13-systems-reference.md) | The exact rules and numbers |
+| [14 Traffic, police and GPS](docs/14-traffic-police-and-gps.md) | How the moving city behaves |
+| [15 Screens](docs/15-screens.md) | Every screen and what it does |
+| [16 Technical plan](docs/16-technical-plan.md) | Systems, data files, saves, speed budget |
+| [17 Build guide](docs/17-build-guide.md) | The four phases, their steps, and what is ready |
 
 **Review pages:** [round 2](review-site/round-2.html) covers only what is new or undecided. [Round 1](review-site/round-1.html) is a snapshot of the first draft. Both are records of what was reviewed, and the docs are newer.
 

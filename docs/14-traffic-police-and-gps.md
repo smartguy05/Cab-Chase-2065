@@ -1,0 +1,143 @@
+# 14 Traffic, police and GPS
+
+How the moving city works. All three systems share one map of routes.
+
+## The route network
+
+The city has a hidden network of points joined by lines. Traffic flies along it, the GPS searches it and the police plan with it.
+
+Each line stores:
+
+| Item | Example |
+|---|---|
+| Unique ID | `MID_NH_L014` |
+| Start and end points, with a curve | |
+| Kind | Lane, ramp, shaft, alley, chute, lift, tunnel |
+| **Official** | Yes or no. The GPS uses only official lines |
+| Direction | One way or both |
+| Speed limit | 110 km/h |
+| Width and height | 12 m × 8 m |
+| Layer and district | Middles, Noodle Heights |
+| Watched by | IDs of cameras and scanner gates |
+| Open or closed | Can change during play |
+
+**Rules:** official lines form one connected network, so the GPS can always find a way between any two open places. Every unofficial line starts and ends at an official one or another unofficial one. Nothing official enters the Sump.
+
+## Traffic
+
+| Distance from the player | What exists | Your computer | Steam Deck |
+|---|---|---|---|
+| Up to 150 m | Full vehicles that avoid you and can be hit | 80 | 40 |
+| 150–800 m | Simple vehicles that follow lines | 500 | 200 |
+| Beyond 800 m | Streams of lights only | As many as look good | Fewer |
+
+In split screen, each player gets half.
+
+**Behaviour:**
+
+- Keeps to its line and its speed, with small differences between drivers.
+- Leaves a two-second gap, and brakes for anything ahead.
+- Swerves and sounds its horn if you are within 1.5 seconds of hitting it.
+- After being hit, it wobbles, stops with hazard lights on, and is removed once out of sight.
+- Pulls aside for sirens.
+- Appears and disappears only out of view or beyond 800 m.
+- One vehicle in ten in the Middles is another cab, and one in twenty elsewhere above the Sump.
+
+## Police numbers
+
+**On patrol, within 1 km of the player, when nothing is wrong**
+
+| Halo | Glassline | Middles | Shade | Sump |
+|---|---|---|---|---|
+| 5 | 4 | 3 | 1 | 0 |
+
+**The most units chasing at once**
+
+| Level | Wrench | Snake | Drip | Stopper | Plunger | Extra |
+|---|---|---|---|---|---|---|
+| 1 | 1, following | | | | | |
+| 2 | 2 | | | | | |
+| 3 | 2 | 1 | 2 | | | |
+| 4 | 2 | 2 | 3 | 2 | | |
+| 5 | 2 | 2 | 4 | 2 | 1 | Varga or Tolliver |
+
+**Time for new units to arrive, in seconds**
+
+| Halo | Glassline | Middles | Shade | Sump |
+|---|---|---|---|---|
+| 8 | 12 | 20 | 35 | 60 |
+
+In the Sump, only drones come below level 5. Missions can replace any of these numbers.
+
+## Police units
+
+| Unit | Top speed | Turning rate | Size, m | Hits to disable |
+|---|---|---|---|---|
+| **Wrench** | 240 km/h | 80°/s | 2.4 × 2.0 × 5.2 | 3 |
+| **Snake** | 320 km/h | 68°/s | 2.2 × 1.7 × 6.0 | 2 |
+| **Drip** | 140 km/h | 180°/s | 0.8 × 0.5 × 0.8 | 1 |
+| **Stopper** | 60 km/h | 20°/s | 12 × 6 × 20 | Cannot be disabled |
+| **Plunger** | 200 km/h, dives at 110 m/s | 45°/s | 5 × 3 × 7 | 5 |
+
+A "hit" is a crash into something solid at over 80 km/h, or a passenger's assist. Disabled units drift down and stop.
+
+### What each one does
+
+**Wrench**
+1. *Patrol:* follows lanes, watches.
+2. *Follow* (level 1): stays 40 m behind for up to 20 seconds, then leaves if you behave.
+3. *Chase:* aims for where you will be in 1 second. Tries to get alongside, scan and nudge.
+4. *Box:* if another unit is within 50 m, one goes ahead and one stays behind.
+5. *Lost:* goes to where it last saw you, then searches outwards.
+
+**Snake**
+1. Joins from the side or ahead, never from directly behind.
+2. Builds speed on straights and tries one hard pass every 6 to 8 seconds.
+3. Overshoots corners tighter than its turn and needs 3 seconds to recover. This is its built-in weakness.
+4. Will not enter spaces under 6 m wide.
+
+**Drip**
+1. Used mostly during searches. Each takes a hiding place or side route near where you were last seen.
+2. Checks each for 4 seconds, then moves on.
+3. On finding you, it follows and calls the others, who need their arrival time to reach you.
+
+**Stopper**
+1. Placed at least 400 m ahead on your likely route, and visible from 200 m.
+2. Its net covers most of the opening. There is always at least one gap a Brick can fit through.
+3. Touching the net cuts your speed to 20 km/h for 2 seconds.
+
+**Plunger**
+1. Hovers 80 m above. Its shadow and a rising tone warn you for 2 seconds.
+2. Dives at where you were heading when the warning started. A boost or sharp turn escapes it.
+3. If it hits, you are pinned for 1.5 seconds. It then needs 8 seconds before trying again.
+
+**Varga** flies a Wrench with 260 km/h speed and always takes the exit you used last. **Tolliver** flies a Snake that recovers in 1.5 seconds, but shows off with a roll before each pass, which is your warning.
+
+## The Foreman
+
+Directs the units, one decision every second:
+
+- Shares sightings: what one unit sees, all know after 1 second.
+- Guesses your route by comparing your direction with nearby lines. Shortcuts you have used in this chase are more likely guesses.
+- Remembers each *kind* of hiding place you use in a job. The second time, drones go there first, and hiding no longer speeds up the search timer.
+
+## Playing fair
+
+- Units never appear within 250 m or in view.
+- Units further than 200 m away may fly up to 5% faster to catch up. None ever cheats beyond that.
+- At least one escape route is always open in every direction the police can chase you.
+- No more than two units attack in the same second.
+- Police obey the same collisions as you, and crash if you lead them into things.
+
+## GPS routes
+
+- Finds the quickest route on official, open lines, using speed limits and a 3 second cost for each turn.
+- **Off route** means more than 25 m from the ribbon for 3 seconds. A new route starts from the nearest official line ahead of you, within 90 degrees of the way you are facing if possible.
+- **No road data:** you are on an unofficial line, or more than 60 m from any official one.
+- **Directions** are spoken 8 seconds before a turn, and again 3 seconds before.
+- Closed roads are avoided only if the Police radio is fitted or the traffic report has been heard.
+- **Going into the Sump:** routes end at the last official point above it, then switch to the compass.
+
+## Lines each GPS voice needs
+
+Turn left, turn right, continue, climb to floor, descend to floor, slow down, arriving, arrived, new route, make a U-turn, no road data, no coverage, coverage restored, and off route (6 versions). Distances and floor numbers are recorded as separate pieces: 50, 100, 200, 300, 500 metres, 1 kilometre, and floors in tens.

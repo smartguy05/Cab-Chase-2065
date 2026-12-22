@@ -14,7 +14,7 @@
 | D8 | Can the player shoot? | No. Passengers and gadgets only |
 | D9 | Who is making it? | One person, as a hobby. Released only if it is really good and fun |
 | D10 | Which game engine? | Unreal Engine 5, if it passes a [test on your computer](09-art-production-and-steam.md#the-engine). If not, Godot 4 |
-| D11 | Prototype before the detail is finished? | No. The whole game is detailed before any code |
+| D11 | When does coding start? | Once everything the game systems need is specified. Story, missions and map continue alongside. (Changed from "detail the whole game first") |
 | D12 | How does the city open up? | One layer at a time as the story goes on |
 | D13 | What does driver rank unlock? | Four special accessories and one special cab, plus looks and conveniences |
 | D14 | Your computer and tools | Recorded in the [production doc](09-art-production-and-steam.md#your-computer) |
@@ -54,13 +54,13 @@ Also settled:
 | Risk | What we do about it |
 |---|---|
 | **A 5 km seamless city, 18 voiced missions, 7 cabs and split-screen modes is a lot for one person** | Reusable building kits, one district finished at a time, and an agreed order for what to cut |
-| **Detailing everything first means flying is not tested until late** | Write a flight sheet detailed enough to argue about, and make flying the very first thing built. Expect some docs to change afterwards |
+| **Story and game are made at the same time, and could drift apart** | Shared data files with fixed IDs, a checking script, and docs changed in the same commit as the code |
 | Engines usually load open worlds sideways, and this city is tall | Test loading straight up and down the Drop before building districts |
 | 3D flight in tight spaces is hard to control or makes people queasy | Self-levelling, steady camera, comfort settings |
 | Players get lost when up and down matter | GPS, floor counter, landmarks, and a strong colour and sound for each layer |
 | Heat and ID confuse people | Teach them in separate missions, and have Tick explain every change |
 | The Steam Deck cannot handle a 5 km city | Plan traffic, view distance and lighting for it from the start, and test at every milestone |
-| Unreal struggles on Ubuntu 26.04 or an 8 GB card, especially in split screen | Test it before the technical plan. Godot 4 is the fallback |
+| Unreal struggles on Ubuntu 26.04 or an 8 GB card, especially in split screen | Test it before anything else is built. Godot 4 is the fallback |
 | Much of a 5 km city feels empty or repeated | Keep districts close together, vary the building kits, put passengers and hidden things in between |
 | AI voices fall flat in emotional scenes | Audition early, and write lines that suit them |
 | AI tools whose licence forbids selling the result | Check each tool before making final assets, and record the source of every file |
@@ -68,35 +68,14 @@ Also settled:
 
 **Proposed order for cuts, if it gets too big:** radio songs per station, traffic vehicle types, side job variety, then the number of hidden things. Never the flying, the chases or the story missions.
 
-## Planning stages
+## The four phases
 
-**Stage 1: Foundations.** Done.
+1. **Story and world,** in the cloud.
+2. **Engine and assets,** on your computer, at the same time as phase 1.
+3. **Put it together** into a working game.
+4. **Final testing.**
 
-**Stage 2: Lock the big decisions.** Done, apart from the voice audition (D20).
-
-**Stage 3: Detail the whole game.** New documents, in this order:
-
-1. [Flight feel sheet](11-flight-feel.md): first draft written, waiting for review.
-2. City map: where all 13 districts sit, main lanes, shafts, and all six routes between layers.
-3. District sheets: landmarks, routes, hiding places, hidden things.
-4. Heat and ID walkthroughs: play out several missions on paper with the numbers.
-5. Police behaviour: what each unit does, moment to moment.
-6. GPS sheet: lane network, rerouting rules, lines for all five voices.
-7. Mission sheets: all 18, in the same form as the mission 3 example, plus six route lessons.
-8. Side job and ordinary passenger sheets: templates and variations.
-9. Character sheets: look, voice, sample lines.
-10. Economy and experience table: income, prices and rank across the whole game.
-11. Two-player sheet: rules, police vehicles and play areas.
-12. Screens: in-flight display, mini-map, job offer, job board, garage, map, settings, remapping.
-13. Full script: every spoken line with its ID, including radio news, traffic and adverts.
-14. Art guide and asset list.
-15. Sound and music list.
-
-**Stage 4: Technical plan.** Engine, systems, save data, Steam connection, asset pipeline between your computer and the repository.
-
-**Stage 5: Build.** Starts only when the checklist below is complete. Build order: flying, then one block of the Middles, then mission 3 from start to finish, then the rest.
-
-These can happen on your computer during stage 3, because they are not game code: the Unreal test, the [voice audition](12-voice-casting.md#audition), the music test and the first art test.
+The steps in each are in the [build guide](17-build-guide.md). The four phases are repeated for each milestone below, starting with Act 1.
 
 ## Milestones
 
@@ -111,33 +90,20 @@ Each one is a complete, playable game. Stopping after any of them is fine.
 | 5 | **Online** | The two-player modes over the internet |
 | 6 | **Reach goals** | Everything in the list below |
 
-The whole game is still detailed on paper before milestone 1 begins.
+## Before coding starts
 
-## Ready-to-build checklist
+- [ ] You have read and agreed the [systems reference](13-systems-reference.md), [police doc](14-traffic-police-and-gps.md), [screens](15-screens.md) and [technical plan](16-technical-plan.md)
+- [ ] The engine test is passed, and the version locked
+- [ ] The docs are merged into `main`
 
-No code starts until every box is ticked.
+What each later step needs is listed in the [build guide](17-build-guide.md#is-the-spec-ready).
+
+## Before anything is released
 
 - [ ] Voice audition passed (D20), and every voice recipe locked
-- [ ] Unreal test passed, or Godot chosen
-- [ ] Flight feel sheet approved (draft written)
-- [ ] City map and all 13 district sheets
-- [ ] Heat and ID numbers walked through on paper
-- [ ] All police units specified
-- [ ] GPS sheet
-- [ ] Two-player sheet
-- [ ] All 20 Line 9 Records written
-- [ ] All 18 mission sheets, 6 route lessons and side job templates
-- [ ] All character sheets
-- [ ] Economy and experience table balanced
-- [ ] All cabs, damage stages, upgrades and accessories specified
-- [ ] All 100 hidden things placed, and all 30 achievements specified
-- [ ] All screens sketched, including remapping
-- [ ] Full script written
-- [ ] Art guide agreed after the first art test
-- [ ] Radio, music and sound list
-- [ ] Every AI tool and voice has its licence checked
-- [ ] Technical plan
-- [ ] Agreed test for "is this fun?"
+- [ ] Every AI tool, voice, song and texture has its licence checked and recorded
+- [ ] Steam's current rules and Unreal's current licence read
+- [ ] Tested on Ubuntu, Steam Deck and Windows
 
 ## Reach goals
 

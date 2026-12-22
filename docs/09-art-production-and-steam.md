@@ -94,7 +94,7 @@ Not having an image generator is no loss. This art style needs clean, consistent
 | **Windows version from Linux** | Not officially | Yes | Not with its faster build type |
 | **Cost** | Free until $1 million in sales | Free, always | Free under $200,000 a year |
 
-**The test (before Stage 4, no game code):** install it, open one of Epic's free sample scenes, and check that:
+**The test (step 2.0 in the [build guide](17-build-guide.md)):** install it, open one of Epic's free sample scenes, and check that:
 
 1. the editor stays open for an hour without crashing
 2. a busy scene holds 60 frames a second at 1080p on medium settings

@@ -139,7 +139,7 @@ Eighteen missions in four acts. Each early mission teaches one thing.
 
 ## Example mission in detail: 3, The Withdrawal
 
-This is the level of detail every mission needs before we build it. It is also the suggested prototype, because it uses the whole core loop.
+This is the level of detail every mission needs before we build it. It is also the first mission to be built, because it uses the whole core loop.
 
 | Beat | What happens | Purpose |
 |---|---|---|

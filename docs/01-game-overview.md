@@ -62,4 +62,4 @@ Funny, grubby and fast. The criminals are colourful and the police are competent
 | GPS navigation, 10 radio stations, full voice acting | |
 | Steam features: achievements, cloud saves, controller support | |
 
-The whole game is detailed on paper before any code. When building starts, the first thing built is one mission in one small area, to prove the flying and chasing are fun. See the [plan](06-plan-and-decisions.md).
+Flying is built first, then chases and jobs, and each has to be fun before moving on. See the [build guide](17-build-guide.md).
