@@ -49,6 +49,7 @@ Several characters are dry and formal, so each has their own habits. Keep to the
 | **Astrid** | Short and exact | Corrects people. Never jokes on purpose |
 | **Madame Oriel** | Long and winding in conversation, with a sting at the end. Short when something happens | "My dear", manners, and other people's jewellery |
 | **Big Lull** | Very short and simple | States kind things as facts |
+| **Posy** | Quick and plain, two or three facts at a time | Judges people by how they treat the staff |
 | **The Foreman** | Polite announcements | Thanks people for things they have not done |
 
 **No asterisks or other marks in lines,** because they would show in subtitles and be read out by voice tools. Emphasis goes in the direction, as in: Stress “other”.

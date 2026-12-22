@@ -20,7 +20,15 @@
    "police": {
     "wrench": 1
    },
-   "police_mode": "patrol"
+   "police_mode": "patrol",
+   "people": [
+    "posy"
+   ],
+   "must_play": [
+    "M02_POSY_001",
+    "M02_POSY_002",
+    "M02_POSY_003"
+   ]
   },
   {
    "id": "pickup",

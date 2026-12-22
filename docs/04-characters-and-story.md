@@ -73,9 +73,15 @@ The cleaners, cooks, nannies, window crews and drivers of the Glassline and the 
 
 They are not a crime faction. They have no boss, and no reputation meter.
 
-**To be written by the story work.** Nothing below is a rule or a mission yet:
+**The first informant is Posy,** 26, who carries trays on the party terraces and lives ninety floors straight down, behind the boards. She is quick, low-voiced and never surprised. She works out what people have done from how they treat the staff.
 
-- **As informants:** who the police are watching, which gate is switched off tonight, which guest is leaving with somebody else's necklace. Mission 2 is a natural place to meet the first one.
+- **How they meet:** in mission 2 she waves Dell in at the terrace. Nana has known her for years.
+- **What she does there:** gives the truck times at the gate, warns that Oriel has taken something, and rings when the theft is found, before the police do.
+- **What she wants:** a lift home one night, because the lifts do not stop for staff. Dell owes her that. It has not been written yet.
+
+**Still to be written.** Nothing below is a rule or a mission yet:
+
+- **As informants:** who the police are watching, which gate is switched off tonight, which guest is leaving with somebody else's necklace.
 - **As passengers:** going home after a double shift, still in uniform, with one very good piece of gossip.
 - **As quiet help:** a window left open, a service lift held, a camera that needed dusting at exactly that moment.
 - **What they want back:** usually a lift home. Sometimes a favour that costs you something.

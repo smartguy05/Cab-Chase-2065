@@ -59,7 +59,7 @@ need(trips == set(missions), 'missions differ between the map and tuning')
 STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver'}
 TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|(after_s|heat_level|smooth):\d+|enters:\w+')
 net = load('map/routes.json'); PL = {p['id'] for p in load('map/places.json')['places']} | {p['id'] for p in net['points']}
-CAST = {v for f in fares['fares'] for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe'}
+CAST = {v for f in fares['fares'] for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe', 'posy'}
 trip = {f"M{m['mission']:02d}": m for m in load('map/mission_trips.json')['missions']}
 count = 0; seen = set()
 for path in sorted((H / 'missions').glob('*.json')):
@@ -83,6 +83,7 @@ for path in sorted((H / 'missions').glob('*.json')):
     lines = rows(f'script/{i}.csv')
     for s in m['steps']:
         for w in s.get('must_play', []): need(any(l['id'] == w and l['step'] == s['id'] and re.fullmatch(r'start|end|after_s:\d+', l['trigger']) for l in lines), f"{i} {s['id']}: {w} must play, but it is missing or depends on something that may not happen")
+        need(set(s.get('people', [])) <= CAST and ('people' not in s or 'place' in s), f"{i} {s['id']}: unknown person, or nowhere to stand")
         need('approach' not in s or s['approach']['unit'] in tune['police']['units'], f"{i} {s['id']}: unknown unit in approach")
     for l in lines:
         count += 1

@@ -124,6 +124,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `lift` | A temporary change to lift strength |
 | `suggest`, `suggest_after_s` | Hiding places marked if the player has not found one in time |
 | `approach` | At `at_s`, the nearest `unit` is sent to within `to_m` of the cab. If none is left, a new one arrives, never closer than police may appear |
+| `people` | Named characters standing at `place`, by voice ID. They are seen, but do not get in |
 | `must_play` | Lines the step waits for. It does not end until they have finished, and nothing may drop them |
 | `teaches` | Prompts to show if the player has not done this before |
 | `target_time_s` | Counted from the first pickup |

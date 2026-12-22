@@ -7,7 +7,7 @@ fares = load('fares.json'); names = {}
 for f in fares['fares'] + fares['ordinary_passengers']:
     for v in f.get('voices', [f['id']]): names[v] = f['name']
 names.update(astrid='Astrid', anders='Anders', benny='Benny', oriel='Madame Oriel', big_lull='Big Lull', nana='Nana', dell='Dell', tick='Tick', ozzie='Ozzie', foreman='The Foreman',
-    varga='Inspector Varga', ledger_news='Ledger FM', adstream='Adstream', uncle_bao='Uncle Bao', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host',
+    varga='Inspector Varga', posy='Posy', ledger_news='Ledger FM', adstream='Adstream', uncle_bao='Uncle Bao', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host',
     ad_ascendant='Ascendant advert', ad_halo_heights='Halo Heights advert', ad_gleam='Gleam advert', ad_lather_light='Lather and Light advert', ad_soft_landing='Soft Landing advert', ad_upward_academy='Upward Academy advert')
 names.update({f'gps_{v}': f"{v.replace('_', ' ').title()} GPS" for v in ('standard', 'executive', 'night_shift', 'old_hand', 'budget')})
 districts = {d['id']: d['name'] for d in load('map/districts.json')['districts']}

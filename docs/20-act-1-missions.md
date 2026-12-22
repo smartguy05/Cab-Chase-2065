@@ -93,15 +93,19 @@ There is no forced chase. The tension is one gate, one patrol and one very expen
 | Beat | What happens | Purpose |
 |---|---|---|
 | **Uptown** | Nana lends Dell a licence in the name of Philip, who has gone away by mission 3. First climb into the Glassline | The view. Give it a quiet minute |
+| **The tip** | Posy, who carries the trays, comes to the window. She gives Dell the truck times and warns them about the fare. Oriel comes out when she has finished | The first of [the help](04-characters-and-story.md#the-help). Shows that they hear everything |
 | **Pickup** | A party terrace. Oriel gets in as if leaving the opera. **Checkpoint** | |
 | **The lesson** | Tick explains ID. Oriel's jewels double it at gates | The second meter |
 | **The gate** | One scanner gate on the way home. Trucks pass through every 12 seconds | Three answers, below |
-| **The alarm** | They open the box. A patrol comes alongside to look | Distance, not speed |
+| **The alarm** | Posy rings first, then the police hear. They open the box. A patrol comes alongside to look | Distance, not speed |
 | **The Middles** | Down the ramp. Oriel's accent slips, once | She trusts Dell |
-| **Drop-off** | An old lady's flat. This is Marguerite, not named until mission 8 | A thread to pull later |
+| **Drop-off** | An old lady's flat. This is Marguerite, not named until mission 8. Posy rings, and wants a lift home one night | Two threads to pull later |
 
 - **Bonus:** no crashes at all, +150.
 - **Opens:** respray booths, and side jobs for the Velvet Table.
+
+- **Posy gives a fact, not an instruction.** She says when the trucks pass, and the player works out why it matters. Her talk comes before the clock starts, so it costs no time.
+- **Check in play:** from the terrace to the gate is only about 600 m, and there is a lot to say on the way. If the talk is still going at the gate, shorten it.
 
 **Three ways past the gate**
 
@@ -130,8 +134,12 @@ Doing everything the GPS says nearly loses it. That is the lesson, and nobody ha
 | to_oriel | start | Nana | Uptown job. Your licence stops at floor six hundred, so I've borrowed you a better one. Tonight you're called Philip. | Brisk |
 | to_oriel | start | Dell | Who's Philip? | Dry |
 | to_oriel | start | Nana | He won't be needing it before Thursday. | Warm |
+| to_oriel | start | Nana | Somebody will wave you in at the terrace. Listen to them. Nobody else up there does. | Serious for once |
 | to_oriel | enters:glassline | Ozzie | Feel that? Proper lift. It's like flying through butter. Expensive butter. | Wistful |
 | to_oriel | after s:60 | Tick | This layer is monitored by scanner gates. They are not interested in you. They are interested in who is behind you. | Prim |
+| to_oriel | end | Posy | Evening, Philip. I'm Posy, I do the trays. Nana said you'd look surprised. | Low and quick, at the cab window |
+| to_oriel | end | Posy | There's haulers through Sunset gate all night, one every twelve seconds. You didn't hear it from the trays. | Low, eyes on the party |
+| to_oriel | end | Posy | That's your lady now. She's thanked every one of us. They only do that when they've taken something. | Fond, stepping back |
 | pickup | start | Oriel | Good evening. Do drive as though nothing whatever has happened, and as though it happened to somebody else. | Silk |
 | pickup | end | Dell | Has something happened? | Dry |
 | pickup | end | Oriel | Not until they open the box, my dear, and they are still making speeches at it. | Pleased |
@@ -142,6 +150,7 @@ Doing everything the GPS says nearly loses it. That is the lesson, and nobody ha
 | cover | gate seen | Tick | Gate passed. Scanner reports a cab, a woman, and a very large amount of sparkle. | Wincing |
 | cover | flagged | Oriel | They only want to look at us. So pull over and be dull, or do not, and be interesting, which I find is always more expensive. | Calm |
 | cover | check ok | Foreman | Thank you, driver. Philip. Have a level evening. | Perfectly even |
+| alarm | start | Posy | Posy here. Speeches are done, and the Duchess has gone a very funny colour. | Low, on the radio, with a party behind |
 | alarm | start | Foreman | All units. An item has been removed from a party on the Glassline. Please look at everyone. | Perfectly even |
 | alarm | start | Oriel | Ah. They have opened the box. | Pleased |
 | tail | start | Nana | Patrol coming alongside for a look. Don't run, dear. Just don't be next to him. | Calm |
@@ -155,6 +164,9 @@ Doing everything the GPS says nearly loses it. That is the lesson, and nobody ha
 | to_marguerite | after s:15 | Dell | Didn't ask. | Gentle |
 | to_marguerite | after s:15 | Oriel | No. That is why I am telling you. | Accent back |
 | dropoff | end | Oriel | If anyone should enquire, I was at the opera all evening, and I cried at the end. | Silk |
+| dropoff | end | Posy | They've searched the guests, and they've searched the ice swan. Nobody asked us a thing. | On the radio, dry |
+| dropoff | end | Dell | What do I owe you? | Meaning it |
+| dropoff | end | Posy | A lift home, some night. I live ninety floors straight down, and the lifts don't stop for us. | Light, but tired |
 | dropoff | clean | Tick | Never identified. I find I am proud. Please do not itemise that. | Small voice |
 | dropoff | end | Dell | It's just driving. | To themself, not convinced |
 | fail | busted | Nana | She'll be out by Friday. She always is. You owe me a Philip. | Dry |
