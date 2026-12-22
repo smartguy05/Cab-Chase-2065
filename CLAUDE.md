@@ -34,6 +34,7 @@ Repeated for each milestone. The first is Act 1 only.
 | Missions, step by step | `docs/20-act-1-missions.md`, `content/missions/`, `content/script/` |
 | Side jobs | `docs/21-side-jobs.md`, `content/jobs.json` |
 | Radio, GPS and everyday lines | `docs/22-act-1-script.md`, `content/radio.json`, `content/script/` |
+| What to make for Act 1 | `docs/23-milestone-1-assets.md`, `content/assets.csv` |
 | Screens and controls | `docs/15-screens.md`, `docs/02-gameplay-systems.md` |
 | Architecture, data formats, saves, speed budget | `docs/16-technical-plan.md` |
 | Cabs and accessories | `docs/05-cabs-and-garage.md` |

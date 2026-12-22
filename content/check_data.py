@@ -178,6 +178,43 @@ for r in riders: need(len(set(have.get((r, 'ordinary'), []))) == 5, f'{r}: every
 need({v for v, k in have if k == 'gps'} == GPS_VOICES, 'a GPS voice is missing')
 need(len({tuple(sorted(have[v, 'gps'])) for v in GPS_VOICES if (v, 'gps') in have}) == 1, 'GPS voices do not all have the same lines')
 need(all(i in seen for i in radio['replay_in_garage']), 'a garage bulletin does not exist')
+# The asset list for milestone 1: everything the game data names must have a row
+assets = rows('assets.csv'); CABS_M1 = ('hackney', 'wasp', 'brick'); OPEN = ('middles', 'glassline', 'shade')
+need(len({a['id'] for a in assets}) == len(assets), 'two assets have the same ID')
+covered = {c for a in assets for c in a['covers'].split()}
+for a in assets:
+    need(re.fullmatch(r'[a-z]+(_[a-z0-9-]+)+', a['id']), f"asset {a['id']}: use the form type_name_part")
+    need(a['kind'] in ('model', 'picture', 'effect', 'sound', 'song', 'voice') and a['need'] in ('must', 'can wait', 'decide') and a['status'] in ('to make', 'started', 'done'), f"asset {a['id']}: unknown kind, need or status")
+    need(re.fullmatch(r'[23]\.(\d+|[A-E])', a['step']) and re.fullmatch(r'[1-9]\d*', a['count']), f"asset {a['id']}: bad step or count")
+    need(all(a[k].strip() for k in ('name', 'group', 'used_in', 'brief', 'tool', 'licence')), f"asset {a['id']}: something is empty")
+want = {f'{p}:{c}' for c in CABS_M1 for p in ('cab', 'damage', 'engine')} | {f'{p}:{l}' for l in OPEN for p in ('layer', 'ambient')}
+want |= {f"accessory:{a['id']}" for a in acc} | {f"police:{u}" for u in tune['police']['units']} | {f'siren:{u}' for u in ('wrench', 'snake', 'drip')}
+want |= {f"passenger:{p['id']}" for p in fares['ordinary_passengers']} | {f'cargo:{c}' for c in jobs['cargo']} | {f'mission:{m}' for m in ACT1}
+want |= {f"advertiser:{a['voice']}" for a in radio['advertisers']} | {f"station:{s['id']}" for s in radio['stations'] if s['ready']}
+want |= {f'character:{v}' for v in ('nana', 'ozzie', 'dell', 'tick')}
+for f in RIDES:
+    if f['first_mission'] in ACT1: want |= {f"portrait:{f['id']}"} | {f'character:{v}' for v in f['voices']}
+for p in load('map/places.json')['places']:
+    if p['layer'] not in OPEN: continue
+    k = p['kind']
+    want.add(f"{k}:{p['set' if k == 'hidden' else 'hiding']}" if k in ('hidden', 'hiding') else f"kind:{k}" if k in ('camera', 'scanner_gate', 'respray_booth', 'passenger_stop') else f"place:{p['id']}")
+for l in net['lines']:
+    if l['id'][:3] in ('MID', 'GLA', 'SHA') and (l.get('type') or l['kind'] != 'alley'):
+        want.add('route:' + (l['id'] if l.get('type') == 'through_room' else l.get('type') or {'lift': 'freight_lift'}.get(l['kind'], l['kind'])))
+for m in ACT1:
+    for s in load(f'missions/{m}.json')['steps']:
+        for v in [s, *s.values()]:
+            if isinstance(v, dict) and 'what' in v: want.add(f"spawn:{v['what']}")
+later = {i for i, j in J.items() if j['opens_after'] not in ACT1}; said = {}
+for n in (*ACT1, 'jobs', 'common', 'passengers', 'radio', 'gps', 'gps_numbers'):
+    for l in rows(f'script/{n}.csv'):
+        if n != 'jobs' or l['id'][:3] not in later: said[l['speaker']] = said.get(l['speaker'], 0) + 1
+numbers = said.pop('all_gps')
+for v, n in said.items():
+    want.add(f'speaker:{v}'); n = n + numbers if v in GPS_VOICES else n * 2 if v == 'dell' else n  # Dell has two voices to choose from
+    need(any(f'speaker:{v}' in a['covers'].split() and int(a['count']) == n for a in assets), f'asset list: {v} should have {n} recordings')
+for w in sorted(want - covered): bad.append(f'asset list: nothing covers {w}')
+print(f'{len(assets)} rows in the asset list')
 print(f"{len(J)} side jobs")
 print(f"{len(list((H / 'missions').glob('*.json')))} missions, {count} lines of script")
 print(f'{len(cabs)} cabs, {len(acc)} accessories, {len(fares["fares"])} fares, {len(fares["ordinary_passengers"])} ordinary passengers, {len(ach)} achievements')

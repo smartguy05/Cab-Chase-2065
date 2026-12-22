@@ -137,9 +137,11 @@ This is a summary, not legal advice. It comes from Epic's announcements and chan
 - **Scale:** 1 unit is 1 metre, everywhere.
 - **Keep the originals.** Blender files and full-quality audio are saved as well as the exported versions.
 - **Large files** do not belong in ordinary Git. Decide on Git LFS or a separate backup before the first model is made.
-- **Every asset has a row** in an asset list: name, status, source tool, licence, where it is used.
+- **Every asset has a row** in the [asset list](23-milestone-1-assets.md), `content/assets.csv`: name, status, source tool, licence, where it is used.
 
 ## What needs making
+
+This is the whole game. For Act 1, see the [milestone 1 asset list](23-milestone-1-assets.md).
 
 | Asset | Count | Notes |
 |---|---|---|
