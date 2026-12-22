@@ -146,7 +146,7 @@ This is a summary, not legal advice. It comes from Epic's announcements and chan
 | Player cabs | 7 | Each with damage for six areas, paintable, with roof signs |
 | Police units | 5 | Wrench, Snake, Drip, Stopper, Plunger |
 | Named officers' vehicles | 2 | Varga, Tolliver |
-| Traffic vehicles | 12 | Shared parts, many colours |
+| Traffic vehicles | 12 | Shared parts, many colours. First drafts of three: Lancet and Vesper for the Glassline, Diadem for the Halo, in `tools/vehicles/highline/` |
 | Characters | 21 | 4 crew, 13 for the 12 fares (the Twins are two), 4 opposition. Tick and the Foreman are screens or objects |
 | Ordinary passengers | 8 | Shared bodies with swapped heads and clothes |
 | Landmarks | 13 or more | At least one for each district |

@@ -1,0 +1,18 @@
+{
+  "id": "vesper",
+  "name": "Vesper",
+  "kind": "traffic",
+  "size_m": [
+    3.34,
+    1.93,
+    5.4
+  ],
+  "model": "vesper.glb",
+  "simple_model": "vesper_simple.glb",
+  "layers": [
+    "glassline"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}
