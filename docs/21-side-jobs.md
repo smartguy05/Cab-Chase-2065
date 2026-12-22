@@ -2,7 +2,7 @@
 
 27 templates, 18 of them for Act 1. The game fills each one with places, so one template gives many journeys. First draft, in `content/jobs.json` and `content/script/jobs.csv`.
 
-The map checker traces every possible journey and works out its pay, so nothing is offered that cannot be done.
+The map checker traces every journey and works out its pay. Errands are the exception: they have thousands of combinations of stops, so it checks one set of stops for each start and finish, and their distances and pay below are a sample.
 
 ## The six types
 
