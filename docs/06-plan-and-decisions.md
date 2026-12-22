@@ -34,6 +34,7 @@
 | D29 | What is the first finish line? | Act 1. See [milestones](#milestones) |
 | D30 | How fast should it run on the Steam Deck and in split screen? | 60 frames a second is the goal, and 30 is acceptable |
 | D31 | Does the Steam Deck have split screen? | No. The option is hidden there |
+| D32 | Can you see the ground from high up? | No. Fog always hides it until you drop into the Shade |
 
 Also settled:
 
@@ -48,6 +49,7 @@ Also settled:
 | # | Question | Recommendation | Why | Status |
 |---|---|---|---|---|
 | D20 | Are the installed voices good enough? | Run round 1 of the [audition](12-voice-casting.md#audition) before writing the full script | They read clearly but may not act well enough | Open, needs a test on your computer |
+| D33 | Can each player have their own monitor when the computer has two? | Yes, as an option beside normal split screen, if a trial works | Players cannot see each other's view, so hiding really works. It draws about twice as many pixels, and Unreal has no simple switch for it | Open, needs a trial before milestone 2 |
 
 **Assumed unless you say otherwise:** English voices, with all text kept separate so it can be translated later. Autosave with three save slots. Colour-blind, subtitle and reduced-motion options from the start. No blood, no strong swearing.
 

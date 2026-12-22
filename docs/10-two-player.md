@@ -23,7 +23,7 @@ One player drives a cab. The other is the police.
 - **Computer police stay mostly out of it,** so the chase belongs to the two players.
 - **Rounds can be uneven on purpose:** give the weaker player a head start, faster recharges or an extra accessory.
 
-**The split-screen problem.** Each player can see the other's half of the screen, so nobody can truly hide. Three answers:
+**The split-screen problem.** Each player can see the other's half of the screen, so nobody can truly hide. If the computer has two monitors, giving each player their own would solve it (decision D33, not tried yet). On one screen, there are three answers:
 
 1. The cabbie's half never shows the destination, floor number or district name. Those go to the controller's rumble and to short symbols learned at the start of a round.
 2. Knowing roughly where the cab is should not be enough. The cop still has to pick it out from the lookalikes and catch it.
