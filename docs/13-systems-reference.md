@@ -132,7 +132,8 @@ Everyone can buy other accessories from the start.
 - **Pickup:** hover within 6 m of the marker, under 10 km/h, for 1 second.
 - **Drop-off:** the same. Not possible during a pursuit, unless the mission says so.
 - **Passenger assist:** once per job.
-- **Target time** for side jobs: official route at lane speed, plus 10%.
+- **Target time** for side jobs: official route at lane speed, plus 10%. Rush jobs have their own limit.
+- **Types, cargo and what gets offered** are in the [side jobs doc](21-side-jobs.md).
 - **The job board** holds six offers and refreshes when you finish one or after 10 minutes.
 
 ## Checkpoints

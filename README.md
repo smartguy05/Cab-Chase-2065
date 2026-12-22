@@ -28,6 +28,7 @@ You fly a cab for criminals in a city a thousand floors tall. Pick up the bad gu
 | [18 City map](docs/18-city-map.md) | Where every district, lane and shortcut is |
 | [19 District sheets](docs/19-district-sheets.md) | Landmarks, alleys, hiding places and hidden things in nine districts |
 | [20 Act 1 missions](docs/20-act-1-missions.md) | Missions 1 to 4, step by step |
+| [21 Side jobs](docs/21-side-jobs.md) | 27 job templates, cargo, and what gets offered |
 | [Game content](content/README.md) | The data files the game reads, and how to check them |
 
 **Review pages:** [round 2](review-site/round-2.html) covers only what is new or undecided. [Round 1](review-site/round-1.html) is a snapshot of the first draft. Both are records of what was reviewed, and the docs are newer.

@@ -109,7 +109,9 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `fall` | You come out of the bottom of the chute or shaft |
 | `escape` | The search ends |
 | `lose_tail` | You stay `beyond_m` away for `seconds`, or `ends_after_s` runs out |
-| `survive` | `seconds` pass |
+| `survive` | `seconds` pass. With `while_heat_level`, the clock runs only at that level with police in sight |
+| `visit_all` | You have hovered `hold_s` at every one of `places`, in any order |
+| `load`, `deliver` | As `pickup` and `dropoff`, for cargo |
 | `event` | At once. With `after_s` or `after_m`, it waits that long into the journey first |
 | `keep_tail`, `collect`, `race`, `police_check`, `protect`, `choose`, `change_destination` | For later missions |
 
@@ -123,6 +125,8 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `suggest`, `suggest_after_s` | Hiding places marked if the player has not found one in time |
 | `teaches` | Prompts to show if the player has not done this before |
 | `target_time_s` | Counted from the first pickup |
+
+**Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
 
 **Script files:** one CSV for each mission in `content/script/`. `step` says when, with `any`, `fail` and `bonus` for lines not tied to one step. `trigger` says what sets it off: `start` and `end` play in order, and the others play if that thing happens. No line repeats in one attempt.
 
