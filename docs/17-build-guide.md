@@ -49,7 +49,7 @@ flowchart LR
 | Missions 1 to 4 in detail | First draft written | Phase 3 |
 | [Side job templates](21-side-jobs.md) | First draft written | Step 2.6 |
 | [Script for Act 1](22-act-1-script.md) | First draft written. Not read aloud | Phase 3 |
-| [Asset list for milestone 1](23-milestone-1-assets.md) | First draft written. Two questions open | Steps 2.A to 2.E, and 3.5 |
+| [Asset list for milestone 1](23-milestone-1-assets.md) | First draft written, with [music prompts](08-radio-voice-and-sound.md#making-the-music) | Steps 2.A to 2.E, and 3.5 |
 | Two-player play areas | To write | Milestone 2 |
 | Acts 2 to 4 in detail | To write | Milestone 3 |
 

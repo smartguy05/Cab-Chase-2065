@@ -82,6 +82,8 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/jobs.json` | Side job templates |
 | `content/script/*.csv` | Every spoken line |
 | `content/radio.json` | Stations, ranges, playlists, when each news piece plays |
+| `content/dell.json` | The looks and voices a player can choose for Dell |
+| `content/music.json` | Every piece of music and the prompt that makes it |
 | `content/map/districts.json` | Position and size of each district |
 | `content/map/routes.json` | The route network |
 | `content/map/mission_trips.json` | Provisional mission stops, only for checking the map |
@@ -169,7 +171,7 @@ The game loads its content as packs. Its own content is the first pack, and mods
 
 Three slots, plus an automatic save after every job, purchase and checkpoint.
 
-A save holds: format version, story progress, marks, experience, reputation, cabs with upgrades, paint and damage, accessories, open layers, discovered routes and hiding places, hidden things found, bulletins heard, achievements, statistics, clock and weather, and the current checkpoint. Settings and controls are stored separately for each computer.
+A save holds: format version, Dell's look and voice, story progress, marks, experience, reputation, cabs with upgrades, paint and damage, accessories, open layers, discovered routes and hiding places, hidden things found, bulletins heard, achievements, statistics, clock and weather, and the current checkpoint. Settings and controls are stored separately for each computer.
 
 Each save keeps the previous copy in case one is damaged. Older formats are upgraded when loaded.
 

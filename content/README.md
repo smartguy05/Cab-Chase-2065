@@ -10,6 +10,8 @@ The numbers, words and places the game reads. Made in phase 1. How each file is 
 | `jobs.json`, `script/jobs.csv` | First draft. See [side jobs](../docs/21-side-jobs.md) |
 | `billboards.json` | First draft. Businesses that advertise only on [billboards](../docs/03-city.md). The rest are in `radio.json` |
 | `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | First draft for Act 1. See the [Act 1 script](../docs/22-act-1-script.md) |
+| `dell.json` | First draft. Dell's looks and voices. See [new game](../docs/15-screens.md#starting-a-new-game) |
+| `music.json` | First draft for Act 1. Prompts for every track. See [making the music](../docs/08-radio-voice-and-sound.md#making-the-music) |
 | `assets.csv` | First draft for Act 1. See the [asset list](../docs/23-milestone-1-assets.md) |
 
 After any change, run both:

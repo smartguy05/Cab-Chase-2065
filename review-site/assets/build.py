@@ -25,7 +25,7 @@ BLURB = {
     'City sounds': 'Each layer has its own background.', 'Mission and screen sounds': 'Small sounds with a job to do.'}
 for r in rows: r['part'] = DECIDE if r['need'] == 'decide' else START if r['step'] in ('2.A', '2.B') or r['id'] == 'song_test' else r['group']
 KEYS = ('id', 'name', 'kind', 'step', 'need', 'count', 'used_in', 'brief', 'tool', 'licence', 'status')
-out = [{'title': t, 'blurb': b, 'items': [{k: r[k] for k in KEYS} for r in rows if r['part'] == t]} for t, b in BLURB.items()]
+out = [{'title': t, 'blurb': b, 'items': [{k: r[k] for k in KEYS} for r in rows if r['part'] == t]} for t, b in BLURB.items() if any(r['part'] == t for r in rows)]
 assert sum(len(p['items']) for p in out) == len(rows), 'a group has no description'
 (H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in out) + '\n]\n', encoding='utf-8')
 print(len(rows), 'rows,', len(out), 'parts')

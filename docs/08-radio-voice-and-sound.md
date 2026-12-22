@@ -90,6 +90,16 @@ That is 170 short pieces. The first 66 average about 6 seconds, so a break plays
 
 **Plan:** make the same three songs with Suno, Lyria and ACE-Step, one each for Noodle Heights 88, Lantern Bass and Halo Classical. Pick the winner by ear. Different stations can use different tools, which would also help them sound different.
 
+**The prompts** for Act 1 are in `content/music.json`: 51 tracks, each with a style, speed, key, length and any words. The music prompt page in `review-site/music/` words them for each tool. They name no real artists or songs. First draft, not tried in any tool.
+
+- **Singers are not characters.** If a singing voice sounds like somebody in the cast, make another. The one exception is Big Lull, who should sound like himself.
+- **Tramline never plays a song about falling.** Its host says so.
+- **No sirens or alarms in any song,** so nobody mistakes the radio for the police.
+- **Chase music** is three loops at the same speed and key. The game fades between them as Heat rises.
+- **The title screen and the garage have their own music.** In the garage, the radio takes over if the player turns it on.
+
+**Names change quickly.** As of December 2026, Google's pages mention newer Lyria models than this doc was written for, and Suno still had no public API. Check each tool's current model, price and terms before paying.
+
 Prices come from third-party reports, so check them before paying. Keep the receipt, date and prompt for every song.
 
 **DJ chatter is made with the voice tools on your computer.** Hosts have to say exact lines about what the player just did, so they use the same voice tools as everyone else.
