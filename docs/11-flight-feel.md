@@ -77,12 +77,27 @@ Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86
 |---|---|
 | **Self-levelling** | Returns to level 0.6 seconds after you let go |
 | **Wall glide** | Hits at under 20 degrees slide along the wall with a scrape |
-| **Lane pull** | A gentle nudge keeps you centred in a lane. Any real steering overrides it |
+| **Lane assist** | Locks you into a lane and follows its bends until you clearly steer out |
 | **Tuck** | Line up with a gap too narrow to fit flat, and the cab rolls onto its side by itself |
 | **Catch** | After a heavy hit, the cab steadies itself within a second |
 | **Collision warning** | Tells you when you are about to hit something, and from which side |
 
 Each can be set to full, light or off. Full is the default.
+
+### Lane assist
+
+First draft, not tested.
+
+- **Joining:** fly within 6 m of a lane, at its height and within 30 degrees of its direction, and the cab eases itself in over about a second. The edge lights brighten and the controller gives one soft click.
+- **Staying in:** let go of the stick and the cab holds the lane by itself, through bends, climbs and dips. No small corrections are needed.
+- **Moving about inside it:** a light push shifts you to one side, to look past traffic. Let go and you drift back to the middle.
+- **Leaving:** push the stick more than halfway for 0.4 seconds, in any direction. On a keyboard, hold the key that long. The lock lets go with a second click and does not grab you again for 2 seconds. Boosting, drifting or going dark also lets go at once.
+- **Junctions:** it follows your GPS route if you have one, and otherwise goes straight on. Steer towards another exit to take that one instead, which does not count as leaving.
+- **It only steers.** Speed, braking and avoiding traffic are still yours, and the collision warning still works.
+- **It never joins** the wrong way, a closed lane, or an alley, chute or shortcut. The Sump has no lanes, so it does nothing there.
+- **It means leaving a lane is always your choice,** so the Heat for it always feels fair.
+- **Light** holds you in the lane but does not pull you in from outside. **Off** leaves all the steering to you.
+- **In split screen** each player has their own setting.
 
 ### Collision warning
 

@@ -57,7 +57,15 @@
    "level_s": 0.6,
    "wall_glide_deg": 20,
    "steady_after_hit_s": 1,
-   "collision_warning_s": 1.5
+   "collision_warning_s": 1.5,
+   "lane_assist": {
+    "join_within_m": 6,
+    "join_within_deg": 30,
+    "ease_in_s": 1,
+    "leave_stick": 0.5,
+    "leave_hold_s": 0.4,
+    "rejoin_after_s": 2
+   }
   },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15
