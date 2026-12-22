@@ -59,7 +59,7 @@ Missions 1 to 4, step by step. First draft. The game reads `content/missions/` a
 | pickup | end | Dell | Two coats? | Flat |
 | pickup | end | Benny | I get cold. | Ticking faintly |
 | to_market | start | Benny | Tangle Market, then home. Floor four-eighty. And no drops, yeah? I've got a thing about heights. | Nervous |
-| to_market | after s:8 | Dell | You live on floor four hundred and eighty. | Dry |
+| to_market | after s:8 | Dell | You live four hundred and eighty floors up. | Dry |
 | to_market | after s:8 | Benny | I don't look down, do I? | Offended |
 | to_market | police near | Tick | Patrol ahead. Remain in lane, at lane speed, and look bored. | Quiet |
 | to_market | heat level:1 | Nana | You've picked up a friend, dear. Fly nicely and he'll get tired of you. | Calm |
@@ -92,7 +92,7 @@ There is no forced chase. The tension is one gate, one patrol and one very expen
 
 | Beat | What happens | Purpose |
 |---|---|---|
-| **Uptown** | Nana lends Dell a licence in the name of Philip, who never comes back for it. First climb into the Glassline | The view. Give it a quiet minute |
+| **Uptown** | Nana lends Dell a licence in the name of Philip, who has gone away by mission 3. First climb into the Glassline | The view. Give it a quiet minute |
 | **Pickup** | A party terrace. Oriel gets in as if leaving the opera. **Checkpoint** | |
 | **The lesson** | Tick explains ID. Oriel's jewels double it at gates | The second meter |
 | **The gate** | One scanner gate on the way home. Trucks pass through every 12 seconds | Three answers, below |
@@ -148,7 +148,7 @@ Doing everything the GPS says nearly loses it. That is the lesson, and nobody ha
 | tail | alongside | Tick | He is reading us. Increase the distance, or decrease the diamonds. | Tight |
 | tail | end | Dell | You're enjoying this. | Noticing |
 | tail | end | Oriel | My dear, so are you. | Kind |
-| any | crash | Oriel | That was a bump. I tip for silence, and I tip for smoothness, and that, I am sorry to say, was neither. | Cool |
+| any | crash | Oriel | That was a bump. I tip for smoothness. | Cool |
 | to_marguerite | start | Dell | This is the Middles. Who buys diamonds in the Middles? | Curious |
 | to_marguerite | start | Oriel | Nobody does. But an old lady of eighty-four looks after things for me, and one does not ask what she did before she took up baking. | Lower |
 | to_marguerite | after s:15 | Oriel | I was born under all this, you know. Down where it drips. | Accent slipping |
@@ -204,12 +204,13 @@ Even at Heat 80 there are never more than two patrols and one interceptor. Roadb
 
 | Step | When | Who | Line | How |
 |---|---|---|---|---|
+| pickup | start | Nana | It's the Twins today. And keep that licence, dear. Philip's gone away. | On the radio, brisk |
 | pickup | start | Astrid | Good afternoon. Tangle Market, then down. We are not in a hurry. | Calm, over an alarm bell |
 | pickup | start | Anders | WE ARE IN A HURRY. | Shouting, falling in |
 | pickup | start | Astrid | We are not in a hurry, because people in a hurry are looked at. | Flat |
 | quiet | start | Tick | The meter shows two passengers, five bags and one alarm bell. The bell appears to be in a bag. | Prim |
 | quiet | start | Dell | You brought the alarm with you? | Disbelief |
-| quiet | start | Anders | It was loud. | Proud |
+| quiet | start | Anders | It was loud. | Proud. Stress “loud” |
 | quiet | heat clear | Astrid | You see, Anders? Boring. It is a kind of armour. | Approving |
 | quiet | after s:15 | Anders | This one's not shut properly. | Curious |
 | bag | start | Astrid | That was the rent, Anders. | Flat |
@@ -220,7 +221,6 @@ Even at Heat 80 there are never more than two patrols and one interceptor. Roadb
 | chase | start | Astrid | Under the market there is a rubbish chute. Number seven. It leads to the Shade. | Precise |
 | chase | start | Dell | My licence doesn't go below three fifty. | Tense |
 | chase | start | Astrid | Your licence belongs to Philip. | Flat |
-| chase | start | Nana | Not any more. Philip's gone away, dear. Keep it. | On the radio, brisk |
 | chase | after s:20 | Anders | I'm helping! | Over a bang |
 | chase | after s:20 | Tick | He is not helping. I have added a surcharge for the help. | Prim |
 | chase | missed chute | Astrid | That was the chute. Behind us. Now. | Flat |
@@ -237,7 +237,7 @@ Even at Heat 80 there are never more than two patrols and one interceptor. Roadb
 | to_club | start | Dell | I flew trams. | After a pause |
 | to_club | start | Anders | Must've been boring. | Friendly |
 | to_club | start | Dell | It was the best job in the world. | Quiet |
-| dropoff | end | Astrid | Fifty-five thousand, less eleven that my brother gave to the public. Your fare is not affected. | Counting |
+| dropoff | end | Astrid | Fifty-five thousand, less the eleven thousand my brother gave to the public. Your fare is not affected. | Counting |
 | dropoff | end | Anders | They looked so happy, though. | Sincere |
 | dropoff | end | Astrid | You may call us again. I do not say that. Write it down. | Flat, warm underneath |
 | bonus | collect | Tick | Recovered: one banknote. Damp. | Prim |
@@ -258,7 +258,7 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 | **To rehearsal** | Fly smoothly for 20 seconds and he sings without noticing | Who he really is |
 | **Loading** | 8 seconds at the rehearsal hall, while the machine goes in | |
 | **The flicker** | 250 metres on, lift falls to a fifth for 4 seconds. The cab drops. It cannot hurt you | The whole story, in four seconds |
-| **The voice** | The machine has a tracker. Varga calls on the radio, and Dell answers. Nana orders the radio off, so from here Varga uses a patrol's loudhailer. **Checkpoint** | "I know that voice" |
+| **The voice** | The machine has a tracker. Varga calls on the radio, and Dell answers. Nana orders the radio off, so from here Varga uses a patrol's loudhailer. It is heard once, the first time a patrol is within 80 m after 10 seconds of the chase, and Dell answers under their breath. If no patrol gets that close, both lines are skipped. **Checkpoint** | "I know that voice" |
 | **Chase** | 25 seconds, heavy, in alleys. Two patrols, one interceptor. Lull can shove one away | Corners and the assist |
 | **Hide** | Lull sits on the tracker, and it stops. Then the crowd outside the rehearsal, the Organ, or steam | Why hiding can work at all |
 | **Drop-off** | The shelter stops creaking | A good deed, badly done |
@@ -305,8 +305,8 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 | chase | start | Big Lull | They have their lamps on. Good. You will see the light before it sees you. | Reassuring |
 | chase | start | Big Lull | Bring one beside us. I will move him. | Helpful |
 | chase | assist | Big Lull | Excuse me. | Polite, then a crunch |
-| chase | after s:25 | Varga | Two hundred and twelve people, Marrow, and you are flying again. | Over a patrol’s loudhailer. Cold |
-| chase | after s:25 | Dell | Somebody has to. | Through their teeth. Nobody hears but Lull |
+| chase | loudhailer | Varga | Two hundred and twelve people, Marrow, and you are flying again. | Over a patrol’s loudhailer. Cold |
+| chase | loudhailer | Dell | Somebody has to. | Through their teeth. Nobody hears but Lull |
 | hide | start | Tick | The transmitter has stopped. It has been sat on. | Relieved |
 | hide | start | Big Lull | Now, the crowd. They came to hear the Choir. They will not tell. | Soft |
 | hide | end | Tick | Search abandoned. The suspension would like it noted that it helped. | Strained |

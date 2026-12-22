@@ -57,7 +57,7 @@ trips = {f"M{m['mission']:02d}" for m in load('map/mission_trips.json')['mission
 need(trips == set(missions), 'missions differ between the map and tuning')
 # Missions and their script
 STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver'}
-TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|(after_s|heat_level|smooth):\d+|enters:\w+')
+TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|loudhailer|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|(after_s|heat_level|smooth):\d+|enters:\w+')
 net = load('map/routes.json'); PL = {p['id'] for p in load('map/places.json')['places']} | {p['id'] for p in net['points']}
 CAST = {v for f in fares['fares'] for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe'}
 trip = {f"M{m['mission']:02d}": m for m in load('map/mission_trips.json')['missions']}
@@ -162,6 +162,9 @@ for o in offences: need(have.get(('tick', 'heat'), []).count(o) >= 2, f'Tick has
 for f in fares['fares']:
     if f['side_jobs'] and f['first_mission'] in ACT1:
         for v in f['voices']: need(set(have.get((v, 'fare'), [])) == FARE, f'{v}: everyday lines are missing')
+for l in rows('script/common.csv') + rows('script/M02.csv'):
+    if l['speaker'] == 'oriel' and l['trigger'] in ('crash', 'hard_drop', 'near_miss'): need(len(l['text'].split()) <= 8, f"{l['id']}: too long for a split-second moment")
+need(all(o in offences for o in tune['dialogue']['tick_quiet_while_hiding']), 'unknown offence in tick_quiet_while_hiding')
 for r in riders: need(len(set(have.get((r, 'ordinary'), []))) == 5, f'{r}: everyday lines are missing')
 need({v for v, k in have if k == 'gps'} == GPS_VOICES, 'a GPS voice is missing')
 need(len({tuple(sorted(have[v, 'gps'])) for v in GPS_VOICES if (v, 'gps') in have}) == 1, 'GPS voices do not all have the same lines')

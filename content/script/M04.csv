@@ -21,8 +21,8 @@ M04_NANA_001,nana,tracker,start,"Radio off, Dell. Radio off now.",Sharp for the 
 M04_BIG_LULL_015,big_lull,chase,start,They have their lamps on. Good. You will see the light before it sees you.,Reassuring
 M04_BIG_LULL_007,big_lull,chase,start,Bring one beside us. I will move him.,Helpful
 M04_BIG_LULL_008,big_lull,chase,assist,Excuse me.,"Polite, then a crunch"
-M04_VARGA_003,varga,chase,after_s:25,"Two hundred and twelve people, Marrow, and you are flying again.",Over a patrol’s loudhailer. Cold
-M04_DELL_008,dell,chase,after_s:25,Somebody has to.,Through their teeth. Nobody hears but Lull
+M04_VARGA_003,varga,chase,loudhailer,"Two hundred and twelve people, Marrow, and you are flying again.",Over a patrol’s loudhailer. Cold
+M04_DELL_008,dell,chase,loudhailer,Somebody has to.,Through their teeth. Nobody hears but Lull
 M04_TICK_006,tick,hide,start,The transmitter has stopped. It has been sat on.,Relieved
 M04_BIG_LULL_009,big_lull,hide,start,"Now, the crowd. They came to hear the Choir. They will not tell.",Soft
 M04_TICK_004,tick,hide,end,Search abandoned. The suspension would like it noted that it helped.,Strained

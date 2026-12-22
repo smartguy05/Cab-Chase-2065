@@ -133,14 +133,14 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J13 | drive, ping | Tick | It has just told somebody where we are. | Tense |
 | J13 | drive, battery dead | Tick | The crate has stopped talking. I have rarely liked a crate more. | Relieved |
 | J14 | offer, start | Nana | The Twins are behind on their rent, so they're working it off by collecting everybody else's. Anders isn't allowed to hold it. | Dry |
-| J14 | offer, start | Nana | Rent round in the Shade. Three doors, one sensible twin. | Dry |
+| J14 | offer, start | Nana | Rent round in the Shade. The Twins are paying theirs off in legwork. | Dry |
 | J14 | stops, each | Astrid | Paid. Anders, do not touch it. | Counting |
 | J14 | stops, each | Anders | I gave that lady hers back. She has a cat. | Unashamed |
 | J14 | stops, last | Astrid | We have collected less than we began with. | Flat |
 | J15 | offer, start | Nana | Anders has left something ticking somewhere. They'd like to go back for it. | Alarmingly calm |
 | J15 | offer, start | Nana | The Twins need the Shade, quickly. I didn't ask why. Don't you either. | Alarmingly calm |
 | J15 | pickup, start | Astrid | Down. Quickly. By the wrong way. | Precise |
-| J15 | pickup, start | Anders | It's not a big one. | Small |
+| J15 | pickup, start | Anders | It's not a big one. | Small. Stress “big” |
 | J15 | dropoff, end | Anders | Oh, it was in my pocket. | Delighted |
 | J15 | fail, too late | Astrid | Listen. That was our kitchen. | After a distant thud |
 | J16 | offer, start | Nana | Big Lull is collecting for the Choir. He asks once. People pay. | Dry |
@@ -193,10 +193,10 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J21 | deliver, end | Dr Sorrel | Eleven people will sleep tonight. Thank you. | Tired, sincere |
 | J22 | offer, start | Nana | The Lowtide have found something heavy. They won't say what it was. | Curious |
 | J22 | load, end | Tick | It is dripping. It may be a fridge. It may be a boat. | Prim |
-| J22 | deliver, end | Nana | It was a fridge and a boat. | Pleased to know |
-| J23 | offer, start | Nana | Marguerite is calling on old friends. They won't be pleased. | Respectful |
+| J22 | deliver, end | Nana | It was a fridge and a boat. | Pleased to know. Stress “and” |
+| J23 | offer, start | Nana | Marguerite's been baking, and she's calling on old friends. They won't be pleased. | Respectful |
 | J23 | stops, each | Marguerite | He'd kept my knife all these years. How sweet. | Fond |
-| J23 | stops, last | Marguerite | I only wanted to say hello. You should have seen his face. | Delighted |
+| J23 | stops, last | Marguerite | I only wanted to give him a tin of biscuits. You should have seen his face. | Delighted |
 | J24 | offer, start | Nana | They all know your cab now. The family would like to rent that. | Amused |
 | J24 | be seen, start | Tick | You are on two radio stations. I have asked for a fee. | Vain |
 | J24 | escape, end | Nana | They had the whole street to themselves. You're a star. | Warm |

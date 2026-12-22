@@ -21,6 +21,8 @@ First draft, not tested. The numbers are in `content/tuning.json` under `dialogu
 - **One voice at a time.** From most to least important: story lines, GPS directions, police orders, the passenger, Tick, Dell to themself, the radio. A more important line waits for the current one to finish, and pushes back the rest. A remark that has waited 3 seconds is dropped.
 - **Tick** speaks at most every 6 seconds, and at most every 20 seconds about the same thing. The meter still shows every offence.
 - **Passengers** remark at most every 12 seconds, and the Foreman at most every 15.
+- **Tick never mentions the lights while you are hiding:** in a hiding place, gone dark, or while police are searching. The offence still counts as in the [rules](13-systems-reference.md#headlights).
+- **Lines for a split-second moment,** such as a crash, drop or near miss, are kept to about 8 words for Madame Oriel, so they end before the moment has passed.
 - **Nothing repeats** until every other line for that moment has been heard.
 - **To settle with two players:** whose lines are heard when both cabs have something to say. That waits for milestone 2.
 
@@ -45,11 +47,11 @@ Several characters are dry and formal, so each has their own habits. Keep to the
 |---|---|---|
 | **Tick** | Short, like items on a bill | Counts, records and charges for things |
 | **Astrid** | Short and exact | Corrects people. Never jokes on purpose |
-| **Madame Oriel** | Long and winding, with a sting at the end | "My dear", manners, and other people's jewellery |
+| **Madame Oriel** | Long and winding in conversation, with a sting at the end. Short when something happens | "My dear", manners, and other people's jewellery |
 | **Big Lull** | Very short and simple | States kind things as facts |
 | **The Foreman** | Polite announcements | Thanks people for things they have not done |
 
-**No asterisks or other marks in lines,** because they would show in subtitles and be read out by voice tools. Emphasis goes in the direction.
+**No asterisks or other marks in lines,** because they would show in subtitles and be read out by voice tools. Emphasis goes in the direction, as in: Stress “other”.
 
 ## Radio
 
@@ -58,7 +60,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 - **Traffic** is read by Ledger FM in the Glassline, Tramline in the Middles and Radio Understory in the Shade.
 - **Adstream only plays adverts,** so its station name is the only line it needs.
 - **The minute's silence** plays at 20:14 game time if Tramline is on, once an evening. It waits for a chase or conversation to end, and is skipped if that takes more than a minute. Then 10 seconds of silence before the music returns.
-- **The old lady with the biscuit tin** is Marguerite. She is not named until mission 8.
+- **The old lady with the biscuit tin** is Marguerite. She is not named until mission 8, and her side job after it mentions her baking.
 - **Radio Understory has no adverts.** It is a pirate station.
 - **Adverts are all first stage.** They turn darker from Act 2.
 
@@ -80,7 +82,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Ledger News | any | This hour is brought to you by the next hour, which has already been sold. | Smooth |
 | Adstream | always | Adstream. You were listening to an advert. This is another one. | Bright, clipped |
 | Uncle Bao | always | Noodle Heights 88! You're listening! Good! Don't stop! | Shouting happily |
-| Uncle Bao | any | Caller says my sauce is too salty. Caller, your life is not salty enough. | Outraged |
+| Uncle Bao | any | Caller says my sauce is too salty. Caller, your life is not salty enough. | Outraged. Stress “life” |
 | Uncle Bao | any | This next song is for my wife, who is standing right here, telling me what song it is. | Lowering his voice |
 | Uncle Bao | any | You're on the air! No? You're breathing on the air. Next! | Fast |
 | Uncle Bao | any | Somebody left a tram seat outside my shop. I am not angry. I am sitting in it. | Content |
@@ -88,7 +90,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Uncle Bao | morning | Good morning, Middles! That bright thing is the sun. You have six minutes. Go! | Urgent |
 | Uncle Bao | night | If you're up this late, you're working, or you're in trouble. Either way, eat something. | Kind |
 | Uncle Bao | rain | It's raining grey again. Bring in your washing. It's not washing any more. | Sympathetic |
-| Uncle Bao | after chase | Did you see that cab? My customers saw it! It went through somebody's lunch! | Thrilled |
+| Uncle Bao | after chase | Did you see that cab? My customers saw it! It went through somebody's lunch! | Thrilled. Stress “lunch” |
 | Uncle Bao | after chase | Whoever is driving that cab, you owe Mrs. Okafor a window. She's not angry. She's worse. | Warning a friend |
 | Tramline Host | always | This is Tramline. Please stand clear of the music. | Kind, station loudspeaker |
 | Tramline Host | any | The next song is running four minutes late. We apologise to anyone waiting to dance. | Kind |
@@ -114,7 +116,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Dj Moth | any | I used to shout. Nobody heard me. Then I stopped. | Whisper |
 | Understory Host | always | Radio Understory. This broadcast is not happening. | Low, amused, through static |
 | Understory Host | any | Auntie says the soup is on at the usual place. Auntie has never made soup in her life. | Meaningful |
-| Understory Host | any | To the gentleman with the blue crate. Left. No, your other left. | Patient |
+| Understory Host | any | To the gentleman with the blue crate. Left. No, your other left. | Patient. Stress “other” |
 | Understory Host | any | The cat is out, the kettle is warm, and Tuesday is cancelled. You know who you are. | Meaningful |
 | Understory Host | any | If you hear knocking on the pipes, that's either family or plumbing. Knock back twice. Plumbing won't. | Dry |
 | Understory Host | any | Somebody's selling lift parts by the clinic. They're good parts. Don't ask what's stopped working. | Lower |
@@ -137,7 +139,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Ledger News | after: M04 | Ascendant Lift reports a minor flicker in the Shade lasting under four seconds. No customers were affected. A maintenance part was also stolen, by customers. | Reading a statement |
 | Uncle Bao | after: M01 | A man in two coats ran through Tangle Market, and he was ticking! If you've lost a watch, check a man in two coats! | Laughing |
 | Uncle Bao | after: M02 | Rich lady's lost her necklace. Everyone's looking uptown. Funny how nobody looks at the nice old ladies downtown, eh? | Knowing something |
-| Uncle Bao | after: M03 | It rained money on Tangle Market today! Real money! I've had forty calls and nobody, nobody, caught any. You're all liars and I love you. | Delighted |
+| Uncle Bao | after: M03 | It rained money on Tangle Market today! Real money! I've had forty calls and nobody, nobody, caught any. You're all liars and I love you. | Delighted. Stress “nobody” |
 | Uncle Bao | after: M04 | My cousin in the Shade says the lights went, and the floor went, and then it all came back. Four seconds. Four seconds is not a flicker. Ask anyone who was on a tram. | The joke leaving his voice |
 | Understory Host | after: M01 | A man with two coats has got home safely. Forty-one friends of his are for sale. Ask the time and somebody will tell you the price. | Meaningful |
 | Understory Host | after: M02 | The lady went to the opera, the opera was lovely, and an old lady has put it in a biscuit tin. Not the old lady with the cabs. A quieter one. No more on that. | Amused |
@@ -170,7 +172,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Tramline Host | roadblock: tangle market | Tangle Market is closed by police. The shopkeepers are selling to the police. | Dry |
 | Tramline Host | jam: tangle market | A melon hauler has shed its load at Tangle Market. Please drive around the melons. Please don't race for them. | Kind |
 | Tramline Host | fog: tangle market | Fog at Tangle Market. Follow the lamps. If the lamps move, that's a fishmonger. | Kind |
-| Tramline Host | your chase: tangle market | We've had a report of a cab going under Tangle Market. There is no under. We've checked. | Puzzled |
+| Tramline Host | your chase: tangle market | We've had a report of a cab going under Tangle Market. There is no under. We've checked. | Puzzled. Stress “under” |
 | Tramline Host | roadblock: tramway cross | There's a roadblock at Tramway Cross. Trams are running. Trams always run. | Firm, gentle |
 | Tramline Host | jam: tramway cross | Five lines are on time at Tramway Cross, and one is being discussed. | Dry |
 | Tramline Host | fog: tramway cross | Mist at Tramway Cross. You'll hear the trams first. Give them room. | Kind |
@@ -186,7 +188,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Understory Host | roadblock: slant | They've blocked the way to the Slant. Nobody's told them it moves. | Dry |
 | Understory Host | jam: slant | Slow by the Slant tonight. They're measuring it again. Down another hand's width. | Quiet |
 | Understory Host | fog: slant | Can't see the Slant from here. You can hear it, though. Give it some room. | Quiet |
-| Understory Host | your chase: slant | Somebody flew through the ballroom. On a Thursday. There was a waltz on. | Scandalised |
+| Understory Host | your chase: slant | Somebody flew through the ballroom. On a Thursday. There was a waltz on. | Scandalised. Stress “Thursday” |
 
 </details>
 
@@ -287,14 +289,14 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Tick | health: 25 | There is a draught where the door was. | Flat |
 | Tick | health: 10 | We are on fire. I am told this is itemised separately. | Very calm |
 | Tick | near miss | That was close. I have charged it as entertainment. | Breathless |
-| Tick | near miss | I saw his face. | Faint |
+| Tick | near miss | I saw his face. | Faint. Stress “face” |
 | Tick | near miss | A hand's width. I measured. | Shaken |
 | Tick | hard drop | Altitude: less. Altitude: less. Altitude: | Rising |
 | Tick | hard drop | I have never liked this button. | Falling |
 | Tick | paid | Payment received. I have deducted nothing. I am unwell. | Suspicious of himself |
 | Tick | paid | Fare complete. Crimes: several. Tip: acceptable. | Prim |
 | Tick | paid | That is a good fare. I may frame the receipt. | Pleased |
-| Tick | clean ride | Never identified. Never scratched. Who are you? | Awed |
+| Tick | clean ride | Never identified. Never scratched. Who are you? | Awed. Stress “are” |
 | Tick | burned | This cab is known to the police now. Paint would help. Paint always helps. | Gentle |
 | Tick | light off | Roof light off. No fare, no charge. I shall simply watch. | At peace |
 | Tick | light on | Roof light on. Open for business, and for whatever this is. | Prim |
@@ -360,7 +362,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Ozzie | greet | Mind the bucket. The bucket's structural. | Quick |
 | Ozzie | repair light | That? That'll buff out. I love buffing. | Happy |
 | Ozzie | repair heavy | What did you do? No, don't tell me. No, tell me. | Horrified, thrilled |
-| Ozzie | repair heavy | She was round when you left. | Quietly devastated |
+| Ozzie | repair heavy | She was round when you left. | Quietly devastated. Stress “round” |
 | Ozzie | repair free | It's not a repair, it's a favour. It only looks like tape. | Kind |
 | Ozzie | upgrade | Ooh, you're going to feel that. Mostly in your neck. | Proud |
 | Ozzie | paint | Good colour. Police'll be looking for the other colour. | Approving |
@@ -375,14 +377,14 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Ozzie | buy: lift stabiliser | Stabiliser. Dead zones'll hardly touch you. Shaves a bit off your boost. | Serious |
 | Ozzie | buy: plate flipper | Plate flipper. New name, same cab. Only works if nobody's watching. | Delighted |
 | Ozzie | buy: smoke pot | Two pots of smoke. If they see you do it, they do take it personally. | Quick |
-| Ozzie | buy: decoy sign | Fires your roof light off and they chase that. You won't look like a cab after. Obviously. | Delighted |
-| Ozzie | buy: grapple line | Grapple! Aim it at something. Something attached to something. | Barely contained |
+| Ozzie | buy: decoy sign | Fires your roof light off and they chase that. You won't look like a cab after. Obviously. | Delighted. Stress “that” |
+| Ozzie | buy: grapple line | Grapple! Aim it at something. Something attached to something. | Barely contained. Stress “attached” |
 | Ozzie | buy: pulse horn | One honk, everything stops. Everything. So does the nice family next to them. | Guilty |
 | Ozzie | buy: ejector cushion | Boxed in? Bang. You're out. So's some of your bodywork. | Proud |
 | Ozzie | tip: wrench | Wrenches don't like corners. Nobody trained them on corners. I asked. | Confiding |
 | Ozzie | tip: snake | Snakes can't turn. I serviced one for a year. It's basically a drawer. | Confiding |
 | Ozzie | tip: drip | Drips see heat. Engine off, count to five, think cold thoughts. | Confiding |
-| Ozzie | tip: searchlight | If you can see a searchlight, you're fine. It's when it goes bright you want to worry. | Confiding |
+| Ozzie | tip: searchlight | If you can see a searchlight, you're fine. It's when it goes bright you want to worry. | Confiding. Stress “bright” |
 
 </details>
 
@@ -397,16 +399,16 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Benny | chase | I'm not here. I'm a coat. I'm two coats. | From under the coats |
 | Benny | hard drop | NOT THE DROP! NOT THE | Cut off by a scream |
 | Benny | crash | That was my good elbow! | Yelp |
-| Benny | near miss | I saw my whole life! I was in this coat for most of it! | High |
+| Benny | near miss | I saw my whole life! I was in this coat for most of it! | High. Stress “this coat” |
 | Benny | escaped | We lost them? We lost them! I never doubted. I doubted a lot. | Shaking laugh |
 | Benny | mood low | I could walk. I could take up walking. | Queasy |
 | Benny | mood high | You know what? This is nice. This is what cabs are meant to be. | Amazed |
 | Benny | arrived | Same time tomorrow? Joke. Maybe not a joke. | Hopeful |
 | Oriel | greet | Ah, the discreet one. I asked for you by name, and then of course I denied it. | Pleased |
 | Oriel | chase | They seem upset. Do lose them, would you, before somebody becomes emotional and spoils the evening. | Silk |
-| Oriel | hard drop | One does not plummet, darling, one descends, and one is given a little more notice. | Plummeting |
-| Oriel | crash | I felt that in a tooth, and it was one of the expensive ones. | Cold |
-| Oriel | near miss | Oh, that was very good, and I should be so grateful if you never did it again. | Thrilled, hiding it |
+| Oriel | hard drop | One does not plummet, darling! | Plummeting. Stress “plummet” |
+| Oriel | crash | I felt that in a tooth. | Cold |
+| Oriel | near miss | Oh, very good. Never again. | Thrilled, hiding it |
 | Oriel | escaped | There. Now that nobody is shouting, we may go back to being charming. | Composed |
 | Oriel | mood low | I once left a duke for driving like this, and he had a much nicer car. | Icy |
 | Oriel | mood high | Do you know, I could be carrying a bowl of soup. I am not, but it is lovely to feel that I could. | Content |
@@ -424,7 +426,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Anders | chase | There's loads of them! This is brilliant! | Joyful |
 | Anders | hard drop | WAAAHEEEEY! | Pure joy |
 | Anders | crash | Again! | Delighted |
-| Anders | near miss | He waved! | Delighted |
+| Anders | near miss | He waved! | Delighted. Stress “waved” |
 | Anders | escaped | Aw. Is it over? | Let down |
 | Anders | mood low | I think I've been sick in the bag. Not that bag. The money bag. | Small |
 | Anders | mood high | Best one yet! | Joyful |
@@ -448,32 +450,32 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 |---|---|---|---|
 | Commuter | hail | Floor, please? Oh, you don't have a list. Tramway, then. By the correct lanes. | Brisk |
 | Commuter | crash | I shall have to put that on a form. | Appalled |
-| Commuter | chase | I'm going to be late because of a crime? | Appalled |
+| Commuter | chase | I'm going to be late because of a crime? | Appalled. Stress “crime” |
 | Commuter | quirk | The approved route is left. It's on the poster. It's a very clear poster. | Helpful, unhelpfully |
 | Commuter | arrived | Two minutes early. I don't know what to do with two minutes. | Lost |
 | Tourist | hail | Hello! Drive slowly! We have come eleven floors for this! | Beaming |
 | Tourist | crash | Is that part of the tour? | Hopeful |
-| Tourist | chase | Real police! Get the sign in! Get the sign in! | Ecstatic |
+| Tourist | chase | Real police! Get the sign in! Get the sign in! | Ecstatic. Stress “sign” |
 | Tourist | quirk | Smile! That one's going to my sister. She works for the police. | Cheerful |
 | Tourist | arrived | You are the most authentic thing we have seen. | Sincere |
 | Newlyweds | hail | We're married! Since this morning! Don't bump us! | Giddy |
-| Newlyweds | crash | The cake! | Heartbroken |
+| Newlyweds | crash | The cake! | Heartbroken. Stress “cake” |
 | Newlyweds | chase | Is this going to be a story? I don't want it to be this story. | Tearful |
 | Newlyweds | quirk | You're driving so gently. He's gone to sleep on my flowers. | Whisper |
 | Newlyweds | arrived | You were the smoothest part of the whole day. | Fond |
 | Shopper | hail | Can you open the back? And the front? And is the roof doing anything? | Muffled by bags |
 | Shopper | crash | Eggs. I had eggs. I have a sort of egg. | Resigned |
-| Shopper | chase | If they stop us, the lamp was on offer. | Firm |
+| Shopper | chase | If they stop us, the lamp was on offer. | Firm. Stress “on offer” |
 | Shopper | quirk | Is it me, or are we low? | Muffled |
 | Shopper | arrived | Could you help me up nine flights? No. No, fair enough. | Hopeful, then not |
 | Student | hail | How far can I get for thirty marks and an apple? | Exhausted |
 | Student | crash | I'm awake! It's osmosis! | Bolt upright |
 | Student | chase | Is this the exam? | Half asleep |
-| Student | quirk | No, wait. I don't live there. I live at the other one. | Slowly waking |
+| Student | quirk | No, wait. I don't live there. I live at the other one. | Slowly waking. Stress “other” |
 | Student | arrived | You've got a really calm car. | Half asleep |
 | Nervous Flyer | hail | Is it safe? Don't tell me. Is it? | Trembling |
-| Nervous Flyer | crash | I knew it. I knew it. I said to my husband, I said, I know it. | Vindicated |
-| Nervous Flyer | chase | I'm calling the police. Oh. They're here. They're here! | Spiralling |
+| Nervous Flyer | crash | I knew it. I knew it. I said to my husband, I said, I know it. | Vindicated. Stress “knew” |
+| Nervous Flyer | chase | I'm calling the police. Oh. They're here. They're here! | Spiralling. Stress “here” |
 | Nervous Flyer | quirk | I have rung them. I'm sorry. I had to ring someone. | Apologetic |
 | Nervous Flyer | arrived | Ground! Well. Balcony. | Weeping with relief |
 | Off Duty Officer | hail | Evening. Home, please. I've had enough law for one day. | Weary |
@@ -485,7 +487,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Chatterbox | crash | Anyway, as I was saying. | Not pausing |
 | Chatterbox | chase | My brother-in-law was chased once. By geese. It's a longer story than you'd think. | Happily |
 | Chatterbox | quirk | I'll tell you something, since you're a lovely driver. I saw something shiny near here. Tucked away. You have a look. | Confiding |
-| Chatterbox | arrived | And that's only the first wedding. Same time next week? | Hopeful |
+| Chatterbox | arrived | And that's only the first wedding. Same time next week? | Hopeful. Stress “first” |
 
 </details>
 
