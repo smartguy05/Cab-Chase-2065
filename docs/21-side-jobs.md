@@ -1,6 +1,6 @@
 # 21 Side jobs
 
-27 templates, 18 of them for Act 1. The game fills each one with places, so one template gives many journeys. First draft, in `content/jobs.json` and `content/script/jobs.csv`.
+33 templates, 19 of them for Act 1. The game fills each one with places, so one template gives many journeys. First draft, in `content/jobs.json` and `content/script/jobs.csv`.
 
 The map checker traces every journey and works out its pay. Errands are the exception: they have thousands of combinations of stops, so it checks one set of stops for each start and finish, and their distances and pay below are a sample.
 
@@ -33,8 +33,11 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 - **Rush jobs** always earn the quick bonus, because finishing at all means you were quick.
 - **Better jobs** need 20 reputation with that faction, and pay 25% more.
 
+- **The help** pay half the base fare, shown above. Bonuses are worked out on the full fare, experience is unchanged, and you earn a [favour](13-systems-reference.md#favours-from-the-help). Nana always says the pay is low before you accept.
+
 ## What gets offered
 
+- **Leftovers** is the first job offered after mission 2, so Posy gets her lift home. After that it comes round like any other.
 - Journeys are between 1 and 10 km.
 - The board has at most two jobs of one type, and at most two for one fare.
 - A template does not come back until four others have been offered.
@@ -63,6 +66,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J16 **Subscriptions** | Errands | Big Lull | Brass Choir | 168 | 3.4–5.5 km | 560–740 |
 | J17 **Rehearsal** | Quiet ride | Big Lull | Brass Choir | 4 | 1.4–2.3 km | 280–340 |
 | J18 **The Piano** | Package | Cargo: heavy | Brass Choir, reputation 20 | 4 | 5.3–8.7 km | 780–1,230 |
+| J28 **Leftovers** | Errands | Posy | The help | 165 | 5.6–5.6 km | 450–450 |
 
 - **After mission 1** there are five jobs, all in the Middles and none about ID.
 - **The Alibi, House Calls and Mrs. Okafor's Soup** are the best ones to build first. Two of these are enough for step 2.6.
@@ -156,6 +160,17 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J18 | load, end | Tick | The suspension has asked me to pass on a message. | Strained |
 | J18 | drive, crash | Tick | B flat. | After a crash and a chord |
 | J18 | deliver, cargo perfect | Nana | Still in tune. They're crying, the big soft things. | Touched |
+| J28 | offer, start | Nana | Posy wants a lift home. Ninety floors, straight down. It won't be straight. She can't pay much, but she'll see you right. | Fond |
+| J28 | offer, start | Nana | Posy's off shift, and she's bringing the leftovers. You did promise. She'll pay what she can, and she'll remember it. | Fond |
+| J28 | pickup, start | Posy | Straight down, only there's people on nights who haven't eaten. Three stops. Little ones. | Low and quick, arms full of boxes |
+| J28 | pickup, end | Tick | Cargo: small pastries, sixty. Declared value: they were going in the bin. | Prim, then less so |
+| J28 | stops, each | Posy | It's salmon. Somebody paid a week's wages for that, then talked over it. | Handing a box through the window |
+| J28 | stops, each | Posy | Eat it now, Colm. You can't put salmon in a bucket. | Calling across to a window crew |
+| J28 | stops, each | Posy | Hettie made those. Tell her they were gone by nine. | Handing a box over |
+| J28 | stops, last | Posy | That's everybody. Now it really is just down. | Lighter |
+| J28 | dropoff, end | Posy | That's an hour I'd have been on the stairs. I don't know what to do with it. | Surprised |
+| J28 | dropoff, end | Dell | Sleep. | Gentle |
+| J28 | dropoff, end | Posy | I'll mark you the good trucks for next time. Night, Philip. | Smiling, going in |
 
 </details>
 
@@ -172,7 +187,13 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J25 **Slow Pass** | Quiet ride | Wren Adair | Lowtide | 6 | 2.1–2.7 km | 420–460 |
 | J26 **Three Addresses** | Rush | Nobody | Velvet Table | 4 | 5.3–6.3 km | 740–810 |
 | J27 **The Other Duchess** | Quiet ride | Madame Oriel Vance | Velvet Table, reputation 20 | 9 | 4.5–9.1 km | 900–1,250 |
+| J29 **The Good Cake** | Package | Hettie Lum | The help | 12 | 1.6–2.4 km | 240–270 |
+| J30 **Never Late** | Rush | Teddy Voss | The help | 5 | 5.8–6.2 km | 390–400 |
+| J31 **Through the Glass** | Quiet ride | Colm Reddy | The help | 9 | 1.7–5.3 km | 200–310 |
+| J32 **The Minister** | Errands | Bram Tolle | The help | 10 | 4.2–4.2 km | 490–490 |
+| J33 **Taking the Rubbish Out** | Getaway | Ada Finch | The help | 12 | 6.2–9.5 km | 530–660 |
 
+- **The Minister** is a toy bear. He is always at the last stop, whatever order you choose.
 - **The Other Duchess** wears the necklace from mission 2. Marguerite was only looking after it, so Oriel has collected it from the biscuit tin.
 - **Three Addresses** changes destination halfway. The new one comes from the same list, and the limit is worked out again from where you are.
 - **Night Delivery** carries Dr. Sorrel, so it uses her shake meter and not cargo condition.
@@ -209,6 +230,29 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J27 | offer, start | Nana | Oriel's in the Halo, dressed as a duchess. The real one's just arrived. | Delighted |
 | J27 | pickup, start | Oriel | I only fetched it back from the biscuit tin this morning, and there she was on the stairs, admiring it. Her own necklace! | Thrilled |
 | J27 | dropoff, end | Oriel | She has asked me to lunch, you know. I believe we shall be great friends, and I shall have to be so careful with the spoons. | Sincere |
+| J29 | offer, start | Nana | Hettie's made a cake the size of a door, and the good lifts are for guests. The money's poor. You want Hettie on your side, though. | Dry |
+| J29 | load, end | Hettie | Four tiers. Nine hours. If it leans, you lean. | Stern |
+| J29 | drive, crash | Hettie | That was the third tier. I know her voice. | Cold |
+| J29 | deliver, cargo perfect | Hettie | Not a crumb. Sit. Eat something. Nobody that thin should be driving. | Stern, which is how she is kind |
+| J29 | deliver, end | Hettie | There's a freight lift that opens when I tell it to. Say Hettie sent you. | Gruff |
+| J30 | offer, start | Nana | Teddy drives a banker. Teddy's car has broken down, and the banker doesn't know yet. It's half fare, but Teddy never forgets a kindness. | Quick |
+| J30 | pickup, start | Teddy | Eleven years, and he's never asked my name. He'd notice one minute, though. | Polite, sweating |
+| J30 | drive, half time | Teddy | Quickly, please, but calmly. He can smell hurry on a person. | Tight |
+| J30 | dropoff, end | Teddy | To the second. Now, they're checking licences tonight, and I know where. | Breathing out |
+| J30 | fail, too late | Teddy | He's got into somebody else's car. He hasn't noticed. | Quiet |
+| J31 | offer, start | Nana | Colm cleans Ascendant's windows. Today he did one very slowly. There's not much money in it, but he does notice things. | Interested |
+| J31 | pickup, start | Colm | You'd not believe what they leave on a desk. They think glass only works one way. | Easy, amused |
+| J31 | drive, smooth:30 | Colm | Isn't that nice, now. I'm not used to being on the inside. | Content |
+| J31 | dropoff, end | Colm | I do the cameras tomorrow. I might go heavy on the soap. | Innocent |
+| J32 | offer, start | Nana | Bram's a nanny up in the Halo. A bear is missing, and nobody's sleeping. He's got half a fare and a very good heart. | Serious |
+| J32 | pickup, start | Bram | Brown, one ear, answers to Minister. We definitely had him at lunch. | Very tired, very kind |
+| J32 | stops, each | Bram | Not here, but the cleaner's seen him. The cleaner's always seen him. | Hopeful |
+| J32 | stops, last | Bram | Good evening, Minister. You are in a great deal of trouble. | To a bear |
+| J32 | dropoff, end | Bram | Asleep, both of them. Take my emergency bag. Biscuits, a blanket. It works on grown-ups too. | Whisper |
+| J33 | offer, start | Nana | Ada cleans for Cassian Roe. She's just left by the back, with his bins. She can only pay half. I'd have done it for nothing. | Careful |
+| J33 | pickup, start | Ada | Thirty years I've emptied that man's bins. Tonight he told me to put one back. | Steady, out of breath |
+| J33 | escape, end | Ada | All this for paper. He shreds it in strips. Nobody's told him that's only a jigsaw. | Calm again |
+| J33 | dropoff, end | Ada | I'll want a big table and some quiet nights. Take my pass, dear. They never look at the photograph. | Thoughtful |
 
 </details>
 

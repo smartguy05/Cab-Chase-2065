@@ -176,6 +176,34 @@ Everyone can buy other accessories from the start.
 - **Types, cargo and what gets offered** are in the [side jobs doc](21-side-jobs.md).
 - **The job board** holds six offers and refreshes when you finish one or after 10 minutes.
 
+## Favours from the help
+
+First draft, not tested. Numbers are in `content/tuning.json` under `help`. These are called favours because "tip" already means the passenger's cash.
+
+**Earning one:** give one of [the help](04-characters-and-story.md#the-help) a lift.
+
+- They pay half the base fare. Bonuses and the cash tip are worked out on the full fare, and experience is unchanged. A perfect 800-mark job would pay 400 + 400, plus the tip.
+
+**Using one:**
+
+- **You choose when.** Switch it on at the job board, and it covers the next job you start, story missions included.
+- **The board says when it would not help,** such as Posy's trucks on a journey with no gates.
+- **It is spent only when that job is finished.** If the job fails or you leave it, you keep the favour.
+- **You hold one at a time.** Before a job that would replace it, the game says so. With two players, each cab holds its own.
+
+| From | Favour |
+|---|---|
+| **Posy** | The GPS marks trucks within 400 m that would hide you at a gate |
+| **Hettie** | One freight lift is waiting and open when you come within 100 m |
+| **Teddy** | Roadblocks and police checks within 1 km show on the GPS |
+| **Colm** | Street cameras are blind in the Glassline district where you collect your passenger or cargo |
+| **Bram** | The passenger loses mood at half the usual rate |
+| **Ada** | Private airspace in the Halo is not an offence |
+
+**What blind means:** a blind camera adds no ID and cannot witness an offence. Police, drones and scanner gates still can. The Halo has no street cameras, so Colm's favour does nothing there.
+
+**No overlap with passengers:** Colm's favour cannot be used with Wren aboard. Her trick also blinds gates and works anywhere, but only while you hold steady.
+
 ## Checkpoints
 
 A checkpoint stores position, Heat, ID, mood, health, accessory uses and passenger state. Restarting puts all of that back, with health raised to at least 60%.

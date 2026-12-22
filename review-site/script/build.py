@@ -4,10 +4,10 @@ R = pathlib.Path(__file__).resolve().parents[2]; C = R / 'content'
 rows = lambda n: list(csv.DictReader((C / f'script/{n}.csv').open(newline='', encoding='utf-8')))
 load = lambda n: json.loads((C / n).read_text(encoding='utf-8'))
 fares = load('fares.json'); names = {}
-for f in fares['fares'] + fares['ordinary_passengers']:
+for f in fares['fares'] + fares['help'] + fares['ordinary_passengers']:
     for v in f.get('voices', [f['id']]): names[v] = f['name']
 names.update(astrid='Astrid', anders='Anders', benny='Benny', oriel='Madame Oriel', big_lull='Big Lull', nana='Nana', dell='Dell', tick='Tick', ozzie='Ozzie', foreman='The Foreman',
-    varga='Inspector Varga', posy='Posy', ledger_news='Ledger FM', adstream='Adstream', uncle_bao='Uncle Bao', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host',
+    varga='Inspector Varga', posy='Posy', hettie='Hettie', teddy='Teddy', colm='Colm', bram='Bram', ada='Ada', ledger_news='Ledger FM', adstream='Adstream', uncle_bao='Uncle Bao', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host',
     ad_ascendant='Ascendant advert', ad_halo_heights='Halo Heights advert', ad_gleam='Gleam advert', ad_lather_light='Lather and Light advert', ad_soft_landing='Soft Landing advert', ad_upward_academy='Upward Academy advert')
 names.update({f'gps_{v}': f"{v.replace('_', ' ').title()} GPS" for v in ('standard', 'executive', 'night_shift', 'old_hand', 'budget')})
 districts = {d['id']: d['name'] for d in load('map/districts.json')['districts']}
@@ -60,10 +60,10 @@ for m, (blurb, steps) in STEPS.items():
 jobs = load('jobs.json'); jl = {}
 for r in rows('jobs'): jl.setdefault(r['id'][:3], []).append(r)
 STEP = dict(offer='Nana offers it', pickup='Pickup', escape='Escape', drive='On the way', dropoff='Drop-off', stops='Stops', load='Loading', deliver='Delivery', be_seen='Being chased', fail='Failed')
-fare = {f['id']: f['name'] for f in fares['fares']}
+fare = {f['id']: f['name'] for f in fares['fares'] + fares['help']}
 def job(t):
     kind = jobs['types'][t['type']]['name']; who = fare.get(t['fare']) or ('cargo, no passenger' if t['type'] == 'package' else 'empty cab')
-    return (t['title'], f'{kind}, {who}', jl[t['id']])
+    return (t['title'], f'{kind}, {who}' + (', one of the help' if t['fare'] in {f['id'] for f in fares['help']} else ''), jl[t['id']])
 for n in range(1, 5): scene(f'jobs-{n}', 'Side jobs', f'After mission {n}', 'Nana has more than one way to offer each job, and the game picks one.', [job(t) for t in jobs['templates'] if t['opens_after'] == f'M{n:02d}'])
 scene('jobs-later', 'Side jobs', 'Later acts', 'Not needed for Act 1. Read these last, or not yet.', [job(t) for t in jobs['templates'] if t['opens_after'] > 'M04'])
 radio, common, riders, gps = rows('radio'), rows('common'), rows('passengers'), rows('gps')

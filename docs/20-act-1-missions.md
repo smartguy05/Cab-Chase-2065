@@ -93,7 +93,7 @@ There is no forced chase. The tension is one gate, one patrol and one very expen
 | Beat | What happens | Purpose |
 |---|---|---|
 | **Uptown** | Nana lends Dell a licence in the name of Philip, who has gone away by mission 3. First climb into the Glassline | The view. Give it a quiet minute |
-| **The tip** | Posy, who carries the trays, comes to the window. She gives Dell the truck times and warns them about the fare. Oriel comes out when she has finished | The first of [the help](04-characters-and-story.md#the-help). Shows that they hear everything |
+| **A quiet word** | Posy, who carries the trays, comes to the window. She gives Dell the truck times and warns them about the fare. Oriel comes out when she has finished | The first of [the help](04-characters-and-story.md#the-help). Shows that they hear everything |
 | **Pickup** | A party terrace. Oriel gets in as if leaving the opera. **Checkpoint** | |
 | **The lesson** | Tick explains ID. Oriel's jewels double it at gates | The second meter |
 | **The gate** | One scanner gate on the way home. Trucks pass through every 12 seconds | Three answers, below |

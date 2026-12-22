@@ -112,7 +112,7 @@ Twenty pieces of evidence about the tram crash. They add to the main story for p
 
 - Each can be read or heard again from the garage. Dell says a line about each one.
 - Any record you find gives the next one in its group, so the order always makes sense.
-- **Finding all 20** unlocks a scene where Dell reads the passengers' names at the Tramway Cross memorial, and changes a few lines in both endings.
+- **Finding all 20** unlocks a scene where Dell reads the passengers' names at the Tramway Cross memorial, and changes a few lines in both [endings](04-characters-and-story.md#the-two-endings).
 
 ## Experience and driver rank
 

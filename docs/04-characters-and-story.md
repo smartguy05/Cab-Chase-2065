@@ -73,19 +73,32 @@ The cleaners, cooks, nannies, window crews and drivers of the Glassline and the 
 
 They are not a crime faction. They have no boss, and no reputation meter.
 
-**The first informant is Posy,** 26, who carries trays on the party terraces and lives ninety floors straight down, behind the boards. She is quick, low-voiced and never surprised. She works out what people have done from how they treat the staff.
+**What they want is nearly always a lift,** because the lifts in the Glassline and the Halo do not stop for staff. A lift pays less, and earns a [favour](13-systems-reference.md#favours-from-the-help).
 
-- **How they meet:** in mission 2 she waves Dell in at the terrace. Nana has known her for years.
-- **What she does there:** gives the truck times at the gate, warns that Oriel has taken something, and rings when the theft is found, before the police do.
-- **What she wants:** a lift home one night, because the lifts do not stop for staff. Dell owes her that. It has not been written yet.
+| Who | Job | Personality | Mission | What they do there | Their lift |
+|---|---|---|---|---|---|
+| **Posy**, 26 | Carries trays at the party terraces | Quick, low-voiced, never surprised | 2 | Gives the truck times, and rings when the theft is found | **Leftovers:** ninety floors down, feeding the night shift on the way |
+| **Hettie Lum**, 61 | Cook on Ledger Row | Stern, which is how she is kind. Feeds everyone | 5 | Holds a freight lift open for Sixpence | **The Good Cake** |
+| **Teddy Voss**, 47 | Drives a banker | Polite, always worried about the time | 6 | Knows where the police checks are | **Never Late** |
+| **Colm Reddy**, 44 | Cleans Ascendant's windows | Easy-going, curious, looks at everything | 10 | Soaps the cameras on the front. The roof ones are behind glass, so those are left for Wren | **Through the Glass** |
+| **Bram Tolle**, 35 | Nanny in the Halo | Exhausted and endlessly patient | 12 | Knows who is on Gate Nine, and that Pell is packing | **The Minister:** a lost bear |
+| **Ada Finch**, 58 | Cleans for Cassian Roe | Calm, thorough, likes a jigsaw | 12, 17 | Below | **Taking the Rubbish Out** |
 
-**Still to be written.** Nothing below is a rule or a mission yet:
+**Ada has the paper that matters.** Roe tells nobody that the grid can be repaired by closing the Halo for a year. Ada has emptied his bins for thirty years, and he shreds the plan in strips. She pieces it together.
 
-- **As informants:** who the police are watching, which gate is switched off tonight, which guest is leaving with somebody else's necklace.
-- **As passengers:** going home after a double shift, still in uniform, with one very good piece of gossip.
-- **As quiet help:** a window left open, a service lift held, a camera that needed dusting at exactly that moment.
-- **What they want back:** usually a lift home. Sometimes a favour that costs you something.
-- **Later on:** they know what goes on in the houses of people like Cassian Roe.
+1. **Mission 12, she is seen.** Dell waits in the staff bay of the Halo while Pell is inside, and Ada comes past with a bin bag. It takes seconds, and it is in the mission itself: "Don't mind me, dear. Nobody does. I do Mr. Roe's bins."
+2. **After mission 13, her lift.** Optional. She has walked out with the bag.
+3. **Mission 17, before you choose your allies.** Pictures: a big table at the Chapel of Calm, covered in taped strips. She says who she is, whether or not you gave her a lift: "I clean for Cassian Roe. Thirty years." No chase starts until it is over.
+4. **Hask confirms it, over the radio.** Taped paper proves little by itself, so he checks the figures: "One year with the Halo down. That would work. That's how I'd have done it."
+5. **Why he did not know:** he had only warned that the grid could not take another test. The repair was worked out after Line 9, when he was already in hiding: "They worked out how to mend it after I'd gone. Then they decided not to."
+
+- **Nothing important is optional.** Every one of them appears in their own mission. If you have already given Ada her lift, she greets you as a friend, in one extra line.
+- **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
+- **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
+- **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
+- **Still to write:** their lines in missions 5, 6, 10, 12 and 17, which come with those missions.
+
+**Posy in Act 1:** she waves Dell in during mission 2, because Nana has known her for years. She works out what people have done from how they treat the staff.
 
 ## The opposition
 
@@ -144,7 +157,7 @@ Eighteen missions in four acts. Each early mission teaches one thing.
 |---|---|---|---|---|---|
 | 10 | Blind Spot | Wren | Glassline | Slow, steady flying | Wren steals the grid logs. Line 9 was no accident |
 | 11 | Somebody Else | Nobody | Middles, Glassline | Changing destination | Nobody was sent to find Hask |
-| 12 | The Honourable Gentleman | Pell | Halo, Glassline | The Halo | Pell confirms the date of the Cut |
+| 12 | The Honourable Gentleman | Pell | Halo, Glassline | The Halo | Pell confirms the date of the Cut. Ada is seen for the first time |
 | 13 | Blackout | Shade residents | Shade | Rescue runs as the lift fails | A test goes wrong. Police and criminals help side by side |
 | 14 | Nana's Fare | Nana Quill | Middles, Sump | Losing your base | The office is raided. Nana confesses |
 
@@ -152,12 +165,25 @@ Eighteen missions in four acts. Each early mission teaches one thing.
 
 | # | Mission | Fare | Where | What is new | Story |
 |---|---|---|---|---|---|
-| 15 | The Witness | Hask | Sump, Shade | Something in the water | Hask will testify |
+| 15 | The Witness | Hask | Sump, Shade | Something in the water | Hask will testify that Line 9 was a test |
 | 16 | Inspector's Call | Varga | Shade, Middles | Hunted by a reprogrammed Foreman | Varga has read the real file |
-| 17 | Favours | Three fares you choose | Glassline | Picking allies and their assists | Breaking the Halo's cordon |
+| 17 | Favours | Three fares you choose | Glassline | Picking allies and their assists | Ada has Roe's repair plan, and Hask confirms it. Then break the Halo's cordon |
 | 18 | All the Way Up | Hask | Sump to Halo | Every layer, every skill | Get Hask to the council hall before the Cut |
 
-**Ending choice:** broadcast the truth and stay an outlaw, or trade it quietly for Dell's name and licence. Both stop the Cut. Only the broadcast brings down Ascendant.
+### The two endings
+
+By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and Ada's plan, which shows how to mend the grid. **Stopping the Cut is not enough by itself, because the grid would still fail.** So both endings close the Halo for a year and repair it. They differ in who pays.
+
+| | Broadcast it | Trade it quietly |
+|---|---|---|
+| **The city** | Saved. With everyone watching, the council has to close the Halo | Saved. Roe closes the Halo himself, and calls it planned maintenance |
+| **Roe** | Falls, and Ascendant with him | Stays in charge, and is thanked for it |
+| **Line 9** | Everyone learns why 212 people died | Buried for good. The report now blames a faulty part, and nobody |
+| **Dell** | Still an outlaw, and known to be innocent | Name cleared, licence returned |
+| **Hask** | Heard at last | Goes back into hiding |
+| **Last picture** | The names read aloud at the memorial, with police lights coming | A tram, a clean licence, and Ada emptying Roe's bins |
+
+**The quiet deal must be a real temptation.** It saves exactly as many people, and gives Dell the one thing they wanted at the start. The cost falls on the families, who are never told. The game shows both results and judges neither.
 
 ## Missions in detail
 

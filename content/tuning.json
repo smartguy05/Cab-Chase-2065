@@ -644,6 +644,49 @@
   "low_at": 40,
   "perfect_at": 95
  },
+ "help": {
+  "base_share": 0.5,
+  "bonuses_on": "full_base",
+  "experience_share": 1,
+  "held_at_once": 1,
+  "spent_when": "job_done",
+  "favours": {
+   "posy": {
+    "kind": "show_cover",
+    "range_m": 400
+   },
+   "hettie": {
+    "kind": "hold_freight_lift",
+    "uses": 1,
+    "range_m": 100
+   },
+   "teddy": {
+    "kind": "show_checks",
+    "range_m": 1000
+   },
+   "colm": {
+    "kind": "blind_street_cameras",
+    "layer": "glassline",
+    "area": "pickup_district",
+    "stops": [
+     "id",
+     "witness"
+    ],
+    "not_with": [
+     "wren"
+    ]
+   },
+   "bram": {
+    "kind": "calm_passenger",
+    "mood_loss_multiplier": 0.5
+   },
+   "ada": {
+    "kind": "staff_pass",
+    "layer": "halo",
+    "ignores": "restricted_airspace"
+   }
+  }
+ },
  "dialogue": {
   "same_cause_s": 20,
   "tick_any_s": 6,

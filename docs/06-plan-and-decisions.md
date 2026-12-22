@@ -42,13 +42,16 @@
 | D37 | Are there video billboards? | Yes, huge ones for invented businesses, shared with the radio adverts. See the [city doc](03-city.md#video-billboards) |
 | D38 | Do billboards react to a chase? | Yes. From Heat level 3 they show your cab as wanted, and your passenger too once Made. For show only. See the [city doc](03-city.md#wanted-pictures) |
 | D39 | Where are the adverts and neon? | More the lower you go, because the rich keep them away. Billboard Gorge is the one exception high up, because "the help" lives there. See the [city doc](03-city.md#video-billboards) |
-| D40 | Who are "the help"? | The servants of the rich. They live in Billboard Gorge, under the party terraces, and make the best informants. See [the notes](04-characters-and-story.md#the-help) |
+| D40 | Who are "the help"? | The servants of the rich. They live in Billboard Gorge, under the party terraces, and make the best informants. There are six, met one at a time across the story. See [the notes](04-characters-and-story.md#the-help) |
 | D41 | Can players mod it? | Yes. Mods and extra content use one pack system, data only at first. See the [technical plan](16-technical-plan.md#packs-mods-and-extra-content) |
 | D42 | Is there a collision warning? | Yes, by sight, sound and rumble, 1.5 seconds ahead. It never steers for you. See [flight feel](11-flight-feel.md#collision-warning) |
 | D43 | What does the Hackney look like? | A streamlined, rounded yellow cab in the style of the 1940s, with a checkered stripe and a metal skirt, dented and patched. Our own design, not a copy of any film or toy cab. (Changed from a boxy van.) See the [garage doc](05-cabs-and-garage.md) |
-| D44 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](14-traffic-police-and-gps.md#lane-markers) |
-| D45 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](11-flight-feel.md#lane-assist) |
-| D46 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](23-making-vehicles.md) |
+| D44 | How does Dell learn the grid can be repaired? | From Ada, who cleans for Roe, at the start of mission 17. Hask confirms it. See [the help](04-characters-and-story.md#the-help) |
+| D45 | What does the quiet ending cost? | The city is saved, but Roe stays in charge and the truth about Line 9 is buried. See [the endings](04-characters-and-story.md#the-two-endings) |
+| D46 | How do favours from the help work? | Hold one, choose when to use it, and keep it if the job fails. See the [rules](13-systems-reference.md#favours-from-the-help) |
+| D47 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](14-traffic-police-and-gps.md#lane-markers) |
+| D48 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](11-flight-feel.md#lane-assist) |
+| D49 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](23-making-vehicles.md) |
 
 Also settled:
 
