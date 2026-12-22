@@ -83,6 +83,16 @@ Two special passengers appear once each: **Nana Quill** and **Inspector Varga**.
 ### Cassian Roe, head of Ascendant Lift
 - **Age:** 60. Persuasive and calm. He believes the Cut is arithmetic: lose some or lose everyone. The grid could be repaired, but only by shutting the Halo down for a year, and he never tells anyone that.
 
+## How scenes are shown
+
+- **In the cab:** most of the story is conversation while you fly. Passengers are visible in a small mirror view, with simple expressions and gestures.
+- **Illustrated stills** for the big moments between missions: 3 to 6 pictures with slow camera movement, voices and sound. They are posed and rendered in Blender in the game's own style, so no separate artist or image generator is needed.
+- **No fully animated scenes** with talking faces.
+- About 25 sets of stills cover the 18 missions, both endings and the memorial.
+- Every scene can be skipped, paused and watched again.
+
+The story is for one player.
+
 ## Campaign
 
 Eighteen missions in four acts. Each early mission teaches one thing.

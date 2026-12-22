@@ -152,4 +152,12 @@ A reusable set of building blocks for level design:
 - **Only what is nearby is fully loaded.** Distant towers use simple versions. The view straight down the Drop is the hardest case, so it is tested first.
 - **Missions borrow the city.** A mission can close a route, add traffic or change the weather, then puts everything back afterwards.
 
+## Day, night and weather
+
+- **In free flight,** a full day lasts 48 minutes: about 30 of day and 18 of night. Weather changes with it.
+- **Story missions** set their own time and weather, so each one looks the way it should.
+- **Height changes what you see.** The Halo gets dramatic sunrises. The Middles get a few minutes of direct sun around noon. The Shade and Sump never see it, but the crowds, signs and work shifts still follow the clock.
+- **Weather falls.** Clean rain in the Halo is grey by the Middles and acid by the Sump. Fog fills the city from the bottom up.
+- **It affects play.** Night hides you better and brings out riskier fares. Rain shortens scanner range and makes slides longer. Smog cuts everyone's view.
+
 **Variations for replay:** smog night, ad blackout, tram strike, festival, acid rain, lift brownout.

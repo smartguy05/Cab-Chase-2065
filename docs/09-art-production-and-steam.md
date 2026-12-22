@@ -48,7 +48,7 @@ Claude can still help with the work on your computer, by running there or by con
 | Memory | 64 GB, about 30 GB usually free | Comfortable. Close other apps when the engine is open |
 | Main drive | About 248 GB free | Enough, but the engine and its working files are big. Keep only the live project here |
 | Hard drive | 2.6 TB free | Blender originals, raw audio and backups |
-| System | Ubuntu 26.04 and Windows, dual boot | Windows versions are made in Windows. See [the engine](#the-engine) |
+| System | Ubuntu 26.04 and Windows, dual boot | Everything is made in Ubuntu. Windows is only for making and testing the Windows version. See [the engine](#the-engine) |
 
 **Installed tools:**
 
@@ -70,13 +70,27 @@ Not having an image generator is no loss. This art style needs clean, consistent
 
 **Making the Windows version is solved.** Epic does not support making one from the Linux editor, but you can restart into Windows and build it there.
 
-**Where to run the editor day to day (decision D24):** Windows is the safer choice, because Ubuntu 26.04 is not on Epic's list and most players will be on Windows. Blender and the voice tools can stay in Ubuntu, with finished files passed across on the hard drive. The catch is restarting to switch between them.
+**Where you work: Ubuntu.** That is where Blender, the voice tools and Claude's connections already are. Epic recommends Ubuntu 22.04, so 26.04 may have rough edges, and the test below is there to find them. Restart into Windows only to make and check the Windows version. That needs Unreal installed on the Windows side too, so allow disk space there as well.
+
+### Where the game runs
+
+| | Ubuntu computer | Steam Deck | Windows computer |
+|---|---|---|---|
+| **Version** | Linux | Linux, or the Windows version through Steam's compatibility layer, whichever runs better | Windows |
+| **Target** | 1080p, 60 frames a second, medium | 1280 × 800, 30 frames a second, low | 1080p, 60 frames a second, on a card like yours |
+| **Split screen** | Yes | Only on a TV or monitor, as a bonus | Yes |
+| **Tested** | Every day | At each milestone | At each milestone |
+
+- **The Steam Deck sets the limit.** It is much weaker than your computer, so a 5 km city has to be planned around it from the start: traffic numbers, view distance and lighting all need a low setting that still looks good.
+- Text must be readable on a 7 inch screen, and everything must work without a keyboard.
+- Saves move between all three through Steam.
+- File names are treated as case-sensitive everywhere, because Linux cares and Windows does not.
 
 | | Unreal Engine 5 | Godot 4 (installed) | Unity 6 (installed) |
 |---|---|---|---|
 | **Huge open city** | Built-in tools | You build most of it yourself | Possible, more work than Unreal |
 | **Realistic light, cel-shaded finish** | Strongest | Good, simpler | Good |
-| **Works on Ubuntu 26.04** | Not on Epic's list, may work. Windows is fully supported | Yes, you have it running | Newer versions list it |
+| **Works on Ubuntu 26.04** | Epic recommends 22.04, so it needs testing | Yes, you have it running | Newer versions list it |
 | **Windows version from Linux** | Not officially | Yes | Not with its faster build type |
 | **Cost** | Free until $1 million in sales | Free, always | Free under $200,000 a year |
 
@@ -86,8 +100,9 @@ Not having an image generator is no loss. This art style needs clean, consistent
 2. a busy scene holds 60 frames a second at 1080p on medium settings
 3. it loads smoothly while the camera drops straight down past tall buildings
 4. the same scene in split screen stays above 30 frames a second
-5. a Windows version builds and runs
-6. at least 100 GB stays free on the drive it is installed on
+5. a Linux version builds and runs in Ubuntu, and a Windows version builds and runs in Windows
+6. a sample scene runs at 30 frames a second on a Steam Deck, or on the lowest settings if you do not have one yet
+7. at least 100 GB stays free on the drive it is installed on
 
 **If it fails, use Godot 4.** It is already installed, makes Windows versions from Linux and has no royalties. The cost is building our own city loading, and simpler lighting.
 
@@ -153,7 +168,7 @@ The game is planned as Steam-ready from the start, even though releasing it is o
 | **Two players** | Listed as split-screen. Steam's Remote Play Together can let a friend join a split-screen game from elsewhere, which is a cheap first taste of online |
 | **Overlay** | The game pauses when it opens |
 | **Without Steam** | Everything still works, and achievements are kept in the game |
-| **Steam Deck** | Readable text and the default controls. A goal, not a promise |
+| **Steam Deck** | A main target. See [where the game runs](#where-the-game-runs) |
 | **Settings** | Graphics presets, frame rate limit, ultrawide, colour-blind options, reduced camera shake |
 
 **Before release:**

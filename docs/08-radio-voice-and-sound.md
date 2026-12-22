@@ -137,12 +137,15 @@ Fully voiced, using AI voice tools on your computer.
 | **The Foreman** | Polite call-centre calm |
 | **Cassian Roe** | Reasonable, patient, chilling |
 
+Exact voices are assigned in the [casting doc](12-voice-casting.md).
+
 **Rules for AI voices:**
 
-1. Use original voices. Never copy a real person's voice without their permission.
-2. Check that each tool's licence allows its output in a game that is sold. Some free models do not.
-3. Keep a record for each file: tool, version, voice, settings and script line. You need it to redo a line later and for Steam's AI disclosure.
-4. All lines are recorded before release. Nothing is generated while the game runs.
+1. Every character has a unique voice and always keeps it.
+2. Use original voices. Never copy a real person's voice without their permission.
+3. Check that each tool's licence allows its output in a game that is sold. Some free models do not.
+4. Keep a record for each file: tool, version, voice, settings and script line. You need it to redo a line later and for Steam's AI disclosure.
+5. All lines are recorded before release. Nothing is generated while the game runs.
 
 ## Script format
 

@@ -47,7 +47,7 @@ Two cabs, one job, shared pay.
 
 ## Rules for every mode
 
-- **The story is for one player** (proposed, decision D22). Two-player modes are separate and start from the main menu.
+- **The story is for one player.** Two-player modes are separate and start from the main menu.
 - **Everything is available from the start:** all layers, cabs and accessories, so a visiting friend is not held back by somebody else's save.
 - **Controllers:** two gamepads, or one gamepad with one keyboard and mouse.
 - **The screen splits side by side.** Tall, narrow views suit a tall city and show more of what is above and below.
@@ -64,7 +64,7 @@ Split screen draws the city twice, which is hard on an 8 GB graphics card.
 
 ## Going online later
 
-Online play is a reach goal, but it affects how the game is built from the first day. Adding it to a finished game that was not designed for it usually means rewriting the flying, police and passengers. See decision D23.
+Online play comes after the single-player game and local two-player. It is not built yet, but **the game is prepared for it from the start**. Adding it to a finished game that was not designed for it usually means rewriting the flying, police and passengers.
 
 What preparing for it means:
 

@@ -4,7 +4,7 @@
 
 The city of Plumb is a thousand floors tall. The top gets sunlight, and the bottom gets whatever falls. You are Dell Marrow, a disgraced pilot driving for Last Call Cabs, a company whose customers are all wanted for something. Each job is a getaway: collect the fare, look like an ordinary cab for as long as you can, and disappear into the city when that stops working.
 
-**Year:** 2165. **Built for:** PC with a gamepad, with a Steam release possible later. **Made by:** one person, as a hobby.
+**Year:** 2165. **Built for:** Ubuntu, Steam Deck and Windows, with a gamepad. A Steam release is possible later. **Made by:** one person, as a hobby.
 
 ## What makes it different
 

@@ -4,7 +4,7 @@ All numbers are untested starting points.
 
 ## Flying
 
-Arcade handling, third-person camera behind the cab. The cab hovers and levels itself, so players think about routes instead of staying in the air.
+Weighty but forgiving, with a third-person camera behind the cab. The [flight feel doc](11-flight-feel.md) has the details. The cab hovers and levels itself, so players think about routes instead of staying in the air.
 
 | Action | Gamepad | Keyboard and mouse |
 |---|---|---|
@@ -207,6 +207,19 @@ With the roof light on, ordinary people wave you down from balconies, platforms 
 ## Failing
 
 A job ends if you are boxed in for 4 seconds, the cab is wrecked, or the fare gives up and bails out. You lose the pay, cover repairs or a fine, and can retry at once. Cabs and upgrades are never taken away.
+
+## Difficulty
+
+| | Easy ride | Standard | Hard fare |
+|---|---|---|---|
+| Heat and ID gain | −25% | Normal | +25% |
+| Search time | −30% | Normal | +30% |
+| Damage taken | −30% | Normal | +20% |
+| Time to be boxed in | 6 seconds | 4 seconds | 3 seconds |
+
+It can be changed at any time, and does not affect pay, rewards or achievements.
+
+**Checkpoints:** each story mission saves one when its main chase begins. After a failure you choose to restart there or from the beginning. Longer missions, such as 17 and 18, have more than one. Side jobs have none.
 
 ## Money
 

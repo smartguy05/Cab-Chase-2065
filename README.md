@@ -18,6 +18,8 @@ You fly a cab for criminals in a city a thousand floors tall. Pick up the bad gu
 | [08 Radio, voice and sound](docs/08-radio-voice-and-sound.md) | Radio stations, voice direction, script format |
 | [09 Art, production and Steam](docs/09-art-production-and-steam.md) | Visual style, what is made where, asset rules, Steam |
 | [10 Two players](docs/10-two-player.md) | Split-screen modes, including one player as the police |
+| [11 Flight feel](docs/11-flight-feel.md) | Speeds, turning, camera, crashes, sizes of streets and alleys |
+| [12 Voice casting](docs/12-voice-casting.md) | Which voice each character uses, and how it stays consistent |
 
 **Review pages:** [round 2](review-site/round-2.html) covers only what is new or undecided. [Round 1](review-site/round-1.html) is a snapshot of the first draft. Both are records of what was reviewed, and the docs are newer.
 
