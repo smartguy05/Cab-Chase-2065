@@ -206,6 +206,18 @@ First draft, not tested. When things get bad enough, the police take over the bi
 - **Weather falls.** Clean rain in the Halo is grey by the Middles and acid by the Sump. Fog fills the city from the bottom up.
 - **Fog always hides the ground from high up,** at any time and in any weather. From the Middles and above, the city fades away below you with its lights glowing through. It makes the city feel bottomless, and distant streets do not have to be drawn.
 - **The fog does not clear when you get down there.** It thickens through the Shade, and in the Sump it is permanent smog. You see the ground only when you are nearly on it.
+- **Fog shortens the view, it does not just brighten the air.** You should feel the city closing in all the way down, not only near the bottom. It also gets darker as it thickens, so that signs, headlights and searchlights stand out. First draft, not tested:
+
+| Layer | How far you can see, from its top to its bottom |
+|---|---|
+| **Halo** | 5 km or more |
+| **Glassline** | 5 km down to 2 km |
+| **Middles** | 2 km down to 600 m |
+| **Shade** | 600 m down to 200 m |
+| **Sump** | 75 m, closing in quickly as you drop through its top |
+
+Bright lights show a little further than this, as a glow without a shape.
+
 - **It affects play.** Night hides you better and brings out riskier fares. Rain shortens scanner range and makes slides longer. Smog cuts everyone's view, slows every vehicle, and swirls behind anything that moves fast. It never damages the cab. See the [exact rules](13-systems-reference.md#smog).
 
 **Variations for replay:** smog night, ad blackout, tram strike, festival, acid rain, lift brownout.

@@ -243,6 +243,13 @@
   "switch_ahead_m": 400,
   "back_after_m": 800
  },
+ "view_distance_m": {
+  "halo_bottom": 5000,
+  "glassline_bottom": 2000,
+  "middles_bottom": 600,
+  "shade_bottom": 200,
+  "sump": 75
+ },
  "smog": {
   "speed_and_acceleration": 0.7,
   "builds_up_s": 5,
