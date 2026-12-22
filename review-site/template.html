@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cab Chase 2065 review</title>
+<meta name="claude:search" content="Illustrated presentation of the game design spec for Cab Chase 2065, a flying-cab getaway game in a thousand-floor city. Read about the city, police, characters, missions and cabs, answer design questions, leave notes on any item, add suggestions, then copy it all as text. Sunset colours with plum towers. Also a game pitch site, design document or feedback form.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+<style>
+:root{color-scheme:light;--plum:#34102f;--paper:#fff6e6;--sky:#ffb487;--teal:#0f8f86;--sign:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--plum);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(30px,4.4vw,46px);margin-bottom:18px}h3{font-size:23px;margin-bottom:8px}
+h4{font-size:19px;font-weight:800;line-height:1.25;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}ul,ol{padding-left:22px;margin:0 0 12px;max-width:68ch}li{margin:4px 0}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.cols{display:grid;gap:32px 44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.two{display:grid;gap:36px 56px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.gap{margin-top:52px}.sub{font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:0 0 14px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+th{font-weight:800}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}.dark :focus-visible,#tray :focus-visible{outline-color:var(--sign)}
+.btn{min-height:46px;padding:9px 20px;border:0;border-radius:8px;background:var(--plum);color:#fff;font-weight:800;text-decoration:none;display:inline-flex;align-items:center}
+.btn.y{background:var(--sign);color:var(--plum)}.btn.g{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+textarea,input[type=text],select{width:100%;background:#fff;color:var(--plum);border:2px solid var(--plum);border-radius:8px;padding:10px 12px;min-height:46px}
+textarea{min-height:88px;resize:vertical;display:block}
+/* hero */
+#top{position:relative;background:#ffc79a;height:min(760px,94vh);min-height:620px;overflow:hidden}
+#top>svg{position:absolute;inset:0;width:100%;height:100%}
+#top .t{position:relative;padding:clamp(28px,5vw,64px) max(5vw,16px)}#top .t>div{max-width:1240px;margin:auto}
+#top p{font-size:19px;max-width:44ch;margin:14px 0 20px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+nav{background:var(--plum);color:#fff;z-index:5}nav .scroll{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:auto;padding:4px max(5vw,8px)}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;padding:11px 12px;border-radius:6px}nav a:hover{background:#ffffff22}
+@media(min-width:900px){nav{position:sticky;top:0}}
+/* feedback */
+.fb{margin-top:12px}.fb summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer;box-shadow:inset 0 0 0 1.5px currentColor}
+.fb summary::-webkit-details-marker{display:none}.fb.on summary{background:var(--sign);color:var(--plum);box-shadow:none}
+.fb .p{padding:12px 0 4px;display:grid;gap:10px;max-width:520px}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:44px;border-radius:8px;border:0;background:#fff;color:var(--plum);box-shadow:inset 0 0 0 1.5px var(--plum);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:0 0 0 2px var(--sign)}
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;list-style:none;padding:0;max-width:none;margin:0 0 8px}
+.loop li{background:var(--plum);color:#fff;padding:14px 26px 14px 16px;margin:0;font-weight:600;line-height:1.25;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+@media(min-width:700px){.loop{grid-template-columns:repeat(4,minmax(0,1fr))}}.loop li.hot{background:#d4332e}
+/* questions */
+#questions{background:var(--sign)}
+.q{border:0;padding:22px 0;margin:0;border-top:3px solid var(--plum)}.q legend{float:left;width:100%;font-weight:800;font-size:20px;line-height:1.25;margin-bottom:6px}.q legend+*{clear:both}
+.opts{display:grid;gap:8px;margin:10px 0}
+.opts label{display:flex;gap:10px;align-items:flex-start;background:#fff;padding:11px 14px;border-radius:8px;cursor:pointer;line-height:1.35}
+.opts label:has(:checked){background:var(--plum);color:#fff}.opts input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--sign);flex:none}
+.opts small{font-size:14px;font-weight:800;white-space:nowrap;margin-left:auto}
+/* layers */
+.layer{position:relative;padding-top:90px}.layer .sk{position:absolute;left:0;top:0;width:100%;height:64px;display:block}
+.fl{font:400 clamp(38px,6vw,64px)/1 "Dela Gothic One",Impact,sans-serif;margin-bottom:10px}
+.layer ul,.who ul{list-style:none;padding:0}
+.dark{color:#fff}
+/* sim */
+#sim{background:var(--plum);color:#fff;border-radius:14px;padding:clamp(18px,3vw,34px);display:grid;gap:26px 40px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){#sim{grid-template-columns:230px minmax(0,1fr)}}
+.poster{align-self:start;background:#f6e3bd;color:var(--plum);padding:12px;text-align:center;font-weight:800;max-width:230px;width:100%}.poster .ph{overflow:hidden;background:#dcbf8c}.poster svg{display:block;width:100%}
+.bar{height:24px;background:#ffffff2b;border-radius:5px;overflow:hidden;margin:4px 0 14px}.bar i{display:block;height:100%;width:0;transition:width .25s}
+#heatb{background:#ff5a4f}#idb{background:var(--sign)}
+.lv{display:grid;gap:4px;grid-template-columns:repeat(6,1fr);margin-bottom:14px}.lv span{font-size:13px;line-height:1.2;padding:8px 6px;background:#ffffff1c;border-radius:4px;overflow-wrap:break-word}.lv .on{background:#ff5a4f;color:#2a0a26;font-weight:800}
+@media(max-width:600px){.lv{grid-template-columns:repeat(3,1fr)}}
+#msg{min-height:78px;font-size:18px;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}.acts button{min-height:44px;border:0;border-radius:7px;background:#ffffff24;color:#fff;padding:7px 13px;font-size:15px}.acts button:hover{background:#ffffff42}.acts button:disabled{opacity:.4;cursor:default}.acts .y{background:var(--sign);color:var(--plum);font-weight:800}
+/* people */
+.who{display:grid;grid-template-columns:112px minmax(0,1fr);gap:18px;align-items:start}.who>svg{width:112px;border-radius:10px;display:block}
+.who p{margin-bottom:8px}.who li{margin:5px 0}
+@media(max-width:460px){.who{grid-template-columns:84px minmax(0,1fr);gap:14px}.who>svg{width:84px}}
+.pep{display:grid;gap:40px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+/* missions */
+.m{display:grid;grid-template-columns:58px minmax(0,1fr);gap:14px;padding:18px 0;border-top:2px solid #ffffff40}.m .n{font:400 32px/1 "Dela Gothic One",Impact,sans-serif;color:var(--sign)}
+.m p{margin-bottom:6px}
+.beats{list-style:none;padding:0;max-width:none;display:grid;gap:3px}.beats li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;background:#ffffff17;padding:13px 16px;margin:0}
+@media(max-width:600px){.beats li{grid-template-columns:1fr;gap:3px}}
+/* garage */
+#garage{background:#bfe9e2}.cab>svg{width:100%;max-width:340px;display:block;margin-bottom:8px}
+.st{display:grid;grid-template-columns:104px minmax(0,1fr) 24px;gap:4px 10px;align-items:center;font-size:15px;margin:10px 0}.st div{height:11px;background:#34102f22;border-radius:3px}.st i{display:block;height:100%;background:var(--plum);border-radius:3px}
+.acc{border-top:2px solid var(--plum);padding-top:12px}.acc p{margin-bottom:4px}
+/* suggestions */
+#suggest{background:var(--sky)}#sform{display:grid;gap:12px;max-width:680px}#sform label{font-weight:800;display:grid;gap:5px}
+#slist{list-style:none;padding:0;max-width:760px}#slist li{background:var(--paper);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#tray{position:fixed;inset:auto 0 0;background:var(--plum);color:#fff;z-index:9;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--sign)}
+#tray .in{display:flex;gap:14px;align-items:center;justify-content:space-between}#tray span{font-weight:600;line-height:1.25}#tray .btn{flex:none}
+dialog{border:0;border-radius:14px;padding:clamp(18px,3vw,30px);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--paper);color:var(--plum)}dialog::backdrop{background:#1c0719c4}
+#out{height:min(46vh,420px);font-size:15px;line-height:1.45;margin-bottom:12px}#cmsg{min-height:26px;font-weight:600;margin:10px 0 0}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid color-mix(in srgb,currentColor 25%,transparent)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;opacity:.8}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header id="top"><svg id="hero" viewBox="0 0 1200 760" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="A teal flying cab dives between plum-coloured towers at sunset with a police skiff behind it"></svg>
+<div class="t"><div><h1>Cab Chase 2065</h1><p>You fly a cab for criminals in a city a thousand floors tall. Keep the police from working out who is in the back.</p>
+<div class="row"><a class="btn" href="#questions">Answer the questions</a><a class="btn" style="background:var(--paper);color:var(--plum)" href="#overview">Read the spec</a></div></div></div></header>
+<nav aria-label="Sections"><div class="scroll"><a href="#overview">Overview</a><a href="#questions">Questions</a><a href="#city">City</a><a href="#driving">Driving</a><a href="#police">Police</a><a href="#cast">Cast</a><a href="#story">Story</a><a href="#garage">Garage</a><a href="#plan">Plan</a><a href="#suggest">Suggest</a></div></nav>
+<main>
+<section class="band" id="overview"><div class="in"><h2>A getaway game where blending in counts as much as speed</h2><div class="two"><div id="o1"></div><div id="o2"></div></div>
+<div class="gap"><h3>How a job goes</h3><ol class="loop"><li>Pick a job</li><li>Choose cab and accessories</li><li>Reach the pickup</li><li>Drive quietly</li><li class="hot">Get chased</li><li class="hot">Escape or hide</li><li>Drop off, get paid</li><li>Repair and upgrade</li></ol><p>A job lasts 5 to 8 minutes. A garage visit takes 1 or 2.</p></div>
+<div class="two gap"><div id="o3"></div><div id="o4"></div></div></div></section>
+<section class="band" id="questions"><div class="in"><h2>Your decisions shape everything else</h2><p class="sub">Pick an answer or write your own. The spec currently assumes the options marked “Suggested”.</p><p><button class="btn" id="recs" type="button">Use suggestions for the ones I haven’t answered</button></p><div class="two" id="qs"></div></div></section>
+<section class="band" id="city"><div class="in"><h2>Plumb gets richer going up and stranger going down</h2><div id="c0"></div></div></section>
+<div id="layers"></div>
+<section class="band"><div class="in"><div class="two" id="c1"></div></div></section>
+<section class="band" id="driving" style="background:#ffe0c2"><div class="in"><h2>Two meters decide whether you are chased</h2><p class="sub">Heat is how badly the police want to stop you. ID is how sure they are about who is in the back. Press things to see how they interact.</p>
+<div id="sim"><div class="poster">WANTED<div class="ph" id="ph"></div><span id="pn">Identity unknown</span></div><div>
+<b>Heat: <span id="hv">0</span></b><div class="bar"><i id="heatb"></i></div><div class="lv" id="lv"></div><b>ID: <span id="iv">0</span></b><div class="bar"><i id="idb"></i></div>
+<p id="msg" aria-live="polite"></p><div class="acts" id="choice"></div><h4>Drive badly (when witnessed)</h4><div class="acts" id="ah"></div><h4>Get recognised</h4><div class="acts" id="ai"></div><h4>Calm things down</h4><div class="acts" id="ac"></div></div></div>
+<div class="two gap" id="d1"></div></div></section>
+<section class="band dark" id="police" style="background:#1d4e63"><div class="in"><h2>The police learn how you escape</h2><div class="two" id="p1"></div></div></section>
+<section class="band" id="cast"><div class="in"><h2>Every passenger is a different kind of trouble</h2><div id="k0"></div><h3 class="gap">Last Call Cabs</h3><div class="pep" id="crew"></div><h3 class="gap">The fares</h3><div class="pep" id="fares"></div><h3 class="gap">The opposition</h3><div class="pep" id="opp"></div><h3 class="gap">Crime factions</h3><div class="cols" id="fac"></div></div></section>
+<section class="band dark" id="story" style="background:var(--plum)"><div class="in"><h2>Eighteen missions, from the noodle shop to the council hall</h2><div id="acts"></div><div class="gap"><h3>Mission 3 in detail: The Withdrawal</h3><p>Every mission needs this level of detail before we build it. This one is also the suggested prototype.</p><ol class="beats" id="beats"></ol><div id="beatx"></div></div></div></section>
+<section class="band" id="garage"><div class="in"><h2>Six cabs, and never enough slots</h2><div class="cols" id="cabs"></div><p class="gap" id="cabnote"></p><div class="two gap" id="g1"></div><div class="gap"><h3>Accessories</h3><div id="g2"></div><h4 class="gap">Always on</h4><div class="cols" id="pas"></div><h4 class="gap">Button-activated</h4><div class="cols" id="act"></div></div><div class="two gap" id="g3"></div></div></section>
+<section class="band" id="plan"><div class="in"><h2>What happens before anyone writes code</h2><div class="two" id="n1"></div></div></section>
+<section class="band" id="suggest"><div class="in"><h2>Add your own ideas</h2><p class="sub">A character, a place, a gadget, a rule you want changed. Half an idea is fine.</p>
+<form id="sform"><label for="stype">What is it about?<select id="stype"><option>Character</option><option>Place</option><option>Mission</option><option>Story</option><option>Cab</option><option>Accessory or upgrade</option><option>Police</option><option>Gameplay</option><option>Look and sound</option><option>Name change</option><option>Something else</option></select></label><label for="stext">Your suggestion<textarea id="stext"></textarea></label><div><button class="btn">Add suggestion</button></div></form><ul id="slist"></ul>
+<div class="gap" style="max-width:680px"><label for="overall"><h3>Overall thoughts</h3></label><textarea id="overall" placeholder="What do you love? What feels wrong?"></textarea></div></div></section>
+</main>
+<div id="tray"><div class="in"><span id="count" aria-live="polite"></span><button class="btn y" id="review" type="button">Review and copy</button></div></div>
+<dialog id="dlg" aria-labelledby="dh"><h3 id="dh">Your feedback</h3><p>Copy this and paste it into our chat. I’ll update the spec from it.</p><textarea id="out" readonly aria-label="Feedback text"></textarea><div class="row"><button class="btn" id="copy" type="button">Copy everything</button><button class="btn g" id="close" type="button">Keep editing</button><button class="btn g" id="clear" type="button">Clear all</button></div><p id="cmsg" role="status"></p></dialog>
+<script>
+{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),plain=s=>{const e=document.createElement('i');e.innerHTML=s;return e.textContent},slug=s=>plain(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const KEY='cabchase-review-v1',empty=()=>({react:{},notes:{},ans:{},sug:[],overall:'',draft:{type:'Character',text:''}});
+let S=empty();
+const items={};
+const fb=(group,name)=>{const id=slug(group+' '+name);items[id]={group,name:plain(name)};return `<details class="fb" data-id="${id}"><summary>Give feedback</summary><div class="p"><div class="seg" role="group" aria-label="Verdict on ${esc(plain(name))}">${['Keep','Change','Cut'].map(v=>`<button type="button" data-v="${v}" aria-pressed="false">${v}</button>`).join('')}</div><textarea id="n-${id}" aria-label="Note on ${esc(plain(name))}" placeholder="Your note"></textarea></div></details>`};
+const block=(t,h,g)=>`<div><h3>${t}</h3>${h}${fb(g,t)}</div>`;
+
+/* pictures */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const tower=(x,w,y,c,win,wc)=>{let s=`<rect x="${x}" y="${y}" width="${w}" height="${800-y}" fill="${c}"/><rect x="${x+w*.72}" y="${y}" width="${w*.28}" height="${800-y}" fill="#1c0719" opacity=".16"/>`;const k=rnd();if(k<.3)s+=`<path d="M${x} ${y}L${x+w*.5} ${y-w*.55}L${x+w} ${y}z" fill="${c}"/>`;else if(k<.6)s+=`<rect x="${x+w*.2}" y="${y-34}" width="${w*.5}" height="35" fill="${c}"/><rect x="${x+w*.43}" y="${y-80}" width="4" height="50" fill="${c}"/>`;else s+=`<ellipse cx="${x+w/2}" cy="${y}" rx="${w/2}" ry="${w*.28}" fill="${c}"/>`;if(win)for(let r=y+26;r<760;r+=24)for(let q=x+10;q<x+w*.7-8;q+=17)if(rnd()<.42)s+=`<rect x="${q}" y="${r}" width="8" height="11" fill="${wc}"/>`;return s};
+const range=(c,ys,wMin,wMax,win,wc)=>{let s='',x=-30;while(x<1220){const w=wMin+rnd()*(wMax-wMin);s+=tower(x,w,ys(x)+rnd()*110,c,win,wc);x+=w+rnd()*34}return s};
+const CAB={
+Hackney:['#19b8a8','M14 66Q12 46 40 42L66 20Q74 13 96 13H146Q164 13 174 24L192 42Q226 44 228 62Q228 76 210 77H32Q16 77 14 66z','M76 25H108V41H60zM116 25H146Q156 25 162 32L170 41H116z'],
+Wasp:['#ffc414','M20 60Q26 40 62 38L84 22Q104 14 124 26L138 42L176 40Q206 40 208 57Q208 72 188 72H44Q22 74 20 60z','M88 28Q104 21 118 30L128 42H76zM150 46H192Q198 48 199 55H150z'],
+Brick:['#a14b2b','M16 24Q16 14 28 14H168Q178 14 184 24L200 44L224 50Q230 52 230 60V74Q230 82 220 82H24Q16 82 16 74z','M150 24H166Q172 24 176 31L185 45H150zM34 30H52V42H34zM64 30H82V42H64z'],
+Longboat:['#fff6e6','M4 64Q4 46 30 44L46 26Q52 20 66 20H176Q190 20 200 30L212 44Q236 46 238 60Q238 74 222 74H18Q4 74 4 64z','M58 29H88V43H46zM95 29H132V43H95zM139 29H176Q184 29 190 36L196 43H139z'],
+Comet:['#e2352f','M10 58L34 46L92 38L118 24Q136 17 154 30L170 42L232 60Q236 72 218 73H30Q8 73 10 58z','M112 38L126 29Q138 24 148 33L156 41H108z'],
+Special:['#e9eef0','M14 62L30 44L70 40L92 22Q98 17 112 17H146Q156 17 164 25L180 41Q222 44 228 62Q228 75 212 75H28Q14 75 14 62z','M99 27H122V40H84zM129 27H145Q151 27 156 32L164 40H129z']};
+const cab=(k,sp)=>{const[c,b,w]=CAB[k],id='cl'+k+(sp||'');return `<defs><clipPath id="${id}"><path d="${b}"/></clipPath></defs><path d="${b}" fill="${c}" ${k=='Longboat'?'stroke="#34102f" stroke-width="1.5"':''}/><g clip-path="url(#${id})"><rect y="62" width="240" height="30" fill="#1c0719" opacity=".28"/><path d="M0 52H240" stroke="#fff" stroke-width="3" opacity=".7"/>${k=='Special'?'<rect x="60" y="44" width="90" height="17" fill="#2b62c9"/>':''}</g><path d="${w}" fill="#3a1f4d"/><path d="${w}" fill="#fff" opacity=".16"/><ellipse cx="56" cy="80" rx="25" ry="7" fill="#34102f"/><ellipse cx="184" cy="80" rx="25" ry="7" fill="#34102f"/><ellipse cx="56" cy="83" rx="17" ry="4" fill="#fff3b0"/><ellipse cx="184" cy="83" rx="17" ry="4" fill="#fff3b0"/><rect x="${k=='Brick'?84:110}" y="${{Hackney:3,Wasp:9,Brick:4,Longboat:10,Comet:12,Special:7}[k]}" width="34" height="11" rx="3" fill="${k=='Special'?'#d4332e':'#ffd21f'}" stroke="#34102f" stroke-width="1.5"/><circle cx="225" cy="60" r="4" fill="#fff3b0"/>`};
+const skiff='<path d="M10 56Q14 38 60 36L88 18H140L166 38Q210 42 214 58Q210 70 190 70H30Q10 70 10 56z" fill="#1d4e63"/><path d="M94 24H136L152 38H76z" fill="#bfe9e2"/><path d="M14 54H212" stroke="#fff" stroke-width="4"/><rect x="98" y="8" width="17" height="10" fill="#ff3d38"/><rect x="117" y="8" width="17" height="10" fill="#4aa3ff"/><ellipse cx="50" cy="73" rx="22" ry="6" fill="#0c2a37"/><ellipse cx="174" cy="73" rx="22" ry="6" fill="#0c2a37"/>';
+{let lane='';for(const[y,c,n,o]of[[396,'#34102f',24,.55],[478,'#fff3b0',20,.95]])for(let i=0;i<n;i++)lane+=`<rect x="${i*1240/n+rnd()*22}" y="${y+rnd()*7}" width="${15+rnd()*17}" height="7" rx="3.5" fill="${c}" opacity="${o}"/>`;
+$('hero').innerHTML=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#ffdca8"/><stop offset="1" stop-color="#ff8f78"/></linearGradient><linearGradient id="fg" x2="0" y2="1"><stop stop-color="#ff8f78" stop-opacity="0"/><stop offset="1" stop-color="#b8456a" stop-opacity=".75"/></linearGradient></defs><rect width="1200" height="760" fill="url(#sk)"/><circle cx="905" cy="215" r="120" fill="#fff1cf"/>${range('#f7a487',x=>x>620?170:400,60,120)}<rect y="300" width="1200" height="460" fill="url(#fg)"/>${range('#b4587a',x=>x>760?250:470,70,140,1,'#ffc79a')}${lane}${range('#6b2559',x=>x>980?230:560,90,170,1,'#ffd98a')}<g transform="translate(560 430) rotate(9) scale(.8)">${skiff}</g><g transform="translate(790 440) rotate(13) scale(1.55)"><path d="M16 58L-130 67L16 74z" fill="#fff3b0" opacity=".6"/>${cab('Hackney','h')}</g>${tower(-20,120,690,'#34102f',1,'#ffd98a')}${tower(330,170,712,'#34102f',1,'#ffd98a')}`}
+const sky=(c)=>{let d='M0 0H1200V20',x=1200;while(x>0){const y=14+rnd()*48;d+=`V${y|0}`;x-=22+rnd()*60;d+=`H${Math.max(0,x)|0}`}return `<svg class="sk" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true"><path d="${d}V0z" fill="${c}"/></svg>`};
+/* portraits: [background, skin, clothes, hair, parts] */
+const P={dell:['#19b8a8','#b9764a','#34102f','#2a1420','short cap'],nana:['#ffb487','#e6b48c','#b4246a','#eee','bun round'],ozzie:['#ffd21f','#8a5432','#d9622b','#1c0719','curls goggles'],tick:['#bfe9e2','','','','meter'],
+'benny-two-coats':['#f0a03c','#f0c39c','#6b4a2a','#5a2d18','short fedora lapel'],'madame-oriel-vance':['#7b3f8f','#9a5f3c','#fff6e6','#1c0719','long tiara'],'the-lindqvist-twins':['#5fb4c9','#f6d2b5','#d4332e','#f4d06a','twins'],'big-lull':['#c98a1b','#6d4229','#34102f','#1c0719','beard wide'],sixpence:['#ff8f78','','','','robot'],'father-grin':['#1d4e63','#f0c39c','#15101a','#7a7a7a','short collar grin'],'dr-ines-sorrel':['#b7d968','#c98d62','#fff','#401a10','long goggles'],'old-marguerite':['#e89ab0','#f3d3bd','#4b2170','#fff','bun round'],'wren-adair':['#4b2170','#a86c47','#0f8f86','#ff5a8a','hood'],nobody:['#8a8f98','#d9d4cc','#34102f','#34102f','blank fedora'],'councillor-auberon-pell':['#e5cf8a','#f0bfa5','#23385e','#c9c2b4','short tie'],'tobias-hask':['#6d5a24','#c08a63','#8a8f5a','#9b9b9b','beard round'],
+'inspector-ilse-varga':['#bcc7cc','#e6bd9c','#1d4e63','#6a6a6a','long tie'],'sergeant-buck-tolliver':['#ff9b54','#e9b088','#1d4e63','#8a4b14','short shades grin'],'the-foreman':['#1d4e63','','','','eye'],'cassian-roe':['#fff1cf','#d8a884','#cfd6d8','#fff','short tie']};
+const face=k=>{const[b,s,c,h,p]=P[k]||P.nobody,has=x=>p.split(' ').includes(x),R=(x,y,w,H,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${H}" rx="${r}" fill="${f}"/>`;let g=R(0,0,100,120,b);
+if(has('meter'))g+=R(22,24,56,74,'#34102f',8)+R(29,32,42,22,'#ffd21f',3)+`<circle cx="42" cy="43" r="4"/><circle cx="58" cy="43" r="4"/><path d="M42 50h16" stroke="#000" stroke-width="2.5"/>`+R(32,64,36,6,'#fff')+R(32,76,24,6,'#fff')+R(44,98,12,22,'#34102f');
+else if(has('robot'))g+=R(40,14,20,12,'#34102f',4)+R(20,24,60,72,'#c9ccd2',10)+R(20,72,60,24,'#9aa0aa',10)+`<circle cx="38" cy="50" r="10" fill="#34102f"/><circle cx="62" cy="50" r="10" fill="#34102f"/><circle cx="40" cy="48" r="4" fill="#ffd21f"/><circle cx="64" cy="48" r="4" fill="#ffd21f"/>`+R(36,72,28,5,'#d4332e',2)+R(28,96,12,14,'#34102f',3)+R(60,96,12,14,'#34102f',3);
+else if(has('eye'))g+=`<circle cx="50" cy="60" r="36" fill="#0c2a37"/><circle cx="50" cy="60" r="25" fill="#bfe9e2"/><circle cx="50" cy="60" r="12" fill="#d4332e"/><circle cx="55" cy="55" r="4" fill="#fff"/>`;
+else if(has('twins'))g+=[[28,0],[72,8]].map(([x,y])=>`<path d="M${x-26} 120Q${x-24} ${92+y} ${x} ${90+y}Q${x+24} ${92+y} ${x+26} 120z" fill="${y?'#34102f':c}"/><path d="M${x-20} ${60+y}Q${x-22} ${34+y} ${x} ${32+y}Q${x+22} ${34+y} ${x+20} ${60+y}L${x+20} ${y?66:86}H${x-20}z" fill="${h}"/><ellipse cx="${x}" cy="${64+y}" rx="16" ry="20" fill="${s}"/><path d="M${x-16} ${58+y}Q${x} ${40+y} ${x+16} ${58+y}V${50+y}Q${x} ${34+y} ${x-16} ${50+y}z" fill="${h}"/><circle cx="${x-6}" cy="${64+y}" r="2.3"/><circle cx="${x+6}" cy="${64+y}" r="2.3"/><path d="M${x-6} ${74+y}q6 ${y?7:-3} 12 0" stroke="#000" stroke-width="2" fill="none"/>`).join('');
+else{const w=has('wide')?1.18:1;
+if(has('long'))g+=`<path d="M22 100V52Q22 20 50 20Q78 20 78 52V100z" fill="${h}"/>`;if(has('bun'))g+=`<circle cx="50" cy="16" r="13" fill="${h}"/>`;if(has('curls'))g+=[[28,38],[36,24],[50,19],[64,24],[72,38],[26,52],[74,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="${h}"/>`).join('');if(has('hood'))g+=`<path d="M14 120Q12 14 50 14Q88 14 86 120z" fill="${c}"/>`;
+g+=`<path d="M${50-40*w} 120Q${50-38*w} 96 50 92Q${50+38*w} 96 ${50+40*w} 120z" fill="${c}"/>`+R(41,76,18,22,s)+`<ellipse cx="50" cy="56" rx="${22*w}" ry="27" fill="${s}"/><path d="M50 29A${22*w} 27 0 0 1 50 83z" fill="#34102f" opacity=".13"/>`;
+if(has('beard'))g+=`<path d="M${50-22*w} 58Q${50-20*w} 90 50 92Q${50+20*w} 90 ${50+22*w} 58Q50 72 ${50-22*w} 58z" fill="${h}"/>`;
+if(!has('curls')&&!has('blank'))g+=`<path d="M${50-23*w} 52Q${50-24*w} 26 50 26Q${50+24*w} 26 ${50+23*w} 52Q${50+12*w} 38 ${50-6*w} 38Q${50-18*w} 40 ${50-23*w} 52z" fill="${h}"/>`;
+if(!has('blank'))g+=`<circle cx="42" cy="57" r="2.6"/><circle cx="59" cy="57" r="2.6"/><path d="M37 50h9M55 50h9" stroke="#1c0719" stroke-width="2"/>`+(has('grin')?'<path d="M38 68Q50 82 62 68z" fill="#fff" stroke="#1c0719" stroke-width="2"/>':`<path d="M43 71q8 4 15 -1" stroke="#1c0719" stroke-width="2.4" fill="none"/>`);
+if(has('goggles'))g+=R(24,34,52,5,'#34102f')+`<circle cx="39" cy="37" r="9" fill="#bfe9e2" stroke="#34102f" stroke-width="3"/><circle cx="61" cy="37" r="9" fill="#bfe9e2" stroke="#34102f" stroke-width="3"/>`;
+if(has('round'))g+='<g fill="none" stroke="#34102f" stroke-width="2.5"><circle cx="41" cy="57" r="8"/><circle cx="60" cy="57" r="8"/><path d="M49 57h3"/></g>';if(has('shades'))g+='<path d="M30 51H70V58Q62 66 53 57H47Q38 66 30 58z" fill="#1c0719"/>';
+if(has('fedora'))g+=`<ellipse cx="50" cy="36" rx="36" ry="7" fill="#34102f"/><path d="M29 35Q30 12 50 15Q70 12 71 35z" fill="#34102f"/>`+R(29,29,42,5,'#d4332e');if(has('cap'))g+='<path d="M26 40Q26 20 50 20Q74 20 74 40z" fill="#34102f"/><path d="M50 36H86Q84 43 70 43H50z" fill="#34102f"/>'+R(42,25,16,8,'#ffd21f',2);if(has('tiara'))g+='<path d="M32 32L34 16L43 25L50 10L57 25L66 16L68 32z" fill="#ffd21f"/><circle cx="50" cy="24" r="3" fill="#d4332e"/>';
+if(has('collar'))g+=R(40,91,20,8,'#fff');if(has('tie'))g+='<path d="M40 94L50 104L60 94L56 90H44z" fill="#fff"/><path d="M47 102H53L56 120H44z" fill="#d4332e"/>';if(has('lapel'))g+='<path d="M36 95L50 120L64 95L74 100L58 120H42L26 100z" fill="#c23b6b"/>'}
+return `<svg viewBox="0 0 100 120" aria-hidden="true">${g}</svg>`};
+
+/* content */
+$('o1').innerHTML=block('The pitch',D.pitch,'Overview');$('o2').innerHTML=block('What makes it different',D.pillars,'Overview');
+$('o3').innerHTML=block('A sample ride',D.ride,'Overview')+'<div class="gap"></div>'+block('Tone and originality',D.tone,'Overview');$('o4').innerHTML=block('Scope of the first full version',D.scope,'Overview');
+const Q={D1:['Count from the invention of lift: 2065 After Lift','Use the ordinary year 2065, with technology that moved fast','Change the year in the title'],D2:['Separate district maps','One seamless open city','Start with separate maps, connect them later'],D3:['Full 3D flight, self-levelling, camera behind the cab','Side-on 2D','Top-down','Full 3D, seen from inside the cab'],D4:['PC first, designed for a gamepad','Web browser','Phone and tablet','Console'],D5:['Stylised, bold shapes and colours','Realistic','Pixel art or retro','Comic book'],D6:['Radio chatter in flight, short scenes between jobs','Light story, mostly gameplay','Heavy story with full cutscenes'],D7:['Fixed story, selectable look and voice','Completely fixed character','Fully create your own cabbie'],D8:['No, passengers and gadgets only','Yes, the cab has weapons','Only on certain missions'],D9:['Just me, as a hobby','Just me, aiming to release it','A small team','A team with a budget'],D10:['Decide later, once D3, D4 and D9 are settled','Unity','Unreal','Godot','Web technology'],D11:['Detail mission 3, prototype it, then detail the rest','Detail the whole game before any code']};
+$('qs').innerHTML=D.decisions.map(([id,q,r,w])=>`<fieldset class="q" data-q="${id}"><legend>${id}. ${q}</legend><p>${id=='D9'?'Decides how much of the scope is realistic.':id=='D10'?w+'.':'Suggested because: '+w[0].toLowerCase().replace(/^p(?=C)/,'P')+w.slice(1)+'.'}</p><div class="opts">${Q[id].map((o,i)=>`<label><input type="radio" name="${id}" id="${id}-${i}" value="${i}"><span>${o}</span>${i==0&&id!='D9'?'<small>Suggested</small>':''}</label>`).join('')}</div><textarea id="t-${id}" aria-label="Your own answer or comment: ${esc(plain(q))}" placeholder="${id=='D9'?'Who, how much time, any budget?':'Your own answer, or a comment'}"></textarea></fieldset>`).join('');
+$('c0').innerHTML=`<div class="sub">${D.plumb}</div>${fb('City','The city of Plumb')}`;
+const LC=[['#fff1cf',0],['#8fd8dc',0],['#ff9b54',0],['#57277f',1],['#4a3d12',1]];
+$('layers').innerHTML=D.layers.map((l,i)=>`<section class="band layer ${LC[i][1]?'dark':''}" style="background:${LC[i][0]}">${sky(i?LC[i-1][0]:'#fff6e6')}<div class="in"><div class="two"><div><h3>${l.name}</h3><div class="fl">${l.floors}</div><p class="sub">${l.line}</p>${fb('City',l.name)}</div><ul>${l.bits.map(b=>`<li>${b}</li>`).join('')}</ul></div><div class="cols gap">${l.dist.map(d=>`<div><h4>${d[0].replace(/<\/?b>/g,'')}</h4><p>${d[1]}.</p><p><b>Good for:</b> ${d[2].toLowerCase()}</p>${fb('Districts',d[0])}</div>`).join('')}</div></div></section>`).join('');
+$('c1').innerHTML=block('Ways between layers',D.routes,'City')+block('Alley types',D.alleys,'City')+block('How it is divided up',D.divided,'City');
+$('d1').innerHTML=block('The rules behind the meters',D.rules+'<h4>Police response by Heat</h4><ul>'+D.levels.map(l=>`<li><b>${l[0]} (${l[1]}):</b> ${l[2]}</li>`).join('')+'</ul><h4>Lowering ID</h4>'+D.idlow,'Gameplay')+block('Flying',D.flying,'Gameplay')+block('Fares and job types',D.faresys,'Gameplay')+block('Failing and money',D.failing+D.money,'Gameplay');
+$('p1').innerHTML=block('Police behaviour',D.police,'Police')+block('Escaping and hiding',D.escape,'Police');
+$('k0').innerHTML=D.back+fb('Story','Background');
+const pk={'Dell Marrow':'dell','Nana Quill':'nana','Ozzie Fen':'ozzie',Tick:'tick'};
+const person=x=>`<div class="who">${face(pk[x.name]||slug(x.name))}<div><h4>${esc(x.name)}</h4>${x.role?`<p><i>${esc(x.role[0].toUpperCase()+x.role.slice(1))}</i></p>`:''}<ul>${x.bits.map(b=>`<li>${b}</li>`).join('')}</ul>${fb('Characters',x.name)}</div></div>`;
+$('crew').innerHTML=D.crew.map(person).join('');$('opp').innerHTML=D.opp.map(person).join('');
+$('fares').innerHTML=D.fares.map(([n,w,q,a])=>`<div class="who">${face(slug(n))}<div><h4>${plain(n)}</h4><p>${w}.</p><p><b>Quirk:</b> ${q}.</p><p><b>Assist:</b> ${a}.</p>${fb('Characters',n)}</div></div>`).join('');
+$('fac').innerHTML=D.factions.map(([n,t,s,r])=>`<div><h4>${plain(n)}</h4><p><b>Territory:</b> ${t}</p><p>${s}.</p><p><b>Unlocks:</b> ${r}</p>${fb('Factions',n)}</div>`).join('');
+$('acts').innerHTML=D.acts.map((a,i)=>`<div class="${i?'gap':''}"><h3>${a.name}</h3><div class="two" style="row-gap:0">${a.rows.map(r=>`<div class="m"><div class="n">${r[0]}</div><div><h4>${r[1]}</h4><p>${r[2]}. ${r[3]}.</p><p><b>New:</b> ${r[4]}</p><p><b>Story:</b> ${r[5]}</p>${fb('Missions',r[0]+'. '+r[1])}</div></div>`).join('')}</div></div>`).join('')+`<div class="gap"><p>${D.ending}</p>${fb('Story','Ending choice')}</div>`;
+$('beats').innerHTML=D.beats.map(b=>`<li>${b[0]}<div>${b[1]}.<br><i>${b[2]}</i></div></li>`).join('');$('beatx').innerHTML=`<ul>${D.beatx.map(b=>`<li>${b}</li>`).join('')}</ul>`+fb('Missions','Mission 3 in detail');
+const SN=['Speed','Acceleration','Handling','Toughness','Low profile'];
+$('cabs').innerHTML=D.cabs.map((c,i)=>{const n=plain(c[0]),x=D.cabx[i];return `<div class="cab"><svg viewBox="0 0 240 92" aria-hidden="true">${cab(n.includes('Special')?'Special':n)}</svg><h3>${n}</h3><p>${x[1]}.</p><p>${x[2]}.</p><div class="st">${SN.map((s,j)=>`<span>${s}</span><div><i style="width:${c[j+1]*10}%"></i></div><b>${c[j+1]}</b>`).join('')}</div><p><b>Slots:</b> ${c[6]} &nbsp; <b>Price:</b> ${c[7]}${/\d/.test(c[7])?' marks':''}</p>${fb('Cabs',n)}</div>`}).join('');
+$('cabnote').innerHTML=D.cabnote+' Low profile means scans and witnesses work at shorter range.';
+$('g1').innerHTML=block('Upgrades',D.upg,'Garage')+block('Paint and looks',D.looks,'Garage');$('g2').innerHTML=D.accrules+fb('Garage','Accessory rules');
+const acc=r=>`<div class="acc"><h4>${plain(r[0])}</h4><p>${r[1]}</p><p><b>Catch:</b> ${r[2]}</p><p>${r[3]} marks</p>${fb('Accessories',r[0])}</div>`;
+$('pas').innerHTML=D.passive.map(acc).join('');$('act').innerHTML=D.active.map(acc).join('');$('g3').innerHTML=block('Example loadouts',D.loads,'Garage');
+$('n1').innerHTML=block('Planning stages',D.stages,'Plan')+block('Biggest risks',D.risks,'Plan')+block('Ready-to-build checklist',D.ready,'Plan')+block('Ideas parked for later',D.parked,'Plan');
+for(const c of document.querySelectorAll('.stack td')){let i=[...c.parentNode.children].indexOf(c);c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+
+/* meters */
+let H=0,I=0,flag=0,dealt=0,used={},text='You look like any other cab.';
+$('ph').innerHTML=face('benny-two-coats');
+const num=s=>+(s.match(/\d+/)||[0])[0];
+$('lv').innerHTML=D.levels.map(l=>`<span>${l[0]}</span>`).join('');
+const mk=(el,a)=>$(el).innerHTML=a.map(([t,k])=>`<button type="button" data-k="${k}">${t}</button>`).join('');
+mk('ah',D.heat.map((r,i)=>[r[0].replace(', per second',' (1 s)')+' '+r[1],'h'+i]));mk('ai',D.idup.filter(r=>num(r[1])).map((r,i)=>[r[0].replace(', per second',' (1 s)').replace(', per pass','')+' '+r[1],'i'+i]));
+mk('ac',[['Drive lawfully for 5 seconds','law'],['Escape and hide','esc'],['Respray booth −60 ID','spray'],['Plate flipper −40 ID','flip'],['Start over','reset']]);
+const lvl=()=>H>=100?5:H<20?0:Math.floor(H/20);
+const draw=()=>{$('hv').textContent=H;$('iv').textContent=I;$('heatb').style.width=H+'%';$('idb').style.width=I+'%';[...$('lv').children].forEach((e,i)=>e.className=i==lvl()?'on':'');$('ph').firstChild.style.filter=I>=100?'none':`blur(${(16*(1-I/115)).toFixed(1)}px)`;$('pn').textContent=I>=100?'Benny Two-Coats':I>=50?'Possible match':'Identity unknown';$('msg').textContent=text;$('choice').innerHTML=flag?'<button type="button" class="y" data-k="comply">Comply: +30 ID</button><button type="button" class="y" data-k="run">Run: +20 Heat</button>':'';for(const b of document.querySelectorAll('#ac [data-k]'))b.disabled=!!used[b.dataset.k]};
+$('sim').addEventListener('click',e=>{const k=e.target.dataset?.k;if(!k)return;const was=I,wl=lvl();text='';
+if(k[0]=='h'&&/\d/.test(k[1]))H+=num(D.heat[k[1]][1]);else if(k[0]=='i'&&/\d/.test(k[1]))I+=num(D.idup.filter(r=>num(r[1]))[k[1]][1]);
+else if(k=='law'){if(H<40){H-=10;text='Heat fades while you behave.'}else text='Too late for good manners. From level 2 you have to break line of sight.'}
+else if(k=='esc'){text=H<20?'Nobody is looking for you.':I>=100?'You got away, but you are still Made. The next unit to see you restarts the chase at 60.':'The search ends. Heat drops to zero.';H=0}
+else if(k=='spray'||k=='flip'){I-=k=='spray'?60:40;used[k]=1;text='The poster blurs again. That trick works once per job.'}
+else if(k=='comply'){flag=0;I+=30;text='They check the cab and wave you on. You have 60 seconds of peace.'}
+else if(k=='run'){flag=0;H=Math.max(40,H+20);text='You ignored the order, so the patrol gives chase.'}
+else if(k=='reset'){H=I=flag=dealt=0;used={};text='You look like any other cab.'}
+H=Math.max(0,Math.min(100,H));I=Math.max(0,Math.min(100,I));
+if(I<50){flag=dealt=0}
+if(I>=100&&was<100){H=Math.max(60,H);flag=0;text='Made. They know who is in the back, and Heat jumps to at least 60.'}else if(I>=50&&I<100&&!dealt){flag=dealt=1;text='Flagged. A patrol orders you to pull over for a check.'}
+if(!text)text=lvl()!=wl||H?plain(D.levels[lvl()][2])+'.':'They know a little more about your passenger.';draw()});
+
+/* feedback state */
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}count()};
+const has=id=>S.react[id]||(S.notes[id]||'').trim(),answered=id=>S.ans[id]&&(S.ans[id].pick!=null||(S.ans[id].text||'').trim());
+const mark=el=>{const id=el.dataset.id,r=S.react[id],n=(S.notes[id]||'').trim();el.classList.toggle('on',!!(r||n));el.firstChild.textContent=r||n?[r,n?'note':''].filter(Boolean).join(' and '):'Give feedback';for(const b of el.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',b.dataset.v==r)};
+const count=()=>{const q=D.decisions.filter(d=>answered(d[0])).length,n=Object.keys(items).filter(has).length+S.sug.length+(S.overall.trim()?1:0);$('count').textContent=`${q} of ${D.decisions.length} questions answered, ${n} ${n==1?'comment':'comments'}`};
+const list=()=>{$('slist').replaceChildren(...S.sug.map((s,i)=>{const l=document.createElement('li'),t=document.createElement('div'),b=document.createElement('b'),x=document.createElement('button');b.textContent=s.type+': ';t.append(b,s.text);x.className='btn g';x.type='button';x.textContent='Edit';x.onclick=()=>{if($('stext').value.trim())addS();S.sug.splice(S.sug.indexOf(s),1);$('stype').value=s.type;$('stext').value=s.text;S.draft={...s};save();list();$('stext').focus()};const r=x.cloneNode();r.textContent='Remove';r.onclick=()=>{S.sug.splice(S.sug.indexOf(s),1);save();list()};const w=document.createElement('div');w.className='row';w.append(x,r);l.append(t,w);return l}))};
+const fill=()=>{for(const el of document.querySelectorAll('.fb')){$('n-'+el.dataset.id).value=S.notes[el.dataset.id]||'';mark(el)}
+for(const[id]of D.decisions){const a=S.ans[id]||{};for(const r of document.getElementsByName(id))r.checked=a.pick!=null&&r.value==a.pick;$('t-'+id).value=a.text||''}
+$('overall').value=S.overall;$('stype').value=S.draft.type;$('stext').value=S.draft.text;list();count()};
+document.addEventListener('click',e=>{const b=e.target.closest?.('.seg button');if(!b)return;const el=b.closest('.fb'),id=el.dataset.id;if(S.react[id]==b.dataset.v)delete S.react[id];else S.react[id]=b.dataset.v;mark(el);save()});
+document.addEventListener('input',e=>{const t=e.target,id=t.id;if(id.startsWith('n-')){S.notes[id.slice(2)]=t.value;mark(t.closest('.fb'))}else if(t.type=='radio')(S.ans[t.name]??={}).pick=+t.value;else if(id.startsWith('t-'))(S.ans[id.slice(2)]??={}).text=t.value;else if(id=='overall')S.overall=t.value;else if(id=='stype'||id=='stext')S.draft={type:$('stype').value,text:$('stext').value};else return;save()});
+$('recs').onclick=()=>{for(const[id]of D.decisions)if(id!='D9'&&!answered(id))(S.ans[id]??={}).pick=0;fill();save();$('recs').textContent='Done. “Who is making this” still needs you'};
+const addS=()=>{const text=$('stext').value.trim();if(!text)return;S.sug.push({type:$('stype').value,text});$('stext').value='';S.draft={type:$('stype').value,text:''};save();list()};
+$('sform').onsubmit=e=>{e.preventDefault();addS();$('stext').focus()};
+const ind=s=>s.trim().replace(/\n+/g,'\n  ');
+const build=()=>{let o='# Cab Chase 2065: my feedback on the spec\n\nPlease update the docs with this.\n\n## Decisions\n';const no=[];
+for(const[id,q]of D.decisions){if(!answered(id)){no.push(id);continue}const a=S.ans[id];o+=`- **${id}. ${plain(q)}**\n  ${[a.pick!=null?'Answer: '+Q[id][a.pick]:'',(a.text||'').trim()?'My words: '+ind(a.text):''].filter(Boolean).join('\n  ')}\n`}
+if(no.length)o+=`- Not answered yet: ${no.join(', ')}\n`;
+const g={};for(const id in items)if(has(id))(g[items[id].group]??=[]).push(id);
+if(Object.keys(g).length){o+='\n## Comments on the spec\n';for(const k in g){o+=`\n### ${k}\n`;for(const id of g[k])o+=`- **${items[id].name}**${S.react[id]?' ['+S.react[id]+']':''}${(S.notes[id]||'').trim()?': '+ind(S.notes[id]):''}\n`}}
+const sg=[...S.sug];if(S.draft.text.trim())sg.push(S.draft);
+if(sg.length)o+='\n## My suggestions\n'+sg.map((s,i)=>`${i+1}. [${s.type}] ${ind(s.text)}`).join('\n')+'\n';
+if(S.overall.trim())o+='\n## Overall thoughts\n'+S.overall.trim()+'\n';return o};
+let old=null;
+$('review').onclick=()=>{$('out').value=build();$('cmsg').textContent='';old=null;$('clear').textContent='Clear all';$('dlg').showModal();$('out').scrollTop=0};
+$('close').onclick=()=>$('dlg').close();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('cmsg').textContent='Copied. Paste it into the chat.'}catch{$('out').focus();$('out').select();$('cmsg').textContent='Your browser blocked the copy. The text is selected, so copy it by hand.'}};
+$('clear').onclick=()=>{if(old){S=old;old=null;$('clear').textContent='Clear all';$('cmsg').textContent='Restored.'}else{old=S;S=empty();$('clear').textContent='Undo clear';$('cmsg').textContent='Cleared. You can undo this until you close the window.'}fill();save();$('out').value=build()};
+const boot=d=>{let s=d;if(!s||!s.react)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}S={...empty(),...(s&&s.react?s:{})};fill();draw()};
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+}
+</script></body></html>

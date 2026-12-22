@@ -15,4 +15,6 @@ You fly a cab for criminals in a city a thousand floors tall. Pick up the bad gu
 | [05 Cabs and garage](docs/05-cabs-and-garage.md) | Cabs, upgrades, accessories, paint |
 | [06 Plan and decisions](docs/06-plan-and-decisions.md) | Open decisions, what to detail next, when we can start building |
 
+**Review site:** [`review-site/index.html`](review-site/index.html) presents all of this in one page, with places to answer questions and leave notes. After changing the docs, rebuild it with `python3 review-site/build.py`.
+
 Everything here is a first proposal. Names are working names, and numbers are starting points for tuning that have not been tested.
