@@ -48,6 +48,7 @@
 | D43 | What does the Hackney look like? | A streamlined, rounded yellow cab in the style of the 1940s, with a checkered stripe and a metal skirt, dented and patched. Our own design, not a copy of any film or toy cab. (Changed from a boxy van.) See the [garage doc](05-cabs-and-garage.md) |
 | D44 | Can you see the lanes? | Yes. Holographic edges, arrows, gates and signs, which get worse the lower you go. See the [traffic doc](14-traffic-police-and-gps.md#lane-markers) |
 | D45 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](11-flight-feel.md#lane-assist) |
+| D46 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](23-making-vehicles.md) |
 
 Also settled:
 
