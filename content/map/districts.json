@@ -1,0 +1,248 @@
+{
+ "version": 1,
+ "city": {
+  "x": [
+   -2500,
+   2500
+  ],
+  "y": [
+   -2500,
+   2500
+  ],
+  "floors": [
+   0,
+   1000
+  ]
+ },
+ "layers": [
+  {
+   "id": "halo",
+   "floors": [
+    850,
+    1000
+   ],
+   "lane_speed_kmh": 80,
+   "main_lane_floor": 900
+  },
+  {
+   "id": "glassline",
+   "floors": [
+    600,
+    850
+   ],
+   "lane_speed_kmh": 140,
+   "main_lane_floor": 700
+  },
+  {
+   "id": "middles",
+   "floors": [
+    350,
+    600
+   ],
+   "lane_speed_kmh": 110,
+   "main_lane_floor": 460
+  },
+  {
+   "id": "shade",
+   "floors": [
+    120,
+    350
+   ],
+   "lane_speed_kmh": 80,
+   "main_lane_floor": 240
+  },
+  {
+   "id": "sump",
+   "floors": [
+    0,
+    120
+   ],
+   "lane_speed_kmh": 0,
+   "main_lane_floor": null
+  }
+ ],
+ "districts": [
+  {
+   "id": "crown_terrace",
+   "code": "CT",
+   "name": "Crown Terrace",
+   "layer": "halo",
+   "x": 300,
+   "y": 400,
+   "size_x": 1000,
+   "size_y": 900,
+   "floors": [
+    870,
+    1000
+   ]
+  },
+  {
+   "id": "aviary",
+   "code": "AV",
+   "name": "The Aviary",
+   "layer": "halo",
+   "x": -900,
+   "y": -300,
+   "size_x": 800,
+   "size_y": 800,
+   "floors": [
+    860,
+    950
+   ]
+  },
+  {
+   "id": "ledger_row",
+   "code": "LR",
+   "name": "Ledger Row",
+   "layer": "glassline",
+   "x": 700,
+   "y": 500,
+   "size_x": 1000,
+   "size_y": 700,
+   "floors": [
+    640,
+    800
+   ]
+  },
+  {
+   "id": "billboard_gorge",
+   "code": "BG",
+   "name": "Billboard Gorge",
+   "layer": "glassline",
+   "x": -700,
+   "y": 600,
+   "size_x": 1200,
+   "size_y": 500,
+   "floors": [
+    620,
+    820
+   ]
+  },
+  {
+   "id": "ascendant_plaza",
+   "code": "AP",
+   "name": "Ascendant Plaza",
+   "layer": "glassline",
+   "x": 200,
+   "y": -800,
+   "size_x": 900,
+   "size_y": 900,
+   "floors": [
+    660,
+    850
+   ]
+  },
+  {
+   "id": "noodle_heights",
+   "code": "NH",
+   "name": "Noodle Heights",
+   "layer": "middles",
+   "x": -600,
+   "y": -500,
+   "size_x": 1000,
+   "size_y": 900,
+   "floors": [
+    410,
+    530
+   ]
+  },
+  {
+   "id": "tangle_market",
+   "code": "TM",
+   "name": "Tangle Market",
+   "layer": "middles",
+   "x": 550,
+   "y": -450,
+   "size_x": 900,
+   "size_y": 700,
+   "floors": [
+    420,
+    520
+   ]
+  },
+  {
+   "id": "tramway_cross",
+   "code": "TC",
+   "name": "Tramway Cross",
+   "layer": "middles",
+   "x": 300,
+   "y": 650,
+   "size_x": 1000,
+   "size_y": 900,
+   "floors": [
+    430,
+    570
+   ]
+  },
+  {
+   "id": "pipeworks",
+   "code": "PW",
+   "name": "Pipeworks",
+   "layer": "shade",
+   "x": 800,
+   "y": -550,
+   "size_x": 1000,
+   "size_y": 900,
+   "floors": [
+    180,
+    340
+   ]
+  },
+  {
+   "id": "lantern_row",
+   "code": "LN",
+   "name": "Lantern Row",
+   "layer": "shade",
+   "x": -350,
+   "y": -750,
+   "size_x": 900,
+   "size_y": 700,
+   "floors": [
+    200,
+    320
+   ]
+  },
+  {
+   "id": "slant",
+   "code": "SL",
+   "name": "The Slant",
+   "layer": "shade",
+   "x": -750,
+   "y": 450,
+   "size_x": 800,
+   "size_y": 800,
+   "floors": [
+    140,
+    345
+   ]
+  },
+  {
+   "id": "old_street",
+   "code": "OS",
+   "name": "Old Street",
+   "layer": "sump",
+   "x": 400,
+   "y": 350,
+   "size_x": 1200,
+   "size_y": 1000,
+   "floors": [
+    0,
+    45
+   ]
+  },
+  {
+   "id": "outfall",
+   "code": "OF",
+   "name": "The Outfall",
+   "layer": "sump",
+   "x": -1200,
+   "y": -250,
+   "size_x": 900,
+   "size_y": 900,
+   "floors": [
+    0,
+    115
+   ]
+  }
+ ]
+}

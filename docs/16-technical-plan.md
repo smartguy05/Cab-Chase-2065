@@ -84,8 +84,11 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/radio.json` | Stations, ranges, playlists, when each news piece plays |
 | `content/map/districts.json` | Position and size of each district |
 | `content/map/routes.json` | The route network |
+| `content/map/mission_trips.json` | Provisional mission stops, only for checking the map |
 | `content/map/places.json` | Pickups, hiding places, cameras, gates, garages, hidden things |
 | `content/achievements.csv` | ID, name, text, rule |
+
+**Free routes:** a line with a speed limit of 0 has no legal speed. An `open` of false means closed until the story or a mission opens it. Line positions are the middle of the route, and curves are added when the area is built.
 
 **Rules:** IDs never change once used. Text is UTF-8. A checking script runs on every change and reports missing IDs, broken links between files and numbers out of range.
 

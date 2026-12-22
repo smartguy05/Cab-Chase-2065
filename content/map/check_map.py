@@ -1,0 +1,140 @@
+"""Checks the city map and redraws the diagram in docs/. Run: python3 content/map/check_map.py
+Standard library only. Exits with an error if anything is wrong."""
+import json, math, heapq, pathlib, sys
+H = pathlib.Path(__file__).parent
+load = lambda n: json.loads((H / n).read_text())
+city, net, places, trips = load('districts.json'), load('routes.json'), load('places.json')['places'], load('mission_trips.json')['missions']
+LAY = {l['id']: l for l in city['layers']}
+PT = {p['id']: p for p in net['points']}
+PL = {p['id']: p for p in places}
+bad = []
+def need(ok, msg):
+    if not ok: bad.append(msg)
+pos = lambda p: (p['x'], p['y'], p['floor'] * 3.5)
+# metres a second on routes that have no speed limit: (down or level, up)
+FREE = {'shaft': (90, 25), 'chute': (40, 0), 'lift': (12, 12), 'alley': (22, 22), 'tunnel': (25, 25), 'tram': (19, 19)}
+
+for name, items in (('point', net['points']), ('line', net['lines']), ('place', places), ('district', city['districts'])):
+    ids = [i['id'] for i in items]
+    need(len(ids) == len(set(ids)), f'duplicate {name} IDs')
+for i in net['points'] + places:
+    lo, hi = LAY[i['layer']]['floors']
+    need(lo <= i['floor'] <= hi, f"{i['id']} is outside its layer")
+    need(abs(i['x']) <= 2500 and abs(i['y']) <= 2500, f"{i['id']} is outside the city")
+D = city['districts']
+for a in D:
+    lo, hi = LAY[a['layer']]['floors']
+    need(lo <= a['floors'][0] < a['floors'][1] <= hi, f"{a['id']} is outside its layer")
+    for b in D:
+        if a['id'] < b['id'] and a['layer'] == b['layer']:
+            need(abs(a['x'] - b['x']) >= (a['size_x'] + b['size_x']) / 2 or abs(a['y'] - b['y']) >= (a['size_y'] + b['size_y']) / 2, f"{a['id']} overlaps {b['id']}")
+
+OPENS = {'middles': 1, 'glassline': 2, 'shade': 3, 'sump': 7, 'halo': 12}  # the mission that opens each layer
+def graph(official, mission=18):
+    """The routes a player can use during a mission. The service spine opens in mission 18."""
+    g = {}
+    for e in net['lines']:
+        a, b = PT[e['from']], PT[e['to']]
+        spine = mission >= 18 and 'spine' in a['id'] + b['id']
+        if e['official'] < official or not (e['open'] or spine): continue
+        if max(OPENS[a['layer']], OPENS[b['layer']]) > mission: continue
+        for s, t in ((a, b), (b, a))[:1 if e['one_way'] else 2]:
+            if e['official']: v = e['speed_kmh'] / 3.6
+            else: v = FREE[e['kind']][t['floor'] > s['floor'] + 3]
+            if v: g.setdefault(s['id'], []).append((t['id'], e['length_m'] / v + 3, e))
+    return g
+OFFICIAL = {i for e in net['lines'] if e['official'] for i in (e['from'], e['to'])}
+def route(g, a, b):
+    """Quickest way between two places. Each joins the network at the three nearest points
+    in its layer, and the three nearest on official lanes."""
+    def near(p):
+        c = [q for q in PT.values() if q['layer'] == p['layer'] and q['id'] in g]
+        c = sorted((math.dist(pos(p), pos(q)), q['id']) for q in c)
+        return c[:3] + [i for i in c if i[1] in OFFICIAL][:3]
+    goal = {i: d for d, i in near(b)}
+    best, q, n = {}, [], 0
+    for d, i in near(a): n += 1; heapq.heappush(q, (d / 22, n, i, d, []))
+    end = None
+    while q:
+        t, _, i, m, used = heapq.heappop(q)
+        if end and t >= end[0]: break
+        if i in best: continue
+        best[i] = 1
+        if i in goal and (not end or t + goal[i] / 22 < end[0]): end = (t + goal[i] / 22, m + goal[i], used)
+        for j, w, e in g.get(i, []):
+            if j not in best: n += 1; heapq.heappush(q, (t + w, n, j, m + e['length_m'], used + [e]))
+    return end
+
+for e in net['lines']:
+    need(e['from'] in PT and e['to'] in PT, f"{e['id']} has a missing end")
+    a, b = PT[e['from']], PT[e['to']]
+    if e['official']:
+        need('sump' not in (a['layer'], b['layer']), f"{e['id']} is official but enters the Sump")
+        need(abs(a['floor'] - b['floor']) * 3.5 <= e['length_m'] * .5, f"{e['id']} is too steep")
+    need(e['length_m'] >= math.dist(pos(a), pos(b)) - 1, f"{e['id']} is shorter than a straight line")
+    for w in e.get('watched_by', []): need(w in PL, f"{e['id']} is watched by something missing")
+off = graph(True)
+seen, todo = set(), ['noodle_heights_hub']
+while todo:
+    i = todo.pop()
+    if i not in seen: seen.add(i); todo += [j for j, _, _ in off[i]]
+need(seen == set(off), f'official network is split: {sorted(set(off) - seen)}')
+touched = {i for e in net['lines'] for i in (e['from'], e['to'])}
+for p in PT: need(p in touched, f'{p} is not joined to anything')
+seg = [(e, PT[e['from']], PT[e['to']]) for e in net['lines'] if e['kind'] == 'lane']
+o = lambda a, b, c: (b['x'] - a['x']) * (c['y'] - a['y']) - (b['y'] - a['y']) * (c['x'] - a['x'])
+for i, (e, a, b) in enumerate(seg):
+    for f, c, d in seg[i + 1:]:
+        if a['layer'] == c['layer'] and len({a['id'], b['id'], c['id'], d['id']}) == 4:
+            need(not (o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0), f"{e['id']} crosses {f['id']} with no junction")
+
+print(f"{len(D)} districts, {len(PT)} points, {len(net['lines'])} lines, {len(places)} places")
+print('\n| Mission | Journey | Official route | Quickest with shortcuts |\n|---|---|---|---|')
+fmt = lambda r: f"{r[1] / 1000:.1f} km, {int(r[0] // 60)}:{int(r[0] % 60):02d}"
+for m in trips:
+    allg, off = graph(False, m['mission']), graph(True, m['mission'])
+    O = [0, 0]; Q = [0, 0]; okO = True
+    for s, t in zip(m['stops'], m['stops'][1:]):
+        for i in (s, t): need(i in PL, f"mission {m['mission']}: no place called {i}")
+        if s not in PL or t not in PL: continue
+        q = route(allg, PL[s], PL[t]); need(q, f"mission {m['mission']}: no way from {s} to {t}")
+        if q: Q[0] += q[0]; Q[1] += q[1]
+        r = None if 'sump' in (PL[s]['layer'], PL[t]['layer']) else route(off, PL[s], PL[t])
+        if r:
+            O[0] += r[0]; O[1] += r[1]
+            need(not q or q[0] <= r[0] + .1, f"mission {m['mission']}: the quickest route is slower than the official one")
+        else: okO = False
+    print(f"| {m['mission']}. {m['title']} | {' → '.join(PL[i]['name'] for i in m['stops'])} | {fmt(O) if okO else 'None. Includes the Sump'} | {fmt(Q)} |")
+
+# diagram: five plans and one side view
+COL = {'halo': '#f3dfa8', 'glassline': '#a9dde0', 'middles': '#ffc089', 'shade': '#c9a6e4', 'sump': '#c4b67d'}
+S = 330; out = []; T = lambda x, y, s, z=11, w=400, a='middle': out.append(f'<text x="{x:.0f}" y="{y:.0f}" font-size="{z}" font-weight="{w}" text-anchor="{a}">{s}</text>')
+for n, l in enumerate(['halo', 'glassline', 'middles', 'shade', 'sump']):
+    ox, oy = 20 + (n % 3) * (S + 20), 44 + (n // 3) * (S + 50); k = S / 5000
+    X = lambda x: ox + (x + 2500) * k; Y = lambda y: oy + (2500 - y) * k
+    lo, hi = LAY[l]['floors']; T(ox, oy - 9, f'{l.capitalize()}, floors {lo}–{hi}', 15, 700, 'start')
+    out.append(f'<rect x="{ox}" y="{oy}" width="{S}" height="{S}" fill="{COL[l]}"/>')
+    for d in D:
+        if d['layer'] == l: out.append(f'<rect x="{X(d["x"] - d["size_x"] / 2):.1f}" y="{Y(d["y"] + d["size_y"] / 2):.1f}" width="{d["size_x"] * k:.1f}" height="{d["size_y"] * k:.1f}" fill="#fff" fill-opacity=".75"/>')
+    for e in net['lines']:
+        a, b = PT[e['from']], PT[e['to']]
+        if a['layer'] == b['layer'] == l and e['kind'] != 'tram': out.append(f'<path d="M{X(a["x"]):.1f} {Y(a["y"]):.1f}L{X(b["x"]):.1f} {Y(b["y"]):.1f}" stroke="{"#34102f" if e["official"] else "#c22f2a"}" stroke-width="{1.4 if e["official"] else 1.2}" {"" if e["official"] else "stroke-dasharray=\'3 2\'"}/>')
+    for e in net['lines']:
+        for p in (PT[e['from']], PT[e['to']]):
+            if p['layer'] == l and e['kind'] in ('ramp', 'shaft', 'chute', 'lift'):
+                f = '#34102f' if e['kind'] == 'ramp' else '#c22f2a'
+                out.append(f'<circle cx="{X(p["x"]):.1f}" cy="{Y(p["y"]):.1f}" r="{5 if e["kind"] in ("ramp", "shaft") else 3}" fill="{f}"/>')
+    for d in D:
+        if d['layer'] == l: T(X(d['x']), Y(d['y'] - d['size_y'] / 2) + 13 if d['y'] < 0 else Y(d['y'] + d['size_y'] / 2) - 4, d['name'], 12, 700)
+ox, oy = 20 + 2 * (S + 20), 44 + S + 50; T(ox, oy - 9, 'From the south: heights', 15, 700, 'start')
+X = lambda x: ox + (x + 2500) * S / 5000; Z = lambda f: oy + S - f * S / 1000
+for l in LAY.values():
+    lo, hi = l['floors']; out.append(f'<rect x="{ox}" y="{Z(hi):.1f}" width="{S}" height="{(hi - lo) * S / 1000:.1f}" fill="{COL[l["id"]]}"/>'); T(ox + 5, Z(hi) + 14, l['id'].capitalize(), 11, 700, 'start')
+for e in net['lines']:
+    a, b = PT[e['from']], PT[e['to']]
+    if e['kind'] in ('ramp', 'shaft', 'chute', 'lift'): out.append(f'<path d="M{X(a["x"]):.1f} {Z(a["floor"]):.1f}L{X(b["x"]):.1f} {Z(b["floor"]):.1f}" stroke="{"#34102f" if e["official"] else "#c22f2a"}" stroke-width="{5 if e.get("name") == "The Drop" else 2}"/>')
+W, HH = 3 * S + 80, 2 * S + 130
+T(20, HH - 14, 'Dark lines: official lanes and ramps, used by the GPS. Red: shortcuts. Dots: places to change layer. North is up. Each square is 5 km across.', 13, 400, 'start')
+(H.parent.parent / 'docs' / 'city-map.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out).replace("\\'", "'") + '</svg>')
+if bad: print('\nPROBLEMS\n' + '\n'.join('- ' + b for b in bad)); sys.exit(1)
+print('\nAll checks passed.')

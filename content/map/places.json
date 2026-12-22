@@ -1,0 +1,524 @@
+{
+ "version": 1,
+ "places": [
+  {
+   "id": "last_call",
+   "name": "Last Call Cabs, and the garage",
+   "kind": "garage",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -650,
+   "y": -550,
+   "floor": 455
+  },
+  {
+   "id": "noodle_plaza",
+   "name": "Noodle plaza",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -450,
+   "y": -300,
+   "floor": 462
+  },
+  {
+   "id": "bennys_flat",
+   "name": "Benny's flat",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -850,
+   "y": -700,
+   "floor": 480
+  },
+  {
+   "id": "tram_platform_west",
+   "name": "Tramway west platform",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 50,
+   "y": 600,
+   "floor": 468
+  },
+  {
+   "id": "bank_middles",
+   "name": "Middles Mutual Bank",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 550,
+   "y": 450,
+   "floor": 465
+  },
+  {
+   "id": "tangle_market_gate",
+   "name": "Tangle Market, north gate",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 550,
+   "y": -150,
+   "floor": 460
+  },
+  {
+   "id": "tangle_stalls",
+   "name": "Tangle Market, upper stalls",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 750,
+   "y": -350,
+   "floor": 485
+  },
+  {
+   "id": "marguerites_flat",
+   "name": "Marguerite's flat",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -300,
+   "y": -800,
+   "floor": 500
+  },
+  {
+   "id": "florist",
+   "name": "Florist",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 750,
+   "y": 750,
+   "floor": 455
+  },
+  {
+   "id": "bingo_hall",
+   "name": "Bingo hall",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 900,
+   "y": -650,
+   "floor": 450
+  },
+  {
+   "id": "nobody_cafe",
+   "name": "Corner cafe",
+   "kind": "stop",
+   "layer": "middles",
+   "district": null,
+   "x": -900,
+   "y": 450,
+   "floor": 460
+  },
+  {
+   "id": "memorial",
+   "name": "Line 9 memorial",
+   "kind": "stop",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 420,
+   "y": 560,
+   "floor": 466
+  },
+  {
+   "id": "party_terrace",
+   "name": "Party terrace",
+   "kind": "stop",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -900,
+   "y": 650,
+   "floor": 790
+  },
+  {
+   "id": "ledger_vault",
+   "name": "Ledger Row vault",
+   "kind": "stop",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 850,
+   "y": 550,
+   "floor": 680
+  },
+  {
+   "id": "ledger_service_door",
+   "name": "Ledger Row service door",
+   "kind": "stop",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 500,
+   "y": 350,
+   "floor": 650
+  },
+  {
+   "id": "chapel_of_calm",
+   "name": "Chapel of Calm",
+   "kind": "stop",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -400,
+   "y": 500,
+   "floor": 720
+  },
+  {
+   "id": "ascendant_lobby",
+   "name": "Ascendant lobby",
+   "kind": "stop",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": 200,
+   "y": -700,
+   "floor": 690
+  },
+  {
+   "id": "ascendant_roof",
+   "name": "Ascendant server roof",
+   "kind": "stop",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": 350,
+   "y": -1000,
+   "floor": 840
+  },
+  {
+   "id": "billboard_ledge",
+   "name": "Billboard ledge",
+   "kind": "stop",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -1100,
+   "y": 500,
+   "floor": 660
+  },
+  {
+   "id": "council_hall",
+   "name": "Council hall",
+   "kind": "stop",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 300,
+   "y": 500,
+   "floor": 985
+  },
+  {
+   "id": "pell_residence",
+   "name": "Pell residence",
+   "kind": "stop",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 650,
+   "y": 250,
+   "floor": 940
+  },
+  {
+   "id": "aviary_dome",
+   "name": "Aviary dome",
+   "kind": "stop",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -900,
+   "y": -300,
+   "floor": 900
+  },
+  {
+   "id": "lantern_row_club",
+   "name": "The Paper Tiger club",
+   "kind": "stop",
+   "layer": "shade",
+   "district": "lantern_row",
+   "x": -350,
+   "y": -700,
+   "floor": 245
+  },
+  {
+   "id": "choir_hall",
+   "name": "Brass Choir rehearsal hall",
+   "kind": "stop",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 850,
+   "y": -400,
+   "floor": 230
+  },
+  {
+   "id": "sorrel_clinic",
+   "name": "Dr. Sorrel's clinic",
+   "kind": "stop",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 1000,
+   "y": -800,
+   "floor": 215
+  },
+  {
+   "id": "slant_refuge",
+   "name": "Refuge in the Slant",
+   "kind": "stop",
+   "layer": "shade",
+   "district": "slant",
+   "x": -700,
+   "y": 500,
+   "floor": 180
+  },
+  {
+   "id": "shade_shelter",
+   "name": "Shade shelter",
+   "kind": "stop",
+   "layer": "shade",
+   "district": null,
+   "x": 200,
+   "y": 850,
+   "floor": 235
+  },
+  {
+   "id": "police_yard",
+   "name": "Police pound",
+   "kind": "stop",
+   "layer": "shade",
+   "district": null,
+   "x": 1100,
+   "y": 500,
+   "floor": 250
+  },
+  {
+   "id": "sump_clinic",
+   "name": "Lowtide clinic",
+   "kind": "stop",
+   "layer": "sump",
+   "district": "old_street",
+   "x": 500,
+   "y": 300,
+   "floor": 6
+  },
+  {
+   "id": "hask_hideout",
+   "name": "Hask's hideout",
+   "kind": "stop",
+   "layer": "sump",
+   "district": "outfall",
+   "x": -1350,
+   "y": -400,
+   "floor": 12
+  },
+  {
+   "id": "lowtide_dock",
+   "name": "Lowtide dock and backup garage",
+   "kind": "garage",
+   "layer": "sump",
+   "district": null,
+   "x": 450,
+   "y": -650,
+   "floor": 5
+  },
+  {
+   "id": "gate_halo_01",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 675,
+   "y": 175,
+   "floor": 900,
+   "line": "HAL_CT_L001"
+  },
+  {
+   "id": "gate_halo_02",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 700,
+   "y": 650,
+   "floor": 900,
+   "line": "HAL_CT_L002"
+  },
+  {
+   "id": "gate_halo_03",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "halo",
+   "district": null,
+   "x": -1400,
+   "y": -150,
+   "floor": 900,
+   "line": "HAL_AV_L001"
+  },
+  {
+   "id": "gate_halo_04",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -550,
+   "y": -700,
+   "floor": 900,
+   "line": "HAL_AV_L002"
+  },
+  {
+   "id": "gate_halo_05",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "halo",
+   "district": null,
+   "x": -1122,
+   "y": -822,
+   "floor": 900,
+   "line": "HAL_AV_L003"
+  },
+  {
+   "id": "gate_halo_06",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "halo",
+   "district": null,
+   "x": -900,
+   "y": 300,
+   "floor": 900,
+   "line": "HAL_AV_L004"
+  },
+  {
+   "id": "gate_glassline_01",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 875,
+   "y": 225,
+   "floor": 700,
+   "line": "GLA_LR_L001"
+  },
+  {
+   "id": "gate_glassline_02",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": 100,
+   "y": -470,
+   "floor": 700,
+   "line": "GLA_AP_L001"
+  },
+  {
+   "id": "gate_glassline_03",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 420,
+   "y": 250,
+   "floor": 700,
+   "line": "GLA_LR_L002"
+  },
+  {
+   "id": "gate_glassline_04",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "glassline",
+   "district": null,
+   "x": -420,
+   "y": 300,
+   "floor": 700,
+   "line": "GLA_BG_L001"
+  },
+  {
+   "id": "gate_glassline_05",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -1075,
+   "y": 425,
+   "floor": 700,
+   "line": "GLA_BG_L002"
+  },
+  {
+   "id": "gate_glassline_06",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 400,
+   "y": 825,
+   "floor": 700,
+   "line": "GLA_LR_L003"
+  },
+  {
+   "id": "gate_glassline_07",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "glassline",
+   "district": null,
+   "x": -300,
+   "y": 875,
+   "floor": 700,
+   "line": "GLA_BG_L003"
+  },
+  {
+   "id": "gate_middles_01",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 150,
+   "y": 395,
+   "floor": 460,
+   "line": "MID_TC_L001"
+  },
+  {
+   "id": "gate_middles_02",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 650,
+   "y": 875,
+   "floor": 460,
+   "line": "MID_TC_L002"
+  },
+  {
+   "id": "gate_middles_03",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 750,
+   "y": 525,
+   "floor": 460,
+   "line": "MID_TC_L003"
+  },
+  {
+   "id": "gate_middles_04",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "middles",
+   "district": null,
+   "x": -250,
+   "y": 575,
+   "floor": 460,
+   "line": "MID_TC_L004"
+  },
+  {
+   "id": "gate_shade_01",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "shade",
+   "district": null,
+   "x": 1000,
+   "y": 1100,
+   "floor": 350,
+   "line": "SHA_XX_L028"
+  },
+  {
+   "id": "gate_shade_02",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "shade",
+   "district": null,
+   "x": -1150,
+   "y": -1000,
+   "floor": 350,
+   "line": "SHA_XX_L029"
+  }
+ ]
+}

@@ -28,6 +28,7 @@ Repeated for each milestone. The first is Act 1 only.
 | Flying, sizes of spaces, camera | `docs/11-flight-feel.md` |
 | Exact rules and numbers | `docs/13-systems-reference.md` |
 | Traffic, police, GPS | `docs/14-traffic-police-and-gps.md` |
+| City map and its checker | `docs/18-city-map.md`, `content/map/` |
 | Screens and controls | `docs/15-screens.md`, `docs/02-gameplay-systems.md` |
 | Architecture, data formats, saves, speed budget | `docs/16-technical-plan.md` |
 | Cabs and accessories | `docs/05-cabs-and-garage.md` |

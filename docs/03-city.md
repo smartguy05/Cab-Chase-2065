@@ -98,6 +98,8 @@ Two rules hold everywhere:
 | **Old Street** | Flooded roads, shopfronts and ground cars | Exploration, story secrets |
 | **The Outfall** | Where the whole city's waste water lands, with a waterfall 300 floors high | Hiding behind the falls |
 
+For positions, sizes and routes, see the [city map](18-city-map.md).
+
 ## Ways between layers
 
 The best escapes change layer, so these are landmarks players should learn.

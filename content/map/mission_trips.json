@@ -1,0 +1,174 @@
+{
+ "version": 1,
+ "note": "Provisional stops, used to check the map. Mission sheets will settle them.",
+ "missions": [
+  {
+   "mission": 1,
+   "title": "First Fare",
+   "stops": [
+    "last_call",
+    "tram_platform_west",
+    "tangle_stalls",
+    "bennys_flat"
+   ]
+  },
+  {
+   "mission": 2,
+   "title": "Smooth Ride",
+   "stops": [
+    "last_call",
+    "party_terrace",
+    "marguerites_flat"
+   ]
+  },
+  {
+   "mission": 3,
+   "title": "The Withdrawal",
+   "stops": [
+    "bank_middles",
+    "tangle_market_gate",
+    "lantern_row_club"
+   ]
+  },
+  {
+   "mission": 4,
+   "title": "Heavy Load",
+   "stops": [
+    "lantern_row_club",
+    "choir_hall",
+    "shade_shelter"
+   ]
+  },
+  {
+   "mission": 5,
+   "title": "Carry-On",
+   "stops": [
+    "tangle_stalls",
+    "ledger_vault",
+    "nobody_cafe"
+   ]
+  },
+  {
+   "mission": 6,
+   "title": "Sermon on the Move",
+   "stops": [
+    "chapel_of_calm",
+    "ledger_service_door",
+    "billboard_ledge"
+   ]
+  },
+  {
+   "mission": 7,
+   "title": "Do Not Shake",
+   "stops": [
+    "sorrel_clinic",
+    "shade_shelter",
+    "sump_clinic"
+   ]
+  },
+  {
+   "mission": 8,
+   "title": "Errands",
+   "stops": [
+    "marguerites_flat",
+    "florist",
+    "bingo_hall",
+    "choir_hall"
+   ]
+  },
+  {
+   "mission": 9,
+   "title": "Showboat",
+   "stops": [
+    "ledger_service_door",
+    "lowtide_dock"
+   ]
+  },
+  {
+   "mission": 10,
+   "title": "Blind Spot",
+   "stops": [
+    "billboard_ledge",
+    "ascendant_roof",
+    "ledger_service_door"
+   ]
+  },
+  {
+   "mission": 11,
+   "title": "Somebody Else",
+   "stops": [
+    "nobody_cafe",
+    "ascendant_lobby",
+    "florist",
+    "noodle_plaza"
+   ]
+  },
+  {
+   "mission": 12,
+   "title": "The Honourable Gentleman",
+   "stops": [
+    "ledger_service_door",
+    "pell_residence",
+    "aviary_dome",
+    "chapel_of_calm"
+   ]
+  },
+  {
+   "mission": 13,
+   "title": "Blackout",
+   "stops": [
+    "slant_refuge",
+    "shade_shelter",
+    "lantern_row_club",
+    "shade_shelter",
+    "choir_hall",
+    "shade_shelter"
+   ]
+  },
+  {
+   "mission": 14,
+   "title": "Nana's Fare",
+   "stops": [
+    "last_call",
+    "memorial",
+    "lowtide_dock"
+   ]
+  },
+  {
+   "mission": 15,
+   "title": "The Witness",
+   "stops": [
+    "lowtide_dock",
+    "hask_hideout",
+    "slant_refuge"
+   ]
+  },
+  {
+   "mission": 16,
+   "title": "Inspector's Call",
+   "stops": [
+    "police_yard",
+    "slant_refuge",
+    "memorial"
+   ]
+  },
+  {
+   "mission": 17,
+   "title": "Favours",
+   "stops": [
+    "chapel_of_calm",
+    "ascendant_lobby",
+    "ledger_vault"
+   ]
+  },
+  {
+   "mission": 18,
+   "title": "All the Way Up",
+   "stops": [
+    "hask_hideout",
+    "sump_clinic",
+    "council_hall"
+   ]
+  }
+ ]
+}
