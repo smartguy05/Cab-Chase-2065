@@ -130,6 +130,8 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Script files:** one CSV for each mission in `content/script/`. `step` says when, with `any`, `fail` and `bonus` for lines not tied to one step. `trigger` says what sets it off: `start` and `end` play in order, and the others play if that thing happens. No line repeats in one attempt.
 
+**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](22-act-1-script.md#who-may-speak-and-when).
+
 ## Saves
 
 Three slots, plus an automatic save after every job, purchase and checkpoint.

@@ -79,6 +79,7 @@ Driving offences count only when **witnessed** by a police unit with a clear vie
 |---|---|
 | Leaving a lane | +5 |
 | Speeding, per second | +2 |
+| Flying in a lane without lights in the dark, per second. Middles and above | +1 |
 | Flying against traffic, per second | +4 |
 | Hitting another vehicle | +10 |
 | Damaging property | +10 |

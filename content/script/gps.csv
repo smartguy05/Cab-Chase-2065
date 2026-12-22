@@ -1,0 +1,96 @@
+id,speaker,step,trigger,text,direction
+GPS_STANDARD_001,gps_standard,gps,turn_left,Turn left.,Clear and neutral
+GPS_STANDARD_002,gps_standard,gps,turn_right,Turn right.,Clear and neutral
+GPS_STANDARD_003,gps_standard,gps,continue,Continue.,Clear and neutral
+GPS_STANDARD_004,gps_standard,gps,climb_to,Climb to,Clear and neutral
+GPS_STANDARD_005,gps_standard,gps,descend_to,Descend to,Clear and neutral
+GPS_STANDARD_006,gps_standard,gps,slow_down,Slow down.,Clear and neutral
+GPS_STANDARD_007,gps_standard,gps,arriving,You are arriving.,Clear and neutral
+GPS_STANDARD_008,gps_standard,gps,arrived,You have arrived.,Clear and neutral
+GPS_STANDARD_009,gps_standard,gps,new_route,Finding a new route.,Clear and neutral
+GPS_STANDARD_010,gps_standard,gps,u_turn,"When it is safe, turn round.",Clear and neutral
+GPS_STANDARD_011,gps_standard,gps,no_road_data,No road data.,Clear and neutral
+GPS_STANDARD_012,gps_standard,gps,no_coverage,No coverage here.,Clear and neutral
+GPS_STANDARD_013,gps_standard,gps,coverage_restored,Coverage restored.,Clear and neutral
+GPS_STANDARD_014,gps_standard,gps,off_route,You have left the route.,Clear and neutral
+GPS_STANDARD_015,gps_standard,gps,off_route,That is not on the route.,Clear and neutral
+GPS_STANDARD_016,gps_standard,gps,off_route,Please return to the route.,Clear and neutral
+GPS_STANDARD_017,gps_standard,gps,off_route,This is not a road.,Clear and neutral
+GPS_STANDARD_018,gps_standard,gps,off_route,The route is behind you.,Clear and neutral
+GPS_STANDARD_019,gps_standard,gps,off_route,I will wait.,Clear and neutral
+GPS_EXECUTIVE_001,gps_executive,gps,turn_left,"Left, if you would.","Expensive, slightly let down"
+GPS_EXECUTIVE_002,gps_executive,gps,turn_right,"Right, if you would.","Expensive, slightly let down"
+GPS_EXECUTIVE_003,gps_executive,gps,continue,Carry on.,"Expensive, slightly let down"
+GPS_EXECUTIVE_004,gps_executive,gps,climb_to,Ascend to,"Expensive, slightly let down"
+GPS_EXECUTIVE_005,gps_executive,gps,descend_to,"Descend, regrettably, to","Expensive, slightly let down"
+GPS_EXECUTIVE_006,gps_executive,gps,slow_down,A little less haste.,"Expensive, slightly let down"
+GPS_EXECUTIVE_007,gps_executive,gps,arriving,Your destination approaches.,"Expensive, slightly let down"
+GPS_EXECUTIVE_008,gps_executive,gps,arrived,We have arrived. Naturally.,"Expensive, slightly let down"
+GPS_EXECUTIVE_009,gps_executive,gps,new_route,As you wish.,"Expensive, slightly let down"
+GPS_EXECUTIVE_010,gps_executive,gps,u_turn,One might consider turning round.,"Expensive, slightly let down"
+GPS_EXECUTIVE_011,gps_executive,gps,no_road_data,I am not familiar with this area. I am glad of it.,"Expensive, slightly let down"
+GPS_EXECUTIVE_012,gps_executive,gps,no_coverage,There is no service here. In any sense.,"Expensive, slightly let down"
+GPS_EXECUTIVE_013,gps_executive,gps,coverage_restored,Ah. Civilisation.,"Expensive, slightly let down"
+GPS_EXECUTIVE_014,gps_executive,gps,off_route,As you wish.,"Expensive, slightly let down"
+GPS_EXECUTIVE_015,gps_executive,gps,off_route,How adventurous.,"Expensive, slightly let down"
+GPS_EXECUTIVE_016,gps_executive,gps,off_route,I shall adjust my expectations.,"Expensive, slightly let down"
+GPS_EXECUTIVE_017,gps_executive,gps,off_route,The route was chosen with care.,"Expensive, slightly let down"
+GPS_EXECUTIVE_018,gps_executive,gps,off_route,I see we are improvising.,"Expensive, slightly let down"
+GPS_EXECUTIVE_019,gps_executive,gps,off_route,"No, no. Do go on.","Expensive, slightly let down"
+GPS_NIGHT_SHIFT_001,gps_night_shift,gps,turn_left,Left here.,"Tired, kind"
+GPS_NIGHT_SHIFT_002,gps_night_shift,gps,turn_right,Right here.,"Tired, kind"
+GPS_NIGHT_SHIFT_003,gps_night_shift,gps,continue,Just keep going.,"Tired, kind"
+GPS_NIGHT_SHIFT_004,gps_night_shift,gps,climb_to,Up to,"Tired, kind"
+GPS_NIGHT_SHIFT_005,gps_night_shift,gps,descend_to,Down to,"Tired, kind"
+GPS_NIGHT_SHIFT_006,gps_night_shift,gps,slow_down,Bit slower.,"Tired, kind"
+GPS_NIGHT_SHIFT_007,gps_night_shift,gps,arriving,Nearly there now.,"Tired, kind"
+GPS_NIGHT_SHIFT_008,gps_night_shift,gps,arrived,"Here we are. Well done, us.","Tired, kind"
+GPS_NIGHT_SHIFT_009,gps_night_shift,gps,new_route,Okay. New way.,"Tired, kind"
+GPS_NIGHT_SHIFT_010,gps_night_shift,gps,u_turn,You might want to go back. No rush.,"Tired, kind"
+GPS_NIGHT_SHIFT_011,gps_night_shift,gps,no_road_data,No idea where this is. Sorry.,"Tired, kind"
+GPS_NIGHT_SHIFT_012,gps_night_shift,gps,no_coverage,Lost the signal. I might rest my eyes.,"Tired, kind"
+GPS_NIGHT_SHIFT_013,gps_night_shift,gps,coverage_restored,"Oh, hello. Back again.","Tired, kind"
+GPS_NIGHT_SHIFT_014,gps_night_shift,gps,off_route,Sure. That works too.,"Tired, kind"
+GPS_NIGHT_SHIFT_015,gps_night_shift,gps,off_route,"Yeah, I wouldn't have gone that way either.","Tired, kind"
+GPS_NIGHT_SHIFT_016,gps_night_shift,gps,off_route,We'll get there.,"Tired, kind"
+GPS_NIGHT_SHIFT_017,gps_night_shift,gps,off_route,Fine by me. I'm here till six.,"Tired, kind"
+GPS_NIGHT_SHIFT_018,gps_night_shift,gps,off_route,"That's a wall. No, you're right, there's a gap.","Tired, kind"
+GPS_NIGHT_SHIFT_019,gps_night_shift,gps,off_route,You're the driver.,"Tired, kind"
+GPS_OLD_HAND_001,gps_old_hand,gps,turn_left,"Left, here.",A smile he is not allowed to have
+GPS_OLD_HAND_002,gps_old_hand,gps,turn_right,"Right, here.",A smile he is not allowed to have
+GPS_OLD_HAND_003,gps_old_hand,gps,continue,"Straight on, straight on.",A smile he is not allowed to have
+GPS_OLD_HAND_004,gps_old_hand,gps,climb_to,"Up you go, to",A smile he is not allowed to have
+GPS_OLD_HAND_005,gps_old_hand,gps,descend_to,"Down you go, to",A smile he is not allowed to have
+GPS_OLD_HAND_006,gps_old_hand,gps,slow_down,Easy now.,A smile he is not allowed to have
+GPS_OLD_HAND_007,gps_old_hand,gps,arriving,Coming up on it.,A smile he is not allowed to have
+GPS_OLD_HAND_008,gps_old_hand,gps,arrived,There. Knew you'd find it.,A smile he is not allowed to have
+GPS_OLD_HAND_009,gps_old_hand,gps,new_route,I'll have to say a new route. New route.,A smile he is not allowed to have
+GPS_OLD_HAND_010,gps_old_hand,gps,u_turn,"Officially, turn round.",A smile he is not allowed to have
+GPS_OLD_HAND_011,gps_old_hand,gps,no_road_data,"Officially, there's nothing here.",A smile he is not allowed to have
+GPS_OLD_HAND_012,gps_old_hand,gps,no_coverage,"No signal. We managed without, in my day.",A smile he is not allowed to have
+GPS_OLD_HAND_013,gps_old_hand,gps,coverage_restored,Signal's back. Act natural.,A smile he is not allowed to have
+GPS_OLD_HAND_014,gps_old_hand,gps,off_route,I didn't see that.,A smile he is not allowed to have
+GPS_OLD_HAND_015,gps_old_hand,gps,off_route,I'm not allowed to say that was a good idea.,A smile he is not allowed to have
+GPS_OLD_HAND_016,gps_old_hand,gps,off_route,There's a rule about this. I forget it.,A smile he is not allowed to have
+GPS_OLD_HAND_017,gps_old_hand,gps,off_route,Funny. I used to go this way.,A smile he is not allowed to have
+GPS_OLD_HAND_018,gps_old_hand,gps,off_route,"Officially, that's wrong.",A smile he is not allowed to have
+GPS_OLD_HAND_019,gps_old_hand,gps,off_route,Mind the washing.,A smile he is not allowed to have
+GPS_BUDGET_001,gps_budget,gps,turn_left,Tur. Nuh. Left.,Every syllable its own accident
+GPS_BUDGET_002,gps_budget,gps,turn_right,Tur. Nuh. Rig. Hut.,Every syllable its own accident
+GPS_BUDGET_003,gps_budget,gps,continue,Con. Tin. Yoo.,Every syllable its own accident
+GPS_BUDGET_004,gps_budget,gps,climb_to,Clim. Bee. To.,Every syllable its own accident
+GPS_BUDGET_005,gps_budget,gps,descend_to,Dess. Kend. To.,Every syllable its own accident
+GPS_BUDGET_006,gps_budget,gps,slow_down,Sul. Low. Dow. Nuh.,Every syllable its own accident
+GPS_BUDGET_007,gps_budget,gps,arriving,Arry. Ving.,Every syllable its own accident
+GPS_BUDGET_008,gps_budget,gps,arrived,You. Have. Arry. Ved. Please. Rate. Me.,Every syllable its own accident
+GPS_BUDGET_009,gps_budget,gps,new_route,Re. Cal. Cue. Late. Ing.,Every syllable its own accident
+GPS_BUDGET_010,gps_budget,gps,u_turn,Yoo. Tur. Nuh.,Every syllable its own accident
+GPS_BUDGET_011,gps_budget,gps,no_road_data,Row. Add. Not. Fow. Und.,Every syllable its own accident
+GPS_BUDGET_012,gps_budget,gps,no_coverage,No. Cove. Rage. Good. Bye.,Every syllable its own accident
+GPS_BUDGET_013,gps_budget,gps,coverage_restored,Hell. Oh.,Every syllable its own accident
+GPS_BUDGET_014,gps_budget,gps,off_route,Re. Cal. Cue. Late. Ing.,Every syllable its own accident
+GPS_BUDGET_015,gps_budget,gps,off_route,Wrong. Wrong. Wrong.,Every syllable its own accident
+GPS_BUDGET_016,gps_budget,gps,off_route,That. Is. Not. A. Row. Add.,Every syllable its own accident
+GPS_BUDGET_017,gps_budget,gps,off_route,Up. Grade. To. Pre. Mee. Um.,Every syllable its own accident
+GPS_BUDGET_018,gps_budget,gps,off_route,Eh. Ror. Nine.,Every syllable its own accident
+GPS_BUDGET_019,gps_budget,gps,off_route,Why.,Every syllable its own accident

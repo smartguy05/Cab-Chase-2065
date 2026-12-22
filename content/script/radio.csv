@@ -1,0 +1,123 @@
+id,speaker,step,trigger,text,direction
+RAD_LEDGER_NEWS_001,ledger_news,ident,always,"Ledger FM. If it moves, we price it.",Smooth
+RAD_LEDGER_NEWS_002,ledger_news,host,any,Lift futures are up. Everything else is held up by them.,"Smooth, rising panic"
+RAD_LEDGER_NEWS_003,ledger_news,host,any,"Shares in umbrellas have fallen, slowly, and then all at once.",Smooth
+RAD_LEDGER_NEWS_004,ledger_news,host,any,A correction. The market is not falling. The market is descending in an orderly way.,Too quick
+RAD_LEDGER_NEWS_005,ledger_news,host,any,Glass is up nine points. Look outside and you can see it.,Pleased with that
+RAD_LEDGER_NEWS_006,ledger_news,host,night,"Overnight trading is calm. I repeat, calm. Who said that?","Whisper, then smooth"
+RAD_LEDGER_NEWS_007,ledger_news,host,any,Our analyst says do not panic. Our analyst has left the building.,Smooth
+RAD_LEDGER_NEWS_008,ledger_news,host,morning,"Good morning. Coffee is up. So, briefly, are you.",Bright
+RAD_LEDGER_NEWS_009,ledger_news,host,after_chase,A police pursuit has delayed four thousand workers. The cost is being passed to them.,Smooth
+RAD_LEDGER_NEWS_010,ledger_news,host,any,The gap between rich and poor is now three hundred and ten floors. That is up four.,Reading a number
+RAD_LEDGER_NEWS_011,ledger_news,host,any,"This hour is brought to you by the next hour, which has already been sold.",Smooth
+RAD_LEDGER_NEWS_012,ledger_news,news,after:M01,Forty-one watches were stolen in the Middles this evening. Punctuality stocks fell sharply.,Smooth
+RAD_LEDGER_NEWS_013,ledger_news,news,after:M02,A necklace worth nine million was borrowed without permission from a party on the Glassline. Insurers have asked everyone to look sad.,Smooth
+RAD_LEDGER_NEWS_014,ledger_news,news,after:M03,"Armed robbers took five bags of cash from Middles Mutual today, and gave one to the public. Economists have called the second part worrying.",Shocked by the second part
+RAD_LEDGER_NEWS_015,ledger_news,news,after:M04,"Ascendant Lift reports a minor flicker in the Shade lasting under four seconds. No customers were affected. A maintenance part was also stolen, by customers.",Reading a statement
+RAD_LEDGER_NEWS_016,ledger_news,traffic,roadblock:ledger_row,"Police have closed the lanes at Ledger Row. If you are the reason, please move along.",Brisk
+RAD_LEDGER_NEWS_017,ledger_news,traffic,jam:ledger_row,Ledger Row is slow in both directions. The cash hauler is in no hurry. It never is.,Brisk
+RAD_LEDGER_NEWS_018,ledger_news,traffic,fog:ledger_row,Low cloud at Ledger Row. You cannot see the bottom. You rarely can.,Dry
+RAD_LEDGER_NEWS_019,ledger_news,traffic,your_chase:ledger_row,A cab was chased through Ledger Row a moment ago. Witnesses priced the damage at six thousand.,Brisk
+RAD_LEDGER_NEWS_020,ledger_news,traffic,roadblock:billboard_gorge,A roadblock at Billboard Gorge. It is the one that is not an advert.,Brisk
+RAD_LEDGER_NEWS_021,ledger_news,traffic,jam:billboard_gorge,"Long delays at Billboard Gorge, where drivers are stopping to finish the story.",Brisk
+RAD_LEDGER_NEWS_022,ledger_news,traffic,fog:billboard_gorge,"Mist at the Gorge. The adverts are glowing through it, and are said to look honest.",Dry
+RAD_LEDGER_NEWS_023,ledger_news,traffic,your_chase:billboard_gorge,A taxi has flown through a toothpaste advert at speed. The advert is unharmed.,Brisk
+RAD_LEDGER_NEWS_024,ledger_news,traffic,roadblock:ascendant_plaza,Ascendant Plaza is closed to traffic. Ascendant thanks you for turning round.,Careful
+RAD_LEDGER_NEWS_025,ledger_news,traffic,jam:ascendant_plaza,"Queues at Ascendant Plaza. Staff are leaving early. All of them, at once. No reason was given.",Slowing down as it sinks in
+RAD_LEDGER_NEWS_026,ledger_news,traffic,fog:ascendant_plaza,Fog at Ascendant Plaza. Only the light on the Needle is showing. It does seem to be blinking.,Uneasy
+RAD_LEDGER_NEWS_027,ledger_news,traffic,your_chase:ascendant_plaza,Police pursued a cab past Ascendant Plaza. Security have asked us not to say how close it got.,Brisk
+RAD_ADSTREAM_001,adstream,ident,always,Adstream. You were listening to an advert. This is another one.,"Bright, clipped"
+RAD_AD_ASCENDANT_001,ad_ascendant,advert,stage:1,Ascendant Lift. Holding you up since 2078. Go on. Look down. That's us.,"Warm, corporate"
+RAD_AD_ASCENDANT_002,ad_ascendant,advert,stage:1,What's keeping you in the air right now? Trust. And Ascendant. Mostly Ascendant.,"Warm, corporate"
+RAD_AD_HALO_HEIGHTS_001,ad_halo_heights,advert,stage:1,"Sunlight. Remember it? Now by the hour, at Halo Heights Homes. Shade extra.","Breathless, luxurious"
+RAD_AD_HALO_HEIGHTS_002,ad_halo_heights,advert,stage:1,Halo Heights. Wake to birdsong. The birds are recorded. The feeling is real.,"Breathless, luxurious"
+RAD_AD_GLEAM_001,ad_gleam,advert,stage:1,"Gleam toothpaste. Three smiles, thirty floors high. One of them is a wall. Drive carefully.","Dazzling, then very fast"
+RAD_AD_GLEAM_002,ad_gleam,advert,stage:1,Nine in ten dentists use Gleam. We are looking for the tenth.,"Dazzling, slightly threatening"
+RAD_AD_LATHER_LIGHT_001,ad_lather_light,advert,stage:1,Lather and Light. The soap that watches over you. Not literally. It is only a loop.,"Soft, then defensive"
+RAD_AD_LATHER_LIGHT_002,ad_lather_light,advert,stage:1,Feeling grey? That's the rain. Lather and Light.,Soft
+RAD_AD_SOFT_LANDING_001,ad_soft_landing,advert,stage:1,"Soft Landing Insurance. Because it's a long way down, and we've done the maths.",Gentle
+RAD_AD_SOFT_LANDING_002,ad_soft_landing,advert,stage:1,"Did you fall, or were you pushed? Soft Landing pays for one of those.",Gentle
+RAD_AD_UPWARD_ACADEMY_001,ad_upward_academy,advert,stage:1,"Upward Academy. Learn to speak, dress and breathe like someone from floor nine hundred.",Crisp
+RAD_AD_UPWARD_ACADEMY_002,ad_upward_academy,advert,stage:1,Our graduates have risen an average of eleven floors. Some by lift.,Crisp
+RAD_UNCLE_BAO_001,uncle_bao,advert,stage:1,Uncle Bao's Noodles! Hot! Wet! Mostly noodles!,"Shouting, in love with it"
+RAD_UNCLE_BAO_002,uncle_bao,advert,stage:1,Hungry? Uncle Bao's. Not hungry? Uncle Bao's. You will be.,A promise
+RAD_NANA_001,nana,advert,stage:1,Last Call Cabs. We don't ask. Please don't tell.,Warm
+RAD_NANA_002,nana,advert,stage:1,"Last Call Cabs. Any hour, any floor, any reason. Cash.","Warm, final"
+RAD_FOREMAN_001,foreman,advert,stage:1,This is the Plumb Airspace Constabulary. See something? Say something. See nothing? Say that too.,Perfectly even
+RAD_FOREMAN_002,foreman,advert,stage:1,"The Constabulary reminds you that lanes are there for your safety, and ours, and the lanes'.",Perfectly even
+RAD_UNCLE_BAO_003,uncle_bao,ident,always,Noodle Heights 88! You're listening! Good! Don't stop!,Shouting happily
+RAD_UNCLE_BAO_004,uncle_bao,host,any,"Caller says my sauce is too salty. Caller, your *life* is not salty enough.",Outraged
+RAD_UNCLE_BAO_005,uncle_bao,host,any,"This next song is for my wife, who is standing right here, telling me what song it is.",Lowering his voice
+RAD_UNCLE_BAO_006,uncle_bao,host,any,You're on the air! No? You're breathing on the air. Next!,Fast
+RAD_UNCLE_BAO_007,uncle_bao,host,any,Somebody left a tram seat outside my shop. I am not angry. I am sitting in it.,Content
+RAD_UNCLE_BAO_008,uncle_bao,host,any,A man rang to complain about the last man who rang to complain. I have put them through to each other.,Delighted
+RAD_UNCLE_BAO_009,uncle_bao,host,morning,"Good morning, Middles! That bright thing is the sun. You have six minutes. Go!",Urgent
+RAD_UNCLE_BAO_010,uncle_bao,host,night,"If you're up this late, you're working, or you're in trouble. Either way, eat something.",Kind
+RAD_UNCLE_BAO_011,uncle_bao,host,rain,It's raining grey again. Bring in your washing. It's not washing any more.,Sympathetic
+RAD_UNCLE_BAO_012,uncle_bao,host,after_chase,Did you see that cab? My customers saw it! It went through somebody's *lunch*!,Thrilled
+RAD_UNCLE_BAO_013,uncle_bao,host,after_chase,"Whoever is driving that cab, you owe Mrs. Okafor a window. She's not angry. She's worse.",Warning a friend
+RAD_UNCLE_BAO_014,uncle_bao,news,after:M01,"A man in two coats ran through Tangle Market, and he was ticking! If you've lost a watch, check a man in two coats!",Laughing
+RAD_UNCLE_BAO_015,uncle_bao,news,after:M02,"Rich lady's lost her necklace. Everyone's looking uptown. Funny how nobody looks at the nice old ladies downtown, eh?",Knowing something
+RAD_UNCLE_BAO_016,uncle_bao,news,after:M03,"It rained money on Tangle Market today! Real money! I've had forty calls and nobody, *nobody*, caught any. You're all liars and I love you.",Delighted
+RAD_UNCLE_BAO_017,uncle_bao,news,after:M04,"My cousin in the Shade says the lights went, and the floor went, and then it all came back. Four seconds. Four seconds is not a flicker. Ask anyone who was on a tram.",The joke leaving his voice
+RAD_TRAMLINE_HOST_001,tramline_host,ident,always,This is Tramline. Please stand clear of the music.,"Kind, station loudspeaker"
+RAD_TRAMLINE_HOST_002,tramline_host,host,any,The next song is running four minutes late. We apologise to anyone waiting to dance.,Kind
+RAD_TRAMLINE_HOST_003,tramline_host,host,any,"Line 6 is on time. I've been told to say it again, because nobody believed me. Line 6 is on time.",Quiet wonder
+RAD_TRAMLINE_HOST_004,tramline_host,host,any,"A dedication, from platform two to platform three. She says you dropped a glove. She says it wasn't an accident.",Smiling
+RAD_TRAMLINE_HOST_005,tramline_host,host,any,"If you see an umbrella, it is lost. If you see a man looking for one, be gentle.",Kind
+RAD_TRAMLINE_HOST_006,tramline_host,host,any,We don't play that song about falling. People ask. We just don't.,Softly
+RAD_TRAMLINE_HOST_007,tramline_host,host,morning,"Good morning. Mind the gap. It's bigger than it was, but so are you.",Kind
+RAD_TRAMLINE_HOST_008,tramline_host,host,night,"The last tram has gone. If you missed it, stay with me. I'm not going anywhere either.",Close to the microphone
+RAD_TRAMLINE_HOST_009,tramline_host,host,any,"It's fourteen minutes past eight. We'll take a minute now, for Line 9.",Simply. Then silence
+RAD_TRAMLINE_HOST_010,tramline_host,host,after_chase,A cab has crossed Line 4 without a ticket. Line 4 has forgiven it.,Dry
+RAD_TRAMLINE_HOST_011,tramline_host,host,any,Every tram has a number and a name. The names are only for the drivers. Line 9 was called Rosie.,Not to anyone in particular
+RAD_TRAMLINE_HOST_012,tramline_host,traffic,roadblock:noodle_heights,Police have closed the lanes by the Ladle. Soup is unaffected.,Kind
+RAD_TRAMLINE_HOST_013,tramline_host,traffic,jam:noodle_heights,"Noodle Heights is slow this evening. It's dinner. Everyone's there, so it can't be bad.",Kind
+RAD_TRAMLINE_HOST_014,tramline_host,traffic,fog:noodle_heights,Steam across Noodle Heights. That's not weather. That's dumplings.,Kind
+RAD_TRAMLINE_HOST_015,tramline_host,traffic,your_chase:noodle_heights,A cab and a patrol have gone through somebody's laundry at Noodle Heights. Both now have sheets.,Dry
+RAD_TRAMLINE_HOST_016,tramline_host,traffic,roadblock:tangle_market,Tangle Market is closed by police. The shopkeepers are selling to the police.,Dry
+RAD_TRAMLINE_HOST_017,tramline_host,traffic,jam:tangle_market,A melon hauler has shed its load at Tangle Market. Please drive around the melons. Please don't race for them.,Kind
+RAD_TRAMLINE_HOST_018,tramline_host,traffic,fog:tangle_market,"Fog at Tangle Market. Follow the lamps. If the lamps move, that's a fishmonger.",Kind
+RAD_TRAMLINE_HOST_019,tramline_host,traffic,your_chase:tangle_market,We've had a report of a cab going *under* Tangle Market. There is no under. We've checked.,Puzzled
+RAD_TRAMLINE_HOST_020,tramline_host,traffic,roadblock:tramway_cross,There's a roadblock at Tramway Cross. Trams are running. Trams always run.,"Firm, gentle"
+RAD_TRAMLINE_HOST_021,tramline_host,traffic,jam:tramway_cross,"Five lines are on time at Tramway Cross, and one is being discussed.",Dry
+RAD_TRAMLINE_HOST_022,tramline_host,traffic,fog:tramway_cross,Mist at Tramway Cross. You'll hear the trams first. Give them room.,Kind
+RAD_TRAMLINE_HOST_023,tramline_host,traffic,your_chase:tramway_cross,"A cab has flown between two trams at Tramway Cross. Our drivers would like to say, well flown. And never again.",Admiring despite themself
+RAD_DJ_MOTH_001,dj_moth,ident,always,Lantern Bass. Shh.,Whisper
+RAD_DJ_MOTH_002,dj_moth,host,any,"Close your eyes. Not you, driver.",Whisper
+RAD_DJ_MOTH_003,dj_moth,host,any,"This one has no words. Neither do I, really.",Whisper
+RAD_DJ_MOTH_004,dj_moth,host,any,"If your walls are shaking, that's me. If they're leaning, that's not me. Leave.",Whisper
+RAD_DJ_MOTH_005,dj_moth,host,any,Somebody asked for something slower. I gave them something lower.,Whisper
+RAD_DJ_MOTH_006,dj_moth,host,any,You can't see the ceiling in here. There isn't one. It's just other people's floors.,Whisper
+RAD_DJ_MOTH_007,dj_moth,host,night,It's always night down here. I like to think it's the same one.,Whisper
+RAD_DJ_MOTH_008,dj_moth,host,rain,Listen. That's not the track. That's the rain. I left it in.,Whisper
+RAD_DJ_MOTH_009,dj_moth,host,fog,Nobody can see you tonight. Dance like it.,Whisper
+RAD_DJ_MOTH_010,dj_moth,host,after_chase,I heard sirens in that last one. They were in key.,"Whisper, pleased"
+RAD_DJ_MOTH_011,dj_moth,host,any,I used to shout. Nobody heard me. Then I stopped.,Whisper
+RAD_UNDERSTORY_HOST_001,understory_host,ident,always,Radio Understory. This broadcast is not happening.,"Low, amused, through static"
+RAD_UNDERSTORY_HOST_002,understory_host,host,any,Auntie says the soup is on at the usual place. Auntie has never made soup in her life.,Meaningful
+RAD_UNDERSTORY_HOST_003,understory_host,host,any,"To the gentleman with the blue crate. Left. No, your *other* left.",Patient
+RAD_UNDERSTORY_HOST_004,understory_host,host,any,"The cat is out, the kettle is warm, and Tuesday is cancelled. You know who you are.",Meaningful
+RAD_UNDERSTORY_HOST_005,understory_host,host,any,"If you hear knocking on the pipes, that's either family or plumbing. Knock back twice. Plumbing won't.",Dry
+RAD_UNDERSTORY_HOST_006,understory_host,host,any,Somebody's selling lift parts by the clinic. They're good parts. Don't ask what's stopped working.,Lower
+RAD_UNDERSTORY_HOST_007,understory_host,host,fog,Thick down there tonight. Lovely weather for a walk nobody took.,Pleased
+RAD_UNDERSTORY_HOST_008,understory_host,host,night,Patrols have their lamps on. You can see them from here. Isn't that thoughtful?,Amused
+RAD_UNDERSTORY_HOST_009,understory_host,host,after_chase,To the cab that just came down the chute. Welcome. Wipe your feet.,Warm
+RAD_UNDERSTORY_HOST_010,understory_host,host,any,"This one's for my uncle, who isn't in prison. He asked me to be very clear about that.",Careful
+RAD_UNDERSTORY_HOST_011,understory_host,host,any,People ask why we live down here. We ask who they think is holding them up.,Not joking
+RAD_UNDERSTORY_HOST_012,understory_host,news,after:M01,A man with two coats has got home safely. Forty-one friends of his are for sale. Ask the time and somebody will tell you the price.,Meaningful
+RAD_UNDERSTORY_HOST_013,understory_host,news,after:M02,"The lady went to the opera, the opera was lovely, and the old lady has put it in a biscuit tin. No more on that.",Amused
+RAD_UNDERSTORY_HOST_014,understory_host,news,after:M03,Two cousins came down the chute today with a new driver. The driver is good. The driver used to have rails. Be kind about it.,"Lower, sincere"
+RAD_UNDERSTORY_HOST_015,understory_host,news,after:M04,"The shelter has stopped leaning. The Choir says it was nobody. Count your flickers, family. Write them down. Four seconds this week. It was three last week.",No jokes at all
+RAD_UNDERSTORY_HOST_016,understory_host,traffic,roadblock:pipeworks,The plumbers are at the Pipeworks. The other plumbers. Go round by the drain.,Dry
+RAD_UNDERSTORY_HOST_017,understory_host,traffic,jam:pipeworks,Shift change at the Pipeworks. Two hundred people and one door. Wave to them.,Warm
+RAD_UNDERSTORY_HOST_018,understory_host,traffic,fog:pipeworks,"The Heart's blowing steam. Can't see a hand in front of your face, or who it belongs to.",Pleased
+RAD_UNDERSTORY_HOST_019,understory_host,traffic,your_chase:pipeworks,Somebody's just raced the law through the Big Pipe. The Big Pipe won.,Admiring
+RAD_UNDERSTORY_HOST_020,understory_host,traffic,roadblock:lantern_row,"Uniforms on Lantern Row. If you're in the club, stay in the club.",Lower
+RAD_UNDERSTORY_HOST_021,understory_host,traffic,jam:lantern_row,Lantern Row's packed. Moth's on. You can hear it. You can't hear Moth.,Dry
+RAD_UNDERSTORY_HOST_022,understory_host,traffic,fog:lantern_row,Fog on Lantern Row. All the lamps have gone soft. Follow the tiger's tail.,Warm
+RAD_UNDERSTORY_HOST_023,understory_host,traffic,your_chase:lantern_row,"A cab went under the tiger, and the law went into the tiger. The tiger is fine.",Delighted
+RAD_UNDERSTORY_HOST_024,understory_host,traffic,roadblock:slant,They've blocked the way to the Slant. Nobody's told them it moves.,Dry
+RAD_UNDERSTORY_HOST_025,understory_host,traffic,jam:slant,Slow by the Slant tonight. They're measuring it again. Down another hand's width.,Quiet
+RAD_UNDERSTORY_HOST_026,understory_host,traffic,fog:slant,"Can't see the Slant from here. You can hear it, though. Give it some room.",Quiet
+RAD_UNDERSTORY_HOST_027,understory_host,traffic,your_chase:slant,Somebody flew through the ballroom. On a *Thursday*. There was a waltz on.,Scandalised

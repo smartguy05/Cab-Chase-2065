@@ -62,7 +62,9 @@ Chosen from Kokoro's voice list by name and type, **without hearing them**. The 
 | **Radio Understory**, host | Blend of `am_onyx` and `af_jessica` | 1.00 | Pirate static |
 | **Old World Radio**, automatic voice | eSpeak NG, its own variant | 0.90 | Damaged tape |
 | **The Drip**, the hermit | Piper, voice to choose | 0.80 | Large empty room |
-| **Adstream** and adverts | Piper, a pool of 6 | Varies | One fixed voice for each advertiser |
+| **Adstream**, the station itself | Piper, voice to choose | 1.10 | Bright, clipped |
+| **Adverts:** Ascendant Lift, Halo Heights, Gleam, Lather and Light, Soft Landing, Upward Academy | Piper, 6 voices to choose | Varies | One fixed voice for each advertiser |
+| **Adverts:** Uncle Bao's, Last Call Cabs, the Constabulary | Uncle Bao, Nana and the Foreman, in their own voices | As above | Radio |
 
 ### GPS
 
@@ -74,7 +76,7 @@ Chosen from Kokoro's voice list by name and type, **without hearing them**. The 
 | **Old Hand** | Blend of `bm_george` and `am_adam` | 0.92 |
 | **Budget** | eSpeak NG, a different variant from Old World Radio | 1.00 |
 
-Ordinary passengers and crowds use Piper voices that appear nowhere else.
+The eight ordinary passengers each get their own Piper voice, used nowhere else. Crowds use another separate set.
 
 ## Audition
 

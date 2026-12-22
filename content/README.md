@@ -8,7 +8,7 @@ The numbers, words and places the game reads. Made in phase 1. How each file is 
 | `map/` | First draft. See the [city map](../docs/18-city-map.md) |
 | `missions/`, `script/` | First draft of missions 1 to 4. See [Act 1 missions](../docs/20-act-1-missions.md) |
 | `jobs.json`, `script/jobs.csv` | First draft. See [side jobs](../docs/21-side-jobs.md) |
-| Radio, GPS and other repeated lines | Not written yet |
+| `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | First draft for Act 1. See the [Act 1 script](../docs/22-act-1-script.md) |
 
 After any change, run both:
 
