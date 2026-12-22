@@ -199,6 +199,8 @@ Doing everything the GPS says nearly loses it. That is the lesson, and nobody ha
 
 Even at Heat 80 there are never more than two patrols and one interceptor. Roadblocks are saved for later.
 
+**Check in play:** hide with everything off, as Astrid asks. Tick must not mention the lights.
+
 <details>
 <summary>Full script</summary>
 
@@ -258,7 +260,7 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 | **To rehearsal** | Fly smoothly for 20 seconds and he sings without noticing | Who he really is |
 | **Loading** | 8 seconds at the rehearsal hall, while the machine goes in | |
 | **The flicker** | 250 metres on, lift falls to a fifth for 4 seconds. The cab drops. It cannot hurt you | The whole story, in four seconds |
-| **The voice** | The machine has a tracker. Varga calls on the radio, and Dell answers. Nana orders the radio off, so from here Varga uses a patrol's loudhailer. It is heard once, the first time a patrol is within 80 m after 10 seconds of the chase, and Dell answers under their breath. If no patrol gets that close, both lines are skipped. **Checkpoint** | "I know that voice" |
+| **The voice** | The machine has a tracker. Varga calls on the radio, and Dell answers. Nana orders the radio off, so from here Varga uses a patrol's loudhailer. At 15 seconds into the chase a patrol is sent close, and at 25 Varga speaks from it. **This line and Dell's reply always play,** because nothing else in the script says how many people died. If you have shaken every patrol, it echoes through the alleys from the nearest one, and the chase does not end until both lines are done. **Checkpoint** | "I know that voice" |
 | **Chase** | 25 seconds, heavy, in alleys. Two patrols, one interceptor. Lull can shove one away | Corners and the assist |
 | **Hide** | Lull sits on the tracker, and it stops. Then the crowd outside the rehearsal, the Organ, or steam | Why hiding can work at all |
 | **Drop-off** | The shelter stops creaking | A good deed, badly done |
@@ -266,6 +268,7 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 - **Bonus:** 45 seconds of smooth flying in a row, so he finishes his song, +150.
 - **Opens:** the second group of Line 9 Records, and side jobs for the Brass Choir.
 - **Searchlights.** It is night in the Shade, so the patrols have their [searchlights](14-traffic-police-and-gps.md#searchlights) on. This is the first time the player meets them, and Big Lull explains the one thing worth knowing: you see the beam before it sees you.
+- **Check in play:** lose every patrol before 25 seconds. Varga's line must still be heard, and must not talk over Lull.
 - **The flicker is linked to Line 9 here, not on the radio.** Dell says that four seconds is all it took last time, and tells Lull what the report says. Nobody says yet that the lift was to blame.
 - **Lull's secret is his solo.** The Choir knows he sings with them. It does not know he can carry a tune alone.
 
@@ -274,7 +277,7 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 | | Quick | Slow |
 |---|---|---|
 | Tracker | Heat 60 | Heat 60 |
-| Chase | 25 seconds, Heat 60 | 40 seconds, Heat 70 |
+| Chase | About 32 seconds with Varga's line, Heat 60 or 70 | 40 seconds, Heat 70 |
 | Hide | 40-second search, or 20 hidden | The same |
 | Pay | 800 + 200 + 120 + 80, a tip up to 160, and 150 bonus: **1,510** at best | About 1,000, less repairs |
 
@@ -305,8 +308,8 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 | chase | start | Big Lull | They have their lamps on. Good. You will see the light before it sees you. | Reassuring |
 | chase | start | Big Lull | Bring one beside us. I will move him. | Helpful |
 | chase | assist | Big Lull | Excuse me. | Polite, then a crunch |
-| chase | loudhailer | Varga | Two hundred and twelve people, Marrow, and you are flying again. | Over a patrol’s loudhailer. Cold |
-| chase | loudhailer | Dell | Somebody has to. | Through their teeth. Nobody hears but Lull |
+| chase | after s:25 | Varga | Two hundred and twelve people, Marrow, and you are flying again. | Over a patrol’s loudhailer. Cold |
+| chase | after s:25 | Dell | Somebody has to. | Through their teeth. Nobody hears but Lull |
 | hide | start | Tick | The transmitter has stopped. It has been sat on. | Relieved |
 | hide | start | Big Lull | Now, the crowd. They came to hear the Choir. They will not tell. | Soft |
 | hide | end | Tick | Search abandoned. The suspension would like it noted that it helped. | Strained |

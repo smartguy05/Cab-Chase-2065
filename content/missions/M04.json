@@ -60,6 +60,15 @@
    "teaches": [
     "alleys",
     "assist"
+   ],
+   "approach": {
+    "unit": "wrench",
+    "at_s": 15,
+    "to_m": 80
+   },
+   "must_play": [
+    "M04_VARGA_003",
+    "M04_DELL_008"
    ]
   },
   {

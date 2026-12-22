@@ -631,8 +631,6 @@
   "repeat_after_all_heard": true,
   "tick_quiet_while_hiding": [
    "no_lights"
-  ],
-  "loudhailer_m": 80,
-  "loudhailer_after_s": 10
+  ]
  }
 }
