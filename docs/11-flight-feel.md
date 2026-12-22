@@ -83,6 +83,10 @@ Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86
 
 Each can be set to full, light or off. Full is the default.
 
+## Flying in smog
+
+The cab feels clogged and sluggish, then slowly shakes it off once you are out. The smog swirls around you, gently at a crawl and violently at speed, so going slowly is quiet and going fast is loud. Numbers are in the [systems reference](13-systems-reference.md#smog).
+
 ## Space to fly in
 
 These sizes come from the numbers above, and every district is designed to them.

@@ -47,6 +47,29 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 
 A steam vent costs 1% health every 4 seconds while you hide in it. It never takes the cab below 10%.
 
+## Smog
+
+First draft, not tested. Smog never damages the cab. It slows you down, and it gives you away if you rush.
+
+**Slowing**
+
+- Smog clogs the cab. After 5 seconds in it, top speed and acceleration are down to 70%. A Hackney does 182 km/h instead of 260.
+- When you leave, the effect wears off evenly over 8 seconds. Going back in builds it up again from where it was.
+- It affects every vehicle the same way, police included.
+
+**Disturbing it**
+
+| Your speed | What the smog does | Police notice it from |
+|---|---|---|
+| Under 40 km/h, or gliding with the engine off | Barely stirs | Never |
+| 40 km/h | Curls behind you | 60 m |
+| 150 km/h or more | Tears open in a swirling trail | 150 m |
+
+- Between 40 and 150 km/h, both grow evenly. A trail lasts 4 seconds, then closes.
+- **Noticing a trail is not seeing you.** It adds no Heat or ID and does not end a search. The unit goes to look where the trail was, and turns its [searchlight](14-traffic-police-and-gps.md#searchlights) that way.
+- It needs a clear line, like any sighting, but smog does not shorten it.
+- Police and traffic leave trails too, so you can read theirs.
+
 ## Hiding in a crowd
 
 Shade only. Drop in within 20 m of the crowd's middle, below 40 km/h, with engine and lights off. Drones cannot pick you out, not even by engine heat. A patrol within 15 m still sees you, as in any hiding place.
