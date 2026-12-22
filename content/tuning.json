@@ -712,7 +712,7 @@
   "lift_multiplier": 0.2,
   "pull_ms2": 8,
   "tall_m": 60,
-  "seen_from_m": 100,
+  "seen_from_m": 75,
   "stabiliser": -0.8
  },
  "freight_lift": {
@@ -738,5 +738,10 @@
   "can_bail_out": false,
   "rival_real_speed_when_behind_s": 1,
   "rival_line_wider": 0.04
+ },
+ "glow_in_smog_m": {
+  "searchlight": 300,
+  "race_ring": 300,
+  "rival": 150
  }
 }

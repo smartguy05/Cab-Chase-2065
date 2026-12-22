@@ -170,7 +170,7 @@ First draft, not tested. All police units except the Stopper carry one.
 - **When:** switched on in smog, steam or rain, and at night in the Shade and the Sump. Units on patrol use them too.
 - **What it does:** in smog or steam, a unit sees 120 m along its beam instead of 60 m. The beam is 20° wide. It never sees further than the unit's normal range, and it does not reach into hiding places or through walls. In rain or darkness on their own it changes nothing about range. It is there for you to see.
 - **How it moves:** it sweeps slowly from side to side on patrol and in a search, and stays on you in a chase.
-- **Why it is fair:** you see the beam glowing in the fog from much further away than it can see you. In the Sump that glow is often your first warning, and slipping between beams is the game.
+- **Why it is fair:** you see the beam glowing in the fog from [300 m](systems-reference.md#smog), much further away than it can see you. In the Sump that glow is often your first warning, and slipping between beams is the game.
 
 ## The Foreman
 

@@ -218,7 +218,7 @@ First draft, not tested. When things get bad enough, the police take over the bi
 | **Shade** | 600 m down to 200 m |
 | **Sump** | 75 m, closing in quickly as you drop through its top |
 
-Bright lights show a little further than this, as a glow without a shape.
+Bright lights show further than this, as a glow without a shape. The [smog rules](../gameplay/systems-reference.md#smog) say how far.
 
 - **It affects play.** Night hides you better and brings out riskier fares. Rain shortens scanner range and makes slides longer. Smog cuts everyone's view, slows every vehicle, and swirls behind anything that moves fast. It never damages the cab. See the [exact rules](../gameplay/systems-reference.md#smog).
 

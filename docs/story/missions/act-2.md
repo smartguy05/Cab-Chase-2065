@@ -125,7 +125,7 @@ After the vault, police are checking cabs all over the Glassline.
 | **The way down** | The Drop is closest, but three drones are scanning everyone who enters, and Sorrel's face is on every poster. She knows a waterfall | The Overflow, and a real choice |
 | **The Sump** | Smog, black water, a street with shop signs. **Checkpoint** | First sight of the bottom |
 | **Dead zones** | Three on the way. The dust stops floating and falls. Go in high and fast, or over the top | The new danger, against cargo that hates speed |
-| **The beams** | Two drones sweep Old Street with searchlights. You see the glow long before they see you | Hiding by flying gently |
+| **The beams** | Two drones sweep Old Street with searchlights. You see the glow from 300 m, and they see you from 120 m at most | Hiding by flying gently |
 | **Drop-off** | The Lowtide clinic. An old man is listening to the wall with a screwdriver, counting. Beside him a tomato plant is growing under a lamp. He looks at Dell a moment too long | First sight of Tobias Hask. Nobody names him |
 
 **"It was four last week."** Sorrel times every flicker, because her patients fall when the lift does. It is five seconds now. Ascendant's figures still say under four. This matches Act 1, where it grows by a second a week.
@@ -224,7 +224,7 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 |---|---|---|
 | **Pickup** | The Ledger Row service door. Benny is running a book on whether you exist. Dell is not laughing today, and he notices: "You've gone quiet. Quieter" | You are a folk hero, he takes 10%, and mission 8 has not been forgotten |
 | **The challenge** | Sergeant Tolliver arrives with six camera drones. Beat him down the Drop, on live broadcast, and he never saw you | The boss, and his weakness: an audience |
-| **The race** | Two laps of the Drop Circle, then fall. Twice more. Then across the Sump to the Sunken Station. **Checkpoint** | Everything about falling, at full speed |
+| **The race** | Two laps of the Drop Circle, then fall. Twice more. Then across the Sump to the Sunken Station, ring by glowing ring. **Checkpoint** | Everything about falling, at full speed |
 | **The splash** | You come out of the last fall side by side. A dead zone lies across the last stretch. You learned about those in mission 7. Tolliver is doing a roll, right beside you | You win by knowing the bottom of the city |
 | **His word** | Tolliver, wet, on every screen in the city, keeps his promise. He never saw you | He is vain, and he is honest |
 | **Everyone else did** | The Foreman never promised anything. Heat 40, three drones. **Checkpoint** | Winning has a price |
@@ -247,6 +247,7 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 - **Bonus:** no crashes during the race, +200.
 - **Opens:** the Drop lesson, **Follow That Famous Cab**, and the Comet goes on sale. Achievements: **Showboat** and **Regulars**.
 - **During the race** there is no Heat, no ID, and nobody else interferes. You must pass every ring, 40 metres wide. Miss one and it waits for you.
+- **In the smog** you see 75 m, which is under 2 seconds at race speed. So the rings glow from 300 m and Tolliver's lights from 150 m.
 - **Benny hates this.** Three hard drops cost him 36 mood. He cannot bail out in the middle of the Drop, so at 0 he faints, and there is no tip.
 
 **On paper, in a Hackney**
