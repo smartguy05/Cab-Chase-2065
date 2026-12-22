@@ -25,6 +25,19 @@ It needs Linux and Python 3, and nothing else. It does not install, start or con
 
 Results from two versions must not be mixed. To test another version, give a new file before the command: `run.py --results other.json engine VERSION`. Use the same `--results` for every command after that.
 
+## Unreal 5.9.0 on Ubuntu 26.04
+
+Turn off Unreal's build accelerator, or C++ projects fail at the linking step with `/bin/sh: 0: cannot open rm: No such file`. In four clean builds, both with it failed and both without it worked, in the same time. Put this in `~/.config/Unreal Engine/UnrealBuildTool/BuildConfiguration.xml`:
+
+```xml
+<?xml version="1.0" encoding="utf-8" ?>
+<Configuration xmlns="https://www.unrealengine.com/BuildConfiguration">
+  <BuildConfiguration>
+    <bAllowUBAExecutor>false</bAllowUBAExecutor>
+  </BuildConfiguration>
+</Configuration>
+```
+
 ## Recording frame times
 
 Checks 2, 3, 4 and 6 need a recording of how long each frame took. Use one of these:
