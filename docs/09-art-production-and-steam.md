@@ -24,7 +24,7 @@ The drawings on the review site are only placeholders and do not follow this sty
 
 ## Who makes what, and where
 
-**All graphics and AI audio are made on your computer, not in the cloud.**
+**All graphics and AI audio are made on your computer, not in the cloud.** The one exception is songs, which may come from an online service ahead of time.
 
 | Work | Where | Tools |
 |---|---|---|
@@ -33,7 +33,8 @@ The drawings on the review site are only placeholders and do not follow this sty
 | 3D models: cabs, characters, buildings, props | **Your computer** | Blender |
 | Textures, concept art, icons, store art | **Your computer** | Blender and GIMP |
 | Voices | **Your computer** | Kokoro first, then Piper, eSpeak NG and VOICEVOX |
-| Music and sound effects | **Your computer** | To choose (decision D19) |
+| Songs | Online service or your computer, ahead of time | See [making the music](08-radio-voice-and-sound.md#making-the-music) |
+| Sound effects | **Your computer** | Free-licence libraries, recordings, FFmpeg |
 | Putting it together and playtesting | **Your computer** | Engine, Manba One controller |
 
 Claude can still help with the work on your computer, by running there or by connecting to it, but the files are generated on that machine.
@@ -47,7 +48,7 @@ Claude can still help with the work on your computer, by running there or by con
 | Memory | 64 GB, about 30 GB usually free | Comfortable. Close other apps when the engine is open |
 | Main drive | About 248 GB free | Enough, but the engine and its working files are big. Keep only the live project here |
 | Hard drive | 2.6 TB free | Blender originals, raw audio and backups |
-| System | Ubuntu 26.04 | The main complication. See [the engine](#the-engine) |
+| System | Ubuntu 26.04 and Windows, dual boot | Windows versions are made in Windows. See [the engine](#the-engine) |
 
 **Installed tools:**
 
@@ -67,13 +68,15 @@ Not having an image generator is no loss. This art style needs clean, consistent
 
 **Can your computer run it?** On paper, yes. Epic asks for 8 GB of graphics memory on Linux and lists the RX 6000 series for its Lumen lighting. Your card is on the weaker side of what Epic recommends, so expect medium settings, and it sets a sensible target for players too.
 
-**The catch is Linux.** Most Steam players use Windows, and Epic does not support making a Windows version from the Linux editor. Community workarounds exist but are unofficial. The safe answer is a Windows installation, on this computer or another, used only for making and testing that version.
+**Making the Windows version is solved.** Epic does not support making one from the Linux editor, but you can restart into Windows and build it there.
+
+**Where to run the editor day to day (decision D24):** Windows is the safer choice, because Ubuntu 26.04 is not on Epic's list and most players will be on Windows. Blender and the voice tools can stay in Ubuntu, with finished files passed across on the hard drive. The catch is restarting to switch between them.
 
 | | Unreal Engine 5 | Godot 4 (installed) | Unity 6 (installed) |
 |---|---|---|---|
 | **Huge open city** | Built-in tools | You build most of it yourself | Possible, more work than Unreal |
 | **Realistic light, cel-shaded finish** | Strongest | Good, simpler | Good |
-| **Works on Ubuntu 26.04** | Not on Epic's list, may work | Yes, you have it running | Newer versions list it |
+| **Works on Ubuntu 26.04** | Not on Epic's list, may work. Windows is fully supported | Yes, you have it running | Newer versions list it |
 | **Windows version from Linux** | Not officially | Yes | Not with its faster build type |
 | **Cost** | Free until $1 million in sales | Free, always | Free under $200,000 a year |
 
@@ -82,8 +85,9 @@ Not having an image generator is no loss. This art style needs clean, consistent
 1. the editor stays open for an hour without crashing
 2. a busy scene holds 60 frames a second at 1080p on medium settings
 3. it loads smoothly while the camera drops straight down past tall buildings
-4. there is a working way to make a Windows version
-5. at least 100 GB stays free on the main drive
+4. the same scene in split screen stays above 30 frames a second
+5. a Windows version builds and runs
+6. at least 100 GB stays free on the drive it is installed on
 
 **If it fails, use Godot 4.** It is already installed, makes Windows versions from Linux and has no royalties. The cost is building our own city loading, and simpler lighting.
 
@@ -146,7 +150,7 @@ The game is planned as Steam-ready from the start, even though releasing it is o
 | **Achievements** | The 30 in the [progress doc](07-exploration-and-progress.md#achievements), each with an ID and two icons |
 | **Cloud saves** | Yes. Three save slots |
 | **Controller** | Full support, correct button prompts, no launcher that needs a mouse |
-| **Co-op** | Shared-screen co-op listed. Steam's Remote Play Together can let a friend join from elsewhere |
+| **Two players** | Listed as split-screen. Steam's Remote Play Together can let a friend join a split-screen game from elsewhere, which is a cheap first taste of online |
 | **Overlay** | The game pauses when it opens |
 | **Without Steam** | Everything still works, and achievements are kept in the game |
 | **Steam Deck** | Readable text and the default controls. A goal, not a promise |

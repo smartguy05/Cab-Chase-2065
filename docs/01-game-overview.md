@@ -52,7 +52,8 @@ Funny, grubby and fast. The criminals are colourful and the police are competent
 
 | In | Out for now |
 |---|---|
-| Story campaign, 18 missions, for one player or two on the same couch | Online multiplayer |
+| Single-player story campaign, 18 missions | Online multiplayer (reach goal) |
+| Split-screen modes for two players, each in their own vehicle | |
 | Repeatable side jobs and ordinary passengers | Leaving the cab on foot (reach goal) |
 | One seamless city: 5 layers, 13 districts | Player-fired weapons |
 | 7 cabs, 5 upgrade tracks, 18 accessories | Real-money purchases |

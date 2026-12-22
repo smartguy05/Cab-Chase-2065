@@ -1,0 +1,81 @@
+# 10 Two players
+
+Split screen, on one computer, with **each player flying their own vehicle**. Online play may come later.
+
+Details below are proposals built on that decision. Numbers are untested.
+
+## Modes
+
+### Cops and Cabbies (build this one first)
+
+One player drives a cab. The other is the police.
+
+| | Cabbie | Cop |
+|---|---|---|
+| **Goal** | Deliver three fares | Work out who is on board, then box the cab in for 4 seconds |
+| **Vehicle** | Any cab, with accessories | A Wrench (tough, scans well) or a Snake (fast, clumsy in alleys) |
+| **Strengths** | Shortcuts, hiding places, hard drop | Straight-line speed, help from the city |
+| **Tools** | Boost, accessories, passenger assists | Scan beam, one drone, one roadblock, and a city-wide alert, each with a recharge time |
+| **Limits** | Heat and ID work as in the main game | Ramming an innocent cab costs time. The cop must be sure before striking |
+
+- **Rounds last about 5 minutes,** then players swap sides. Most marks after two or four rounds wins.
+- **The cab hides among computer-driven cabs** of the same model. Driving calmly is a real disguise, and panicking gives you away.
+- **Computer police stay mostly out of it,** so the chase belongs to the two players.
+- **Rounds can be uneven on purpose:** give the weaker player a head start, faster recharges or an extra accessory.
+
+**The split-screen problem.** Each player can see the other's half of the screen, so nobody can truly hide. Three answers:
+
+1. The cabbie's half never shows the destination, floor number or district name. Those go to the controller's rumble and to short symbols learned at the start of a round.
+2. Knowing roughly where the cab is should not be enough. The cop still has to pick it out from the lookalikes and catch it.
+3. If the game goes online later, each player has a private screen and hiding becomes much stronger. The mode should have a setting for each.
+
+### Rival Cabs
+
+Both players work the same job board for 10 minutes. The most marks wins.
+
+- Offers go to whoever accepts first. Some fares wait in the street for whoever arrives first.
+- Trouble spreads: lead your police chase past the other player and it becomes theirs too.
+- Any fare who loses patience can be poached.
+
+### Partners
+
+Two cabs, one job, shared pay.
+
+- **Escort:** one carries the fare, the other draws the police away.
+- **Split the gang:** four passengers, two cabs, one deadline.
+- **Shell game:** two identical cabs, and the police do not know which one matters. Swap passengers mid-route.
+
+## Rules for every mode
+
+- **The story is for one player** (proposed, decision D22). Two-player modes are separate and start from the main menu.
+- **Everything is available from the start:** all layers, cabs and accessories, so a visiting friend is not held back by somebody else's save.
+- **Controllers:** two gamepads, or one gamepad with one keyboard and mouse.
+- **The screen splits side by side.** Tall, narrow views suit a tall city and show more of what is above and below.
+- **Both players always have their own** mini-map, meters, radio station and GPS voice subtitles. Only one spoken GPS voice plays at a time.
+
+## Keeping it running smoothly
+
+Split screen draws the city twice, which is hard on an 8 GB graphics card.
+
+- **Matches use part of the city,** about 2 km across and running through at least three layers, instead of all 5 km. This keeps players close enough to meet as well.
+- Lower detail settings apply automatically in split screen.
+- **Target:** 60 frames a second at 1080p, and never below 30.
+- Split screen is part of the [engine test](09-art-production-and-steam.md#the-engine), so we find out early.
+
+## Going online later
+
+Online play is a reach goal, but it affects how the game is built from the first day. Adding it to a finished game that was not designed for it usually means rewriting the flying, police and passengers. See decision D23.
+
+What preparing for it means:
+
+- Every action goes through one place that decides what happened, instead of each player's screen deciding for itself.
+- Nothing assumes there is only one player.
+- Pausing the world, as job offers do, is a single-player feature only.
+
+## Order of work
+
+1. Split screen with two cabs flying around, and nothing else.
+2. Cops and Cabbies.
+3. Rival Cabs.
+4. Partners.
+5. Online, if all of that is fun.

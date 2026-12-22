@@ -1,6 +1,6 @@
 # 08 Radio, voice and sound
 
-All audio is made on your own computer, using the AI tools installed there. The cloud side of the project writes the scripts, lists and direction. See [who makes what, and where](09-art-production-and-steam.md#who-makes-what-and-where).
+Audio is made on your own computer, using the AI tools installed there. Songs are the one exception. The cloud side of the project writes the scripts, lists and direction. See [who makes what, and where](09-art-production-and-steam.md#who-makes-what-and-where).
 
 ## Radio stations
 
@@ -31,19 +31,20 @@ At least two stations can be heard at any height, and up to four where layers ov
 
 ### Making the music
 
-There is no music tool on your computer yet. Two realistic options:
+**Decided:** songs may come from an online service, as long as they are all made ahead of time. Nothing is generated while the game runs, so there is no ongoing cost.
 
-| | Suno | ACE-Step 1.5 |
-|---|---|---|
-| **Where it runs** | Online, not on your computer | On your computer, free |
-| **Quality** | Strong, easy to use | Good on paper, untested on your card |
-| **Selling the game** | Commercial rights for songs downloaded while on a paid plan, and they last after you cancel. Never use free-plan songs | MIT licence |
-| **Limits** | Pro: 20 downloads a month. Premier: 60 | Your patience. It needs about 4 to 6 GB of graphics memory |
-| **Catch** | Breaks the "made on my computer" rule. Suno does not promise that its songs can be copyrighted | The instructions cover newer AMD cards, not the RX 6600 XT. It can fall back to the processor, slowly |
+| Option | How it works | Rough cost for 60 songs | Can they go in a game you sell? |
+|---|---|---|---|
+| **Suno**, on its website | Made by hand. There is no public Suno API yet, only unofficial ones, which are best avoided | One month of Premier (60 downloads) or three of Pro (20 a month) | Yes, for songs downloaded on a paid plan. The rights last after you cancel |
+| **Google Lyria**, by API | Claude can run it in batches on your computer | Reported at about $0.08 a try. Five tries for each song is about $24 | Probably. Read Google's terms first |
+| **ElevenLabs Music**, by API | As above | Reported at $0.15 a minute. Five tries at three minutes each is about $135 | Careful. Reports say "studio games" need a special agreement. Ask before using it |
+| **ACE-Step 1.5**, on your computer | As above | Free | MIT licence. Untested on your graphics card |
 
-**Recommended (decision D19):** try ACE-Step first. If it does not run or does not sound good enough, use one paid period of Suno for the songs. Sixty songs is three months of Pro or one month of Premier, if every download is a keeper. Listen in the browser and download only the winners. Save the receipt and the date with each song.
+**Plan:** make the same three songs with Suno, Lyria and ACE-Step, one each for Noodle Heights 88, Lantern Bass and Halo Classical. Pick the winner by ear. Different stations can use different tools, which would also help them sound different.
 
-**DJ chatter should not come from Suno.** Hosts have to say exact lines about what the player just did, so they use the same voice tools as everyone else.
+Prices come from third-party reports, so check them before paying. Keep the receipt, date and prompt for every song.
+
+**DJ chatter is made with the voice tools on your computer.** Hosts have to say exact lines about what the player just did, so they use the same voice tools as everyone else.
 
 **First target for each station:** 6 songs, 10 host lines, 3 adverts or jingles and 4 lines that react to the story. That is 60 songs in total. Adstream has no host, so its 10 lines are extra adverts.
 
