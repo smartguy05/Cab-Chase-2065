@@ -1198,6 +1198,540 @@
    "x": 420,
    "y": 520,
    "floor": 470
+  },
+  {
+   "id": "mid_nh_j01",
+   "name": "The Laundry Line, opening",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -999.5,
+   "y": -328.8,
+   "floor": 460,
+   "joins": "MID_NH_L003"
+  },
+  {
+   "id": "mid_nh_j02",
+   "name": "The Laundry Line, opening",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -306.2,
+   "y": -772.8,
+   "floor": 460,
+   "joins": "MID_NH_L004"
+  },
+  {
+   "id": "mid_nh_j03",
+   "name": "Mrs. Okafor's Kitchen, opening",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -210.7,
+   "y": -861.5,
+   "floor": 460,
+   "joins": "MID_NH_L004"
+  },
+  {
+   "id": "mid_nh_j04",
+   "name": "The Back Stairs, opening",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -755.7,
+   "y": -433.3,
+   "floor": 460,
+   "joins": "MID_NH_L003"
+  },
+  {
+   "id": "mid_nh_j05",
+   "name": "The Back Stairs, opening",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -993.2,
+   "y": -857.5,
+   "floor": 460,
+   "joins": "MID_NH_L002"
+  },
+  {
+   "id": "mid_nh_j06",
+   "name": "Kettle Cut, opening",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -446.5,
+   "y": -333.2,
+   "floor": 460,
+   "joins": "MID_NH_L001"
+  },
+  {
+   "id": "mid_nh_j07",
+   "name": "Kettle Cut, opening",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": -159.2,
+   "y": 587.4,
+   "floor": 460,
+   "joins": "MID_TC_L004"
+  },
+  {
+   "id": "mid_nh_j08",
+   "name": "Broom Street, opening",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -444.7,
+   "y": -644.2,
+   "floor": 460,
+   "joins": "MID_NH_L004"
+  },
+  {
+   "id": "mid_nh_j09",
+   "name": "Broom Street, opening",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 423.3,
+   "y": -647.1,
+   "floor": 460,
+   "joins": "MID_TM_L003"
+  },
+  {
+   "id": "mid_tm_j01",
+   "name": "The Stall Run, opening",
+   "layer": "middles",
+   "district": null,
+   "x": 1115.4,
+   "y": -126.9,
+   "floor": 460,
+   "joins": "MID_TM_L002"
+  },
+  {
+   "id": "mid_tm_j02",
+   "name": "Rope Walk, opening",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 385.9,
+   "y": -705.2,
+   "floor": 460,
+   "joins": "MID_TM_L003"
+  },
+  {
+   "id": "mid_tm_j03",
+   "name": "Under the Counter, opening",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 405.1,
+   "y": -290.9,
+   "floor": 460,
+   "joins": "MID_TM_L001"
+  },
+  {
+   "id": "mid_tm_j04",
+   "name": "Under the Counter, opening",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 781.6,
+   "y": -710.8,
+   "floor": 460,
+   "joins": "MID_TM_L004"
+  },
+  {
+   "id": "middles_fish_fork",
+   "name": "Fishmonger's Fork",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 380,
+   "y": -210,
+   "floor": 450
+  },
+  {
+   "id": "middles_dead_cold_store",
+   "name": "Fishmonger's Fork",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 470,
+   "y": -150,
+   "floor": 452
+  },
+  {
+   "id": "mid_tm_j05",
+   "name": "Cable Street, opening",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 186.6,
+   "y": 457.3,
+   "floor": 460,
+   "joins": "MID_TC_L001"
+  },
+  {
+   "id": "mid_tc_j01",
+   "name": "Between the Trams, opening",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 483.1,
+   "y": 599.1,
+   "floor": 460,
+   "joins": "MID_TC_L003"
+  },
+  {
+   "id": "mid_tc_j02",
+   "name": "Between the Trams, opening",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 232.4,
+   "y": 931.8,
+   "floor": 460,
+   "joins": "MID_TC_L005"
+  },
+  {
+   "id": "mid_tc_j03",
+   "name": "The Ticket Hall, opening",
+   "layer": "middles",
+   "district": null,
+   "x": -250.0,
+   "y": 575.0,
+   "floor": 460,
+   "joins": "MID_TC_L004"
+  },
+  {
+   "id": "mid_tc_j04",
+   "name": "The Line 9 Gap, opening",
+   "layer": "middles",
+   "district": null,
+   "x": 869.9,
+   "y": 491.7,
+   "floor": 460,
+   "joins": "MID_TC_L003"
+  },
+  {
+   "id": "mid_tc_j05",
+   "name": "Signal Tower, opening",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 536.0,
+   "y": 801.7,
+   "floor": 460,
+   "joins": "MID_TC_L002"
+  },
+  {
+   "id": "gla_lr_j01",
+   "name": "Vault Alley, opening",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 949.4,
+   "y": 826.8,
+   "floor": 700,
+   "joins": "GLA_LR_L004"
+  },
+  {
+   "id": "gla_lr_j02",
+   "name": "The Teller's Gap, opening",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 486.4,
+   "y": 309.3,
+   "floor": 700,
+   "joins": "GLA_LR_L002"
+  },
+  {
+   "id": "gla_lr_j03",
+   "name": "The Teller's Gap, opening",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 783.2,
+   "y": 369.3,
+   "floor": 700,
+   "joins": "GLA_LR_L001"
+  },
+  {
+   "id": "gla_lr_j04",
+   "name": "Night Deposit, opening",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 431.6,
+   "y": 790.7,
+   "floor": 700,
+   "joins": "GLA_LR_L003"
+  },
+  {
+   "id": "gla_lr_j05",
+   "name": "Marble Street, opening",
+   "layer": "glassline",
+   "district": null,
+   "x": 1080.0,
+   "y": -50.0,
+   "floor": 700,
+   "joins": "GLA_XX_L005"
+  },
+  {
+   "id": "gla_bg_j01",
+   "name": "Three Smiles, opening",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -902.6,
+   "y": 505.5,
+   "floor": 700,
+   "joins": "GLA_BG_L002"
+  },
+  {
+   "id": "glassline_smiles",
+   "name": "Three Smiles",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -800,
+   "y": 480,
+   "floor": 690
+  },
+  {
+   "id": "gla_bg_j02",
+   "name": "Three Smiles, opening",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -483.8,
+   "y": 368.4,
+   "floor": 700,
+   "joins": "GLA_BG_L001"
+  },
+  {
+   "id": "glassline_dead_smile",
+   "name": "Three Smiles",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -780,
+   "y": 390,
+   "floor": 690
+  },
+  {
+   "id": "gla_bg_j03",
+   "name": "The Scaffold, opening",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -365.6,
+   "y": 829.9,
+   "floor": 700,
+   "joins": "GLA_BG_L003"
+  },
+  {
+   "id": "gla_bg_j04",
+   "name": "Behind the Boards, opening",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -1050.4,
+   "y": 436.5,
+   "floor": 700,
+   "joins": "GLA_BG_L002"
+  },
+  {
+   "id": "gla_bg_j05",
+   "name": "Projector Shaft, opening",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -887.9,
+   "y": 817.1,
+   "floor": 700,
+   "joins": "GLA_BG_L004"
+  },
+  {
+   "id": "gla_bg_j06",
+   "name": "Jingle Street, opening",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 547.0,
+   "y": 363.4,
+   "floor": 700,
+   "joins": "GLA_LR_L002"
+  },
+  {
+   "id": "gla_bg_j07",
+   "name": "Skyline Cut, opening",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": -45.4,
+   "y": -733.1,
+   "floor": 700,
+   "joins": "GLA_AP_L004"
+  },
+  {
+   "id": "gla_ap_j01",
+   "name": "Loading Bay, opening",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": -134.2,
+   "y": -708.8,
+   "floor": 700,
+   "joins": "GLA_AP_L004"
+  },
+  {
+   "id": "gla_ap_j02",
+   "name": "The Cooling Fins, opening",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": 361.1,
+   "y": -876.6,
+   "floor": 700,
+   "joins": "GLA_AP_L005"
+  },
+  {
+   "id": "gla_ap_j03",
+   "name": "Staff Canteen, opening",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": 622.0,
+   "y": -673.4,
+   "floor": 700,
+   "joins": "GLA_AP_L002"
+  },
+  {
+   "id": "gla_ap_j04",
+   "name": "Commission Row, opening",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": 98.7,
+   "y": -465.6,
+   "floor": 700,
+   "joins": "GLA_AP_L001"
+  },
+  {
+   "id": "sha_pw_j01",
+   "name": "The Big Pipe, opening",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 1100.0,
+   "y": -400.0,
+   "floor": 240,
+   "joins": "SHA_PW_L006"
+  },
+  {
+   "id": "sha_pw_j02",
+   "name": "The Small Pipe, opening",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 369.5,
+   "y": -624.9,
+   "floor": 240,
+   "joins": "SHA_PW_L004"
+  },
+  {
+   "id": "sha_pw_j03",
+   "name": "Boiler Fork, opening",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 613.1,
+   "y": -394.3,
+   "floor": 240,
+   "joins": "SHA_PW_L001"
+  },
+  {
+   "id": "shade_boiler",
+   "name": "Boiler Fork",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 620,
+   "y": -260,
+   "floor": 250
+  },
+  {
+   "id": "shade_dead_boiler",
+   "name": "Boiler Fork",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 720,
+   "y": -180,
+   "floor": 255
+  },
+  {
+   "id": "sha_pw_j04",
+   "name": "The Condenser, opening",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 913.6,
+   "y": -114.4,
+   "floor": 240,
+   "joins": "SHA_PW_L005"
+  },
+  {
+   "id": "sha_ln_j01",
+   "name": "Paper Tiger Kitchens, opening",
+   "layer": "shade",
+   "district": "lantern_row",
+   "x": -183.9,
+   "y": -460.5,
+   "floor": 240,
+   "joins": "SHA_LN_L001"
+  },
+  {
+   "id": "sha_ln_j02",
+   "name": "The Cloakroom, opening",
+   "layer": "shade",
+   "district": "lantern_row",
+   "x": -515.1,
+   "y": -801.6,
+   "floor": 240,
+   "joins": "SHA_LN_L003"
+  },
+  {
+   "id": "sha_ln_j03",
+   "name": "Drum Alley, opening",
+   "layer": "shade",
+   "district": "lantern_row",
+   "x": 77.7,
+   "y": -1079.0,
+   "floor": 240,
+   "joins": "SHA_LN_L002"
+  },
+  {
+   "id": "sha_ln_j04",
+   "name": "The Velvet Rope, opening",
+   "layer": "shade",
+   "district": "lantern_row",
+   "x": -642.9,
+   "y": -672.9,
+   "floor": 240,
+   "joins": "SHA_LN_L004"
+  },
+  {
+   "id": "sha_ln_j05",
+   "name": "The Velvet Rope, opening",
+   "layer": "shade",
+   "district": "lantern_row",
+   "x": -238.9,
+   "y": -556.4,
+   "floor": 240,
+   "joins": "SHA_LN_L001"
+  },
+  {
+   "id": "sha_sl_j01",
+   "name": "The Tilted Ballroom, opening",
+   "layer": "shade",
+   "district": null,
+   "x": -307.2,
+   "y": 659.7,
+   "floor": 240,
+   "joins": "SHA_SL_L002"
+  },
+  {
+   "id": "sha_sl_j02",
+   "name": "The Sideways Lift, opening",
+   "layer": "shade",
+   "district": "slant",
+   "x": -842.0,
+   "y": 588.5,
+   "floor": 240,
+   "joins": "SHA_SL_L003"
+  },
+  {
+   "id": "sha_sl_j03",
+   "name": "The Sideways Lift, opening",
+   "layer": "shade",
+   "district": "slant",
+   "x": -492.6,
+   "y": 260.1,
+   "floor": 240,
+   "joins": "SHA_SL_L001"
+  },
+  {
+   "id": "sha_sl_j04",
+   "name": "Swinging Doors, opening",
+   "layer": "shade",
+   "district": "slant",
+   "x": -1000.7,
+   "y": 351.9,
+   "floor": 240,
+   "joins": "SHA_SL_L005"
   }
  ],
  "lines": [
@@ -4504,6 +5038,1482 @@
    "width_m": 20,
    "height_m": 8,
    "open": true
+  },
+  {
+   "id": "MID_NH_A01",
+   "from": "mid_nh_j01",
+   "to": "mid_nh_j02",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 846,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "The Laundry Line",
+   "type": "laundry_run",
+   "min_width_m": 6,
+   "via": [
+    {
+     "x": -850,
+     "y": -420,
+     "floor": 466
+    },
+    {
+     "x": -700,
+     "y": -600,
+     "floor": 472
+    },
+    {
+     "x": -520,
+     "y": -700,
+     "floor": 468
+    }
+   ]
+  },
+  {
+   "id": "MID_NH_A02",
+   "from": "noodle_heights_hub",
+   "to": "mid_nh_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 606,
+   "width_m": 6,
+   "height_m": 10,
+   "open": true,
+   "name": "Mrs. Okafor's Kitchen",
+   "type": "through_room",
+   "min_width_m": 3.5,
+   "via": [
+    {
+     "x": -560,
+     "y": -620,
+     "floor": 478
+    },
+    {
+     "x": -430,
+     "y": -700,
+     "floor": 480
+    },
+    {
+     "x": -330,
+     "y": -780,
+     "floor": 490
+    }
+   ]
+  },
+  {
+   "id": "MID_NH_A03",
+   "from": "mid_nh_j04",
+   "to": "mid_nh_j05",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 827,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Back Stairs",
+   "type": "chimney",
+   "min_width_m": 5,
+   "via": [
+    {
+     "x": -720,
+     "y": -560,
+     "floor": 440
+    },
+    {
+     "x": -720,
+     "y": -580,
+     "floor": 510
+    },
+    {
+     "x": -820,
+     "y": -690,
+     "floor": 500
+    }
+   ]
+  },
+  {
+   "id": "MID_NH_A04",
+   "from": "noodle_heights_hub",
+   "to": "mid_nh_j01",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 449,
+   "width_m": 4,
+   "height_m": 10,
+   "open": true,
+   "name": "The Cat Door",
+   "type": "slot",
+   "min_width_m": 1.8,
+   "via": [
+    {
+     "x": -660,
+     "y": -440,
+     "floor": 462
+    },
+    {
+     "x": -760,
+     "y": -380,
+     "floor": 466
+    }
+   ]
+  },
+  {
+   "id": "MID_NH_A05",
+   "from": "mid_nh_j06",
+   "to": "mid_nh_j07",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 971,
+   "width_m": 24,
+   "height_m": 20,
+   "open": true,
+   "name": "Kettle Cut",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -330,
+     "y": -50,
+     "floor": 455
+    },
+    {
+     "x": -300,
+     "y": 180,
+     "floor": 455
+    }
+   ]
+  },
+  {
+   "id": "MID_NH_A06",
+   "from": "mid_nh_j08",
+   "to": "mid_nh_j09",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 889,
+   "width_m": 22,
+   "height_m": 20,
+   "open": true,
+   "name": "Broom Street",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -150,
+     "y": -620,
+     "floor": 462
+    },
+    {
+     "x": 150,
+     "y": -560,
+     "floor": 462
+    }
+   ]
+  },
+  {
+   "id": "MID_TM_A01",
+   "from": "tangle_market_hub",
+   "to": "mid_tm_j01",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 685,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "The Stall Run",
+   "type": "laundry_run",
+   "min_width_m": 6,
+   "via": [
+    {
+     "x": 650,
+     "y": -400,
+     "floor": 475
+    },
+    {
+     "x": 740,
+     "y": -340,
+     "floor": 488
+    },
+    {
+     "x": 880,
+     "y": -280,
+     "floor": 478
+    }
+   ]
+  },
+  {
+   "id": "MID_TM_A02",
+   "from": "mid_tm_j02",
+   "to": "chute_07",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 486,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "Rope Walk",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": 430,
+     "y": -720,
+     "floor": 450
+    },
+    {
+     "x": 520,
+     "y": -630,
+     "floor": 445
+    },
+    {
+     "x": 620,
+     "y": -710,
+     "floor": 445
+    }
+   ]
+  },
+  {
+   "id": "MID_TM_A03",
+   "from": "mid_tm_j03",
+   "to": "mid_tm_j04",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 724,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "Under the Counter",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": 560,
+     "y": -230,
+     "floor": 440
+    },
+    {
+     "x": 620,
+     "y": -330,
+     "floor": 436
+    },
+    {
+     "x": 700,
+     "y": -480,
+     "floor": 440
+    }
+   ]
+  },
+  {
+   "id": "MID_TM_A04",
+   "from": "mid_tm_j03",
+   "to": "middles_fish_fork",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 92,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "Fishmonger's Fork",
+   "type": "fork",
+   "min_width_m": 7
+  },
+  {
+   "id": "MID_TM_A05",
+   "from": "middles_fish_fork",
+   "to": "chute_06",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 62,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "Fishmonger's Fork",
+   "type": "fork",
+   "min_width_m": 7
+  },
+  {
+   "id": "MID_TM_A06",
+   "from": "middles_fish_fork",
+   "to": "middles_dead_cold_store",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 109,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "Fishmonger's Fork",
+   "type": "fork",
+   "min_width_m": 7,
+   "dead_end": true
+  },
+  {
+   "id": "MID_TM_A07",
+   "from": "mid_tm_j05",
+   "to": "tangle_market_hub",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 986,
+   "width_m": 26,
+   "height_m": 20,
+   "open": true,
+   "name": "Cable Street",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": 330,
+     "y": 150,
+     "floor": 462
+    },
+    {
+     "x": 470,
+     "y": -100,
+     "floor": 458
+    }
+   ]
+  },
+  {
+   "id": "MID_TC_A01",
+   "from": "mid_tc_j01",
+   "to": "mid_tc_j02",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 568,
+   "width_m": 8,
+   "height_m": 10,
+   "open": true,
+   "name": "Between the Trams",
+   "type": "closing_gap",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": 380,
+     "y": 560,
+     "floor": 462
+    },
+    {
+     "x": 200,
+     "y": 720,
+     "floor": 466
+    }
+   ],
+   "cycle_s": {
+    "open": 7,
+    "closed": 4
+   }
+  },
+  {
+   "id": "MID_TC_A02",
+   "from": "tramway_cross_hub",
+   "to": "mid_tc_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 592,
+   "width_m": 7,
+   "height_m": 10,
+   "open": true,
+   "name": "The Ticket Hall",
+   "type": "through_room",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": 170,
+     "y": 690,
+     "floor": 468
+    },
+    {
+     "x": 20,
+     "y": 640,
+     "floor": 470
+    },
+    {
+     "x": -120,
+     "y": 560,
+     "floor": 466
+    }
+   ]
+  },
+  {
+   "id": "MID_TC_A03",
+   "from": "line9_break",
+   "to": "mid_tc_j04",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 546,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "The Line 9 Gap",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": 470,
+     "y": 440,
+     "floor": 480
+    },
+    {
+     "x": 560,
+     "y": 380,
+     "floor": 470
+    }
+   ]
+  },
+  {
+   "id": "MID_TC_A04",
+   "from": "mid_tc_j05",
+   "to": "chute_05",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 839,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "Signal Tower",
+   "type": "chimney",
+   "min_width_m": 5,
+   "via": [
+    {
+     "x": 600,
+     "y": 830,
+     "floor": 440
+    },
+    {
+     "x": 610,
+     "y": 840,
+     "floor": 540
+    },
+    {
+     "x": 660,
+     "y": 900,
+     "floor": 520
+    }
+   ]
+  },
+  {
+   "id": "GLA_LR_A01",
+   "from": "ledger_row_hub",
+   "to": "gla_lr_j01",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 567,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "Vault Alley",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": 780,
+     "y": 580,
+     "floor": 690
+    },
+    {
+     "x": 850,
+     "y": 520,
+     "floor": 682
+    },
+    {
+     "x": 930,
+     "y": 600,
+     "floor": 680
+    }
+   ]
+  },
+  {
+   "id": "GLA_LR_A02",
+   "from": "gla_lr_j02",
+   "to": "gla_lr_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 490,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "The Teller's Gap",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": 540,
+     "y": 380,
+     "floor": 660
+    },
+    {
+     "x": 620,
+     "y": 420,
+     "floor": 655
+    }
+   ]
+  },
+  {
+   "id": "GLA_LR_A03",
+   "from": "gla_lr_j04",
+   "to": "ledger_row_hub",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 492,
+   "width_m": 8,
+   "height_m": 10,
+   "open": true,
+   "name": "Night Deposit",
+   "type": "closing_gap",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": 520,
+     "y": 720,
+     "floor": 675
+    },
+    {
+     "x": 640,
+     "y": 700,
+     "floor": 675
+    }
+   ],
+   "cycle_s": {
+    "open": 6,
+    "closed": 5
+   }
+  },
+  {
+   "id": "GLA_LR_A04",
+   "from": "ledger_row_hub",
+   "to": "gla_lr_j05",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 676,
+   "width_m": 24,
+   "height_m": 20,
+   "open": true,
+   "name": "Marble Street",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": 850,
+     "y": 350,
+     "floor": 695
+    },
+    {
+     "x": 960,
+     "y": 180,
+     "floor": 695
+    }
+   ]
+  },
+  {
+   "id": "GLA_BG_A01",
+   "from": "gla_bg_j01",
+   "to": "glassline_smiles",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 112,
+   "width_m": 12,
+   "height_m": 10,
+   "open": true,
+   "name": "Three Smiles",
+   "type": "fork",
+   "min_width_m": 8
+  },
+  {
+   "id": "GLA_BG_A02",
+   "from": "glassline_smiles",
+   "to": "gla_bg_j02",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 338,
+   "width_m": 12,
+   "height_m": 10,
+   "open": true,
+   "name": "Three Smiles",
+   "type": "fork",
+   "min_width_m": 8
+  },
+  {
+   "id": "GLA_BG_A03",
+   "from": "glassline_smiles",
+   "to": "glassline_dead_smile",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 93,
+   "width_m": 12,
+   "height_m": 10,
+   "open": true,
+   "name": "Three Smiles",
+   "type": "fork",
+   "min_width_m": 8,
+   "dead_end": true
+  },
+  {
+   "id": "GLA_BG_A04",
+   "from": "billboard_gorge_hub",
+   "to": "gla_bg_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 481,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "The Scaffold",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": -620,
+     "y": 680,
+     "floor": 720
+    },
+    {
+     "x": -500,
+     "y": 730,
+     "floor": 735
+    }
+   ]
+  },
+  {
+   "id": "GLA_BG_A05",
+   "from": "gla_bg_j04",
+   "to": "billboard_gorge_hub",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 634,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "Behind the Boards",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": -1080,
+     "y": 560,
+     "floor": 670
+    },
+    {
+     "x": -960,
+     "y": 620,
+     "floor": 665
+    },
+    {
+     "x": -850,
+     "y": 540,
+     "floor": 668
+    }
+   ]
+  },
+  {
+   "id": "GLA_BG_A06",
+   "from": "gla_bg_j05",
+   "to": "billboard_gorge_hub",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 873,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "Projector Shaft",
+   "type": "chimney",
+   "min_width_m": 5,
+   "via": [
+    {
+     "x": -930,
+     "y": 690,
+     "floor": 700
+    },
+    {
+     "x": -920,
+     "y": 670,
+     "floor": 785
+    },
+    {
+     "x": -820,
+     "y": 720,
+     "floor": 780
+    }
+   ]
+  },
+  {
+   "id": "GLA_BG_A07",
+   "from": "billboard_gorge_hub",
+   "to": "gla_bg_j06",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 1280,
+   "width_m": 26,
+   "height_m": 20,
+   "open": true,
+   "name": "Jingle Street",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -350,
+     "y": 480,
+     "floor": 695
+    },
+    {
+     "x": 0,
+     "y": 420,
+     "floor": 692
+    },
+    {
+     "x": 350,
+     "y": 400,
+     "floor": 690
+    }
+   ]
+  },
+  {
+   "id": "GLA_BG_A08",
+   "from": "gla_bg_j04",
+   "to": "gla_bg_j07",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 1548,
+   "width_m": 30,
+   "height_m": 20,
+   "open": true,
+   "name": "Skyline Cut",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -700,
+     "y": -50,
+     "floor": 695
+    },
+    {
+     "x": -350,
+     "y": -450,
+     "floor": 700
+    }
+   ]
+  },
+  {
+   "id": "GLA_AP_A01",
+   "from": "ascendant_plaza_hub",
+   "to": "gla_ap_j01",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 574,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "Loading Bay",
+   "type": "closing_gap",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": 100,
+     "y": -900,
+     "floor": 680
+    },
+    {
+     "x": 0,
+     "y": -960,
+     "floor": 675
+    }
+   ],
+   "cycle_s": {
+    "open": 5,
+    "closed": 5
+   }
+  },
+  {
+   "id": "GLA_AP_A02",
+   "from": "gla_ap_j02",
+   "to": "freight_03_glassline",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 883,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Cooling Fins",
+   "type": "chimney",
+   "min_width_m": 5,
+   "via": [
+    {
+     "x": 380,
+     "y": -980,
+     "floor": 740
+    },
+    {
+     "x": 340,
+     "y": -1040,
+     "floor": 820
+    },
+    {
+     "x": 280,
+     "y": -1090,
+     "floor": 760
+    }
+   ]
+  },
+  {
+   "id": "GLA_AP_A03",
+   "from": "ascendant_plaza_hub",
+   "to": "gla_ap_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 482,
+   "width_m": 7,
+   "height_m": 10,
+   "open": true,
+   "name": "Staff Canteen",
+   "type": "through_room",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": 320,
+     "y": -720,
+     "floor": 690
+    },
+    {
+     "x": 430,
+     "y": -640,
+     "floor": 695
+    }
+   ]
+  },
+  {
+   "id": "GLA_AP_A04",
+   "from": "gla_bg_j07",
+   "to": "ascendant_plaza_hub",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 462,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "Compliance Corner",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": -120,
+     "y": -700,
+     "floor": 705
+    },
+    {
+     "x": -60,
+     "y": -800,
+     "floor": 700
+    }
+   ]
+  },
+  {
+   "id": "GLA_AP_A05",
+   "from": "gla_ap_j04",
+   "to": "ledger_row_hub",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 1152,
+   "width_m": 24,
+   "height_m": 20,
+   "open": true,
+   "name": "Commission Row",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": 350,
+     "y": -200,
+     "floor": 695
+    },
+    {
+     "x": 550,
+     "y": 150,
+     "floor": 690
+    }
+   ]
+  },
+  {
+   "id": "SHA_PW_A01",
+   "from": "chute_07_exit",
+   "to": "sha_pw_j01",
+   "kind": "tunnel",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 599,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "The Big Pipe",
+   "type": "pipe",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": 930,
+     "y": -650,
+     "floor": 225
+    },
+    {
+     "x": 1080,
+     "y": -600,
+     "floor": 212
+    },
+    {
+     "x": 1160,
+     "y": -480,
+     "floor": 215
+    }
+   ]
+  },
+  {
+   "id": "SHA_PW_A02",
+   "from": "pipeworks_hub",
+   "to": "sha_pw_j02",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 515,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "The Small Pipe",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": 700,
+     "y": -640,
+     "floor": 225
+    },
+    {
+     "x": 560,
+     "y": -700,
+     "floor": 220
+    }
+   ]
+  },
+  {
+   "id": "SHA_PW_A03",
+   "from": "sha_pw_j03",
+   "to": "shade_boiler",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 139,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "Boiler Fork",
+   "type": "fork",
+   "min_width_m": 7
+  },
+  {
+   "id": "SHA_PW_A04",
+   "from": "shade_boiler",
+   "to": "chute_06_exit",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 211,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "Boiler Fork",
+   "type": "fork",
+   "min_width_m": 7
+  },
+  {
+   "id": "SHA_PW_A05",
+   "from": "shade_boiler",
+   "to": "shade_dead_boiler",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 130,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "Boiler Fork",
+   "type": "fork",
+   "min_width_m": 7,
+   "dead_end": true
+  },
+  {
+   "id": "SHA_PW_A06",
+   "from": "pipeworks_hub",
+   "to": "sha_pw_j04",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 646,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "The Condenser",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": 850,
+     "y": -440,
+     "floor": 238
+    },
+    {
+     "x": 930,
+     "y": -500,
+     "floor": 232
+    },
+    {
+     "x": 1000,
+     "y": -400,
+     "floor": 230
+    }
+   ]
+  },
+  {
+   "id": "SHA_PW_A07",
+   "from": "pipeworks_hub",
+   "to": "shade_junction_2",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 1589,
+   "width_m": 22,
+   "height_m": 20,
+   "open": true,
+   "name": "Long Drain",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": 700,
+     "y": -150,
+     "floor": 235
+    },
+    {
+     "x": 620,
+     "y": 150,
+     "floor": 235
+    },
+    {
+     "x": 450,
+     "y": 550,
+     "floor": 232
+    }
+   ]
+  },
+  {
+   "id": "SHA_LN_A01",
+   "from": "lantern_row_hub",
+   "to": "sha_ln_j01",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 358,
+   "width_m": 6,
+   "height_m": 10,
+   "open": true,
+   "name": "Paper Tiger Kitchens",
+   "type": "through_room",
+   "min_width_m": 3.5,
+   "via": [
+    {
+     "x": -330,
+     "y": -690,
+     "floor": 250
+    },
+    {
+     "x": -250,
+     "y": -600,
+     "floor": 255
+    }
+   ]
+  },
+  {
+   "id": "SHA_LN_A02",
+   "from": "sha_ln_j02",
+   "to": "lantern_row_hub",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 325,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "The Cloakroom",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": -560,
+     "y": -780,
+     "floor": 236
+    },
+    {
+     "x": -500,
+     "y": -690,
+     "floor": 232
+    }
+   ]
+  },
+  {
+   "id": "SHA_LN_A03",
+   "from": "chute_02_exit",
+   "to": "sha_ln_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 565,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "Drum Alley",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": -260,
+     "y": -920,
+     "floor": 235
+    },
+    {
+     "x": -150,
+     "y": -860,
+     "floor": 230
+    },
+    {
+     "x": -50,
+     "y": -940,
+     "floor": 232
+    }
+   ]
+  },
+  {
+   "id": "SHA_LN_A04",
+   "from": "sha_ln_j04",
+   "to": "sha_ln_j05",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 447,
+   "width_m": 8,
+   "height_m": 10,
+   "open": true,
+   "name": "The Velvet Rope",
+   "type": "closing_gap",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": -600,
+     "y": -640,
+     "floor": 250
+    },
+    {
+     "x": -480,
+     "y": -600,
+     "floor": 258
+    }
+   ],
+   "cycle_s": {
+    "open": 6,
+    "closed": 4
+   }
+  },
+  {
+   "id": "SHA_LN_A05",
+   "from": "lantern_row_hub",
+   "to": "pipeworks_hub",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 1191,
+   "width_m": 22,
+   "height_m": 20,
+   "open": true,
+   "name": "Valve Street",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -50,
+     "y": -650,
+     "floor": 235
+    },
+    {
+     "x": 250,
+     "y": -570,
+     "floor": 235
+    },
+    {
+     "x": 550,
+     "y": -500,
+     "floor": 235
+    }
+   ]
+  },
+  {
+   "id": "SHA_LN_A06",
+   "from": "sha_ln_j05",
+   "to": "shade_junction_2",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 1603,
+   "width_m": 22,
+   "height_m": 20,
+   "open": true,
+   "name": "Gutter Street",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -240,
+     "y": -200,
+     "floor": 235
+    },
+    {
+     "x": -230,
+     "y": 280,
+     "floor": 235
+    },
+    {
+     "x": -50,
+     "y": 650,
+     "floor": 235
+    }
+   ]
+  },
+  {
+   "id": "SHA_SL_A01",
+   "from": "slant_hub",
+   "to": "sha_sl_j01",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 643,
+   "width_m": 12,
+   "height_m": 10,
+   "open": true,
+   "name": "The Tilted Ballroom",
+   "type": "through_room",
+   "min_width_m": 6,
+   "via": [
+    {
+     "x": -700,
+     "y": 520,
+     "floor": 215
+    },
+    {
+     "x": -620,
+     "y": 600,
+     "floor": 235
+    },
+    {
+     "x": -540,
+     "y": 680,
+     "floor": 260
+    }
+   ]
+  },
+  {
+   "id": "SHA_SL_A02",
+   "from": "sha_sl_j02",
+   "to": "sha_sl_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 828,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Sideways Lift",
+   "type": "chimney",
+   "min_width_m": 5,
+   "via": [
+    {
+     "x": -880,
+     "y": 480,
+     "floor": 200
+    },
+    {
+     "x": -800,
+     "y": 420,
+     "floor": 160
+    },
+    {
+     "x": -650,
+     "y": 380,
+     "floor": 170
+    }
+   ]
+  },
+  {
+   "id": "SHA_SL_A03",
+   "from": "slant_hub",
+   "to": "freight_02_shade",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 619,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "The Crack",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": -690,
+     "y": 380,
+     "floor": 260
+    },
+    {
+     "x": -600,
+     "y": 300,
+     "floor": 290
+    }
+   ]
+  },
+  {
+   "id": "SHA_SL_A04",
+   "from": "sha_sl_j04",
+   "to": "slant_hub",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 359,
+   "width_m": 8,
+   "height_m": 10,
+   "open": true,
+   "name": "Swinging Doors",
+   "type": "closing_gap",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": -950,
+     "y": 430,
+     "floor": 230
+    },
+    {
+     "x": -860,
+     "y": 500,
+     "floor": 220
+    }
+   ],
+   "cycle_s": {
+    "open": 5,
+    "closed": 4
+   }
+  },
+  {
+   "id": "SHA_SL_A05",
+   "from": "slant_hub",
+   "to": "shade_junction_2",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 1054,
+   "width_m": 24,
+   "height_m": 20,
+   "open": true,
+   "name": "Leaning Way",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -450,
+     "y": 600,
+     "floor": 235
+    },
+    {
+     "x": -150,
+     "y": 760,
+     "floor": 235
+    }
+   ]
   }
  ]
 }

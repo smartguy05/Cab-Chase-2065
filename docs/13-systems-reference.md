@@ -42,6 +42,10 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 - **Traffic cannot be blamed on you** unless you touched it.
 - **Free flight and ordinary passengers:** ID is not tracked at all.
 
+## Hiding in steam
+
+A steam vent costs 1% health every 4 seconds while you hide in it. It never takes the cab below 10%.
+
 ## Being caught
 
 You are boxed in when your speed is under 15 km/h and either two units are within 6 m, or one unit is pressing you against something solid. A ring fills over 4 seconds and empties twice as fast if you break free.

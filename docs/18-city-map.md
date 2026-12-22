@@ -9,11 +9,11 @@ Where everything is. First draft: positions are real and checked by a script, bu
 | File | Holds |
 |---|---|
 | `content/map/districts.json` | Layers, and the size and place of 13 districts |
-| `content/map/routes.json` | 133 points joined by 247 lines: lanes, ramps, shafts, lifts, chutes, trams |
-| `content/map/places.json` | 31 stops and garages, and 19 scanner gates |
+| `content/map/routes.json` | 187 points joined by 299 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
+| `content/map/places.json` | 263 places: stops, garages, scanner gates, landmarks, hiding places, cameras, respray booths, passenger stops and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
-After any change, run `python3 content/map/check_map.py`. It checks the map and redraws the picture above.
+After any change, run `python3 content/map/check_map.py`. It checks the map and redraws the picture above and the district plans.
 
 ## The idea behind it
 
@@ -75,34 +75,34 @@ Each journey was traced using lane speeds on official routes, and rough flying s
 
 | Mission | Journey | Official route | Quickest with shortcuts |
 |---|---|---|---|
-| 1. First Fare | Last Call Cabs, and the garage → Tramway west platform → Tangle Market, upper stalls → Benny's flat | 5.1 km, 3:29 | 5.1 km, 3:29 |
-| 2. Smooth Ride | Last Call Cabs, and the garage → Party terrace → Marguerite's flat | 9.3 km, 5:47 | 6.7 km, 4:16 |
-| 3. The Withdrawal | Middles Mutual Bank → Tangle Market, north gate → The Paper Tiger club | 6.4 km, 4:44 | 3.0 km, 2:09 |
-| 4. Heavy Load | The Paper Tiger club → Brass Choir rehearsal hall → Shade shelter | 3.1 km, 2:27 | 3.1 km, 2:27 |
-| 5. Carry-On | Tangle Market, upper stalls → Ledger Row vault → Corner cafe | 9.6 km, 5:35 | 6.5 km, 4:09 |
-| 6. Sermon on the Move | Chapel of Calm → Ledger Row service door → Billboard ledge | 3.1 km, 2:08 | 3.1 km, 2:08 |
-| 7. Do Not Shake | Dr. Sorrel's clinic → Shade shelter → Lowtide clinic | None. Includes the Sump | 4.4 km, 3:03 |
-| 8. Errands | Marguerite's flat → Florist → Bingo hall → Brass Choir rehearsal hall | 9.9 km, 7:23 | 4.8 km, 3:27 |
-| 9. Showboat | Ledger Row service door → Lowtide dock and backup garage | None. Includes the Sump | 3.9 km, 1:47 |
-| 10. Blind Spot | Billboard ledge → Ascendant server roof → Ledger Row service door | 4.7 km, 2:55 | 4.7 km, 2:55 |
-| 11. Somebody Else | Corner cafe → Ascendant lobby → Florist → Noodle plaza | 11.9 km, 6:59 | 7.7 km, 4:57 |
-| 12. The Honourable Gentleman | Ledger Row service door → Pell residence → Aviary dome → Chapel of Calm | 11.2 km, 8:14 | 11.2 km, 8:14 |
-| 13. Blackout | Refuge in the Slant → Shade shelter → The Paper Tiger club → Shade shelter → Brass Choir rehearsal hall → Shade shelter | 8.2 km, 6:25 | 8.2 km, 6:25 |
-| 14. Nana's Fare | Last Call Cabs, and the garage → Line 9 memorial → Lowtide dock and backup garage | None. Includes the Sump | 4.7 km, 2:40 |
-| 15. The Witness | Lowtide dock and backup garage → Hask's hideout → Refuge in the Slant | None. Includes the Sump | 5.4 km, 4:13 |
-| 16. Inspector's Call | Police pound → Refuge in the Slant → Line 9 memorial | 7.6 km, 5:51 | 4.7 km, 3:44 |
-| 17. Favours | Chapel of Calm → Ascendant lobby → Ledger Row vault | 3.2 km, 2:01 | 3.2 km, 2:01 |
+| 1. First Fare | Last Call Cabs, and the garage → Tramway west platform → Tangle Market, upper stalls → Benny's flat | 5.2 km, 3:33 | 4.8 km, 2:42 |
+| 2. Smooth Ride | Last Call Cabs, and the garage → Party terrace → Marguerite's flat | 9.6 km, 5:42 | 7.3 km, 4:37 |
+| 3. The Withdrawal | Middles Mutual Bank → Tangle Market, north gate → The Paper Tiger club | 7.0 km, 5:04 | 4.4 km, 2:32 |
+| 4. Heavy Load | The Paper Tiger club → Brass Choir rehearsal hall → Shade shelter | 3.2 km, 2:30 | 3.2 km, 1:33 |
+| 5. Carry-On | Tangle Market, upper stalls → Ledger Row vault → Corner cafe | 10.2 km, 5:47 | 6.6 km, 4:07 |
+| 6. Sermon on the Move | Chapel of Calm → Ledger Row service door → Billboard ledge | 4.0 km, 2:18 | 3.7 km, 1:57 |
+| 7. Do Not Shake | Dr. Sorrel's clinic → Shade shelter → Lowtide clinic | None. Includes the Sump | 4.2 km, 2:20 |
+| 8. Errands | Marguerite's flat → Florist → Bingo hall → Brass Choir rehearsal hall | 11.3 km, 7:56 | 5.8 km, 3:23 |
+| 9. Showboat | Ledger Row service door → Lowtide dock and backup garage | None. Includes the Sump | 4.2 km, 1:50 |
+| 10. Blind Spot | Billboard ledge → Ascendant server roof → Ledger Row service door | 4.8 km, 2:50 | 4.6 km, 2:35 |
+| 11. Somebody Else | Corner cafe → Ascendant lobby → Florist → Noodle plaza | 11.9 km, 6:55 | 8.0 km, 4:50 |
+| 12. The Honourable Gentleman | Ledger Row service door → Pell residence → Aviary dome → Chapel of Calm | 11.5 km, 8:19 | 11.5 km, 8:19 |
+| 13. Blackout | Refuge in the Slant → Shade shelter → The Paper Tiger club → Shade shelter → Brass Choir rehearsal hall → Shade shelter | 8.4 km, 6:47 | 8.6 km, 4:09 |
+| 14. Nana's Fare | Last Call Cabs, and the garage → Line 9 memorial → Lowtide dock and backup garage | None. Includes the Sump | 5.0 km, 2:36 |
+| 15. The Witness | Lowtide dock and backup garage → Hask's hideout → Refuge in the Slant | None. Includes the Sump | 5.6 km, 4:27 |
+| 16. Inspector's Call | Police pound → Refuge in the Slant → Line 9 memorial | 7.7 km, 5:55 | 5.0 km, 3:37 |
+| 17. Favours | Chapel of Calm → Ascendant lobby → Ledger Row vault | 3.6 km, 1:59 | 3.4 km, 1:50 |
 | 18. All the Way Up | Hask's hideout → Lowtide clinic → Council hall | None. Includes the Sump | 6.0 km, 4:28 |
 
 These are flying times only, with no chase, hiding or talking. Expect real missions to take two to three times as long.
 
 **What this shows**
 
-- **Shortcuts matter most when changing layers.** In mission 3 the chute takes less than half the official time.
-- **Journeys inside one layer have no shortcuts yet.** Alleys inside districts come with the district sheets, and missions 1, 4, 6, 10, 12, 13 and 17 need them.
+- **Shortcuts matter most when changing layers.** In mission 3 the chute takes half the official time.
+- **Every Act 1 mission now has a quicker unofficial way.** Mission 4 saves about a minute by using streets the GPS will not mention.
 - **Mission 9 is short.** Straight down the Drop takes under two minutes, so the race needs a longer course, such as laps round the Drop Circles on the way down.
-- **Mission 12 is the longest,** at over eight minutes with Pell on board and one official way in. Its mission sheet should decide whether that is tense or tiring.
+- **Mission 12 is the longest,** at over eight minutes with Pell on board, and still has no shortcut. That waits for the Halo's district sheets.
 
 ## Not placed yet
 
-District sheets will add alleys, hiding places, street cameras, landmarks, hidden things and the paths for two-player areas.
+The Halo and Sump need district sheets: alleys, hiding places, cameras, landmarks and the last 32 hidden things. Two-player play areas come with milestone 2. The other three layers are in the [district sheets](19-district-sheets.md).

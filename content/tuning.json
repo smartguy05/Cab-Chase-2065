@@ -226,6 +226,10 @@
    60
   ],
   "hiding_speed": 2,
+  "steam_vent": {
+   "health_per_s": -0.25,
+   "min_health": 10
+  },
   "boxed": {
    "below_kmh": 15,
    "within_m": 6,
