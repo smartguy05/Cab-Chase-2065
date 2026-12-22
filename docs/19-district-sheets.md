@@ -189,7 +189,7 @@ Steel, white light and straight edges. So clean that a dented cab is the most co
 
 ### Billboard Gorge
 
-Adverts thirty floors high on both sides. Colour everywhere, and every surface might be light or might be concrete.
+The one canyon in the Glassline where adverts are allowed, so all of them are here, thirty floors high on both sides. Colour everywhere, and every surface might be light or might be concrete.
 
 **Used by:** Missions 2, 6, 10, 12 and 17. The best place in the Glassline to lose a pursuer.
 

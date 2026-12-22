@@ -40,7 +40,7 @@ Two rules hold everywhere:
 | **The Aviary** | A giant glass garden dome with traffic routed through it | A chase among trees and startled birds |
 
 ### The Glassline, floors 600–850
-*Mirrored canyons and adverts thirty floors high.*
+*Mirrored canyons, kept tastefully free of adverts. Except one.*
 
 - **Who:** office workers, executives, corporate security.
 - **Traffic:** fast, dense and orderly. The best lanes to blend into.
@@ -162,7 +162,17 @@ Huge moving adverts for businesses that do not exist, from van-sized up to thirt
 
 - **They share their advertisers with the radio,** so you fly past the toothpaste you have just heard about. The list is in `content/radio.json`, and the jokes are in the [radio doc](08-radio-voice-and-sound.md#news-traffic-and-adverts).
 - **They change with the story,** silly at first and sinister later, in the same three stages as the radio adverts.
-- **Where:** most in the Glassline, above all in Billboard Gorge. Plenty in the Middles, smaller and cheaper. In the Shade they are old, cracked and flickering. The Halo has almost none, and the Sump only dead ones.
+- **The lower you go, the more there are,** of billboards, small adverts and neon alike. Rich people do not want them outside their windows, and can keep them away. Everyone else gets the light.
+
+| Layer | How much | What it looks like |
+|---|---|---|
+| **Halo** | None | The absence is the luxury. Plain stone and real sky |
+| **Glassline** | Very little | Small, polite, expensive signs. **Billboard Gorge is the exception:** the one canyon where adverts are allowed, packed with all of them |
+| **Middles** | A lot | Shop neon, menus, cheap video boards bolted to balconies |
+| **Shade** | Packed | Signs on top of signs, neon in every gap, half of it broken. The main source of light |
+| **Sump** | The most, and the oldest | Generations of signs that fell or were dumped. Most are dead, but enough still flicker to fill the smog with colour |
+
+You can tell how far down you are by how much is being sold to you.
 - **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
 - **Words are kept separate from the pictures,** so they stay sharp and can be translated.
 - Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
@@ -182,7 +192,8 @@ First draft, not tested. When things get bad enough, the police take over the bi
 - An ordinary passenger never appears, because they are not wanted. Only the cab does.
 - In mission 1 the passenger never appears, because ID has not started.
 - They are not used in two-player modes, where they would give away which cab is the real one.
-- In the Shade, half the screens are too broken to show you properly. The Sump has none that work.
+- In the Halo there is nothing to show you on, and little in the Glassline outside the Gorge. The rich do not want to look at you either.
+- In the Shade half the screens are too broken to show you properly, and in the Sump nearly all of them are.
 
 ## Day, night and weather
 
