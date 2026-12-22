@@ -173,6 +173,7 @@ Huge moving adverts for businesses that do not exist, from van-sized up to thirt
 | **Sump** | The most, and the oldest | Generations of signs that fell or were dumped. Most are dead, but enough still flicker to fill the smog with colour |
 
 You can tell how far down you are by how much is being sold to you.
+
 - **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
 - **Words are kept separate from the pictures,** so they stay sharp and can be translated.
 - Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
