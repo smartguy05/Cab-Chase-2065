@@ -61,6 +61,23 @@ Her old everyday lines would undo the memorial, so 18 new ones replace them, and
 - **No station compares** the blackout with Line 9.
 - **Last Call has no advert** from mission 14 until the [ending](act-4-script.md#the-radio-after-the-ending).
 
+## The Halo's two stations
+
+66 lines, from mission 12 to after the ending. First draft, not read aloud. They come on the air in mission 12, when the Halo opens, even though the top of the Glassline is high enough to hear one of them before that.
+
+| | Halo Classical | The Terrace |
+|---|---|---|
+| **Who** | Perpetua Vale. She has never been below floor 800, and is proud of it | A gossip with no name, who never says anybody else's either |
+| **What is funny** | She is polite about people, and has never met one | Most of the gossip is about your passengers |
+| **After the blackout** | She reads Ascendant's card, and hears what it says | Their cleaner has not come, and they have never asked where she lives |
+| **Before the Cut** | Somebody on floor 240 writes to her. She is asked to play something loud, and not to stop | Every house has guests, and nobody looks over the edge |
+| **After the ending** | She goes downstairs, and answers the letter | They ask somebody's name |
+
+- **Nobody in the Halo knows about the Cut.** They are told small, odd things, and repeat them.
+- **The Terrace reads the traffic** for Crown Terrace and the Aviary.
+- **The letters** come in three lines, and each makes sense without the others.
+- **Ten of the older lines stop at the ending,** nine in both and one after a broadcast. They are in `stops_playing` in `content/radio.json`.
+
 ## Lines that depend on you
 
 | When | What changes |
@@ -82,4 +99,4 @@ Subtitles say **Caller** for the voice on the telephone in mission 14, and **The
 
 ## Still to write
 
-- **Lines for the Halo's two stations.**
+- **Songs for the Halo's two stations.**

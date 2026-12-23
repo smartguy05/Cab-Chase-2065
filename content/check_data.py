@@ -209,7 +209,7 @@ for name, longest in (('radio', 280), ('common', 160), ('passengers', 160), ('gp
         have.setdefault((l['speaker'], l['step']), []).append(l['trigger'])
 for s in radio['stations']:
     need(s['layer'] in LAYERS and 0 <= s['floors'][0] < s['floors'][1] <= 1000, f"{s['id']}: bad layer or floors")
-    if s['layer'] == 'sump': need(DONE.get(s.get('on_air_from'), {}).get('opens_layer') == 'sump', f"{s['id']}: must stay off the air until the Sump opens")
+    if s['layer'] in ('sump', 'halo'): need(DONE.get(s.get('on_air_from'), {}).get('opens_layer') == s['layer'], f"{s['id']}: must stay off the air until its layer opens")
     if s['ready']:
         need((s['host'], 'ident') in have, f"{s['id']}: no station ident")
         need(s['host'] == 'adstream' or len(have.get((s['host'], 'host'), [])) >= 10, f"{s['id']}: fewer than 10 host lines")
@@ -226,14 +226,15 @@ if (H / 'script/M09.csv').exists():  # Act 2 is written
     for a in ads: need(have.get((a, 'advert'), []).count('stage:2') >= 2, f'{a}: fewer than two second-stage adverts')
     for h in ('old_world_auto', 'hermit'): need((h, 'ident') in have and len(have.get((h, 'host'), [])) >= 10, f'{h}: no station name, or fewer than 10 host lines')
 if (H / 'script/M18.csv').exists():  # Act 4 is written
-    for who, step in [(a, 'advert') for a in ads] + [(s['host'], 'host') for s in radio['stations'] if s['ready']]:
+    for who, step in [(a, 'advert') for a in ads] + [(s['host'], 'host') for s in radio['stations'] if s['layer'] != 'sump']:
         for o in ENDINGS['M18']:
             on = have.get((who, step), []); need(on.count('stage:4') + on.count(f'stage:4:if:{o}') >= (1 if who == 'adstream' else 2), f'{who}: too little to say after the ending, if {o}')
     for l, t in radio['stops_playing'].items(): need(l in seen and t in AFTER_END, f'{l}: cannot stop playing at {t}')
 if (H / 'script/M14.csv').exists():  # Act 3 is written
     for a in ads - {'nana'}: need(have.get((a, 'advert'), []).count('stage:3') >= 2, f'{a}: fewer than two third-stage adverts')
+    for h in ('perpetua', 'terrace_host'): need((h, 'ident') in have and len(have.get((h, 'host'), [])) >= 10, f'{h}: no station name, or fewer than 10 host lines')
     need('stage:3' not in have.get(('nana', 'advert'), []), 'Last Call has no adverts after mission 14')
-    for s in radio['stations']: need(s['layer'] in ('sump', 'halo') or QUIET in have.get((s['host'], 'host'), []), f"{s['id']}: nothing to say after the blackout")
+    for s in radio['stations']: need(s['layer'] == 'sump' or QUIET in have.get((s['host'], 'host'), []), f"{s['id']}: nothing to say after the blackout")
     need({t for t in have[('nana', 'office')] if 'stage:4' not in t} <= set(have.get(('nana', 'office_after'), [])), 'Nana has nothing to say after mission 14 for something she used to talk about')
     told = [s['id'] for s in DONE['M14']['steps']]; told = [*told[told.index('confession') + 1:], 'after', 'bonus']
     for l in rows('script/M14.csv') + rows('script/common.csv'):

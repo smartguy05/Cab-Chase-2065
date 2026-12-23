@@ -9,6 +9,7 @@
     780,
     1000
    ],
+   "on_air_from": "M12",
    "host": "perpetua",
    "ready": false,
    "songs": []
@@ -21,6 +22,7 @@
     700,
     1000
    ],
+   "on_air_from": "M12",
    "host": "terrace_host",
    "ready": false,
    "songs": []
@@ -210,6 +212,7 @@
   "the_drip"
  ],
  "traffic_read_by": {
+  "halo": "the_terrace",
   "glassline": "ledger_fm",
   "middles": "tramline",
   "shade": "radio_understory"
@@ -241,7 +244,17 @@
   "J15_NANA_002": "stage:4:if:broadcast",
   "ANY_NANA_012": "stage:4:if:broadcast",
   "ANY_NANA_020": "stage:4:if:trade",
-  "ANY_NANA_025": "stage:4:if:trade"
+  "ANY_NANA_025": "stage:4:if:trade",
+  "RAD_PERPETUA_001": "stage:4",
+  "RAD_PERPETUA_002": "stage:4",
+  "RAD_PERPETUA_009": "stage:4",
+  "RAD_PERPETUA_010": "stage:4",
+  "RAD_PERPETUA_011": "stage:4",
+  "RAD_PERPETUA_012": "stage:4",
+  "RAD_TERRACE_HOST_008": "stage:4",
+  "RAD_TERRACE_HOST_012": "stage:4",
+  "RAD_TERRACE_HOST_030": "stage:4",
+  "RAD_TERRACE_HOST_007": "stage:4:if:broadcast"
  },
  "breaks": {
   "songs_between": [

@@ -91,7 +91,7 @@ Five people speak once or twice: the old lady at the Refuge, Pell's daughter, th
 - **In the quiet ending nobody knows about the Cut.** Hosts may notice something odd, and never guess what it was.
 - **Last Call advertises again.** In one ending they ask. In the other, "any reason" is missing, and nobody mentions it.
 - **No line counts weeks,** because free flight does not move the [calendar](calendar-and-clues.md#calendar).
-- **Nine older lines stop,** because they would no longer be true. They are in `stops_playing` in `content/radio.json`:
+- **Nine older lines stop,** besides the Halo's own, because they would no longer be true. They are in `stops_playing` in `content/radio.json`:
 
 | When | What stops |
 |---|---|
@@ -99,6 +99,7 @@ Five people speak once or twice: the old lady at the Refuge, Pell's daughter, th
 | **Broadcast** | "This broadcast is not happening." The driver whom Mrs. Okafor cannot name. Nana saying "I didn't ask why" about the Twins, and "I'm not asking" over the soup |
 | **Quiet deal** | Dell "used to" fly four hundred people. Nana saying that she asked who and what for, in two lines |
 
+- **The Halo's two stations** have their own endings, counted on the [Act 3 page](act-3-script.md#the-halos-two-stations). Both hosts come downstairs.
 - **Old World Radio does not change.** It is a recording.
 
 ## Side jobs after the ending
@@ -107,5 +108,4 @@ Oriel, Bram and Ada each have a last scene. The four jobs and their lines are in
 
 ## Still to write
 
-- **Lines for the Halo's two stations.**
 - **Hask's lesson** for the spine, in free flight.
