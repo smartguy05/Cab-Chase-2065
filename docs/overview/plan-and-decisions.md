@@ -68,8 +68,10 @@
 | D63 | What does the key Nana saves open? | The service spine. She hands it over in Act 4 |
 | D64 | Why would the top not fall in the Cut? | It would hang from the renewed grid and stand on nothing. See the [background](../story/characters-and-story.md#background) |
 | D65 | How many people die in the blackout? | 1,908, against 212 on Line 9. Said once, never compared aloud |
-| D66 | How did Nana learn which door her key opened? | From a newspaper picture, the morning after Line 9. He had asked for it by its number, 41 |
+| D66 | How did Nana learn which door her key opened? | From a newspaper picture, the morning after Line 9. He had asked for it by its number, 73 |
 | D67 | Why did she keep the second key? | He offered too much for it |
+| D68 | Does Nana sound the same after mission 14? | No. New everyday lines replace the old ones and her side job lines, with no "dear" until Act 4 |
+| D69 | What does the radio play after the blackout? | Only the news, a few quiet lines and songs, until mission 14 starts |
 
 Also settled:
 

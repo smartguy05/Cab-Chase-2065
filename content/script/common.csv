@@ -288,3 +288,21 @@ ANY_ADA_006,ada,fare,escaped,Gone. They never check behind the bins.,Knowing
 ANY_ADA_007,ada,fare,mood_low,I've mopped floors that moved less.,Tart
 ANY_ADA_008,ada,fare,mood_high,It's years since anybody carried me anywhere.,"Quiet, touched"
 ANY_ADA_009,ada,fare,arrived,"Just here. I've seen the mess you people leave, and yours isn't bad.",Warm
+ANY_NANA_013,nana,office_after,light_on,I'm here.,On a poor radio. She waits to see if they answer
+ANY_NANA_014,nana,office_after,light_on,"The radio's on, if you want it.",Careful
+ANY_NANA_015,nana,office_after,light_off,All right. I'll mind the radio.,Quiet
+ANY_NANA_016,nana,office_after,ordinary_done,"They got home, then. Good.",Plain. It matters to her
+ANY_NANA_017,nana,office_after,caught,"The fine's paid. I've written down how much, and what for.","Careful, exact"
+ANY_NANA_018,nana,office_after,wrecked,Are you hurt? You can just say yes or no.,"Frightened, holding it in"
+ANY_NANA_019,nana,office_after,offer_waiting,There's one on the board. You don't have to.,Careful
+ANY_NANA_020,nana,office_after,board_open,"It's all written down. Who for, where to, and why. I've left nothing out.",Plain. She used to be proud of not asking
+ANY_NANA_021,nana,office_after,low_money,Ozzie's mended it. There's nothing to pay.,Quiet
+ANY_NANA_022,nana,office_after,rank_up,They're asking for you. By your right name.,It costs her something. She once wrote down the wrong one
+ANY_NANA_023,nana,office_after,bad_streak,There's a chair by the lamp. I'll be at the other end.,Very careful
+ANY_NANA_024,nana,office_after,offer,There's somebody waiting. It's on the board.,Plain
+ANY_NANA_025,nana,office_after,offer,"I asked who they were, and I asked what for. It's all there.",Plain. This is new for her
+ANY_NANA_026,nana,office_after,offer,"This one's yours, if you'll take it.",Careful
+ANY_NANA_027,nana,office_after,offer_help,This one only pays half. I thought you should know that first.,Honest
+ANY_NANA_028,nana,office_after,offer:J33,"Ada Finch cleans for Cassian Roe. She's come out by the back, with his bins. She can only pay half. Please go.","Low, urgent. “Please” is not a word she uses"
+ANY_NANA_029,nana,office_after,half_time,They're all looking at you. A bit longer.,Quiet
+ANY_NANA_030,nana,office_after,job_done,Everybody's where they should be. Thank you.,She means the thank you

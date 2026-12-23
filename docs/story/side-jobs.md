@@ -42,6 +42,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 - The board has at most two jobs of one type, and at most two for one fare.
 - A template does not come back until four others have been offered.
 - With the roof light on and no job, Nana calls every 90 to 180 seconds.
+- **After mission 14** Nana's lines on this page stop. She uses a [short, careful set](act-3-script.md#nana-after-mission-14) instead, and the board shows who the job is for, where it goes and what it pays.
 - Each line picks the version you have not heard for longest.
 
 ## Act 1

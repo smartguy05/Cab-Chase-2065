@@ -24,7 +24,7 @@ M14_NANA_011,nana,any,crash,I used to tell people that was nothing.,Shaken
 M14_NANA_012,nana,to_memorial,start,"Take me to the memorial, Dell.",The briskness has gone
 M14_DELL_005,dell,to_memorial,start,It's not on the way to anything.,Puzzled
 M14_NANA_013,nana,to_memorial,start,No.,Quiet
-M14_NANA_014,nana,confession,start,"Six years ago a man came to see me. Very polite. He asked for a key, by its number. Forty-one.",Rain on the roof. She does not look up
+M14_NANA_014,nana,confession,start,"Six years ago a man came to see me. Very polite. He asked for a key, by its number. Seventy-three.",Rain on the roof. She does not look up
 M14_NANA_015,nana,confession,start,"For an inspection, he said. It had the codes on its tag. I collect keys, dear. It's what I do.",Plain. She has practised this
 M14_NANA_016,nana,confession,start,"Then Line 9 fell. And there was a picture in the paper, the next morning. The tram controls.",Slower
 M14_NANA_017,nana,confession,start,My key was still in the door.,Hardly any voice
@@ -43,7 +43,7 @@ M14_DELL_011,dell,dropoff,end,What does it open?,Turning round at last
 M14_NANA_023,nana,dropoff,end,I never asked. I'm asking now.,Holding it out
 M14_FOREMAN_003,foreman,after,start,We have entered the premises. There is nobody here. Somebody has left us some soup.,Perfectly even. Boots in a dark shop
 M14_OZZIE_003,ozzie,after,start,I saved the sign. I never could find the C.,"The van, by black water"
-M14_NANA_024,nana,after,start,"No. Nobody ever could, dear.","By the water, the key in her hand. The two empty hooks"
+M14_NANA_024,nana,after,start,No. Nobody ever could.,"To Ozzie. By the water, the key in her hand. The two empty hooks. No “dear”, even for him"
 M14_TICK_004,tick,bonus,end,There is no damage to the cab. The passenger did not mention it. I am mentioning it.,Kind
 M14_NANA_025,nana,fail,busted,"Not a word, dear. I've had forty years of practice.",Chin up
 M14_NANA_026,nana,fail,wrecked,I'm all right. I've sat in worse chairs.,"Shaken, dry"

@@ -228,7 +228,7 @@ RAD_LEDGER_NEWS_042,ledger_news,news,after:M11,"A florist has reported a visit f
 RAD_LEDGER_NEWS_043,ledger_news,news,after:M12,"Councillor Auberon Pell is on holiday. He is very well. He is enjoying the weather, which is lovely, wherever it is.","Reading a statement, and noticing it"
 RAD_LEDGER_NEWS_044,ledger_news,news,after:M13,Ascendant Lift blames last night's interruption on residents using too much. It asks the lower city to stand more lightly. It has not said how many people died.,Reading a statement. The last sentence is not on the card
 RAD_LEDGER_NEWS_045,ledger_news,news,after:M14,"Police have shut a noodle shop in Noodle Heights. They were looking for one cab. They have so far arrested eleven, and released them all.","Smooth, a little pleased"
-RAD_UNCLE_BAO_034,uncle_bao,news,after:M10,"I read it three times. Four seconds! The brakes came after! Whoever drove Line 9, come in and sit down. You don't pay here. You don't ever pay here.",Starts shouting. Ends hardly able to
+RAD_UNCLE_BAO_034,uncle_bao,news,after:M10,"I read it three times. Four seconds! The brakes came after! Dell Marrow, wherever you are, come in and sit down. You don't pay here. You don't ever pay here.",Starts shouting. Ends hardly able to
 RAD_UNCLE_BAO_035,uncle_bao,news,after:M11,"A customer came in for noodles, went out, and came in again as somebody else! Nine times! Nine bowls! Every time, the first noodles they ever had!","Helpless, delighted"
 RAD_UNCLE_BAO_036,uncle_bao,news,after:M12,"The councillor's on holiday, they say! So who are all these police? Is he bringing them with him?",Loving it
 RAD_UNCLE_BAO_037,uncle_bao,news,after:M13,"The kitchen's open. Nobody pays today. If you've lost somebody, come and sit down. That's all.",Quiet. He does not shout once
@@ -240,3 +240,65 @@ RAD_UNDERSTORY_HOST_045,understory_host,news,after:M13,"This is the count, from 
 RAD_UNDERSTORY_HOST_046,understory_host,news,after:M14,"Don't ring for our driver. Nobody's there to pick up. Say it out loud, wherever you are. One of us will hear you.","Low, warm"
 RAD_TRAMLINE_HOST_032,tramline_host,news,after:M10,I've a card here that says the logs are forged. I've read out a lot of cards. I'm not reading this one. Line 9 was running on time.,"Kind, and shaking a little"
 RAD_TRAMLINE_HOST_033,tramline_host,news,after:M13,The card today says that you used too much lift. You didn't. I shan't be reading any more cards.,"Gentle, and absolutely firm"
+RAD_AD_ASCENDANT_008,ad_ascendant,advert,since:M10,You may have heard a number this week. Four seconds is not a long time. Ascendant Lift.,Soothing. It is not meant to be a threat
+RAD_AD_ASCENDANT_009,ad_ascendant,advert,since:M12,Ascendant Lift is listening to your concerns. We can hear most of them from here.,"Warm, corporate"
+RAD_AD_HALO_HEIGHTS_006,ad_halo_heights,advert,since:M10,"Our residents didn't notice anything this week, and would like that to continue. Halo Heights.","Breathless, then firm"
+RAD_AD_GLEAM_005,ad_gleam,advert,since:M10,"Bad news this week? Nobody could tell, behind teeth like these. Gleam.",Dazzling
+RAD_AD_LATHER_LIGHT_005,ad_lather_light,advert,since:M10,Some things don't wash off. We have stopped promising that they do. Lather and Light.,"Soft, unhappy"
+RAD_AD_SOFT_LANDING_006,ad_soft_landing,advert,since:M10,"Soft Landing is looking again at one claim, from six years ago. It has two hundred and twelve names on it. Please hold.","Gentle. For once, somebody read the card before reading it out"
+RAD_AD_UPWARD_ACADEMY_005,ad_upward_academy,advert,since:M10,Upward Academy. This week's lesson is how to change the subject. Lovely weather.,Crisp
+RAD_UNCLE_BAO_039,uncle_bao,advert,since:M10,"Uncle Bao's! One table's kept free now! You all know who for! Everybody else, squash up!","Shouting, choked up and hiding it"
+RAD_FOREMAN_006,foreman,advert,since:M10,"Listening to a pirate station is an offence. The Constabulary is listening to all of them, to be sure.",Perfectly even
+RAD_NANA_006,nana,advert,since:M10,Last Call Cabs. We get you home.,Plain. She isn't selling anything
+RAD_LEDGER_NEWS_046,ledger_news,host,since:M10,Ascendant shares fell this morning. It took four seconds.,"Smooth. Then nothing, for a beat too long"
+RAD_LEDGER_NEWS_047,ledger_news,host,since:M10,"Our analyst has come back. He'd like to know what this station knew, and when. We've given him a chair.","Smooth, uneasy"
+RAD_LEDGER_NEWS_048,ledger_news,host,since:M12,"Halo homes have doubled in price this week. Nobody is selling, and everybody is asking why they'd want to.","Smooth, thinking about it"
+RAD_UNCLE_BAO_040,uncle_bao,host,since:M10,"Caller says the brakes came after! Yes! I know! We all know! Say it again, I like hearing it!","Shouting, close to tears"
+RAD_UNCLE_BAO_041,uncle_bao,host,since:M10,"My wife's put a candle in our window. I said, the lights are on. She said, it's not for the lights.","Quiet, for him"
+RAD_UNCLE_BAO_042,uncle_bao,host,since:M12,Six people have rung to say the councillor's hiding in their attic. He must be worn out.,Delighted
+RAD_TRAMLINE_HOST_034,tramline_host,host,since:M10,"A lot of you have written to say sorry to Dell Marrow. I haven't got an address. So I'm keeping them here, in a tin.","Kind, not quite steady"
+RAD_TRAMLINE_HOST_035,tramline_host,host,since:M10,We found the pilot's cap from Line 9. Somebody had put it in a box. It's back on its peg now.,Simply
+RAD_TRAMLINE_HOST_036,tramline_host,host,since:M12,"Somebody asked where they're all going, the people on the late tram. Home, I said. It's always home.","Kind, thinking about it"
+RAD_DJ_MOTH_018,dj_moth,host,since:M10,One bar of this is four seconds. Listen to how long that is.,"Whisper. Then one whole bar, with nobody talking"
+RAD_DJ_MOTH_019,dj_moth,host,since:M12,"Somebody said, play it louder, so they'll hear it upstairs. I said, they can hear it.","Whisper, calm"
+RAD_UNDERSTORY_HOST_047,understory_host,host,since:M10,"People keep asking if the log's real. Family, who'd make up a job number?","Dry, tired of it"
+RAD_UNDERSTORY_HOST_048,understory_host,host,since:M10,They've shut three of our stations for reading it out. That's all right. We've got cousins.,"Amused, defiant"
+RAD_UNDERSTORY_HOST_049,understory_host,host,since:M12,"There's men on the stairs, measuring our doors. They won't say what for. So we're measuring them.","Friendly, and not"
+RAD_LEDGER_NEWS_049,ledger_news,host,quiet:M13,This is Ledger FM. We have no prices this morning.,Plain. The smoothness is gone
+RAD_ADSTREAM_002,adstream,host,quiet:M13,Adstream. There are no adverts today.,The same machine. Its brightness has been turned down. Then silence
+RAD_UNCLE_BAO_043,uncle_bao,host,quiet:M13,"If you're hungry, the door's open. If you're not hungry, the door's open.",Quiet
+RAD_TRAMLINE_HOST_037,tramline_host,host,quiet:M13,"One tram an hour is running, for anyone who needs to get to somebody. There's no fare.",Gentle
+RAD_DJ_MOTH_020,dj_moth,host,quiet:M13,No drums tonight.,"Whisper. After it, only the sound of a room with people in it"
+RAD_UNDERSTORY_HOST_050,understory_host,host,quiet:M13,"There's a list at the shelter. If you can't find somebody, come and look. We'll look with you.",Plain and warm. No jokes
+RAD_AD_ASCENDANT_010,ad_ascendant,advert,stage:3,Do you live in the Shade? You could move up today. Bring one bag. There's no need to lock your door.,"Warm, corporate"
+RAD_AD_ASCENDANT_011,ad_ascendant,advert,stage:3,"Moving up is free, and entirely your choice. There are four hundred beds. Terms apply to floor three-fifty and below.","Warm, then the small print, very fast"
+RAD_AD_ASCENDANT_012,ad_ascendant,advert,stage:3,Thank you for taking part in our recent pause. We learned a great deal. Ascendant Lift.,Warm. The warmth is the worst part
+RAD_AD_HALO_HEIGHTS_007,ad_halo_heights,advert,stage:3,"Halo Heights. Soon, nothing at all will spoil the view.","Breathless, luxurious"
+RAD_AD_HALO_HEIGHTS_008,ad_halo_heights,advert,stage:3,"New at Halo Heights, thicker floors. You needn't hear a thing.","Luxurious, confiding"
+RAD_AD_GLEAM_006,ad_gleam,advert,stage:3,"The Three Smiles will stay lit, whatever happens below. That's our promise. Gleam.","Dazzling, looking straight ahead"
+RAD_AD_GLEAM_007,ad_gleam,advert,stage:3,"Gleam is sending nine thousand toothbrushes to the lower floors. We wanted to help, and that is what we have.","Dazzling, then almost human"
+RAD_AD_LATHER_LIGHT_006,ad_lather_light,advert,stage:3,She's stopped turning her head. She just looks down now. We haven't told her to. Lather and Light.,"Soft, frightened"
+RAD_AD_LATHER_LIGHT_007,ad_lather_light,advert,stage:3,"For clean hands, Lather and Light. For anything else, please ask somebody else.",Soft
+RAD_AD_SOFT_LANDING_007,ad_soft_landing,advert,stage:3,Soft Landing has closed its lower offices. Our staff have been moved to safety. Thank you for asking.,Gentle. Nobody asked
+RAD_AD_SOFT_LANDING_008,ad_soft_landing,advert,stage:3,A new policy from Soft Landing. It covers every floor above the one you are on.,Gentle
+RAD_AD_UPWARD_ACADEMY_006,ad_upward_academy,advert,stage:3,Enrol today. Where you come from will soon be hard to find. Upward Academy.,Crisp
+RAD_AD_UPWARD_ACADEMY_007,ad_upward_academy,advert,stage:3,"Lesson one, the way up. There is no lesson two. Upward Academy.","Crisp, quick"
+RAD_UNCLE_BAO_044,uncle_bao,advert,stage:3,Uncle Bao's! We've got blankets! They're not for sale! Neither's the soup! Just come!,"Shouting, worn out, meaning every word"
+RAD_UNCLE_BAO_045,uncle_bao,advert,stage:3,Uncle Bao's Noodles! Nobody from the Shade pays this week! Or next week! My wife says stop counting weeks!,Shouting
+RAD_FOREMAN_007,foreman,advert,stage:3,"The Constabulary is looking for a Mrs. Quill. She is seventy-one, and very polite. Do not accept a cup of tea.",Perfectly even
+RAD_FOREMAN_008,foreman,advert,stage:3,"Eleven cabs have confessed to being the same cab. The Constabulary thanks them all, and asks them to stop.",Perfectly even
+RAD_LEDGER_NEWS_050,ledger_news,host,stage:3,Ascendant shares are at a record high. I'd like to apologise for that.,"Smooth, until the second sentence"
+RAD_LEDGER_NEWS_051,ledger_news,host,stage:3,The express lifts to the Halo are going up full and coming down empty. Nobody has asked us to explain it.,"Reading a number, and hearing it"
+RAD_LEDGER_NEWS_052,ledger_news,host,stage:3,"I've read you these prices for nine years, and I'd never been below floor five hundred. I went yesterday.",Not smooth at all
+RAD_UNCLE_BAO_046,uncle_bao,host,stage:3,Somebody left a pot on my step with the lid tied down. It's from the shop they shut. It's good! I'm furious!,"Shouting, delighted, furious"
+RAD_UNCLE_BAO_047,uncle_bao,host,stage:3,"There's sixty people asleep in my shop, so I'm whispering! This is me whispering!","A shout, held down as far as it will go"
+RAD_UNCLE_BAO_048,uncle_bao,host,stage:3,"Caller asks, should he take the bed upstairs? I said, who'd ring me up and complain? He's thinking about it.","Loud, then fond"
+RAD_TRAMLINE_HOST_038,tramline_host,host,stage:3,The hand bell did ring that night. The signal box rang it for three hours. They'd like you to know that their arm's fine.,"Kind, very proud"
+RAD_TRAMLINE_HOST_039,tramline_host,host,stage:3,"I've nothing to read out, so I'll read you the stops. Slowly. It's a good line, this one.","Gentle, defiant in a small way"
+RAD_TRAMLINE_HOST_040,tramline_host,host,stage:3,"Somebody asked if there'll be a tram next week. I said, stand on the platform with me, and we'll see.","Kind, and not sure"
+RAD_DJ_MOTH_021,dj_moth,host,stage:3,The lights are back. I've turned mine off again. I like it to be my idea.,Whisper
+RAD_DJ_MOTH_022,dj_moth,host,stage:3,"If you lost somebody who danced here, tell me their song. I've got all night.","Whisper, no hurry"
+RAD_DJ_MOTH_023,dj_moth,host,stage:3,They offered me a place higher up. I put my ear to the wall. Nothing. I came home.,Whisper
+RAD_UNDERSTORY_HOST_051,understory_host,host,stage:3,"They're offering beds upstairs. Four hundred. Family, there's more of us than that on my stairs.","Dry, hard"
+RAD_UNDERSTORY_HOST_052,understory_host,host,stage:3,"Every stair stays open now, day and night. If you find one locked, tell us which. It won't be for long.","Low, certain"
+RAD_UNDERSTORY_HOST_053,understory_host,host,stage:3,To the polite man asking where our driver sleeps. We did give you an address. How was the swim?,Pleased

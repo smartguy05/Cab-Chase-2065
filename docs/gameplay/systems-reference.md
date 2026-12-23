@@ -177,6 +177,8 @@ First draft, not tested. They come from the [Act 3 missions](../story/missions/a
 - A full cab handles as if Big Lull were aboard.
 - A place that has waited too long is rescued by somebody else, always on foot. You lose only the bonus.
 
+**After the blackout,** until mission 14 starts, the radio plays no adverts, jokes or station names. Adstream and Lantern Bass play no songs either.
+
 **Losing the base** (from mission 14)
 
 - The garage at Last Call shuts. The dock in the Sump does everything it did, and free flight starts there. Last Call reopens in the ending.

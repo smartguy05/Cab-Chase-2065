@@ -26,7 +26,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 - **Age:** 71. Runs Last Call from the back of a noodle shop.
 - **Background:** spent forty years arranging getaways and has never been arrested.
 - **Personality:** warm, bossy, terrifying on the subject of late fares.
-- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt. The buyer asked for two keys, by number. She sold him 41, with the codes on its tag. She learned which door it was from a picture in the paper, the morning after Line 9 fell. He offered too much for the second, so she kept it. She does not know what it opens. It is the service spine.
+- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt. The buyer asked for two keys, by number. She sold him 73, with the codes on its tag. She learned which door it was from a picture in the paper, the morning after Line 9 fell. He offered too much for the second, so she kept it. She does not know what it opens. It is the service spine.
 
 ### Ozzie Fen, mechanic
 - **Age:** 29. Builds and sells your upgrades.
@@ -190,7 +190,7 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 
 **Both endings finish on the same picture:** Last Call Cabs open again in Noodle Heights, and the C back on the roof sign.
 
-**Still owed in Act 4:** Pell comes back for his children. Nana says aloud what she did, and hands over the key to the service spine.
+**Still owed in Act 4:** Pell comes back for his children. Nana says aloud what she did, and hands over the key to the service spine. **The first "dear" she says to anyone after mission 14 belongs to Act 4,** and should be placed with care.
 
 ## Missions in detail
 

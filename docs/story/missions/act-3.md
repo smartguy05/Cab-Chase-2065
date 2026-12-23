@@ -41,7 +41,7 @@ Missions 10 to 14, step by step. First draft: worked out on paper and on the map
 | **The work, second half** | 30 more seconds, and nobody talks | Your hands know what to do now, so you can look |
 | **The minute** | Wren keeps Tramline on, very low. "It's fourteen minutes past eight. We'll take a minute now, for Line 9." The radio goes silent, and the dashboard clock says 20:14 | The silence belongs to the city, and then to Dell |
 | **The log** | Wren reads it out in that silence. "Tramway Cross. Fourteen minutes past eight. Lift, off." Then the brakes. Four seconds *later*. "It isn't a fault. It's got a job number." | Dell did not drop Line 9. The biggest moment so far, and it is said quietly |
-| **One more line** | They got into the tram controls with real codes. Somebody gave them the key. Nana, on the radio: "Does it say who?" It does not. It only gives the key's number: 41 | Nana now knows for certain. Players who noticed her silence in mission 8 will notice this |
+| **One more line** | They got into the tram controls with real codes. Somebody gave them the key. Nana, on the radio: "Does it say who?" It does not. It only gives the key's number: 73 | Nana now knows for certain. Players who noticed her silence in mission 8 will notice this |
 | **Alarm** | The Foreman wishes everyone in the Plaza a pleasant evening, and closes it. Heat 60. **Checkpoint** | The chase, only after the scene is over |
 | **Drop-off** | The Ledger Row service door. Teddy's friends take her down by the staff stairs. She is giving the logs to every pirate station tonight | Everyone will know. It will not be enough |
 | **After** | Late that night. The cab is parked, engine off, and the logs are on the radio. Tick asks whether to start the meter. "No." Then Benny calls. "I heard it. Frankie would've..." He stops. Neither of them hangs up | Dell did not kill 212 people. Nothing else happens until that has been felt |
@@ -207,6 +207,7 @@ So the second change never punishes a player who is hiding in the Middles, where
 | **Wren** | On the radio: "It's got a job number, Dell. It was booked. Sixty seconds, turned halfway down. They couldn't get it back up" | It was a rehearsal, and the grid nearly died of it |
 | **Varga** | She walks up to your window. "I was told to keep my people above three-fifty tonight. I was told at lunchtime." She looks at the cab for a while. "Go home, Marrow. Before I remember who you are" | She has worked it out, and she let you go |
 | **After** | In the empty Refuge, the sideways chandelier comes back on, before any other light in the Slant. Her coins are still in the meter | A small thing people paid for themselves |
+| **Three hours later** | The screen fades, and the clock says 00:40. Everybody is out. Nana has talked all night on an open channel, and is hoarse. "Come home, dear" | Ozzie says anybody could have traced her. She knows |
 
 **How the blackout flies**
 
@@ -240,7 +241,7 @@ So the second change never punishes a player who is hiding in the Middles, where
 
 ## 14. Nana's Fare
 
-**Fare:** Nana Quill. **When:** 04:50, fog, the morning after. **Pay:** nothing. **Target:** 7:00 from pickup.
+**Fare:** Nana Quill. **When:** 04:50, rain, the morning after. **Pay:** nothing. **Target:** 7:00 from pickup.
 
 | Beat | What happens | Purpose |
 |---|---|---|
@@ -251,7 +252,7 @@ So the second change never punishes a player who is hiding in the Middles, where
 | **Eleven cabs** | From every alley at once: eleven cabs painted to look like yours. Radio Understory did say so. For 20 seconds only one police car is sure which one to follow | The city pays Dell back |
 | **The Back Stairs** | Nana leans forward. "Left. Up. Mind the washing." She has talked cabs through these streets for forty years, and now she can see them. Every hiding place she names is marked at once | She is the best navigator in the game |
 | **The memorial** | She asks for it. Hover. No music, no meter. **Checkpoint** | You have been here before |
-| **"I sold them the key"** | A polite man asked for a key by its number, 41, with the codes on its tag. For an inspection, he said. She collects keys. It is what she does. The morning after Line 9 fell, there was a picture of the tram controls in the paper. Her key was still in the door. "I sold them the key. I never asked which door" | The truth, in the words she has been avoiding since mission 8 |
+| **"I sold them the key"** | A polite man asked for a key by its number, 73, with the codes on its tag. For an inspection, he said. She collects keys. It is what she does. The morning after Line 9 fell, there was a picture of the tram controls in the paper. Her key was still in the door. "I sold them the key. I never asked which door" | The truth, in the words she has been avoiding since mission 8 |
 | **Dell** | "Is that why you hired me?" "Yes." Nothing, for a long time. Then: "Seatbelt, Nana" | No forgiveness, and no speech. Dell still drives her |
 | **The way down** | The Drop, and the black water. Nobody talks. There is no radio to turn on | The player has to fly her there |
 | **Drop-off** | The Lowtide dock. Ozzie has hung up one lamp. Dell: "You'll say it again. Out loud. Not to me." Then they look at the key in her hand. "He wanted two. I only sold him one." "Why?" "He offered too much for the second one. When they offer too much, you keep it." "What does it open?" "I never asked. I'm asking now" | What she has to do in Act 4, and what she can put right |
@@ -266,6 +267,7 @@ So the second change never punishes a player who is hiding in the Middles, where
 | **You gain** | The dock in the Sump: the same garage, the same screens, much worse light |
 | **Free flight** | Starts from the dock |
 | **Job offers** | Still come from Nana, on a radio Ozzie made from a lamp. Her channel's adverts stop until Act 4 |
+| **Nana** | Speaks carefully, and never says "dear". See [Nana after mission 14](../act-3-script.md#nana-after-mission-14) |
 
 - **Fails if:** caught or wrecked. Nana will not bail out.
 - **Bonus:** no crashes, +5 reputation with the Lowtide. She has never been in one of her cabs. Do not dent it.
@@ -301,8 +303,14 @@ So the second change never punishes a player who is hiding in the Middles, where
 
 ## Changed after your review
 
+- **The key is number 73.** Forty-one was already Benny's watches.
+- **It rains in mission 14,** as it did at the memorial in mission 8.
+- **Three hours pass** before the trip home in mission 13, with a fade.
+- **Pell's children** had gone back to breakfast when he left.
+- **Nana has new everyday lines** after mission 14.
+- **The radio goes quiet** between missions 13 and 14.
 - **Dell has a reason to drive the spy.** In mission 11 Nana says: "Keep them talking, dear. Find out what they want."
-- **The key was asked for by its number, 41.** Nana only learned which door it was from the newspaper, the morning after Line 9 fell.
+- **The key was asked for by its number, 73.** Nana only learned which door it was from the newspaper, the morning after Line 9 fell.
 - **The number is planted early.** Wren reads it out in mission 10, and it is on the torn invoice in the Records.
 - **Nothing in the Shade flies except you.** The Choir carries people down the stairs, and Big Lull walks out. Nana asks the cabs hanging there what they can see.
 - **Wren brings in Tramline,** which cannot normally be heard that high.
@@ -341,7 +349,6 @@ So the second change never punishes a player who is hiding in the Middles, where
 
 ## Still to write
 
-- **The third-stage adverts,** which begin after mission 14.
 - **District sheets for the Halo.** Mission 12 has only what it needs: one chute, three hiding places and the staff bay. The rules for private airspace need those sheets too.
 - **Two sets of story pictures,** both in mission 14.
 - **What the act needs made.** The [asset list](../../production/milestone-1-assets.md) covers Act 1 only.

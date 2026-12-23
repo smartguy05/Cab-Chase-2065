@@ -260,5 +260,18 @@
    "skip_if_late_s": 60,
    "silence_after_s": 10
   }
- ]
+ ],
+ "quiet_period": {
+  "from": "M13",
+  "until": "M14",
+  "plays": [
+   "after:M13",
+   "quiet:M13",
+   "clock:20:14"
+  ],
+  "no_songs_on": [
+   "adstream",
+   "lantern_bass"
+  ]
+ }
 }

@@ -74,6 +74,7 @@ for path in sorted((H / 'missions').glob('*.json')):
     need(tune['layers_open'].get(m.get('opens_layer'), i) == i, f"{i}: opens {m.get('opens_layer')} at the wrong time")
     need(len(steps) == len(set(steps)) and m['steps'][-1]['type'] == 'dropoff', f'{i}: repeated steps, or no drop-off at the end')
     need(any(s.get('checkpoint') for s in m['steps']), f'{i}: no checkpoint')
+    need('set_clock' not in m['steps'][-1] or m['steps'][-1].get('fade_s'), f'{i}: the clock jumps at the drop-off with no fade')
     need(m.get('after_in_cab', {'place': m['start']['place']})['place'] in PL, f'{i}: nowhere to park for the scene afterwards')
     need(set(m.get('blind_cameras', [])) <= {p['id'] for p in load('map/places.json')['places'] if p['kind'] == 'camera'}, f'{i}: blinds a camera that does not exist')
     need(set(m.get('reputation', {})) <= set(fac) and (m['base_pay'] or m.get('reputation')), f'{i}: unknown faction, or it pays nothing at all')
@@ -161,7 +162,8 @@ SITUATIONS = ('roadblock', 'jam', 'fog', 'your_chase')
 FARE = {'greet', 'chase', 'hard_drop', 'crash', 'near_miss', 'escaped', 'mood_low', 'mood_high', 'arrived'}
 DONE = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in (H / 'missions').glob('*.json')}  # things a player may or may not have done
 OPTIONAL = {i: [s['id'] for s in m['steps'] if s.get('optional')] for i, m in DONE.items()}; EVENTS = {a['id'] for m in DONE.values() for a in m.get('afterwards', [])}
-LATER = {'stage:2', 'stage:3'} | {f'since:{m}' for m in missions if m not in ACT1}  # radio lines that come in as the story goes on
+QUIET = f"quiet:{radio['quiet_period']['from']}"
+LATER = {'stage:2', 'stage:3', QUIET} | {f'since:{m}' for m in missions if m not in ACT1}  # radio lines that come in as the story goes on
 RULES = {  # part of the script: who may speak, which triggers
     'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase', 'clock:20:14'} | LATER),
     'news': (set(hosts), {f'after:{m}{x}' for m in missions for x in ('', *(f':{w}:{s}' for w in ('if', 'unless') for s in OPTIONAL.get(m, ())))} | {f'event:{e}' for e in EVENTS}), 'traffic': (set(hosts), {f'{s}:{d}' for s in SITUATIONS for d in DIST}),
@@ -170,6 +172,7 @@ RULES = {  # part of the script: who may speak, which triggers
     'cab': ({'tick', 'dell'}, {f'health:{h}' for h in (75, 50, 25, 10)} | {'near_miss', 'hard_drop', 'paid', 'clean_ride', 'burned', 'light_on', 'light_off', 'free_flight', 'escaped', 'memorial', 'high_view', 'shade_first', 'fog'}),
     'police': ({'foreman'}, {f'heat_level:{n}' for n in range(2, 6)} | {'search', 'search_lights', 'same_hiding_kind', 'search_end', 'roadblock', 'check_order', 'check_ok', 'caught'}),
     'office': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak'}),
+    'office_after': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak', 'offer', 'offer_help', 'half_time', 'job_done'} | {f'offer:{j}' for j in J}),
     'garage': ({'ozzie'}, {'greet', 'repair_light', 'repair_heavy', 'repair_free', 'upgrade', 'paint', 'new_cab'} | {f"buy:{a['id']}" for a in acc} | {f'tip:{t}' for t in (*tune['police']['units'], 'searchlight')}),
     'fare': ({v for f in RIDES for v in f['voices']}, FARE), 'ordinary': (riders, {'hail', 'crash', 'chase', 'quirk', 'arrived'}),
     'gps': (GPS_VOICES, None), 'number': ({'all_gps'}, None)}
@@ -200,6 +203,14 @@ for a in ads: need('stage:1' in have.get((a, 'advert'), []), f'{a}: no first-sta
 if (H / 'script/M09.csv').exists():  # Act 2 is written
     for a in ads: need(have.get((a, 'advert'), []).count('stage:2') >= 2, f'{a}: fewer than two second-stage adverts')
     for h in ('old_world_auto', 'hermit'): need((h, 'ident') in have and len(have.get((h, 'host'), [])) >= 10, f'{h}: no station name, or fewer than 10 host lines')
+if (H / 'script/M14.csv').exists():  # Act 3 is written
+    for a in ads - {'nana'}: need(have.get((a, 'advert'), []).count('stage:3') >= 2, f'{a}: fewer than two third-stage adverts')
+    need('stage:3' not in have.get(('nana', 'advert'), []), 'Last Call has no adverts after mission 14')
+    for s in radio['stations']: need(s['layer'] in ('sump', 'halo') or QUIET in have.get((s['host'], 'host'), []), f"{s['id']}: nothing to say after the blackout")
+    need({t for t in have[('nana', 'office')]} <= set(have.get(('nana', 'office_after'), [])), 'Nana has nothing to say after mission 14 for something she used to talk about')
+    told = [s['id'] for s in DONE['M14']['steps']]; told = [*told[told.index('confession') + 1:], 'after', 'bonus']
+    for l in rows('script/M14.csv') + rows('script/common.csv'):
+        need(l['speaker'] != 'nana' or l['step'] not in ['office_after', *told] or not re.search(r'\bdear\b', l['text'], re.I), f"{l['id']}: Nana does not say “dear” after her confession")
 for o in offences: need(have.get(('tick', 'heat'), []).count(o) >= 2, f'Tick has fewer than two lines for {o}')
 for f in RIDES:
     if f['side_jobs'] and (H / f"script/{f['first_mission']}.csv").exists():
@@ -243,7 +254,7 @@ later = {i for i, j in J.items() if j['opens_after'] not in ACT1}; said = {}
 for n in (*ACT1, 'jobs', 'common', 'passengers', 'radio', 'gps', 'gps_numbers'):
     for l in rows(f'script/{n}.csv'):
         if (n != 'jobs' or l['id'][:3] not in later) and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
-          and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
+          and l['step'] != 'office_after' and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
 numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():
     want.add(f'speaker:{v}'); n = n + numbers if v in GPS_VOICES else n * len(dell['voices']) if v == 'dell' else n

@@ -720,7 +720,16 @@
   "repeat_after_all_heard": true,
   "tick_quiet_while_hiding": [
    "no_lights"
-  ]
+  ],
+  "nana_after": {
+   "from": "M14",
+   "step": "office_after",
+   "replaces": [
+    "office",
+    "jobs"
+   ],
+   "until": null
+  }
  },
  "dead_zones": {
   "lift_multiplier": 0.2,

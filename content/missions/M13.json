@@ -178,6 +178,8 @@
    "id": "dropoff",
    "type": "dropoff",
    "place": "shade_shelter",
+   "fade_s": 2,
+   "set_clock": "00:40",
    "must_play": [
     "M13_NANA_009",
     "M13_OZZIE_003",

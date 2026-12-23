@@ -75,7 +75,7 @@ Every station breaks for short spoken pieces, like real radio. The writing and v
 | Adverts | 54 | Nine advertisers, three stages, two each |
 | Endings | 10 | Five stations, two endings |
 
-The second-stage [adverts for Act 2](../story/act-2-script.md#darker-adverts) are written too, with eight extra that wait for a mission.
+The second-stage [adverts for Act 2](../story/act-2-script.md#darker-adverts) are written too, with eight extra that wait for a mission. So are the [third-stage adverts](../story/act-3-script.md#the-radio-in-act-3).
 
 That is 170 short pieces, before the extras. The first 66 average about 6 seconds, so a break plays three or four, and the whole set is under 20 minutes of speech.
 

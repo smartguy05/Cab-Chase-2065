@@ -24,7 +24,7 @@ WHEN = dict(start='At the start', end='At the end', leaves_lane='You leave the l
     ordinary_done='After an ordinary passenger', offer_waiting='A job is waiting', board_open='You open the job board', low_money='You are short of money', rank_up='You gain a rank', bad_streak='Several bad jobs in a row', greet='Hello', repair_light='A small repair', repair_heavy='A big repair',
     repair_free='A free repair', upgrade='Fitting an upgrade', paint='New paint', new_cab='Buying a cab', chase='Being chased', mood_low='Unhappy passenger', mood_high='Happy passenger', arrived='Arriving', hail='Getting in', quirk='Their habit',
     off_route='You leave the route', woken='Benny wakes up, only if he fainted', check_stop='You stop at the check', dead_zone_near='A dead zone is ahead', refused='You fly on without helping', shaken_off='You shake the metal off', exploded='The crate explodes', race_lost='You lose the race', missed_ring='You miss a ring', rival_ahead='Tolliver is far ahead', rival_behind='Tolliver falls behind', rival_dead_zone='Tolliver hits the dead zone', fainted='Benny faints',
-    dead_zone='You enter a dead zone', dead_zone_end='You leave the dead zone', water='You touch the water', seen='A drone sees you', check_run='You fly past the check', check_avoided='You go round the check', lift_doors='The lift doors shut', paused='The work is interrupted', sag='The lift sags', in_time='If you get there in time', late='If you are late', climb_to='Climb to (a floor)', descend_to='Descend to (a floor)', u_turn='Turn round')
+    dead_zone='You enter a dead zone', dead_zone_end='You leave the dead zone', water='You touch the water', seen='A drone sees you', check_run='You fly past the check', check_avoided='You go round the check', lift_doors='The lift doors shut', paused='The work is interrupted', sag='The lift sags', in_time='If you get there in time', late='If you are late', offer='A side job is offered', offer_help='A job for one of the help is offered', job_done='A side job is finished', climb_to='Climb to (a floor)', descend_to='Descend to (a floor)', u_turn='Turn round')
 TRAFFIC = dict(roadblock='Roadblock', jam='Traffic jam', fog='Fog', your_chase='Your own chase')
 def when(t):
     k, _, v = t.partition(':')
@@ -46,6 +46,9 @@ def when(t):
     if k == 'after':
         m, _, c = v.partition(':'); return f'After mission {int(m[1:])}' + {'': '', 'if:help_2': ', if you helped him', 'unless:help_2': ', if you flew past him'}[c]
     if k == 'event': return 'Later, only if you post the plate'
+    if k == 'offer': return f"The offer for “{next(t['title'] for t in jobs['templates'] if t['id'] == v)}”"
+    if k == 'quiet': return 'Between missions 13 and 14'
+    if t == 'stage:3': return 'After mission 14'
     if k == 'stage': return f'Act {v}'
     if k == 'since': return f'Any time after mission {int(v[1:])}'
     if k == 'buy': return f'Buying: {parts[v]}'
@@ -53,8 +56,8 @@ def when(t):
     return f'{TRAFFIC[k]}, {districts[v]}'
 AFTER = {v: f['first_mission'] for f in fares['fares'] + fares['help'] for v in f['voices']}
 SUMP = {s['host'] for s in load('radio.json')['stations'] if s['layer'] == 'sump'}
-late = lambda r: r['speaker'] in SUMP or r['trigger'] == 'stage:2' or r['trigger'].startswith('since:') or r['step'] == 'news' and r['trigger'][6:] > 'M04' or r['step'] == 'fare' and AFTER[r['speaker']] > 'M04'  # belongs to Act 2
-act3 = lambda r: r['trigger'].startswith('after:M1') or r['step'] == 'fare' and AFTER[r['speaker']] > 'M09'
+late = lambda r: r['speaker'] in SUMP or r['step'] == 'office_after' or r['trigger'][:6] in ('stage:', 'quiet:') and r['trigger'] != 'stage:1' or r['trigger'].startswith('since:') or r['step'] == 'news' and r['trigger'][6:] > 'M04' or r['step'] == 'fare' and AFTER[r['speaker']] > 'M04'  # belongs to Act 2
+act3 = lambda r: r['step'] == 'office_after' or r['trigger'].startswith(('after:M1', 'since:M1', 'stage:3', 'quiet:')) or r['step'] == 'fare' and AFTER[r['speaker']] > 'M09'
 used = set(); scenes = []
 CHANGED = json.loads((R / 'review-site/script/changes.json').read_text(encoding='utf-8'))  # line ID: the wording last reviewed, empty if new
 SHOWN = {p.stem: json.loads(p.read_text(encoding='utf-8')).get('shown_as', {}) for p in (C / 'missions').glob('*.json')}  # subtitles hide some names for a whole mission
@@ -115,7 +118,7 @@ for m, (blurb, steps) in ACT2.items():
     assert set(b) <= set(order), set(b) - set(order)
     scene(m.lower(), 'Missions', f"{int(m[1:])}. {load(f'missions/{m}.json')['title']}", blurb, [({**steps, **extra}[s], NOTES.get((m, s), ''), b[s]) for s in order if s in b])
 scene('news-2', 'Radio', 'News after each mission', 'Three stations, one bulletin each.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if late(r) and not act3(r) and r['step'] == 'news'], 'trigger').items()])
-new = [r for r in rows('radio') if late(r) and r['step'] != 'news']
+new = [r for r in rows('radio') if late(r) and not act3(r) and r['step'] != 'news']
 scene('adverts-2', 'Radio', 'Darker adverts', 'These replace the Act 1 adverts after mission 4. Some wait for a mission.', [(names[k], '', v) for k, v in by([r for r in new if r['step'] == 'advert'], 'speaker').items()])
 for s in load('radio.json')['stations']:
     rs = [r for r in new if r['speaker'] == s['host'] and r['step'] != 'advert']
@@ -135,8 +138,15 @@ for m, (blurb, steps) in ACT3.items():
     b = by(rows(m), 'step'); extra = dict(any='At any time', bonus='If you earn the bonus', fail='If it goes wrong'); order = [*steps, *extra]
     assert set(b) <= set(order), set(b) - set(order)
     scene(m.lower(), 'Missions', f"{int(m[1:])}. {load(f'missions/{m}.json')['title']}", blurb, [({**steps, **extra}[s], NOTES3.get((m, s), ''), b[s]) for s in order if s in b])
-scene('news-3', 'Radio', 'News after each mission', 'Three stations each time. Tramline’s host joins in twice.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if act3(r)], 'trigger').items()])
-scene('fares-3', 'Everyday lines', 'Act 3 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act3(r)], 'speaker').items()])
+scene('news-3', 'Radio', 'News after each mission', 'Three stations each time. Tramline’s host joins in twice.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if act3(r) and r['step'] == 'news'], 'trigger').items()])
+new = [r for r in rows('radio') if act3(r) and r['step'] != 'news']; quiet = [r for r in new if r['trigger'].startswith('quiet:')]
+scene('radio-quiet', 'Radio', 'The quiet after the blackout', 'From the end of mission 13 until mission 14 starts, stations play only the news and these. No jokes, adverts or station names.', [(names[k], '', v) for k, v in by(quiet, 'speaker').items()])
+scene('adverts-3', 'Radio', 'Adverts', 'Some join in after the leak. The last set replaces everything after mission 14.', [(names[k], '', v) for k, v in by([r for r in new if r['step'] == 'advert'], 'speaker').items()])
+for s in load('radio.json')['stations']:
+    rs = [r for r in new if r['speaker'] == s['host'] and r['step'] == 'host' and r not in quiet]
+    if rs: scene('radio-3-' + s['id'].replace('_', '-'), 'Radio', s['name'], 'New lines, added to the ones from Acts 1 and 2.', [(when(k), '', v) for k, v in by(rs, 'trigger').items()])
+scene('nana-after', 'Everyday lines', 'Nana after mission 14', 'These replace all her old everyday lines and side job lines. She is careful, and never says “dear”.', [('On the radio', '', [r for r in rows('common') if r['step'] == 'office_after'])])
+scene('fares-3', 'Everyday lines', 'Act 3 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act3(r) and r['step'] == 'fare'], 'speaker').items()])
 act3_scenes = scenes
 every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)}
 assert used == every and len(every) == sum(len(b['lines']) for s in act1 + act2 + act3_scenes for b in s['blocks']), every ^ used
