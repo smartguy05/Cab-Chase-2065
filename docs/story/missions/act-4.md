@@ -346,7 +346,7 @@ Both endings finish here. The garage in Noodle Heights is open again, and Varga 
 
 ## New ideas to check
 
-- **You can post the plate until mission 17.** After that it is on the table.
+- **You can post the plate until mission 16 starts,** so the staff have time to pass it round before mission 17.
 - **In mission 13 Father Grin gives money back from a hat,** not his plate, because the plate may be in your boot.
 
 ## Agreed ideas

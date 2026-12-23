@@ -36,9 +36,17 @@ Every scene after it depends on how reasonable he sounds, so these matter more t
 Before any more changes, read the offer aloud with somebody who does not know the story. The lines are on the review page, under mission 18.
 
 1. **Tell them only this:** "You used to fly trams, and it was the best job in the world. One fell, 212 people died, and you were blamed. It wasn't your fault. A man called Roe had cut the power. Mrs. Quill, who gave you a job when nobody else would, had sold him the key without knowing what it was for. Last week his test killed 1,908 people. Tonight he'll switch off the bottom third of the city. You're on your way to the council with a witness, Mr. Hask. Your friend Miss Adair is listening in. Then Roe rings you."
-2. **You read Roe. They read Dell.** Stop when the radio clicks off.
-3. **Ask three things:** Which light would you fly to, the council or his terrace? Which line decided it? How sure are you, out of ten?
-4. **Try it with three or four people.** Lots of fives is the best result. If they all choose the same light, or are all very sure, it still needs work.
+2. **You read Roe. They read Dell.** Read Roe warmly, or you will be testing your performance and not the lines. Go on to Tick's "I cannot work out the council", then stop. It is the last thing a player hears before choosing.
+3. **Ask three things:** Which light would you fly to, the council or his terrace? Which line decided it? How sure are you, out of ten? Ask people one at a time, discuss nothing until they have answered all three, and write down their exact words.
+4. **Try it with three or four people.** That proves nothing by itself, so look for a repeated reason more than the score. If one person says something odd, ignore it. If two do, change it.
+
+| What you hear | What it probably means |
+|---|---|
+| A split, mostly 4 to 7 out of 10 | It works. Leave it alone |
+| All for the council, because of "We had allowed for more" | That line is still too strong for where it sits |
+| All for the council, because the good side always wins | The vote does not feel risky enough |
+| All for the terrace, because of "Mine is certain" | The council needs a little more hope |
+| They ask who somebody is | Fix the introduction, not the scene |
 
 Do not say which you would choose. **The offer does not change until this has been done.**
 

@@ -117,7 +117,7 @@
    "type": "visit",
    "place": "posys_door",
    "optional": true,
-   "until": "M17"
+   "until": "M16"
   }
  ],
  "bonus": {
