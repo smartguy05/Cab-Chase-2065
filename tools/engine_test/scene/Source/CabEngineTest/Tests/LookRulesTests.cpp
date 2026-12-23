@@ -929,7 +929,7 @@ bool FCabLookBoardPlaces::RunTest(const FString&)
 		}
 	}
 	LOOK_CHECK(Tally, Smallest >= 1.5 && Smallest <= 4, TEXT("The smallest billboard is %.1f m high, not about as high as a van"), Smallest);
-	LOOK_CHECK(Tally, Pictures.Num() == 9, TEXT("%d of the 9 pictures are used"), Pictures.Num());
+	LOOK_CHECK(Tally, Pictures.Num() == 15, TEXT("%d of the 15 pictures are used"), Pictures.Num());
 	return Tally.Finish();
 }
 

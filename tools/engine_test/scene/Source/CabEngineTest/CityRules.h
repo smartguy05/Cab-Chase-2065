@@ -8,6 +8,18 @@
 // The same settings, including the seed, always give the same answers.
 namespace CabTest
 {
+	// Where one giant flies: along x, eastwards, in the middle of one canyon.
+	struct FGiantWay
+	{
+		int32 Vehicle = 0;    // giant: an EVehicle, by its name
+		int32 Line = 0;       // canyon: how many blocks north of the middle of the city
+		double Height = 0;    // height_m
+		double Start = 0;     // start_x_m: where it is at the start
+		bool bOnDeck = false; // deck: the Steam Deck has it too
+	};
+
+	inline constexpr int32 VehicleKinds = 17; // See EVehicle in VehicleRules.h
+
 	// Every number the scene uses. Loaded from Config/scene.json; the key is in the comment.
 	struct FSettings
 	{
@@ -53,6 +65,19 @@ namespace CabTest
 		int32 DesktopSimpleCars = 0;      // desktop_simple_cars
 		int32 DeckNearCars = 0;           // deck_near_cars
 		int32 DeckSimpleCars = 0;         // deck_simple_cars
+
+		// These may all be missing, like busy_height_m: then there are no giants and no other cabs.
+		double MiddlesCabs = 0;           // middles_cabs: the part of the traffic there that is other cabs
+		double OtherCabs = 0;             // other_cabs: the same in the other layers above the Sump
+		double GiantSpeedKmh = 0;         // giant_speed_kmh
+		int32 DesktopGiants = 0;          // desktop_giants: the most within simple_traffic_m of a camera
+		int32 DeckGiants = 0;             // deck_giants
+		double GiantClearSide = 0;        // giant_clear_side_m: from towers, adverts, walkways and cables
+		double GiantClearAbove = 0;       // giant_clear_above_m: the same, above and below
+		int32 GiantDrones = 0;            // giant_drones: for each flying depot
+		double GiantTrip = 0;             // giant_trip_m: how far a giant flies before it starts again
+		TArray<FGiantWay> GiantWays;      // giant_ways
+		double Mix[VehicleKinds] = {};    // traffic_mix: the part of the traffic that is this vehicle, where it may fly
 	};
 
 	// Returns false and explains why in Error, naming the key, if a value is missing, has the

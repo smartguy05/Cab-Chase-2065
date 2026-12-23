@@ -6,7 +6,6 @@
 #include "CityLoader.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
-#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/SpotLightComponent.h"
@@ -41,6 +40,9 @@
 DEFINE_LOG_CATEGORY_STATIC(LogCabTest, Log, All);
 
 using namespace CabTest;
+
+// How long our own work on the vehicles takes, in the recording.
+CSV_DEFINE_CATEGORY(CabTraffic, true);
 
 namespace
 {
@@ -156,7 +158,7 @@ bool ACabTestRun::SetUp(FString& Error)
 	if (Options.bEffects)
 	{
 		Effects = GetWorld()->SpawnActor<ACityLook>();
-		if (!Effects->Start(Settings, Look, Dress, FogKindFor(Options.Quality, true), Sun, Sky, Fog, Viewers.Num(), Error))
+		if (!Effects->Start(Settings, Look, Dress, Options.Quality, Sun, Sky, Fog, Viewers.Num(), Error))
 		{
 			return false;
 		}
@@ -251,7 +253,7 @@ void ACabTestRun::MakePlayers()
 	{
 		UGameplayStatics::CreatePlayer(this);
 	}
-	UStaticMesh* Cab = LoadObject<UStaticMesh>(nullptr, Options.bEffects ? *LookPath(TEXT("SM_Hackney")) : *CabPath());
+	UStaticMesh* Cab = LoadObject<UStaticMesh>(nullptr, Options.bEffects ? *VehiclePath(VehicleInfo(EVehicle::Cab).Name, false) : *CabPath());
 	for (int32 Player = 0; Player < Players; ++Player)
 	{
 		ACameraActor* Camera = GetWorld()->SpawnActor<ACameraActor>();
@@ -282,20 +284,9 @@ void ACabTestRun::MakePlayers()
 
 bool ACabTestRun::MakeTraffic(FString& Error)
 {
-	const bool bNew = Options.bEffects;
-	UStaticMesh* Car = LoadObject<UStaticMesh>(nullptr, bNew ? *LookPath(TEXT("SM_Van")) : *CabPath());
-	UStaticMesh* SimpleCar = LoadObject<UStaticMesh>(nullptr, bNew ? *LookPath(TEXT("SM_VanSimple")) : *SimpleCabPath());
-	UStaticMesh* PoliceCar = bNew ? LoadObject<UStaticMesh>(nullptr, *LookPath(TEXT("SM_Police"))) : Car;
 	UStaticMesh* GroundMesh = LoadObject<UStaticMesh>(nullptr, *OutlinePath());
 	UMaterialInterface* GroundMaterial = LoadObject<UMaterialInterface>(nullptr, *GroundPath());
-	UMaterialInterface* Paints[PaintCount];
-	bool bGood = Car && SimpleCar && PoliceCar && GroundMesh && GroundMaterial;
-	for (int32 I = 0; I < PaintCount; ++I)
-	{
-		Paints[I] = LoadObject<UMaterialInterface>(nullptr, *PaintPath(I));
-		bGood &= Paints[I] != nullptr;
-	}
-	if (!bGood)
+	if (!GroundMesh || !GroundMaterial || !Fleet.Start(this, !Options.bEffects))
 	{
 		Error = TEXT("some generated assets are missing. Run generate.sh first");
 		return false;
@@ -309,38 +300,7 @@ bool ACabTestRun::MakeTraffic(FString& Error)
 	Ground->SetWorldTransform(FTransform(FQuat::Identity, FVector(0, 0, -GroundSize.Z / 2 * 100), GroundSize / PieceSize));
 	Ground->RegisterComponent();
 
-	for (int32 I = 0; I < PaintCount; ++I)
-	{
-		UInstancedStaticMeshComponent* Group = AddPart<UInstancedStaticMeshComponent>(this);
-		MakePlain(Group);
-		Group->SetStaticMesh(SimpleCar);
-		Group->SetMaterial(0, Paints[I]);
-		Group->SetHasPerInstancePrevTransforms(true);
-		Group->RegisterComponent();
-		SimpleCars.Add(Group);
-	}
-	SimplePlaces.SetNum(PaintCount);
-	SimplePlacesBefore.SetNum(PaintCount);
-	for (int32 I = 0; I < Viewers.Num() * Counts.Near; ++I)
-	{
-		UStaticMeshComponent* Body = AddPart<UStaticMeshComponent>(this);
-		MakePlain(Body);
-		// The first few cars near each player are police, with searchlights
-		const bool bPolice = bNew && I % Counts.Near < ACityLook::PoliceFor(Viewers.Num(), Counts.Near, Look);
-		Body->SetStaticMesh(bPolice ? PoliceCar : Car);
-		if (!bPolice)
-		{
-			Body->SetMaterial(0, Paints[I % PaintCount]);
-		}
-		Body->RegisterComponent();
-		NearCars.Add(Body);
-	}
-	for (int32 I = 0; I < Viewers.Num() * Counts.Simple; ++I)
-	{
-		SimpleCars[I % PaintCount]->AddInstance(FTransform::Identity, true);
-		SimplePlaces[I % PaintCount].Add(FTransform::Identity);
-	}
-	NearPlaces.SetNum(NearCars.Num());
+	NearPlaces.SetNum(Viewers.Num() * Counts.Near);
 	Trips.Init(-1, Viewers.Num() * (Counts.Near + Counts.Simple));
 	return true;
 }
@@ -390,7 +350,7 @@ void ACabTestRun::PrintSettings() const
 		*CVar(TEXT("r.Lumen.DiffuseIndirect.Allow")), *CVar(TEXT("r.DynamicGlobalIlluminationMethod")), *CVar(TEXT("r.Lumen.FinalGatherMethod")), *CVar(TEXT("r.Lumen.Reflections.Allow")),
 		*CVar(TEXT("r.RayTracing")), *CVar(TEXT("r.Shadow.Virtual.Enable")), *CVar(TEXT("r.Nanite")), *CVar(TEXT("r.VolumetricFog")), *CVar(TEXT("r.Streaming.PoolSize"))));
 	Print(FString::Printf(TEXT("%s, r.VolumetricFog.GridPixelSize %s, r.VolumetricFog.GridSizeZ %s"),
-		Effects ? *Effects->Summary() : TEXT("effects off, fog plain"), *CVar(TEXT("r.VolumetricFog.GridPixelSize")), *CVar(TEXT("r.VolumetricFog.GridSizeZ"))));
+		*((Effects ? Effects->Summary() : FString(TEXT("effects off, fog plain"))) + TEXT(", ") + Fleet.Summary()), *CVar(TEXT("r.VolumetricFog.GridPixelSize")), *CVar(TEXT("r.VolumetricFog.GridSizeZ"))));
 	Print(FString::Printf(TEXT("vertical sync %s, frame limit %s, smoothing %d, fixed rate %d"),
 		*CVar(TEXT("r.VSync")), *CVar(TEXT("t.MaxFPS")), GEngine->bSmoothFrameRate, GEngine->bUseFixedFrameRate));
 	Print(FString::Printf(TEXT("%s, %s, %s, driver %s, %s build, %s"),
@@ -440,42 +400,52 @@ ACityLook::FMover ACabTestRun::CabAt(int32 Player, double Time) const
 
 void ACabTestRun::ShowTraffic(double Time)
 {
-	SimplePlacesBefore = SimplePlaces;
-	int32 Near = 0;
-	int32 Simple = 0;
-	int32 Trip = 0;
-	for (const FViewer& Viewer : Viewers)
+	CSV_SCOPED_TIMING_STAT(CabTraffic, All);
+	// The first few cars near each player are police, with searchlights
+	const int32 Police = Options.bEffects ? ACityLook::PoliceFor(Viewers.Num(), Counts.Near, Look) : 0;
+	const int32 Each = Counts.Near + Counts.Simple;
+	int32 Id = 0;
+	const auto Jumped = [this](int32 Which, int32 Trip)
 	{
-		for (int32 I = 0; I < Counts.Near + Counts.Simple; ++I, ++Trip)
+		while (Which >= Trips.Num())
 		{
-			const FTrafficCar Car = TrafficAt(I, Time, Viewer, Counts, Settings);
-			const FTransform Place = PlaceOf(Car.Position, Car.Velocity);
-			const bool bNewTrip = Trips[Trip] != Car.Trip; // It is somewhere else now, so it must not blur
-			Trips[Trip] = Car.Trip;
+			Trips.Add(-1);
+		}
+		const bool bNew = Trips[Which] != Trip;
+		Trips[Which] = Trip;
+		return bNew;
+	};
+	for (int32 Player = 0; Player < Viewers.Num(); ++Player)
+	{
+		for (int32 I = 0; I < Each; ++I, ++Id)
+		{
+			const FVehicleCar Car = VehicleAt(I, Time, Viewers[Player], Counts, Police, Settings, Look);
+			const FTransform Place = PlaceOf(Car.Car.Position, Car.Car.Velocity);
+			Fleet.Show(Id, Car.Vehicle, I >= Counts.Near, Place, Car.Paint, Jumped(Id, Car.Car.Trip));
 			if (I < Counts.Near)
 			{
-				NearPlaces[Near] = {Place, Car.Position, Car.Velocity};
-				UStaticMeshComponent* Body = NearCars[Near++];
-				Body->SetWorldTransform(Place);
-				if (bNewTrip)
-				{
-					Body->ResetSceneVelocity();
-				}
-				continue;
-			}
-			const int32 Group = Simple % PaintCount;
-			const int32 Index = Simple++ / PaintCount;
-			SimplePlaces[Group][Index] = Place;
-			if (bNewTrip)
-			{
-				SimplePlacesBefore[Group][Index] = Place;
+				NearPlaces[Player * Counts.Near + I] = {Place, Car.Car.Position, Car.Car.Velocity};
 			}
 		}
 	}
-	for (int32 Group = 0; Group < PaintCount; ++Group)
+	if (Options.bEffects)
 	{
-		SimpleCars[Group]->BatchUpdateInstancesTransforms(0, SimplePlaces[Group], SimplePlacesBefore[Group], true, true);
+		// Every giant and drone is the same for all players
+		const TArray<FGiant> Giants = GiantsAt(Time, Options.Traffic, Settings, Look);
+		for (const FGiant& Giant : Giants)
+		{
+			const bool bFar = !Viewers.ContainsByPredicate([&](const FViewer& Viewer) { return FVector::DistSquared(Viewer.Position, Giant.Position) < FMath::Square(Dress.GiantFull); });
+			Fleet.Show(Id, Giant.Vehicle, bFar, PlaceOf(Giant.Position, Giant.Velocity), 0, Jumped(Id, Giant.Trip));
+			++Id;
+		}
+		for (const FDrone& Drone : DronesAt(Time, Giants, Settings, Look))
+		{
+			const bool bFar = !Viewers.ContainsByPredicate([&](const FViewer& Viewer) { return FVector::DistSquared(Viewer.Position, Drone.Position) < FMath::Square(Settings.NearTraffic); });
+			Fleet.Show(Id, EVehicle::Skiff, bFar, PlaceOf(Drone.Position, Drone.Facing), 0, Jumped(Id, Giants[Drone.Giant].Trip));
+			++Id;
+		}
 	}
+	Fleet.Send();
 }
 
 int32 ACabTestRun::NotReady(FString& What) const

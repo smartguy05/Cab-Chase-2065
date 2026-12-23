@@ -17,6 +17,16 @@ namespace CabTest
 		double Flicker = 0; // Part of them, from 0 to 1. Not dead
 	};
 
+	// The state of the lane markers of one layer. The Sump has none.
+	struct FMarkerState
+	{
+		double Dead = 0;    // Part of them, from 0 to 1
+		double Flicker = 0; // Part of them, from 0 to 1. Not dead
+		double Crooked = 0; // Part of them, from 0 to 1
+		double Glow = 0;    // How bright a working one is, where 1 is the brightest
+		double Width = 0;   // Of an edge light, in metres
+	};
+
 	// Numbers for the look. They are in the same Config/scene.json; the key is in the comment.
 	struct FLookSettings
 	{
@@ -75,6 +85,14 @@ namespace CabTest
 		double SearchlightTime = 0;   // searchlight_sweep_s: there and back
 		double Headlight = 0;         // headlight_m
 		double HeadlightSmog = 0;     // headlight_smog_m
+
+		double MarkerEdgeEvery = 0;   // marker_edge_every_m
+		double MarkerArrowEvery = 0;  // marker_arrow_every_m
+		double MarkerSignBefore = 0;  // marker_sign_before_m: from the middle of the junction
+		double MarkerFadeIn = 0;      // marker_fade_in_m
+		double MarkerPulse = 0;       // marker_pulse_s
+		int32 MarkerLevels = 0;       // marker_every_levels: one level in this many has markers, in each direction
+		FMarkerState Markers[4];      // shade_markers_dead, _flicker, _crooked, _glow and _width_m, then middles_, glassline_ and halo_
 	};
 
 	// Works like LoadSettings: the error names the key.
@@ -130,7 +148,7 @@ namespace CabTest
 
 	// ---- Adverts ----
 
-	inline constexpr int32 PictureCount = 9;
+	inline constexpr int32 PictureCount = 15;
 
 	struct FPicture
 	{
@@ -141,7 +159,9 @@ namespace CabTest
 	inline constexpr FPicture PictureList[PictureCount] = {
 		{TEXT("ascendant"), 2.0 / 3}, {TEXT("halo_heights"), 1.5}, {TEXT("gleam"), 2.0 / 3},
 		{TEXT("lather_light"), 2.0 / 3}, {TEXT("soft_landing"), 1.5}, {TEXT("upward_academy"), 2.0 / 3},
-		{TEXT("uncle_bao"), 1.5}, {TEXT("last_call"), 1.5}, {TEXT("constabulary"), 1.5},
+		{TEXT("uncle_bao"), 1.5}, {TEXT("last_call_v2"), 1.5}, {TEXT("constabulary"), 1.5},
+		{TEXT("krill"), 2.0 / 3}, {TEXT("limbs"), 1.5}, {TEXT("second_sky"), 1.5}, {TEXT("big_drop"), 1.5},
+		{TEXT("madame_static"), 2.0 / 3}, {TEXT("clockwork_pets"), 1.5},
 	};
 
 	// One flat advert.
@@ -155,8 +175,8 @@ namespace CabTest
 	};
 
 	// The video billboards of one block, and its small signs and neon. All of each one is inside its
-	// block, fixed to a tower of that block. A billboard has the shape of its picture. Ask once when
-	// the block loads, not every frame.
+	// block, fixed to a tower of that block. A billboard has the shape of its picture, and never the
+	// same picture as one within 20 m that faces the same way. Ask once when the block loads, not every frame.
 	CABENGINETEST_API TArray<FBoard> BoardsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look);
 	CABENGINETEST_API TArray<FBoard> SignsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look);
 

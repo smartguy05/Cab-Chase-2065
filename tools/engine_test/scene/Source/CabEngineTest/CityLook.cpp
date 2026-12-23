@@ -9,6 +9,9 @@
 #include "Components/SpotLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
+#include "MarkerRules.h"
 #include "ProfilingDebugging/CsvProfiler.h"
 #include "SceneAssets.h"
 
@@ -22,6 +25,8 @@ namespace
 	constexpr int32 BoardData = 6;  // Own data of a board or a sign. See the board material
 	constexpr int32 HaloData = 6;
 	constexpr int32 BeamData = 3;
+	constexpr int32 MarkerData = 6;
+	constexpr int32 MarkerSignData = 9;
 	constexpr int32 PuffDataCount = 7;
 	constexpr double SunPower = 7;
 
@@ -43,24 +48,26 @@ int32 ACityLook::PoliceFor(int32 Players, int32 NearCars, const FLookSettings& L
 	return FMath::Min(NearCars, FMath::DivideAndRoundUp(Look.Searchlights, FMath::Max(1, Players)));
 }
 
-bool ACityLook::Start(const FSettings& InSettings, const FLookSettings& InLook, const FDressSettings& InDress, EFogKind InFog,
+bool ACityLook::Start(const FSettings& InSettings, const FLookSettings& InLook, const FDressSettings& InDress, EQuality InQuality,
 	UDirectionalLightComponent* InSun, USkyLightComponent* InSky, UExponentialHeightFogComponent* InFogPart, int32 Players, FString& Error)
 {
 	Settings = InSettings;
 	Look = InLook;
 	Dress = InDress;
-	FogKind = InFog;
+	FogKind = FogKindFor(InQuality, true);
+	bLow = InQuality == EQuality::Low;
 	Sun = InSun;
 	Sky = InSky;
 	Fog = InFogPart;
 
-	TArray<FString> Names = {TEXT("SM_Board"), TEXT("SM_Sign"), TEXT("SM_Halo"), TEXT("SM_Beam"), TEXT("SM_Puff"), TEXT("SM_Walkway"), TEXT("SM_Cable")};
+	TArray<FString> Names = {TEXT("SM_Board"), TEXT("SM_Sign"), TEXT("SM_Halo"), TEXT("SM_Beam"), TEXT("SM_Puff"), TEXT("SM_Walkway"), TEXT("SM_Cable"), TEXT("SM_Marker"), TEXT("SM_MarkerSign")};
 	for (int32 Kind = 0; Kind < DetailKindCount; ++Kind)
 	{
 		Names.Add(FString::Printf(TEXT("SM_Detail_%d"), Kind));
 	}
 	CleanWall = LoadObject<UMaterialInterface>(nullptr, *LookPath(TEXT("MI_DetailHigh")));
-	bool bGood = CleanWall != nullptr;
+	UMaterialParameterCollection* Light = LoadObject<UMaterialParameterCollection>(nullptr, *LightPath());
+	bool bGood = CleanWall && Light;
 	for (const FString& Name : Names)
 	{
 		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *LookPath(Name));
@@ -72,12 +79,19 @@ bool ACityLook::Start(const FSettings& InSettings, const FLookSettings& InLook, 
 		Error = TEXT("some generated assets are missing. Run generate.sh first");
 		return false;
 	}
-	for (const TCHAR* Name : {TEXT("SM_Board"), TEXT("SM_Sign"), TEXT("SM_Halo")})
+	for (const TCHAR* Name : {TEXT("SM_Board"), TEXT("SM_Sign"), TEXT("SM_Halo"), TEXT("SM_Marker"), TEXT("SM_MarkerSign")})
 	{
 		Clocks.Add(UMaterialInstanceDynamic::Create(Meshes[Name]->GetMaterial(0), this));
 	}
 	Clocks[0]->SetScalarParameterValue(TEXT("Glow"), float(Dress.BoardGlow));
 	Clocks[1]->SetScalarParameterValue(TEXT("Glow"), float(Dress.SignGlow));
+	for (const int32 Marker : {3, 4})
+	{
+		Clocks[Marker]->SetScalarParameterValue(TEXT("FadeIn"), float(Look.MarkerFadeIn * 100));
+	}
+	Clocks[3]->SetScalarParameterValue(TEXT("Every"), float(Look.MarkerPulse));
+	GetWorld()->GetParameterCollectionInstance(Light)->SetScalarParameterValue(TEXT("TrimLight"), float(bLow ? Dress.LowTrimLight : Dress.TrimLight));
+	GetWorld()->GetParameterCollectionInstance(Light)->SetScalarParameterValue(TEXT("VehicleLight"), float(Dress.VehicleLight));
 
 	Fog->SetVolumetricFog(FogKind == EFogKind::Volumetric);
 	Fog->SetVolumetricFogDistance(float(Dress.FogVolume * 100));
@@ -173,7 +187,7 @@ UInstancedStaticMeshComponent* ACityLook::NewPart(UStaticMesh* Mesh, UMaterialIn
 	return Part;
 }
 
-void ACityLook::AddPart(FDressed& To, UStaticMesh* Mesh, UMaterialInterface* First, int32 OwnData, bool bShadow, const TArray<FTransform>& Places, const TArray<float>& Data)
+void ACityLook::AddPart(FDressed& To, UStaticMesh* Mesh, UMaterialInterface* First, int32 OwnData, bool bShadow, const TArray<FTransform>& Places, const TArray<float>& Data, double Reach)
 {
 	if (Places.IsEmpty())
 	{
@@ -190,6 +204,10 @@ void ACityLook::AddPart(FDressed& To, UStaticMesh* Mesh, UMaterialInterface* Fir
 	if (!To.Boards.IsEmpty() && To.Parts.IsEmpty())
 	{
 		To.BoardIds = Ids;
+	}
+	if (Reach > 0)
+	{
+		Part->SetCullDistances(0, int32(Reach * 100));
 	}
 	Part->RegisterComponent();
 	To.Parts.Add(Part);
@@ -282,7 +300,74 @@ ACityLook::FDressed ACityLook::DressNear(const FBlock& Block)
 	}
 	AddPart(Dressed, Meshes[TEXT("SM_Walkway")], Wall, 0, true, Walkways, {});
 	AddPart(Dressed, Meshes[TEXT("SM_Cable")], nullptr, 0, false, Cables, {});
+	AddMarkers(Dressed, Block);
 	return Dressed;
+}
+
+void ACityLook::AddMarkers(FDressed& To, const FBlock& Block)
+{
+	constexpr double Bar = 0.14; // How thick the bars of arrows and gates are
+	TArray<FTransform> Bars, Words;
+	TArray<float> BarData, WordData;
+	const TArray<FMarker> Markers = MarkersIn(Block, Settings, Look);
+	for (int32 I = 0; I < Markers.Num(); ++I)
+	{
+		const FMarker& Marker = Markers[I];
+		if (Marker.bDead)
+		{
+			continue; // A dead hologram cannot be seen at all
+		}
+		const ELayer Layer = LayerAt(Marker.Position.Z, Look);
+		const int32 Which = int32(Layer) - 1;
+		const FLinearColor Colour = MarkerColours[Which] * float(MarkerGlow(Layer, Look) * Dress.MarkerLight);
+		const float State = Marker.bFlickers ? 2 : 1;
+		const float OwnSeed = float(Seed(Block, 3000 + I));
+		const FVector Way = Marker.Facing;
+		const FVector Side = FVector::CrossProduct(FVector::UpVector, Way);
+		const FVector Up = FVector::UpVector;
+		const FVector Half = Marker.Size / 2;
+		const auto AddBar = [&](const FVector& From, const FVector& Until, double Thick, float Phase)
+		{
+			const FVector Along = Until - From;
+			Bars.Add(Facing(Marker.Position + (From + Until) / 2, Along, FVector(Along.Size(), Thick, Thick)));
+			BarData.Append({Colour.R, Colour.G, Colour.B, State, OwnSeed, Phase});
+		};
+		const auto AddWords = [&](const FVector& At, double Wide, double High, bool bGate)
+		{
+			// They face the traffic that comes
+			Words.Add(Facing(Marker.Position + At, -Way, FVector(1, Wide, High)));
+			WordData.Append({Colour.R, Colour.G, Colour.B, State, OwnSeed, float(Which * 3 + int32(OwnSeed * 2.99f)), float(Wide), float(High), bGate ? 1.f : 0.f});
+		};
+		switch (Marker.Kind)
+		{
+		case EMarker::EdgeLight:
+			AddBar(-Way * Half.X, Way * Half.X, Marker.Size.Y, -1);
+			break;
+		case EMarker::Arrow:
+		{
+			// Like a roof, so that it is an arrow from behind and from above
+			const FVector Flow = FMath::Abs(Way.X) > FMath::Abs(Way.Y) ? FVector(FMath::Sign(Way.X), 0, 0) : FVector(0, FMath::Sign(Way.Y), 0);
+			const float Phase = float(FMath::Frac(Marker.Position.Dot(Flow) / (ArrowsInAWave * Look.MarkerArrowEvery)));
+			const FVector Tip = Way * (Half.X - Bar) + Up * (Half.Z - Bar);
+			AddBar(-Way * (Half.X - Bar) - Side * (Half.Y - Bar) - Up * (Half.Z - Bar), Tip, Bar, Phase);
+			AddBar(-Way * (Half.X - Bar) + Side * (Half.Y - Bar) - Up * (Half.Z - Bar), Tip, Bar, Phase);
+			break;
+		}
+		case EMarker::Gate:
+			for (const double End : {-1.0, 1.0})
+			{
+				AddBar(Side * End * (Half.Y - Bar / 2) - Up * Half.Z, Side * End * (Half.Y - Bar / 2) + Up * Half.Z, Bar, -1);
+				AddBar(-Side * Half.Y + Up * End * (Half.Z - Bar / 2), Side * Half.Y + Up * End * (Half.Z - Bar / 2), Bar, -1);
+			}
+			AddWords(Up * (Half.Z - 0.6), Marker.Size.Y - 0.6, 0.7, true);
+			break;
+		case EMarker::JunctionSign:
+			AddWords(FVector::ZeroVector, Marker.Size.Y, Marker.Size.Z, false);
+			break;
+		}
+	}
+	AddPart(To, Meshes[TEXT("SM_Marker")], Clocks[3], MarkerData, false, Bars, BarData, Look.MarkerFadeIn);
+	AddPart(To, Meshes[TEXT("SM_MarkerSign")], Clocks[4], MarkerSignData, false, Words, WordData, Look.MarkerFadeIn);
 }
 
 void ACityLook::Drop(FDressed& Dressed)
@@ -380,8 +465,8 @@ void ACityLook::ShowMood(const TArray<FViewer>& Viewers)
 	Fog->SetFogHeightFalloff(float(Drawn.Falloff));
 	Fog->SetSecondFogData(Smog);
 	Mood = MoodAt(Height, Look, Dress);
-	Sun->SetIntensity(float(SunPower * Mood.Daylight));
-	Sky->SetIntensity(float(Mood.Daylight));
+	Sun->SetIntensity(float(SunPower * Mood.Daylight * (bLow ? Dress.LowSun : 1)));
+	Sky->SetIntensity(float(Mood.Daylight * (bLow ? Dress.LowSky : 1)));
 	Fog->SetFogInscatteringColor(FLinearColor(float(Mood.Red), float(Mood.Green), float(Mood.Blue)));
 	Fog->SetSkyAtmosphereAmbientContributionColorScale(FLinearColor(1, 1, 1) * float(0.5 * Mood.Daylight));
 	const double Most = FMath::Max3(Mood.Red, Mood.Green, Mood.Blue);

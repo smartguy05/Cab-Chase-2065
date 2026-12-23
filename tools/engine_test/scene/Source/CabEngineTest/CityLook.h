@@ -17,7 +17,7 @@ class UStaticMesh;
 class UStaticMeshComponent;
 
 // Draws everything that -Effects=on adds: fog, smog trails, adverts and their light, building detail,
-// walkways, cables, headlights and searchlights. LookRules.h and DressRules.h say what and where.
+// walkways, cables, lane markers, headlights and searchlights. LookRules.h and DressRules.h say what and where.
 UCLASS()
 class ACityLook : public AActor
 {
@@ -33,7 +33,7 @@ public:
 	};
 
 	// False if the generated assets are missing.
-	bool Start(const CabTest::FSettings& InSettings, const CabTest::FLookSettings& InLook, const CabTest::FDressSettings& InDress, CabTest::EFogKind InFog,
+	bool Start(const CabTest::FSettings& InSettings, const CabTest::FLookSettings& InLook, const CabTest::FDressSettings& InDress, CabTest::EQuality InQuality,
 		UDirectionalLightComponent* InSun, USkyLightComponent* InSky, UExponentialHeightFogComponent* InFogPart, int32 Players, FString& Error);
 
 	// CabAt gives the place of a player's cab at any time, so that its trail is where it has been.
@@ -72,8 +72,9 @@ private:
 	};
 
 	UInstancedStaticMeshComponent* NewPart(UStaticMesh* Mesh, UMaterialInterface* First, int32 OwnData, bool bShadow);
-	void AddPart(FDressed& To, UStaticMesh* Mesh, UMaterialInterface* First, int32 OwnData, bool bShadow, const TArray<FTransform>& Places, const TArray<float>& Data);
+	void AddPart(FDressed& To, UStaticMesh* Mesh, UMaterialInterface* First, int32 OwnData, bool bShadow, const TArray<FTransform>& Places, const TArray<float>& Data, double Reach = 0);
 	FDressed DressFar(const CabTest::FBlock& Block);
+	void AddMarkers(FDressed& To, const CabTest::FBlock& Block);
 	FDressed DressNear(const CabTest::FBlock& Block);
 	static void Drop(FDressed& Dressed);
 	void Plan(const TArray<CabTest::FViewer>& Viewers);
@@ -88,6 +89,7 @@ private:
 	CabTest::FLookSettings Look;
 	CabTest::FDressSettings Dress;
 	CabTest::EFogKind FogKind = CabTest::EFogKind::Plain;
+	bool bLow = false;
 	TMap<CabTest::FBlock, FDressed> Far;  // Billboards
 	TMap<CabTest::FBlock, FDressed> Near; // The rest
 	TArray<CabTest::FBlock> FarQueue;
@@ -112,7 +114,7 @@ private:
 	UPROPERTY()
 	TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
 	UPROPERTY()
-	TArray<TObjectPtr<UMaterialInstanceDynamic>> Clocks; // Board, sign and halo
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> Clocks; // Board, sign, halo, marker and marker sign
 	UPROPERTY()
 	TObjectPtr<UMaterialInterface> CleanWall;
 

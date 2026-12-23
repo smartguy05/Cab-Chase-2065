@@ -50,6 +50,17 @@ namespace CabTest
 		double LampFog = 0;            // lamp_fog: how strongly lamps light the fog
 		double Beam = 0;               // beam_glow
 
+		double TrimLight = 0;          // trim_light: the light that pipes, railings and ledges give of their own, so that they show at night
+		double MarkerLight = 0;        // marker_light: how bright the brightest lane marker is
+		double VehicleGlow = 0;        // vehicle_glow: for the lamps of the vehicle models. Generate again after changing it
+		double VehicleLight = 0;       // vehicle_light: the light that the paint of a vehicle gives of its own
+		double GiantFull = 0;          // giant_full_m: giants further away than this have their simple shape
+
+		// Low has no shadows, and the light of the sky does not get darker between the towers. So there is less of both.
+		double LowSun = 0;             // low_sun: the part of the sun that is left on low
+		double LowSky = 0;             // low_sky
+		double LowTrimLight = 0;       // low_trim_light: used in place of trim_light
+
 		int32 Wisps = 0;               // wisps: puffs of smog that stream past the cab
 		int32 TrailPuffs = 0;          // trail_puffs: left behind the cab
 		int32 TrailCars = 0;           // trail_cars: other cars near each camera with a trail

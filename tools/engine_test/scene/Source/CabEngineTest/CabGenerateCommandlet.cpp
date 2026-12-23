@@ -7,6 +7,7 @@ int32 UCabGenerateCommandlet::Main(const FString&) { return 1; }
 #else
 
 #include "AssetCompilingManager.h"
+#include "DressRules.h"
 #include "GenerateTools.h"
 #include "LookAssets.h"
 
@@ -218,7 +219,7 @@ namespace
 	UStaticMesh* MakeCab(const FString& Path, const FCarMaterials& M, int32 Detail)
 	{
 		FMeshMaker Mesh;
-		Mesh.UseSlot(M.Paint); // Slot 0, so that the game can change the colour
+		Mesh.UseSlot(M.Paint);
 		Mesh.Pebble(FVector(0, 0, -0.2), FVector(2.6, 1.05, 0.48), 0.45, 8 * Detail, 4 * Detail);
 		Mesh.Pebble(FVector(-0.35, 0, 0.66), FVector(1.1, 0.8, 0.06), 0.5, 8 * Detail, 2 * Detail);
 		Mesh.UseSlot(M.Glass);
@@ -251,9 +252,11 @@ int32 UCabGenerateCommandlet::Main(const FString& Params)
 {
 	FSettings Settings;
 	FSceneSettings Scene;
+	FLookSettings LookNumbers;
+	FDressSettings Dress;
 	FString Error;
 	const FString File = FPaths::ProjectConfigDir() / TEXT("scene.json");
-	if (!LoadSettings(File, Settings, Error) || !LoadSceneSettings(File, Scene, Error))
+	if (!LoadSettings(File, Settings, Error) || !LoadSceneSettings(File, Scene, Error) || !LoadLookSettings(File, LookNumbers, Error) || !LoadDressSettings(File, Dress, Error))
 	{
 		UE_LOG(LogCabGenerate, Error, TEXT("CabTest error: %s"), *Error);
 		return 1;
@@ -285,15 +288,19 @@ int32 UCabGenerateCommandlet::Main(const FString& Params)
 	};
 
 	// Shared materials
-	FRandomStream Shared(Settings.Seed);
-	const FLook Far = LookFor(0, Scene.TowerLayers / 2, Scene.TowerLayers, Shared);
+	FRandomStream Chance(Settings.Seed);
+	const FLook Far = LookFor(0, Scene.TowerLayers / 2, Scene.TowerLayers, Chance);
 	const FTextures FarTextures = KeepTextures(MakeSimpleTextures(TEXT("Outline"), Settings.Seed, Far));
-	UMaterial* City = Keep(MakeCityMaterial(FarTextures));
+	UMaterialParameterCollection* Light = Keep(MakeLight());
+	UMaterial* City = Keep(MakeCityMaterial(FarTextures, Light));
 	UMaterial* Plain = Keep(MakePlainMaterial());
+	UMaterial* Vehicle = Keep(MakeVehicleMaterial(Light));
+	Light->AddToRoot();
+	Vehicle->AddToRoot();
 	City->AddToRoot();
 	Plain->AddToRoot();
 	constexpr float WindowGlow = 5;
-	Keep(MakeOutline(Keep(TexturedInstance(AssetPath(TEXT("Simple"), TEXT("MI_Outline")), City, FarTextures, WindowGlow))));
+	Keep(MakeOutline(Keep(TexturedInstance(AssetPath(TEXT("Simple"), TEXT("MI_Outline")), City, FarTextures, WindowGlow, 1))));
 	Keep(PlainInstance(GroundPath(), Plain, FLinearColor(0.02f, 0.02f, 0.025f), 0.08f, 0, 0));
 
 	const FLinearColor SignColours[] = {{1, 0.1f, 0.35f}, {0.05f, 0.7f, 1}, {1, 0.45f, 0.05f}, {0.2f, 1, 0.45f}, {0.6f, 0.2f, 1}};
@@ -304,16 +311,17 @@ int32 UCabGenerateCommandlet::Main(const FString& Params)
 		Signs.Last()->AddToRoot();
 	}
 
-	const FLinearColor Paints[PaintCount] = {{0.75f, 0.35f, 0.02f}, {0.03f, 0.12f, 0.35f}, {0.45f, 0.03f, 0.03f}, {0.35f, 0.38f, 0.4f}};
 	FCarMaterials Car;
 	const auto CarMaterial = [&](const TCHAR* Name, FLinearColor Colour, float Rough, float Metal, float Glow)
 	{
 		return Keep(PlainInstance(AssetPath(TEXT("Cars"), Name), Plain, Colour, Rough, Metal, Glow));
 	};
-	for (int32 I = PaintCount - 1; I >= 0; --I)
-	{
-		Car.Paint = CarMaterial(*FString::Printf(TEXT("MI_Paint_%d"), I), Paints[I], 0.18f, 0.4f, 0);
-	}
+	FFinish Painted;
+	Painted.Colour = Paints[0]; // For one that gets no paint from the game
+	Painted.Rough = 0.18;
+	Painted.Metal = 0.4;
+	Painted.bPainted = true;
+	Car.Paint = Keep(VehicleInstance(AssetPath(TEXT("Cars"), TEXT("MI_Paint")), Vehicle, Painted));
 	Car.Glass = CarMaterial(TEXT("MI_Glass"), FLinearColor(0.01f, 0.012f, 0.015f), 0.06f, 0, 0);
 	Car.White = CarMaterial(TEXT("MI_LampWhite"), FLinearColor(1, 0.93f, 0.8f), 0.3f, 0, 60);
 	Car.Red = CarMaterial(TEXT("MI_LampRed"), FLinearColor(1, 0.03f, 0.02f), 0.3f, 0, 40);
@@ -323,9 +331,10 @@ int32 UCabGenerateCommandlet::Main(const FString& Params)
 	Keep(MakeCab(SimpleCabPath(), Car, 1));
 	SaveMade();
 
-	FString Pictures;
+	FString Pictures, Vehicles;
+	FParse::Value(*Params, TEXT("Vehicles="), Vehicles);
 	FParse::Value(*Params, TEXT("Pictures="), Pictures);
-	if (!MakeLookAssets(Pictures, Settings.Seed, Scene.TexturePixels, Scene.TowerLayers, City, Plain, [&](UObject* Asset) { Made.Add(Asset); }))
+	if (!MakeLookAssets(Pictures, Vehicles, Dress.VehicleGlow, Settings.Seed, Scene.TexturePixels, Scene.TowerLayers, City, Plain, Vehicle, [&](UObject* Asset) { Made.Add(Asset); }))
 	{
 		return 1;
 	}

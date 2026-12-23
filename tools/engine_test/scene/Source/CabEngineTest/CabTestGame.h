@@ -2,6 +2,7 @@
 
 #include "Async/Future.h"
 #include "CityLook.h"
+#include "Fleet.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/GameModeBase.h"
 #include "CabTestGame.generated.h"
@@ -10,7 +11,6 @@ class ACameraActor;
 class ACityLoader;
 class UDirectionalLightComponent;
 class UExponentialHeightFogComponent;
-class UInstancedStaticMeshComponent;
 class USkyLightComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
@@ -97,13 +97,6 @@ private:
 	TArray<TObjectPtr<UStaticMeshComponent>> Cabs;
 
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> NearCars;
-
-	// One group for each paint colour. Simple car I is in group I % PaintCount.
-	UPROPERTY()
-	TArray<TObjectPtr<UInstancedStaticMeshComponent>> SimpleCars;
-
-	UPROPERTY()
 	TObjectPtr<UDirectionalLightComponent> Sun;
 
 	UPROPERTY()
@@ -114,6 +107,5 @@ private:
 
 	TArray<int32> Trips;
 	TArray<ACityLook::FMover> NearPlaces;
-	TArray<TArray<FTransform>> SimplePlaces;
-	TArray<TArray<FTransform>> SimplePlacesBefore;
+	FFleet Fleet;
 };

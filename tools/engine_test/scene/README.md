@@ -24,9 +24,11 @@ It needs Unreal 5.9.0. The scripts look for it in `UnrealEngine-5.9` in your hom
 tools/engine_test/scene/generate.sh --pictures=FOLDER
 ```
 
-`FOLDER` holds the billboard pictures, each as `NAME/ad.png`. The names are `ascendant`, `halo_heights`, `gleam`, `lather_light`, `soft_landing`, `upward_academy`, `uncle_bao`, `last_call` and `constabulary`. The pictures are not in Git. Without `--pictures`, the billboards get plain coloured stand-ins and everything else works the same.
+`FOLDER` holds the billboard pictures, each as `NAME/ad.png`. The names are `ascendant`, `halo_heights`, `gleam`, `lather_light`, `soft_landing`, `upward_academy`, `uncle_bao`, `last_call_v2`, `constabulary`, `krill`, `limbs`, `second_sky`, `big_drop`, `madame_static` and `clockwork_pets`. The pictures are not in Git. Without `--pictures`, the billboards get plain coloured stand-ins and everything else works the same.
 
-This builds the project, then makes 80 tower pieces, their simple versions, the cars, the adverts, the building detail and the materials in `Content/Generated`. It took about 4 minutes and used 875 MB. Unreal also keeps its own prepared copies in its shared cache. The same settings always make the same set. The last lines show a content number that you can compare.
+The vehicle models come from `tools/vehicles` in this repository: the Hackney in `example`, and the packs `highline`, `civic` and `freight`. Most of the packs' `.glb` files are not in Git either. **A vehicle without its model gets a simple shape of the same size**, and the log says which ones. To use another folder, add `--vehicles=FOLDER`. `--vehicles=` with nothing after it uses only simple shapes.
+
+This builds the project, then makes 80 tower pieces, their simple versions, the cars, the adverts, the building detail and the materials in `Content/Generated`. It took about 4 minutes and used about 900 MB. Unreal also keeps its own prepared copies in its shared cache. The same settings always make the same set. The last lines show a content number that you can compare.
 
 The script limits memory to 18 GB and processors to 14 threads, and refuses to start with less than 20 GB of memory available. `settings.sh` has these numbers.
 
@@ -37,7 +39,7 @@ On Windows, from a command prompt, with `UNREAL` and `SCENE` as full paths:
 "%UNREAL%\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "%SCENE%\CabEngineTest.uproject" -run=CabGenerate -unattended -nullrhi
 ```
 
-Add `-Pictures=FOLDER` there for the real pictures.
+Add `-Pictures=FOLDER` there for the real pictures, and `-Vehicles=FOLDER` with the full path of `tools/vehicles` for the models.
 
 You can also copy `Content/Generated` from Linux.
 
@@ -108,11 +110,16 @@ Everything here comes from `Config/scene.json` and is turned off by `-Effects=of
 - **Moving smog** around and behind the cab, stronger with speed, and smaller trails behind a few cars near the camera.
 - **Billboards** with the picture, the business name and a scrolling slogan. Those within 400 m of a camera move and the rest hold still. The brightest ones nearby get a real lamp.
 - **Neon and adverts** increase the lower you go. The exception is the Billboard Gorge in the Glassline. The busy flight passes through it from about 39 to 48 seconds, so record at least 60 seconds of busy.
-- **Headlights**, a few **police searchlights**, pipes, balconies, vents, ledges, walkways and cables, and a boxy cab.
+- **Headlights**, a few **police searchlights**, pipes, balconies, vents, ledges, walkways and cables. Pipes, ledges and railings give a little light of their own (`trim_light`), so that they show at night.
+- **The Hackney**, with TAXI on its roof sign.
+- **Traffic from the vehicle packs**, at their real sizes and only in the layers their `vehicle.json` allows. `traffic_mix` says how much of the traffic each one is where it may fly. The rest are simple cars in 8 colours. One in ten in the Middles is another cab. The number of cars has not changed.
+- **Giants**: four freighters fly east at 40 km/h, and one of them, the Apiary, sends out 12 delivery drones. `giant_ways` holds their routes, and traffic, markers and walkways keep out of them. The Steam Deck has three routes, and never more than 2 giants within 800 m. The busy flight passes under the Apiary at about 21 seconds.
+- **Lane markers**: edge lights, arrows that pulse the way traffic flows, gates and junction signs. They fade in from 300 m, and only add light, so they never hide a car. Only one level in five has them in each direction (`marker_every_levels`).
+- **Low has less sun and sky** (`low_sun` and `low_sky`), because it has no shadows and no Lumen. Without this, its towers turn bright brown.
 
 The `CabTest settings: effects` line shows which fog was used and how many lamps and dressed blocks there were. On low, ignore the two `r.VolumetricFog` numbers in it, because that fog is off.
 
-In the recording, `CabLook/GameThread/Blocks` and `CabLook/GameThread/Moving` are the time our own code spends on the look. In trial runs each took about 0.1 ms a frame, and `Blocks` about 0.2 ms in split screen. If they grow much, something is wrong in our code. `Plan`, `DressAdverts` and `DressDetail` are parts of `Blocks`. In split screen, a few single frames still take 1 to 3 ms there.
+In the recording, `CabTraffic/GameThread/All` is the time for all vehicles, about 0.6 ms a frame in trial runs. `CabLook/GameThread/Blocks` and `CabLook/GameThread/Moving` are the time our own code spends on the look. In trial runs each took about 0.1 ms a frame, and `Blocks` about 0.2 ms in split screen. If they grow much, something is wrong in our code. `Plan`, `DressAdverts` and `DressDetail` are parts of `Blocks`. In split screen, a few single frames still take 1 to 3 ms there.
 
 ## What it prints
 
@@ -142,6 +149,8 @@ Any other code is a crash, or the game was stopped from outside: stopping `CabEn
 - **A few late blocks are normal in level flight.** A block is first asked for when it comes within 400 m, which is also when it should be visible, so any loading time counts. Look at how long they were late. A fall looks 4 seconds ahead, so there it should be 0.
 - **Only the drop tests reading from the drive.** Each 350 m of height has its own 8 tower pieces, so a fall keeps reading new ones. Busy and split stay at nearly the same height and read very few.
 
+- **Some single slow frames probably come from the graphics card, not from the scene. This is not proven.** In trial runs on the computer, frames of 16 to 26 ms came every 10 seconds or so, with effects on and off. In the ones measured step by step, most drawing steps took 2 to 3 times as long at once, so no one part of the scene was to blame. The card's clock was recorded in one run with a single slow frame: it had fallen from about 2500 MHz to about 1300 MHz just before. Holding the card at full speed would prove or disprove this, but needs administrator rights, so it was not tried. A few slow frames had normal drawing times, and their cause is not known. Longer runs of slow frames came and went between identical runs, most likely from other programs on the computer. Close them before a real recording, and note whether the card was held at full speed. To check a slow frame, add `"-ExecCmds=r.GPUCsvStatsEnabled 1"`, which adds a column for each step.
+
 ## What it does not show
 
 - It is **not one of Epic's sample scenes**, which the production doc asks for.
@@ -150,12 +159,12 @@ Any other code is a crash, or the game was stopped from outside: stopping `CabEn
 - **The drop is a fairly light loading test.** Each 350 m of height has only 8 different tower pieces, so a whole fall reads 64 pieces, about 5 to 6 MB each second. A pass shows that the method works, not that a full city with many more different assets would load as smoothly.
 - **The look is a quick likeness**, not final art. The smog trail is drawn as flat puffs. It does not flow around objects.
 - There is no flying, collision, sound, police chases, GPS, rain, people or menus, so the work on the processor is lighter than in the real game.
-- Traffic is simple. Cars keep to lanes along the canyons and never meet each other, the player, a tower, a walkway or an advert, but they fly straight and can appear or disappear in view.
+- Traffic is simple. It has no police chases and no lane changes. Cars keep to lanes along the canyons and never meet each other, the player, a tower, a walkway or an advert, but they fly straight and can appear or disappear in view.
 - Late blocks are about shapes. Textures can still sharpen a moment after a tower appears.
 
 ## Settings and tests
 
-The numbers to adjust are in `Config/scene.json`. The shapes of the cab, the cars and the building detail are in the code that makes them, and so are small details of the lamps and puffs. `outline_group_blocks` matters for speed: when one distant outline changes, Unreal works on its whole group again, so the groups must stay small. In the recording, `SceneCulling/NumUpdatedInstances` shows this work. It should average a few hundred, not thousands. After changing `seed`, `tower_layers`, `tower_variants` or `texture_px`, generate again. Changes to the amount of neon, fog and light need no generating.
+The numbers to adjust are in `Config/scene.json`. The shapes of the simple cars and the building detail are in the code that makes them, and so are small details of the lamps and puffs. `outline_group_blocks` matters for speed: when one distant outline changes, Unreal works on its whole group again, so the groups must stay small. In the recording, `SceneCulling/NumUpdatedInstances` shows this work. It should average a few hundred, not thousands. After changing `seed`, `tower_layers`, `tower_variants`, `texture_px` or `vehicle_glow`, generate again. Changes to the amount of neon, fog and light need no generating.
 
 After building, run the automatic tests with:
 

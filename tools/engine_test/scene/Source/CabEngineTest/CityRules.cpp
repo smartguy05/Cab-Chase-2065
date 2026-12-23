@@ -2,10 +2,12 @@
 
 #include "Chance.h"
 #include "Dom/JsonObject.h"
+#include "Lanes.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Templates/Sorting.h"
+#include "VehicleRules.h"
 
 namespace CabTest
 {
@@ -191,40 +193,31 @@ namespace CabTest
 		}
 
 		// ---- Traffic lanes ----
-		// Every canyon has four lanes at each level, and two go each way. All the cars in one lane fly
-		// at one speed, so they never meet. Where canyons cross, each direction has its own levels.
+		// All the cars in one lane fly at one speed, so they never meet. Every axis has its own levels.
 
-		constexpr int32 LanesAcross = 4;
-		constexpr double LaneSpacing = 16; // From the front of one car to the front of the next, at least
+		constexpr double LaneSpacing = 22.4; // From the middle of one vehicle to the next, at least: the longest one and 10 m
 
-		double WayOf(int32 Lane) { return Lane < LanesAcross / 2 ? 1 : -1; }
-
-		// How far a lane is from the middle of its canyon.
-		double LaneAside(int32 Lane, int32 Along, int32 Line, double Height, const FSettings& S)
+		bool LaneIsClear(int32 Along, int32 Line, int32 Lane, double Height, const FSettings& S)
 		{
-			const double Half = S.CanyonMin / 2;
-			for (int32 Which = 0; Which < LoopCount; ++Which)
+			if (Lanes::IsFreightWay(Along, Line, Height, S))
 			{
-				// A flying loop fills the middle and the outer side of its canyons, so all the lanes there
-				// are on the inner side.
-				const FVector Centre = LoopCentre(Which, S);
-				const int32 FromCentre = Line - FMath::RoundToInt32(Centre[1 - Along] / S.BlockSize[1 - Along]);
-				if (FMath::Abs(FromCentre) == LoopBlocks / 2 && FMath::Abs(Height - Centre.Z) < LoopRise + LaneLevelGap)
-				{
-					return (FromCentre > 0 ? -1 : 1) * Half * (0.25 + 0.2 * Lane);
-				}
+				return false;
 			}
-			return WayOf(Lane) * Half * (Lane % 2 ? 0.8 : 1.0 / 3);
-		}
-
-		bool LaneIsClear(int32 Along, double Across, double Height, const FSettings& S)
-		{
+			const FVector& Size = Lanes::LargestVehicle();
 			FVector Middle(0, 0, Height);
-			Middle[1 - Along] = Across;
-			FVector Half = FVector(CabSize.Y, CabSize.Y, CabSize.Z) / 2;
+			Middle[1 - Along] = Line * S.BlockSize[1 - Along] + Lanes::Aside(Lane, Along, Line, Height, S);
+			FVector Half = FVector(Size.Y, Size.Y, Size.Z) / 2;
 			Half[Along] = S.CityHalfWidth;
 			return !NearAFlight(FBox(Middle - Half, Middle + Half), 1, S);
 		}
+
+		// Cars whose own lane is closed are guests in the same lane of another level: the next one up, the
+		// next one down, and so on. Each of these flies in its own gap between the cars that belong there.
+		// Those from three levels away share a gap with those from two levels away on the other side: both
+		// at once would need nine closed levels around the open one.
+		constexpr struct { int32 Step; int32 Gap; } Guests[] = {{0, 0}, {1, 1}, {-1, 2}, {2, 3}, {-2, 4}, {3, 4}, {-3, 3}};
+		constexpr int32 GuestGaps = 5;
+		constexpr int32 LastGuest = UE_ARRAY_COUNT(Guests) - 1;
 
 		// Puts Index 0 to Count - 1 in another order, so that the first few are already spread out.
 		int32 Shuffle(int32 Index, int32 Count, uint32 Shift)
@@ -280,6 +273,79 @@ namespace CabTest
 			double Most;
 			bool bMayBeMissing = false;
 		};
+
+		int32 VehicleNamed(const FString& Name)
+		{
+			for (int32 I = 0; I < VehicleCount; ++I)
+			{
+				if (!Name.IsEmpty() && Name == VehicleInfo(EVehicle(I)).Name)
+				{
+					return I;
+				}
+			}
+			return INDEX_NONE;
+		}
+
+		bool ReadGiantWays(const FJsonObject& Json, FSettings& S, FString& Error)
+		{
+			if (!Json.HasField(TEXT("giant_ways")))
+			{
+				return true;
+			}
+			const TArray<TSharedPtr<FJsonValue>>* Ways = nullptr;
+			if (!Json.TryGetArrayField(TEXT("giant_ways"), Ways))
+			{
+				Error = TEXT("giant_ways must be a list");
+				return false;
+			}
+			for (const TSharedPtr<FJsonValue>& Value : *Ways)
+			{
+				const TSharedPtr<FJsonObject>* Way = nullptr;
+				FGiantWay Out;
+				FString Name;
+				if (!Value->TryGetObject(Way) || !(*Way)->TryGetStringField(TEXT("giant"), Name) || !(*Way)->TryGetNumberField(TEXT("canyon"), Out.Line)
+					|| !(*Way)->TryGetNumberField(TEXT("height_m"), Out.Height) || !(*Way)->TryGetNumberField(TEXT("start_x_m"), Out.Start) || !(*Way)->TryGetBoolField(TEXT("deck"), Out.bOnDeck))
+				{
+					Error = TEXT("giant_ways: each one needs giant, canyon, height_m, start_x_m and deck");
+					return false;
+				}
+				Out.Vehicle = VehicleNamed(Name);
+				if (Out.Vehicle < FirstGiant)
+				{
+					Error = FString::Printf(TEXT("giant_ways: %s is not a giant"), *Name);
+					return false;
+				}
+				S.GiantWays.Add(Out);
+			}
+			return true;
+		}
+
+		bool ReadMix(const FJsonObject& Json, FSettings& S, FString& Error)
+		{
+			const TSharedPtr<FJsonObject>* Mix = nullptr;
+			if (!Json.HasField(TEXT("traffic_mix")))
+			{
+				return true;
+			}
+			if (!Json.TryGetObjectField(TEXT("traffic_mix"), Mix))
+			{
+				Error = TEXT("traffic_mix must be an object");
+				return false;
+			}
+			for (const auto& Pair : (*Mix)->Values)
+			{
+				const FString Name(*Pair.Key);
+				const int32 Vehicle = VehicleNamed(Name);
+				double Part = -1;
+				if (Vehicle <= int32(EVehicle::Cab) || Vehicle >= FirstGiant || !Pair.Value->TryGetNumber(Part) || Part < 0 || Part > 1)
+				{
+					Error = FString::Printf(TEXT("traffic_mix: %s must be a vehicle for lanes, with a part from 0 to 1"), *Name);
+					return false;
+				}
+				S.Mix[Vehicle] = Part;
+			}
+			return true;
+		}
 	}
 
 	bool LoadSettings(const FString& Path, FSettings& Out, FString& Error)
@@ -338,6 +404,15 @@ namespace CabTest
 			{TEXT("desktop_simple_cars"), nullptr, &S.DesktopSimpleCars, 0, 100000},
 			{TEXT("deck_near_cars"), nullptr, &S.DeckNearCars, 0, 100000},
 			{TEXT("deck_simple_cars"), nullptr, &S.DeckSimpleCars, 0, 100000},
+			{TEXT("middles_cabs"), &S.MiddlesCabs, nullptr, 0, 1, true},
+			{TEXT("other_cabs"), &S.OtherCabs, nullptr, 0, 1, true},
+			{TEXT("giant_speed_kmh"), &S.GiantSpeedKmh, nullptr, 1, 200, true},
+			{TEXT("desktop_giants"), nullptr, &S.DesktopGiants, 0, 10, true},
+			{TEXT("deck_giants"), nullptr, &S.DeckGiants, 0, 10, true},
+			{TEXT("giant_clear_side_m"), &S.GiantClearSide, nullptr, 0, 100, true},
+			{TEXT("giant_clear_above_m"), &S.GiantClearAbove, nullptr, 0, 100, true},
+			{TEXT("giant_drones"), nullptr, &S.GiantDrones, 0, PadCount, true},
+			{TEXT("giant_trip_m"), &S.GiantTrip, nullptr, 1000, 100000, true},
 		};
 		for (const FKey& Key : Keys)
 		{
@@ -375,6 +450,11 @@ namespace CabTest
 			{
 				*Key.Number = Number;
 			}
+		}
+
+		if (!ReadGiantWays(*Json, S, Error) || !ReadMix(*Json, S, Error))
+		{
+			return false;
 		}
 
 		// Values that only make sense together.
@@ -633,7 +713,6 @@ namespace CabTest
 	{
 		// Each car is one place in one lane, and no two cars share a place. Lanes, not chance, keep
 		// them apart, so this needs no list of the other cars.
-		constexpr double LevelsApart = 2 * LaneLevelGap; // From one level to the next in the same direction
 		const double Edge = Settings.CityHalfWidth;
 		const double Top = Settings.CityHeight;
 		const double Near = Settings.NearTraffic;
@@ -653,21 +732,18 @@ namespace CabTest
 			const double HalfCanyon = Settings.CanyonMax / 2;
 			const double Reach = FMath::Sqrt(FMath::Max(1.0, FMath::Square(Near) - FMath::Square(HalfCanyon + 0.45 * Settings.CanyonMin)));
 			const double ReachAlong = FMath::Sqrt(1 - 0.4 * 0.4) * Reach;
-			const int32 Levels = FMath::Max(1, FMath::FloorToInt32(2 * 0.4 * Reach / LevelsApart));
-			const int32 InEachLane = FMath::DivideAndRoundUp(Counts.Near, Levels * LanesAcross);
-			const int32 Slot = Shuffle(Index, Levels * LanesAcross * InEachLane, Shift);
-			const int32 OwnLevel = Slot / LanesAcross % Levels;
-			Lane = Slot % LanesAcross;
+			const int32 Levels = FMath::Max(1, 2 * FMath::FloorToInt32(0.4 * Reach / LaneLevelGap));
+			const int32 InEachLane = FMath::DivideAndRoundUp(Counts.Near, Levels * Lanes::LanesAcross);
+			const int32 Slot = Shuffle(Index, Levels * Lanes::LanesAcross * InEachLane, Shift);
+			const int32 OwnLevel = Slot / Lanes::LanesAcross % Levels;
+			Lane = Slot % Lanes::LanesAcross;
 
-			// Where the viewer's own flight crosses a lane, its cars are guests in the next lane above or
-			// below. Guests fly in the gaps between the cars that belong there.
 			const int32 NearestLine[] = {FMath::RoundToInt32(P.X / Settings.BlockSize.X), FMath::RoundToInt32(P.Y / Settings.BlockSize.Y)};
 			const double FromLine[] = {FMath::Abs(P.X - NearestLine[0] * Settings.BlockSize.X), FMath::Abs(P.Y - NearestLine[1] * Settings.BlockSize.Y)};
 			int32 Level = OwnLevel;
-			for (const int32 Try : {0, 1, 2})
+			for (Guest = 0;; ++Guest)
 			{
-				Guest = Try;
-				Level = (OwnLevel + (Try == 0 ? 0 : Try == 1 ? 1 : Levels - 1)) % Levels;
+				Level = (OwnLevel + Guests[Guest].Step + Levels) % Levels;
 				// Where two canyons cross, the levels change over at different moments.
 				Along = Level % 2;
 				if (FromLine[1 - Along] > FChance({Settings.Seed, 1, Level}).Next() * HalfCanyon && FromLine[Along] <= HalfCanyon)
@@ -675,16 +751,16 @@ namespace CabTest
 					Along = 1 - Along;
 				}
 				Line = NearestLine[1 - Along];
-				Height = Around(FirstLaneLevel + Level * LevelsApart, P.Z, Levels * LevelsApart / 2, 0, Top);
-				if (LaneIsClear(Along, Line * Settings.BlockSize[1 - Along] + LaneAside(Lane, Along, Line, Height.At, Settings), Height.At, Settings))
+				Height = Around(FirstLaneLevel + Level * LaneLevelGap, P.Z, Levels * LaneLevelGap / 2, 0, Top);
+				if (Guest == LastGuest || LaneIsClear(Along, Line, Lane, Height.At, Settings))
 				{
 					break;
 				}
 			}
 
 			FChance Chance({Settings.Seed, 2, Level, Lane});
-			Speed = WayOf(Lane) * KmhToMps * Chance.Between(Settings.TrafficMinSpeedKmh, Settings.TrafficMaxSpeedKmh);
-			const double Place = (Slot / (LanesAcross * Levels) + Guest / 3.0) / InEachLane;
+			Speed = Lanes::WayOf(Lane) * KmhToMps * Chance.Between(Settings.TrafficMinSpeedKmh, Settings.TrafficMaxSpeedKmh);
+			const double Place = (Slot / (Lanes::LanesAcross * Levels) + double(Guests[Guest].Gap) / GuestGaps) / InEachLane;
 			Forward = Around((Chance.Next() + Place) * 2 * ReachAlong + Speed * Time, P[Along], ReachAlong, -Edge, Edge);
 		}
 		else
@@ -692,46 +768,118 @@ namespace CabTest
 			// Two kinds of car fill the outer range evenly: four fifths are ahead or behind, and the
 			// rest are above or below. They use the three nearest canyons in each direction. There are
 			// places for 1300 and 800 of them, and more cars than that would share.
+			constexpr double LevelsApart = 2 * LaneLevelGap; // From one level to the next in the same direction
 			constexpr int32 Lines = 3;
 			constexpr int32 AboveShare = 5;
 			const int32 Far = Index - Counts.Near;
 			const bool bAbove = Far % AboveShare == 0;
 			const double ReachAlong = 0.7 * Settings.SimpleTraffic;
 			const int32 Levels = FMath::Max(1, FMath::FloorToInt32((bAbove ? 0.5 * Settings.SimpleTraffic - Near : 0.5 * Settings.SimpleTraffic) / LevelsApart));
-			int32 Slot = Shuffle(bAbove ? Far / AboveShare : Far - Far / AboveShare - 1, 2 * 2 * LanesAcross * Lines * Levels, Shift);
+			int32 Slot = Shuffle(bAbove ? Far / AboveShare : Far - Far / AboveShare - 1, 2 * 2 * Lanes::LanesAcross * Lines * Levels, Shift);
 			const bool bSide = Slot % 2 == 1;
 			const double Side = bSide ? 1 : -1;
 			Slot /= 2;
 
-			// Both sides belong to one lane, because at the edge of the city both may be on one side.
-			FChance Chance({Settings.Seed, bAbove ? 3 : 4, Slot});
 			Along = Slot % 2;
-			Lane = Slot / 2 % LanesAcross;
-			const int32 LineSlot = Slot / (2 * LanesAcross) % Lines;
-			const int32 Level = Slot / (2 * LanesAcross * Lines);
+			Lane = Slot / 2 % Lanes::LanesAcross;
+			const int32 LineSlot = Slot / (2 * Lanes::LanesAcross) % Lines;
+			const int32 OwnLevel = Slot / (2 * Lanes::LanesAcross * Lines);
 			Line = FMath::RoundToInt32(Repeat(LineSlot, P[1 - Along] / Settings.BlockSize[1 - Along], Lines).At);
-			Speed = WayOf(Lane) * KmhToMps * Chance.Between(Settings.TrafficMinSpeedKmh, Settings.TrafficMaxSpeedKmh);
-			const double Start = Chance.Next() + (bSide ? 0.5 : 0);
-			const double LevelHeight = FirstLaneLevel + Along * LaneLevelGap + Level * LevelsApart;
+			int32 Level = OwnLevel;
+			for (Guest = 0;; ++Guest)
+			{
+				Level = ((OwnLevel + Guests[Guest].Step) % Levels + Levels) % Levels;
+				const double LevelHeight = FirstLaneLevel + Along * LaneLevelGap + Level * LevelsApart;
+				Height = bAbove ? Beyond(LevelHeight, P.Z, Near, Near + Levels * LevelsApart, Side, 0, Top) : Around(LevelHeight, P.Z, Levels * LevelsApart / 2, 0, Top);
+				if (Guest == LastGuest || !Lanes::IsFreightWay(Along, Line, Height.At, Settings))
+				{
+					break;
+				}
+			}
+
+			// Both sides belong to one lane, because at the edge of the city both may be on one side.
+			FChance Chance({Settings.Seed, bAbove ? 3 : 4, Slot + (Level - OwnLevel) * 2 * Lanes::LanesAcross * Lines});
+			Speed = Lanes::WayOf(Lane) * KmhToMps * Chance.Between(Settings.TrafficMinSpeedKmh, Settings.TrafficMaxSpeedKmh);
+			const double Start = Chance.Next() + (bSide ? 0.5 : 0) + 0.5 * Guests[Guest].Gap / GuestGaps;
 			if (bAbove)
 			{
 				Forward = Around(Start * 2 * Near + Speed * Time, P[Along], Near, -Edge, Edge);
-				Height = Beyond(LevelHeight, P.Z, Near, Near + Levels * LevelsApart, Side, 0, Top);
 			}
 			else
 			{
 				const double Inner = Near + LaneSpacing; // Clear of those above and below, which may be in the same lane
 				Forward = Beyond(Start * (ReachAlong - Inner) + Speed * Time, P[Along], Inner, ReachAlong, Side, -Edge, Edge);
-				Height = Around(LevelHeight, P.Z, Levels * LevelsApart / 2, 0, Top);
 			}
 		}
 
 		FTrafficCar Car;
 		Car.Position[Along] = Forward.At;
-		Car.Position[1 - Along] = Line * Settings.BlockSize[1 - Along] + LaneAside(Lane, Along, Line, Height.At, Settings);
+		Car.Position[1 - Along] = Line * Settings.BlockSize[1 - Along] + Lanes::Aside(Lane, Along, Line, Height.At, Settings);
 		Car.Position.Z = Height.At;
 		Car.Velocity[Along] = Speed;
 		Car.Trip = int32(Hash({Along, Line, Forward.Turn, Height.Turn, Guest}));
 		return Car;
+	}
+
+	// ---- Lanes ----
+
+	const FVector& Lanes::LargestVehicle()
+	{
+		static const FVector Largest = []
+		{
+			FVector Size = FVector::ZeroVector;
+			for (int32 I = 0; I < FirstGiant; ++I)
+			{
+				Size = Size.ComponentMax(VehicleInfo(EVehicle(I)).Size);
+			}
+			return Size;
+		}();
+		return Largest;
+	}
+
+	double Lanes::Aside(int32 Lane, int32 Along, int32 Line, double Height, const FSettings& S)
+	{
+		const double Half = S.CanyonMin / 2;
+		for (int32 Which = 0; Which < LoopCount; ++Which)
+		{
+			// A flying loop fills the middle and the outer side of its canyons, so all the lanes there
+			// are on the inner side.
+			const FVector Centre = LoopCentre(Which, S);
+			const int32 FromCentre = Line - FMath::RoundToInt32(Centre[1 - Along] / S.BlockSize[1 - Along]);
+			if (FMath::Abs(FromCentre) == LoopBlocks / 2 && FMath::Abs(Height - Centre.Z) < LoopRise + LaneLevelGap)
+			{
+				return (FromCentre > 0 ? -1 : 1) * Half * (0.25 + 0.2 * Lane);
+			}
+		}
+		return WayOf(Lane) * Half * (Lane % 2 ? 0.8 : 1.0 / 3);
+	}
+
+	bool Lanes::IsFreightWay(int32 Along, int32 Line, double Height, const FSettings& S)
+	{
+		constexpr double Air = 2.1; // Between a giant and the traffic above and below it
+		for (const FGiantWay& Way : S.GiantWays)
+		{
+			if ((Along != 0 || Line == Way.Line) && FMath::Abs(Height - Way.Height) < (VehicleInfo(EVehicle(Way.Vehicle)).Size.Z + LargestVehicle().Z) / 2 + Air)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool Lanes::InGiantsAir(const FBox& Box, const FSettings& S)
+	{
+		for (const FGiantWay& Way : S.GiantWays)
+		{
+			const FVector& Size = VehicleInfo(EVehicle(Way.Vehicle)).Size;
+			const double Middle = Way.Line * S.BlockSize.Y;
+			const double Side = Size.Y / 2 + S.GiantClearSide;
+			const double Above = Size.Z / 2 + S.GiantClearAbove;
+			if (Box.Min.Y < Middle + Side && Box.Max.Y > Middle - Side && Box.Min.Z < Way.Height + Above && Box.Max.Z > Way.Height - Above)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 }

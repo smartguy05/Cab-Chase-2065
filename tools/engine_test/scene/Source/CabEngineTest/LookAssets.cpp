@@ -8,12 +8,10 @@
 #include "ImageCore.h"
 #include "ImageUtils.h"
 #include "Materials/MaterialExpressionCameraVectorWS.h"
-#include "Materials/MaterialExpressionCustom.h"
 #include "Materials/MaterialExpressionDepthFade.h"
-#include "Materials/MaterialExpressionPerInstanceCustomData.h"
 #include "Materials/MaterialExpressionPixelDepth.h"
-#include "Materials/MaterialExpressionTextureCoordinate.h"
 #include "Materials/MaterialExpressionTextureObject.h"
+#include "VehicleRules.h"
 
 THIRD_PARTY_INCLUDES_START
 #include <ft2build.h>
@@ -25,12 +23,14 @@ using namespace CabGenerate;
 namespace
 {
 	// ---- Words ----
-	// Business names and slogans are from content/script/radio.csv and content/radio.json. The words
+	// Business names and slogans are from content/billboards.json, content/script/radio.csv and
+	// content/radio.json, and the districts are from content/map/districts.json. The words
 	// are kept apart from the pictures, as distances to the edge of each letter, so they stay sharp.
 
 	const TCHAR* const Names[PictureCount] = {
 		TEXT("ASCENDANT LIFT"), TEXT("HALO HEIGHTS HOMES"), TEXT("GLEAM"), TEXT("LATHER AND LIGHT"), TEXT("SOFT LANDING INSURANCE"),
 		TEXT("UPWARD ACADEMY"), TEXT("UNCLE BAO'S NOODLES"), TEXT("LAST CALL CABS"), TEXT("AIRSPACE CONSTABULARY"),
+		TEXT("KRILL! KRILL! KRILL!"), TEXT("GENTLY USED LIMBS"), TEXT("SECOND SKY"), TEXT("BIG DROP LOTTO"), TEXT("MADAME STATIC"), TEXT("WINDUP AND SONS PETS"),
 	};
 	const TCHAR* const Slogans[PictureCount] = {
 		TEXT("Holding you up since 2078. Go on. Look down. That's us."),
@@ -42,17 +42,32 @@ namespace
 		TEXT("Hot! Wet! Mostly noodles!"),
 		TEXT("Any hour, any floor, any reason. Cash."),
 		TEXT("See something? Say something. See nothing? Say that too."),
+		TEXT("They were having a lovely day."),
+		TEXT("One careful owner. Mostly."),
+		TEXT("The window you can't afford, on the wall you can."),
+		TEXT("Somebody has to win. Relax, it isn't you."),
+		TEXT("I saw you coming. So did the cameras."),
+		TEXT("Loves you until the spring runs out."),
 	};
 	const TCHAR* const SignWords[SignLooks] = {
 		TEXT("NOODLES"), TEXT("BAR"), TEXT("OPEN"), TEXT("REPAIRS"), TEXT("HOTEL"), TEXT("PAWN"), TEXT("TEA"), TEXT("24 HOURS"),
 	};
+
+	// For lane markers: three in each layer that has them, from the Shade up. The Halo has only two districts.
+	const TCHAR* const Districts[MarkerPlaces] = {
+		TEXT("PIPEWORKS"), TEXT("LANTERN ROW"), TEXT("THE SLANT"), TEXT("NOODLE HEIGHTS"), TEXT("TANGLE MARKET"), TEXT("TRAMWAY CROSS"),
+		TEXT("LEDGER ROW"), TEXT("BILLBOARD GORGE"), TEXT("ASCENDANT PLAZA"), TEXT("CROWN TERRACE"), TEXT("THE AVIARY"), TEXT("CROWN TERRACE"),
+	};
+	const TCHAR* const SpeedLimit = TEXT("110"); // docs/gameplay/traffic-police-and-gps.md
 
 	constexpr int32 WordsWide = 2048;
 	constexpr int32 WordsHigh = 128;
 	constexpr int32 WordsMargin = 10;
 	constexpr double WordsSpread = 8; // Pixels from the edge of a letter to the end of the range
 	constexpr int32 TaxiRow = 2 * PictureCount + 2 * SignLooks;
-	constexpr int32 WordRows = TaxiRow + 1;
+	constexpr int32 PlaceRow = TaxiRow + 1;
+	constexpr int32 LimitRow = PlaceRow + MarkerPlaces;
+	constexpr int32 WordRows = LimitRow + 1;
 
 	struct FWords
 	{
@@ -191,6 +206,8 @@ namespace
 		for (const TCHAR* Text : SignWords) { Add(Plain, Text, false); }
 		for (const TCHAR* Text : SignWords) { Add(Plain, Text, true); }
 		Add(Heavy, TEXT("TAXI"), false);
+		for (const TCHAR* Text : Districts) { Add(Plain, Text, false); }
+		Add(Heavy, SpeedLimit, false);
 		FT_Done_FreeType(Library);
 		Out.Texture = SaveArray(LookPath(TEXT("T_Words")), WordsWide, WordsHigh, WordRows, TSF_G8, Data, TC_Grayscale, false);
 		Out.Sizes = FString::Printf(TEXT("static const float2 Sizes[%d] = {%s};\n"), WordRows, *FString::Join(Sizes, TEXT(",")));
@@ -246,41 +263,11 @@ namespace
 
 	// ---- Materials ----
 
-	struct FFrom
-	{
-		const TCHAR* Name;
-		UMaterialExpression* Node;
-	};
-
-	UMaterialExpressionCustom* Code(UMaterial* M, ECustomMaterialOutputType Type, const FString& Text, std::initializer_list<FFrom> Inputs)
-	{
-		auto* Result = Node<UMaterialExpressionCustom>(M);
-		Result->Code = Text;
-		Result->OutputType = Type;
-		Result->Inputs.Reset();
-		for (const FFrom& From : Inputs)
-		{
-			FCustomInput& Input = Result->Inputs.AddDefaulted_GetRef();
-			Input.InputName = From.Name;
-			Input.Input.Connect(0, From.Node);
-		}
-		Result->RebuildOutputs();
-		return Result;
-	}
-
 	UMaterialExpression* TextureNode(UMaterial* M, UTexture* Texture, EMaterialSamplerType Type)
 	{
 		auto* Result = Node<UMaterialExpressionTextureObject>(M);
 		Result->Texture = Texture;
 		Result->SamplerType = Type;
-		return Result;
-	}
-
-	UMaterialExpression* Own(UMaterial* M, int32 Index, float Default = 0)
-	{
-		auto* Result = Node<UMaterialExpressionPerInstanceCustomData>(M);
-		Result->DataIndex = Index;
-		Result->ConstDefaultValue = Default;
 		return Result;
 	}
 
@@ -321,7 +308,7 @@ F f;
 	{
 		UMaterial* M = GlowMaterial(TEXT("M_Board"), BLEND_Opaque);
 		M->bHasPixelAnimation = true;
-		const FString Text = FString(Flicker) + Words.Sizes + TEXT(R"(
+		const FString Text = FString(Flicker) + Words.Sizes + FString::Printf(TEXT("static const int SloganRow = %d;\n"), PictureCount) + TEXT(R"(
 float2 Dx = ddx(UV), Dy = ddy(UV);
 float2 Metres = float2(Wide, High);
 float T = (Moves > 0.5 ? Clock : 0) + Seed * 60;
@@ -376,7 +363,7 @@ if (all(abs(In - 0.5) < float2(0.52, 0.75)))
 // The slogan scrolls along a dark strip at the bottom
 if (UV.y > 0.89 && UV.y < 0.975)
 {
-	Row += 9;
+	Row += SloganRow;
 	Size = Sizes[Row];
 	float Tall = 0.055 * High;
 	float Long = Tall * Size.x * 2048 / (Size.y * 128);
@@ -412,7 +399,7 @@ return C * Glow * f.Light(State, Seed, Clock) + 0.004;
 		{
 			Colours += FString::Printf(TEXT("%sfloat3(%.3f,%.3f,%.3f)"), Colours.IsEmpty() ? TEXT("") : TEXT(","), Colour.R, Colour.G, Colour.B);
 		}
-		const FString Text = FString(Flicker) + Words.Sizes + FString::Printf(TEXT("static const float3 Neon[%d] = {%s};\n"), int32(UE_ARRAY_COUNT(NeonColours)), *Colours) + TEXT(R"(
+		const FString Text = FString(Flicker) + Words.Sizes + FString::Printf(TEXT("static const float3 Neon[%d] = {%s};\n"), int32(UE_ARRAY_COUNT(NeonColours)), *Colours) + FString::Printf(TEXT("static const int WordRow = %d, WordCount = %d;\n"), 2 * PictureCount, SignLooks) + TEXT(R"(
 float2 P = UV, Metres = float2(Wide, High);
 bool Stands = High > Wide;
 if (Stands) { P = P.yx; Metres = Metres.yx; } // Work along the long side
@@ -432,7 +419,7 @@ float3 C = Other * Tube;
 float3 Inner = 0;
 if (f.Hash(Seed * 9 + 3) < 0.78)
 {
-	int Row = 18 + Look % 8 + (Stands ? 8 : 0);
+	int Row = WordRow + Look % WordCount + (Stands ? WordCount : 0);
 	float2 Size = Sizes[Row];
 	float Aspect = Size.x * 2048 / (Size.y * 128);
 	float2 Box = float2(0.62 * Metres.y * Aspect, 0.62 * Metres.y);
@@ -458,6 +445,79 @@ return (C + Inner) * Glow * f.Light(State, Seed, Clock) + float3(0.006, 0.006, 0
 			{TEXT("UV"), Node<UMaterialExpressionTextureCoordinate>(M)}, {TEXT("Picture"), Own(M, 0)}, {TEXT("State"), Own(M, 1, 1)}, {TEXT("Seed"), Own(M, 2)}, {TEXT("Tint"), Own(M, 3)},
 			{TEXT("Wide"), Own(M, 4, 1)}, {TEXT("High"), Own(M, 5, 2)}, {TEXT("Clock"), Number(M, TEXT("Clock"), 0)}, {TEXT("Glow"), Number(M, TEXT("Glow"), 10)},
 			{TEXT("Words"), TextureNode(M, Words.Texture, SAMPLERTYPE_LinearGrayscale)}});
+		Join(Result, TEXT(""), MP_EmissiveColor);
+		FinishLook(M);
+		return M;
+	}
+
+	// How much of a lane marker shows from a distance: the same as MarkerFade.
+	const TCHAR* const MarkerCode = TEXT(R"(
+float Shown = (1 - smoothstep(0.6 * FadeIn, FadeIn, Depth)) * f.Light(State, Seed, Clock);
+)");
+
+	// One bar of light of a lane marker. Light is only added, so it never hides what is behind it. Own
+	// data: 0 to 2 colour, 3 state, 4 seed, 5 where it is in the wave that runs along the lane, or -1.
+	UMaterial* MakeMarkerMaterial()
+	{
+		UMaterial* M = GlowMaterial(TEXT("M_Marker"), BLEND_Additive);
+		auto* Result = Code(M, CMOT_Float3, FString(Flicker) + MarkerCode + TEXT(R"(
+float Pulse = Phase < 0 ? 1 : 0.12 + 0.88 * pow(0.5 + 0.5 * cos(6.2831853 * (Clock / Every - Phase)), 3);
+return float3(R, G, B) * Shown * Pulse;
+)"), {{TEXT("R"), Own(M, 0)}, {TEXT("G"), Own(M, 1)}, {TEXT("B"), Own(M, 2)}, {TEXT("State"), Own(M, 3, 1)}, {TEXT("Seed"), Own(M, 4)}, {TEXT("Phase"), Own(M, 5, -1)},
+			{TEXT("Depth"), Node<UMaterialExpressionPixelDepth>(M)}, {TEXT("FadeIn"), Number(M, TEXT("FadeIn"), 30000)}, {TEXT("Every"), Number(M, TEXT("Every"), 2)}, {TEXT("Clock"), Number(M, TEXT("Clock"), 0)}});
+		Join(Result, TEXT(""), MP_EmissiveColor);
+		FinishLook(M);
+		return M;
+	}
+
+	// The words of a lane marker. Own data: 0 to 2 colour, 3 state, 4 seed, 5 the district, 6 width and
+	// 7 height in metres, 8 whether it is a gate with the speed limit or a board with an arrow.
+	UMaterial* MakeMarkerSignMaterial(const FWords& Words)
+	{
+		UMaterial* M = GlowMaterial(TEXT("M_MarkerSign"), BLEND_Additive);
+		auto* Result = Code(M, CMOT_Float3, FString(Flicker) + MarkerCode + Words.Sizes + FString::Printf(TEXT("static const int PlaceRow = %d, LimitRow = %d;\n"), PlaceRow, LimitRow) + TEXT(R"(
+float2 Metres = float2(Wide, High);
+float2 M = UV * Metres;
+float2 Dx = ddx(M), Dy = ddy(M);
+float Pixel = max(length(Dx), length(Dy));
+float Bright = 0.04;
+float Edge = min(min(M.x, Wide - M.x), min(M.y, High - M.y));
+Bright += Gate > 0.5 ? 0 : smoothstep(0.05 + Pixel, 0.05, Edge);
+// The district, then the speed limit or an arrow. A gate has them side by side
+float2 Middle[2] = {Gate > 0.5 ? float2(0.62, 0.5) : float2(0.5, 0.26), Gate > 0.5 ? float2(0.14, 0.5) : float2(0.5, 0.68)};
+float2 Room[2] = {Gate > 0.5 ? float2(0.66, 0.8) : float2(0.9, 0.3), Gate > 0.5 ? float2(0.24, 0.8) : float2(0.9, 0.4)};
+for (int I = 0; I < 2; ++I)
+{
+	float2 Away = M - Middle[I] * Metres;
+	if (I == 1 && Gate < 0.5)
+	{
+		// Straight on, left or right
+		float Turn = floor(f.Hash(Seed * 5 + 2) * 3);
+		float2 A = Turn < 0.5 ? float2(Away.x, Away.y) : Turn < 1.5 ? float2(Away.y, Away.x) : float2(Away.y, -Away.x);
+		A /= 0.42 * High;
+		float Head = max(abs(A.x) * 0.9 + A.y - 0.05, -0.5 - A.y) ;
+		Head = max(abs(A.x) - 0.45 * saturate((A.y + 0.5) / 0.45), max(-0.5 - A.y, A.y + 0.05));
+		float Shaft = max(abs(A.x) - 0.12, max(-0.1 - A.y, A.y - 0.5));
+		Bright += smoothstep(0.03 + Pixel, 0, min(Head, Shaft));
+		continue;
+	}
+	int Row = I == 0 ? PlaceRow + int(Place + 0.5) : LimitRow;
+	float2 Size = Sizes[Row];
+	float Aspect = Size.x * 2048 / (Size.y * 128);
+	float2 Box = float2(Room[I].y * High * Aspect, Room[I].y * High);
+	Box *= min(1, Room[I].x * Wide / Box.x);
+	float2 S = Away / Box + 0.5;
+	if (all(abs(S - 0.5) < float2(0.51, 0.7)))
+	{
+		float D = Words.SampleGrad(WordsSampler, float3(10.0 / 2048 + S.x * Size.x, 0.5 + (S.y - 0.5) * Size.y, Row), Dx / Box * Size, Dy / Box * Size).r;
+		float Soft = clamp(4 * Pixel / Box.y * Size.y, 0.03, 0.4);
+		Bright += smoothstep(0.5 - Soft, 0.5 + Soft, D);
+	}
+}
+return float3(R, G, B) * Shown * Bright;
+)"), {{TEXT("UV"), Node<UMaterialExpressionTextureCoordinate>(M)}, {TEXT("R"), Own(M, 0)}, {TEXT("G"), Own(M, 1)}, {TEXT("B"), Own(M, 2)}, {TEXT("State"), Own(M, 3, 1)}, {TEXT("Seed"), Own(M, 4)}, {TEXT("Place"), Own(M, 5)},
+			{TEXT("Wide"), Own(M, 6, 4)}, {TEXT("High"), Own(M, 7, 2)}, {TEXT("Gate"), Own(M, 8)}, {TEXT("Depth"), Node<UMaterialExpressionPixelDepth>(M)}, {TEXT("FadeIn"), Number(M, TEXT("FadeIn"), 30000)},
+			{TEXT("Clock"), Number(M, TEXT("Clock"), 0)}, {TEXT("Words"), TextureNode(M, Words.Texture, SAMPLERTYPE_LinearGrayscale)}});
 		Join(Result, TEXT(""), MP_EmissiveColor);
 		FinishLook(M);
 		return M;
@@ -721,6 +781,10 @@ return lerp(float3(1, 0.62, 0.05) * Glow, float3(0.02, 0.01, 0), smoothstep(0.42
 						}
 						Mesh.UseSlot(M.Wall);
 					}
+					// A lamp under the floor above, that lights up the shape of the railing
+					Mesh.UseSlot(M.Lamp);
+					Mesh.Block(F, U0 + 0.3, V - 0.12, U0 + 1.9, V, Out - 0.35, Out - 0.2, 0);
+					Mesh.UseSlot(M.Wall);
 				}
 			}
 			break;
@@ -740,6 +804,7 @@ return lerp(float3(1, 0.62, 0.05) * Glow, float3(0.02, 0.01, 0), smoothstep(0.42
 			Disc(Mesh, F.At(W * 0.73, H * 0.62, 1.55), F.Out, 2.7);
 			Mesh.UseSlot(M.Lamp);
 			Mesh.Block(F, W * 0.49, H * 0.1, W * 0.52, H * 0.35, 1.5, 1.7, 0);
+			Mesh.Block(F, 0.6, H - 0.85, W - 0.6, H - 0.72, 2, 2.15, 0);
 			break;
 		case EDetailKind::Homes:
 			for (int32 Row = 0; Row < 6; ++Row)
@@ -821,6 +886,7 @@ return lerp(float3(1, 0.62, 0.05) * Glow, float3(0.02, 0.01, 0), smoothstep(0.42
 			}
 			Mesh.UseSlot(M.Lamp);
 			Mesh.Block(F, 10.9, 2.2, 11.05, 2.6, 2.9, 3.1, 0);
+			Mesh.Block(F, 0.3, 0.02, W - 0.3, 0.12, D - 0.1, D - 0.02, 0); // Along the edge
 			break;
 		}
 		}
@@ -939,6 +1005,22 @@ return lerp(float3(1, 0.62, 0.05) * Glow, float3(0.02, 0.01, 0), smoothstep(0.42
 		return Mesh.Finish(LookPath(Name), false);
 	}
 
+	// One metre in every direction, to be stretched.
+	UStaticMesh* MakeBar(UMaterialInterface* Material)
+	{
+		FMeshMaker Mesh;
+		Mesh.UseSlot(Material);
+		for (int32 Side = 0; Side < 6; ++Side)
+		{
+			FVector Out(0, 0, 0), A(0, 0, 0);
+			Out[Side / 2] = Side % 2 ? 0.5 : -0.5;
+			A[(Side / 2 + 1) % 3] = 0.5;
+			const FVector B = FVector::CrossProduct(Out, A) * 2;
+			Mesh.Quad({Out - A - B, Out + A - B, Out + A + B, Out - A + B}, {Out, Out, Out, Out}, {FVector2f(0, 1), FVector2f(1, 1), FVector2f(1, 0), FVector2f(0, 0)});
+		}
+		return Mesh.Finish(LookPath(TEXT("SM_Marker")), false);
+	}
+
 	UStaticMesh* MakeCard(const TCHAR* Name, UMaterialInterface* Material)
 	{
 		FMeshMaker Mesh;
@@ -1054,12 +1136,13 @@ return lerp(float3(1, 0.62, 0.05) * Glow, float3(0.02, 0.01, 0), smoothstep(0.42
 	enum class EVan : uint8 { Hackney, Traffic, Simple, Police };
 
 	// As in the Last Call Cabs picture: a boxy van that flies, 5.2 m long, 2.4 m wide and 1.9 m high. It faces +x.
-	UStaticMesh* MakeVan(const FString& Path, EVan Kind, const FVanMaterials& M)
+	UStaticMesh* MakeVan(const FString& Path, EVan Kind, const FVanMaterials& M, const FVector& Size = CabSize)
 	{
 		const bool bHackney = Kind == EVan::Hackney;
 		const bool bSimple = Kind == EVan::Simple;
 		FMeshMaker Mesh;
-		Mesh.UseSlot(M.Paint); // Slot 0, so that the game can change the colour
+		Mesh.Stretch = Size / CabSize;
+		Mesh.UseSlot(M.Paint);
 
 		// The lower body, with a long flat bonnet, then the roof
 		Loft(Mesh, {{-2.5, -0.42, 0.10, 0.92, 0.95}, {-2.38, -0.52, 0.18, 1.02, 1.04}, {0.95, -0.52, 0.17, 1.04, 1.04}, {1.2, -0.5, 0.13, 1.04, 1.0}, {2.38, -0.44, -0.02, 1.0, 0.94}, {2.46, -0.36, -0.08, 0.96, 0.9}}, 0.05);
@@ -1239,9 +1322,50 @@ return lerp(float3(1, 0.62, 0.05) * Glow, float3(0.02, 0.01, 0), smoothstep(0.42
 			return P;
 		});
 	}
+
+	// ---- Vehicles from files ----
+
+	// One vehicle from its file, or null if the file cannot be read. Everything gets its colour from the
+	// file. Height is how much of it is below the middle.
+	UStaticMesh* MakeModel(const FString& File, const TCHAR* Name, bool bSimple, UMaterial* Vehicle, UMaterialInterface* Sign, double Height, double Glow, TFunctionRef<void(UObject*)> Keep)
+	{
+		FGlbModel Model;
+		FString Error;
+		if (!ReadGlb(File, Model, Error))
+		{
+			UE_LOG(LogCabGenerate, Error, TEXT("CabTest error: %s"), *Error);
+			return nullptr;
+		}
+		FMeshMaker Mesh;
+		for (const FGlbPart& Part : Model.Parts)
+		{
+			// The game writes on the roof sign. The models leave it blank
+			const bool bSign = Part.Material == TEXT("glow_sign");
+			UMaterialInterface* Material = Sign;
+			if (!bSign)
+			{
+				FFinish Finish;
+				Finish.Colour = Part.Colour;
+				// The packs are not equally bright. A stronger lamp would turn white and lose its colour
+				constexpr float Most = 8;
+				Finish.Glow = Part.Glow * float(Glow);
+				Finish.Glow *= Most / FMath::Max(Most, Finish.Glow.GetMax());
+				Finish.Rough = Part.Rough;
+				Finish.Metal = Part.Metal;
+				Finish.bPainted = Part.Material == TEXT("paint_main");
+				auto* Own = VehicleInstance(LookPath(FString::Printf(TEXT("MI_%s%s_%s"), Name, bSimple ? TEXT("_simple") : TEXT(""), *Part.Material)), Vehicle, Finish);
+				Keep(Own);
+				Material = Own;
+			}
+			Mesh.UseSlot(Material);
+			Mesh.Model(Part, -Height / 2, bSign);
+		}
+		UE_LOG(LogCabGenerate, Display, TEXT("%s%s: %d triangles"), Name, bSimple ? TEXT(" from far away") : TEXT(""), Mesh.Triangles());
+		return Mesh.Finish(VehiclePath(Name, bSimple));
+	}
 }
 
-bool MakeLookAssets(const FString& Pictures, int32 Seed, int32 TextureSize, int32 TowerLayers, UMaterial* City, UMaterial* Plain, TFunctionRef<void(UObject*)> KeepAsset)
+bool MakeLookAssets(const FString& Pictures, const FString& Vehicles, double VehicleGlow, int32 Seed, int32 TextureSize, int32 TowerLayers, UMaterial* City, UMaterial* Plain, UMaterial* Vehicle, TFunctionRef<void(UObject*)> KeepAsset)
 {
 	const auto Keep = [&](auto* Asset) { KeepAsset(Asset); return Asset; };
 	const auto KeepTextures = [&](const FTextures& T) { Keep(T.Colour); Keep(T.Normal); Keep(T.Surface); return T; };
@@ -1262,8 +1386,8 @@ bool MakeLookAssets(const FString& Pictures, int32 Seed, int32 TextureSize, int3
 	const FLook High = LookFor(0, TowerLayers - 1, TowerLayers, Random);
 	constexpr float WindowGlow = 5;
 	FDetailMaterials Detail;
-	Detail.Wall = Keep(TexturedInstance(LookPath(TEXT("MI_DetailLow")), City, KeepTextures(MakeTowerTextures(TEXT("DetailLow"), TextureSize, Mix(Seed + 502), Low)), WindowGlow));
-	Keep(TexturedInstance(LookPath(TEXT("MI_DetailHigh")), City, KeepTextures(MakeTowerTextures(TEXT("DetailHigh"), TextureSize, Mix(Seed + 503), High)), WindowGlow));
+	Detail.Wall = Keep(TexturedInstance(LookPath(TEXT("MI_DetailLow")), City, KeepTextures(MakeTowerTextures(TEXT("DetailLow"), TextureSize, Mix(Seed + 502), Low)), WindowGlow, 2));
+	Keep(TexturedInstance(LookPath(TEXT("MI_DetailHigh")), City, KeepTextures(MakeTowerTextures(TEXT("DetailHigh"), TextureSize, Mix(Seed + 503), High)), WindowGlow, 2));
 	Detail.Lamp = Colour(TEXT("MI_Lamp"), FLinearColor(1, 0.6f, 0.22f), 0.4f, 0, 12);
 	Detail.Back = Colour(TEXT("MI_BackLight"), FLinearColor(1, 0.42f, 0.12f), 0.6f, 0, 2.5f);
 	Detail.Cloth[0] = Colour(TEXT("MI_Cloth0"), FLinearColor(0.35f, 0.05f, 0.05f), 0.9f, 0, 0);
@@ -1285,6 +1409,8 @@ bool MakeLookAssets(const FString& Pictures, int32 Seed, int32 TextureSize, int3
 	UMaterialInterface* Metal = Colour(TEXT("MI_Frame"), FLinearColor(0.035f, 0.036f, 0.04f), 0.45f, 0.7f, 0);
 	Keep(MakeAdvert(TEXT("SM_Board"), Keep(MakeBoardMaterial(Boards, Words)), Metal, 0.6, 3.6));
 	Keep(MakeAdvert(TEXT("SM_Sign"), Keep(MakeSignMaterial(Words)), Metal, 0.3, 3.6));
+	Keep(MakeBar(Keep(MakeMarkerMaterial())));
+	Keep(MakeCard(TEXT("SM_MarkerSign"), Keep(MakeMarkerSignMaterial(Words))));
 	Keep(MakeCard(TEXT("SM_Halo"), Keep(MakeHaloMaterial())));
 	Keep(MakeBeam(Keep(MakeBeamMaterial())));
 
@@ -1320,12 +1446,50 @@ bool MakeLookAssets(const FString& Pictures, int32 Seed, int32 TextureSize, int3
 	Van.Blue = Colour(TEXT("MI_VanBlue"), FLinearColor(0.02f, 0.12f, 1), 0.3f, 0, 30);
 	Van.Teal = Colour(TEXT("MI_VanTeal"), FLinearColor(0.01f, 0.8f, 0.62f), 0.3f, 0, 5);
 	Van.Sign = Keep(MakeRoofSignMaterial(Words));
-	Keep(MakeVan(LookPath(TEXT("SM_Hackney")), EVan::Hackney, Van));
+	UMaterialInterface* Yellow = Van.Paint;
 	Van.Paint = Colour(TEXT("MI_PolicePaint"), FLinearColor(0.02f, 0.05f, 0.2f), 0.25f, 0.4f, 0);
 	Keep(MakeVan(LookPath(TEXT("SM_Police")), EVan::Police, Van));
-	Van.Paint = Colour(TEXT("MI_VanPaint"), FLinearColor(0.3f, 0.3f, 0.3f), 0.3f, 0.4f, 0);
+	FFinish Painted;
+	Painted.Colour = Paints[0]; // For one that gets no paint from the game
+	Painted.Rough = 0.3;
+	Painted.Metal = 0.4;
+	Painted.bPainted = true;
+	UMaterialInterface* AnyPaint = Keep(VehicleInstance(LookPath(TEXT("MI_VanPaint")), Vehicle, Painted));
+	Van.Paint = AnyPaint;
 	Keep(MakeVan(LookPath(TEXT("SM_Van")), EVan::Traffic, Van));
 	Keep(MakeVan(LookPath(TEXT("SM_VanSimple")), EVan::Simple, Van));
+
+	// The rest have models. Without its file, a vehicle is one of the shapes above at its own size
+	int32 Models = 0;
+	int32 Missing = 0;
+	for (int32 Kind = int32(EVehicle::Cab); Kind < VehicleCount; ++Kind)
+	{
+		const FVehicleInfo& Info = VehicleInfo(EVehicle(Kind));
+		const bool bCab = EVehicle(Kind) == EVehicle::Cab;
+		Van.Paint = bCab ? Yellow : AnyPaint;
+		for (const bool bSimple : {false, true})
+		{
+			const FString File = Vehicles.IsEmpty() ? FString() : VehicleFile(EVehicle(Kind), bSimple, Vehicles);
+			if (!File.IsEmpty() && FPaths::FileExists(File))
+			{
+				UStaticMesh* Mesh = MakeModel(File, Info.Name, bSimple, Vehicle, Van.Sign, Info.Size.Z, VehicleGlow, KeepAsset);
+				if (!Mesh)
+				{
+					return false;
+				}
+				Keep(Mesh);
+				++Models;
+				continue;
+			}
+			if (!File.IsEmpty())
+			{
+				UE_LOG(LogCabGenerate, Warning, TEXT("There is no %s, so a simple shape is used"), *FPaths::GetCleanFilename(File));
+				++Missing;
+			}
+			Keep(MakeVan(VehiclePath(Info.Name, bSimple), bSimple ? EVan::Simple : bCab ? EVan::Hackney : EVan::Traffic, Van, Info.Size));
+		}
+	}
+	UE_LOG(LogCabGenerate, Display, TEXT("CabTest vehicles: %d models, %d of their files missing"), Models, Missing);
 	return true;
 }
 

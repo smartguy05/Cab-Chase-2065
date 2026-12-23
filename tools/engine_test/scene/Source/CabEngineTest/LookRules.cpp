@@ -1,6 +1,7 @@
 #include "LookRules.h"
 
 #include "Chance.h"
+#include "Lanes.h"
 
 namespace CabTest
 {
@@ -51,6 +52,88 @@ namespace CabTest
 			}
 		}
 
+		// ---- Walkways and cables ----
+
+		// Where links may be. Billboards and signs keep clear of all of these, even of those that LinksIn
+		// leaves out, so that nothing on the walls moves when a giant gets a new way.
+		TArray<FLink> LinkPlaces(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look)
+		{
+			constexpr double Clear = 0.4; // From the simple cars above and below. LinksIn makes room for higher ones
+			constexpr double WalkwayHeight = 3;
+			constexpr double Margin = 8; // From the corners of both towers
+			const double Room = LaneLevelGap - CabSize.Z - 2 * Clear;
+
+			TArray<FLink> Links;
+			const TArray<FTower> Own = TowersIn(Block, Settings);
+			const double Low = Block.Z * Settings.BlockSize.Z;
+			if (Own.IsEmpty() || Look.LinksMost == 0 || LayerAt(Low, Look) == ELayer::Halo)
+			{
+				return Links;
+			}
+			const double LowestGap = FirstLaneLevel + CabSize.Z / 2 + Clear;
+			const int32 FirstGap = FMath::CeilToInt32((Low - LowestGap) / LaneLevelGap);
+			const int32 Gaps = FMath::FloorToInt32((Low + Settings.BlockSize.Z - Room - LowestGap) / LaneLevelGap) - FirstGap + 1;
+			for (int32 Axis = 0; Axis < 2; ++Axis)
+			{
+				const int32 Side = 1 - Axis;
+				const TArray<FTower> Next = TowersIn({Block.X + Side, Block.Y + Axis, Block.Z}, Settings);
+				for (int32 I = 0; I < Look.LinksMost; ++I)
+				{
+					// Each has its own part of the block's height.
+					FChance Chance({Settings.Seed, 13, Block.X, Block.Y, Block.Z, Axis, I});
+					const double Luck = Chance.Next();
+					const int32 Gap = FirstGap + FMath::FloorToInt32((I + Chance.Next()) * Gaps / Look.LinksMost);
+					FLink Link;
+					Link.bCable = Chance.Next() < 0.5;
+					const double HalfWidth = Link.bCable ? 0.3 : Chance.Between(1, 3);
+					const double Place = Chance.Next();
+					const double Bottom = LowestGap + Gap * LaneLevelGap;
+					const double Top = Bottom + (Link.bCable ? Room : WalkwayHeight);
+					const ELayer Layer = LayerAt(Top, Look);
+					if (Luck >= (Layer < ELayer::Glassline ? Look.LinksChance : Layer == ELayer::Glassline ? Look.GlasslineLinks : 0))
+					{
+						continue;
+					}
+
+					// Both ends must meet one whole piece of a tower.
+					const auto Beside = [&](const FTower& Tower) { return Tower.Centre.Z - Tower.Size.Z / 2 <= Bottom && Tower.Centre.Z + Tower.Size.Z / 2 >= Top; };
+					const FTower* Start = Own.FindByPredicate(Beside);
+					const FTower* End = Next.FindByPredicate(Beside);
+					if (!Start || !End)
+					{
+						continue;
+					}
+					const FBox A = BoxOf(*Start);
+					const FBox B = BoxOf(*End);
+					const double From = FMath::Max(A.Min[Side], B.Min[Side]) + Margin + HalfWidth;
+					const double To = FMath::Min(A.Max[Side], B.Max[Side]) - Margin - HalfWidth;
+					if (From > To)
+					{
+						continue;
+					}
+					Link.From[Axis] = A.Max[Axis];
+					Link.To[Axis] = B.Min[Axis];
+					Link.From[Side] = Link.To[Side] = FMath::Lerp(From, To, Place);
+					Link.From.Z = Link.To.Z = Link.bCable ? Top : Bottom; // A cable hangs down from its ends
+					FVector Half = FVector::ZeroVector;
+					Half[Side] = HalfWidth;
+					Link.Box = FBox(FVector(Link.From.X, Link.From.Y, Bottom) - Half, FVector(Link.To.X, Link.To.Y, Top) + Half);
+					if (!InShaft(Link.Box, Settings) && !NearAFlight(Link.Box, Settings.TowerClearanceMin, Settings))
+					{
+						Links.Add(Link);
+					}
+				}
+			}
+			return Links;
+		}
+
+		// The shape of a place is chosen first, as if there were nine pictures: five wide and four tall. So
+		// new pictures never move a board. ChoosePictures gives each place its business.
+		constexpr int32 ShapeCount = 9;
+		constexpr double Tall = 2.0 / 3;
+		constexpr double Broad = 1.5;
+		double ShapeOf(int32 Place) { return Place == 0 || Place == 2 || Place == 3 || Place == 5 ? Tall : Broad; }
+
 		// The space for adverts in one block: its towers, what is in the way, and what is taken already.
 		struct FWalls
 		{
@@ -76,9 +159,9 @@ namespace CabTest
 				if (!Towers.IsEmpty())
 				{
 					// The links that end here belong to the blocks to the west and the south.
-					Links = LinksIn(At, S, L);
-					Links.Append(LinksIn({At.X - 1, At.Y, At.Z}, S, L));
-					Links.Append(LinksIn({At.X, At.Y - 1, At.Z}, S, L));
+					Links = LinkPlaces(At, S, L);
+					Links.Append(LinkPlaces({At.X - 1, At.Y, At.Z}, S, L));
+					Links.Append(LinkPlaces({At.X, At.Y - 1, At.Z}, S, L));
 				}
 			}
 
@@ -159,7 +242,7 @@ namespace CabTest
 				for (int32 Try = 0; Try < Tries; ++Try)
 				{
 					FBoard Board;
-					Board.Picture = int32(Chance.Next() * PictureCount);
+					Board.Picture = int32(Chance.Next() * ShapeCount);
 					const FVector2D Wide = Size(Board.Picture);
 					const double Across = Chance.Next();
 					const double Up = Chance.Next();
@@ -195,11 +278,11 @@ namespace CabTest
 				{
 					// The giants of the Gorge go first, while there is room.
 					FBoard Giant;
-					Giant.Picture = int32(Chance.Next() * PictureCount);
+					Giant.Picture = int32(Chance.Next() * ShapeCount);
 					const double Height = Chance.Between(Look.GiantMin, Look.GiantMax);
 					const double Across = Chance.Next();
 					const double Up = Chance.Next();
-					if (Place(Wall, Height * PictureList[Giant.Picture].Shape, Height, Thickness, Across, Up, Giant) && InGorge(Giant.Box.GetCenter(), Look))
+					if (Place(Wall, Height * ShapeOf(Giant.Picture), Height, Thickness, Across, Up, Giant) && InGorge(Giant.Box.GetCenter(), Look))
 					{
 						Break(Giant, Look.GorgeAdverts, Chance);
 						Boards.Add(Giant);
@@ -209,7 +292,7 @@ namespace CabTest
 				{
 					// Most are small.
 					const double Height = FMath::Lerp(Look.BoardMin, Look.BoardMax, FMath::Square(Chance.Next()));
-					return FVector2D(Height * PictureList[Picture].Shape, Height);
+					return FVector2D(Height * ShapeOf(Picture), Height);
 				});
 			}
 
@@ -230,10 +313,62 @@ namespace CabTest
 		};
 	}
 
+	namespace
+	{
+		constexpr double Neighbours = 20.1; // Boards this near may not show the same business
+
+		TArray<FBoard> PlacedBoards(const FBlock& Block, const FSettings& S, const FLookSettings& L)
+		{
+			FWalls Walls(Block, S, L);
+			Walls.AddBoards(Block, S);
+			return MoveTemp(Walls.Boards);
+		}
+
+		// Picture is still the place's shape when this is called. A place never has as many neighbours of
+		// its shape as there are pictures of that shape, so there is always one left.
+		void ChoosePictures(TArray<FBoard>& Boards, const TArray<FBoard>& Others, const FBlock& Block, const FSettings& S)
+		{
+			FChance Chance({S.Seed, 14, Block.X, Block.Y, Block.Z});
+			for (int32 I = 0; I < Boards.Num(); ++I)
+			{
+				FBoard& Board = Boards[I];
+				uint32 Taken = 0;
+				const auto Look = [&](const FBoard& Other)
+				{
+					if (Other.Facing == Board.Facing && FVector::Max(FVector::Max(Other.Box.Min - Board.Box.Max, Board.Box.Min - Other.Box.Max), FVector::ZeroVector).SizeSquared() <= FMath::Square(Neighbours))
+					{
+						Taken |= 1u << Other.Picture;
+					}
+				};
+				for (int32 J = 0; J < I; ++J)
+				{
+					Look(Boards[J]);
+				}
+				for (const FBoard& Other : Others)
+				{
+					Look(Other);
+				}
+				const double Shape = ShapeOf(Board.Picture);
+				const int32 First = int32(Chance.Next() * PictureCount);
+				int32 Free = INDEX_NONE, Same = INDEX_NONE;
+				for (int32 Step = 0; Step < PictureCount && Free == INDEX_NONE; ++Step)
+				{
+					const int32 Picture = (First + Step * 7) % PictureCount; // 7 mixes the tall and the wide ones
+					if (PictureList[Picture].Shape == Shape)
+					{
+						Same = Picture;
+						Free = Taken & 1u << Picture ? Free : Picture;
+					}
+				}
+				Board.Picture = Free != INDEX_NONE ? Free : Same;
+			}
+		}
+	}
+
 	bool LoadLookSettings(const FString& Path, FLookSettings& Out, FString& Error)
 	{
 		FLookSettings L;
-		const FNumberKey Keys[] = {
+		TArray<FNumberKey> Keys = {
 			{TEXT("floor_height_m"), &L.FloorHeight, nullptr, 1, 100},
 			{TEXT("sump_top_floor"), &L.SumpTopFloor, nullptr, 0, 10000},
 			{TEXT("shade_top_floor"), &L.ShadeTopFloor, nullptr, 0, 10000},
@@ -289,7 +424,28 @@ namespace CabTest
 			{TEXT("searchlight_sweep_s"), &L.SearchlightTime, nullptr, 0.1, 3600},
 			{TEXT("headlight_m"), &L.Headlight, nullptr, 0, 10000},
 			{TEXT("headlight_smog_m"), &L.HeadlightSmog, nullptr, 0, 10000},
+			{TEXT("marker_edge_every_m"), &L.MarkerEdgeEvery, nullptr, 5, 1000},
+			{TEXT("marker_arrow_every_m"), &L.MarkerArrowEvery, nullptr, 5, 1000},
+			{TEXT("marker_sign_before_m"), &L.MarkerSignBefore, nullptr, 0, 1000},
+			{TEXT("marker_fade_in_m"), &L.MarkerFadeIn, nullptr, 10, 10000},
+			{TEXT("marker_pulse_s"), &L.MarkerPulse, nullptr, 0.1, 60},
+			{TEXT("marker_every_levels"), nullptr, &L.MarkerLevels, 1, 100},
 		};
+		const TCHAR* const MarkerNames[4][5] = {
+			{TEXT("shade_markers_dead"), TEXT("shade_markers_flicker"), TEXT("shade_markers_crooked"), TEXT("shade_markers_glow"), TEXT("shade_markers_width_m")},
+			{TEXT("middles_markers_dead"), TEXT("middles_markers_flicker"), TEXT("middles_markers_crooked"), TEXT("middles_markers_glow"), TEXT("middles_markers_width_m")},
+			{TEXT("glassline_markers_dead"), TEXT("glassline_markers_flicker"), TEXT("glassline_markers_crooked"), TEXT("glassline_markers_glow"), TEXT("glassline_markers_width_m")},
+			{TEXT("halo_markers_dead"), TEXT("halo_markers_flicker"), TEXT("halo_markers_crooked"), TEXT("halo_markers_glow"), TEXT("halo_markers_width_m")},
+		};
+		for (int32 Layer = 0; Layer < 4; ++Layer)
+		{
+			FMarkerState& State = L.Markers[Layer];
+			Keys.Add({MarkerNames[Layer][0], &State.Dead, nullptr, 0, 1});
+			Keys.Add({MarkerNames[Layer][1], &State.Flicker, nullptr, 0, 1});
+			Keys.Add({MarkerNames[Layer][2], &State.Crooked, nullptr, 0, 1});
+			Keys.Add({MarkerNames[Layer][3], &State.Glow, nullptr, 0, 1});
+			Keys.Add({MarkerNames[Layer][4], &State.Width, nullptr, 0.01, 0.3});
+		}
 		if (!ReadNumbers(Path, Keys, Error))
 		{
 			return false;
@@ -413,9 +569,28 @@ namespace CabTest
 
 	TArray<FBoard> BoardsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look)
 	{
-		FWalls Walls(Block, Settings, Look);
-		Walls.AddBoards(Block, Settings);
-		return MoveTemp(Walls.Boards);
+		// Blocks of even height choose first, and those between them keep clear of what these chose. Only
+		// the blocks above and below can have a board near one of these that faces the same way.
+		TArray<FBoard> Others;
+		if (Block.Z % 2 != 0)
+		{
+			const double Low = Block.Z * Settings.BlockSize.Z;
+			for (const int32 Step : {-1, 1})
+			{
+				TArray<FBoard> Next = PlacedBoards({Block.X, Block.Y, Block.Z + Step}, Settings, Look);
+				ChoosePictures(Next, {}, {Block.X, Block.Y, Block.Z + Step}, Settings);
+				for (const FBoard& Board : Next)
+				{
+					if (Step < 0 ? Board.Box.Max.Z > Low - Neighbours : Board.Box.Min.Z < Low + Settings.BlockSize.Z + Neighbours)
+					{
+						Others.Add(Board);
+					}
+				}
+			}
+		}
+		TArray<FBoard> Boards = PlacedBoards(Block, Settings, Look);
+		ChoosePictures(Boards, Others, Block, Settings);
+		return Boards;
 	}
 
 	TArray<FBoard> SignsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look)
@@ -452,78 +627,26 @@ namespace CabTest
 		const double Floor = Height / Look.FloorHeight;
 		return FMath::GetMappedRangeValueClamped(FVector2D(Look.SumpTopFloor, Look.ShadeTopFloor), FVector2D(Look.HeadlightSmog, Look.Headlight), Floor);
 	}
-
 	// ---- Walkways and cables ----
 
 	TArray<FLink> LinksIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look)
 	{
-		// They hang between two levels of traffic, clear of the cars above and below.
-		constexpr double Clear = 0.4;
-		constexpr double WalkwayHeight = 3;
-		constexpr double Margin = 8; // From the corners of both towers
-		const double Room = LaneLevelGap - CabSize.Z - 2 * Clear;
+		// In the middle between two levels of traffic, clear of the highest vehicles of both.
+		constexpr double WalkwayHeight = 2.85;
+		const double Clear = Lanes::LargestVehicle().Z / 2 + 0.08;
+		const double Raise = Clear - (CabSize.Z / 2 + 0.4); // From LinkPlaces. Adverts stay 0.5 m away from there, so there is room
 
-		TArray<FLink> Links;
-		const TArray<FTower> Own = TowersIn(Block, Settings);
-		const double Low = Block.Z * Settings.BlockSize.Z;
-		if (Own.IsEmpty() || Look.LinksMost == 0 || LayerAt(Low, Look) == ELayer::Halo)
+		TArray<FLink> Links = LinkPlaces(Block, Settings, Look);
+		for (FLink& Link : Links)
 		{
-			return Links;
+			Link.Box.Min.Z += Raise;
+			Link.Box.Max.Z = Link.Box.Min.Z + (Link.bCable ? LaneLevelGap - 2 * Clear : WalkwayHeight);
+			Link.From.Z = Link.To.Z = Link.bCable ? Link.Box.Max.Z : Link.Box.Min.Z;
 		}
-		const double LowestGap = FirstLaneLevel + CabSize.Z / 2 + Clear;
-		const int32 FirstGap = FMath::CeilToInt32((Low - LowestGap) / LaneLevelGap);
-		const int32 Gaps = FMath::FloorToInt32((Low + Settings.BlockSize.Z - Room - LowestGap) / LaneLevelGap) - FirstGap + 1;
-		for (int32 Axis = 0; Axis < 2; ++Axis)
+		Links.RemoveAll([&](const FLink& Link)
 		{
-			const int32 Side = 1 - Axis;
-			const TArray<FTower> Next = TowersIn({Block.X + Side, Block.Y + Axis, Block.Z}, Settings);
-			for (int32 I = 0; I < Look.LinksMost; ++I)
-			{
-				// Each has its own part of the block's height.
-				FChance Chance({Settings.Seed, 13, Block.X, Block.Y, Block.Z, Axis, I});
-				const double Luck = Chance.Next();
-				const int32 Gap = FirstGap + FMath::FloorToInt32((I + Chance.Next()) * Gaps / Look.LinksMost);
-				FLink Link;
-				Link.bCable = Chance.Next() < 0.5;
-				const double HalfWidth = Link.bCable ? 0.3 : Chance.Between(1, 3);
-				const double Place = Chance.Next();
-				const double Bottom = LowestGap + Gap * LaneLevelGap;
-				const double Top = Bottom + (Link.bCable ? Room : WalkwayHeight);
-				const ELayer Layer = LayerAt(Top, Look);
-				if (Luck >= (Layer < ELayer::Glassline ? Look.LinksChance : Layer == ELayer::Glassline ? Look.GlasslineLinks : 0))
-				{
-					continue;
-				}
-
-				// Both ends must meet one whole piece of a tower.
-				const auto Beside = [&](const FTower& Tower) { return Tower.Centre.Z - Tower.Size.Z / 2 <= Bottom && Tower.Centre.Z + Tower.Size.Z / 2 >= Top; };
-				const FTower* Start = Own.FindByPredicate(Beside);
-				const FTower* End = Next.FindByPredicate(Beside);
-				if (!Start || !End)
-				{
-					continue;
-				}
-				const FBox A = BoxOf(*Start);
-				const FBox B = BoxOf(*End);
-				const double From = FMath::Max(A.Min[Side], B.Min[Side]) + Margin + HalfWidth;
-				const double To = FMath::Min(A.Max[Side], B.Max[Side]) - Margin - HalfWidth;
-				if (From > To)
-				{
-					continue;
-				}
-				Link.From[Axis] = A.Max[Axis];
-				Link.To[Axis] = B.Min[Axis];
-				Link.From[Side] = Link.To[Side] = FMath::Lerp(From, To, Place);
-				Link.From.Z = Link.To.Z = Link.bCable ? Top : Bottom; // A cable hangs down from its ends
-				FVector Half = FVector::ZeroVector;
-				Half[Side] = HalfWidth;
-				Link.Box = FBox(FVector(Link.From.X, Link.From.Y, Bottom) - Half, FVector(Link.To.X, Link.To.Y, Top) + Half);
-				if (!InShaft(Link.Box, Settings) && !NearAFlight(Link.Box, Settings.TowerClearanceMin, Settings))
-				{
-					Links.Add(Link);
-				}
-			}
-		}
+			return Lanes::InGiantsAir(Link.Box, Settings) || NearAFlight(Link.Box, Settings.TowerClearanceMin, Settings);
+		});
 		return Links;
 	}
 }

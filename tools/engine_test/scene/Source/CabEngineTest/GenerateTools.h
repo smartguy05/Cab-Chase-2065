@@ -9,15 +9,22 @@
 #include "Engine/Texture2D.h"
 #include "MaterialEditingLibrary.h"
 #include "Materials/Material.h"
+#include "GlbFile.h"
+#include "Materials/MaterialExpressionCollectionParameter.h"
 #include "Materials/MaterialExpressionComponentMask.h"
+#include "Materials/MaterialExpressionCustom.h"
 #include "Materials/MaterialExpressionLinearInterpolate.h"
 #include "Materials/MaterialExpressionMultiply.h"
+#include "Materials/MaterialExpressionPerInstanceCustomData.h"
 #include "Materials/MaterialExpressionPixelNormalWS.h"
 #include "Materials/MaterialExpressionSaturate.h"
 #include "Materials/MaterialExpressionScalarParameter.h"
+#include "Materials/MaterialExpressionTextureCoordinate.h"
 #include "Materials/MaterialExpressionTextureSampleParameter2D.h"
 #include "Materials/MaterialExpressionVectorParameter.h"
+#include "Materials/MaterialExpressionVertexColor.h"
 #include "Materials/MaterialInstanceConstant.h"
+#include "Materials/MaterialParameterCollection.h"
 #include "MeshDescription.h"
 #include "Misc/Crc.h"
 #include "Misc/PackageName.h"
@@ -345,6 +352,38 @@ namespace CabGenerate
 		return Result;
 	}
 
+	struct FFrom
+	{
+		const TCHAR* Name;
+		UMaterialExpression* Node;
+	};
+
+	// Shader code with named inputs.
+	inline UMaterialExpressionCustom* Code(UMaterial* M, ECustomMaterialOutputType Type, const FString& Text, std::initializer_list<FFrom> Inputs)
+	{
+		auto* Result = Node<UMaterialExpressionCustom>(M);
+		Result->Code = Text;
+		Result->OutputType = Type;
+		Result->Inputs.Reset();
+		for (const FFrom& From : Inputs)
+		{
+			FCustomInput& Input = Result->Inputs.AddDefaulted_GetRef();
+			Input.InputName = From.Name;
+			Input.Input.Connect(0, From.Node);
+		}
+		Result->RebuildOutputs();
+		return Result;
+	}
+
+	// A number that each instance of a mesh has for itself.
+	inline UMaterialExpression* Own(UMaterial* M, int32 Index, float Default = 0)
+	{
+		auto* Result = Node<UMaterialExpressionPerInstanceCustomData>(M);
+		Result->DataIndex = Index;
+		Result->ConstDefaultValue = Default;
+		return Result;
+	}
+
 	inline void Finish(UMaterial* Material)
 	{
 		UMaterialEditingLibrary::SetBaseMaterialUsage(Material, MATUSAGE_Nanite);
@@ -352,8 +391,19 @@ namespace CabGenerate
 		UMaterialEditingLibrary::RecompileMaterial(Material);
 	}
 
+	// A number that the game can change for every material that uses it.
+	inline UMaterialExpression* Shared(UMaterial* M, UMaterialParameterCollection* From, const TCHAR* Name)
+	{
+		auto* Result = Node<UMaterialExpressionCollectionParameter>(M);
+		Result->Collection = From;
+		Result->ParameterName = Name;
+		Result->ParameterId = From->GetParameterId(Name);
+		return Result;
+	}
+
 	// Towers and the ground: textures, glowing windows, and flat tops that hold rain.
-	inline UMaterial* MakeCityMaterial(const FTextures& Default)
+	// Light gives the pipes, ledges and railings a little light of their own: see trim_light in scene.json.
+	inline UMaterial* MakeCityMaterial(const FTextures& Default, UMaterialParameterCollection* Light)
 	{
 		UMaterial* M = NewAsset<UMaterial>(AssetPath(TEXT("Materials"), TEXT("M_City")));
 		const auto Sample = [&](const TCHAR* Name, UTexture2D* Texture, EMaterialSamplerType Type)
@@ -380,10 +430,57 @@ namespace CabGenerate
 		Join(Blend(M, Surface, TEXT("R"), 0.05f, Wet), TEXT(""), MP_Roughness);
 		Join(Surface, TEXT("G"), MP_Metallic);
 		Join(Normal, TEXT("RGB"), MP_Normal);
-		Join(Times(M, Times(M, Colour, TEXT("RGB"), Surface, TEXT("B")), TEXT(""), Number(M, TEXT("Glow"), 6), TEXT("")), TEXT(""), MP_EmissiveColor);
+		auto* Windows = Times(M, Times(M, Colour, TEXT("RGB"), Surface, TEXT("B")), TEXT(""), Number(M, TEXT("Glow"), 6), TEXT(""));
+		auto* TrimLight = Shared(M, Light, TEXT("TrimLight"));
+		// The lowest row of the texture holds the trim. Trim is 0 where the texture is not such a set of
+		// pictures, 1 for the towers, and 2 to light walls a little as well.
+		Join(Code(M, CMOT_Float3, TEXT("return Windows + Colour * TrimLight * saturate(Trim * step(0.75, frac(UV.y)) + 0.15 * saturate(Trim - 1));"),
+			{{TEXT("Windows"), Windows}, {TEXT("Colour"), Colour}, {TEXT("TrimLight"), TrimLight}, {TEXT("Trim"), Number(M, TEXT("Trim"), 0)}, {TEXT("UV"), Node<UMaterialExpressionTextureCoordinate>(M)}}), TEXT(""), MP_EmissiveColor);
 		Finish(M);
 		return M;
 	}
+
+	// Two numbers that the game can change for every tower and every vehicle at once. 0 until it does.
+	inline UMaterialParameterCollection* MakeLight()
+	{
+		auto* Light = NewAsset<UMaterialParameterCollection>(LightPath());
+		for (const TCHAR* Name : {TEXT("TrimLight"), TEXT("VehicleLight")})
+		{
+			FCollectionScalarParameter Part;
+			Part.ParameterName = Name;
+			Part.DefaultValue = 0;
+			Part.Id = FGuid(0x43616254, 0x72696d4c, 0x69676874, Light->ScalarParameters.Num() + 1); // Always the same, so that every run makes the same set
+			Light->ScalarParameters.Add(Part);
+		}
+		Light->PostEditChange();
+		return Light;
+	}
+
+	// Every part of a vehicle: its own colour, times what is painted on the corners of the model. Where
+	// Painted is 1, each vehicle can have its own paint: see PaintData.
+	inline UMaterial* MakeVehicleMaterial(UMaterialParameterCollection* Light)
+	{
+		UMaterial* M = NewAsset<UMaterial>(AssetPath(TEXT("Materials"), TEXT("M_Vehicle")));
+		auto* Colour = Code(M, CMOT_Float3, TEXT("return lerp(Colour.rgb * Corner.rgb, float3(R, G, B), Part * Painted);"),
+			{{TEXT("Colour"), Vector(M, TEXT("Colour"), FLinearColor(0.5f, 0.5f, 0.5f))}, {TEXT("Corner"), Node<UMaterialExpressionVertexColor>(M)},
+			{TEXT("R"), Own(M, 0)}, {TEXT("G"), Own(M, 1)}, {TEXT("B"), Own(M, 2)}, {TEXT("Part"), Own(M, 3)}, {TEXT("Painted"), Number(M, TEXT("Painted"), 0)}});
+		Join(Colour, TEXT(""), MP_BaseColor);
+		Join(Number(M, TEXT("Rough"), 0.25f), TEXT(""), MP_Roughness);
+		Join(Number(M, TEXT("Metal"), 0), TEXT(""), MP_Metallic);
+		// A little light of its own, so that a vehicle is not only a black shape against the city
+		Join(Code(M, CMOT_Float3, TEXT("return Glow.rgb + Colour * Light;"), {{TEXT("Glow"), Vector(M, TEXT("Glow"), FLinearColor::Black)}, {TEXT("Colour"), Colour}, {TEXT("Light"), Shared(M, Light, TEXT("VehicleLight"))}}), TEXT(""), MP_EmissiveColor);
+		Finish(M);
+		return M;
+	}
+
+	struct FFinish
+	{
+		FLinearColor Colour = FLinearColor::White;
+		FLinearColor Glow = FLinearColor::Black;
+		double Rough = 0.5;
+		double Metal = 0;
+		bool bPainted = false;
+	};
 
 	// Cars, signs and lamps: one colour each.
 	inline UMaterial* MakePlainMaterial()
@@ -405,13 +502,26 @@ namespace CabGenerate
 		return Result;
 	}
 
-	inline UMaterialInstanceConstant* TexturedInstance(const FString& Path, UMaterial* Parent, const FTextures& T, float Glow)
+	inline UMaterialInstanceConstant* VehicleInstance(const FString& Path, UMaterial* Parent, const FFinish& F)
+	{
+		auto* Result = Instance(Path, Parent);
+		UMaterialEditingLibrary::SetMaterialInstanceVectorParameterValue(Result, TEXT("Colour"), F.Colour);
+		UMaterialEditingLibrary::SetMaterialInstanceVectorParameterValue(Result, TEXT("Glow"), F.Glow);
+		UMaterialEditingLibrary::SetMaterialInstanceScalarParameterValue(Result, TEXT("Rough"), float(F.Rough));
+		UMaterialEditingLibrary::SetMaterialInstanceScalarParameterValue(Result, TEXT("Metal"), float(F.Metal));
+		UMaterialEditingLibrary::SetMaterialInstanceScalarParameterValue(Result, TEXT("Painted"), F.bPainted ? 1 : 0);
+		UMaterialEditingLibrary::UpdateMaterialInstance(Result);
+		return Result;
+	}
+
+	inline UMaterialInstanceConstant* TexturedInstance(const FString& Path, UMaterial* Parent, const FTextures& T, float Glow, float Trim = 0)
 	{
 		auto* Result = Instance(Path, Parent);
 		UMaterialEditingLibrary::SetMaterialInstanceTextureParameterValue(Result, TEXT("Colour"), T.Colour);
 		UMaterialEditingLibrary::SetMaterialInstanceTextureParameterValue(Result, TEXT("Normal"), T.Normal);
 		UMaterialEditingLibrary::SetMaterialInstanceTextureParameterValue(Result, TEXT("Surface"), T.Surface);
 		UMaterialEditingLibrary::SetMaterialInstanceScalarParameterValue(Result, TEXT("Glow"), Glow);
+		UMaterialEditingLibrary::SetMaterialInstanceScalarParameterValue(Result, TEXT("Trim"), Trim);
 		UMaterialEditingLibrary::UpdateMaterialInstance(Result);
 		return Result;
 	}
@@ -448,6 +558,8 @@ namespace CabGenerate
 			Attributes.Register();
 		}
 
+		FVector Stretch = FVector::OneVector; // For everything that is added after this is set
+
 		int32 Triangles() const { return Description.Triangles().Num(); }
 
 		void UseSlot(UMaterialInterface* Material)
@@ -464,8 +576,14 @@ namespace CabGenerate
 
 		// Corners go round the edge, in metres. The order does not matter, because Normals decide which
 		// side is the front.
-		void Quad(const FVector (&Corners)[4], const FVector (&Normals)[4], const FVector2f (&UVs)[4])
+		void Quad(const FVector (&Points)[4], const FVector (&Outs)[4], const FVector2f (&UVs)[4])
 		{
+			FVector Corners[4], Normals[4];
+			for (int32 I = 0; I < 4; ++I)
+			{
+				Corners[I] = Points[I] * Stretch;
+				Normals[I] = Outs[I] / Stretch;
+			}
 			FVertexInstanceID Ids[4];
 			const FVector Along = Corners[1] - Corners[0];
 			const FVector2f AlongUV = UVs[1] - UVs[0];
@@ -496,6 +614,43 @@ namespace CabGenerate
 			const bool bFlip = (Corners[2] - Corners[0]).Cross(Corners[1] - Corners[0]).Dot(Normals[0] + Normals[1] + Normals[2]) < 0;
 			Triangle(Corners, Ids, 0, 1, 2, bFlip);
 			Triangle(Corners, Ids, 0, 2, 3, bFlip);
+		}
+
+		// One material of a model from a file, moved up by Up. With bWords, what faces forwards or back
+		// shows a whole picture, for a roof sign.
+		void Model(const FGlbPart& Part, double Up, bool bWords)
+		{
+			FBox3f Box(Part.Positions);
+			TArray<FVertexInstanceID> Ids;
+			for (int32 I = 0; I < Part.Positions.Num(); ++I)
+			{
+				const FVector3f& P = Part.Positions[I];
+				const FVector3f N = Part.Normals[I].GetSafeNormal(UE_SMALL_NUMBER, FVector3f::UpVector);
+				const FVertexID Vertex = Description.CreateVertex();
+				Attributes.GetVertexPositions()[Vertex] = (P + FVector3f(0, 0, float(Up))) * 100;
+				const FVertexInstanceID Id = Ids.Add_GetRef(Description.CreateVertexInstance(Vertex));
+				Attributes.GetVertexInstanceNormals()[Id] = N;
+				Attributes.GetVertexInstanceTangents()[Id] = N.Cross(FMath::Abs(N.Z) < 0.9f ? FVector3f::UpVector : FVector3f::ForwardVector).GetSafeNormal();
+				Attributes.GetVertexInstanceBinormalSigns()[Id] = 1;
+				// Unreal stores this as it stores a picture, but the shader gets the stored number. So undo that first.
+				Attributes.GetVertexInstanceColors()[Id] = FVector4f(FLinearColor(Part.Colours[I].ToFColor(false)));
+				FVector2f UV(0, 0);
+				if (bWords && FMath::Abs(N.X) > 0.7f)
+				{
+					UV = FVector2f(0.5f - FMath::Sign(N.X) * (P.Y - Box.GetCenter().Y) / Box.GetSize().Y, (Box.Max.Z - P.Z) / Box.GetSize().Z);
+				}
+				Attributes.GetVertexInstanceUVs().Set(Id, 0, UV);
+			}
+			Hash = FCrc::MemCrc32(Part.Positions.GetData(), int32(Part.Positions.NumBytes()), Hash);
+			Hash = FCrc::MemCrc32(Part.Colours.GetData(), int32(Part.Colours.NumBytes()), Hash);
+			for (int32 I = 0; I + 2 < Part.Triangles.Num(); I += 3)
+			{
+				const int32 A = Part.Triangles[I], B = Part.Triangles[I + 1], C = Part.Triangles[I + 2];
+				if ((Part.Positions[B] - Part.Positions[A]).Cross(Part.Positions[C] - Part.Positions[A]).SizeSquared() > 1e-12f)
+				{
+					Description.CreateTriangle(Group, {Ids[A], Ids[B], Ids[C]});
+				}
+			}
 		}
 
 		// Flat, showing part of one of the 16 pictures.
