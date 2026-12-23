@@ -88,6 +88,7 @@
 | D83 | Why does Roe offer a deal at all? | He expects the vote to fail and the Cut to go ahead, and would rather it did not. Until tonight the deal was not the cheaper choice |
 | D84 | Who pays for missions 15, 17 and 18? | Hask, with the coins Dr. Sorrel kept. A whip-round in Father Grin's plate. Nana, with the money she was paid for the key |
 | D85 | Does the plate from mission 6 matter later? | Yes, in mission 17. It comes back full if it was posted, and out of the boot if it was not |
+| D86 | What happens to side jobs that need the old Halo? | They stop at the ending. Oriel, Bram and Ada get [new ones](../story/side-jobs.md#after-the-ending) |
 
 Also settled:
 

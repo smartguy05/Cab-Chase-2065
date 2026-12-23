@@ -234,7 +234,14 @@
  ],
  "stops_playing": {
   "RAD_LEDGER_NEWS_010": "stage:4",
-  "RAD_UNCLE_BAO_013": "stage:4:if:broadcast"
+  "RAD_UNDERSTORY_HOST_025": "stage:4",
+  "RAD_UNCLE_BAO_013": "stage:4:if:broadcast",
+  "RAD_UNDERSTORY_HOST_001": "stage:4:if:broadcast",
+  "ANY_DELL_002": "stage:4:if:trade",
+  "J15_NANA_002": "stage:4:if:broadcast",
+  "ANY_NANA_012": "stage:4:if:broadcast",
+  "ANY_NANA_020": "stage:4:if:trade",
+  "ANY_NANA_025": "stage:4:if:trade"
  },
  "breaks": {
   "songs_between": [

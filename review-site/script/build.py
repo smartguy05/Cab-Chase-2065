@@ -31,6 +31,7 @@ def when(t):
     if not v: return WHEN.get(k) or k.replace('_', ' ').capitalize()
     if k == 'clock': return f'At {v}, once a day'
     if k == 'after_s': return 'After 1 second' if v == '1' else f'After {v} seconds'
+    if t in ('start:if:broadcast', 'start:if:trade'): return when(v)
     if k == 'start' and v: return 'At the start, once, ' + {'if:plate_posted': 'if you posted the plate', 'unless:plate_posted': 'if you kept the plate'}[v]
     if k == 'smooth': return f'After {v} seconds of smooth flying'
     if k == 'heat_level': return f'Heat level {v}'
@@ -50,11 +51,11 @@ def when(t):
     if k == 'event': return 'Later, only if you post the plate'
     if k == 'offer': return f"The offer for “{next(t['title'] for t in jobs['templates'] if t['id'] == v)}”"
     if k == 'quiet': return 'Between missions 13 and 14'
-    if t.endswith(':stage:4'): return f"After the ending. {TRAFFIC[k]}, {districts[v.split(':')[0]]}"
-    if t == 'stage:3': return 'After mission 14'
+    if ':stage:4' in t: a, _, b = t.partition(':stage:4'); return f"{when('stage:4' + b)}. {when(a)}"
+    if t == 'stage:3': return 'After mission 14, until the ending'
     if t.startswith('stage:4'): return {'': 'After either ending', 'if:broadcast': 'After the ending, if you broadcast it', 'if:trade': 'After the ending, if you trade quietly'}[v[2:]]
-    if k == 'stage': return f'Act {v}'
-    if k == 'since': return f'Any time after mission {int(v[1:])}'
+    if k == 'stage': return {'1': 'Missions 1 to 4', '2': 'After mission 4, until mission 14'}[v]
+    if k == 'since': return f'After mission {int(v[1:])}, until mission 14'
     if k == 'buy': return f'Buying: {parts[v]}'
     if k == 'tip': return f'Tip about: {v}'
     return f'{TRAFFIC[k]}, {districts[v]}'
@@ -66,8 +67,9 @@ act3 = lambda r: not act4(r) and (r['step'] == 'office_after' or r['trigger'].st
 used = set(); scenes = []
 CHANGED = json.loads((R / 'review-site/script/changes.json').read_text(encoding='utf-8'))  # line ID: the wording last reviewed, empty if new
 SHOWN = {p.stem: json.loads(p.read_text(encoding='utf-8')).get('shown_as', {}) for p in (C / 'missions').glob('*.json')}  # subtitles hide some names for a whole mission
+STOPS = json.loads((C / 'radio.json').read_text(encoding='utf-8'))['stops_playing']
 def line(r):
-    used.add(r['id']); return [r['id'], SHOWN.get(r['id'][:3], {}).get(r['speaker'], names[r['speaker']]), when(r['trigger']), r['text'], r['direction']] + ([CHANGED[r['id']]] if r['id'] in CHANGED else [])
+    used.add(r['id']); return [r['id'], SHOWN.get(r['id'][:3], {}).get(r['speaker'], names[r['speaker']]), when(r['trigger']) + {None: '', 'stage:4': '. Stops at the ending', 'stage:4:if:broadcast': '. Stops at the ending, if you broadcast it', 'stage:4:if:trade': '. Stops at the ending, if you trade quietly'}[STOPS.get(r['id'])], r['text'], r['direction']] + ([CHANGED[r['id']]] if r['id'] in CHANGED else [])
 def scene(id, group, title, blurb, blocks): scenes.append(dict(id=id, group=group, title=title, blurb=blurb, blocks=[dict(head=h, note=n, lines=[line(r) for r in rs]) for h, n, rs in blocks if rs]))
 STEPS = {
  'M01': ('Benny Two-Coats has forty-one stolen watches. Teaches flying, lanes, Heat and hiding.', dict(stills='Story pictures: Nana hires Dell', to_benny='Flying the empty cab to Tramway Cross', pickup='Benny gets in, ticking', to_market='To the market, with a patrol sharing the lane', stall='Hovering while Benny sells a watch', trouble='The stallholder recognises his own watch', hide='Break out of sight, then hide', to_flat='On the way to Benny’s flat', dropoff='Drop-off')),
@@ -90,7 +92,7 @@ def job(t):
     kind = jobs['types'][t['type']]['name']; who = fare.get(t['fare']) or ('cargo, no passenger' if t['type'] == 'package' else 'empty cab')
     return (t['title'], f'{kind}, {who}' + (', one of the help' if t['fare'] in {f['id'] for f in fares['help']} else ''), jl[t['id']])
 for n in range(1, 5): scene(f'jobs-{n}', 'Side jobs', f'After mission {n}', 'Nana has more than one way to offer each job, and the game picks one.', [job(t) for t in jobs['templates'] if t['opens_after'] == f'M{n:02d}'])
-scene('jobs-later', 'Side jobs', 'Later acts', 'Not needed for Act 1. Read these last, or not yet.', [job(t) for t in jobs['templates'] if t['opens_after'] > 'M04'])
+scene('jobs-later', 'Side jobs', 'Later acts', 'Not needed for Act 1. Read these last, or not yet.', [job(t) for t in jobs['templates'] if 'M04' < t['opens_after'] < 'M18'])
 radio, common, riders, gps = [r for r in rows('radio') if not late(r)], [r for r in rows('common') if not late(r)], rows('passengers'), rows('gps')
 RH = dict(ident='Station name', host='Between songs', news='News', traffic='Traffic')
 for s in load('radio.json')['stations']:
@@ -128,7 +130,7 @@ scene('adverts-2', 'Radio', 'Darker adverts', 'These replace the Act 1 adverts a
 for s in load('radio.json')['stations']:
     rs = [r for r in new if r['speaker'] == s['host'] and r['step'] != 'advert']
     if rs: scene('radio-2-' + s['id'].replace('_', '-'), 'Radio', s['name'], 'First heard in the Sump, from mission 7.' if s['layer'] == 'sump' else 'New lines, added to the Act 1 ones.', [(RH[k], '', v) for k, v in by(rs, 'step').items()])
-scene('fares-2', 'Everyday lines', 'Act 2 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if late(r) and not act3(r)], 'speaker').items()])
+scene('fares-2', 'Everyday lines', 'Act 2 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if late(r) and not act3(r) and not act4(r)], 'speaker').items()])
 act2, scenes = scenes, []
 ACT3 = {
  'M10': ('Wren steals the grid’s own logs. Teaches slow, steady flying. Dell learns the truth about Line 9.', dict(pickup='A passenger who is on no list', practice='A warm-up on somebody’s lunch', to_roof='To the Needle, where Colm has been busy', plug_in='Hovering at the server roof', work_1='The work, first half', below='The bottom of the city goes dark', work_2='The work, second half', the_log='The log', alarm='The alarm', hide='Hiding', to_door='To the service door', dropoff='Drop-off', after='Late that night, parked, engine off')),
@@ -150,7 +152,7 @@ scene('adverts-3', 'Radio', 'Adverts', 'Some join in after the leak. The last se
 for s in load('radio.json')['stations']:
     rs = [r for r in new if r['speaker'] == s['host'] and r['step'] == 'host' and r not in quiet]
     if rs: scene('radio-3-' + s['id'].replace('_', '-'), 'Radio', s['name'], 'New lines, added to the ones from Acts 1 and 2.', [(when(k), '', v) for k, v in by(rs, 'trigger').items()])
-scene('nana-after', 'Everyday lines', 'Nana after mission 14', 'These replace all her old everyday lines and side job lines. She is careful, and never says “dear”.', [('On the radio', '', [r for r in rows('common') if r['step'] == 'office_after'])])
+scene('nana-after', 'Everyday lines', 'Nana after mission 14', 'These replace all her old everyday lines and side job lines. She is careful, and never says “dear”.', [('On the radio', '', [r for r in rows('common') if r['step'] == 'office_after' and not act4(r)])])
 scene('fares-3', 'Everyday lines', 'Act 3 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act3(r) and r['step'] == 'fare'], 'speaker').items()])
 act3_scenes, scenes = scenes, []
 ACT4 = {
@@ -171,6 +173,8 @@ scene('news-4', 'Radio', 'News after each mission', 'Three stations each time. A
 END = [r for r in rows('radio') if 'stage:4' in r['trigger']]; END.sort(key=lambda r: ('if:broadcast' in r['trigger']) + 2 * ('if:trade' in r['trigger']))  # both endings first
 scene('adverts-4', 'Radio', 'Adverts after the ending', 'One for either ending, then one for each. Last Call has two for each, and none that fit both.', [(names[k], '', v) for k, v in by([r for r in END if r['step'] == 'advert'], 'speaker').items()])
 scene('hosts-4', 'Radio', 'Hosts after the ending', 'These play in free flight, for as long as you like. Old World Radio is a recording, so it has nothing new.', [(names[k], '', v) for k, v in by([r for r in END if r['step'] != 'advert'], 'speaker').items()])
+scene('jobs-end', 'Everyday lines', 'Side jobs after the ending', 'The Other Duchess, The Minister and Taking the Rubbish Out stop, and these replace them.', [job(t) for t in jobs['templates'] if t['opens_after'] == 'M18'])
+scene('everyday-4', 'Everyday lines', 'Dell and Nana after the ending', 'These replace older lines that would no longer be true.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act4(r)], 'speaker').items()])
 act4_scenes = scenes
 every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)}
 assert used == every and len(every) == sum(len(b['lines']) for s in act1 + act2 + act3_scenes + act4_scenes for b in s['blocks']), every ^ used

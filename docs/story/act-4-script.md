@@ -1,6 +1,6 @@
 # Act 4 script
 
-The lines for missions 15 to 18, both endings, and the news after each. Second draft: 333 mission lines and 15 bulletins, plus 57 lines of [radio after the ending](#the-radio-after-the-ending). None have been read aloud. The missions are in `content/script/M15.csv` to `M18.csv`, and the news in `radio.csv`. The [mission sheets](missions/act-4.md) say what happens around them.
+The lines for missions 15 to 18, both endings, and the news after each. Second draft: 333 mission lines and 15 bulletins, plus 58 lines of [radio after the ending](#the-radio-after-the-ending). None have been read aloud. The missions are in `content/script/M15.csv` to `M18.csv`, and the news in `radio.csv`. The [mission sheets](missions/act-4.md) say what happens around them.
 
 **To review it,** use the page kept in `review-site/script/act-4/`. Read Roe's offer first, in mission 18. After changing a line, run `python3 review-site/script/build.py`, which makes all four script pages.
 
@@ -78,25 +78,34 @@ Five people speak once or twice: the old lady at the Refuge, Pell's daughter, th
 
 ## The radio after the ending
 
-57 lines, for free flight. First draft, not tested. They start when mission 18 ends, and the third-stage adverts stop.
+58 lines, for free flight. Second draft, not read aloud. They start when mission 18 ends, and the third-stage adverts stop.
 
 | | After either ending | If you broadcast it | If you trade quietly |
 |---|---|---|---|
 | **How it sounds** | Relief. The top and the bottom are sharing stairs | Loud, crowded and honest. Not everybody is pleased | Calm. People sleep. Some of them nearly ask |
 | **Adverts** | 8 | 10 | 10 |
-| **Hosts** | 5, and one traffic report | 11 | 11 |
+| **Hosts** | 5, and one traffic report | 11, and a new station name | 11 |
 | **Hermit,** on the Drip | 1 | | |
 
 - **Neither ending is marked as the good one.** The broadcast radio has the bill, the grumbling and the cap on its peg. The quiet radio has the best night's sleep in the city, and Dell's brakes.
 - **In the quiet ending nobody knows about the Cut.** Hosts may notice something odd, and never guess what it was.
 - **Last Call advertises again.** In one ending they ask. In the other, "any reason" is missing, and nobody mentions it.
 - **No line counts weeks,** because free flight does not move the [calendar](calendar-and-clues.md#calendar).
-- **Two older lines stop,** because they would no longer be true: the gap of 310 floors, and in the broadcast ending the driver whom Mrs. Okafor cannot name.
+- **Nine older lines stop,** because they would no longer be true. They are in `stops_playing` in `content/radio.json`:
+
+| When | What stops |
+|---|---|
+| **Either ending** | The gap of 310 floors. The Slant sinking by a hand's width |
+| **Broadcast** | "This broadcast is not happening." The driver whom Mrs. Okafor cannot name. Nana saying "I didn't ask why" about the Twins, and "I'm not asking" over the soup |
+| **Quiet deal** | Dell "used to" fly four hundred people. Nana saying that she asked who and what for, in two lines |
+
 - **Old World Radio does not change.** It is a recording.
 
-## Still to write
+## Side jobs after the ending
 
-- **Side jobs that need the old Halo.** Oriel is a duchess there, Bram is a nanny there, and Ada cleans for Roe. They would still be offered after the ending.
+Oriel, Bram and Ada each have a last scene. The four jobs and their lines are in the [side jobs doc](side-jobs.md#after-the-ending).
+
+## Still to write
 
 - **Lines for the Halo's two stations.**
 - **Hask's lesson** for the spine, in free flight.

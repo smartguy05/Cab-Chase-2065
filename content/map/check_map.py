@@ -242,7 +242,7 @@ for j in jobs['templates']:
             legs = [(a, b)]
             if j['type'] == 'errands':
                 s = [p for p in pool(j['stops']) if p not in (a, b)]
-                need(len(s) >= j['stop_count'] + 2, f"{j['id']}: too few stops to choose from")
+                need(len(s) >= j['stop_count'] + 2 or len(j['stops']) == j['stop_count'], f"{j['id']}: too few stops to choose from")
                 legs = list(zip([a] + s[::max(1, len(s) // j['stop_count'])][:j['stop_count']], s[::max(1, len(s) // j['stop_count'])][:j['stop_count']] + [b]))
             elif a == b: continue
             R = [trip(m, *l) for l in legs]
@@ -253,7 +253,7 @@ for j in jobs['templates']:
             if j['type'] == 'rush':
                 o, q = R[0]; need(q[0] <= .85 * j['limit_share'] * o[0], f"{j['id']}: {a} to {b} cannot be done in time ({q[0]:.0f} s of {j['limit_share'] * o[0]:.0f})")
     ways = len(good) * (math.comb(len(pool(j['stops'])), j['stop_count']) if j['type'] == 'errands' else 1)
-    need(ways >= 4, f"{j['id']}: only {ways} usable journeys")
+    need(ways >= (1 if j.get('once') else 4), f"{j['id']}: only {ways} usable journeys")
     if not good: continue
     P = [base(j, *g) for g in good]; K = [g[0] for g in good]
     print(f"| {j['id']} {j['title']} | {jobs['types'][j['type']]['name']} | {ways:,} | {min(K):.1f}–{max(K):.1f} km | {min(P):,.0f}–{max(P):,.0f} |")

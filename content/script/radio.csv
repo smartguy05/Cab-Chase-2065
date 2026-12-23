@@ -342,7 +342,7 @@ RAD_UNCLE_BAO_055,uncle_bao,advert,stage:4:if:broadcast,Uncle Bao's! Everybody p
 RAD_UNCLE_BAO_056,uncle_bao,advert,stage:4:if:trade,Uncle Bao's! Planned maintenance special! What's in it? I asked! Nobody would tell me!,Shouting. It is nearly a joke
 RAD_NANA_007,nana,advert,stage:4:if:broadcast,Last Call Cabs. We ask now. It takes a little longer. Cash.,"Low, unhurried. Steady"
 RAD_NANA_008,nana,advert,stage:4:if:broadcast,Last Call Cabs. We're open until somebody tells us otherwise. Do ring.,Dry. The card with the trial date is beside her
-RAD_NANA_009,nana,advert,stage:4:if:trade,Last Call Cabs. Any hour. Any floor.,She used to say “any reason” next. There is a gap where it was
+RAD_NANA_009,nana,advert,stage:4:if:trade,Last Call Cabs. Any hour. Any floor. Cash.,"A full second of silence before “Cash”, where “any reason” used to be"
 RAD_NANA_010,nana,advert,stage:4:if:trade,Last Call Cabs. We're open again. That's all.,"Low, careful"
 RAD_FOREMAN_009,foreman,advert,stage:4,"The gates to the Halo are open. The Constabulary has nowhere to stand. If you have a gate, please get in touch.",Perfectly even
 RAD_FOREMAN_010,foreman,advert,stage:4:if:broadcast,"The Constabulary would like to make clear that it was only asked what was booked. If you have a question, please ask an officer to ask it.",Perfectly even. Almost defensive
@@ -362,7 +362,7 @@ RAD_UNCLE_BAO_061,uncle_bao,host,stage:4:if:trade,"I'm still keeping that table 
 RAD_TRAMLINE_HOST_041,tramline_host,host,stage:4,"I've put the hand bell away, on a high shelf. I can still reach it. But I'd have to stand on something.","Gentle, relieved"
 RAD_TRAMLINE_HOST_042,tramline_host,host,stage:4:if:broadcast,I gave Dell Marrow the tin of letters. It took both of us to get the lid off. Thank you for writing.,"Gentle, proud"
 RAD_TRAMLINE_HOST_043,tramline_host,host,stage:4:if:broadcast,The old cap from Line 9 is staying on its peg. The new pilots touch it on their way out. Nobody told them to.,"Gentle. It is kind, and it is not enough"
-RAD_TRAMLINE_HOST_044,tramline_host,host,stage:4:if:trade,There's a new pilot on the first tram. The brakes are so gentle that people keep missing their stop. Nobody has complained.,"Warm, and trying not to sound as if they know"
+RAD_TRAMLINE_HOST_044,tramline_host,host,stage:4:if:trade,There's a new pilot on the first tram. They've asked me not to say who. The brakes are so gentle that people keep missing their stop. Nobody has complained.,"Warm. Keeping a promise, and enjoying it"
 RAD_TRAMLINE_HOST_045,tramline_host,host,stage:4:if:trade,"The tin of letters has gone from my shelf. There's a cap gone from its peg, too. I haven't reported either of them.","Warm, very pleased"
 RAD_DJ_MOTH_024,dj_moth,host,stage:4,"The building's in tune again. I had my ear on the wall all night, to be sure.",Barely above a breath
 RAD_DJ_MOTH_025,dj_moth,host,stage:4:if:broadcast,Some people came in from the top. They stood by the wall. Then somebody gave them a hand to hold.,Barely above a breath
@@ -372,7 +372,8 @@ RAD_DJ_MOTH_028,dj_moth,host,stage:4:if:trade,Somebody asked me for the truth. I
 RAD_UNDERSTORY_HOST_059,understory_host,host,stage:4,Nobody's measuring our doors any more. We've kept their tape. You never know.,"Dry, friendly"
 RAD_UNDERSTORY_HOST_060,understory_host,host,stage:4:if:broadcast,"Radio Understory. This broadcast is happening. Sorry, family. I'll get used to it.",Trying it out. Nearly laughing
 RAD_UNDERSTORY_HOST_061,understory_host,host,stage:4:if:broadcast,"There's folk from the top on our stairs, and you're not all pleased. Nor was I. Then one of them asked me where the kettle goes.","Honest, then warm"
-RAD_UNDERSTORY_HOST_062,understory_host,host,stage:4:if:trade,"To whoever sorted it out. Because somebody did, family. These things don't plan themselves. We've left a light on for you.","Low, warm. She does not know, and she means it"
+RAD_UNDERSTORY_HOST_062,understory_host,host,stage:4:if:trade,"To whoever sorted it out. Because somebody did, family. We've left a light on for you.","Low, warm. She does not know, and she means it"
 RAD_UNDERSTORY_HOST_063,understory_host,host,stage:4:if:trade,"If you've got a copy of that log, keep it dry. Somebody will want it one day. Let them find that we never threw it out.","Low, plain"
 RAD_HERMIT_013,hermit,host,stage:4,A new letter. First one I've ever had with dry ink. It's from upstairs. “To whoever lives underneath.” Well. That's me.,"Slow, amazed, then rather proud"
 RAD_UNDERSTORY_HOST_064,understory_host,traffic,jam:slant:stage:4,Slow by the Slant tonight. They're measuring it again. It hasn't moved. They've gone back to check.,"Friendly, hardly believing it"
+RAD_UNDERSTORY_HOST_065,understory_host,ident,always:stage:4:if:broadcast,Radio Understory. You can turn it up now.,"Clear, with no static. She is smiling"

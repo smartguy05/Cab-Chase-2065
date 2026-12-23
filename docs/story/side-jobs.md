@@ -1,6 +1,6 @@
 # Side jobs
 
-33 templates, 19 of them for Act 1. The game fills each one with places, so one template gives many journeys. First draft, in `content/jobs.json` and `content/script/jobs.csv`.
+37 templates, 19 of them for Act 1 and four for after the ending. The game fills each one with places, so one template gives many journeys. First draft, in `content/jobs.json` and `content/script/jobs.csv`.
 
 The map checker traces every journey and works out its pay. Errands are the exception: they have thousands of combinations of stops, so it checks one set of stops for each start and finish, and their distances and pay below are a sample.
 
@@ -42,7 +42,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 - The board has at most two jobs of one type, and at most two for one fare.
 - A template does not come back until four others have been offered.
 - With the roof light on and no job, Nana calls every 90 to 180 seconds.
-- **After mission 14** Nana's lines on this page stop. She uses a [short, careful set](act-3-script.md#nana-after-mission-14) instead, and the board shows who the job is for, where it goes and what it pays.
+- **After mission 14** Nana's lines on this page stop. She uses a [short, careful set](act-3-script.md#nana-after-mission-14) instead, until the ending in a broadcast, or three jobs after it in a quiet deal, and the board shows who the job is for, where it goes and what it pays.
 - Each line picks the version you have not heard for longest.
 
 ## Act 1
@@ -256,6 +256,47 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J33 | pickup, start | Ada | Thirty years I've emptied that man's bins. Tonight he told me to put one back. | Steady, out of breath |
 | J33 | escape, end | Ada | All this for paper. He shreds it in strips. Nobody's told him that's only a jigsaw. | Calm again |
 | J33 | dropoff, end | Ada | I'll want a big table and some quiet nights. Take my pass, dear. They never look at the photograph. | Thoughtful |
+
+</details>
+
+## After the ending
+
+**The Other Duchess**, **The Minister** and **Taking the Rubbish Out** need the old Halo, so they stop when mission 18 ends. These replace them.
+
+| Job | Type | Fare | For | Journeys | Distance | Base pay |
+|---|---|---|---|---|---|---|
+| J34 **Wrong Direction** | Errands | Madame Oriel Vance | Velvet Table | 3 | 9.6–9.8 km | 1,440–1,450 |
+| J35 **The Minister Stayed Behind** | Errands | Bram Tolle | The help | 4 | 6.7–6.8 km | 600–600 |
+| J36 **Lesson One** | Quiet ride | Ada Finch | The help | 4 | 5.0–6.1 km | 300–330 |
+| J37 **Light Reading** | Quiet ride | Ada Finch | The help | 8 | 4.7–6.1 km | 290–330 |
+
+- **The first two happen once,** in either ending. A necklace can only be put back once.
+- **Lesson One** needs the broadcast ending, and **Light Reading** needs the quiet one. They come round like any other job.
+- **Upward Academy** has its door at the Wheel garden stop. It needs a sign, and no new building.
+- **The Duchess** has rooms beside the Aviary.
+- **Nana gives the reason after a broadcast,** and leaves it out after a quiet deal.
+
+<details>
+<summary>Lines</summary>
+
+| Job | When | Who | Line | How |
+|---|---|---|---|---|
+| J34 | offer, start, if you broadcast it | Nana | Oriel Vance. She'd like to put a necklace back. I asked her twice, in case I'd misheard. | Enjoying it |
+| J34 | offer, start, if you trade quietly | Nana | Oriel's asking for you. Up to the Halo, and down again. | Plain. She does not say why, or that she wondered |
+| J34 | pickup, start | Oriel | We are breaking into a house to put something back. I have never done it in this direction. One feels quite ill. | Grand, and actually nervous |
+| J34 | stops, last | Oriel | Every door was wide open. I picked a lock anyway. One has standards. | Getting back in, a little out of breath |
+| J34 | dropoff, end | Oriel | On her pillow, in the pitch dark. My finest work, and nobody will ever know. It is unbearable. Good night, darling. | Desolate, and very proud |
+| J35 | offer, start, if you broadcast it | Nana | Bram Tolle. The children are safe downstairs, and their bear isn't. It's half fare. I'd go. | Serious. It is a serious matter |
+| J35 | offer, start, if you trade quietly | Nana | Bram needs a lift, there and back. It's only half fare. | Plain |
+| J35 | pickup, start | Bram | We counted the children four times. Nobody counted the bear. It's all right, I've brought the night-light. It's a duck. | Very tired, very kind |
+| J35 | stops, last | Bram | In the window, Minister, all by yourself. You were very brave. I'd have cried. I did, a bit, on the stairs. | To a bear, by the light of a duck |
+| J35 | dropoff, end | Bram | I'll tell them he stayed behind to turn the lights out. Somebody had to. | Whisper, going in |
+| J36 | offer, start | Nana | Ada Finch has a class to teach, at Upward Academy. It's half fare. She's bringing her own dustpan. | Proud of her |
+| J36 | pickup, start | Ada | They've given me a room and forty chairs. I said, and who puts those away? | In her best coat. Not at all nervous |
+| J36 | dropoff, end | Ada | Lesson one, dear. Find out the name of whoever does your bins. We may not get any further. | Getting out, with the dustpan |
+| J37 | offer, start | Nana | Ada's finished work, and she'd like to go home. It's half fare. | Plain. She stops there |
+| J37 | pickup, start | Ada | I used to empty that man's bins. Now I read them first. | Steady. A full bag on her knees |
+| J37 | dropoff, end | Ada | Curtains, and a wine bill. Nothing yet. But he's never once looked up, dear, and I've got all year. | Folding the last page away |
 
 </details>
 

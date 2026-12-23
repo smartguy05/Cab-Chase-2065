@@ -148,6 +148,7 @@ for i, j in J.items():
     f = next((f for f in RIDES if f['id'] == j['fare']), None)
     need(j['fare'] is None or (f and f['side_jobs'] and f['first_mission'] <= j['opens_after']), f'{i}: that fare cannot give side jobs yet')
     need(j['opens_after'] in missions and (j['faction'] is None or j['faction'] in fac), f'{i}: unknown mission or faction')
+    need(j.get('closes_after', 'M99') > j['opens_after'] and j.get('closes_after', 'M18') in missions and j.get('ending', 'trade') in ('broadcast', 'trade') and ('ending' not in j or j['opens_after'] == 'M18'), f'{i}: closes too early, or needs an ending that does not exist')
     need('min_reputation' not in j or j['faction'], f'{i}: needs reputation but has no faction')
     need(j['type'] != 'package' or j.get('cargo') in jobs['cargo'] or j['fare'], f'{i}: package with no cargo')
     need((j['type'] == 'rush') == ('journeys' in j and 'limit_share' in j), f'{i}: rush jobs need journeys and a limit, and others must not have them')
@@ -167,7 +168,7 @@ for l in rows('script/jobs.csv'):
     said.setdefault(i, set()).add(l['step'])
     need(l['speaker'] in CAST and (l['speaker'] in ('nana', 'tick', 'dell') or l['speaker'] in next(f['voices'] for f in RIDES if f['id'] == J[i]['fare'])), f"{l['id']}: {l['speaker']} is not in this job")
     need(l['step'] in [s['id'] for s in kinds[J[i]['type']]['steps']] + ['offer', 'any', 'fail', 'bonus'], f"{l['id']}: no step called {l['step']}")
-    on, _, when = l['trigger'].partition(':if:' if ':if:' in l['trigger'] else ':unless:'); need(not when or when in PAST, f"{l['id']}: {when} never happens")
+    on, _, when = l['trigger'].partition(':if:' if ':if:' in l['trigger'] else ':unless:'); need(not when or when in PAST or when in ('broadcast', 'trade'), f"{l['id']}: {when} never happens")
     need(TRIGGERS.fullmatch(on) and l['text'] and l['direction'] and len(l['text']) <= 160, f"{l['id']}: bad trigger, or empty, or too long")
 for i in J: need('offer' in said.get(i, ()), f'{i}: Nana never offers it')
 # Lines used anywhere: radio, remarks, passengers and GPS
@@ -183,10 +184,11 @@ ENDINGS = {i: [o for s in m['steps'] for o in s.get('options', {})] for i, m in 
 OPTIONAL = {i: [s['id'] for s in m['steps'] if s.get('optional')] for i, m in DONE.items()}; EVENTS = {a['id'] for m in DONE.values() for a in m.get('afterwards', [])}
 QUIET = f"quiet:{radio['quiet_period']['from']}"
 AFTER_END = {'stage:4', *(f'stage:4:if:{o}' for o in ENDINGS.get('M18', ()))}
+ENDED = re.compile(r':stage:4(:if:(broadcast|trade))?$')  # on the end of any trigger: only after the ending
 LATER = {'stage:2', 'stage:3', QUIET} | AFTER_END | {f'since:{m}' for m in missions if m not in ACT1}  # radio lines that come in as the story goes on
 RULES = {  # part of the script: who may speak, which triggers
     'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase', 'clock:20:14'} | LATER),
-    'news': (set(hosts), {f'after:{m}{x}' for m in missions for x in ('', *(f':{w}:{s}' for w in ('if', 'unless') for s in OPTIONAL.get(m, ())), *(f':if:{o}' for o in ENDINGS.get(m, ())))} | {f'event:{e}' for e in EVENTS}), 'traffic': (set(hosts), {f'{s}:{d}{x}' for s in SITUATIONS for d in DIST for x in ('', ':stage:4')}),
+    'news': (set(hosts), {f'after:{m}{x}' for m in missions for x in ('', *(f':{w}:{s}' for w in ('if', 'unless') for s in OPTIONAL.get(m, ())), *(f':if:{o}' for o in ENDINGS.get(m, ())))} | {f'event:{e}' for e in EVENTS}), 'traffic': (set(hosts), {f'{s}:{d}' for s in SITUATIONS for d in DIST}),
     'advert': (ads, {'stage:1'} | LATER), 'heat': ({'tick'}, offences),
     'id': ({'tick'}, {'gate', 'drone', 'camera', 'police_alongside', 'tip_off', 'flagged', 'made'}),
     'cab': ({'tick', 'dell'}, {f'health:{h}' for h in (75, 50, 25, 10)} | {'near_miss', 'hard_drop', 'paid', 'clean_ride', 'burned', 'light_on', 'light_off', 'free_flight', 'escaped', 'memorial', 'high_view', 'shade_first', 'fog'}),
@@ -202,7 +204,7 @@ for name, longest in (('radio', 280), ('common', 160), ('passengers', 160), ('gp
         count += 1; who, on = RULES.get(l['step'], (set(), None))
         need(l['id'] not in seen, f"line {l['id']} is used twice"); seen.add(l['id'])
         need(l['step'] in RULES and l['speaker'] in who, f"{l['id']}: {l['speaker']} cannot speak in {l['step']!r}")
-        need(on is None or l['trigger'] in on, f"{l['id']}: unknown trigger {l['trigger']}")
+        need(on is None or ENDED.sub('', l['trigger']) in on, f"{l['id']}: unknown trigger {l['trigger']}")
         need(l['text'].strip() and l['direction'].strip() and len(l['text']) <= longest, f"{l['id']}: empty, or too long")
         have.setdefault((l['speaker'], l['step']), []).append(l['trigger'])
 for s in radio['stations']:
@@ -232,7 +234,7 @@ if (H / 'script/M14.csv').exists():  # Act 3 is written
     for a in ads - {'nana'}: need(have.get((a, 'advert'), []).count('stage:3') >= 2, f'{a}: fewer than two third-stage adverts')
     need('stage:3' not in have.get(('nana', 'advert'), []), 'Last Call has no adverts after mission 14')
     for s in radio['stations']: need(s['layer'] in ('sump', 'halo') or QUIET in have.get((s['host'], 'host'), []), f"{s['id']}: nothing to say after the blackout")
-    need({t for t in have[('nana', 'office')]} <= set(have.get(('nana', 'office_after'), [])), 'Nana has nothing to say after mission 14 for something she used to talk about')
+    need({t for t in have[('nana', 'office')] if 'stage:4' not in t} <= set(have.get(('nana', 'office_after'), [])), 'Nana has nothing to say after mission 14 for something she used to talk about')
     told = [s['id'] for s in DONE['M14']['steps']]; told = [*told[told.index('confession') + 1:], 'after', 'bonus']
     for l in rows('script/M14.csv') + rows('script/common.csv'):
         need(l['speaker'] != 'nana' or l['step'] not in ['office_after', *told] or not re.search(r'\bdear\b', l['text'], re.I), f"{l['id']}: Nana does not say “dear” after her confession")
@@ -278,7 +280,7 @@ shut = {s['host'] for s in radio['stations'] if not s['ready']}  # stations nobo
 later = {i for i, j in J.items() if j['opens_after'] not in ACT1}; said = {}
 for n in (*ACT1, 'jobs', 'common', 'passengers', 'radio', 'gps', 'gps_numbers'):
     for l in rows(f'script/{n}.csv'):
-        if (n != 'jobs' or l['id'][:3] not in later) and not (n == 'radio' and (l['trigger'] in LATER or 'stage:4' in l['trigger'] or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
+        if (n != 'jobs' or l['id'][:3] not in later) and 'stage:4' not in l['trigger'] and ':if:broadcast' not in l['trigger'] and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
           and l['step'] != 'office_after' and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
 numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():

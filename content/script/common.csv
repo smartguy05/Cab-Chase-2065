@@ -306,3 +306,6 @@ ANY_NANA_027,nana,office_after,offer_help,This one only pays half. I thought you
 ANY_NANA_028,nana,office_after,offer:J33,"Ada Finch cleans for Cassian Roe. She's come out by the back, with his bins. She can only pay half. Please go.","Low, urgent. “Please” is not a word she uses"
 ANY_NANA_029,nana,office_after,half_time,They're all looking at you. A bit longer.,Quiet
 ANY_NANA_030,nana,office_after,job_done,Everybody's where they should be. Thank you.,She means the thank you
+ANY_DELL_012,dell,cab,free_flight:stage:4:if:trade,Four hundred people in the morning. Nobody at all now. I like both.,"To themself. At peace, nearly"
+ANY_NANA_031,nana,office_after,board_open:stage:4:if:trade,"It's on the board. Where from, and where to.","Plain. She used to add who for, and why"
+ANY_NANA_032,nana,office,bad_streak:stage:4:if:broadcast,"Come in. Sit down. There's soup. Now, what happened?",Very gentle. She used to say that she was not asking
