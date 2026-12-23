@@ -23,6 +23,7 @@
 #include "Materials/MaterialExpressionTextureSampleParameter2D.h"
 #include "Materials/MaterialExpressionVectorParameter.h"
 #include "Materials/MaterialExpressionVertexColor.h"
+#include "Materials/MaterialExpressionWorldPosition.h"
 #include "Materials/MaterialInstanceConstant.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "MeshDescription.h"
@@ -433,18 +434,37 @@ namespace CabGenerate
 		auto* Windows = Times(M, Times(M, Colour, TEXT("RGB"), Surface, TEXT("B")), TEXT(""), Number(M, TEXT("Glow"), 6), TEXT(""));
 		auto* TrimLight = Shared(M, Light, TEXT("TrimLight"));
 		// The lowest row of the texture holds the trim. Trim is 0 where the texture is not such a set of
-		// pictures, 1 for the towers, and 2 to light walls a little as well.
-		Join(Code(M, CMOT_Float3, TEXT("return Windows + Colour * TrimLight * saturate(Trim * step(0.75, frac(UV.y)) + 0.15 * saturate(Trim - 1));"),
-			{{TEXT("Windows"), Windows}, {TEXT("Colour"), Colour}, {TEXT("TrimLight"), TrimLight}, {TEXT("Trim"), Number(M, TEXT("Trim"), 0)}, {TEXT("UV"), Node<UMaterialExpressionTextureCoordinate>(M)}}), TEXT(""), MP_EmissiveColor);
+		// pictures, 1 for the towers, and 2 to light walls a little as well. The light comes from the city
+		// below, so that every shape has a bright and a dark side. Wall lamps stand here and there and light
+		// a pool of wall above them, so that a tower is more than a dark shape with windows.
+		const FString Lamps = TEXT(R"(
+float3 N = normalize(Normal);
+float Below = 0.3 + 0.9 * saturate(0.4 - 0.7 * N.z) + 0.25 * abs(N.x);
+float Row = step(0.75, frac(UV.y));
+float3 Out = Windows + Colour * TrimLight * Below * (Trim > 1.5 ? 1.0 * Row + 0.22 : saturate(Trim) * Row);
+
+float3 P = Place / 100;
+float2 At = float2(abs(N.x) > abs(N.y) ? P.y : P.x, P.z) / float2(15, 31.5);
+float2 Cell = floor(At);
+float2 In = (At - Cell) * float2(15, 31.5);
+float Chance = frac(sin(dot(Cell, float2(12.9898, 78.233)) + (abs(N.x) > abs(N.y) ? 3.1 : 0)) * 43758.5453);
+float Wide = 1.6 + 0.35 * In.y;
+float Pool = exp(-In.y / 8 - pow((In.x - 7.5) / Wide, 2)) * step(Chance, 0.36) * step(abs(N.z), 0.9) * saturate(In.y);
+float3 Lamp = Chance < 0.22 ? float3(1, 0.6, 0.3) : Chance < 0.32 ? float3(0.45, 0.8, 1) : float3(1, 0.35, 0.6);
+return Out + (Colour + 0.02) * Lamp * Pool * Below * WallLamps * (Trim > 1.5 ? 0.25 : saturate(Trim)); // The added detail is much paler than the towers
+)");
+		Join(Code(M, CMOT_Float3, Lamps,
+			{{TEXT("Windows"), Windows}, {TEXT("Colour"), Colour}, {TEXT("TrimLight"), TrimLight}, {TEXT("WallLamps"), Shared(M, Light, TEXT("WallLamps"))}, {TEXT("Trim"), Number(M, TEXT("Trim"), 0)},
+			{TEXT("Normal"), Node<UMaterialExpressionPixelNormalWS>(M)}, {TEXT("Place"), Node<UMaterialExpressionWorldPosition>(M)}, {TEXT("UV"), Node<UMaterialExpressionTextureCoordinate>(M)}}), TEXT(""), MP_EmissiveColor);
 		Finish(M);
 		return M;
 	}
 
-	// Two numbers that the game can change for every tower and every vehicle at once. 0 until it does.
+	// Three numbers that the game can change for every tower and every vehicle at once. 0 until it does.
 	inline UMaterialParameterCollection* MakeLight()
 	{
 		auto* Light = NewAsset<UMaterialParameterCollection>(LightPath());
-		for (const TCHAR* Name : {TEXT("TrimLight"), TEXT("VehicleLight")})
+		for (const TCHAR* Name : {TEXT("TrimLight"), TEXT("VehicleLight"), TEXT("WallLamps")})
 		{
 			FCollectionScalarParameter Part;
 			Part.ParameterName = Name;

@@ -13,7 +13,8 @@ It needs Unreal 5.9.0. The scripts look for it in `UnrealEngine-5.9` in your hom
 | The look (fog, adverts, neon, lights) on Linux, unpackaged, in all three modes on low and medium, and busy on high | Works |
 | Packaging for Linux with `package.sh`, with the look | Works |
 | All three modes on Linux from the package, with the look, on medium, for 35 to 65 seconds in a 1920 x 1080 window | Works. These were trial runs and do not count |
-| Drop at 1920 x 1080, and busy with Steam Deck traffic at 1280 x 800, from the package on low | Works, on the computer |
+| The newest look (wall lamps, and a giant close by in the drop), from the package: all three modes on medium and busy on low | Works |
+| The newest look, from the package: drop and split on low, Steam Deck traffic and `-Effects=off` | **Not tried.** They worked just before those last changes, except `-Effects=off` in split |
 | Anything on Windows | **Not tried** |
 | Anything on the Steam Deck | **Not tried** |
 | A recording that is fair to judge | **Not done** |
@@ -110,10 +111,10 @@ Everything here comes from `Config/scene.json` and is turned off by `-Effects=of
 - **Moving smog** around and behind the cab, stronger with speed, and smaller trails behind a few cars near the camera.
 - **Billboards** with the picture, the business name and a scrolling slogan. Those within 400 m of a camera move and the rest hold still. The brightest ones nearby get a real lamp.
 - **Neon and adverts** increase the lower you go. The exception is the Billboard Gorge in the Glassline. The busy flight passes through it from about 39 to 48 seconds, so record at least 60 seconds of busy.
-- **Headlights**, a few **police searchlights**, pipes, balconies, vents, ledges, walkways and cables. Pipes, ledges and railings give a little light of their own (`trim_light`), so that they show at night.
+- **Headlights**, a few **police searchlights**, pipes, balconies, vents, ledges, walkways and cables. Pipes, ledges and railings give a little light of their own (`trim_light`), and lamps light pools of wall here and there (`wall_lamps`), so that the buildings show at night. These lamps are only drawn on the walls. They do not light anything else.
 - **The Hackney**, with TAXI on its roof sign.
 - **Traffic from the vehicle packs**, at their real sizes and only in the layers their `vehicle.json` allows. `traffic_mix` says how much of the traffic each one is where it may fly. The rest are simple cars in 8 colours. One in ten in the Middles is another cab. The number of cars has not changed.
-- **Giants**: four freighters fly east at 40 km/h, and one of them, the Apiary, sends out 12 delivery drones. `giant_ways` holds their routes, and traffic, markers and walkways keep out of them. The Steam Deck has three routes, and never more than 2 giants within 800 m. The busy flight passes under the Apiary at about 21 seconds.
+- **Giants**: four freighters fly east at 40 km/h, and one of them, the Apiary, sends out 12 delivery drones. `giant_ways` holds their routes, and traffic, markers and walkways keep out of them. The Steam Deck has three routes, and never more than 2 giants within 800 m. The busy flight passes under the Apiary at about 21 seconds. The drop passes the Quay at about 21 seconds, and the second player in split screen sees the Porter at 20 to 25 seconds.
 - **Lane markers**: edge lights, arrows that pulse the way traffic flows, gates and junction signs. They fade in from 300 m, and only add light, so they never hide a car. Only one level in five has them in each direction (`marker_every_levels`).
 - **Low has less sun and sky** (`low_sun` and `low_sky`), because it has no shadows and no Lumen. Without this, its towers turn bright brown.
 
@@ -127,7 +128,7 @@ The game waits until every block, shader and texture is ready and has stayed rea
 
 - `CabTest settings:` what was really in use. Check these before you trust a number.
 - `CabTest late blocks:` how often a block within 400 m of a camera was not yet drawn at full detail. A frame rate alone cannot show this.
-- `CabTest late adverts:` and `CabTest late detail:` the same for the billboards, and for the signs and building detail. A few hundredths of a second is normal, because they are only added once their block is in sight. In trial runs the longest was 0.09 s when the computer was not disturbed. Much longer times mean that the city was emptier than it should be, so the recording is too easy.
+- `CabTest late adverts:` and `CabTest late detail:` the same for the billboards, and for the signs and building detail. A few hundredths of a second is normal, because they are only added once their block is in sight. In trial runs the longest was 0.1 s when the computer was not disturbed. The number of times looks high, about 1,500 in a busy run, because each block counts from the frame when it is first wanted, and at most `dress_blocks_per_frame` are done in a frame. Billboards are wanted from 1,000 m and detail from 400 m, so this happens far away. A picture taken with `-ShotAt` stops the game for about 0.3 s, and that shows here too. Much longer times mean that the city was emptier than it should be, so the recording is too easy.
 - `CabTest loading:` how many detailed tower pieces were read during the recording.
 - `CabTest recording: PATH` the file to give to `run.py frames`.
 
@@ -149,7 +150,12 @@ Any other code is a crash, or the game was stopped from outside: stopping `CabEn
 - **A few late blocks are normal in level flight.** A block is first asked for when it comes within 400 m, which is also when it should be visible, so any loading time counts. Look at how long they were late. A fall looks 4 seconds ahead, so there it should be 0.
 - **Only the drop tests reading from the drive.** Each 350 m of height has its own 8 tower pieces, so a fall keeps reading new ones. Busy and split stay at nearly the same height and read very few.
 
-- **Some single slow frames probably come from the graphics card, not from the scene. This is not proven.** In trial runs on the computer, frames of 16 to 26 ms came every 10 seconds or so, with effects on and off. In the ones measured step by step, most drawing steps took 2 to 3 times as long at once, so no one part of the scene was to blame. The card's clock was recorded in one run with a single slow frame: it had fallen from about 2500 MHz to about 1300 MHz just before. Holding the card at full speed would prove or disprove this, but needs administrator rights, so it was not tried. A few slow frames had normal drawing times, and their cause is not known. Longer runs of slow frames came and went between identical runs, most likely from other programs on the computer. Close them before a real recording, and note whether the card was held at full speed. To check a slow frame, add `"-ExecCmds=r.GPUCsvStatsEnabled 1"`, which adds a column for each step.
+- **Slow frames: close everything else, and use the package.** Trial runs from the package had 0 to 4 frames slower than 13 ms in 65 seconds when the computer was quiet. Two causes were found, and neither is the scene:
+  - **Other programs.** Groups of frames of 20 to 50 ms came when the whole processor was more than 90% busy, because other programs (a compiler and a speech program) were running. Every step was slow at once. The graphics card's clock fell too, probably because the card was waiting. The scripts here give Unreal a low priority, so it loses to other programs.
+  - **Running without packaging.** Then one frame of 26 to 42 ms comes every 15 seconds exactly, with no work of ours or of the drawing in it. Its cause inside Unreal is not known. The package does not have it.
+
+  To check a slow frame, add `"-ExecCmds=r.GPUCsvStatsEnabled 1"`, which adds a column for each step, and note how busy the processor was.
+- **The graphics card stopped once.** On the computer, the card disappeared from the system ("device lost from bus" in the kernel's log) while a drop on low was loading. The desktop stopped too, and only a restart can bring the card back. The cause is not known. The card was not hot or working hard. If it happens again, check the card, its power cable and its driver before you trust any recording.
 
 ## What it does not show
 
@@ -164,7 +170,7 @@ Any other code is a crash, or the game was stopped from outside: stopping `CabEn
 
 ## Settings and tests
 
-The numbers to adjust are in `Config/scene.json`. The shapes of the simple cars and the building detail are in the code that makes them, and so are small details of the lamps and puffs. `outline_group_blocks` matters for speed: when one distant outline changes, Unreal works on its whole group again, so the groups must stay small. In the recording, `SceneCulling/NumUpdatedInstances` shows this work. It should average a few hundred, not thousands. After changing `seed`, `tower_layers`, `tower_variants`, `texture_px` or `vehicle_glow`, generate again. Changes to the amount of neon, fog and light need no generating.
+The numbers to adjust are in `Config/scene.json`. The shapes of the simple cars and the building detail are in the code that makes them, and so are small details of the lamps and puffs. `outline_group_blocks` matters for speed: when one distant outline changes, Unreal works on its whole group again, so the groups must stay small. In the recording, `SceneCulling/NumUpdatedInstances` shows this work. It should average a few hundred, not thousands. After changing `seed`, `tower_layers`, `tower_variants`, `texture_px` or `vehicle_glow`, generate again. Changes to the amount of neon, fog and light, `trim_light` and `wall_lamps` need no generating, but the package must be made again.
 
 After building, run the automatic tests with:
 

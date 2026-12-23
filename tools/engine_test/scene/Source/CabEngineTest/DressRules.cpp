@@ -35,6 +35,7 @@ namespace CabTest
 			{TEXT("lamp_fog"), &D.LampFog, nullptr, 0, 100},
 			{TEXT("beam_glow"), &D.Beam, nullptr, 0, 100},
 			{TEXT("trim_light"), &D.TrimLight, nullptr, 0, 100},
+			{TEXT("wall_lamps"), &D.WallLamps, nullptr, 0, 100},
 			{TEXT("marker_light"), &D.MarkerLight, nullptr, 0, 1000},
 			{TEXT("vehicle_glow"), &D.VehicleGlow, nullptr, 0, 100},
 			{TEXT("vehicle_light"), &D.VehicleLight, nullptr, 0, 100},

@@ -91,6 +91,7 @@ bool ACityLook::Start(const FSettings& InSettings, const FLookSettings& InLook, 
 	}
 	Clocks[3]->SetScalarParameterValue(TEXT("Every"), float(Look.MarkerPulse));
 	GetWorld()->GetParameterCollectionInstance(Light)->SetScalarParameterValue(TEXT("TrimLight"), float(bLow ? Dress.LowTrimLight : Dress.TrimLight));
+	GetWorld()->GetParameterCollectionInstance(Light)->SetScalarParameterValue(TEXT("WallLamps"), float(Dress.WallLamps));
 	GetWorld()->GetParameterCollectionInstance(Light)->SetScalarParameterValue(TEXT("VehicleLight"), float(Dress.VehicleLight));
 
 	Fog->SetVolumetricFog(FogKind == EFogKind::Volumetric);

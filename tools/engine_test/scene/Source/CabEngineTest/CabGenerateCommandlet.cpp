@@ -350,8 +350,8 @@ int32 UCabGenerateCommandlet::Main(const FString& Params)
 		UMaterialInterface* Sign = Signs[Random.RandHelper(Signs.Num())];
 		const FTextures Textures = KeepTextures(MakeTowerTextures(Name, Scene.TexturePixels, Mix(Settings.Seed + I), Look));
 		const FTextures SimpleTextures = KeepTextures(MakeSimpleTextures(SimpleName, Mix(Settings.Seed + I), Look));
-		Keep(MakeTower(TowerPath(I), Random, Look, Keep(TexturedInstance(AssetPath(TEXT("Towers"), TEXT("MI_") + Name), City, Textures, WindowGlow)), Sign));
-		Keep(MakeSimple(SimplePath(I), Random, Keep(TexturedInstance(AssetPath(TEXT("Simple"), TEXT("MI_") + SimpleName), City, SimpleTextures, WindowGlow)), Sign));
+		Keep(MakeTower(TowerPath(I), Random, Look, Keep(TexturedInstance(AssetPath(TEXT("Towers"), TEXT("MI_") + Name), City, Textures, WindowGlow, 1)), Sign));
+		Keep(MakeSimple(SimplePath(I), Random, Keep(TexturedInstance(AssetPath(TEXT("Simple"), TEXT("MI_") + SimpleName), City, SimpleTextures, WindowGlow, 1)), Sign));
 		if (I % 4 == 3 || I == Count - 1)
 		{
 			SaveMade();
