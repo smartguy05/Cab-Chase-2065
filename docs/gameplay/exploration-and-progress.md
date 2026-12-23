@@ -107,7 +107,7 @@ Twenty pieces of evidence about the tram crash. They add to the main story for p
 | **The passengers** | Mission 1 | A lunchbox, a child's drawing, a work badge, a last message home | Who was on board. The crash stops being a number |
 | **The night** | Mission 4 | The cab recorder, a lift gauge log, a platform camera still, a witness note | The lift failed four seconds *before* Dell touched the brakes |
 | **The inquiry** | Mission 8 | A page missing from the report, two versions of one graph, a payment, Varga's own doubts in a margin | Somebody changed the evidence before Varga saw it |
-| **The test** | Mission 10 | A test order, a schedule, an invoice for access codes with the name torn off, an evacuation plan nobody used | Ascendant chose Line 9 because it was the cheapest route to lose |
+| **The test** | Mission 10 | A test order, a schedule, an invoice for key 41 and its access codes, with the name torn off, an evacuation plan nobody used | Ascendant chose Line 9 because it was the cheapest route to lose |
 | **The warning** | Mission 14 | Three memos from Hask and one reply from Roe | They were told exactly what would happen |
 
 - Each can be read or heard again from the garage. Dell says a line about each one.

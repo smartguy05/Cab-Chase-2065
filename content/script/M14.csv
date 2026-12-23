@@ -1,0 +1,49 @@
+id,speaker,step,trigger,text,direction
+M14_VARGA_001,varga,fifteen,start,You have fifteen minutes.,On an old telephone. Then the click. Subtitles say “Caller”
+M14_NANA_001,nana,fifteen,start,"Ozzie? Fetch your coat, dear. And everything else.",Putting the receiver down gently
+M14_OZZIE_001,ozzie,fifteen,start,Everything? How long have I got?,Already moving
+M14_NANA_002,nana,fifteen,start,Fourteen.,She looks at the wall of keys
+M14_TICK_001,tick,pickup,start,"Good morning. Where to, please?",By habit. Then it sees who it is
+M14_NANA_003,nana,pickup,start,"I don't know, dear. Nobody's ever asked me.",From the back seat. Small
+M14_DELL_001,dell,pickup,start,You've never been in one?,Surprised
+M14_NANA_004,nana,pickup,start,I always meant to.,"Finding the seatbelt, and not knowing how it goes"
+M14_TICK_002,tick,pickup,end,Then the first ride is free. That is a rule. It is quite a new one.,Gentle
+M14_NANA_005,nana,last_call,start,This is Last Call Cabs. That was the last call.,"Into the radio. Then only hiss, and it stays"
+M14_FOREMAN_001,foreman,raid,start,"Good morning. We have a warrant for Mrs. Quill, for forty years of helpfulness. It is beautifully worded.",Perfectly even. Lights on every side
+M14_DELL_002,dell,raid,start,They're on every street.,Tight
+M14_TICK_003,tick,stairs,start,There is a cab like us on the left. And one on the right. I count eleven of us.,Wonder
+M14_DELL_003,dell,stairs,start,They painted them. They really did it.,Astonished
+M14_NANA_006,nana,stairs,start,"Don't gawp, dear. Be the twelfth.",A flash of the old Nana
+M14_FOREMAN_002,foreman,stairs,after_s:12,The cab is heading east. And west. And up. Thank you all for being so clear.,"Perfectly even, for once a little slow"
+M14_NANA_007,nana,hunt,start,Left. Up. Mind the washing.,"Leaning forward, quick, sure"
+M14_DELL_004,dell,hunt,start,How do you know that's there?,Doing it anyway
+M14_NANA_008,nana,hunt,start,I've sent people down here for forty years. I thought it would be bigger.,Seeing it for the first time
+M14_NANA_009,nana,hide,after_s:6,"Anywhere along here, dear. I've put cleverer cabs than ours in all of them.",Brisk
+M14_NANA_010,nana,hide,end,Well. I always told people that would work.,Quietly surprised
+M14_NANA_011,nana,any,crash,I used to tell people that was nothing.,Shaken
+M14_NANA_012,nana,to_memorial,start,"Take me to the memorial, Dell.",The briskness has gone
+M14_DELL_005,dell,to_memorial,start,It's not on the way to anything.,Puzzled
+M14_NANA_013,nana,to_memorial,start,No.,Quiet
+M14_NANA_014,nana,confession,start,"Six years ago a man came to see me. Very polite. He asked for a key, by its number. Forty-one.",Rain on the roof. She does not look up
+M14_NANA_015,nana,confession,start,"For an inspection, he said. It had the codes on its tag. I collect keys, dear. It's what I do.",Plain. She has practised this
+M14_NANA_016,nana,confession,start,"Then Line 9 fell. And there was a picture in the paper, the next morning. The tram controls.",Slower
+M14_NANA_017,nana,confession,start,My key was still in the door.,Hardly any voice
+M14_NANA_018,nana,confession,start,I sold them the key. I never asked which door.,Saying it at last. Five seconds of rain
+M14_DELL_006,dell,confession,start,Is that why you hired me?,Very quiet
+M14_NANA_019,nana,confession,start,Yes.,She does not dress it up
+M14_DELL_007,dell,confession,start,"Seatbelt, Nana.",After the longest silence in the game. Level. Neither cruel nor kind
+M14_OZZIE_002,ozzie,dropoff,end,I've hung a lamp up. It's not much of a lamp.,Trying. He can see that something has happened
+M14_DELL_008,dell,dropoff,end,You'll say it again. Out loud. Not to me.,Engine off. Not looking round
+M14_NANA_020,nana,dropoff,end,Yes.,No “dear”
+M14_DELL_009,dell,dropoff,end,What's that one for?,There is a key in her hand
+M14_NANA_021,nana,dropoff,end,He wanted two. I only sold him one.,Looking at it
+M14_DELL_010,dell,dropoff,end,Why?,Flat
+M14_NANA_022,nana,dropoff,end,"He offered too much for the second one. When they offer too much, you keep it.",The trade talking. Then ashamed of it
+M14_DELL_011,dell,dropoff,end,What does it open?,Turning round at last
+M14_NANA_023,nana,dropoff,end,I never asked. I'm asking now.,Holding it out
+M14_FOREMAN_003,foreman,after,start,We have entered the premises. There is nobody here. Somebody has left us some soup.,Perfectly even. Boots in a dark shop
+M14_OZZIE_003,ozzie,after,start,I saved the sign. I never could find the C.,"The van, by black water"
+M14_NANA_024,nana,after,start,"No. Nobody ever could, dear.","By the water, the key in her hand. The two empty hooks"
+M14_TICK_004,tick,bonus,end,There is no damage to the cab. The passenger did not mention it. I am mentioning it.,Kind
+M14_NANA_025,nana,fail,busted,"Not a word, dear. I've had forty years of practice.",Chin up
+M14_NANA_026,nana,fail,wrecked,I'm all right. I've sat in worse chairs.,"Shaken, dry"

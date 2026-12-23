@@ -25,17 +25,33 @@
   {
    "id": "fifteen",
    "type": "scene",
-   "stills": "S14_fifteen_minutes"
+   "stills": "S14_fifteen_minutes",
+   "must_play": [
+    "M14_VARGA_001",
+    "M14_NANA_001",
+    "M14_OZZIE_001",
+    "M14_NANA_002"
+   ]
   },
   {
    "id": "pickup",
    "type": "pickup",
-   "place": "last_call"
+   "place": "last_call",
+   "must_play": [
+    "M14_TICK_001",
+    "M14_NANA_003",
+    "M14_DELL_001",
+    "M14_NANA_004",
+    "M14_TICK_002"
+   ]
   },
   {
    "id": "last_call",
    "type": "event",
-   "after_s": 2
+   "after_s": 2,
+   "must_play": [
+    "M14_NANA_005"
+   ]
   },
   {
    "id": "raid",
@@ -83,7 +99,12 @@
    "id": "to_memorial",
    "type": "reach",
    "place": "memorial",
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M14_NANA_012",
+    "M14_DELL_005",
+    "M14_NANA_013"
+   ]
   },
   {
    "id": "confession",
@@ -92,7 +113,17 @@
    "hold_s": 12,
    "waits_for_calm": true,
    "quiet": true,
-   "checkpoint": true
+   "checkpoint": true,
+   "must_play": [
+    "M14_NANA_014",
+    "M14_NANA_015",
+    "M14_NANA_016",
+    "M14_NANA_017",
+    "M14_NANA_018",
+    "M14_DELL_006",
+    "M14_NANA_019",
+    "M14_DELL_007"
+   ]
   },
   {
    "id": "to_dock",
@@ -106,6 +137,17 @@
    "place": "lowtide_dock",
    "people": [
     "ozzie"
+   ],
+   "must_play": [
+    "M14_OZZIE_002",
+    "M14_DELL_008",
+    "M14_NANA_020",
+    "M14_DELL_009",
+    "M14_NANA_021",
+    "M14_DELL_010",
+    "M14_NANA_022",
+    "M14_DELL_011",
+    "M14_NANA_023"
    ]
   }
  ],

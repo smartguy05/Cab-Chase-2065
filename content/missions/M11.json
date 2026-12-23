@@ -15,7 +15,19 @@
   {
    "id": "pickup",
    "type": "pickup",
-   "place": "nobody_cafe"
+   "place": "nobody_cafe",
+   "must_play": [
+    "M11_DELL_001",
+    "M11_NOBODY_001",
+    "M11_DELL_002",
+    "M11_NOBODY_002",
+    "M11_DELL_003",
+    "M11_NANA_001",
+    "M11_NOBODY_003",
+    "M11_DELL_004",
+    "M11_NOBODY_004",
+    "M11_TICK_001"
+   ]
   },
   {
    "id": "to_lobby",
@@ -46,19 +58,39 @@
    "id": "to_florist",
    "type": "reach",
    "place": "florist",
-   "checkpoint": true
+   "checkpoint": true,
+   "must_play": [
+    "M11_DELL_008",
+    "M11_NOBODY_009",
+    "M11_DELL_009",
+    "M11_NOBODY_010",
+    "M11_DELL_010",
+    "M11_NOBODY_011"
+   ]
   },
   {
    "id": "florist",
    "type": "stop",
    "place": "florist",
-   "hold_s": 10
+   "hold_s": 10,
+   "must_play": [
+    "M11_NOBODY_012",
+    "M11_DELL_011",
+    "M11_TICK_004",
+    "M11_NOBODY_013",
+    "M11_NOBODY_014"
+   ]
   },
   {
    "id": "to_clinic",
    "type": "event",
    "said": "sorrel_clinic",
-   "after_s": 8
+   "after_s": 8,
+   "must_play": [
+    "M11_NOBODY_015",
+    "M11_DELL_012",
+    "M11_NOBODY_016"
+   ]
   },
   {
    "id": "called_in",
@@ -86,14 +118,26 @@
    "id": "who_was_i",
    "type": "event",
    "waits_for_calm": true,
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M11_NOBODY_018",
+    "M11_NOBODY_019",
+    "M11_DELL_013",
+    "M11_NOBODY_020",
+    "M11_DELL_014",
+    "M11_NOBODY_021"
+   ]
   },
   {
    "id": "change_2",
    "type": "change_destination",
    "said": "sorrel_clinic",
    "place": "noodle_plaza",
-   "after_m": 0
+   "after_m": 0,
+   "must_play": [
+    "M11_NOBODY_022",
+    "M11_TICK_006"
+   ]
   },
   {
    "id": "to_plaza",
@@ -103,7 +147,13 @@
   {
    "id": "dropoff",
    "type": "dropoff",
-   "place": "noodle_plaza"
+   "place": "noodle_plaza",
+   "must_play": [
+    "M11_NOBODY_025",
+    "M11_NOBODY_026",
+    "M11_DELL_017",
+    "M11_NOBODY_027"
+   ]
   }
  ],
  "bonus": {

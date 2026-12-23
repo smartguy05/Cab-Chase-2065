@@ -59,7 +59,7 @@ need(trips == set(missions), 'missions differ between the map and tuning')
 # Missions and their script
 ACT1 = ['M01', 'M02', 'M03', 'M04']
 STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver', 'help', 'steady'}
-TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|refused|shaken_off|exploded|race_lost|missed_ring|rival_ahead|rival_behind|rival_dead_zone|fainted|woken|check_stop|dead_zone_near|dead_zone|dead_zone_end|water|seen|check_run|check_avoided|lift_doors|(after_s|heat_level|smooth|metal|shake|fall|after_stop):\d+|(enters|via|at):\w+')
+TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|refused|shaken_off|exploded|race_lost|missed_ring|rival_ahead|rival_behind|rival_dead_zone|fainted|woken|check_stop|dead_zone_near|dead_zone|dead_zone_end|water|seen|check_run|check_avoided|lift_doors|paused|sag|in_time|late|(after_s|heat_level|smooth|metal|shake|fall|after_stop):\d+|(enters|via|at):\w+')
 net = load('map/routes.json'); PL = {p['id'] for p in load('map/places.json')['places']} | {p['id'] for p in net['points']}
 CAST = {v for f in RIDES for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe', 'uncle_bao', 'ad_ascendant'}
 need(CAST <= set(fares['subtitle_names']), f"no subtitle name for {CAST - set(fares['subtitle_names'])}")
@@ -108,6 +108,9 @@ for path in sorted((H / 'missions').glob('*.json')):
         need(l['text'].strip() and l['direction'].strip() and len(l['text']) <= 160, f"{l['id']}: empty, or too long for a subtitle")
         k, _, v = l['trigger'].partition(':'); s = next((s for s in m['steps'] if s['id'] == l['step']), {})
         need(k not in ('via', 'at') or v in s.get('any_of', []) + s.get('places', []), f"{l['id']}: {v} is not a place in that step")
+    for s in [*m['steps'], m.get('after_in_cab', {})]:
+        need('plays' not in s or any(l['id'] == s['plays'] for l in rows('script/radio.csv')), f"{i}: {s.get('plays')} is not a radio line")
+        need(s.get('radio') in (None, *(x['id'] for x in load('radio.json')['stations'])), f"{i}: no station called {s.get('radio')}")
     need(set(m.get('mutes', [])) <= {'memorial', 'high_view', 'free_flight', 'fog'}, f'{i}: mutes something unknown')
     for a in m.get('afterwards', []): need(a['place'] in PL and a.get('optional'), f"{i}: {a['id']} needs a real place, and must be optional")
     for v, until in fares['name_hidden_until'].items():

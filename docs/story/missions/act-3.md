@@ -1,6 +1,6 @@
 # Act 3 missions
 
-Missions 10 to 14, step by step. First draft: worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. There is no script yet, so quoted lines here are samples.
+Missions 10 to 14, step by step. First draft: worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. The lines are in the [Act 3 script](../act-3-script.md), and where they differ from this page, the script wins.
 
 | # | Mission | Teaches | The feeling |
 |---|---|---|---|
@@ -35,13 +35,13 @@ Missions 10 to 14, step by step. First draft: worked out on paper and on the map
 | **Pickup** | The Billboard ledge. Tick counts the passengers, and gets none. Wren has never had an identity. A gate cannot name her, but it can tell that the seat is not empty, and an empty seat with somebody in it is what worries it | Who she is, in one joke |
 | **Practice** | On the way, Wren reads somebody's lunch orders. Hold it slow and steady for 8 seconds and a bar fills. Speed or a sharp turn pauses it | Learn it with nothing at stake |
 | **Colm** | He is on the front of the Needle with a bucket. The four cameras there are thick with soap. The one on the roof is behind glass: "That one's yours, now" | Colm's good deed, and why Wren is still needed |
-| **Plug in** | Hover 10 seconds at the server roof while she joins a cable. The roof camera is the only one left. **Checkpoint** | The assist, or a cleverer way round |
+| **Plug in** | Hover 10 seconds at the server roof while she joins a cable. The roof camera is the only one left. She turns on Tramline. "You don't get this one up here. You do now." **Checkpoint** | The assist, or a cleverer way round |
 | **The work, first half** | 30 seconds, anywhere within 500 m of the roof. One slow lap of the Needle does all of it. Two patrols go by | Being slow while you want to be fast |
 | **Below** | Far beneath you the glow in the fog goes out. Six seconds. It comes back. Up here, the lamps never dipped | The flicker, seen from the side that does not feel it |
 | **The work, second half** | 30 more seconds, and nobody talks | Your hands know what to do now, so you can look |
 | **The minute** | Wren keeps Tramline on, very low. "It's fourteen minutes past eight. We'll take a minute now, for Line 9." The radio goes silent, and the dashboard clock says 20:14 | The silence belongs to the city, and then to Dell |
 | **The log** | Wren reads it out in that silence. "Tramway Cross. Fourteen minutes past eight. Lift, off." Then the brakes. Four seconds *later*. "It isn't a fault. It's got a job number." | Dell did not drop Line 9. The biggest moment so far, and it is said quietly |
-| **One more line** | They got into the tram controls with real codes. Somebody gave them the key. Nana, on the radio: "Does it say who?" It does not | Players who noticed her silence in mission 8 will notice this |
+| **One more line** | They got into the tram controls with real codes. Somebody gave them the key. Nana, on the radio: "Does it say who?" It does not. It only gives the key's number: 41 | Nana now knows for certain. Players who noticed her silence in mission 8 will notice this |
 | **Alarm** | The Foreman wishes everyone in the Plaza a pleasant evening, and closes it. Heat 60. **Checkpoint** | The chase, only after the scene is over |
 | **Drop-off** | The Ledger Row service door. Teddy's friends take her down by the staff stairs. She is giving the logs to every pirate station tonight | Everyone will know. It will not be enough |
 | **After** | Late that night. The cab is parked, engine off, and the logs are on the radio. Tick asks whether to start the meter. "No." Then Benny calls. "I heard it. Frankie would've..." He stops. Neither of them hangs up | Dell did not kill 212 people. Nothing else happens until that has been felt |
@@ -91,6 +91,7 @@ Missions 10 to 14, step by step. First draft: worked out on paper and on the map
 | Beat | What happens | Purpose |
 |---|---|---|
 | **Pickup** | The Corner cafe, where Sixpence sold the papers. Dell half remembers this person. "You bought those drawings." "Did I? For them, I expect. A banker was keeping them, in case he ever needed a favour." | Ascendant wanted its own drawings back. The banker did too, which is why the news offered a reward |
+| **Why Dell stays** | Dell learned last night what Ascendant did. "I should put you out right here." Nana, on the radio: "Keep them talking, dear. Find out what they want." | A reason to drive a spy to Ascendant's front door. From here Dell is the one doing the spying |
 | **The lobby** | A banker gets out at Ascendant. A schoolteacher gets back in. Two drones look at your cab for as long as you wait | The trick, seen once before you need it |
 | **First change** | You set off for the bank. 300 metres on it is somewhere else, and a different face. **Your ID drops to 0** | The new thing. Annoying, and then wonderful |
 | **The job** | Ascendant has lost an engineer. He warned them about something, then he vanished, and now they would like him back. His name is Tobias Hask. His staff file says he won second prize for tomatoes | Dell knows a man with tomatoes. So does the player |
@@ -141,7 +142,7 @@ So the second change never punishes a player who is hiding in the Middles, where
 | Beat | What happens | Purpose |
 |---|---|---|
 | **Pickup** | The same door, the same borrowed hood. Tick: "Good morning again, sir." Pell needs to go home, pack, and never go home again | He is the man from mission 6, and now he has a name |
-| **The pass** | He can sign one for the Halo. Dell mentions a lunch. He signs | The Halo opens, and Dell is not above a little pressure |
+| **The pass** | He can sign one for the Halo. Dell mentions a lunch. He signs. "How do you spell Marrow?" "The way it was in the report" | The Halo opens, and Dell is not above a little pressure |
 | **The first gate** | Everyone knows his face, so it costs double: 50 ID. Two cash haulers are going the same way | Hiding behind a truck, from mission 2, now that it matters |
 | **Gate Nine** | A long ramp, and officers at the top. Bram is on the radio. He knows who is on duty, and that the officer's baby was up all night. "Ask after her. Then go quietly." The pass does the rest | Bram's good deed, and how to bluff Gate Nine |
 | **Sunlight** | You come out above the clouds, into real sun. Dell says nothing for a while. Tick: "I am told that is normal" | The most beautiful place in the game. It has to be |
@@ -195,14 +196,14 @@ So the second change never punishes a player who is hiding in the Middles, where
 |---|---|---|
 | **Counting** | You are parked at the Refuge in the Slant, bringing blankets. An old woman is feeding coins to the sideways chandelier. The residents take turns to pay for it, and it is her week. The lamps dip. Everybody counts now, out of habit. "Five. Six. Seven." This week that is where it stops. "Eight." Nobody says nine | The whole calendar, in one breath |
 | **Load** | The tower is leaning further. Ozzie, on the radio: "There's enough to hold a car still. Not enough to move one. Unless you've got Gerald." As many as will fit. The old woman puts in her last coin first | Why it has to be you |
-| **Nana** | She gives up on codes and calls every cab in the city on the open channel: where, how many, who is nearest. A voice answers that is not a cab. "This is Varga. My cars are down. I have forty officers on foot. Where do you want them?" A pause. "The stairs, dear" | The two sides join up, in one line |
+| **Nana** | She gives up on codes and calls every cab hanging in the Shade, on the open channel. None of them can move, but all of them can see. They tell her where people are, and she has one cab that flies. A voice answers that is not a cab. "This is Varga. My cars are down. I have forty officers on foot. Where do you want them?" A pause. "The stairs, dear" | The two sides join up, in one line |
 | **First run** | The Slant to the shelter, in the dark, by headlight. Stalled cars hang in the lanes. The hum drops, and two seconds later so do you, and so do all of them | The new flying |
 | **The shelter** | It is the only building not creaking. It has a lift regulator, because you and Big Lull stole one in mission 4. Dr. Sorrel has beds. Varga is carrying water. **Checkpoint** | The first crime that mattered is saving everybody. And it is the first time you and Varga have been in the same room |
 | **The Paper Tiger** | The dance floor is sinking at one end. Tolliver is holding the other. His interceptor was moving when it began, so it fell, and it is lying on the bar. He has four children, a grandmother and a cello. "No cameras tonight, cabbie. Take them" | He is a good man, when nobody is watching |
 | **Second run** | Full, and heavy | |
 | **The rehearsal hall** | The last lanterns have gone. You cannot see it. But the Choir is singing, so you fly to the sound | The best moment in the mission. Steer by ear |
-| **Big Lull** | He is holding up the roof, and carrying the tune. The apprentices go first. He will wait for the next cab | He never stops singing |
-| **Third run** | On the way, the singing behind you stops. Then the hum comes back, and the lights, from the top of the city down. And then the singing | The longest four seconds in the game |
+| **Big Lull** | He is holding up the roof, and carrying the tune. The apprentices go first. When they are out he will put it down, and walk | He never stops singing |
+| **Third run** | As you land, the singing across the Shade stops. Then the hum comes back, and the lights, from the top of the city down. And then the singing | The longest four seconds in the game |
 | **Wren** | On the radio: "It's got a job number, Dell. It was booked. Sixty seconds, turned halfway down. They couldn't get it back up" | It was a rehearsal, and the grid nearly died of it |
 | **Varga** | She walks up to your window. "I was told to keep my people above three-fifty tonight. I was told at lunchtime." She looks at the cab for a while. "Go home, Marrow. Before I remember who you are" | She has worked it out, and she let you go |
 | **After** | In the empty Refuge, the sideways chandelier comes back on, before any other light in the Slant. Her coins are still in the meter | A small thing people paid for themselves |
@@ -218,11 +219,11 @@ So the second change never punishes a player who is hiding in the Middles, where
 | **Traffic** | Nothing moves. Cars hang where they stopped |
 | **Full cab** | As heavy as Big Lull: slower climbing and wider turns |
 
-**Nobody dies because you were slow.** Each place can hold for a time. After that somebody else gets there first, and tells you on the radio. People do die in the blackout, in places you were never sent. Radio Understory reads the number afterwards, once, with no joke after it. It is the same number for every player.
+**Nobody dies because you were slow.** Each place can hold for a time. After that somebody else gets there first, and tells you on the radio. People do die in the blackout, in places you were never sent. Radio Understory reads the number afterwards, once, with no joke after it. It is the same number for every player: **1,908**, about nine times Line 9. Nobody makes that comparison aloud, because listeners will.
 
 | Place | Can hold for | Quick | By the lanes | If you are late |
 |---|---|---|---|---|
-| **The Paper Tiger** | 3:00 | 1:49 | 2:42 | The Choir's van takes them. You carry the band |
+| **The Paper Tiger** | 3:00 | 1:49 | 2:42 | The Choir carries them down the stairs. You carry the band |
 | **The rehearsal hall** | 5:30 | 3:49 | 5:52 | Varga's officers bring them down the stairs. You carry the instruments |
 
 - **Fails if:** wrecked. Nothing else can go wrong for you.
@@ -250,10 +251,10 @@ So the second change never punishes a player who is hiding in the Middles, where
 | **Eleven cabs** | From every alley at once: eleven cabs painted to look like yours. Radio Understory did say so. For 20 seconds only one police car is sure which one to follow | The city pays Dell back |
 | **The Back Stairs** | Nana leans forward. "Left. Up. Mind the washing." She has talked cabs through these streets for forty years, and now she can see them. Every hiding place she names is marked at once | She is the best navigator in the game |
 | **The memorial** | She asks for it. Hover. No music, no meter. **Checkpoint** | You have been here before |
-| **"I sold them the key"** | A polite man wanted the key to the tram controls, with the codes on its tag. For an inspection, he said. She collects keys. It is what she does. "I sold them the key. I never asked which door" | The truth, in the words she has been avoiding since mission 8 |
+| **"I sold them the key"** | A polite man asked for a key by its number, 41, with the codes on its tag. For an inspection, he said. She collects keys. It is what she does. The morning after Line 9 fell, there was a picture of the tram controls in the paper. Her key was still in the door. "I sold them the key. I never asked which door" | The truth, in the words she has been avoiding since mission 8 |
 | **Dell** | "Is that why you hired me?" "Yes." Nothing, for a long time. Then: "Seatbelt, Nana" | No forgiveness, and no speech. Dell still drives her |
 | **The way down** | The Drop, and the black water. Nobody talks. There is no radio to turn on | The player has to fly her there |
-| **Drop-off** | The Lowtide dock. Ozzie has hung up one lamp. Dell: "You'll say it again. Out loud. Not to me." Then they look at the key in her hand. "He wanted two. I only sold him one." "What does it open?" "I never asked. I'm asking now" | What she has to do in Act 4, and what she can put right |
+| **Drop-off** | The Lowtide dock. Ozzie has hung up one lamp. Dell: "You'll say it again. Out loud. Not to me." Then they look at the key in her hand. "He wanted two. I only sold him one." "Why?" "He offered too much for the second one. When they offer too much, you keep it." "What does it open?" "I never asked. I'm asking now" | What she has to do in Act 4, and what she can put right |
 | **After** | Story pictures: boots in the noodle shop. The roof sign, LAST ALL, on the back of Ozzie's van. Nana by the water with one key in her hand. The wall of keys, with two empty hooks | The end of Act 3. One hook has been empty since the first picture in the game |
 
 **What losing the base means**
@@ -300,6 +301,14 @@ So the second change never punishes a player who is hiding in the Middles, where
 
 ## Changed after your review
 
+- **Dell has a reason to drive the spy.** In mission 11 Nana says: "Keep them talking, dear. Find out what they want."
+- **The key was asked for by its number, 41.** Nana only learned which door it was from the newspaper, the morning after Line 9 fell.
+- **The number is planted early.** Wren reads it out in mission 10, and it is on the torn invoice in the Records.
+- **Nothing in the Shade flies except you.** The Choir carries people down the stairs, and Big Lull walks out. Nana asks the cabs hanging there what they can see.
+- **Wren brings in Tramline,** which cannot normally be heard that high.
+- **Why Nana sold only one key:** he offered too much for the second.
+- **1,908 people die in the blackout.** Radio Understory says the number and nothing else about it.
+- **Pell learns who is driving,** because he has to write Dell's name on the pass.
 - **The blackout is a brownout.** The lamps go out, but some lift is left: "There's enough to hold a car still. Not enough to move one." That is also why Dell's cab, with Gerald under it, still flies.
 - **Why the top would not fall** is answered in mission 12. Dell asks what they think they are standing on.
 - **Dell gets a quiet scene after the log.** The cab is parked, the logs are on the radio, and Benny calls about Frankie.
@@ -310,7 +319,6 @@ So the second change never punishes a player who is hiding in the Middles, where
 - **The chandelier is explained.** An old woman pays for it before she will leave, and it is the first light to come back.
 - **Nana's keys are set up in the opening pictures.** The wall and its empty hook were already planned there. Now the hook is clearly an old one.
 - **The key in Nana's hand** opens the service spine. She was asked for two keys, and sold one.
-- **People do die in the blackout.** Radio Understory reads the number, once. It never depends on how you flew.
 - **Pell comes back for his children** in Act 4.
 - **The garage comes back in the ending,** with the C on the sign.
 
@@ -333,8 +341,6 @@ So the second change never punishes a player who is hiding in the Middles, where
 
 ## Still to write
 
-- **The script,** and with it the list of lines each step must wait for. The steps above say which scenes are protected.
-- **The news** for each mission. Leaked logs are "forgeries", Pell is "on holiday", and the blackout is blamed on residents using too much. The Tramline host stops reading the script and says so.
 - **The third-stage adverts,** which begin after mission 14.
 - **District sheets for the Halo.** Mission 12 has only what it needs: one chute, three hiding places and the staff bay. The rules for private airspace need those sheets too.
 - **Two sets of story pictures,** both in mission 14.

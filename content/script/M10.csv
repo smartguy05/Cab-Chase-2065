@@ -1,0 +1,70 @@
+id,speaker,step,trigger,text,direction
+M10_TICK_001,tick,pickup,start,I count no passengers. One of them is chewing.,Baffled
+M10_WREN_001,wren,pickup,start,That's me. I'm not on any list. Never have been.,"Fast, cheerful, mouth full"
+M10_DELL_001,dell,pickup,start,Everybody's on a list.,Dry
+M10_WREN_002,wren,pickup,start,Everybody who was born near a form. I was born in the Sump.,Matter of fact
+M10_TICK_002,tick,pickup,end,Then I shall charge for an empty seat. It is the same price.,"Prim, recovering"
+M10_WREN_003,wren,pickup,end,"Mind the gates. They can't tell who I am, but they can tell the seat isn't empty. That's what worries them.",Practical
+M10_WREN_004,wren,practice,start,Go slow and straight for a bit. I want to warm up. Somebody up here is ordering tomorrow's lunch.,Already typing
+M10_DELL_002,dell,practice,start,Can't you do that while I'm driving?,Dry
+M10_WREN_005,wren,practice,start,I can do it while you're driving. Not while you're swerving.,Amused
+M10_WREN_006,wren,practice,end,"Eleven salads. And one enormous pie, ordered under somebody else's name. I love people.",Delighted
+M10_DELL_003,dell,to_roof,start,What are we after?,Businesslike
+M10_WREN_007,wren,to_roof,start,The grid's own logs. Every time the lift's been turned up or down in ten years. I want one night.,"Slower, careful"
+M10_DELL_004,dell,to_roof,start,Which night?,They already know
+M10_WREN_008,wren,to_roof,start,You know which night.,Gentle
+M10_WREN_009,wren,any,assist,"The cameras round here are having a little sleep. So are the gates. Keep it steady, or they'll wake up.","Whisper, pleased"
+M10_COLM_001,colm,to_roof,end,Evening! I've done the four on this side. You'd not see a thunderstorm through that soap.,"Easy, from outside, over a squeegee"
+M10_COLM_002,colm,to_roof,end,"There's one more on the roof, behind glass. That one's yours, now.",Friendly
+M10_WREN_010,wren,to_roof,end,"Colm, you're a genius.",Warm
+M10_COLM_003,colm,to_roof,end,I'm a window cleaner.,Content with that
+M10_WREN_011,wren,plug_in,start,I'm joining us up with a cable. Don't go anywhere. I mean it. It's not a long cable.,"Leaning out, windy"
+M10_WREN_012,wren,plug_in,end,"I'm in. You don't have to hover. Anywhere near this roof, slow as you like.","Low, quick"
+M10_DELL_005,dell,plug_in,end,Is that Tramline?,Surprised
+M10_WREN_013,wren,plug_in,end,You don't get this one up here. You do now.,Pleased with herself. The music is very low
+M10_TICK_003,tick,work_1,start,Our speed is embarrassing. I have checked twice that we are moving.,Whisper
+M10_WREN_014,wren,work_1,after_s:12,Two patrols. They're looking for somebody in a hurry. So don't be.,Not looking up
+M10_WREN_015,wren,any,paused,Lost it. Smoother.,"Quick, not cross"
+M10_WREN_016,wren,any,paused,You moved. Don't move so much.,Muttered
+M10_WREN_017,wren,any,paused,It's all still here. Just settle down.,"Calm, to the cab as much as to Dell"
+M10_DELL_006,dell,below,start,Wren. Look down.,Quiet
+M10_DELL_007,dell,below,after_s:2,The whole bottom of the city's gone out.,Barely a voice. The music has not even wavered
+M10_DELL_008,dell,below,after_s:6,Six. It was five last week.,They have been counting
+M10_TICK_004,tick,below,end,The lamps up here did not dip. I was watching them.,Very quiet
+M10_WREN_018,wren,below,end,They never do. Nobody up here even looks round.,Flat. She grew up at the bottom
+M10_WREN_019,wren,work_2,end,Got it. I've got that night.,Stops typing
+M10_DELL_009,dell,work_2,end,Read it to me.,Braced
+M10_WREN_020,wren,work_2,end,In a minute. Listen.,Soft. She turns the radio up
+M10_WREN_021,wren,the_log,start,"Tramway Cross. Fourteen minutes past eight. Lift, off.","Reading, very plainly. No engine noise"
+M10_WREN_022,wren,the_log,start,Then the brakes. Four seconds later.,Reading. She slows down on “later”
+M10_DELL_010,dell,the_log,start,Later.,After a long silence
+M10_WREN_023,wren,the_log,start,"You didn't drop it, Dell. It was already falling. You were trying to stop it.","Quiet, exact. Not comforting, only true"
+M10_DELL_011,dell,the_log,start,Read it again.,Not quite steady
+M10_WREN_024,wren,the_log,start,"Lift, off. Four seconds. Then you.",Slowly
+M10_WREN_025,wren,the_log,start,It isn't a fault. It's got a job number.,She has just seen it. Cold
+M10_DELL_012,dell,the_log,start,Somebody booked it.,Very low
+M10_WREN_026,wren,the_log,start,"They came in through the tram controls, with real codes. Somebody gave them the key.","Reading ahead, fast again"
+M10_NANA_001,nana,the_log,start,Does it say who?,On the radio. Nobody knew she was listening. Careful
+M10_WREN_027,wren,the_log,start,No. Only the key. Number forty-one.,Scrolling
+M10_NANA_002,nana,the_log,start,I see.,A pause first. Then the radio clicks off
+M10_FOREMAN_001,foreman,alarm,start,Good evening. The Plaza is now closed. We hope you enjoyed it. Please stay exactly where you are.,Perfectly even
+M10_WREN_028,wren,alarm,start,They've found my cable. I liked that cable.,"Quick, bundling things up"
+M10_WREN_029,wren,hide,start,There's a gap between the cooling fins. It's warm in there. Drones can't see through warm.,"Fast, pointing"
+M10_WREN_030,wren,hide,end,They've gone. I'm going to breathe now.,Breathing
+M10_DELL_013,dell,to_door,start,What happens to it?,"Quiet, far away"
+M10_WREN_031,wren,to_door,start,Every pirate station in the city gets a copy tonight. They can switch off one. They can't switch off all of them.,Fierce
+M10_DELL_014,dell,to_door,start,Will that be enough?,Wanting a yes
+M10_WREN_032,wren,to_door,start,"No. They'll say I made it up. And I don't exist, so who's going to argue?",Honest
+M10_WREN_033,wren,to_door,start,Paper's only paper. You want a person. Somebody who was in the room.,Thinking aloud
+M10_WREN_034,wren,dropoff,end,Teddy's friends are taking me down by the staff stairs. There's eight hundred steps. They said there'd be biscuits.,"Light, putting off the next bit"
+M10_WREN_035,wren,dropoff,end,"It goes on a bit further, that log. You held the brakes all the way down. You never let go.",Gently. Then she shuts the door
+M10_TICK_005,tick,dropoff,end,I have the fare ready. I find that I would rather not say it.,Very small
+M10_WREN_036,wren,bonus,end,You never wobbled once. I've had desks that moved more than that.,Impressed
+M10_WREN_037,wren,fail,busted,They'll have trouble booking me. There's a box for the name.,Unworried
+M10_WREN_038,wren,fail,wrecked,I've still got it. I've got it. Are you all right?,"Winded, clutching the machine"
+M10_WREN_039,wren,any,crash,Fingers! I need those!,Yelp
+M10_TICK_006,tick,any,gate_seen,The gate has reported an empty seat with somebody in it. It sounded upset.,Prim
+M10_TICK_007,tick,after,start,Shall I start the meter?,Soft. The cab is dark and the engine is off
+M10_DELL_015,dell,after,start,No.,Quiet
+M10_BENNY_001,benny,after,after_s:6,It's me. I heard it.,"On the radio, very quiet. No joke anywhere in it"
+M10_BENNY_002,benny,after,after_s:6,Frankie would've...,"He stops. Neither of them hangs up. Ten seconds of open line, then dark"

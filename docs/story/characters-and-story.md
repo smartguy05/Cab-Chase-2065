@@ -26,7 +26,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 - **Age:** 71. Runs Last Call from the back of a noodle shop.
 - **Background:** spent forty years arranging getaways and has never been arrested.
 - **Personality:** warm, bossy, terrifying on the subject of late fares.
-- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt. The buyer wanted two keys. She sold one, with the codes on its tag, and kept the other. It opens the service spine.
+- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt. The buyer asked for two keys, by number. She sold him 41, with the codes on its tag. She learned which door it was from a picture in the paper, the morning after Line 9 fell. He offered too much for the second, so she kept it. She does not know what it opens. It is the service spine.
 
 ### Ozzie Fen, mechanic
 - **Age:** 29. Builds and sells your upgrades.

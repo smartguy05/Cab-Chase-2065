@@ -175,7 +175,7 @@ First draft, not tested. They come from the [Act 3 missions](../story/missions/a
 - Climbing is 40% slower. Every 40 seconds the hum drops, and 2 seconds later lift falls to a fifth for 2 seconds: about 16 m. Hanging vehicles drop by the same and stop again.
 - Lamps, signs and lane edges are off.
 - A full cab handles as if Big Lull were aboard.
-- A place that has waited too long is rescued by somebody else. You lose only the bonus.
+- A place that has waited too long is rescued by somebody else, always on foot. You lose only the bonus.
 
 **Losing the base** (from mission 14)
 

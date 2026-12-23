@@ -169,6 +169,8 @@ Fields added for Act 3:
 | `reputation`, `reward_reputation` | Reputation instead of the usual 15 for the fare's faction, and as a bonus |
 | `closes` | What shuts when the mission ends |
 | `clock`, `set_clock` | The dashboard clock runs at real speed and waits at `waits_at`. A step with `set_clock` moves it on |
+| `radio` | The radio plays this station from here until the escape begins, whatever its floors and even if it was off |
+| `plays` | One line from `radio.csv`, before the step's own lines. If it is a daily line, it counts as played that day |
 | `after_in_cab` | A scene after the drop-off, with the cab parked at `place`. Its lines use the step `after`, and no job is offered until it ends |
 | `painted_cabs` in `spawn` | Cabs that look like yours. All but one police unit follow them for `police_follow_them_s` |
 
@@ -191,6 +193,9 @@ Triggers added for Act 2:
 | `shake:50`, `exploded` | The shake meter reaches 50, or fills |
 | `via:PLACE` | You take that way, in a step with `any_of` |
 | `at:PLACE`, `after_stop:1` | At the end of that stop, or as you leave the first one, in a step with `places` |
+| `paused` | Steady work was interrupted |
+| `sag` | The lift sags in the blackout |
+| `in_time`, `late` | You reach a place before or after its `holds_until_s` |
 | `dead_zone_near`, `dead_zone`, `dead_zone_end`, `water` | A dead zone is 250 m ahead, you enter it, leave it, or touch the water |
 | `seen` | Any police unit in this step sees you |
 | `fall:1`, `missed_ring`, `fainted` | The first fall of a race, a ring you missed, or a passenger at 0 mood |

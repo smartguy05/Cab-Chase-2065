@@ -29,6 +29,12 @@
    "seconds": 8,
    "teaches": [
     "steady_work"
+   ],
+   "must_play": [
+    "M10_WREN_004",
+    "M10_DELL_002",
+    "M10_WREN_005",
+    "M10_WREN_006"
    ]
   },
   {
@@ -47,7 +53,14 @@
    "type": "stop",
    "place": "ascendant_roof",
    "hold_s": 10,
-   "checkpoint": true
+   "checkpoint": true,
+   "radio": "tramline",
+   "must_play": [
+    "M10_WREN_011",
+    "M10_WREN_012",
+    "M10_DELL_005",
+    "M10_WREN_013"
+   ]
   },
   {
    "id": "work_1",
@@ -70,21 +83,53 @@
      "sump"
     ],
     "seconds": 6
-   }
+   },
+   "must_play": [
+    "M10_DELL_006",
+    "M10_DELL_007",
+    "M10_DELL_008",
+    "M10_TICK_004",
+    "M10_WREN_018"
+   ]
   },
   {
    "id": "work_2",
    "type": "steady",
    "place": "ascendant_roof",
    "within_m": 500,
-   "seconds": 30
+   "seconds": 30,
+   "must_play": [
+    "M10_WREN_019",
+    "M10_DELL_009",
+    "M10_WREN_020"
+   ]
+  },
+  {
+   "id": "the_minute",
+   "type": "event",
+   "waits_for_calm": true,
+   "quiet": true,
+   "set_clock": "20:14",
+   "plays": "RAD_TRAMLINE_HOST_009"
   },
   {
    "id": "the_log",
    "type": "event",
-   "waits_for_calm": true,
    "quiet": true,
-   "set_clock": "20:14"
+   "must_play": [
+    "M10_WREN_021",
+    "M10_WREN_022",
+    "M10_DELL_010",
+    "M10_WREN_023",
+    "M10_DELL_011",
+    "M10_WREN_024",
+    "M10_WREN_025",
+    "M10_DELL_012",
+    "M10_WREN_026",
+    "M10_NANA_001",
+    "M10_WREN_027",
+    "M10_NANA_002"
+   ]
   },
   {
    "id": "alarm",
@@ -112,12 +157,24 @@
   {
    "id": "to_door",
    "type": "reach",
-   "place": "ledger_service_door"
+   "place": "ledger_service_door",
+   "must_play": [
+    "M10_DELL_013",
+    "M10_WREN_031",
+    "M10_DELL_014",
+    "M10_WREN_032",
+    "M10_WREN_033"
+   ]
   },
   {
    "id": "dropoff",
    "type": "dropoff",
-   "place": "ledger_service_door"
+   "place": "ledger_service_door",
+   "must_play": [
+    "M10_WREN_034",
+    "M10_WREN_035",
+    "M10_TICK_005"
+   ]
   }
  ],
  "bonus": {
@@ -141,6 +198,7 @@
  "after_in_cab": {
   "place": "last_call",
   "time_of_day": "23:40",
-  "quiet": true
+  "quiet": true,
+  "plays": "RAD_UNDERSTORY_HOST_042"
  }
 }

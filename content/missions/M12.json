@@ -16,7 +16,19 @@
   {
    "id": "pickup",
    "type": "pickup",
-   "place": "ledger_service_door"
+   "place": "ledger_service_door",
+   "must_play": [
+    "M12_TICK_001",
+    "M12_PELL_001",
+    "M12_DELL_001",
+    "M12_PELL_002",
+    "M12_PELL_003",
+    "M12_NANA_001",
+    "M12_PELL_004",
+    "M12_DELL_002",
+    "M12_PELL_005",
+    "M12_DELL_003"
+   ]
   },
   {
    "id": "to_gate",
@@ -43,7 +55,12 @@
   {
    "id": "sunlight",
    "type": "event",
-   "after_s": 2
+   "after_s": 2,
+   "must_play": [
+    "M12_TICK_006",
+    "M12_DELL_006",
+    "M12_PELL_007"
+   ]
   },
   {
    "id": "to_house",
@@ -58,6 +75,13 @@
    "passenger_leaves": true,
    "people": [
     "bram"
+   ],
+   "must_play": [
+    "M12_PELL_008",
+    "M12_BRAM_003",
+    "M12_BRAM_004",
+    "M12_DELL_007",
+    "M12_BRAM_005"
    ]
   },
   {
@@ -69,7 +93,11 @@
     "ada"
    ],
    "quiet": true,
-   "passenger_returns": true
+   "passenger_returns": true,
+   "must_play": [
+    "M12_DELL_008",
+    "M12_ADA_001"
+   ]
   },
   {
    "id": "to_dome",
@@ -82,7 +110,16 @@
    "place": "aviary_dome",
    "hold_s": 12,
    "waits_for_calm": true,
-   "checkpoint": true
+   "checkpoint": true,
+   "must_play": [
+    "M12_TICK_007",
+    "M12_PELL_012",
+    "M12_ROE_001",
+    "M12_DELL_010",
+    "M12_PELL_013",
+    "M12_DELL_011",
+    "M12_PELL_014"
+   ]
   },
   {
    "id": "silence",
@@ -99,6 +136,11 @@
    "spawn_m": 300,
    "teaches": [
     "assist"
+   ],
+   "must_play": [
+    "M12_TICK_008",
+    "M12_PELL_015",
+    "M12_FOREMAN_001"
    ]
   },
   {
@@ -115,7 +157,20 @@
    "id": "three_fifty",
    "type": "event",
    "waits_for_calm": true,
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M12_DELL_012",
+    "M12_PELL_017",
+    "M12_DELL_013",
+    "M12_DELL_014",
+    "M12_PELL_018",
+    "M12_DELL_015",
+    "M12_DELL_016",
+    "M12_PELL_019",
+    "M12_PELL_020",
+    "M12_DELL_017",
+    "M12_NANA_002"
+   ]
   },
   {
    "id": "to_chapel",
@@ -123,12 +178,24 @@
    "place": "chapel_of_calm",
    "people": [
     "father_grin"
+   ],
+   "must_play": [
+    "M12_PELL_021",
+    "M12_DELL_018",
+    "M12_PELL_022"
    ]
   },
   {
    "id": "dropoff",
    "type": "dropoff",
-   "place": "chapel_of_calm"
+   "place": "chapel_of_calm",
+   "must_play": [
+    "M12_FATHER_GRIN_001",
+    "M12_FATHER_GRIN_002",
+    "M12_FATHER_GRIN_003",
+    "M12_DELL_019",
+    "M12_NANA_003"
+   ]
   }
  ],
  "bonus": {
@@ -145,5 +212,8 @@
   "lesson:gate_nine",
   "side_jobs:bram",
   "halo_stops"
- ]
+ ],
+ "shown_as": {
+  "roe": "The parrot"
+ }
 }

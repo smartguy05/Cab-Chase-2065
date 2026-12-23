@@ -1,0 +1,62 @@
+id,speaker,step,trigger,text,direction
+M13_DELL_001,dell,counting,start,Five. Six. Seven.,"Quiet, in the dark, with the whole room counting along"
+M13_DELL_002,dell,counting,start,Eight.,Alone. Everybody else has stopped
+M13_TICK_001,tick,counting,start,I have waited for nine. I do not think that it is coming.,Whisper
+M13_OZZIE_001,ozzie,slant,start,Dell! It's not coming back up! There's enough to hold a car still. Not enough to move one.,"On the radio, running"
+M13_OZZIE_002,ozzie,slant,start,Unless you've got Gerald.,It has just struck him
+M13_DELL_003,dell,slant,start,"How many can I carry, Tick?",Already opening doors
+M13_TICK_002,tick,slant,start,The law says four. I seem to have mislaid the law.,Brave
+M13_TICK_003,tick,slant,end,One lady is still feeding the lamp. It is her week to pay. She says that she won't be a moment.,"Soft. Coins, one at a time"
+M13_DELL_004,dell,slant,end,We'll wait. Everybody hold on to somebody.,Kind
+M13_NANA_001,nana,run_1,start,"This is Nana Quill at Last Call, on the open channel. No codes tonight.","Clear, steady. Everyone can hear her"
+M13_NANA_002,nana,run_1,start,"If you're hanging in the Shade, sit still, and tell me what you can see. Who's stuck, and where. I've one cab that flies.",Brisk
+M13_VARGA_001,varga,run_1,after_s:14,This is Varga. My cars are down. I have forty officers on foot. Where do you want them?,On the open channel. It costs her something
+M13_NANA_003,nana,run_1,after_s:14,"The stairs, dear.",After a pause
+M13_FOREMAN_001,foreman,run_1,after_s:32,Good evening. I have recorded one hundred and forty offences.,Perfectly even
+M13_VARGA_002,varga,run_1,after_s:32,Foreman. Go and sit down.,Very tired
+M13_TICK_004,tick,any,sag,The hum has dropped. So shall we.,Quick
+M13_DELL_005,dell,any,sag,Here it comes. Hold on.,To everyone in the back
+M13_TICK_005,tick,any,sag,"Down. All of us, together. And stop.",Counting it through
+M13_DELL_006,dell,any,sag,Again. It's all right. It stops.,"Calm, for the passengers"
+M13_DR_SORREL_001,dr_sorrel,shelter_1,start,In here. Walk if you can. Point if you can't.,Brisk
+M13_DELL_007,dell,shelter_1,start,It isn't creaking. Everything else is creaking.,Looking up
+M13_DR_SORREL_002,dr_sorrel,shelter_1,start,That is your machine. The one that you and your large friend stole. It has not moved an inch.,"Dry, and very grateful"
+M13_VARGA_003,varga,shelter_1,end,Mind your backs. Water.,"Sleeves up, a bucket in each hand"
+M13_DELL_008,dell,shelter_1,end,Is that the Inspector?,Whisper
+M13_DR_SORREL_003,dr_sorrel,shelter_1,end,She asked me where the buckets were. I told her.,As if it were obvious
+M13_TICK_006,tick,shelter_1,end,"I once recorded that machine as stolen. I am changing it to “borrowed, by a building”.",Quiet dignity
+M13_NANA_004,nana,to_club,start,The Paper Tiger next. The floor's going at one end.,Focused
+M13_NANA_005,nana,to_club,after_s:10,A lad hanging over Lantern Row says there's a torch in the window. Look for the torch.,Relaying it
+M13_TOLLIVER_001,tolliver,club,start,Over here! Mind my interceptor! It's on the bar!,"Straining, holding up a floor"
+M13_TOLLIVER_002,tolliver,club,in_time,"Four children, a grandmother and a cello. No cameras tonight, cabbie. Take them.",No show in it at all
+M13_TOLLIVER_003,tolliver,club,late,"The Choir's carried them down the stairs, on their backs. There's only the band left. Take the band.","Worn out, no show in it at all"
+M13_DELL_009,dell,club,end,What about you?,Meaning it
+M13_TOLLIVER_004,tolliver,club,end,Somebody's got to hold this end. It turns out I'm good at it.,Surprised at himself
+M13_TICK_007,tick,run_2,start,One cello. It is travelling free. Everybody is.,Firm
+M13_NANA_006,nana,run_2,after_s:15,Father Grin's been round the shelter with his plate. He's giving it back. Three people have rung me to check.,Nearly laughing
+M13_DR_SORREL_004,dr_sorrel,shelter_2,start,Blankets on the left. The Velvet Table sent them. Do not mind the initials. They are other people's.,Dry
+M13_NANA_007,nana,to_hall,start,"The rehearsal hall, Dell. Nobody can see it for me. The last lanterns have gone.",Worried
+M13_DELL_010,dell,to_hall,start,Then how do I find it?,Peering into black
+M13_NANA_008,nana,to_hall,start,"Hush a minute, dear. Listen.","Soft. Far off, men are singing"
+M13_BIG_LULL_001,big_lull,hall,start,I have the roof. I also have the tune. So I will be brief.,"Between two lines of the song, breathing hard"
+M13_BIG_LULL_002,big_lull,hall,in_time,Nine apprentices. They are being brave. Do not mention it.,"Low, fond"
+M13_BIG_LULL_003,big_lull,hall,late,The Inspector's people took the apprentices down the stairs. You take the trumpets. They cannot walk.,"Low, serious"
+M13_DELL_011,dell,hall,end,And you?,Quiet
+M13_BIG_LULL_004,big_lull,hall,end,"When it is empty, I put it down. Then we walk home.",Simple. He goes back to singing
+M13_DR_SORREL_005,dr_sorrel,last_landing,start,By the wall. Gently. That was the last of the beds.,"Exhausted. The singing is still there, far off"
+M13_DELL_012,dell,light,start,It's stopped.,The singing has stopped. Nothing at all for four seconds
+M13_DELL_013,dell,light,after_s:12,There he is.,"The hum, then the lamps from the top down. Then the singing. Only then this line"
+M13_WREN_001,wren,light,after_s:20,"It's got a job number, Dell. It was booked. Sixty seconds, turned halfway down.",On the radio. Cold with anger
+M13_WREN_002,wren,light,after_s:20,They couldn't get it back up.,Quieter
+M13_DELL_014,dell,light,after_s:20,They were practising.,Flat
+M13_VARGA_004,varga,varga,start,I was told to keep my people above three-fifty tonight. I was told at lunchtime.,"At the cab window. Slowly, each word weighed"
+M13_DELL_015,dell,varga,start,You came down anyway.,Careful
+M13_VARGA_005,varga,varga,start,My people live down here.,As if that settled it. Perhaps it does
+M13_VARGA_006,varga,varga,start,"Go home, Marrow. Before I remember who you are.",After looking at the cab for a while
+M13_NANA_009,nana,dropoff,end,"That's everyone we can reach. Come home, dear.",Hoarse. She has talked for hours
+M13_OZZIE_003,ozzie,dropoff,end,Nana? You've been on the open channel all night. Anybody could've traced it.,"Behind her, worried"
+M13_NANA_010,nana,dropoff,end,"Yes, dear. I know.",Quite calm
+M13_TICK_008,tick,dropoff,end,Total for the evening: nothing. I have checked it twice. It is correct.,Proud
+M13_BIG_LULL_005,big_lull,bonus,end,Everyone is out. I counted them. I counted in four-four.,"On the radio, resting at last"
+M13_NANA_011,nana,fail,wrecked,"Dell? Sit still, dear. Somebody's coming to you on foot.","Steady, frightened"
+M13_DELL_016,dell,any,crash,Sorry! Sorry. Everybody still there?,Over their shoulder
