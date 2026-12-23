@@ -1,6 +1,6 @@
 # Act 4 missions
 
-Missions 15 to 18, step by step, with both endings. Third draft, with a [first draft script](../act-4-script.md): worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. The quoted lines are examples. The script is still to write.
+Missions 15 to 18, step by step, with both endings. Third draft, with a [first draft script](../act-4-script.md): worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. The quoted lines are examples.
 
 | # | Mission | Teaches | The feeling |
 |---|---|---|---|

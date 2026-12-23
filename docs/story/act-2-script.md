@@ -91,3 +91,9 @@ First draft. The five stations with hosts get 36 new lines, added to the Act 1 o
 | **The Drip** | A hermit reads out other people's lost post | They are kind about it. One birthday card, six years old, is from somebody "getting the tram". Nobody says which tram. One letter complains about a street sweeper, which sets up [mission 15](missions/act-4.md#15-the-witness) |
 
 Neither has adverts or news.
+
+## Still to write
+
+- **Three [lessons](../gameplay/exploration-and-progress.md#route-lessons):** Sixpence on the freight lifts, Dr. Sorrel on the Overflow, and Ozzie on the Drop.
+- **Four [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records):** the group “The inquiry”.
+- **Songs for the Sump's two stations.**

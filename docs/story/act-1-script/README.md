@@ -73,3 +73,8 @@ Several characters are dry and formal, so each has their own habits. Keep to the
 | 2 | Dell from behind in the office chair, hat in hand. Made once for each look. The window is full of lights fading down into fog, with no ground to be seen | Slow drift to the window | "I used to do a lot of things." Then Nana: "They took your tram licence. Nobody thought to take the one for cabs." |
 | 3 | Nana across the desk, filling in the wrong name on a form. Behind her, a wall of keys and one empty hook. It is dusty, and its label is worn off: that key went long ago. She takes the cab's key from her desk drawer | Slow pull back | "Nobody else has rung." Then Nana: "I don't ask what my drivers did..." |
 | 4 | The key dropping into Dell's open, gloved hand. Beyond it, the Hackney, with Ozzie's boots sticking out from under it | Still. Only the key swings | No line. Tick switches on with a small, unhappy chime |
+
+## Still to write
+
+- **Astrid's [lesson](../../gameplay/exploration-and-progress.md#route-lessons)** on the rubbish chutes.
+- **Eight [Line 9 Records](../../gameplay/exploration-and-progress.md#line-9-records):** what each one says, and Dell's line about it. Groups “The passengers” and “The night”.

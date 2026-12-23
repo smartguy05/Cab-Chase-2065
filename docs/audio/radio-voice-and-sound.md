@@ -171,7 +171,7 @@ Each spoken line gets an ID, so text, audio and subtitles stay matched.
 | `NEWS_LFM_013` | Ledger FM | After mission 13 | "Ascendant has thanked Shade residents for their patience, and asked them to use less." | Smooth |
 | `RAD_NH88_021` | Uncle Bao | After mission 3 | "If you're missing money over Tangle Market, no you're not." | Delighted |
 
-The full script is its own document, still to be written.
+The full scripts are in `content/script/`. The pages about them are listed in [the docs index](../README.md).
 
 ## Sound effects
 

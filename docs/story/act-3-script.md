@@ -99,4 +99,6 @@ Subtitles say **Caller** for the voice on the telephone in mission 14, and **The
 
 ## Still to write
 
+- **Father Grin's [lesson](../gameplay/exploration-and-progress.md#route-lessons)** on Gate Nine.
+- **Eight [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records):** the groups “The test” and “The warning”.
 - **Songs for the Halo's two stations.**

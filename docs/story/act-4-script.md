@@ -119,3 +119,4 @@ Oriel, Bram and Ada each have a last scene. The four jobs and their lines are in
 ## Still to write
 
 - **Hask's lesson** for the spine, in free flight.
+- **What finding all 20 [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records) adds:** the extra memorial scene, and the few changed lines in both endings.
