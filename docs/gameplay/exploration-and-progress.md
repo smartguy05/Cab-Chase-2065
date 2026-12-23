@@ -81,7 +81,9 @@ Each important route appears in the story, then opens a short optional lesson of
 | **Gate Nine** | Mission 12 | Father Grin | The only legal way into the Halo, and how to bluff it |
 | **Service spine** | Mission 18 | Tobias Hask | Bottom to top with no police at all |
 
-**How a lesson works.** First draft, not tested. The teacher rings you, once the route has been in the story, and you can take it whenever you like. There is no fare, no Heat and no ID. If you wreck the cab you can start it again. The first is in `content/lessons.json`: Astrid on the rubbish chutes. She makes you hover over chute 7 until you have watched it shut and open, and only then lets you go in.
+**How a lesson works.** First draft, not tested. The teacher rings you, once the route has been in the story, and you can take it whenever you like. There is no fare, no Heat and no ID. If you wreck the cab you can start it again. A lesson is not offered while its route is shut. All six are in `content/lessons.json`, with their lines in `content/script/lessons.csv`.
+
+**After the ending nobody guards Gate Nine,** so Father Grin's lesson changes there. The practice stays the same, and **The Knowledge** can still be earned.
 
 Finishing a lesson gives experience and marks the route on the city map.
 
@@ -116,9 +118,10 @@ Twenty pieces of evidence about the tram crash. They add to the main story for p
 - **Dell's line waits until they are alone** and nobody is chasing. Then everything else stays quiet for 8 seconds, so that Tick does not joke over it.
 - **The game never stops for a record.** It shows on that player's half of the screen, and goes into their case file.
 - **Dell does not work it out.** The times on “The night” records give it away to a player who compares them, and nobody in the game says so. Dell explains each one away until mission 8. **Between missions 8 and 10 Dell reads it and says nothing,** because the excuses have stopped working. The 8 seconds of quiet still happen. If you find one after mission 10, Dell has a different line, because they know.
-- The first eight are in `content/records.json`. The other twelve are [still to write](../story/act-2-script.md#still-to-write).
+- They are in `content/records.json`. First draft, not read aloud.
 - Any record you find gives the next one in its group, so the order always makes sense.
-- **Finding all 20** unlocks a scene where Dell reads the passengers' names at the Tramway Cross memorial, and changes a few lines in both [endings](../story/characters-and-story.md#the-two-endings).
+- **Finding all 20** opens a scene at the Tramway Cross memorial. Alone, Dell takes back the lunchbox, the drawing, the badge and the telephone. It can be done at any time, before or after the ending.
+- **If you have all 20 before mission 18,** each [ending](../story/characters-and-story.md#the-two-endings) gains one line. In the council hall Dell puts Hask's letters on the table. After the quiet deal, Dell burns their own papers too. Neither changes the vote or the offer.
 
 ## Experience and driver rank
 

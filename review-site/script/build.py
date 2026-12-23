@@ -28,12 +28,13 @@ WHEN = dict(start='At the start', end='At the end', leaves_lane='You leave the l
 TRAFFIC = dict(roadblock='Roadblock', jam='Traffic jam', fog='Fog', your_chase='Your own chase')
 def when(t):
     k, _, v = t.partition(':')
-    if k in FOUND: return 'If you find it after mission 10' if v else 'When you find it' + (', until mission 8. From then until mission 10, Dell says nothing' if k in HUSHED else '')
+    if k in FOUND: return f'If you find it after mission {int(v[-2:])}' if v else 'When you find it' + (', until mission 8. From then until mission 10, Dell says nothing' if k in HUSHED else '')
     if not v: return WHEN.get(k) or k.replace('_', ' ').capitalize()
     if k == 'clock': return f'At {v}, once a day'
     if k == 'after_s': return 'After 1 second' if v == '1' else f'After {v} seconds'
     if t in ('start:if:broadcast', 'start:if:trade'): return when(v)
-    if k == 'start' and v: return 'At the start, once, ' + {'if:plate_posted': 'if you posted the plate', 'unless:plate_posted': 'if you kept the plate'}[v]
+    if k == 'start' and v == 'stage:4': return 'At the start, after the ending'
+    if k == 'start' and v: return 'At the start, once, ' + {'if:records_20': 'if you found all 20 records', 'if:plate_posted': 'if you posted the plate', 'unless:plate_posted': 'if you kept the plate'}[v]
     if k == 'smooth': return f'After {v} seconds of smooth flying'
     if k == 'heat_level': return f'Heat level {v}'
     if k == 'health': return f'Cab at {v}% health'
@@ -44,7 +45,7 @@ def when(t):
     if k == 'at': return f'Stop: {places[v]}'
     if k == 'via': return dict(line9_break='Passing the place where Line 9 fell', overflow_pool='You take the waterfall', drop_landing='You take the Drop')[v]
     if v == 'linen_chute': return 'You take the linen chute'
-    if k == 'if': return {'broadcast': 'If you broadcast it', 'trade': 'If you trade quietly'}[v]
+    if k == 'if': return {'trade:records_20': 'If you trade quietly, and found all 20 records', 'broadcast': 'If you broadcast it', 'trade': 'If you trade quietly'}[v]
     if k in ('ally_in', 'ally_job', 'ally_done', 'not_chosen'): return dict(ally_in='Getting in', ally_job='Doing the job', ally_done='Job done', not_chosen='If you did not choose them in mission 17')[k]
     if k == 'enters': return f'Entering the {v.title()}'
     if k == 'after':
@@ -110,10 +111,17 @@ scene('tick-id', 'Everyday lines', 'Tick on ID', 'When police find out who is in
 scene('tick-cab', 'Everyday lines', 'Tick on the cab', 'Damage, near misses and money.', [('In the cab', '', pick('tick', 'cab'))])
 scene('dell', 'Everyday lines', 'Dell alone', 'Things Dell says to themself.', [('In the cab', '', pick('dell', 'cab'))])
 book = load('records.json'); RECS = []
-scene('records', 'Hidden things', 'Line 9 Records', 'Two groups of four, found in this order. “The passengers” can be found from the start of Act 1, and “The night” after mission 4. Dell must not work it out before mission 10, so read the times yourself.', [(r['name'], '', [x for x in pick('dell', 'record') if x['trigger'].split(':')[0] == r['id']]) for r in book['records']])
-for r, b in zip(book['records'], scenes[-1]['blocks']):
-    i = f"REC_{r['id'].upper()}"; RECS.append(i); used.add(i); b['lines'].insert(0, [i, 'What it says', 'You find it', r['text'], r['looks']] + ([CHANGED[i]] if i in CHANGED else []))
-scene('lesson-chutes', 'Side jobs', 'Lesson: The Way Down', 'Astrid teaches the rubbish chutes. Optional, about two minutes, after mission 3.', [(h, '', [r for r in rows('lessons') if r['id'].startswith('L01') and r['step'] == s]) for s, h in dict(call='She rings', pickup='Outside the bingo hall', watch='Hovering over chute 7', chute='Going down', to_club='To the Paper Tiger', dropoff='Drop-off', any='At any time', fail='If it goes wrong').items()])
+def records(id, title, blurb, *groups):
+    mine = [r for r in book['records'] if r['group'] in groups]
+    scene(id, 'Hidden things', title, blurb, [(r['name'], '', [x for x in rows('common') if x['step'] == 'record' and x['trigger'].split(':')[0] == r['id']]) for r in mine])
+    for r, b in zip(mine, scenes[-1]['blocks']):
+        i = f"REC_{r['id'].upper()}"; RECS.append(i); used.add(i); b['lines'].insert(0, [i, 'What it says', 'You find it', r['text'], r['looks']] + ([CHANGED[i]] if i in CHANGED else []))
+PART = dict(call='The call', pickup='Pickup', watch='Hovering over chute 7', chute='Going down', to_club='To the Paper Tiger', doors='Outside the lift', ride='Inside the lift', to_top='To the waterfall', water='In the waterfall', to_clinic='At the bottom', edge='At the edge', falling='Falling', to_dock='To the dock', practice='Practising, before the gate', gate='Gate Nine', to_door='Old Street', shaft='In the shaft', dropoff='Drop-off', any='At any time', fail='If it goes wrong')
+def lesson(code, blurb):
+    t = next(t for t in load('lessons.json')['lessons'] if t['code'] == code); b = by([r for r in rows('lessons') if r['id'].startswith(code)], 'step')
+    scene('lesson-' + t['id'].replace('_', '-'), 'Side jobs', 'Lesson: ' + t['title'], blurb + f" Optional, after mission {int(t['opens_after'][1:])}.", [(PART[k], '', v) for k, v in b.items()])
+records('records', 'Line 9 Records', 'Two groups of four, found in this order. “The passengers” can be found from the start of Act 1, and “The night” after mission 4. Dell must not work it out before mission 10, so read the times yourself.', 'passengers', 'night')
+lesson('L01', 'Astrid teaches the rubbish chutes.')
 scene('foreman', 'Everyday lines', 'The Foreman', 'Police radio. Always polite.', [('Police radio', '', pick('foreman'))])
 scene('nana', 'Everyday lines', 'Nana at the office', '', [('Between jobs', '', pick('nana'))])
 scene('ozzie', 'Everyday lines', 'Ozzie’s garage', '', [('Chat and repairs', '', [r for r in pick('ozzie') if ':' not in r['trigger']]), ('Selling accessories', '', [r for r in pick('ozzie') if r['trigger'].startswith('buy')]), ('Tips about the police', '', [r for r in pick('ozzie') if r['trigger'].startswith('tip')])])
@@ -140,6 +148,8 @@ for s in load('radio.json')['stations']:
     rs = [r for r in new if r['speaker'] == s['host'] and r['step'] != 'advert']
     if rs: scene('radio-2-' + s['id'].replace('_', '-'), 'Radio', s['name'], 'First heard in the Sump, from mission 7.' if s['layer'] == 'sump' else 'New lines, added to the Act 1 ones.', [(RH[k], '', v) for k, v in by(rs, 'step').items()])
 scene('fares-2', 'Everyday lines', 'Act 2 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if late(r) and not act3(r) and not act4(r)], 'speaker').items()])
+records('records-2', 'Line 9 Records', '“The inquiry” can be found after mission 8. Dell notices, and does not say what it means.', 'inquiry')
+lesson('L02', 'Sixpence teaches the freight lifts.'); lesson('L03', 'Dr. Sorrel teaches the waterfall.'); lesson('L04', 'Ozzie teaches the Drop.')
 act2, scenes = scenes, []
 ACT3 = {
  'M10': ('Wren steals the grid’s own logs. Teaches slow, steady flying. Dell learns the truth about Line 9.', dict(pickup='A passenger who is on no list', practice='A warm-up on somebody’s lunch', to_roof='To the Needle, where Colm has been busy', plug_in='Hovering at the server roof', work_1='The work, first half', below='The bottom of the city goes dark', work_2='The work, second half', the_log='The log', alarm='The alarm', hide='Hiding', to_door='To the service door', dropoff='Drop-off', after='Late that night, parked, engine off')),
@@ -164,6 +174,8 @@ for s in load('radio.json')['stations']:
     elif rs: scene('radio-3-' + s['id'].replace('_', '-'), 'Radio', s['name'], 'New lines, added to the ones from Acts 1 and 2.', [(when(k), '', v) for k, v in by(rs, 'trigger').items()])
 scene('nana-after', 'Everyday lines', 'Nana after mission 14', 'These replace all her old everyday lines and side job lines. She is careful, and never says “dear”.', [('On the radio', '', [r for r in rows('common') if r['step'] == 'office_after' and not act4(r)])])
 scene('fares-3', 'Everyday lines', 'Act 3 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act3(r) and r['step'] == 'fare'], 'speaker').items()])
+records('records-3', 'Line 9 Records', '“The test” can be found after mission 10, and “The warning” after mission 14.', 'test', 'warning')
+lesson('L05', 'Father Grin teaches Gate Nine. After the ending the gate is empty, so that part changes.')
 act3_scenes, scenes = scenes, []
 ACT4 = {
  'M15': ('Hask has to be moved before Ascendant finds him. Dell finds out what he has known all along.', dict(sorrel='Story pictures: Dr. Sorrel at the dock', to_hideout='Across the Drowned Mile', swell='Something in the water', pickup='He is already packed', the_room='“You knew”', nets='Drones', red_light='The thing in the water', hide='Behind it', to_slant='To the Slant', dropoff='The Refuge', after='Story pictures: that night')),
@@ -186,6 +198,8 @@ scene('adverts-4', 'Radio', 'Adverts after the ending', 'One for either ending, 
 scene('hosts-4', 'Radio', 'Hosts after the ending', 'These play in free flight, for as long as you like. Old World Radio is a recording, so it has nothing new.', [(names[k], '', v) for k, v in by([r for r in END if r['step'] != 'advert'], 'speaker').items()])
 scene('jobs-end', 'Everyday lines', 'Side jobs after the ending', 'The Other Duchess, The Minister and Taking the Rubbish Out stop, and these replace them.', [job(t) for t in jobs['templates'] if t['opens_after'] == 'M18'])
 scene('everyday-4', 'Everyday lines', 'Dell and Nana after the ending', 'These replace older lines that would no longer be true.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act4(r)], 'speaker').items()])
+scene('returned', 'Hidden things', 'If you find all 20 records', 'Dell takes four things back to the memorial, alone. No music, and Tick is silent. Two more lines are in mission 18: one in the council hall, and one after the quiet deal.', [('At the memorial', '', [r for r in rows('common') if r['step'] == 'returned'])])
+lesson('L06', 'Hask teaches the service spine.')
 act4_scenes = scenes
 every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)} | set(RECS)
 assert used == every and len(every) == sum(len(b['lines']) for s in act1 + act2 + act3_scenes + act4_scenes for b in s['blocks']), every ^ used

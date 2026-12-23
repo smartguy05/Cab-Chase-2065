@@ -78,6 +78,7 @@ M18_DELL_013,dell,the_hall,start,My name's Dell Marrow. I was flying it. I've be
 M18_HASK_013,hask,the_hall,start,"I'm Tobias Hask. I was in the room. They turned off the lift, and I counted. Two. Three. Four. Then the brakes.",To all of them
 M18_NANA_003,nana,the_hall,start,This is Last Call Cabs. I sold them the key.,"From the dock, on her own channel, to the whole city"
 M18_ADA_001,ada,the_hall,start,"That's his plan, for mending it. Mind the edges. He'd torn it up quite small.",Putting it on the table
+M18_DELL_023,dell,the_hall,start:if:records_20,"And these are Mr. Hask's letters. Three that say don't. The last one's the answer. It says there'll be sandwiches.","Putting them down beside the plan, one at a time"
 M18_VARGA_002,varga,the_hall,start,"Foreman. This is an officer, asking. What is booked for tonight?",On the radio. By the book
 M18_FOREMAN_005,foreman,the_hall,start,Fourteen minutes past eight. Everything below three-fifty. Would you like the job number?,Perfectly even. The whole city hears it
 M18_ROE_017,roe,the_hall,start,It is arithmetic. Somebody has to do it.,Not angry. A little tired
@@ -114,6 +115,7 @@ M18_DELL_017,dell,after,if:broadcast,Smooth. They're good.,Watching somebody els
 M18_DELL_018,dell,after,if:trade,Nobody says any of it. Not ever. Can you all do that?,"Ada's table again. Benny nods first. Then all the others, one at a time, until there is only Wren"
 M18_WREN_004,wren,after,if:trade,You'd already said yes.,Not angry. A long look. Then she nods
 M18_VARGA_005,varga,after,if:trade,It isn't evidence of anything now.,Giving Nana key 73. Paper is burning in a bin
+M18_DELL_024,dell,after,if:trade:records_20,"Then these aren't, either.",Putting the papers they found into the bin after it. They burn just as well
 M18_ROE_022,roe,after,if:trade,Ah. Good evening.,"To a cleaner, without looking up"
 M18_ADA_002,ada,after,if:trade,"Evening, sir. Don't mind me.",Emptying his bin. She looks at him. He does not see it
 M18_TRAMLINE_HOST_004,tramline_host,tram,start,Good morning. This is the first tram on the new Line 9. It's running on time.,Station loudspeaker. Very proud

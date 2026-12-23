@@ -92,8 +92,13 @@ First draft. The five stations with hosts get 36 new lines, added to the Act 1 o
 
 Neither has adverts or news.
 
+## Lessons and records
+
+First draft. Three [lessons](../gameplay/exploration-and-progress.md#route-lessons): Sixpence on the freight lifts, Dr. Sorrel on the Overflow, and Ozzie on the Drop. Four [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records), “The inquiry”.
+
+- **Dell says what they see on a record, and never what it proves.** Varga tells them the evidence was changed in mission 16.
+- **Each lesson says why the route matters to its teacher.** Sixpence was once kept in a box. Dr. Sorrel hides patients. Ozzie knows how near the bottom is.
+
 ## Still to write
 
-- **Three [lessons](../gameplay/exploration-and-progress.md#route-lessons):** Sixpence on the freight lifts, Dr. Sorrel on the Overflow, and Ozzie on the Drop.
-- **Four [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records):** the group “The inquiry”.
 - **Songs for the Sump's two stations.**

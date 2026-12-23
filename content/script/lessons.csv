@@ -24,3 +24,93 @@ L01_TICK_002,tick,dropoff,end,No fare. No receipt. I have written down “bingo�
 L01_ASTRID_017,astrid,any,crash,That was shut. I did mention that it shuts.,Flat
 L01_ASTRID_018,astrid,any,missed_chute,You have flown past it. It will wait for you. The police would not.,Patient
 L01_ASTRID_019,astrid,fail,wrecked,The chute has won. Come back when you have a cab.,"Flat, brushing something off her sleeve"
+L02_SIXPENCE_001,sixpence,call,start,Hello! I have learned telephones! Would you like to learn lifts? I know a very kind one.,Much too loud for a telephone
+L02_SIXPENCE_002,sixpence,pickup,start,She is called Freight Lift One. She is shy. You have to go close.,Confiding
+L02_SIXPENCE_003,sixpence,doors,start,"Go very close, and she opens. If she is busy, count to ten, and she comes.",Explaining a game
+L02_DELL_001,dell,doors,start,Do I press anything?,Playing along
+L02_SIXPENCE_004,sixpence,doors,start,You say please. It does not do anything. You still say it.,Certain
+L02_SIXPENCE_005,sixpence,ride,lift_doors,In! In! She only waits for three! Mind your tail!,"Thrilled, over closing doors"
+L02_SIXPENCE_006,sixpence,ride,after_s:6,"Now nobody can see us, and nobody can come in. It is the best hiding place, because it is also going somewhere.","Whisper, still crackling"
+L02_DELL_002,dell,ride,after_s:16,What if they saw us go in?,"Keeping their voice down, without knowing why"
+L02_SIXPENCE_007,sixpence,ride,after_s:16,"Then one of them waits at the next doors, with a cross face. So do not get out! Stay in for one more.",Delighted by how clever this is
+L02_SIXPENCE_008,sixpence,ride,after_s:32,"I was in a box once, before the shop. It was dark, and it did not go anywhere.","Bright, and a little slower"
+L02_DELL_003,dell,ride,after_s:32,"This one's better, then.",Gently
+L02_SIXPENCE_009,sixpence,ride,after_s:32,Yes! This one has you in it.,As if it were obvious
+L02_TICK_001,tick,ride,after_s:48,"We are standing still, and we are moving. I do not know which to charge for.",Troubled
+L02_SIXPENCE_010,sixpence,dropoff,end,"Thank you, lift! Now you.",Teaching
+L02_DELL_004,dell,dropoff,end,"Thank you, lift.",Quite sincere
+L02_SIXPENCE_011,sixpence,dropoff,end,She likes you. She does not say so to everybody.,Proud of them both
+L02_SIXPENCE_012,sixpence,any,crash,That was a wall. Walls do not open. I have asked.,Sympathetic
+L02_SIXPENCE_013,sixpence,fail,wrecked,The lift is all right! Are you all right?,From under something
+L03_DR_SORREL_001,dr_sorrel,call,start,Dr. Sorrel. You took a crate down for me. I should like you to learn to take a person.,On the telephone. Brisk
+L03_DR_SORREL_002,dr_sorrel,pickup,start,Today I am the patient. My face is still on their posters. It is not a good likeness.,Dry
+L03_TICK_001,tick,pickup,start,This passenger is wanted at every scanner in the Drop. I have written down “doctor”.,"Prim, and on her side"
+L03_DR_SORREL_003,dr_sorrel,to_top,start,A scanner needs a clear look at a face. Falling water does not give it one. There is no more to it than that.,Teaching
+L03_DR_SORREL_004,dr_sorrel,to_top,start,"So the more wanted your passenger is, the wetter you should be.",Entirely reasonable
+L03_DR_SORREL_005,dr_sorrel,to_top,after_s:14,Slow down before the pool. Water is only soft if you are polite to it.,"A warning, and she has seen why"
+L03_DR_SORREL_006,dr_sorrel,water,start,Straight down the middle. Keep the water all round you.,"Raised, over the roar"
+L03_DR_SORREL_007,dr_sorrel,water,after_s:5,There. Nobody in this city knows where we are. I find it restful.,Almost peaceful
+L03_DELL_001,dell,to_clinic,start,How many people have you brought down this way?,Shaking the water off
+L03_DR_SORREL_008,dr_sorrel,to_clinic,start,"Enough. A gate asks who they are, and never what is wrong with them. I ask it the other way round.","Quiet, and proud of it"
+L03_DELL_002,dell,to_clinic,start,How do they get back up?,Practical
+L03_DR_SORREL_009,dr_sorrel,to_clinic,start,Not by waterfall. It goes one way. By then they are well enough for the Drop.,Dry
+L03_DR_SORREL_010,dr_sorrel,dropoff,end,"Dry your ears. People forget their ears, and then I have to see them again.",Brisk. It is affection
+L03_DR_SORREL_011,dr_sorrel,any,crash,That was rock. The water is the part that moves.,Dry
+L03_DR_SORREL_012,dr_sorrel,any,missed_chute,"You have gone past it. It is the large, loud, wet thing.","Patient, just"
+L03_DR_SORREL_013,dr_sorrel,fail,wrecked,Sit still. I have not finished being cross with you.,Already checking for broken bones
+L04_OZZIE_001,ozzie,call,start,Dell! You know how you went down the Drop with a racing driver in your face? Want to do it properly?,"On the radio, over hammering"
+L04_OZZIE_002,ozzie,pickup,start,I've brought a sandwich. I'm not going to eat it. It's for science.,Very careful with it
+L04_OZZIE_003,ozzie,edge,start,Don't look down. Everybody looks down. Look round the rim. That's where all the scanners are.,Pointing
+L04_OZZIE_004,ozzie,edge,start,"So don't hang about up here. Get under the rim, and all they've got is the top of your head.",Confiding
+L04_OZZIE_005,ozzie,edge,start,"Hold the button, she drops. Let go, she catches. She needs fifty metres to do it, so let go before you want to.",Serious for once
+L04_DELL_001,dell,edge,start,What if I let go late?,Asking for a friend
+L04_OZZIE_006,ozzie,edge,start,Then I've got a lovely big job on.,Cheerful
+L04_OZZIE_007,ozzie,falling,enters:middles,"Hello, Middles! Bye, Middles!","Shouting, overjoyed"
+L04_OZZIE_008,ozzie,falling,enters:shade,Shade! Get your lamps on!,Shouting
+L04_OZZIE_009,ozzie,falling,enters:sump,Let go! Let go let go let go!,No longer entirely for fun
+L04_OZZIE_010,ozzie,to_dock,start,"Half a minute, that. All my life I thought it was further.",Getting his breath back. Then not joking
+L04_DELL_002,dell,to_dock,start,So did I. I never came to look.,Honest
+L04_OZZIE_011,ozzie,to_dock,start,You're here now.,Kind
+L04_OZZIE_012,ozzie,dropoff,end,Where's my sandwich?,Looking under the seat
+L04_TICK_001,tick,dropoff,end,It is on the ceiling. I have asked it to come down.,Pained
+L04_OZZIE_013,ozzie,dropoff,end,Science!,Triumphant
+L04_OZZIE_014,ozzie,any,crash,That's the side! The Drop's the bit in the middle!,Holding on
+L04_OZZIE_015,ozzie,fail,wrecked,"She's all right. She's in a lot of places, but she's all right.",Being brave about it
+L05_FATHER_GRIN_001,father_grin,call,start,"You have a pass, my child. A pass opens a gate. It does not open an officer. Come and fetch me.","On the telephone, rich and warm"
+L05_FATHER_GRIN_002,father_grin,pickup,start,I shall be the officer. I have always had the face for it.,Straightening an imaginary hat
+L05_FATHER_GRIN_003,father_grin,practice,start,Good day. And where are we going? No. You looked at my hands. Never look at the hands.,"Being the officer, and then not"
+L05_DELL_001,dell,practice,start,What do I look at?,Going along with it
+L05_FATHER_GRIN_004,father_grin,practice,start,"His face. He stands there all day, and nobody looks at it.",The performance slipping
+L05_FATHER_GRIN_005,father_grin,practice,start,"Then ask him one true thing, and wait for the answer. That is the trick. You have to want to know.",Slower
+L05_DELL_002,dell,practice,start,That's not a trick.,Plain
+L05_FATHER_GRIN_006,father_grin,practice,start,No. I was very annoyed when I found out.,Rueful
+L05_FATHER_GRIN_007,father_grin,gate,start,There he is. Go on. I am luggage.,Sinking down in the seat
+L05_DELL_003,dell,gate,check_stop,Hello. Have you been stood there long?,They do want to know
+L05_FATHER_GRIN_008,father_grin,gate,check_ok,"His knees, poor man. And nobody asked who was in the back.","Moved, and trying to call it business"
+L05_FATHER_GRIN_009,father_grin,gate,check_run,We seem to have left before the end of the service.,Holding his hat
+L05_FATHER_GRIN_010,father_grin,gate,start:stage:4,There is nobody here. They have all gone home. And I had such a good one ready.,Rather lost
+L05_DELL_004,dell,gate,start:stage:4,You could ask me.,Offhand
+L05_FATHER_GRIN_011,father_grin,gate,start:stage:4,"How are you, my child?",No performance at all. He waits
+L05_DELL_005,dell,gate,start:stage:4,Tired. Better than I was.,After thinking about it
+L05_FATHER_GRIN_012,father_grin,dropoff,end,I have taken nothing from anybody all day. It is a horrible feeling.,Climbing out with dignity
+L05_TICK_001,tick,dropoff,end,I have checked. The ashtray is still here.,Astonished
+L05_FATHER_GRIN_013,father_grin,any,crash,"Gently, my child. I am not as ready as I look.",Clutching his hat
+L05_FATHER_GRIN_014,father_grin,fail,wrecked,Everybody out. Mind the step.,"Dusty, unhurried"
+L06_HASK_001,hask,call,start,"It's Hask. Come to the clinic, and I'll show you that shaft properly. You did it all wrong.","On an old telephone. Gruff, and looking forward to it"
+L06_HASK_002,hask,pickup,start,The plant's staying in. She's got flowers. I've told her we won't be long.,Doing up his best coat
+L06_HASK_003,hask,to_door,start,"There's no scanners in it, and no patrols. Nobody guards a place that isn't on the map.",Leaning forward
+L06_DELL_001,dell,to_door,start,Like the Sump.,Dry
+L06_HASK_004,hask,to_door,start,Like me.,Dry as well
+L06_HASK_005,hask,shaft,start,"Keep by the ladder. The lift's steadiest by the ladder. I could tell you why, but it's dull.","An engineer, happy"
+L06_DELL_002,dell,shaft,start,Tell me anyway.,Meaning it
+L06_HASK_006,hask,shaft,start,Whoever built it had to climb it. So that's where they put the good parts.,Pleased to be asked
+L06_HASK_007,hask,shaft,after_s:28,"If it ever dips, take your hands off, and wait. It was built by people who thought that it might be them in here.",Quiet respect
+L06_DELL_003,dell,shaft,after_s:44,Do you still count?,Not looking round
+L06_HASK_008,hask,shaft,after_s:44,No need. It doesn't dip now.,At once
+L06_HASK_009,hask,shaft,after_s:52,"I do, though.",After a while
+L06_DELL_004,dell,shaft,after_s:52,So do I.,Quiet
+L06_HASK_010,hask,dropoff,end,I'll get out here. I want to look at the sky for a bit.,"The hatch opens. He is already looking up"
+L06_HASK_011,hask,dropoff,end,Go on. I'll find my own way down. I've nobody to hide from.,He has already stopped looking at the cab
+L06_TICK_001,tick,dropoff,end,The passenger has left one tomato on the seat. There is no button for that.,Very gentle
+L06_HASK_012,hask,any,crash,That wall's older than I am. Say sorry.,Patting it
+L06_HASK_013,hask,fail,wrecked,The shaft's all right. It's had worse. So have I.,"Winded, stubborn"

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Line 9 Records. The rules are in docs/gameplay/exploration-and-progress.md. Dell's lines are in script/common.csv, step record. The last three groups are not written yet.",
+ "note": "Line 9 Records. The rules are in docs/gameplay/exploration-and-progress.md. Dell's lines are in script/common.csv, steps record and returned.",
  "groups": [
   {
    "id": "passengers",
@@ -11,6 +11,18 @@
    "appears_after": "M04",
    "silent_after": "M08",
    "known_after": "M10"
+  },
+  {
+   "id": "inquiry",
+   "appears_after": "M08"
+  },
+  {
+   "id": "test",
+   "appears_after": "M10"
+  },
+  {
+   "id": "warning",
+   "appears_after": "M14"
   }
  ],
  "records": [
@@ -69,6 +81,104 @@
    "name": "A note from the platform",
    "looks": "The back of a timetable, handed in as lost property. The stamp says: not collected.",
    "text": "Nobody has asked me, so I am writing it down. I was only waiting for the next one. It dropped. Then I heard the brakes. I was standing quite still."
+  },
+  {
+   "id": "missing_page",
+   "group": "inquiry",
+   "name": "A page missing from the report",
+   "looks": "Page 41, and then page 43. Somebody has put the staple back very neatly.",
+   "text": "Page 43. For these reasons, what the pilot remembers has been set aside."
+  },
+  {
+   "id": "two_graphs",
+   "group": "inquiry",
+   "name": "Two versions of one graph",
+   "looks": "The same graph, printed twice. In the first, one line falls, and then the other. In the second, they fall together.",
+   "text": "First copy: for checking. Second copy: for the Inspector."
+  },
+  {
+   "id": "payment",
+   "group": "inquiry",
+   "name": "A payment",
+   "looks": "A receipt from Ascendant's own drawing office.",
+   "text": "Paid: one graph, redrawn. Weekend rate."
+  },
+  {
+   "id": "margin_note",
+   "group": "inquiry",
+   "name": "A note in a margin",
+   "looks": "A first draft of the report. The pencil is Inspector Varga's, and she has crossed it out herself.",
+   "text": "Why would a pilot that good brake for no reason? Ask again. Crossed out: no time. It is all in the graph."
+  },
+  {
+   "id": "test_order",
+   "group": "test",
+   "name": "A test order",
+   "looks": "One page, signed by nobody. One of the boxes on the form has been left empty.",
+   "text": "Test: lift off, one line. Risk to equipment: low. Number of people on board:"
+  },
+  {
+   "id": "test_schedule",
+   "group": "test",
+   "name": "A schedule",
+   "looks": "A list of tram lines, with a pencil tick beside the last one.",
+   "text": "Line 2, too busy. Line 6, too near the bank. Line 8, new tram. Line 9, old tram, paid for. Use Line 9."
+  },
+  {
+   "id": "key_invoice",
+   "group": "test",
+   "name": "An invoice for a key",
+   "looks": "A small, polite invoice. The bottom of the page has been torn off.",
+   "text": "One key, number 73, with the codes on its tag. For an inspection. Supplied by:",
+   "known_after": "M14"
+  },
+  {
+   "id": "evacuation_plan",
+   "group": "test",
+   "name": "An evacuation plan",
+   "looks": "A good plan, clearly drawn. It has never been unfolded.",
+   "text": "Stop the tram at 20:00, and ask everybody to step off. Extra staff needed: two. Stamped: not necessary."
+  },
+  {
+   "id": "memo_1",
+   "group": "warning",
+   "name": "Mr. Hask's first letter",
+   "looks": "Typed, with one correction in ink.",
+   "text": "Dear Mr. Roe. A tram without lift does not land. It falls. Please do not try this with people in it. T. Hask."
+  },
+  {
+   "id": "memo_2",
+   "group": "warning",
+   "name": "Mr. Hask's second letter",
+   "looks": "Typed. The sum is on the back, done twice.",
+   "text": "Two seconds for the pilot to notice. Two more to believe it. Then the brakes, and they will not help. T. Hask."
+  },
+  {
+   "id": "memo_3",
+   "group": "warning",
+   "name": "Mr. Hask's third letter",
+   "looks": "Written by hand. He did not wait for a typewriter.",
+   "text": "This is my third letter. I am asking you to stop. I do not know a more polite way to say it. T. Hask."
+  },
+  {
+   "id": "roe_reply",
+   "group": "warning",
+   "name": "Mr. Roe's answer",
+   "looks": "Thick cream paper. It is the only one of the four that has been kept flat.",
+   "text": "Dear Mr. Hask. I can see that you feel strongly. Do come and watch. There will be sandwiches. C. Roe."
   }
- ]
+ ],
+ "all_found": {
+  "place": "memorial",
+  "hold_s": 6,
+  "step": "returned",
+  "quiet": true,
+  "returns": [
+   "lunchbox",
+   "drawing",
+   "badge",
+   "last_message"
+  ],
+  "flag": "records_20"
+ }
 }

@@ -33,7 +33,7 @@ Every scene after it depends on how reasonable he sounds, so these matter more t
 
 ### The test
 
-Before any more changes, read the offer aloud with somebody who does not know the story. The lines are on the review page, under mission 18.
+This is how the offer is tested: read aloud, with somebody who does not know the story. The lines are on the review page, under mission 18.
 
 1. **Tell them only this:**
 
@@ -58,7 +58,9 @@ Before any more changes, read the offer aloud with somebody who does not know th
 
 **To print it,** run `python3 review-site/read-aloud/build.py`. It makes your copy, their copy and an answer sheet from the script as it is now.
 
-Do not say which you would choose. **The offer does not change until this has been done.**
+Do not say which you would choose.
+
+**Result: it passed,** reported on 23 December 2026. The developer ran it. How many people heard it, and what they said, was not written down. The offer stays as it is.
 
 ## Lines that come back
 
@@ -116,7 +118,9 @@ Five people speak once or twice: the old lady at the Refuge, Pell's daughter, th
 
 Oriel, Bram and Ada each have a last scene. The four jobs and their lines are in the [side jobs doc](side-jobs.md#after-the-ending).
 
-## Still to write
+## The last lesson, and all 20 records
 
-- **Hask's lesson** for the spine, in free flight.
-- **What finding all 20 [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records) adds:** the extra memorial scene, and the few changed lines in both endings.
+First draft. Hask's [lesson](../gameplay/exploration-and-progress.md#route-lessons) on the service spine fits both endings. The scene and two lines for finding all 20 [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records) are here too.
+
+- **Dell gives things back, and does not read the names.** The broadcast ending already does that, and it should happen only once.
+- **The papers do not decide the vote.** Ascendant calls the logs forged from mission 10, which is why Hask has to speak.
