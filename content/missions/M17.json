@@ -1,0 +1,150 @@
+{
+ "id": "M17",
+ "title": "Favours",
+ "fare": null,
+ "passengers": [
+  "$ally_1",
+  "$ally_2",
+  "$ally_3",
+  "pell"
+ ],
+ "base_pay": 1800,
+ "target_time_s": 660,
+ "after_stills": "S17_nine_forty",
+ "start": {
+  "place": "chapel_of_calm",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "11:00",
+  "weather": "clear"
+ },
+ "steps": [
+  {
+   "id": "the_plan",
+   "type": "scene",
+   "stills": "S17_table"
+  },
+  {
+   "id": "allies",
+   "type": "choose",
+   "from": [
+    "benny",
+    "oriel",
+    "lindqvist_twins",
+    "big_lull",
+    "sixpence",
+    "father_grin",
+    "dr_sorrel",
+    "marguerite",
+    "wren",
+    "nobody"
+   ],
+   "count": 3,
+   "jobs": [
+    "landmark_glassline_06",
+    "ledger_vault",
+    "ascendant_lobby"
+   ]
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "chapel_of_calm",
+   "rides": "$ally_1"
+  },
+  {
+   "id": "the_blank",
+   "type": "stop",
+   "place": "landmark_glassline_06",
+   "hold_s": 2,
+   "passenger_leaves": true,
+   "checkpoint": true
+  },
+  {
+   "id": "second",
+   "type": "pickup",
+   "place": "posys_door",
+   "rides": "$ally_2"
+  },
+  {
+   "id": "the_vault",
+   "type": "stop",
+   "place": "ledger_vault",
+   "hold_s": 2,
+   "passenger_leaves": true,
+   "checkpoint": true
+  },
+  {
+   "id": "third",
+   "type": "pickup",
+   "place": "ledger_service_door",
+   "rides": "$ally_3"
+  },
+  {
+   "id": "the_lobby",
+   "type": "stop",
+   "place": "ascendant_lobby",
+   "hold_s": 2,
+   "passenger_leaves": true
+  },
+  {
+   "id": "lid_off",
+   "type": "event",
+   "after_s": 3,
+   "checkpoint": true,
+   "set_heat": 60,
+   "police": {
+    "wrench": 2,
+    "snake": 1,
+    "drip": 2
+   },
+   "spawn_m": 300,
+   "ends_lid": true
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "hiding_glassline_15",
+    "hiding_glassline_14",
+    "hiding_glassline_13"
+   ],
+   "suggest_after_s": 15
+  },
+  {
+   "id": "the_queue",
+   "type": "pickup",
+   "place": "hiding_glassline_12",
+   "rides": "pell"
+  },
+  {
+   "id": "gate_nine",
+   "type": "pass_gate",
+   "gate": "gate_nine_halo",
+   "officer": "tolliver",
+   "police": {
+    "snake": 1
+   },
+   "police_mode": "talk"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "pell_residence",
+   "people": [
+    "bram"
+   ],
+   "quiet": true
+  }
+ ],
+ "lid": true,
+ "bonus": {
+  "type": "each_assist_used",
+  "reward": 250
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ]
+}

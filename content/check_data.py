@@ -82,6 +82,11 @@ for path in sorted((H / 'missions').glob('*.json')):
     need(not work or sum(work) == quirk.get('work_s'), f'{i}: the steady work does not add up to what fares.json says')
     need(sum(s['type'] == 'change_destination' for s in m['steps']) == quirk.get('changes', 0), f'{i}: wrong number of changes of destination')
     for s in m['steps']:
+        if s['type'] == 'choose':
+            need(set(s.get('from', [])) <= {f['id'] for f in fares['fares']} and len(s.get('jobs', [])) == s.get('count', 0) and len(s.get('from', [0])) >= s.get('count', 0), f"{i} {s['id']}: the choice does not add up")
+            need(set(s.get('options', {}).values()) | set(s.get('jobs', [])) <= PL, f"{i} {s['id']}: a choice leads nowhere")
+            for o in s.get('options', {}): need(any(x.get('only_if') == o and x['type'] == 'dropoff' for x in m['steps']), f'{i}: choosing {o} never ends')
+        need(s.get('only_if') in (None, *(o for x in m['steps'] for o in x.get('options', {}))), f"{i} {s['id']}: waits for a choice nobody makes")
         need(s['type'] in STEPS, f"{i}: unknown step type {s['type']}")
         for p in [s.get('place'), s.get('gate'), s.get('said')] + s.get('any_of', []) + s.get('suggest', []) + s.get('places', []) + s.get('checks_at', []) + [s.get('police_at')] + list(s.get('people_at', {}).values()) + [p for leg in s.get('course', []) for p in leg.get('rings', []) + [leg.get('fall_to'), leg.get('finish')]]: need(p is None or p in PL, f"{i} {s['id']}: no place called {p}")
         need(set(s.get('police', {})) <= set(tune['police']['units']), f"{i} {s['id']}: unknown police unit")

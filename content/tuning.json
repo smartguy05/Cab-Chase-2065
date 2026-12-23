@@ -728,7 +728,10 @@
     "office",
     "jobs"
    ],
-   "until": null
+   "until": {
+    "broadcast": "ending",
+    "trade": "three jobs after the ending"
+   }
   }
  },
  "dead_zones": {
@@ -790,5 +793,43 @@
  "gate_nine": {
   "check_s": 8,
   "id_with_pass": 0
+ },
+ "sweeper": {
+  "from_mission": "M15",
+  "line": "SUM_OS_L003",
+  "size_m": [
+   14,
+   12,
+   60
+  ],
+  "speed_kmh": 40,
+  "every_s": 90,
+  "red_light_s": 10,
+  "pull_ahead_m": 20,
+  "pull_ms2": 6,
+  "below_m": 15,
+  "spray_behind_m": 40,
+  "shakes_off": [
+   "drip"
+  ]
+ },
+ "foreman_habits": {
+  "mission": "M16",
+  "counts": "unofficial lines used in this save",
+  "shuts": 3,
+  "checks_first": "kind of hiding place used most",
+  "never_shuts_every_way": true
+ },
+ "spine": {
+  "opens": "M18",
+  "police": false,
+  "heat_paused": true,
+  "both_ways": true,
+  "sag": {
+   "warn_s": 2,
+   "lift_multiplier": 0.2,
+   "seconds": 8,
+   "catch_boost": true
+  }
  }
 }

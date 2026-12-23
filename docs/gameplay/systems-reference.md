@@ -184,6 +184,37 @@ First draft, not tested. They come from the [Act 3 missions](../story/missions/a
 - The garage at Last Call shuts. The dock in the Sump does everything it did, and free flight starts there. Last Call reopens in the ending.
 - Nothing you own is lost.
 
+## Rules added for Act 4
+
+First draft, not tested, and not agreed yet. They come from the [Act 4 missions](../story/missions/act-4.md). Numbers are in `content/tuning.json`.
+
+**The Sweeper** (Drowned Mile, from mission 15)
+
+- 60 m long, 40 km/h, once every 90 seconds. It stops 10 seconds at its red light.
+- Within 20 m in front of it, and lower than 15 m above the water, you are pulled down at 6 m/s².
+- For 40 m behind it, spray blocks scans. It counts as a moving hiding place. Drones that fly in front of it are lost.
+
+**The Foreman's habits** (missions 16 to 18)
+
+- It shuts the three unofficial routes you have used most in this save, counting only those within reach. With too little history it shuts the busiest.
+- Drones check your most used kind of hiding place first.
+- It never shuts every way out, and the map shows what is shut.
+- **Paperwork:** when Tick sends its list, units keep doing what they were last told. Nothing new is shared or shut for 40 seconds, or 60 in mission 18.
+
+**Choosing allies** (mission 17)
+
+- Three of ten, each given a job. Each rides with their own quirk and has one assist. Every ally can do every job.
+
+**The service spine** (from mission 18)
+
+- No police. Heat does not rise or fall inside. The GPS does not know it.
+- In mission 18 lift falls to a fifth for 8 seconds. Boost still works.
+
+**After the ending**
+
+- Last Call reopens and the dock stays. The Halo stays open to you, with no patrols or gates. Heat and ID work as before in both endings.
+- You can return to the last checkpoint and choose the other ending.
+
 ## Being caught
 
 You are boxed in when your speed is under 15 km/h and either two units are within 6 m, or one unit is pressing you against something solid. A ring fills over 4 seconds and empties twice as fast if you break free.

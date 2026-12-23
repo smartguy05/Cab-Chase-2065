@@ -1,0 +1,125 @@
+{
+ "id": "M16",
+ "title": "Inspector's Call",
+ "fare": "varga",
+ "base_pay": 1500,
+ "target_time_s": 480,
+ "after_stills": "S16_hat",
+ "start": {
+  "place": "police_yard",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "05:30",
+  "weather": "fog"
+ },
+ "mutes": [
+  "memorial"
+ ],
+ "steps": [
+  {
+   "id": "call",
+   "type": "scene",
+   "stills": "S16_call"
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "police_yard",
+   "people": [
+    "varga",
+    "ozzie"
+   ]
+  },
+  {
+   "id": "habits",
+   "type": "event",
+   "after_s": 6,
+   "checkpoint": true,
+   "set_heat": 80,
+   "police": {
+    "wrench": 2,
+    "snake": 1,
+    "drip": 3,
+    "stopper": 2
+   },
+   "spawn_m": 300,
+   "foreman_habits": true
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest_after_s": 20,
+   "suggest": [
+    "hiding_shade_01"
+   ]
+  },
+  {
+   "id": "to_slant",
+   "type": "reach",
+   "place": "slant_refuge"
+  },
+  {
+   "id": "statement",
+   "place": "slant_refuge",
+   "type": "stop",
+   "hold_s": 12,
+   "waits_for_calm": true,
+   "quiet": true,
+   "checkpoint": true,
+   "people": [
+    "hask",
+    "nana",
+    "benny"
+   ],
+   "passenger_leaves": true,
+   "passenger_returns": true
+  },
+  {
+   "id": "second_net",
+   "type": "event",
+   "after_m": 600,
+   "set_heat": 80,
+   "police": {
+    "wrench": 2,
+    "snake": 2,
+    "drip": 4,
+    "stopper": 2,
+    "plunger": 1
+   },
+   "spawn_m": 300
+  },
+  {
+   "id": "paperwork",
+   "type": "event",
+   "after_s": 20,
+   "foreman_busy_s": 40
+  },
+  {
+   "id": "hide_2",
+   "type": "escape"
+  },
+  {
+   "id": "to_memorial",
+   "type": "reach",
+   "place": "memorial",
+   "quiet": true
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "memorial",
+   "quiet": true
+  }
+ ],
+ "bonus": {
+  "type": "no_repeat_route",
+  "reward": 250
+ },
+ "fail_if": [
+  "busted",
+  "wrecked"
+ ],
+ "unlocks": [
+  "cab:plumbers_special"
+ ]
+}

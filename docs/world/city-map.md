@@ -11,7 +11,7 @@ Where everything is. First draft: positions are real and checked by a script, bu
 | `content/map/districts.json` | Layers, and the size and place of 13 districts |
 | `content/map/routes.json` | 189 points joined by 302 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
 | `content/map/freight_ways.json` | Three loops for [giants](#freight-ways) |
-| `content/map/places.json` | 280 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops and hidden things |
+| `content/map/places.json` | 282 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
 After any change, run `python3 content/map/check_map.py`. It checks the map and redraws the picture above and the district plans.
@@ -109,8 +109,8 @@ Each journey was traced using lane speeds on official routes, and rough flying s
 | 14. Nana's Fare | Last Call Cabs, and the garage → Line 9 memorial → Lowtide dock and backup garage | None. Includes the Sump | 5.0 km, 2:36 |
 | 15. The Witness | Lowtide dock and backup garage → Hask's hideout → Refuge in the Slant | None. Includes the Sump | 5.6 km, 4:27 |
 | 16. Inspector's Call | Police pound → Refuge in the Slant → Line 9 memorial | 7.7 km, 5:55 | 5.0 km, 3:37 |
-| 17. Favours | Chapel of Calm → Ascendant lobby → Ledger Row vault | 3.6 km, 1:59 | 3.4 km, 1:50 |
-| 18. All the Way Up | Hask's hideout → Lowtide clinic → Council hall | None. Includes the Sump | 6.0 km, 4:28 |
+| 17. Favours | Chapel of Calm → The Blank → Posy's door → Ledger Row vault → Ledger Row service door → Ascendant lobby → Visitor cab rank → Pell residence | 10.1 km, 6:24 | 9.8 km, 6:11 |
+| 18. All the Way Up | Lowtide dock and backup garage → Service spine, bottom → Service spine → Line 9 memorial → Signal gantry → Service spine → Council hall | None. Includes the Sump | 6.4 km, 4:44 |
 
 These are flying times only, with no chase, hiding or talking. Expect real missions to take two to three times as long.
 
@@ -125,4 +125,4 @@ These are flying times only, with no chase, hiding or talking. Expect real missi
 
 ## Not placed yet
 
-The Halo and Sump need district sheets: alleys, hiding places, cameras, landmarks and the last 32 hidden things. The Sump has only the four dead zones and four hiding places that Act 2 uses, and the Halo only the chute, staff bay and three hiding places that mission 12 uses. Two-player play areas come with milestone 2. The other three layers are in the [district sheets](districts/README.md).
+The Halo and Sump need district sheets: alleys, hiding places, cameras, landmarks and the last 32 hidden things. The Sump has only the four dead zones, the four hiding places that Act 2 uses and the Sweeper, and the Halo only the chute, staff bay, Roe's terrace and three hiding places that mission 12 uses. Two-player play areas come with milestone 2. The other three layers are in the [district sheets](districts/README.md).

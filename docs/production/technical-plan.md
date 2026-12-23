@@ -101,7 +101,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Rules:** IDs never change once used. Text is UTF-8. A checking script runs on every change and reports missing IDs, broken links between files and numbers out of range.
 
-**Mission files:** missions 1 to 14 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
+**Mission files:** missions 1 to 18 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
 
 | Step type | Finishes when |
 |---|---|
@@ -123,7 +123,8 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `race` | Someone passes `finish`. `course` lists laps, falls and the finish in order. If `rival` wins, the mission fails with `race_lost` |
 | `steady` | The [steady work](../gameplay/systems-reference.md#rules-added-for-act-3) bar has filled for `seconds`, within `within_m` of `place` if there is one |
 | `change_destination` | You have flown `after_m` towards `said`. The GPS then moves to `place` |
-| `keep_tail`, `collect`, `protect`, `choose` | For later missions |
+| `choose` | You have picked `count` people from `from`, one for each of `jobs`, or flown to one of the `options` |
+| `keep_tail`, `collect`, `protect` | Not used by any mission yet |
 
 | Field | Meaning |
 |---|---|
@@ -174,6 +175,22 @@ Fields added for Act 3:
 | `fade_s`, with `set_clock` | On a drop-off: the screen fades, the clock moves on, and the lines play afterwards. The target time has already stopped |
 | `after_in_cab` | A scene after the drop-off, with the cab parked at `place`. Its lines use the step `after`, and no job is offered until it ends |
 | `painted_cabs` in `spawn` | Cabs that look like yours. All but one police unit follow them for `police_follow_them_s` |
+
+Fields added for Act 4:
+
+| Field | Meaning |
+|---|---|
+| `only_if` | The step happens only if that option was chosen |
+| `rides` | Who gets in at this pickup. `$ally_1` is the first person chosen |
+| `allies` | `not_chosen` brings in everyone you did not pick |
+| `sweeper` | The [Sweeper](../gameplay/systems-reference.md#rules-added-for-act-4) is placed ahead of you, whatever its round |
+| `foreman_habits`, `foreman_busy_s` | The Foreman shuts your favourite routes, or stops giving orders for so long |
+| `lid`, `ends_lid` | Every way into the Halo is shut, until the step that ends it |
+| `lamp_lane` | A lane of lamps through these places, shown even though the real lanes are shut |
+| `lift_drop_s` | The lift falls to a fifth for this long |
+| `after_stills` with options | A different set of pictures for each ending |
+
+A mission can stop at a junction from `routes.json` as well as at a place.
 
 **Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
 

@@ -99,7 +99,7 @@ They are not a crime faction. They have no boss, and no reputation meter.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
 - **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
 - **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
-- **Still to write:** their lines in missions 10, 12 and 17. What they do in 10 and 12 is in the [Act 3 missions](missions/act-3.md).
+- **Still to write:** their lines in missions 10, 12 and 17. What they do is in the [Act 3](missions/act-3.md) and [Act 4 missions](missions/act-4.md).
 
 **Posy in Act 1:** she waves Dell in during mission 2, because Nana has known her for years. She works out what people have done from how they treat the staff.
 
@@ -190,10 +190,10 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 
 **Both endings finish on the same picture:** Last Call Cabs open again in Noodle Heights, and the C back on the roof sign.
 
-**Still owed in Act 4:** Pell comes back for his children. Nana says aloud what she did, and hands over the key to the service spine. **The first "dear" she says to anyone after mission 14 belongs to Act 4,** and should be placed with care.
+Step by step, with the last scene, both are in the [Act 4 missions](missions/act-4.md#broadcast-it).
 
 ## Missions in detail
 
 When each one happens, and who knows what by then, is in [calendar and clues](calendar-and-clues.md).
 
-Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc, and 10 to 14 in the [Act 3 missions](missions/act-3.md) doc. Every other mission needs the same treatment before it is built.
+Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc, 10 to 14 in the [Act 3 missions](missions/act-3.md) doc, and 15 to 18 in the [Act 4 missions](missions/act-4.md) doc.

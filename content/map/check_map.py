@@ -112,7 +112,7 @@ for p in PT.values():
     if 'joins' in p:
         e = LINE.get(p['joins']); need(e and e['kind'] == 'lane', f"{p['id']} joins a lane that does not exist")
         if e: need(off_line(pos(p), *path(e)) < 2, f"{p['id']} is not on the lane it joins")
-KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'halo glassline middles shade sump', 'steam_vent': 'shade', 'crowd': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles', 'garage': 'halo glassline middles shade sump'}
+KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'halo glassline middles shade sump', 'steam_vent': 'shade', 'crowd': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles sump', 'garage': 'halo glassline middles shade sump'}
 TYPES = {'laundry_run': 6, 'zigzag': 12, 'slot': 1.8, 'fork': 7, 'through_room': 3.5, 'chimney': 5, 'closing_gap': 4, 'street': 20, 'pipe': 12}
 PLACED = {'glassline', 'middles', 'shade'}  # layers whose district sheets are written
 hide = [p for p in places if p['kind'] == 'hiding']; finds = [p for p in places if p['kind'] == 'hidden']
@@ -201,20 +201,21 @@ mins = lambda s: f'{int(s // 60)}:{int(s % 60):02d}'
 for w in WAYS: T_ = w['length_m'] / (G['speed_kmh'] / 3.6); print(f"| {w['name']} | {w['floor']} | {w['length_m'] / 1000:.1f} km | {mins(T_)} | {mins(T_ / w['ships']['desktop'])}, or {mins(T_ / w['ships']['steam_deck'])} on the Steam Deck |")
 print('\n| Mission | Journey | Official route | Quickest with shortcuts |\n|---|---|---|---|')
 fmt = lambda r: f"{r[1] / 1000:.1f} km, {int(r[0] // 60)}:{int(r[0] % 60):02d}"
+AT = {**PT, **PL}  # a mission can stop at a junction as well as at a place
 for m in trips:
     allg, off = graph(False, m['mission']), graph(True, m['mission'])
     O = [0, 0]; Q = [0, 0]; okO = True
     for s, t in zip(m['stops'], m['stops'][1:]):
-        for i in (s, t): need(i in PL, f"mission {m['mission']}: no place called {i}")
-        if s not in PL or t not in PL: continue
-        q = route(allg, PL[s], PL[t]); need(q, f"mission {m['mission']}: no way from {s} to {t}")
+        for i in (s, t): need(i in AT, f"mission {m['mission']}: no place called {i}")
+        if s not in AT or t not in AT: continue
+        q = route(allg, AT[s], AT[t]); need(q, f"mission {m['mission']}: no way from {s} to {t}")
         if q: Q[0] += q[0]; Q[1] += q[1]
-        r = None if 'sump' in (PL[s]['layer'], PL[t]['layer']) else route(off, PL[s], PL[t])
+        r = None if 'sump' in (AT[s]['layer'], AT[t]['layer']) else route(off, AT[s], AT[t])
         if r:
             O[0] += r[0]; O[1] += r[1]
             need(not q or q[0] <= r[0] + .1, f"mission {m['mission']}: the quickest route is slower than the official one")
         else: okO = False
-    print(f"| {m['mission']}. {m['title']} | {' → '.join(PL[i]['name'] for i in m['stops'])} | {fmt(O) if okO else 'None. Includes the Sump'} | {fmt(Q)} |")
+    print(f"| {m['mission']}. {m['title']} | {' → '.join(AT[i].get('name', 'Service spine') for i in m['stops'])} | {fmt(O) if okO else 'None. Includes the Sump'} | {fmt(Q)} |")
 
 # Side jobs: is every journey possible, long enough, and fairly paid?
 jobs = json.loads((H.parent / 'jobs.json').read_text()); tune = json.loads((H.parent / 'tuning.json').read_text())

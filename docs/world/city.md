@@ -92,7 +92,7 @@ Filthy, smoggy and gross. Nobody stays by choice. Shady people do business here 
 - **Who:** scavengers, hermits, people who officially do not exist.
 - **Traffic:** none that should be there.
 - **Police:** drones only, unless you are at Heat 5.
-- **Hazards:** lift dead zones, thick smog that slows you down, falling rubbish, collapsing roads, something large in the water.
+- **Hazards:** lift dead zones, thick smog that slows you down, falling rubbish, collapsing roads, something large in the water. That is the [Sweeper](../story/missions/act-4.md#15-the-witness).
 - **Sound and colour:** low drones, dripping, distant metal. Rust, brown, sickly yellow.
 
 | District | Description | Good for |

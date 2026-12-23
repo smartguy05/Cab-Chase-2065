@@ -232,6 +232,17 @@
    "floor": 900
   },
   {
+   "id": "roe_terrace",
+   "name": "Roe's terrace",
+   "kind": "stop",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 560,
+   "y": 330,
+   "floor": 960,
+   "note": "Two chairs, two glasses, and a view of nothing below"
+  },
+  {
    "id": "lantern_row_club",
    "name": "The Paper Tiger club",
    "kind": "stop",
@@ -3070,6 +3081,20 @@
    "floor": 7,
    "hiding": "ledge",
    "note": "Half a roof, and a sign asking you to mind the gap"
+  },
+  {
+   "id": "hiding_sump_05",
+   "name": "Behind the Sweeper",
+   "kind": "hiding",
+   "layer": "sump",
+   "district": null,
+   "x": -450,
+   "y": -38,
+   "floor": 8,
+   "hiding": "hauler",
+   "line": "SUM_OS_L003",
+   "from_mission": "M15",
+   "note": "It has been cleaning the same street since before the street went under. Stay behind it, never in front"
   },
   {
    "id": "staff_bay",

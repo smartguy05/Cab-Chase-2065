@@ -1,0 +1,309 @@
+# Act 4 missions
+
+Missions 15 to 18, step by step, with both endings. First draft: worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. The quoted lines are examples. The script is still to write.
+
+| # | Mission | Teaches | The feeling |
+|---|---|---|---|
+| 15 | The Witness | Something in the water, and how to use it | "You knew. For six years" |
+| 16 | Inspector's Call | Going somewhere you never go | "I signed for it unopened" |
+| 17 | Favours | Choosing who to ask | "They all said yes" |
+| 18 | All the Way Up | Nothing. You know everything now | "Come down slowly, dear" |
+
+**The thread:** in Act 3 people told Dell the truth. In Act 4 each of them has to say it out loud, to the person it hurt.
+
+| Mission | Who says it | To whom |
+|---|---|---|
+| 15 | Hask: he saw, and he ran | Dell |
+| 16 | Nana: she sold the key | Benny, whose cousin Frankie was on Line 9 |
+| 16 | Varga: she blamed the wrong person | The people at the memorial |
+| 17 | Pell: he left without saying goodbye | His children |
+| 18 | All of them | The whole city, or nobody. You choose |
+
+**When:** week 6. Mission 18 is the last evening of it. The flicker is 8 seconds. Who knows what is in [calendar and clues](../calendar-and-clues.md), and the new rules are in the [systems reference](../../gameplay/systems-reference.md#rules-added-for-act-4).
+
+**Who pays:** nobody has money, so every fee is a gift. Dr. Sorrel has a jar. Varga pays back fines. The three allies chip in 600 each. Mission 18 is 3,000 marks in coins, from everybody.
+
+**To review it,** use the page kept in `review-site/missions/act-4/`. After changing this doc, run `python3 review-site/missions/build.py`.
+
+## 15. The Witness
+
+**Fare:** Tobias Hask. **When:** 02:00, rain. **Pay:** 1,200. **Target:** 5:30 from pickup.
+
+| Beat | What happens | Purpose |
+|---|---|---|
+| **Dr. Sorrel** | Story pictures. She comes to the dock with a jar of coins. "The old man with the tomatoes." "I know who he is," says Dell. "So do I. I've known for six years." Ascendant is searching the Sump, one street at a time, and he will not leave for her | Two people have kept the same secret from each other |
+| **The swell** | On the way, in the Drowned Mile, the water rises under you. An amber light turns, deep down. Something sixty metres long goes by. Tick: "I would rather not itemise that" | Something large in the water, at last |
+| **Pickup** | He is packed. He has one bag, and a tomato plant. The plant gets the seatbelt | You cannot stay angry at a man holding a tomato plant. Dell tries |
+| **"You knew"** | In the cab, before you leave. "You land like a tram pilot. You said that." "Yes." "You knew who I was." "Yes." "Six years." He warned them three times. He was in the room, he said stop, and he counted. "Two. Three. Four. Then you hit the brakes. I've counted it every night since." They sent somebody for him. She had a handbag, and she told him to run, so he ran. "Then they said it was you. And I kept running." Dell says nothing for a while. "You'll have to say that again. To more people than me" | The second betrayal. It is worse than Nana's in one way: he always knew |
+| **The nets** | Four drones come down through the smog with searchlights. Heat 60. **Checkpoint** | |
+| **The red light** | The thing in the water comes up ahead, brushes turning, and stops. It is waiting at a traffic light. Hask: "It's the street sweeper. Nobody ever told it the streets had gone." The light turns green | The joke, exactly when you are most frightened |
+| **Behind it** | Get behind the sweeper and stay there. Its spray hides you, and any drone that follows is swept up | A monster becomes a friend |
+| **Drop-off** | The Refuge in the Slant. Nobody searches it, because it might fall over. The old woman from the blackout is at the door. "It's my week. Wipe your feet" | The people who pay for the light take him in |
+| **After** | Story pictures. The tomato plant under the sideways chandelier. Hask, awake, listening to people count | He has not heard anybody else count before |
+
+**The Sweeper**
+
+| | |
+|---|---|
+| **What it is** | The city's street sweeper, switched on before the streets flooded. 60 m long and 12 m high, mostly under water |
+| **Its round** | Up and down the Drowned Mile at 40 km/h, once every 90 seconds. It stops 10 seconds for its red light |
+| **In front** | Within 20 m, and lower than 15 m above the water, it pulls you down |
+| **Behind** | For 40 m its spray blocks scans. It is a hiding place that moves |
+| **Drones** | One that flies in front of it is gone |
+| **You can use it** | In this mission, in mission 18, and in free flight from now on |
+
+- **Fails if:** caught, wrecked, or Hask bails out.
+- **Bonus:** no crashes, +200. The plant loses a leaf for every one.
+- **Why a recording is not enough:** Ascendant called the logs forgeries, and it would say the same of a tape. The council has to see a person.
+- **Hask's quirk waits.** His Heat never falls below 40 above the Shade, and this mission stays below that. It matters in mission 18.
+- **His assist helps here:** there is a [dead zone](../../gameplay/systems-reference.md#rules-added-for-act-2) in the same street as the Sweeper.
+- **"You knew" always plays,** with nothing over it, and the drones wait until it is finished.
+- **He was in the test room.** That is new: until now he had only warned them. It explains how he can swear to the four seconds.
+
+**On paper**
+
+| | Quick | Slow |
+|---|---|---|
+| Out | 1:44 | 2:15 |
+| The room | About 1:20 | The same |
+| Hiding | 25 seconds behind the Sweeper | 50 seconds in the open |
+| To the Slant | 2:43 | 3:30 |
+| Time | About 6:30 | About 8:15 |
+
+**Check in play:** the red light. Players must see it stop before they reach it, or they will only be frightened.
+
+## 16. Inspector's Call
+
+**Fare:** Inspector Ilse Varga. **When:** 05:30, fog. **Pay:** 1,500. **Target:** 8:00 from pickup.
+
+| Beat | What happens | Purpose |
+|---|---|---|
+| **The call** | Story pictures. The lamp-radio rings at the dock. "I should like a cab." Nana knows the voice. "You had fifteen minutes," says Varga. "I had fourteen," says Nana. "Where from?" | Now the player knows who telephoned |
+| **The pound** | Varga is waiting in the police pound with a box. Her own car will not open its doors to her. Ozzie comes too, to drive away an impounded interceptor. "You're stealing it?" "I am commandeering it. I have never done it before. Is there a form?" | The most honest person in the game steals a car |
+| **The box** | It is the control box of Line 9. It has stood here for six years with a seal on it. They told her it was burnt inside, so she signed for it unopened. Tonight she opened it. It is not burnt. It says lift, then four seconds, then brakes. And there is a key in the door | The inquiry was changed, and she could have known |
+| **"You usually turn left here"** | The Foreman: "Inspector Varga is unwell. Please bring her home." It works for Ascendant, and always did. Then, to Dell: "You usually turn left here." The left turn shuts. Heat 80. **Checkpoint** | The Foreman has been learning since mission 1 |
+| **Somewhere new** | Varga: "It has six years of my notes and six weeks of you. Go somewhere you never go" | The one chase where the best route is the wrong one |
+| **The statement** | The Refuge. Hask swears, and Varga writes it down by hand. Then she puts the key from the box on the table. Number 73. "That's mine," says Nana. Benny is there, handing out blankets. She does not look at Varga. She looks at him. "Mr. Coats. It was my key. I sold it. Your Frankie was in row six, by the window." **Checkpoint** | She says it aloud, to the person it hurt most |
+| **Benny** | He puts the blankets down, very neatly. He goes out. Nobody follows him | No joke, for the only time |
+| **The other key** | Hask is looking at Nana's hand. "Where did you get that?" It opens the service spine: one shaft, from the Sump to the Halo, not on any plan since 2078. The code is 1234. "People were more trusting." The keyhole is at the bottom, so the Lowtide will take him back down. Nana closes her hand on it again. She will bring it herself | The way in |
+| **Paperwork** | Heat 80 again, with everything the police have. Tick has an idea. A meter must itemise every crime, and the Foreman must record every item. "I have been saving them." It sends all of them at once. For 40 seconds the Foreman can only read | Tick's whole character pays off in one move |
+| **Drop-off** | The memorial, at first light. Varga has never come. "I told myself it was procedure." To Dell: "I wrote that it was you. I was wrong." Dell: "Not to me." There are people lighting lamps. She takes off her hat, and walks over | The line Dell gave Nana, given again |
+| **After** | Story pictures. Her hat on the wall by the lamps. Varga listening to somebody. She pays in the exact amount: "Fines. You should never have had them" | |
+
+**How the Foreman hunts you**
+
+| | |
+|---|---|
+| **What it learned** | The game counts the shortcuts you have used in this save. It shuts the three you use most within reach |
+| **Hiding places** | Drones look first in the kind you use most: ledges, vents, garages |
+| **What is fair** | It never shuts every way out. The map shows what is shut. If you have hardly used shortcuts, it shuts the busiest ones |
+| **What beats it** | Any way you have never flown |
+| **After this** | It keeps doing it in missions 17 and 18, and never in side jobs |
+
+- **Fails if:** caught or wrecked.
+- **Bonus:** use no shortcut you have used before, +250.
+- **Opens:** the **Plumber's Special.** Ozzie has already repainted it, badly.
+- **The statement and the memorial are protected.** Nothing else plays, and no chase can start.
+- **The C is in the pound.** On the shelf beside the box is a big brass letter, with a label: "One letter. Assault." Nobody mentions it. Look for it in the ending.
+- **Benny can still be chosen** in mission 17. He says he is not doing it for her.
+- **Subtitles stop saying "Caller".**
+- **Varga goes back to work.** She has copied the statement twice. She needs to be a police officer a little longer.
+
+**On paper**
+
+| | Quick | Slow |
+|---|---|---|
+| To the Slant | 1:29, and 50 seconds to lose them | 1:51, and 60 |
+| The statement | About 1:40 | The same |
+| Paperwork | 40 seconds free, then 25 hidden | 60 seconds in the open |
+| To the memorial | 2:08 | 4:04 by the lanes |
+| Time | About 7:30 | About 10:00 |
+
+**Check in play:** "You usually turn left here." It must name something the player really does, or it is only a line.
+
+## 17. Favours
+
+**Fare:** three people you choose, and then Councillor Pell. **When:** 11:00, clear, the last morning. **Pay:** 1,800. **Target:** 11:00 from pickup.
+
+| Beat | What happens | Purpose |
+|---|---|---|
+| **The table** | Story pictures. The Chapel of Calm, and a table covered in taped strips. "I clean for Cassian Roe. Thirty years." The grid can be mended, if the Halo is shut for a year. Hask checks it over the radio: "That would work. That's how I'd have done it." Then: "They worked out how to mend it. Then they decided not to" | There was always another way |
+| **Tonight** | The council sits at eight o'clock, to note the Cut. Not to vote. A member may bring one witness, and nobody ever has. The Cut is booked for fourteen minutes past, because that is when the city uses least. "It's why they chose it the first time" | The clock for the last mission |
+| **The lid** | Roe has closed the Halo. Every way in is bolted, the spine too. Three things hold the bolts | What today is for |
+| **Who will you ask?** | Ten faces round the table. Choose three, and give each a job | Everybody you have driven |
+| **The Blank** | The empty billboard in the Gorge. Nobody ever knew who pays for it. It is Ascendant, and the lid's eyes are locked up behind it. You may have hidden beside them. **Checkpoint** | An old question, answered |
+| **The vault** | Ledger Row again. The bolts have a spare switch. "What Ascendant can't afford to lose, it keeps in somebody else's vault." **Checkpoint** | You came here once with Sixpence |
+| **The lobby** | Somebody has to keep the front desk busy, for as long as it takes | |
+| **The lid comes off** | All three, one after another. A sound like a hundred doors unlocking. Heat 60. **Checkpoint** | |
+| **The queue** | Pell is at the visitor cab rank, in a borrowed coat, in a queue. He has waited eleven minutes. "Does everybody do this?" | He has never queued before |
+| **Gate Nine** | Tolliver is on the gate. No cameras today. "They've told us all to be above three-fifty tonight. My mum's at two-ninety." He looks at the back seat. "I'm on my break" | He is the next one to choose |
+| **Drop-off** | The house at floor 940. Bram opens the door. Two children. "You went to work and didn't say goodbye." "No. I didn't. Hello" | He came back |
+| **After** | Story pictures. Pell being shown a drawing. Ada, going back in by the staff door with an empty bin bag. "He'll want his bins done" | She will be in the building tonight |
+
+**What each of them does**
+
+Anyone can do any job, and does it their own way. Each rides with their usual quirk, and you may use each assist once.
+
+| Ally | How they do it |
+|---|---|
+| **Benny** | Sells the guards forty-one watches. None of them agree |
+| **Madame Oriel** | Arrives. Everyone is so busy opening doors for her that nobody shuts one |
+| **The Twins** | Astrid has a plan. Anders leans on something, and it works first |
+| **Big Lull** | Asks nicely. Then he puts his shoulder to it. He hums |
+| **Sixpence** | "It is a very small lock. It is lonely" |
+| **Father Grin** | Hears the head guard's confession. It is a long one |
+| **Dr. Sorrel** | Everyone has a short sleep. She leaves a note about their blood pressure |
+| **Marguerite** | Has a word. Nobody will ever say what it was |
+| **Wren** | Is not on the list. Is not on any list. Walks in |
+| **Nobody** | Is the guard's sergeant, for four minutes |
+
+- **Fails if:** caught, wrecked, or anyone bails out.
+- **Bonus:** use all three assists, +250. Benny has none, so with him it takes two.
+- **Nobody is a wrong choice.** Every job works with every ally. What changes is the ride, the help you get, and what they say.
+- **Hask is not on the list,** because he must stay hidden. Neither is Pell, because he has somewhere to be.
+- **The ones you do not choose** are not left out. They are in mission 18.
+- **The police checks and the lid** never stop you leaving a district. They stop you going up.
+- **The table always plays.** If you gave Ada her lift, she says "Hello again".
+
+**On paper**
+
+| | Quick | Slow |
+|---|---|---|
+| Three jobs | About 3:15 of flying | 3:26 |
+| Losing them | 25 seconds hidden | 50 |
+| Up to the house | 2:46 | The same |
+| Stops and talk | About 3:00 | 3:30 |
+| Time | About 9:30 | About 10:30 |
+
+**Check in play:** whether three stops in a row feel like errands. If they do, let the ally still in the cab talk to the one getting in.
+
+## 18. All the Way Up
+
+**Fare:** Tobias Hask. **When:** 19:50, clear. **Pay:** 3,000. **Target:** 11:00 from pickup.
+
+| Beat | What happens | Purpose |
+|---|---|---|
+| **The dock** | Story pictures. Nana puts the key in Dell's hand. Ozzie has polished Gerald. Nobody makes a speech. Tick asks where to. "Up" | The last quiet |
+| **Pickup** | Hask has left the plant behind. He has brought one tomato | |
+| **The net** | Everything Ascendant has, on the water. Heat 60. The Sweeper is waiting at its red light | One more use of an old friend |
+| **The door** | Old Street, behind a shoe shop. The key turns. 1234. **Checkpoint** | The woman who sold the wrong key has given you the right one |
+| **The Shade** | The shaft is dark, and there are no police in it. There is a grating at every floor, and people behind them who have heard an engine. Nobody shouts. They hold up lamps | Who it is for |
+| **The kitchen** | At floor 460 the shaft is blocked. Somebody built a noodle kitchen in it, forty years ago. "Sorry, love. You'll have to go round" | Of course they did |
+| **Everyone** | You come out at Tramway Cross. Heat 100, and it cannot fall below 40. All the police there are, and all the city. The lanes are shut. Radio Understory has said "Put a lamp in your window tonight, family," so people have lit a lane of their own. **Checkpoint** | Everything you have learned, at once |
+| **The seven** | The allies you did not choose are each there for one moment. Marguerite has a word with a Plunger | Nobody was left out |
+| **Tolliver** | In front of you, with six cameras. "I see that cab, folks. I see it fine. I want you all to see it." He turns round, and flies ahead of you, straight at the roadblock, with a roll | In mission 9 he said he never saw you. He was good when nobody was watching. Now everybody is |
+| **Every meter in the city** | Tick asks the other cabs. All of them send everything they ever itemised. The Foreman: "Thank you. Thank you. Thank you." For a minute there is nobody directing the police | |
+| **The signal box** | The Tramline signallers open the upper door by hand. A bell rings | |
+| **Eight** | In the last stretch the lift goes. Eight seconds in a shaft. Hask counts aloud, and Dell flies it | What killed Line 9, twice over, survived |
+| **The offer** | Cassian Roe, on the radio. The voice you know from a parrot. He has read Ada's plan. He wrote it. He will close the Halo himself, tonight, and call it maintenance. Nobody falls. Dell's name is cleared, and the licence comes back. In return nobody ever speaks of Line 9 again. "If one of you does, the lights go back on upstairs. I would be sorry" | A real temptation. He means every word |
+| **Nobody tells you what to do** | Hask: "He'd do it. He always does what he says." Varga: "I'd have to burn the statement." Nana: "It isn't mine to say" | Each of them has something to lose |
+| **The top** | The hatch opens. Stars. Hask has not seen them for six years, and Dell never has. Two lights: the council hall, and a terrace with two chairs. **Checkpoint** | You choose by flying there |
+
+- **Fails if:** caught, wrecked, or Hask bails out.
+- **You cannot be too late.** The dashboard clock waits at 20:12 until you arrive. A slow player loses pay and nothing else.
+- **No bonus.** Nobody is counting.
+- **From the offer to the end nothing else plays,** and no chase can start.
+- **After the ending** you can go back to the last checkpoint and choose the other one.
+
+**The spine**
+
+| Part | Climb | Time |
+|---|---|---|
+| Sump to Shade | 822 m | 0:36 |
+| Shade to Middles | 770 m | 0:34 |
+| Round the kitchen, by the memorial and the signal box | 1.9 km | About 1:25 |
+| Middles to Glassline | 840 m | 0:37 |
+| Glassline to Halo | 700 m | 0:31 |
+
+**On paper:** about 4:45 of flying and 5:00 of stops, chases and talk: 10 minutes to the choice, and 3 more to the end.
+
+**Check in play:** the lamps at Tramway Cross. The player must be able to follow them at full speed, with everything else happening.
+
+## Broadcast it
+
+Fly to the council hall.
+
+| Beat | What happens |
+|---|---|
+| **The hall** | The council, and Roe, with a jug of water. Pell stands up. "I have a witness." Bram holds the door. Ada puts the table of strips down in front of them. Wren puts the room on every radio in the city |
+| **Dell** | "My name's Dell Marrow. I was flying it" |
+| **Hask** | He tells it, and he counts it. "Two. Three. Four." |
+| **Nana** | From the dock, on her own channel, to everyone. "This is Last Call Cabs. I sold them the key" |
+| **Varga** | She asks the Foreman, as an officer, what is booked for tonight. It has to answer. "Fourteen minutes past eight. Everything below three-fifty. Would you like the job number?" |
+| **Roe** | He is not angry. "It is arithmetic. Somebody has to do it." Hask: "I did it. You left a number out" |
+| **20:14** | The Halo goes dark, one house at a time. Far below the lamps dip. The whole city counts. Then they come back, brighter than anybody has ever seen them |
+| **One bag** | Story pictures. The people of the Halo on the stairs, going down, with one bag each. Somebody is holding a door for them. "There's no need to lock up" |
+| **Last pictures** | The memorial. Dell is reading 212 names. There are police lights coming. Varga, with her back to you: "Let them finish." The tomato plant, in real sunlight |
+
+## Trade it quietly
+
+Fly to the terrace.
+
+| Beat | What happens |
+|---|---|
+| **The terrace** | Two chairs, two glasses. "More wine?" He is exactly as pleasant as he sounds. He signs in front of you, and turns the Halo off with a small switch, like a bedside lamp |
+| **What he gives you** | The licence. It has the old photograph on it. And a key, number 73, for Nana. "She should have it back. I don't like to keep things" |
+| **Hask** | He never gets out of the cab. He has the tomato in his hand |
+| **The way down** | The spine, with nothing on the radio. The lamps are still at the gratings. People wave |
+| **20:14** | The memorial. Everyone is out, for Line 9's minute, as they are every evening. It comes, and goes, and nothing happens. Only you know what that means. A woman comes to the window. "Is it all right?" Dell: "Planned maintenance" |
+| **Last pictures** | A tram, with Dell at the controls. A clean licence. Ada, emptying Mr. Roe's bins. The tomato plant, under its lamp |
+
+**What it costs is people's silence,** because the Halo stays shut only while they keep quiet. Varga burns the statement. Wren wipes the logs. And Benny knows how Frankie died, and can never tell his family.
+
+## The last scene
+
+Both endings finish here. The garage in Noodle Heights is open again, and Varga has brought back the C. It was evidence.
+
+| | Broadcast | Trade |
+|---|---|---|
+| **The wall of keys** | Two empty hooks. Key 73 is in an evidence bag, and it is staying there | One empty hook. Key 73 is back where it was |
+| **Benny** | He comes in and says nothing. He takes off a coat and puts it round Nana's shoulders. He is wearing one | He comes in and says nothing. He sits down. He is wearing both |
+| **Nana** | "You've been to the top, then. Come down slowly, dear. Your ears will pop" | "You've been to the top, then. Come down slowly" |
+| **The telephone** | It rings. "Last Call Cabs. Who's it for, and what have they done?" | It rings. "Last Call Cabs. Where to?" |
+
+- **It is what she said in mission 7,** the first time Dell went to the bottom. In the broadcast ending the "dear" comes back. In the quiet one she stops before it.
+- **In the quiet ending it comes later.** She says it at the end of the third job you take afterwards, almost by accident.
+- **She asks now, or she does not.** Mission 1 begins with "I don't ask what my passengers did".
+- **Neither ending is marked as the good one.** Both save exactly the same people.
+
+**What changes for free flight**
+
+| | Both endings |
+|---|---|
+| **The city** | The flicker has stopped |
+| **The Halo** | Still open to you, and dark. No patrols and no gates. You carry people and their things down |
+| **The garage** | Last Call reopens. The dock stays |
+| **The spine** | Open both ways, with no police. Hask teaches the lesson |
+| **Heat and ID** | Exactly as before. In one ending you are an outlaw. In the other you have a licence, and carry criminals anyway |
+
+## What the act adds up to
+
+| | Missions 15 to 18 |
+|---|---|
+| **Base pay** | 7,500 |
+| **At best** | About 12,000 |
+| **Flying and talking** | About 37 minutes if all goes well, and 45 if not |
+| **New places** | The service spine, the Halo at night, and Roe's terrace |
+| **New faces** | Cassian Roe, seen at last, and Pell's children |
+
+## New ideas to check
+
+- **The Sweeper** is what is in the water. It was only "something large" until now.
+- **Hask was in the test room,** and counted the four seconds. That is why he counts.
+- **The Line 9 control box** has been in the police pound all along, with key 73 still in the door.
+- **Nana tells Benny,** with Varga writing it down. In the broadcast ending she tells the city as well.
+- **The Foreman uses your own habits.** It shuts the shortcuts you use most.
+- **Tick beats the Foreman with paperwork.** In mission 18 every meter in the city helps.
+- **The Blank** belongs to Ascendant.
+- **Everyone uses the lift least at 20:14.** So the Cut and Line 9 have the same minute.
+- **A noodle kitchen blocks the spine,** so the last mission goes out through the crowd at Tramway Cross.
+- **Tolliver changes sides on camera.**
+- **The quiet deal works by threat.** The Halo stays shut only while everybody keeps quiet.
+- **The coat, the key and the "dear"** show the difference between the endings. Nobody explains them.
+- **The letter C** was police evidence.
+
+## Questions for you
+
+- **Is it fair that the quiet ending costs you Nana's "dear"?** I suggest yes, with the word coming back after three jobs, so nobody loses her warm voice for good.
+- **Should the Halo stay open after the ending?** I suggest yes, dark and empty. Closing it would take away hidden things and side jobs.
+- **Can the player see both endings from one save?** I suggest yes, by going back to the last checkpoint.

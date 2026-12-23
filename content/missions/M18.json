@@ -1,0 +1,207 @@
+{
+ "id": "M18",
+ "title": "All the Way Up",
+ "fare": "hask",
+ "base_pay": 3000,
+ "target_time_s": 660,
+ "opens_layer": "service_spine",
+ "after_stills": {
+  "broadcast": "S18_names",
+  "trade": "S18_tram"
+ },
+ "after_in_cab": {
+  "place": "last_call"
+ },
+ "start": {
+  "place": "lowtide_dock",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "19:50",
+  "weather": "clear"
+ },
+ "mutes": [
+  "memorial",
+  "high_view"
+ ],
+ "clock": {
+  "waits_at": "20:12"
+ },
+ "steps": [
+  {
+   "id": "goodbye",
+   "type": "scene",
+   "stills": "S18_dock"
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "lowtide_dock",
+   "people": [
+    "nana",
+    "ozzie"
+   ]
+  },
+  {
+   "id": "net",
+   "type": "event",
+   "after_s": 5,
+   "set_heat": 60,
+   "police": {
+    "drip": 4,
+    "wrench": 1
+   },
+   "spawn_m": 300,
+   "sweeper": true
+  },
+  {
+   "id": "to_door",
+   "type": "reach",
+   "place": "spine_bottom"
+  },
+  {
+   "id": "the_door",
+   "type": "stop",
+   "place": "spine_bottom",
+   "hold_s": 4,
+   "checkpoint": true
+  },
+  {
+   "id": "shade",
+   "type": "reach",
+   "place": "spine_shade",
+   "quiet": true
+  },
+  {
+   "id": "kitchen",
+   "type": "reach",
+   "place": "spine_middles"
+  },
+  {
+   "id": "everyone",
+   "type": "event",
+   "checkpoint": true,
+   "set_heat": 100,
+   "police": {
+    "wrench": 2,
+    "snake": 2,
+    "drip": 4,
+    "stopper": 2,
+    "plunger": 1
+   },
+   "officer": "tolliver",
+   "spawn_m": 300,
+   "lamp_lane": [
+    "memorial",
+    "hiding_middles_15",
+    "spine_middles"
+   ],
+   "allies": "not_chosen"
+  },
+  {
+   "id": "lamps",
+   "type": "reach",
+   "place": "memorial"
+  },
+  {
+   "id": "paperwork",
+   "type": "event",
+   "foreman_busy_s": 60
+  },
+  {
+   "id": "gantry",
+   "type": "reach",
+   "place": "hiding_middles_15"
+  },
+  {
+   "id": "back_in",
+   "type": "reach",
+   "place": "spine_middles"
+  },
+  {
+   "id": "glassline",
+   "type": "reach",
+   "place": "spine_glassline",
+   "checkpoint": true
+  },
+  {
+   "id": "eight",
+   "type": "event",
+   "lift_drop_s": 8
+  },
+  {
+   "id": "the_offer",
+   "type": "event",
+   "after_s": 3,
+   "quiet": true
+  },
+  {
+   "id": "top",
+   "type": "reach",
+   "place": "spine_halo",
+   "quiet": true
+  },
+  {
+   "id": "choice",
+   "type": "choose",
+   "place": "spine_halo",
+   "options": {
+    "broadcast": "council_hall",
+    "trade": "roe_terrace"
+   },
+   "checkpoint": true,
+   "quiet": true
+  },
+  {
+   "id": "the_hall",
+   "type": "dropoff",
+   "place": "council_hall",
+   "set_clock": "20:12",
+   "quiet": true,
+   "people": [
+    "pell",
+    "ada",
+    "bram",
+    "roe"
+   ],
+   "only_if": "broadcast"
+  },
+  {
+   "id": "the_terrace",
+   "place": "roe_terrace",
+   "type": "stop",
+   "hold_s": 12,
+   "waits_for_calm": true,
+   "quiet": true,
+   "people": [
+    "roe"
+   ],
+   "only_if": "trade"
+  },
+  {
+   "id": "down",
+   "type": "reach",
+   "place": "spine_middles",
+   "quiet": true,
+   "only_if": "trade"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "memorial",
+   "set_clock": "20:14",
+   "fade_s": 1,
+   "quiet": true,
+   "only_if": "trade"
+  }
+ ],
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "garage:last_call",
+  "lesson:service_spine",
+  "other_ending"
+ ]
+}
