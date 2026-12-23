@@ -216,7 +216,7 @@ First draft, not tested. They come from the [Act 4 missions](../story/missions/a
 
 **After the ending**
 
-- Last Call reopens and the dock stays. The Halo stays open to you, with no patrols or gates. Heat and ID work as before in both endings.
+- Last Call reopens and the dock stays. The Halo stays open to you, with no patrols, roadblocks, checks or gates (`after_ending` in `content/tuning.json`). A chase that starts lower down can still follow you in. Heat and ID work as before in both endings.
 - After the credits, and not before, you can return to the last checkpoint and choose the other ending.
 - In the quiet ending Nana's old lines come back after three more jobs.
 

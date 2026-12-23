@@ -230,6 +230,11 @@ if (H / 'script/M18.csv').exists():  # Act 4 is written
         for o in ENDINGS['M18']:
             on = have.get((who, step), []); need(on.count('stage:4') + on.count(f'stage:4:if:{o}') >= (1 if who == 'adstream' else 2), f'{who}: too little to say after the ending, if {o}')
     for l, t in radio['stops_playing'].items(): need(l in seen and t in AFTER_END, f'{l}: cannot stop playing at {t}')
+    for layer, gone in tune['after_ending']['layers_without'].items():
+        need(layer in LAYERS and set(gone) <= {'patrols', 'roadblocks', 'checks', 'gates'}, f'after the ending: unknown layer or rule for {layer}')
+        for l in rows('script/radio.csv'):
+            k, _, d = l['trigger'].partition(':')
+            need(not (k == 'roadblock' and 'roadblocks' in gone and DIST.get(d.split(':')[0]) == layer) or radio['stops_playing'].get(l['id']) == 'stage:4', f"{l['id']}: there are no roadblocks there after the ending")
 if (H / 'script/M14.csv').exists():  # Act 3 is written
     for a in ads - {'nana'}: need(have.get((a, 'advert'), []).count('stage:3') >= 2, f'{a}: fewer than two third-stage adverts')
     for h in ('perpetua', 'terrace_host'): need((h, 'ident') in have and len(have.get((h, 'host'), [])) >= 10, f'{h}: no station name, or fewer than 10 host lines')

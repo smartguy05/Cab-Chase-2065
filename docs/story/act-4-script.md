@@ -48,6 +48,8 @@ Before any more changes, read the offer aloud with somebody who does not know th
 | All for the terrace, because of "Mine is certain" | The council needs a little more hope |
 | They ask who somebody is | Fix the introduction, not the scene |
 
+**To print it,** run `python3 review-site/read-aloud/build.py`. It makes your copy, their copy and an answer sheet from the script as it is now.
+
 Do not say which you would choose. **The offer does not change until this has been done.**
 
 ## Lines that come back

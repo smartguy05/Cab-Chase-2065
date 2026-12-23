@@ -76,7 +76,7 @@ Her old everyday lines would undo the memorial, so 18 new ones replace them, and
 - **Nobody in the Halo knows about the Cut.** They are told small, odd things, and repeat them.
 - **The Terrace reads the traffic** for Crown Terrace and the Aviary.
 - **The letters** come in three lines, and each makes sense without the others.
-- **Ten of the older lines stop at the ending,** nine in both and one after a broadcast. They are in `stops_playing` in `content/radio.json`.
+- **Twelve of these lines stop at the ending,** eleven in both and one after a broadcast. Two are roadblocks, because the Halo has none by then. They are in `stops_playing` in `content/radio.json`.
 
 ## Lines that depend on you
 

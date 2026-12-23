@@ -254,7 +254,9 @@
   "RAD_TERRACE_HOST_008": "stage:4",
   "RAD_TERRACE_HOST_012": "stage:4",
   "RAD_TERRACE_HOST_030": "stage:4",
-  "RAD_TERRACE_HOST_007": "stage:4:if:broadcast"
+  "RAD_TERRACE_HOST_007": "stage:4:if:broadcast",
+  "RAD_TERRACE_HOST_029": "stage:4",
+  "RAD_TERRACE_HOST_033": "stage:4"
  },
  "breaks": {
   "songs_between": [

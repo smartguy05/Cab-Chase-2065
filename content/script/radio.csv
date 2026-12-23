@@ -390,7 +390,7 @@ RAD_PERPETUA_010,perpetua,host,night,"If you look over the edge tonight, those l
 RAD_PERPETUA_011,perpetua,host,rain,"It's raining. It is perfectly clean when it leaves us. What happens to it after that, I couldn't say.",Untroubled
 RAD_PERPETUA_012,perpetua,host,fog,The cloud is very flat below us this evening. One feels that one could walk on it. Please don't.,"Dreamy, then firm"
 RAD_PERPETUA_013,perpetua,host,after_chase,"Something has just gone past, very fast, with something very cross behind it. I shall start the piece again.",Put out
-RAD_PERPETUA_014,perpetua,host,since:M12,I've had a letter from floor two hundred and forty. I didn't know that anybody could hear us down there. I've stood it on the piano.,"Puzzled, and pleased, and hiding both"
+RAD_PERPETUA_014,perpetua,host,since:M12,"I've had a letter from floor two hundred and forty. I didn't know that anybody could hear us down there. They've put up an aerial, apparently. Out of a fork. I've stood the letter on the piano.","Puzzled, and pleased, and hiding both"
 RAD_PERPETUA_015,perpetua,news,after:M13,"Ascendant has sent me a card. It says that they used too much, downstairs. I have two pianos, a harp and a heated floor. I am only reading the card.",Reading. She slows down as she hears herself. No joke in it
 RAD_PERPETUA_016,perpetua,host,quiet:M13,"I've asked how many people were hurt, downstairs. Nobody up here could tell me. Nobody had asked.",Plain. No polish on it
 RAD_PERPETUA_017,perpetua,host,stage:3,"Somebody on floor two hundred and forty writes to me. She says that when the lights went, they kept the radio on. I have read it several times.",Careful. She is not used to this
@@ -409,7 +409,7 @@ RAD_PERPETUA_029,perpetua,host,stage:4:if:trade,The gentleman next door is teach
 RAD_TERRACE_HOST_001,terrace_host,ident,always,The Terrace. You didn't hear it from me.,"Close to the microphone, delighted"
 RAD_TERRACE_HOST_002,terrace_host,host,any,"A certain lady came to dinner as a duchess, and left as somebody else. So did the spoons.",Relishing it. This is Oriel
 RAD_TERRACE_HOST_003,terrace_host,host,any,Two very tidy twins have been to a certain bank. They made a withdrawal. They haven't got an account.,Pretending to be shocked. These are the Twins
-RAD_TERRACE_HOST_004,terrace_host,host,any,"There's a priest going round with the loveliest manners. He has blessed eleven of my friends, and nine of them can't tell the time.",Innocent. This is Father Grin
+RAD_TERRACE_HOST_004,terrace_host,host,any,"There's a priest going round with the loveliest manners. He has blessed a dozen of my friends, and nine of them can't tell the time.",Innocent. This is Father Grin
 RAD_TERRACE_HOST_005,terrace_host,host,any,An old lady took a tin of biscuits to a certain gentleman. He has moved to the country. We haven't got a country.,Thrilled. This is Marguerite
 RAD_TERRACE_HOST_006,terrace_host,host,any,I must apologise to a certain banker. I said that his chauffeur didn't know his name. It's the other way round.,Not sorry in the least. This is Teddy
 RAD_TERRACE_HOST_007,terrace_host,host,any,Everybody's asking who drives that cab. I've never been in it. It's roomier than you'd think.,"Caught out, and does not notice"
@@ -428,7 +428,7 @@ RAD_TERRACE_HOST_019,terrace_host,host,stage:3,I went to a party where nobody lo
 RAD_TERRACE_HOST_020,terrace_host,host,stage:3,I've been asked not to mention the four hundred beds. So I shan't say that they're empty.,Sly by habit. Not happy about it
 RAD_TERRACE_HOST_021,terrace_host,news,after:M16,"They've locked us all in. It's for our own good. I've been to longer dinners, but I could always leave them.",A laugh that does not quite work
 RAD_TERRACE_HOST_022,terrace_host,news,after:M18:if:broadcast,"I've just carried a clock down two hundred stairs, with a man I've been rude about for years. He took the heavy end.","Out of breath, and moved"
-RAD_TERRACE_HOST_023,terrace_host,news,after:M18:if:trade,"It was planned, they say! I know everybody who plans anything. They were all at dinner, with me.","Whispering. Delighted, and not satisfied"
+RAD_TERRACE_HOST_023,terrace_host,news,after:M18:if:trade,"It was planned, they say! I know everybody who plans anything. They came out of a meeting looking as surprised as I was.","Whispering. Delighted, and not satisfied"
 RAD_TERRACE_HOST_024,terrace_host,host,stage:4,"The man on my landing used to bring me my drinks. He asked what I'd like. I said, your name, please. I'd like to start there.",Shy. It is a new voice for them
 RAD_TERRACE_HOST_025,terrace_host,host,stage:4:if:broadcast,I know who drives the cab! So do you! So does everybody! I've nothing left to hint at. It's dreadful.,"In despair, and loving it"
 RAD_TERRACE_HOST_026,terrace_host,host,stage:4:if:broadcast,A certain gentleman kept his hand down at the council. He lives upstairs from a family from the Shade now. They've had him to supper. Twice.,"Impressed by them, not by him"

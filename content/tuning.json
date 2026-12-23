@@ -790,6 +790,16 @@
   "traffic": "hangs_and_sags",
   "lamps": "off"
  },
+ "after_ending": {
+  "layers_without": {
+   "halo": [
+    "patrols",
+    "roadblocks",
+    "checks",
+    "gates"
+   ]
+  }
+ },
  "gate_nine": {
   "check_s": 8,
   "id_with_pass": 0
