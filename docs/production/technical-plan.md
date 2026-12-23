@@ -101,7 +101,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Rules:** IDs never change once used. Text is UTF-8. A checking script runs on every change and reports missing IDs, broken links between files and numbers out of range.
 
-**Mission files:** missions 1 to 9 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
+**Mission files:** missions 1 to 14 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
 
 | Step type | Finishes when |
 |---|---|
@@ -121,7 +121,9 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `police_check` | You are waved through the check at `gate`, or went round it, or ran and lost the chase |
 | `help` | You help the person at `place`, or fly past. The next steps do not wait for it if it is `optional` |
 | `race` | Someone passes `finish`. `course` lists laps, falls and the finish in order. If `rival` wins, the mission fails with `race_lost` |
-| `keep_tail`, `collect`, `protect`, `choose`, `change_destination` | For later missions |
+| `steady` | The [steady work](../gameplay/systems-reference.md#rules-added-for-act-3) bar has filled for `seconds`, within `within_m` of `place` if there is one |
+| `change_destination` | You have flown `after_m` towards `said`. The GPS then moves to `place` |
+| `keep_tail`, `collect`, `protect`, `choose` | For later missions |
 
 | Field | Meaning |
 |---|---|
@@ -149,6 +151,29 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `teaches` | Prompts to show if the player has not done this before |
 | `target_time_s` | Counted from the first pickup |
 
+Fields added for Act 3:
+
+| Field | Meaning |
+|---|---|
+| `said` | Where the passenger first asked to go. The GPS shows it until the destination changes |
+| `blind_cameras` | Street cameras that see nothing for the whole mission |
+| `lights_out` | Layers whose glow goes dark for `seconds`, seen from above. It does not touch your lift |
+| `passenger_leaves`, `passenger_returns` | The passenger gets out during this stop, or gets back in |
+| `pass` | This check costs no ID |
+| `passengers` | Who rides when `fare` is empty. There is no mood meter or assist |
+| `full_load` | The cab handles as if Big Lull were aboard |
+| `holds_until_s` | Seconds from the start of the mission until somebody else gets there first |
+| `no_heat`, `no_id` | Neither is tracked in this mission |
+| `blackout`, `ends_blackout` | The layer that is blacked out from the start, and the step where it ends |
+| `guide_sound` | A sound at `place`, loud enough to fly towards |
+| `reputation`, `reward_reputation` | Reputation instead of the usual 15 for the fare's faction, and as a bonus |
+| `closes` | What shuts when the mission ends |
+| `clock`, `set_clock` | The dashboard clock runs at real speed and waits at `waits_at`. A step with `set_clock` moves it on |
+| `radio` | The radio plays this station from here until the escape begins, whatever its floors and even if it was off |
+| `plays` | One line from `radio.csv`, before the step's own lines. If it is a daily line, it counts as played that day |
+| `after_in_cab` | A scene after the drop-off, with the cab parked at `place`. Its lines use the step `after`, and no job is offered until it ends |
+| `painted_cabs` in `spawn` | Cabs that look like yours. All but one police unit follow them for `police_follow_them_s` |
+
 **Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
 
 `first_offer` means it is the first job offered once it opens.
@@ -168,13 +193,16 @@ Triggers added for Act 2:
 | `shake:50`, `exploded` | The shake meter reaches 50, or fills |
 | `via:PLACE` | You take that way, in a step with `any_of` |
 | `at:PLACE`, `after_stop:1` | At the end of that stop, or as you leave the first one, in a step with `places` |
+| `paused` | Steady work was interrupted |
+| `sag` | The lift sags in the blackout |
+| `in_time`, `late` | You reach a place before or after its `holds_until_s` |
 | `dead_zone_near`, `dead_zone`, `dead_zone_end`, `water` | A dead zone is 250 m ahead, you enter it, leave it, or touch the water |
 | `seen` | Any police unit in this step sees you |
 | `fall:1`, `missed_ring`, `fainted` | The first fall of a race, a ring you missed, or a passenger at 0 mood |
 | `woken` | A passenger who fainted comes round. Plays before the step's `start` lines |
 | `rival_ahead`, `rival_behind`, `rival_dead_zone`, `race_lost` | The rival is far enough ahead to show off, falls behind, enters a dead zone, or finishes first |
 
-**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. News can depend on what the player did: `after:M06:if:help_2`, `after:M06:unless:help_2`, or `event:plate_posted` for the first break after it happens. Names in subtitles come from `subtitle_names` in `content/fares.json`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
+**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. News can depend on what the player did: `after:M06:if:help_2`, `after:M06:unless:help_2`, or `event:plate_posted` for the first break after it happens. Adverts and host lines can wait for the story: `stage:2` plays during that stage of `advert_stages`, and `since:M09` plays from the end of that mission until the stage changes. A station with `on_air_from` cannot be heard before that mission. In side jobs, `start:if:plate_posted` and `start:unless:plate_posted` depend on what the player has done, and each plays once in a save. A new stage's adverts replace the old ones, but its host lines are added to those marked `any`. Names in subtitles come from `subtitle_names` in `content/fares.json`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
 
 ## Packs: mods and extra content
 

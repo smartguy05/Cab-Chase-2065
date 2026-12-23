@@ -47,7 +47,7 @@ Every station breaks for short spoken pieces, like real radio. The writing and v
 
 | Advertiser | Early | Later |
 |---|---|---|
-| **Ascendant Lift** | "Holding you up since 2078." | "Do you really need to live so low?" Then relocation offers for the Shade, with very small print |
+| **Ascendant Lift** | "Holding you up since 2078." | "Do you really need to live so low?" Then, in the third stage, relocation offers for the Shade, with very small print |
 | **Halo Heights Homes** | Sunlight by the hour | Panic selling |
 | **Uncle Bao's Noodles** | A jingle that never leaves you | Free meals for people from the blackout |
 | **Last Call Cabs** | "We don't ask. Please don't tell." | Off the air after the raid in mission 14, then back again |
@@ -75,7 +75,9 @@ Every station breaks for short spoken pieces, like real radio. The writing and v
 | Adverts | 54 | Nine advertisers, three stages, two each |
 | Endings | 10 | Five stations, two endings |
 
-That is 170 short pieces. The first 66 average about 6 seconds, so a break plays three or four, and the whole set is under 20 minutes of speech.
+The second-stage [adverts for Act 2](../story/act-2-script.md#darker-adverts) are written too, with eight extra that wait for a mission.
+
+That is 170 short pieces, before the extras. The first 66 average about 6 seconds, so a break plays three or four, and the whole set is under 20 minutes of speech.
 
 ### Making the music
 

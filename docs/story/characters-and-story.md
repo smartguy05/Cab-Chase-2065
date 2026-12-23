@@ -8,6 +8,8 @@ The player can piece together the night of the crash from 20 hidden [Line 9 Reco
 
 Six years ago, tram Line 9 fell from the Middles and killed 212 people. The inquiry blamed the pilot, Dell Marrow. In truth **Ascendant Lift**, the company that runs the grid, had secretly tested cutting power to the lower city. The grid is wearing out. Their plan is **the Cut**: switch off lift to everything below floor 350, permanently, so that the Halo stays up.
 
+**Why the top expects not to fall:** the upper floors are built on the lower ones. Ascendant's plan gives all of the lift to the top, so it would hang from the grid and stand on nothing. That is what the Lift Renewal Programme is for.
+
 Dell does not know this at the start. The fares each hold a piece of it.
 
 ## Last Call Cabs
@@ -24,7 +26,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 - **Age:** 71. Runs Last Call from the back of a noodle shop.
 - **Background:** spent forty years arranging getaways and has never been arrested.
 - **Personality:** warm, bossy, terrifying on the subject of late fares.
-- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt.
+- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt. The buyer asked for two keys, by number. She sold him 41, with the codes on its tag. She learned which door it was from a picture in the paper, the morning after Line 9 fell. He offered too much for the second, so she kept it. She does not know what it opens. It is the service spine.
 
 ### Ozzie Fen, mechanic
 - **Age:** 29. Builds and sells your upgrades.
@@ -50,7 +52,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 | **Dr. Ines Sorrel** | Chemist who makes medicine for the Shade using stolen supplies | Unstable cargo: a shake meter that explodes if it fills | Vents a cloud that blocks scans |
 | **Old Marguerite** | Retired assassin, 84, running errands and settling scores | Three stops, any order, each making the next hotter | Glares. One unit backs off |
 | **Wren Adair** | Grid hacker who grew up in the Sump with no official identity | Needs steady flight below lane speed to work | Turns off cameras and gates nearby while you hold steady |
-| **Nobody** | Spy whose face changes, and who has begun to forget the original | Destination changes twice mid-ride | ID resets to 0 with each new face |
+| **Nobody** | Spy whose face changes, and who has begun to forget the original. Works for Ascendant until mission 11 | Destination changes twice mid-ride | ID resets to 0 with each new face |
 | **Councillor Auberon Pell** | Corrupt politician everybody recognises, finally frightened | ID gain doubled in the Halo and Glassline | Makes a call: one roadblock lifts |
 | **Tobias Hask** | Engineer who warned Ascendant before Line 9, and has hidden in the Sump since | Hunted: Heat never falls below 40 above the Shade | Finds a way through lift dead zones |
 
@@ -97,7 +99,7 @@ They are not a crime faction. They have no boss, and no reputation meter.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
 - **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
 - **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
-- **Still to write:** their lines in missions 10, 12 and 17, which come with those missions.
+- **Still to write:** their lines in missions 10, 12 and 17. What they do in 10 and 12 is in the [Act 3 missions](missions/act-3.md).
 
 **Posy in Act 1:** she waves Dell in during mission 2, because Nana has known her for years. She works out what people have done from how they treat the staff.
 
@@ -186,6 +188,12 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 
 **The quiet deal must be a real temptation.** It saves exactly as many people, and gives Dell the one thing they wanted at the start. The cost falls on the families, who are never told. The game shows both results and judges neither.
 
+**Both endings finish on the same picture:** Last Call Cabs open again in Noodle Heights, and the C back on the roof sign.
+
+**Still owed in Act 4:** Pell comes back for his children. Nana says aloud what she did, and hands over the key to the service spine.
+
 ## Missions in detail
 
-Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc. Every other mission needs the same treatment before it is built.
+When each one happens, and who knows what by then, is in [calendar and clues](calendar-and-clues.md).
+
+Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc, and 10 to 14 in the [Act 3 missions](missions/act-3.md) doc. Every other mission needs the same treatment before it is built.

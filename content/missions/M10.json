@@ -1,0 +1,204 @@
+{
+ "id": "M10",
+ "title": "Blind Spot",
+ "fare": "wren",
+ "base_pay": 1300,
+ "target_time_s": 360,
+ "start": {
+  "place": "billboard_ledge",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "20:10",
+  "weather": "clear"
+ },
+ "blind_cameras": [
+  "camera_glassline_10",
+  "camera_glassline_11",
+  "camera_glassline_12",
+  "camera_glassline_13"
+ ],
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "billboard_ledge"
+  },
+  {
+   "id": "practice",
+   "type": "steady",
+   "seconds": 8,
+   "teaches": [
+    "steady_work"
+   ],
+   "must_play": [
+    "M10_WREN_004",
+    "M10_DELL_002",
+    "M10_WREN_005",
+    "M10_WREN_006"
+   ]
+  },
+  {
+   "id": "to_roof",
+   "type": "reach",
+   "place": "ascendant_roof",
+   "people": [
+    "colm"
+   ],
+   "teaches": [
+    "assist"
+   ]
+  },
+  {
+   "id": "plug_in",
+   "type": "stop",
+   "place": "ascendant_roof",
+   "hold_s": 10,
+   "checkpoint": true,
+   "radio": "tramline",
+   "must_play": [
+    "M10_WREN_011",
+    "M10_WREN_012",
+    "M10_DELL_005",
+    "M10_WREN_013"
+   ]
+  },
+  {
+   "id": "work_1",
+   "type": "steady",
+   "place": "ascendant_roof",
+   "within_m": 500,
+   "seconds": 30,
+   "police": {
+    "wrench": 2
+   },
+   "police_mode": "patrol"
+  },
+  {
+   "id": "below",
+   "type": "event",
+   "lights_out": {
+    "layers": [
+     "middles",
+     "shade",
+     "sump"
+    ],
+    "seconds": 6
+   },
+   "must_play": [
+    "M10_DELL_006",
+    "M10_DELL_007",
+    "M10_DELL_008",
+    "M10_TICK_004",
+    "M10_WREN_018"
+   ]
+  },
+  {
+   "id": "work_2",
+   "type": "steady",
+   "place": "ascendant_roof",
+   "within_m": 500,
+   "seconds": 30,
+   "must_play": [
+    "M10_WREN_019",
+    "M10_DELL_009",
+    "M10_WREN_020"
+   ]
+  },
+  {
+   "id": "the_minute",
+   "type": "event",
+   "waits_for_calm": true,
+   "quiet": true,
+   "set_clock": "20:14",
+   "plays": "RAD_TRAMLINE_HOST_009"
+  },
+  {
+   "id": "the_log",
+   "type": "event",
+   "quiet": true,
+   "must_play": [
+    "M10_WREN_021",
+    "M10_WREN_022",
+    "M10_DELL_010",
+    "M10_WREN_023",
+    "M10_DELL_011",
+    "M10_WREN_024",
+    "M10_WREN_025",
+    "M10_DELL_012",
+    "M10_WREN_026",
+    "M10_NANA_001",
+    "M10_WREN_027",
+    "M10_NANA_002"
+   ]
+  },
+  {
+   "id": "alarm",
+   "type": "event",
+   "after_s": 4,
+   "set_heat": 60,
+   "police": {
+    "wrench": 2,
+    "snake": 1,
+    "drip": 2
+   },
+   "spawn_m": 300,
+   "checkpoint": true
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "hiding_glassline_14",
+    "hiding_glassline_15",
+    "hiding_glassline_13"
+   ],
+   "suggest_after_s": 20
+  },
+  {
+   "id": "to_door",
+   "type": "reach",
+   "place": "ledger_service_door",
+   "must_play": [
+    "M10_DELL_013",
+    "M10_WREN_031",
+    "M10_DELL_014",
+    "M10_WREN_032",
+    "M10_WREN_033"
+   ]
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "ledger_service_door",
+   "must_play": [
+    "M10_WREN_034",
+    "M10_WREN_035",
+    "M10_TICK_005"
+   ]
+  }
+ ],
+ "bonus": {
+  "type": "work_unbroken",
+  "reward": 200
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "records:test",
+  "side_jobs:wren",
+  "side_jobs:colm"
+ ],
+ "clock": {
+  "speed": "real",
+  "waits_at": "20:13"
+ },
+ "after_in_cab": {
+  "place": "last_call",
+  "time_of_day": "23:40",
+  "quiet": true,
+  "plays": "RAD_UNDERSTORY_HOST_042"
+ }
+}

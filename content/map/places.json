@@ -3070,6 +3070,53 @@
    "floor": 7,
    "hiding": "ledge",
    "note": "Half a roof, and a sign asking you to mind the gap"
+  },
+  {
+   "id": "staff_bay",
+   "name": "Staff bay",
+   "kind": "stop",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 700,
+   "y": 215,
+   "floor": 932,
+   "note": "Behind the Pell residence, by the bins. No sign, because guests might read it"
+  },
+  {
+   "id": "hiding_halo_01",
+   "name": "Under the lawn",
+   "kind": "hiding",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 520,
+   "y": 330,
+   "floor": 886,
+   "hiding": "ledge",
+   "note": "Roots, pipes and a lost croquet ball. The party is on top"
+  },
+  {
+   "id": "hiding_halo_02",
+   "name": "The dead oak",
+   "kind": "hiding",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -930,
+   "y": -240,
+   "floor": 905,
+   "hiding": "ledge",
+   "note": "The only dead thing in the Halo. They are waiting for a committee"
+  },
+  {
+   "id": "hiding_halo_03",
+   "name": "Compost heap",
+   "kind": "hiding",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -1010,
+   "y": -330,
+   "floor": 893,
+   "hiding": "ledge",
+   "note": "Warm, so drones cannot find your engine. You will smell of roses"
   }
  ]
 }

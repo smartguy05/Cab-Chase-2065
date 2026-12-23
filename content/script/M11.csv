@@ -1,0 +1,61 @@
+id,speaker,step,trigger,text,direction
+M11_DELL_001,dell,pickup,start,I know you. You bought those drawings.,"Slow, working it out"
+M11_NOBODY_001,nobody,pickup,start,"Did I? For them, I expect. A banker was keeping them, in case he ever needed a favour.","Pleasant, vague. The banker’s face"
+M11_DELL_002,dell,pickup,start,For who?,Flat
+M11_NOBODY_002,nobody,pickup,start,Ascendant. They're very polite. They pay whichever one of me turns up.,As if it were nothing
+M11_DELL_003,dell,pickup,start,I should put you out right here.,"Low. They heard that log last night, and they mean it"
+M11_NANA_001,nana,pickup,start,"Keep them talking, dear. Find out what they want.","On the radio, quiet and quick"
+M11_NOBODY_003,nobody,pickup,start,She sounds nice. Have I met her?,Interested
+M11_DELL_004,dell,pickup,end,Where to?,"Through their teeth, being polite"
+M11_NOBODY_004,nobody,pickup,end,"Ascendant, please. The front door. I'm a banker today.","Brisk now, settling into it"
+M11_TICK_001,tick,pickup,end,Passenger recorded as a banker. I have left room for corrections.,Prim
+M11_DELL_005,dell,to_lobby,after_s:10,What do they want you for?,Trying to sound like small talk
+M11_NOBODY_005,nobody,to_lobby,after_s:10,They've lost somebody. I do hope it isn't me.,Mild. Not entirely a joke
+M11_TICK_002,tick,lobby,start,These are the people who dropped Line 9. I have locked the doors. It is only a gesture.,Very quiet
+M11_DELL_006,dell,lobby,after_s:3,They've got a flower bed.,Looking at it. That is the worst thing about it
+M11_NOBODY_006,nobody,lobby,end,"Good afternoon! I teach the little ones. The bank, please, and mind the puddles.","A new voice, bright. The schoolteacher’s face"
+M11_DELL_007,dell,lobby,end,You went in there a banker.,Staring
+M11_NOBODY_007,nobody,lobby,end,Did I? That explains the shoes.,Looking down
+M11_NOBODY_008,nobody,change_1,start,"No. Not the bank. That was him. The florist, please.",Changing voice halfway through
+M11_TICK_003,tick,change_1,start,The police want a banker. We no longer have one. I am starting a clean page.,"Amazed, then rather pleased"
+M11_DELL_008,dell,to_florist,after_s:8,So who have they lost?,Casual. It is costing them
+M11_NOBODY_009,nobody,to_florist,after_s:8,An engineer. He warned them something would break. Then he vanished. Now they'd like him back.,"Reciting it, easily"
+M11_DELL_009,dell,to_florist,after_s:8,Warned them when?,Careful
+M11_NOBODY_010,nobody,to_florist,after_s:8,Six years ago. Tobias Hask. Quiet man. It says here he won second prize for tomatoes.,Reading from a file
+M11_DELL_010,dell,to_florist,after_s:8,Tomatoes.,It gets out before they can stop it
+M11_NOBODY_011,nobody,to_florist,after_s:8,You said that very carefully.,Pleasant. Noticing
+M11_NOBODY_012,nobody,florist,start,"He's shut. He had a visitor, and it gave him a fright. So I'll go as the fright.",Rummaging. Then an old lady’s sigh
+M11_DELL_011,dell,florist,start,That's Marguerite.,A horrified whisper
+M11_TICK_004,tick,florist,start,It is not Marguerite. I have checked the weight of the handbag.,Whispering too
+M11_NOBODY_013,nobody,florist,end,"He never said a word. He just turned his order book round, and pointed.","Impressed. Marguerite’s face, Nobody’s voice"
+M11_NOBODY_014,nobody,florist,end,"Tomato feed and a lamp, every month. Paid for by a doctor in the Shade.",Pleased. The trail is warm
+M11_NOBODY_015,nobody,to_clinic,start,"Dr. Sorrel's clinic, please.",Bright and helpful
+M11_DELL_012,dell,to_clinic,start,It's a long way down. There'll be traffic.,A beat too late
+M11_NOBODY_016,nobody,to_clinic,start,Will there? How lovely. I like a drive.,Perfectly content
+M11_FOREMAN_001,foreman,called_in,start,"Good afternoon. An elderly lady has smiled at a florist. All units, please, and take care.",Perfectly even
+M11_NOBODY_017,nobody,called_in,start,"Oh, he's rung them. I would have too. Have you seen me?",Not at all offended
+M11_NANA_002,nana,called_in,start,"Lose the police, dear. And if you happen to get lost yourself, take your time.",On the radio. She has heard every word
+M11_TICK_005,tick,hide,end,"Search abandoned. The real old lady has an alibi, and it has several witnesses.",Relieved
+M11_NOBODY_018,nobody,who_was_i,start,I had a face when I got in. I mean before the banker. The first one. I can't find it.,No voice put on. Patting their cheeks
+M11_NOBODY_019,nobody,who_was_i,start,What was I looking for?,"Small, lost"
+M11_DELL_013,dell,who_was_i,start,Nobody.,"Gentle, and a lie"
+M11_NOBODY_020,nobody,who_was_i,start,Then that's who I found.,After a very long silence
+M11_DELL_014,dell,who_was_i,start,You know that's not true.,Low
+M11_NOBODY_021,nobody,who_was_i,start,"Oh, yes. But I could be somebody who doesn't.",Kind. It is a decision
+M11_NOBODY_022,nobody,change_2,start,"Not the clinic. The one who wanted that got out at the florist's. The noodle plaza, please. I think I like noodles.","A new voice, warm and a bit shy"
+M11_TICK_006,tick,change_2,start,"Another clean page. I am running out of pages, and I do not mind.",Soft
+M11_DELL_015,dell,to_plaza,after_s:8,What will you tell them?,Quiet
+M11_NOBODY_023,nobody,to_plaza,after_s:8,"That the trail's cold. It is, rather. Feel that fog.",Easy
+M11_DELL_016,dell,to_plaza,after_s:8,They'll send somebody else.,Not a question
+M11_NOBODY_024,nobody,to_plaza,after_s:8,I expect so. Somebody who's better at being one person.,Honest
+M11_NOBODY_025,nobody,dropoff,end,"I've rung them. The trail's cold, and I've resigned. I did it in three voices, to be sure.",Light
+M11_NOBODY_026,nobody,dropoff,end,Which face did I have? When I first got in?,"Stopping, half out of the door"
+M11_DELL_017,dell,dropoff,end,Tired. Kind. Needed a sit-down.,They have to think. They get it right
+M11_NOBODY_027,nobody,dropoff,end,"Oh, good. I'll keep an eye out.",Really touched
+M11_NOBODY_028,nobody,bonus,end,"They never once put a name to us. I'm used to it, but you did it on purpose.",Admiring
+M11_NOBODY_029,nobody,fail,busted,"I've a name here somewhere, officer. Try these four.","Helpful, going through pockets"
+M11_NOBODY_030,nobody,fail,wrecked,I'm all right. One of me has bumped his head.,Dazed
+M11_NOBODY_031,nobody,any,crash,Careful! I've only just put this one on!,Hands to face
+M11_NOBODY_032,nobody,any,hard_drop,I think I left one of me up there.,Faint
+M11_DELL_018,dell,after,start,Tick. The old man with the tomatoes. Don't write that down.,Quiet. The radio is off
+M11_TICK_007,tick,after,start,Write what down?,"Without a pause, and very gently"

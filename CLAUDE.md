@@ -32,7 +32,7 @@ Repeated for each milestone. The first is Act 1 only.
 | Data files and their checker | `content/README.md` |
 | City map and its checker | `docs/world/city-map.md`, `content/map/` |
 | Districts, alleys, hiding places | `docs/world/districts/` |
-| Missions, step by step | `docs/story/missions/act-1.md`, `docs/story/missions/act-2.md`, `content/missions/`, `content/script/` |
+| Missions, step by step | `docs/story/missions/act-1.md`, `docs/story/missions/act-2.md`, `docs/story/missions/act-3.md`, `content/missions/`, `content/script/` |
 | Side jobs | `docs/story/side-jobs.md`, `content/jobs.json` |
 | Radio, GPS and everyday lines | `docs/story/act-1-script/README.md`, `content/radio.json`, `content/script/` |
 | What to make for Act 1 | `docs/production/milestone-1-assets.md`, `content/assets.csv` |

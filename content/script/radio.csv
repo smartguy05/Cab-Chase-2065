@@ -122,7 +122,7 @@ RAD_UNDERSTORY_HOST_013,understory_host,news,after:M02,"The lady went to the ope
 RAD_UNDERSTORY_HOST_014,understory_host,news,after:M03,Two of the family came down the chute today with a new driver. The driver is good. The driver used to fly something bigger. Be kind about it.,"Lower, sincere"
 RAD_UNDERSTORY_HOST_015,understory_host,news,after:M04,"The shelter has stopped creaking. The Choir says it was nobody. Count your flickers, family. Write them down. Four seconds this week. It was three last week.",No jokes at all
 RAD_UNDERSTORY_HOST_028,understory_host,news,after:M05,Somebody small walked into a very big vault today and walked out singing. To whoever has those papers now: read them before you sell them.,"Amused, then not"
-RAD_UNDERSTORY_HOST_033,understory_host,news,after:M06,"Somebody who matters took a cab this morning with his hood up. He looked ill. Family, when the top floors look ill, check your own.","Thoughtful, not joking"
+RAD_UNDERSTORY_HOST_033,understory_host,news,after:M06,"Word is, somebody at the very top went looking for a priest this morning. Family, when the top floors start praying, check your own.","Thoughtful, not joking"
 RAD_UNDERSTORY_HOST_029,understory_host,news,event:plate_posted,A whole collection plate came through a staff door in the Gorge today. One button missing. Nobody saw a priest. Everybody is very clear about that.,Warm
 RAD_UNDERSTORY_HOST_030,understory_host,news,after:M07,The doctor got through. Forty of the family will walk tomorrow. It's five seconds now. They're still saying under four. Keep writing it down.,"Proud, then steady"
 RAD_UNDERSTORY_HOST_031,understory_host,news,after:M08,"There's a new wreath at the Line 9 memorial. Family, if you were there that night and you saw something, nobody ever asked you. Somebody should have.",Very quiet
@@ -139,3 +139,104 @@ RAD_UNDERSTORY_HOST_024,understory_host,traffic,roadblock:slant,They've blocked 
 RAD_UNDERSTORY_HOST_025,understory_host,traffic,jam:slant,Slow by the Slant tonight. They're measuring it again. Down another hand's width.,Quiet
 RAD_UNDERSTORY_HOST_026,understory_host,traffic,fog:slant,"Can't see the Slant from here. You can hear it, though. Give it some room.",Quiet
 RAD_UNDERSTORY_HOST_027,understory_host,traffic,your_chase:slant,Somebody flew through the ballroom. On a Thursday. There was a waltz on.,Scandalised. Stress “Thursday”
+RAD_AD_ASCENDANT_003,ad_ascendant,advert,stage:2,Do you really need to live so low? Think about it. We have.,"Warm, corporate. No smile on the last two words"
+RAD_AD_ASCENDANT_004,ad_ascendant,advert,stage:2,"If your floor feels a little soft today, please stand on a different floor. Ascendant Lift.","Warm, corporate"
+RAD_AD_ASCENDANT_005,ad_ascendant,advert,since:M07,You may notice a brief pause in being held up. This is normal. Please do not count. Ascendant Lift.,"Soothing, a little firm on “do not count”"
+RAD_AD_ASCENDANT_006,ad_ascendant,advert,since:M09,"The Lift Renewal Programme. Phase One begins at the top. If you are not at the top, please wait to hear from us.",Warm and polished. “Please wait” is final
+RAD_AD_ASCENDANT_007,ad_ascendant,advert,since:M09,"Stronger lift, for the floors that matter. A list is on display at the top of your building. If you can't see it, you are too low.","Warm, then the small print, very fast"
+RAD_AD_HALO_HEIGHTS_003,ad_halo_heights,advert,stage:2,"Halo Heights Homes. Now with your own private supply of lift, so your evening never has to share.","Breathless, luxurious"
+RAD_AD_HALO_HEIGHTS_004,ad_halo_heights,advert,stage:2,Worried about the neighbours moving up? Ours can't. Halo Heights.,"Breathless, luxurious"
+RAD_AD_HALO_HEIGHTS_005,ad_halo_heights,advert,since:M09,Buy above floor nine hundred today. We can't say why today. Just today.,"Luxurious, hurrying"
+RAD_AD_GLEAM_003,ad_gleam,advert,stage:2,We found the tenth dentist. He uses Gleam now.,"Dazzling, with nothing behind it"
+RAD_AD_GLEAM_004,ad_gleam,advert,stage:2,"Lights flickering? Keep smiling. With Gleam, we can still see you.","Dazzling, too close to the microphone"
+RAD_AD_LATHER_LIGHT_003,ad_lather_light,advert,stage:2,"People ask if she really turns to watch them go by. She's been asking about you, too. Lather and Light.","Soft, pleased"
+RAD_AD_LATHER_LIGHT_004,ad_lather_light,advert,stage:2,Lather and Light. We know what you washed off yesterday.,Soft
+RAD_AD_SOFT_LANDING_003,ad_soft_landing,advert,stage:2,Soft Landing Insurance. Our meaning of the word “fall” has changed. You now have to hit something.,Gentle
+RAD_AD_SOFT_LANDING_004,ad_soft_landing,advert,stage:2,"Fire, theft, rain and flicker. One of those is no longer covered. Soft Landing.",Gentle
+RAD_AD_SOFT_LANDING_005,ad_soft_landing,advert,since:M09,Soft Landing no longer insures homes on the lower floors. There's no reason. Sleep well.,Gentle. A tiny pause before “there's no reason”
+RAD_AD_UPWARD_ACADEMY_003,ad_upward_academy,advert,stage:2,"Upward Academy. This term, how to stop saying where you are from.",Crisp
+RAD_AD_UPWARD_ACADEMY_004,ad_upward_academy,advert,stage:2,"Lesson one, stand up straight. Lesson two, look down. Lesson three, don't look down again. Upward Academy.","Crisp, colder each time"
+RAD_UNCLE_BAO_024,uncle_bao,advert,stage:2,"Uncle Bao's! If the lights go out, follow the smell! We'll still be cooking!","Shouting, and he means it"
+RAD_UNCLE_BAO_025,uncle_bao,advert,stage:2,Uncle Bao's Noodles! Hold the bowl with two hands! No reason! Just hold it!,"Shouting, slightly worried"
+RAD_UNCLE_BAO_026,uncle_bao,advert,since:M09,"New at Uncle Bao's! The Getaway Bowl! It's hot, it's fast, and nobody saw who paid!","Shouting, proud"
+RAD_NANA_003,nana,advert,stage:2,"Last Call Cabs. If anybody asks, you walked.",Warm
+RAD_NANA_004,nana,advert,stage:2,Last Call Cabs. We remember our friends. We forget everything else.,"Warm, and a warning"
+RAD_NANA_005,nana,advert,since:M09,"Last Call Cabs. No, that isn't our cab on the billboards. Ours is cleaner. Cash.","Warm, too quick"
+RAD_FOREMAN_003,foreman,advert,stage:2,"If you saw something and said nothing, the Constabulary would like to thank you. Please leave your name.",Perfectly even
+RAD_FOREMAN_004,foreman,advert,stage:2,The Constabulary stops cabs entirely at random. Yours is tomorrow.,Perfectly even
+RAD_FOREMAN_005,foreman,advert,since:M09,"The Constabulary is looking for a cab. It has a roof, some doors, and was last seen leaving. There is a reward. Please stop clapping.",Perfectly even
+RAD_LEDGER_NEWS_034,ledger_news,host,stage:2,Candles are up forty per cent. Our analyst is calling it romance.,Smooth
+RAD_LEDGER_NEWS_035,ledger_news,host,stage:2,Homes in the Shade have never been cheaper. Buyers are asking why. Sellers have stopped answering.,"Smooth, slowing down"
+RAD_LEDGER_NEWS_036,ledger_news,host,stage:2,Somebody is buying every parachute in the city. We have checked. It is all the same somebody.,"Smooth, then not"
+RAD_LEDGER_NEWS_037,ledger_news,host,stage:2,"Ascendant Lift has thanked its small investors for their patience. The large ones were thanked in person, last month.",Reading a statement
+RAD_LEDGER_NEWS_038,ledger_news,host,since:M07,We have been asked to stop saying “flicker”. There have been nine pauses this week.,Reading a statement
+RAD_LEDGER_NEWS_039,ledger_news,host,since:M09,"Taxi shares are up, on news of a taxi. Nobody will tell us which one. They just keep smiling.",Baffled
+RAD_LEDGER_NEWS_040,ledger_news,host,since:M09,"The Lift Renewal Programme is fully paid for. I have the list of who paid. It is very short, and very high up.","Smooth, proud of it"
+RAD_UNCLE_BAO_027,uncle_bao,host,stage:2,"Caller says the Middles aren't what they used to be. Caller, nothing is! Have you seen my knees?",Outraged
+RAD_UNCLE_BAO_028,uncle_bao,host,stage:2,"My wife has tied down all the pans. I asked her why. She said, because. So. Tie down your pans.","Joking, until the last sentence"
+RAD_UNCLE_BAO_029,uncle_bao,host,stage:2,"Caller says his soup is moving by itself. Put it down. Step back. Now, is it the soup, or is it the floor?","Laughing, then really asking"
+RAD_UNCLE_BAO_030,uncle_bao,host,stage:2,"One of those big freighters went past my window. It took so long, I waved at it twice.",Impressed
+RAD_UNCLE_BAO_031,uncle_bao,host,since:M07,"New rule in my shop! When the lights dip, you hold somebody's bowl. Not yours. Somebody's.","Loud, then kind"
+RAD_UNCLE_BAO_032,uncle_bao,host,since:M09,"A little girl came in with a box on her head. She's the cab! I said, what'll you have? She said, I can't stop!",Helpless with laughter
+RAD_UNCLE_BAO_033,uncle_bao,host,since:M09,"Stop ringing to tell me who the driver is! You don't know! And if you do know, hush, and have some soup.","Shouting, then low and serious"
+RAD_TRAMLINE_HOST_024,tramline_host,host,stage:2,"This is for the driver of the four-fifteen, who saw somebody running, and waited.",Smiling
+RAD_TRAMLINE_HOST_025,tramline_host,host,stage:2,"If your tram stops between stations, do talk to each other. It's usually only a minute. Some of you have married.",Kind
+RAD_TRAMLINE_HOST_026,tramline_host,host,stage:2,"In lost property we have nine umbrellas, two left shoes and a trombone. Two people have come for the trombone. We're letting them talk.",Dry
+RAD_TRAMLINE_HOST_027,tramline_host,host,stage:2,"The signal box has been given a hand bell, in case the lights go. It's a lovely bell. I hope I never hear it.","Kind, a little careful"
+RAD_TRAMLINE_HOST_028,tramline_host,host,since:M07,I've been sent a card to read out when the lights dip. It says nothing is wrong. I've put it under the kettle.,Kind. The nearest they get to angry
+RAD_TRAMLINE_HOST_029,tramline_host,host,since:M08,There's a new wreath at the Line 9 memorial. It's been rained on already. It looks all the better for it.,Softly
+RAD_TRAMLINE_HOST_030,tramline_host,host,since:M09,Children on platform one are playing cabs. Children on platform two are playing trams. I'm not allowed to say who's winning. It's the trams.,"Whispering, delighted"
+RAD_TRAMLINE_HOST_031,tramline_host,host,since:M09,There's a new map of the better city on every screen. I looked for our lines on it. I'm sure they've only forgotten.,"Kind, and not sure at all"
+RAD_DJ_MOTH_012,dj_moth,host,stage:2,Put one hand on the wall. That's the bass. Put the other on somebody's shoulder. That's the point.,Whisper
+RAD_DJ_MOTH_013,dj_moth,host,stage:2,New faces in tonight. Very clean shoes. Be nice to them. They're lost.,"Whisper, amused"
+RAD_DJ_MOTH_014,dj_moth,host,stage:2,"Somebody asked for more light. I said, there's some in the next song.",Whisper
+RAD_DJ_MOTH_015,dj_moth,host,since:M07,"If the power goes, stay where you are. I'll hum.","Whisper, a promise"
+RAD_DJ_MOTH_016,dj_moth,host,since:M07,I turned it down so you could hear the building. It used to be in tune.,"Whisper, listening"
+RAD_DJ_MOTH_017,dj_moth,host,since:M09,Somebody's painted that cab on the wall outside. It's good. I asked them to leave off the number.,"Whisper, careful"
+RAD_UNDERSTORY_HOST_034,understory_host,host,stage:2,Auntie's got the soup on again. This time it really is soup. Bring a bowl. Bring a torch.,"Amused, then not"
+RAD_UNDERSTORY_HOST_035,understory_host,host,stage:2,"To the lady with the pram. That's a very quiet baby, and it rattles. Go round by the drain.",Dry
+RAD_UNDERSTORY_HOST_036,understory_host,host,stage:2,Somebody from upstairs is buying maps of down here. Good money. Sell them the old ones.,Meaningful
+RAD_UNDERSTORY_HOST_037,understory_host,host,stage:2,"They want hands at the shelter. Lifting, mostly. Bring gloves. Leave your name at home.",Warm
+RAD_UNDERSTORY_HOST_038,understory_host,host,since:M07,"Torch by the bed. Shoes by the door. That's not code, family. That one's just advice.",No jokes at all
+RAD_UNDERSTORY_HOST_039,understory_host,host,since:M07,There's people out on the stairs this week who couldn't stand last week. They're slow. They're counting the steps. Let them.,"Warm, proud"
+RAD_UNDERSTORY_HOST_040,understory_host,host,since:M09,Eleven of you have painted your cabs to look like our driver's. Good. Let them stop all twelve.,Delighted
+RAD_UNDERSTORY_HOST_041,understory_host,host,since:M09,"There's a picture on the big screens of a lovely city, with only the top coloured in. Family, find your pencils.","Dry, with some steel in it"
+RAD_OLD_WORLD_AUTO_001,old_world_auto,ident,always,Old World Radio. The sound of solid ground.,"Cheerful machine, on worn tape"
+RAD_OLD_WORLD_AUTO_002,old_world_auto,host,any,And now the weather. Dry.,"Cheerful, certain"
+RAD_OLD_WORLD_AUTO_003,old_world_auto,host,any,Traffic news. All roads are clear. All of them.,Cheerful
+RAD_OLD_WORLD_AUTO_004,old_world_auto,host,any,The time is nine forty-one. The time is nine forty-one. The time is nine forty-one.,Exactly the same each time
+RAD_OLD_WORLD_AUTO_005,old_world_auto,host,any,Our phone lines are open. We are waiting for your call. We are still waiting for your call.,Cheerful
+RAD_OLD_WORLD_AUTO_006,old_world_auto,host,any,This one goes out to everybody down on the beach.,Cheerful
+RAD_OLD_WORLD_AUTO_007,old_world_auto,host,any,It's a beautiful day out there. Why not open a window?,Cheerful
+RAD_OLD_WORLD_AUTO_008,old_world_auto,host,any,Straight in at number one. At number one. At number one. At number one.,"The tape sticks, then gives up"
+RAD_OLD_WORLD_AUTO_009,old_world_auto,host,any,Scientists say that one day we'll all live up in the air. Call in and tell us. Would you go?,"Cheerful, as if it were silly"
+RAD_OLD_WORLD_AUTO_010,old_world_auto,host,any,Congratulations! You are our tenth caller. Please hold. Somebody will be with you soon.,Cheerful
+RAD_OLD_WORLD_AUTO_011,old_world_auto,host,any,This station is closing for repairs tonight. We'll be back first thing in the morning.,Cheerful. It has said this every night since
+RAD_HERMIT_001,hermit,ident,always,This is the Drip. I've got your letters.,"Slow, close, in a big empty room"
+RAD_HERMIT_002,hermit,host,any,Bill. Bill. Bill. Love letter. Bill.,"Turning them over, one at a time"
+RAD_HERMIT_003,hermit,host,any,"Dear Paul, the key's under the flowerpot. Well, Paul. The flowerpot's under the water.","Reading, then sorry about it"
+RAD_HERMIT_004,hermit,host,any,"To the occupier. That's me, I suppose. Dear occupier, have you thought about new windows?",Flattered
+RAD_HERMIT_005,hermit,host,any,"Birthday card. “Running late, getting the tram. Save me some cake.” It's six years old, this one. I hope there was cake.","Reading, then very quiet"
+RAD_HERMIT_006,hermit,host,any,"Dear sir, we regret to inform you. I stopped there. He can have one more day.","Reading, then gentle"
+RAD_HERMIT_007,hermit,host,any,"This says do not open. I've had it nine years, and I'm only human. It was a bill.",Let down
+RAD_HERMIT_008,hermit,host,any,No name on this one. No address. Just a drawing of a cat. I've put it up on the wall.,Content
+RAD_HERMIT_009,hermit,host,any,A postcard. “Wish you were here.” The picture's washed off. So it could be anywhere. Could be here.,Thoughtful
+RAD_HERMIT_010,hermit,host,any,"This one says to reply at once. So I did. I said, not yet.",Pleased with that
+RAD_HERMIT_011,hermit,host,any,"If you've lost a letter, shout. Sound carries, on the water. I'll read it to you as if I never had.",Kind
+RAD_LEDGER_NEWS_041,ledger_news,news,after:M10,"Ascendant Lift says the grid logs are forgeries. It asks everybody to stop reading them, in case they are convincing.",Reading a statement. A pause after “forgeries”
+RAD_LEDGER_NEWS_042,ledger_news,news,after:M11,"A florist has reported a visit from an elderly lady. The elderly lady was at bingo at the time. So was the bishop, who lost.",Puzzled again
+RAD_LEDGER_NEWS_043,ledger_news,news,after:M12,"Councillor Auberon Pell is on holiday. He is very well. He is enjoying the weather, which is lovely, wherever it is.","Reading a statement, and noticing it"
+RAD_LEDGER_NEWS_044,ledger_news,news,after:M13,Ascendant Lift blames last night's interruption on residents using too much. It asks the lower city to stand more lightly. It has not said how many people died.,Reading a statement. The last sentence is not on the card
+RAD_LEDGER_NEWS_045,ledger_news,news,after:M14,"Police have shut a noodle shop in Noodle Heights. They were looking for one cab. They have so far arrested eleven, and released them all.","Smooth, a little pleased"
+RAD_UNCLE_BAO_034,uncle_bao,news,after:M10,"I read it three times. Four seconds! The brakes came after! Whoever drove Line 9, come in and sit down. You don't pay here. You don't ever pay here.",Starts shouting. Ends hardly able to
+RAD_UNCLE_BAO_035,uncle_bao,news,after:M11,"A customer came in for noodles, went out, and came in again as somebody else! Nine times! Nine bowls! Every time, the first noodles they ever had!","Helpless, delighted"
+RAD_UNCLE_BAO_036,uncle_bao,news,after:M12,"The councillor's on holiday, they say! So who are all these police? Is he bringing them with him?",Loving it
+RAD_UNCLE_BAO_037,uncle_bao,news,after:M13,"The kitchen's open. Nobody pays today. If you've lost somebody, come and sit down. That's all.",Quiet. He does not shout once
+RAD_UNCLE_BAO_038,uncle_bao,news,after:M14,"They shut the noodle shop! Not mine! Hers! I never liked those noodles, and I'll fight anybody who shuts them!",Furious
+RAD_UNDERSTORY_HOST_042,understory_host,news,after:M10,"This is the grid's own log, for Line 9. Lift, off. Four seconds. Then the brakes. We'll read it every hour, until somebody answers for it.","Slow and plain. No warmth, no jokes"
+RAD_UNDERSTORY_HOST_043,understory_host,news,after:M11,"Somebody polite is asking after a man who's been gone six years. Family, we never knew him. We've never known anybody so well in our lives.","Friendly, and a warning"
+RAD_UNDERSTORY_HOST_044,understory_host,news,after:M12,"They're turning the city over for a man who's on holiday. If he's with you, feed him. Then ask him things.",Dry
+RAD_UNDERSTORY_HOST_045,understory_host,news,after:M13,"This is the count, from the blackout. One thousand, nine hundred and eight.","Read once, plainly. No joke, no comment. Three seconds of silence after it"
+RAD_UNDERSTORY_HOST_046,understory_host,news,after:M14,"Don't ring for our driver. Nobody's there to pick up. Say it out loud, wherever you are. One of us will hear you.","Low, warm"
+RAD_TRAMLINE_HOST_032,tramline_host,news,after:M10,I've a card here that says the logs are forged. I've read out a lot of cards. I'm not reading this one. Line 9 was running on time.,"Kind, and shaking a little"
+RAD_TRAMLINE_HOST_033,tramline_host,news,after:M13,The card today says that you used too much lift. You didn't. I shan't be reading any more cards.,"Gentle, and absolutely firm"

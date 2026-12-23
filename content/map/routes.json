@@ -1732,6 +1732,24 @@
    "y": 351.9,
    "floor": 240,
    "joins": "SHA_SL_L005"
+  },
+  {
+   "id": "linen_chute",
+   "name": "Linen chute",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -960,
+   "y": -180,
+   "floor": 895
+  },
+  {
+   "id": "linen_chute_exit",
+   "name": "Linen chute exit",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -640,
+   "y": 440,
+   "floor": 716
   }
  ],
  "lines": [
@@ -6546,6 +6564,46 @@
      "floor": 235
     }
    ]
+  },
+  {
+   "id": "HAL_AV_L005",
+   "from": "aviary_hub",
+   "to": "linen_chute",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 140,
+   "width_m": 10,
+   "height_m": 8,
+   "open": true
+  },
+  {
+   "id": "HAL_AV_L006",
+   "from": "linen_chute",
+   "to": "linen_chute_exit",
+   "kind": "chute",
+   "official": false,
+   "one_way": true,
+   "speed_kmh": 0,
+   "length_m": 966,
+   "width_m": 5,
+   "height_m": 5,
+   "open": true,
+   "name": "Linen chute"
+  },
+  {
+   "id": "GLA_BG_L008",
+   "from": "linen_chute_exit",
+   "to": "billboard_gorge_hub",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 186,
+   "width_m": 10,
+   "height_m": 8,
+   "open": true
   }
  ]
 }

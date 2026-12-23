@@ -1,6 +1,6 @@
 # Act 2 script
 
-The lines for missions 5 to 9, the news after each one, and what the new people say in side jobs. Second draft: 274 mission lines, 18 bulletins and 54 everyday lines, never read aloud. The missions are in `content/script/M05.csv` to `M09.csv`, the news in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
+The lines for missions 5 to 9, the radio, and what the new people say in side jobs. Second draft: 274 mission lines, 18 bulletins and 54 everyday lines. First draft: 26 [darker adverts](#darker-adverts) and 58 [radio lines](#new-radio-chatter). None have been read aloud. The missions are in `content/script/M05.csv` to `M09.csv`, the radio in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
 
 **To review it,** use the page kept in `review-site/script/act-2/`. After changing a line, run `python3 review-site/script/build.py`, which makes this page and the Act 1 page.
 
@@ -34,6 +34,7 @@ These add to the [Act 1 habits](act-1-script/README.md#how-they-talk).
 | 8 | Dell: "Nobody pays to silence a man who saw nothing" | Dell's first doubt |
 | 8 | Dell: "Nana?" and no answer | Nana's secret, in mission 14 |
 | 9 | Advert: "A better city, starting at the top" | The Cut, in public |
+| After 9 | Soft Landing advert: no longer insures "homes on the lower floors" | Somebody has told the insurers |
 
 **Dell never mentions the tomato plant.** If they did, they would have to recognise the witness in mission 8. Players may get there first.
 
@@ -41,7 +42,7 @@ These add to the [Act 1 habits](act-1-script/README.md#how-they-talk).
 
 ## Names that stay hidden
 
-Subtitles would give people away, so `shown_as` in the mission file replaces the name on screen: **Customer** for Nobody, **Stranger** for Pell and **Old man** for Hask. Their voices do not change.
+Subtitles would give people away, so `shown_as` in the mission file replaces the name on screen for the whole mission: **Customer** for Nobody, **Stranger** for Pell and **Old man** for Hask. Their voices do not change. `name_hidden_until` in `content/fares.json` says when each name may appear, and the checker refuses a mission that would give one away.
 
 ## Story pictures
 
@@ -64,7 +65,28 @@ Nobody names Ada or Roe, and she has no line. Players should know her face again
 
 The waiter, the man in the dressing gown, the officer at the check, the florist, the caller and the trumpeter never speak. Others tell you what they did. That keeps the number of voices down.
 
-## Still to write
+## Darker adverts
 
-- **Darker adverts,** the second stage, for Act 2.
-- **More host chatter** for the radio. It still has only its Act 1 lines.
+First draft. They replace the Act 1 adverts after mission 4 and run until mission 14. Nobody threatens you outright. Each business just knows a little more than it should.
+
+- **Two for each of the nine advertisers** from the start of Act 2, and eight more that wait for a mission.
+- **Ascendant never says "Lift Renewal Programme" before mission 9,** when it is announced.
+- **Two finish an Act 1 joke:** Gleam finds its tenth dentist, and the woman with the soap does turn her head.
+- **The Constabulary describes your cab badly** after mission 9, whatever colour you have painted it.
+- **Kept for the third stage:** offers to move people out of the Shade, and the number 350. Nobody says which floor the Cut stops at until mission 12.
+
+## New radio chatter
+
+First draft. The five stations with hosts get 36 new lines, added to the Act 1 ones. They are about people quietly getting ready: pans tied down, a hand bell in the signal box, shoes by the door.
+
+- **The Tramline host hides the card they were sent to read.** This prepares for Act 3, when they stop reading the script.
+- **No line depends on something you may have skipped,** such as helping people in mission 6.
+
+**The two Sump stations** are written too, with 11 lines each, because the Sump opens in mission 7. They stay off the air until then, even though the Shade is low enough to hear them, and they still need songs.
+
+| Station | The joke | Underneath it |
+|---|---|---|
+| **Old World Radio** | Recorded before lift, for people on solid ground. "And now the weather. Dry." | Nobody ever switched it off |
+| **The Drip** | A hermit reads out other people's lost post | They are kind about it. One birthday card, six years old, is from somebody "getting the tram". Nobody says which tram |
+
+Neither has adverts or news.

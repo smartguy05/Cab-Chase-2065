@@ -1,0 +1,199 @@
+{
+ "id": "M13",
+ "title": "Blackout",
+ "fare": null,
+ "passengers": "residents",
+ "base_pay": 0,
+ "target_time_s": 420,
+ "no_heat": true,
+ "no_id": true,
+ "blackout": "shade",
+ "reputation": {
+  "understory": 15,
+  "brass_choir": 15,
+  "lowtide": 15,
+  "velvet_table": 5
+ },
+ "start": {
+  "place": "slant_refuge",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "21:40",
+  "weather": "clear"
+ },
+ "steps": [
+  {
+   "id": "counting",
+   "type": "event",
+   "landed": true,
+   "quiet": true,
+   "must_play": [
+    "M13_DELL_001",
+    "M13_DELL_002",
+    "M13_TICK_001"
+   ]
+  },
+  {
+   "id": "slant",
+   "type": "pickup",
+   "place": "slant_refuge",
+   "hold_s": 8,
+   "full_load": true,
+   "must_play": [
+    "M13_OZZIE_001",
+    "M13_OZZIE_002",
+    "M13_DELL_003",
+    "M13_TICK_002",
+    "M13_TICK_003",
+    "M13_DELL_004"
+   ]
+  },
+  {
+   "id": "run_1",
+   "type": "reach",
+   "place": "shade_shelter",
+   "teaches": [
+    "blackout"
+   ],
+   "must_play": [
+    "M13_NANA_001",
+    "M13_NANA_002",
+    "M13_VARGA_001",
+    "M13_NANA_003",
+    "M13_FOREMAN_001",
+    "M13_VARGA_002"
+   ]
+  },
+  {
+   "id": "shelter_1",
+   "type": "stop",
+   "place": "shade_shelter",
+   "hold_s": 5,
+   "people": [
+    "dr_sorrel",
+    "varga"
+   ],
+   "checkpoint": true,
+   "must_play": [
+    "M13_DR_SORREL_001",
+    "M13_DELL_007",
+    "M13_DR_SORREL_002",
+    "M13_VARGA_003",
+    "M13_DELL_008",
+    "M13_DR_SORREL_003",
+    "M13_TICK_006"
+   ]
+  },
+  {
+   "id": "to_club",
+   "type": "reach",
+   "place": "lantern_row_club"
+  },
+  {
+   "id": "club",
+   "type": "stop",
+   "place": "lantern_row_club",
+   "hold_s": 8,
+   "full_load": true,
+   "holds_until_s": 180,
+   "people": [
+    "tolliver"
+   ]
+  },
+  {
+   "id": "run_2",
+   "type": "reach",
+   "place": "shade_shelter"
+  },
+  {
+   "id": "shelter_2",
+   "type": "stop",
+   "place": "shade_shelter",
+   "hold_s": 5,
+   "checkpoint": true
+  },
+  {
+   "id": "to_hall",
+   "type": "reach",
+   "place": "choir_hall",
+   "guide_sound": "choir",
+   "must_play": [
+    "M13_NANA_007",
+    "M13_DELL_010",
+    "M13_NANA_008"
+   ]
+  },
+  {
+   "id": "hall",
+   "type": "stop",
+   "place": "choir_hall",
+   "hold_s": 8,
+   "full_load": true,
+   "holds_until_s": 330,
+   "people": [
+    "big_lull"
+   ]
+  },
+  {
+   "id": "run_3",
+   "type": "reach",
+   "place": "shade_shelter"
+  },
+  {
+   "id": "last_landing",
+   "type": "stop",
+   "place": "shade_shelter",
+   "hold_s": 5
+  },
+  {
+   "id": "light",
+   "type": "event",
+   "ends_blackout": true,
+   "quiet": true,
+   "must_play": [
+    "M13_DELL_012",
+    "M13_DELL_013",
+    "M13_WREN_001",
+    "M13_WREN_002",
+    "M13_DELL_014"
+   ]
+  },
+  {
+   "id": "varga",
+   "type": "stop",
+   "place": "shade_shelter",
+   "hold_s": 6,
+   "people": [
+    "varga"
+   ],
+   "quiet": true,
+   "must_play": [
+    "M13_VARGA_004",
+    "M13_DELL_015",
+    "M13_VARGA_005",
+    "M13_VARGA_006"
+   ]
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "shade_shelter",
+   "must_play": [
+    "M13_NANA_009",
+    "M13_OZZIE_003",
+    "M13_NANA_010",
+    "M13_TICK_008"
+   ]
+  }
+ ],
+ "bonus": {
+  "type": "reached_in_time",
+  "reward_reputation": 5
+ },
+ "fail_if": [
+  "wrecked"
+ ],
+ "unlocks": [
+  "side_jobs:ada"
+ ]
+}

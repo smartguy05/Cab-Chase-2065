@@ -58,6 +58,18 @@
 | D53 | Do you have to keep steering to stay in a lane? | No. Lane assist locks you in until you clearly steer out. It replaces the gentle lane pull. See [flight feel](../gameplay/flight-feel.md#lane-assist) |
 | D54 | How are new vehicles made? | With a Blender script, a fixed set of rules and a checker, as part of a pack. See [making vehicles](../production/making-vehicles.md) |
 | D55 | Are there really big vehicles? | Yes. Giants: slow sky freighters 28 to 56 m long, with delivery drones and their own routes. See the [traffic doc](../gameplay/traffic-police-and-gps.md#giants) |
+| D56 | How long does the story take? | Six weeks. The flicker grows by a second a week, and the Cut is due at the end of week 6. See the [calendar](../story/calendar-and-clues.md#calendar) |
+| D57 | Who sent Nobody? | Ascendant, both times: for its drawings in mission 5, and for Hask in mission 11 |
+| D58 | Does Dr. Sorrel know who the old man is? | Yes, and she keeps quiet until mission 15 |
+| D59 | Can the Records give Nana away early? | No. The name on the invoice for the access codes is torn off |
+| D60 | Does anyone die in the blackout? | Yes, in places the player was never sent. Radio Understory reads the number once, and it is the same however you flew. See [mission 13](../story/missions/act-3.md#13-blackout) |
+| D61 | Does Pell leave his children? | Yes, in mission 12. He comes back for them in Act 4 |
+| D62 | Is the Noodle Heights garage gone for good? | No. It reopens in both endings, with the C back on the sign |
+| D63 | What does the key Nana saves open? | The service spine. She hands it over in Act 4 |
+| D64 | Why would the top not fall in the Cut? | It would hang from the renewed grid and stand on nothing. See the [background](../story/characters-and-story.md#background) |
+| D65 | How many people die in the blackout? | 1,908, against 212 on Line 9. Said once, never compared aloud |
+| D66 | How did Nana learn which door her key opened? | From a newspaper picture, the morning after Line 9. He had asked for it by its number, 41 |
+| D67 | Why did she keep the second key? | He offered too much for it |
 
 Also settled:
 

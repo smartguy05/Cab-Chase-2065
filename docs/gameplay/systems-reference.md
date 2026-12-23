@@ -147,6 +147,41 @@ First draft, not tested. They come from the [Act 2 missions](../story/missions/a
 - When more than 1 second behind, they use their vehicle's real top speed if that is higher. For Tolliver that is 320 km/h. This replaces the usual [catching up](traffic-police-and-gps.md#playing-fair).
 - Nobody can bail out. At 0 mood the passenger faints, and there is no tip. They wake after the race with 25 mood.
 
+## Rules added for Act 3
+
+First draft, not tested. They come from the [Act 3 missions](../story/missions/act-3.md). Numbers are in `content/tuning.json` and `content/fares.json`.
+
+**Steady work** (Wren)
+
+- A bar fills while you fly below the layer's lane speed and turn less than 30 degrees a second, within 500 m of the target. Hovering counts.
+- Breaking either rule pauses it. It never empties.
+- Scanner gates cost the usual ID with Wren aboard. They cannot name her, and that is what worries them.
+
+**Changing destination** (Nobody)
+
+- The GPS moves to the new place by itself. ID returns to 0 and Made is cleared, but a chase already going carries on.
+
+**Gate Nine**
+
+- Officers check every cab. With a pass it costs 8 seconds and no ID. Pell's pass lasts for the rest of the game.
+- Without one, or if you fly past, it is ignoring an order: +20 Heat, and a chase.
+
+**The linen chute** is a [rubbish chute](#fares-in-numbers) without compactors: 5 m wide, one way, and interceptors will not follow.
+
+**Blackout** (mission 13, the Shade only)
+
+- No Heat, no ID and no fines. Police do not chase.
+- **The lamps are off, and the lift is only turned down.** A vehicle standing still stays up, and one that was moving falls. Only a cab with the stronger lift unit from mission 7 can fly.
+- Climbing is 40% slower. Every 40 seconds the hum drops, and 2 seconds later lift falls to a fifth for 2 seconds: about 16 m. Hanging vehicles drop by the same and stop again.
+- Lamps, signs and lane edges are off.
+- A full cab handles as if Big Lull were aboard.
+- A place that has waited too long is rescued by somebody else, always on foot. You lose only the bonus.
+
+**Losing the base** (from mission 14)
+
+- The garage at Last Call shuts. The dock in the Sump does everything it did, and free flight starts there. Last Call reopens in the ending.
+- Nothing you own is lost.
+
 ## Being caught
 
 You are boxed in when your speed is under 15 km/h and either two units are within 6 m, or one unit is pressing you against something solid. A ring fills over 4 seconds and empties twice as fast if you break free.

@@ -1,0 +1,219 @@
+{
+ "id": "M12",
+ "title": "The Honourable Gentleman",
+ "fare": "pell",
+ "base_pay": 2000,
+ "target_time_s": 510,
+ "opens_layer": "halo",
+ "start": {
+  "place": "ledger_service_door",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "07:10",
+  "weather": "clear"
+ },
+ "steps": [
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "ledger_service_door",
+   "must_play": [
+    "M12_TICK_001",
+    "M12_PELL_001",
+    "M12_DELL_001",
+    "M12_PELL_002",
+    "M12_PELL_003",
+    "M12_NANA_001",
+    "M12_PELL_004",
+    "M12_DELL_002",
+    "M12_PELL_005",
+    "M12_DELL_003"
+   ]
+  },
+  {
+   "id": "to_gate",
+   "type": "pass_gate",
+   "gate": "gate_glassline_01",
+   "spawn": {
+    "what": "trucks",
+    "count": 2
+   }
+  },
+  {
+   "id": "gate_nine",
+   "type": "police_check",
+   "gate": "gate_nine_halo",
+   "pass": true,
+   "police": {
+    "wrench": 2
+   },
+   "police_mode": "patrol",
+   "teaches": [
+    "gate_nine"
+   ]
+  },
+  {
+   "id": "sunlight",
+   "type": "event",
+   "after_s": 2,
+   "must_play": [
+    "M12_TICK_006",
+    "M12_DELL_006",
+    "M12_PELL_007"
+   ]
+  },
+  {
+   "id": "to_house",
+   "type": "reach",
+   "place": "pell_residence"
+  },
+  {
+   "id": "house",
+   "type": "stop",
+   "place": "pell_residence",
+   "hold_s": 4,
+   "passenger_leaves": true,
+   "people": [
+    "bram"
+   ],
+   "must_play": [
+    "M12_PELL_008",
+    "M12_BRAM_003",
+    "M12_BRAM_004",
+    "M12_DELL_007",
+    "M12_BRAM_005"
+   ]
+  },
+  {
+   "id": "bins",
+   "type": "stop",
+   "place": "staff_bay",
+   "hold_s": 6,
+   "people": [
+    "ada"
+   ],
+   "quiet": true,
+   "passenger_returns": true,
+   "must_play": [
+    "M12_DELL_008",
+    "M12_ADA_001"
+   ]
+  },
+  {
+   "id": "to_dome",
+   "type": "reach",
+   "place": "aviary_dome"
+  },
+  {
+   "id": "the_bird",
+   "type": "stop",
+   "place": "aviary_dome",
+   "hold_s": 12,
+   "waits_for_calm": true,
+   "checkpoint": true,
+   "must_play": [
+    "M12_TICK_007",
+    "M12_PELL_012",
+    "M12_ROE_001",
+    "M12_DELL_010",
+    "M12_PELL_013",
+    "M12_DELL_011",
+    "M12_PELL_014"
+   ]
+  },
+  {
+   "id": "silence",
+   "type": "event",
+   "after_s": 3,
+   "set_heat": 80,
+   "police": {
+    "wrench": 2,
+    "snake": 1,
+    "drip": 3,
+    "stopper": 1
+   },
+   "police_at": "gate_nine_halo",
+   "spawn_m": 300,
+   "teaches": [
+    "assist"
+   ],
+   "must_play": [
+    "M12_TICK_008",
+    "M12_PELL_015",
+    "M12_FOREMAN_001"
+   ]
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "linen_chute",
+    "hiding_halo_02",
+    "hiding_halo_03"
+   ],
+   "suggest_after_s": 15
+  },
+  {
+   "id": "three_fifty",
+   "type": "event",
+   "waits_for_calm": true,
+   "quiet": true,
+   "must_play": [
+    "M12_DELL_012",
+    "M12_PELL_017",
+    "M12_DELL_013",
+    "M12_DELL_014",
+    "M12_PELL_018",
+    "M12_DELL_015",
+    "M12_DELL_016",
+    "M12_PELL_019",
+    "M12_PELL_020",
+    "M12_DELL_017",
+    "M12_NANA_002"
+   ]
+  },
+  {
+   "id": "to_chapel",
+   "type": "reach",
+   "place": "chapel_of_calm",
+   "people": [
+    "father_grin"
+   ],
+   "must_play": [
+    "M12_PELL_021",
+    "M12_DELL_018",
+    "M12_PELL_022"
+   ]
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "chapel_of_calm",
+   "must_play": [
+    "M12_FATHER_GRIN_001",
+    "M12_FATHER_GRIN_002",
+    "M12_FATHER_GRIN_003",
+    "M12_DELL_019",
+    "M12_NANA_003"
+   ]
+  }
+ ],
+ "bonus": {
+  "type": "id_stays_under",
+  "value": 100,
+  "reward": 250
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "lesson:gate_nine",
+  "side_jobs:bram",
+  "halo_stops"
+ ],
+ "shown_as": {
+  "roe": "The parrot"
+ }
+}

@@ -238,8 +238,53 @@ ANY_TEDDY_001,teddy,fare,greet,Good evening. You're forty seconds early. I can't
 ANY_TEDDY_002,teddy,fare,chase,I'm so sorry about this. I don't know why I'm apologising. I'm so sorry.,"Tense, courteous"
 ANY_TEDDY_003,teddy,fare,hard_drop,Oh! That's saved a minute!,"Falling, finding the good in it"
 ANY_TEDDY_004,teddy,fare,crash,He'd have docked me for that.,Wincing
-ANY_TEDDY_005,teddy,fare,near_miss,Beautifully judged. Please don't do it again.,"Breathless, polite"
+ANY_TEDDY_005,teddy,fare,near_miss,Half a second to spare! That's practically early!,"Breathless, polite"
 ANY_TEDDY_006,teddy,fare,escaped,Quite gone. And only two minutes down. Three at most.,Checking the time
 ANY_TEDDY_007,teddy,fare,mood_low,"I drive for a living, you know. I'm trying very hard not to say anything.",Strained
 ANY_TEDDY_008,teddy,fare,mood_high,Is this what it's like in the back? It's lovely in the back.,Wondering
 ANY_TEDDY_009,teddy,fare,arrived,"On the minute. Thank you. You've no idea. Well, you have.",Warm
+ANY_WREN_001,wren,fare,greet,You again. Good. Your suspension doesn't upset my numbers.,"Quick, friendly"
+ANY_WREN_002,wren,fare,chase,I can see them on the map. That's not helping. I'll stop looking.,Typing faster
+ANY_WREN_003,wren,fare,hard_drop,My stomach's still on the last floor!,"Yelp, half laughing"
+ANY_WREN_004,wren,fare,crash,That's a key gone. I didn't need the letter Q.,Deadpan
+ANY_WREN_005,wren,fare,near_miss,Closer than my last three passwords.,Impressed
+ANY_WREN_006,wren,fare,escaped,They've lost us. I can see them writing it down.,Smug
+ANY_WREN_007,wren,fare,mood_low,"I grew up on a raft, and it was smoother than this.",Flat
+ANY_WREN_008,wren,fare,mood_high,I've stopped holding on. I never stop holding on.,Surprised
+ANY_WREN_009,wren,fare,arrived,"Here's good. If anybody asks, the seat was empty.",Grinning
+ANY_NOBODY_001,nobody,fare,greet,Hello. Have we met? One of us must have.,Pleasant
+ANY_NOBODY_002,nobody,fare,chase,Are they after me? Could you ask them which one?,Interested
+ANY_NOBODY_003,nobody,fare,hard_drop,Oh! That's somebody else's stomach!,"Falling, vague"
+ANY_NOBODY_004,nobody,fare,crash,I'll need a different nose.,Feeling it
+ANY_NOBODY_005,nobody,fare,near_miss,I nearly met that man. I nearly was that man.,Thoughtful
+ANY_NOBODY_006,nobody,fare,escaped,They've gone. I do miss being looked for.,A little wistful
+ANY_NOBODY_007,nobody,fare,mood_low,"I'd like to complain, but I've forgotten who as.",Mild
+ANY_NOBODY_008,nobody,fare,mood_high,This is nice. I think I've always liked this. Or he has.,Content
+ANY_NOBODY_009,nobody,fare,arrived,This is me. Well. This is where they're expecting me.,"Vague, kind"
+ANY_COLM_001,colm,fare,greet,Evening. Don't mind the bucket. It goes where I go.,Easy
+ANY_COLM_002,colm,fare,chase,I've been chased by pigeons worse than that.,Unbothered
+ANY_COLM_003,colm,fare,hard_drop,"Ah, now! I'm usually on a rope for this!","Falling, conversational"
+ANY_COLM_004,colm,fare,crash,That'll leave a mark. I've a cloth.,Mild
+ANY_COLM_005,colm,fare,near_miss,You could've cleaned his windscreen from there.,Admiring
+ANY_COLM_006,colm,fare,escaped,"There they go. Streaky driving, that.",Professional
+ANY_COLM_007,colm,fare,mood_low,"I hang off buildings all day, and I'm holding on to this seat.",Gently pointed
+ANY_COLM_008,colm,fare,mood_high,"You get a different view, sitting down.",Content
+ANY_COLM_009,colm,fare,arrived,"Grand. Look up tomorrow, about ten. I'll wave.",Warm
+ANY_BRAM_001,bram,fare,greet,"Hello. Sorry, I'm covered in jam. It's not even my jam.","Tired, kind"
+ANY_BRAM_002,bram,fare,chase,Everybody's all right. We're only going a bit fast.,"By habit, to nobody"
+ANY_BRAM_003,bram,fare,hard_drop,Wheee. Sorry. That's just what comes out.,Completely flat
+ANY_BRAM_004,bram,fare,crash,Nobody cry. I mean me.,Shaky
+ANY_BRAM_005,bram,fare,near_miss,We don't tell their mother about that one.,Low
+ANY_BRAM_006,bram,fare,escaped,All gone. Who was very brave? You were.,"Automatic, sincere"
+ANY_BRAM_007,bram,fare,mood_low,I'm going to count to ten. That's for both of us.,"Patient, strained"
+ANY_BRAM_008,bram,fare,mood_high,I shut my eyes for a second. Nobody needed anything.,Wonder
+ANY_BRAM_009,bram,fare,arrived,This is me. You've a biscuit on your seat. You've earned it.,Fond
+ANY_ADA_001,ada,fare,greet,"Evening, dear. Wipe your feet. No, that's me. Force of habit.",Steady
+ANY_ADA_002,ada,fare,chase,All that noise. Somebody will have to clear up after that.,Unimpressed
+ANY_ADA_003,ada,fare,hard_drop,Ooh. There goes my hip.,"Falling, resigned"
+ANY_ADA_004,ada,fare,crash,"I've a dustpan, if you need one.",Calm
+ANY_ADA_005,ada,fare,near_miss,"A coat of polish, that was. No more than that.",Approving
+ANY_ADA_006,ada,fare,escaped,Gone. They never check behind the bins.,Knowing
+ANY_ADA_007,ada,fare,mood_low,I've mopped floors that moved less.,Tart
+ANY_ADA_008,ada,fare,mood_high,It's years since anybody carried me anywhere.,"Quiet, touched"
+ANY_ADA_009,ada,fare,arrived,"Just here. I've seen the mess you people leave, and yours isn't bad.",Warm

@@ -88,6 +88,8 @@ J19_SIXPENCE_002,sixpence,escape,end,There is a spoon on our roof. May I keep it
 J20_NANA_001,nana,offer,start,Father Grin is visiting the sick. He's not a priest and they're not sick.,Dry
 J20_FATHER_GRIN_001,father_grin,pickup,start,"Bless you, my child. Is that a police car?","Rich, warm"
 J20_FATHER_GRIN_002,father_grin,dropoff,end,I came to rob her and I fixed her sink. I worry about myself.,Puzzled
+J20_FATHER_GRIN_003,father_grin,drive,start:unless:plate_posted,"That plate, my child. Still in the boot, is it? I do understand. It is a very nice plate.","Gentle. No blame at all, which is worse"
+J20_FATHER_GRIN_004,father_grin,drive,start:if:plate_posted,I hear somebody posted a whole collection plate through a door in the Gorge. The fool.,Trying not to look pleased
 J21_NANA_001,nana,offer,start,Medicine for the doctor. It dislikes corners. And drops. And you.,Careful
 J21_DR_SORREL_001,dr_sorrel,load,end,"If it turns blue, open a window. If it turns green, do not bother.",Brisk
 J21_DR_SORREL_002,dr_sorrel,deliver,end,Eleven people will sleep tonight. Thank you.,"Tired, sincere"

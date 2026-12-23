@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Act 3 script review</title>
+<meta name="claude:search" content="Review page for the Act 3 script of the game Cab Chase 2165. Lists every spoken line by mission, side job, radio station, character and GPS voice. Mark each line keep, change or cut, rewrite it, add notes, search, and copy all the notes as text. Yellow and plum, text led. Also a script editor, line read or feedback form.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:ital,wght@0,400;0,600;0,800;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6e6,#1f0a1c);--ink:light-dark(#34102f,#fff1da);--card:light-dark(#fff,#34152f);--soft:light-dark(#6d4a66,#cfb0c6);--line:light-dark(#dcc9bf,#5b3a55);--sign:#ffd21f;--plum:#34102f;--teal:light-dark(#0b766e,#4fd1c5);--red:light-dark(#b3261e,#ff8f86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding:16px 0 110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:18px;font-weight:800;margin:30px 0 2px;line-height:1.3}p{margin:6px 0}
+header{background:var(--sign);color:var(--plum);padding:26px max(4vw,16px)}
+header>div{max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}header p{max-width:56ch}
+#meter{background:var(--plum);color:var(--sign);border-radius:10px;padding:12px 20px;min-width:230px}#meter b{font:400 34px/1.1 "Dela Gothic One",Impact,sans-serif;font-variant-numeric:tabular-nums}
+#meter span{display:block;color:#fff;font-size:15px}.bar{height:8px;border-radius:4px;background:#6b3a63;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--sign)}
+main{max-width:1200px;margin:auto;padding:22px max(4vw,16px);display:grid;gap:20px 44px}
+nav{display:none}nav b{display:block;margin:16px 0 4px;font-size:15px}
+nav button{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:38px;align-items:center;text-align:start;border:0;background:none;padding:5px 10px;border-radius:7px;font-size:15px}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);font-weight:600}nav small{font-size:13px;opacity:.8;white-space:nowrap}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--card);border:1.5px solid var(--soft);border-radius:8px;padding:9px 12px;min-height:46px}textarea{display:block;min-height:64px;resize:vertical;field-sizing:content}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-bottom:22px}.tools label,.edit label{font-size:14px;font-weight:600;display:grid;gap:4px}
+.l{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:8px 20px;grid-template-columns:minmax(0,1fr) auto;align-items:start;outline-offset:5px}
+.l .m{font-size:14px;color:var(--soft)}.l .m b{color:var(--ink);font-size:15px}.l .t{font-size:20px;line-height:1.38;margin:2px 0;max-width:46ch;overflow-wrap:anywhere}.l .d{font-style:italic;color:var(--soft);font-size:15px}
+.l[data-m=cut] .t,.l .old{text-decoration:line-through;color:var(--soft)}.l .old{font-size:16px}.l .warn{color:var(--red);font-size:14px}
+.l .new{font-size:15px;color:var(--soft);margin-top:6px;max-width:56ch}.l .new b{background:var(--sign);color:var(--plum);border-radius:5px;padding:1px 7px}
+.seg{display:flex;gap:6px}.seg button,.btn{min-height:44px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--soft);background:var(--card);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}.seg [data-k=keep][aria-pressed=true]{background:var(--teal);border-color:var(--teal)}.seg [data-k=cut][aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.edit{grid-column:1/-1;display:grid;gap:10px;max-width:640px}.edit[hidden]{display:none}
+.end{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.all{margin-top:26px;max-width:640px}
+#tray{position:fixed;inset:auto 0 0;background:var(--plum);color:#fff;padding:12px max(4vw,16px) max(12px,env(safe-area-inset-bottom,0px));display:flex;gap:8px 18px;align-items:center;justify-content:space-between;z-index:2}#tray span{font-size:15px}
+.go{border:0;background:var(--sign);color:var(--plum);font-weight:800;flex:none}
+dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);color:var(--ink);padding:22px}dialog::backdrop{background:#1f0a1cb0}dialog textarea{height:46vh;font-size:14px;field-sizing:fixed;margin:12px 0}
+.opts{display:flex;flex-wrap:wrap;gap:6px 24px;margin:-6px 0 22px}.opts label{display:flex;gap:9px;align-items:center;min-height:44px;font-weight:600;font-size:16px;cursor:pointer}.opts input{width:22px;height:22px;min-height:0;accent-color:var(--teal);margin:0}
+.solo{background:var(--card);border-radius:14px;padding:clamp(18px,4vw,34px);margin:14px 0}.solo .l{border:0;padding:0;grid-template-columns:minmax(0,1fr);gap:18px;outline:0}.solo .t{font-size:clamp(24px,4vw,32px);line-height:1.3;max-width:28ch}.solo .m{font-size:16px}.solo .m b{font-size:18px}.solo .seg button{flex:1;min-height:54px;font-size:17px}.prev{color:var(--soft);font-size:16px;margin-top:14px}
+.keys{display:none}
+@media(min-width:900px){main{grid-template-columns:230px minmax(0,1fr)}nav{display:block;position:sticky;top:0;max-height:calc(100vh - 70px);overflow:auto;align-self:start;padding-bottom:20px}.pick{display:none!important}}
+@media(hover:hover) and (min-width:900px){.keys{display:block;font-size:14px;color:var(--soft)}}
+@media(max-width:640px){.l{grid-template-columns:minmax(0,1fr)}.seg button{flex:1;padding:6px 4px;white-space:nowrap}.seg,.solo .seg{gap:6px}.solo .seg{flex-wrap:wrap}.solo .seg button{flex:1 0 40%}}
+</style></head><body>
+<header><div><div><h1>Act 3 script review</h1><p>Read each line aloud. Mark it keep, change or cut, and rewrite anything that falls flat. Skip whatever you like.</p></div>
+<div id="meter"><b id="done">0</b> <span id="of">lines marked</span><div class="bar"><i id="fill"></i></div></div></div></header>
+<main><nav id="nav" aria-label="Parts of the script"></nav>
+<section><div class="tools"><label class="pick">Part of the script<select id="part"></select></label><label>Search every line<input id="find" type="search" autocomplete="off"></label><label>Who<select id="who"><option value="">Everyone</option></select></label><label>Show<select id="show"><option value="">All lines</option><option value="new">New or changed lines</option><option value="none">Not marked yet</option><option value="change">Marked change</option><option value="cut">Marked cut</option><option value="note">With a note</option></select></label></div>
+<div class="opts"><label><input type="checkbox" id="one"> One line at a time</label><label><input type="checkbox" id="hide"> Hide lines I have marked</label></div>
+<div id="list"><p>Loading the script…</p></div></section></main>
+<div id="tray"><span id="status" role="status">Loading your notes…</span><button class="btn go" id="copy">Copy my notes</button></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Your notes</h2><p id="dmsg"></p><textarea id="out" readonly aria-label="Your notes as text"></textarea><div class="end"><button class="btn go" id="again">Copy</button><button class="btn" id="close">Close</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='cab-script-act-3',PAGE=60;
+let P=[],L={},N={},pend=new Set(),cur='',at='',opt={},more=PAGE,db=null,ready=false,busy=false,timer=0,shown=[];
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');N=o.N||{};pend=new Set(o.pend||[]);cur=o.cur||'';opt=o.opt||{}}catch{}
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({N,pend:[...pend],cur,opt}))}catch{}};
+const status=t=>{$('status').textContent=t};
+const empty=n=>!n||!(n.mark||n.text||n.note);
+const say=()=>status(!db?'Notes are kept in this browser':pend.size?'Saving…':'All notes saved');
+const flush=async()=>{
+ if(!db||!ready||busy)return; busy=true;
+ for(const id of [...pend]){const v=JSON.stringify(N[id]||null),r=db.doc('notes/'+id);
+  try{empty(N[id])?await r.delete():await r.set(JSON.parse(v));if(JSON.stringify(N[id]||null)===v)pend.delete(id)}
+  catch(e){busy=false;local();status('Could not save online. Your notes are still in this browser');clearTimeout(timer);timer=setTimeout(flush,15000);return}}
+ busy=false;local();say();if(pend.size)timer=setTimeout(flush,500)};
+const put=(id,part)=>{N[id]={mark:'',text:'',note:'',was:L[id]?.t||'',...N[id],...part};if(empty(N[id]))delete N[id];pend.add(id);local();say();count();clearTimeout(timer);timer=setTimeout(flush,700)};
+const count=()=>{const ids=Object.keys(L),d=ids.filter(i=>N[i]?.mark).length;$('done').textContent=d;$('of').textContent=`of ${ids.length} lines marked`;$('fill').style.width=(ids.length?d/ids.length*100:0)+'%';
+ for(const s of P){const e=document.querySelector(`#nav [data-s="${s.id}"] small`);if(e)e.textContent=(k=>k===s.ids.length?'✓ done':`${k}/${s.ids.length}`)(s.ids.filter(i=>N[i]?.mark).length)}};
+const noting=new Set(),open=i=>!!(noting.has(i)||N[i]?.note||['change','cut'].includes(N[i]?.mark));
+const inner=l=>{const n=N[l.id]||{},ed=n.mark==='change'&&n.text&&n.text!==l.t;
+ return `<div><div class="m"><b>${esc(l.who)}</b> · ${esc(l.when)}</div>${ed?`<div class="old">${esc(l.t)}</div>`:''}<div class="t">${esc(ed?n.text:l.t)}</div><div class="d">${esc(l.d)}</div>${l.o!==undefined?`<div class="new"><b>${l.o?'Changed.':'New line'}</b>${l.o?' It was: '+esc(l.o):''}</div>`:''}${n.was&&n.was!==l.t&&n.was!==l.o?`<div class="warn">This line has changed since you marked it. It was: ${esc(n.was)}</div>`:''}</div>
+<div class="seg" role="group" aria-label="Mark this line">${[['keep','✓ Keep'],['change','Change'],['cut','Cut']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${n.mark===k}">${t}</button>`).join('')}<button data-k="note" aria-expanded="${open(l.id)}">Note</button></div>
+<div class="edit" ${open(l.id)?'':'hidden'}>${n.mark==='change'?`<label>Your version<textarea id="t-${l.id}" data-f="text">${esc(n.text||l.t)}</textarea></label>`:''}<label>Your note<textarea id="n-${l.id}" data-f="note">${esc(n.note)}</textarea></label></div>`};
+const row=l=>`<article class="l" tabindex="-1" id="l-${l.id}" data-id="${l.id}" data-m="${N[l.id]?.mark||''}">${inner(l)}</article>`;
+const redraw=id=>{const e=$('l-'+id);if(e){e.innerHTML=inner(L[id]);e.dataset.m=N[id]?.mark||''}};
+const hit=l=>{const q=$('find').value.trim().toLowerCase(),w=$('who').value,s=$('show').value,n=N[l.id]||{};
+ return(!q||(l.t+' '+(n.text||'')+' '+l.who).toLowerCase().includes(q))&&(!w||l.who===w)&&(!s||(s==='new'?l.o!==undefined:s==='none'?!n.mark:s==='note'?n.note:n.mark===s))};
+const solo=(all,s,wide)=>{shown=all;let i=all.findIndex(l=>l.id===at);if(i<0&&at!=='end')i=all.findIndex(l=>!N[l.id]?.mark);const nx=!wide&&P[P.indexOf(s)+1],l=all[i];
+ if(!l){at='end';return`<div class="solo"><h3 style="margin:0">${all.length?'✓ You reached the end of this list':'✓ Nothing left here'}</h3><p>${wide?'Clear the search to go back.':'Take a break, or carry on.'}</p><div class="end">${all.length?'<button class="btn" data-a="again">Start of this list</button>':''}${nx?`<button class="btn go" data-a="next">Next: ${esc(nx.title)}</button>`:''}</div></div>`}
+ at=l.id;const pv=all[i-1];return`<div class="m">Line ${i+1} of ${all.length}</div><div class="bar"><i style="width:${(i+1)/all.length*100}%"></i></div>${l.b.head?`<h3>${esc(l.b.head)}</h3>`:''}${pv?`<div class="prev">Before this, ${esc(pv.who)}: “${esc(N[pv.id]?.mark==='change'&&N[pv.id].text||pv.t)}”</div>`:''}<div class="solo">${row(l)}</div><div class="end">${i?'<button class="btn" data-a="back">Back</button>':''}<button class="btn go" data-a="skip">Next line</button></div>`};
+const draw=()=>{const wide=$('find').value.trim()||$('who').value||$('show').value,s=P.find(x=>x.id===cur)||P[0];let h='';
+ if(wide){const all=Object.values(L).filter(l=>hit(l)&&(!opt.hide||!N[l.id]?.mark||l.id===at));shown=all.slice(0,more);let g='';h=`<h2>${all.length} ${all.length===1?'line':'lines'} found</h2><p>From the whole script. <button class="btn" data-a="clear">Clear search</button></p>`;
+  if(opt.one)h+=solo(all,s,true);else{for(const l of shown){const k=l.s.group+': '+l.s.title+(l.b.head?', '+l.b.head:'');if(k!==g)h+=`<h3>${esc(g=k)}</h3>`;h+=row(l)}
+  if(all.length>more)h+=`<div class="end"><button class="btn" data-a="more">Show more</button></div>`}}
+ else{const vis=l=>!opt.hide||!N[l.id]?.mark||(opt.one&&l.id===at);shown=s.ids.map(i=>L[i]).filter(vis);const none=shown.length?'':'<p>✓ Everything in this part is marked.</p>';const i=P.indexOf(s),sn=N['scene-'+s.id]?.note||'';h=`<h2>${esc(s.title)}</h2><p>${esc(s.blurb)}</p><p class="keys">Keys: up and down to move, K keep, C change, X cut.</p>`+(opt.one?solo(shown,s,false):none+s.blocks.map(b=>[b,b.lines.map(l=>L[l[0]]).filter(vis)]).filter(x=>x[1].length).map(([b,ls])=>`<h3>${esc(b.head)}</h3>${b.note?`<div class="m">${esc(b.note)}</div>`:''}`+ls.map(row).join('')).join(''))
+  +`<label class="all edit">Notes on this whole part<textarea id="scene-note">${esc(sn)}</textarea></label><div class="end"><button class="btn" data-a="keep">Keep the rest of this part</button>${P[i+1]&&!opt.one?`<button class="btn go" data-a="next">Next: ${esc(P[i+1].title)}</button>`:''}</div>`}
+ $('list').innerHTML=h;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',!wide&&b.dataset.s===s.id));$('part').value=s.id};
+const clear=()=>{$('find').value=$('who').value=$('show').value='';more=PAGE};
+const go=(id,top)=>{if(!P.some(s=>s.id===id))return;cur=id;at='';clear();local();draw();if(location.hash.slice(1)!==id)location.hash=id;if(top)$('list').parentNode.scrollIntoView()};
+const mark=(id,k)=>{const n=N[id]||{},off=n.mark===k;put(id,{mark:off?'':k,text:!off&&k==='change'?n.text||L[id].t:'',was:L[id].t});redraw(id);return!off};
+const move=d=>{const i=shown.findIndex(l=>l.id===at);const t=shown[i+d];if(d<0&&!t)return;at=t?t.id:'end';draw();const e=t&&$('l-'+t.id);if(e)e.focus({preventScroll:true})};
+const step=(id,d)=>{if(opt.one)return move(d);const i=shown.findIndex(l=>l.id===id),t=shown[i<0?0:i+d];if(t){const e=$('l-'+t.id);e.focus({preventScroll:true});e.scrollIntoView({block:'center'})}};
+$('list').addEventListener('click',e=>{const b=e.target.closest('button'),r=e.target.closest('.l');if(b?.dataset.k){const id=r.dataset.id,k=b.dataset.k;if(k==='note'){noting.has(id)?noting.delete(id):noting.add(id);redraw(id);const n=$('n-'+id);if(open(id))n.focus();else r.querySelector('[data-k=note]').focus();return}const on=mark(id,k);if(on&&k==='change')$('t-'+id).focus();else if(on&&k==='keep'&&opt.one)move(1);else r.querySelector(`[data-k=${k}]`).focus();return}
+ const a=b?.dataset.a;if(a==='clear'){clear();draw()}else if(a==='back')move(-1);else if(a==='skip')move(1);else if(a==='again'){at=shown[0].id;draw()}else if(a==='more'){more+=PAGE;draw()}else if(a==='next')go(P[P.findIndex(s=>s.id===cur)+1].id,true)
+ else if(a==='keep'){for(const l of shown)if(!N[l.id]?.mark){put(l.id,{mark:'keep',was:l.t});redraw(l.id)}if(opt.one||opt.hide){at='';draw()}}
+ else if(r&&!e.target.closest('textarea,label')&&!String(getSelection()))r.focus({preventScroll:true})});
+$('list').addEventListener('input',e=>{const f=e.target.dataset.f,r=e.target.closest('.l');if(f)put(r.dataset.id,{[f]:e.target.value});else if(e.target.id==='scene-note')put('scene-'+cur,{note:e.target.value,was:''})});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||$('dlg').open||e.target.closest('input,textarea,select,nav'))return;const id=document.activeElement?.closest?.('.l')?.dataset.id,k=e.key.toLowerCase();
+ if(k==='arrowdown'||k==='arrowup'){if(!id&&!shown.length)return;e.preventDefault();step(id,k==='arrowdown'?1:-1)}
+ else if(id&&'kcx'.includes(k)&&k.length===1){e.preventDefault();const on=mark(id,{k:'keep',c:'change',x:'cut'}[k]);if(k==='c'&&on)$('t-'+id).focus();else if(on&&(opt.one||shown.at(-1).id!==id))step(id,1);else $('l-'+id).focus()}});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s,true)});$('part').addEventListener('change',e=>go(e.target.value));
+for(const i of['find','who','show'])$(i).addEventListener('input',()=>{more=PAGE;at='';draw()});
+for(const i of['one','hide']){$(i).checked=!!opt[i];$(i).addEventListener('change',e=>{opt[i]=e.target.checked;at='';local();draw()})}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur)go(h,true)});
+const text=()=>{let o=[],keep=0,left=0;for(const s of P){const a=[];for(const i of s.ids){const l=L[i],n=N[i];if(!n?.mark)left++;if(n?.mark==='keep')keep++;if(empty(n)||(n.mark==='keep'&&!n.note))continue;
+  const ch=n.mark==='change'&&n.text&&n.text!==l.t;a.push(`- ${i} ${n.mark?n.mark.toUpperCase():'NOTE'} (${l.who}): "${l.t}"${ch?`\n  New: "${n.text}"`:''}${n.note?`\n  Note: ${n.note}`:''}`)}
+  const sn=N['scene-'+s.id]?.note;if(sn)a.unshift('Whole part: '+sn);if(a.length)o.push(`## ${s.group}: ${s.title}\n${a.join('\n')}`)}
+ return`# Act 3 script notes\nKept: ${keep}. Not marked: ${left}.\n\n${o.join('\n\n')||'No changes, cuts or notes yet.'}\n`};
+const copy=async()=>{$('out').value=text();if(!$('dlg').open)$('dlg').showModal();try{await navigator.clipboard.writeText($('out').value);$('dmsg').textContent='Copied. Paste it into the chat.'}catch{$('dmsg').textContent='Select the text below and copy it.';$('out').select()}};
+$('copy').addEventListener('click',copy);$('again').addEventListener('click',copy);$('close').addEventListener('click',()=>$('dlg').close());
+addEventListener('claude:export',e=>e.detail.setRows('#list',Object.values(L).map(l=>({Part:l.s.group+': '+l.s.title,ID:l.id,Who:l.who,When:l.when,Line:l.t,How:l.d,Mark:N[l.id]?.mark||'','New version':N[l.id]?.text||'',Note:N[l.id]?.note||''}))));
+const sync=async()=>{say();db=await(window.claude?.use?.('db')??null);if(!db){say();return}
+ const late=setTimeout(()=>status('Saved notes are not loading yet. New ones are kept in this browser'),10000);
+ db.collection('notes').limit(1000).onSnapshot(s=>{const seen={};for(const d of s.docs)seen[d.id]=d.data();const first=!ready&&!s.metadata.fromCache;
+  for(const id of new Set([...Object.keys(N),...Object.keys(seen)])){if(pend.has(id)){if(first&&seen[id]&&N[id])for(const f of['text','note','mark'])if(!N[id][f]&&seen[id][f]&&!(f==='text'&&N[id].mark!=='change'))N[id]={...N[id],[f]:seen[id][f]};continue}
+   if(!seen[id]&&s.metadata.fromCache)continue;const a=JSON.stringify(N[id]||null);if(seen[id])N[id]={...seen[id]};else delete N[id];
+   if(a!==JSON.stringify(N[id]||null)){const r=$('l-'+id);if(r&&!r.contains(document.activeElement))redraw(id);if(id==='scene-'+cur&&$('scene-note')&&document.activeElement!==$('scene-note'))$('scene-note').value=N[id]?.note||''}}
+  if(!s.metadata.fromCache){clearTimeout(late);ready=true;flush()}local();count();if(ready&&!busy)say()},()=>{clearTimeout(late);db=null;status('Notes are kept in this browser. Copy them before you leave')})};
+const start=async()=>{try{const r=await fetch('lines.json');if(!r.ok)throw 0;P=await r.json()}catch{$('list').innerHTML='<p>The script did not load. Reload the page to try again.</p>';return}
+ for(const s of P){s.ids=[];for(const b of s.blocks)for(const l of b.lines){s.ids.push(l[0]);L[l[0]]={id:l[0],who:l[1],when:l[2],t:l[3],d:l[4],o:l[5],s,b}}}
+ const G=[...new Set(P.map(s=>s.group))],of=g=>P.filter(s=>s.group===g);
+ $('nav').innerHTML=G.map(g=>`<b>${esc(g)}</b>`+of(g).map(s=>`<button data-s="${s.id}"><span>${esc(s.title)}</span><small></small></button>`).join('')).join('');
+ $('part').innerHTML=G.map(g=>`<optgroup label="${esc(g)}">${of(g).map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('')}</optgroup>`).join('');
+ $('who').insertAdjacentHTML('beforeend',[...new Set(Object.values(L).map(l=>l.who))].sort().map(w=>`<option>${esc(w)}</option>`).join(''));
+ const h=location.hash.slice(1);if(P.some(s=>s.id===h))cur=h;if(!P.some(s=>s.id===cur))cur=P[0].id;draw();count();sync()};
+start();
+}
+</script></body></html>

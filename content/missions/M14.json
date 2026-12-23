@@ -1,0 +1,169 @@
+{
+ "id": "M14",
+ "title": "Nana's Fare",
+ "fare": "nana",
+ "base_pay": 0,
+ "target_time_s": 420,
+ "reputation": {
+  "lowtide": 15
+ },
+ "shown_as": {
+  "varga": "Caller"
+ },
+ "after_stills": "S14_lowtide",
+ "start": {
+  "place": "last_call",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "04:50",
+  "weather": "fog"
+ },
+ "mutes": [
+  "memorial"
+ ],
+ "steps": [
+  {
+   "id": "fifteen",
+   "type": "scene",
+   "stills": "S14_fifteen_minutes",
+   "must_play": [
+    "M14_VARGA_001",
+    "M14_NANA_001",
+    "M14_OZZIE_001",
+    "M14_NANA_002"
+   ]
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "last_call",
+   "must_play": [
+    "M14_TICK_001",
+    "M14_NANA_003",
+    "M14_DELL_001",
+    "M14_NANA_004",
+    "M14_TICK_002"
+   ]
+  },
+  {
+   "id": "last_call",
+   "type": "event",
+   "after_s": 2,
+   "must_play": [
+    "M14_NANA_005"
+   ]
+  },
+  {
+   "id": "raid",
+   "type": "event",
+   "after_s": 6,
+   "set_heat": 80,
+   "police": {
+    "wrench": 2
+   },
+   "spawn_m": 250,
+   "spawn": {
+    "what": "painted_cabs",
+    "count": 11,
+    "police_follow_them_s": 20
+   },
+   "checkpoint": true
+  },
+  {
+   "id": "stairs",
+   "type": "survive",
+   "seconds": 20
+  },
+  {
+   "id": "hunt",
+   "type": "event",
+   "police": {
+    "wrench": 2,
+    "snake": 2,
+    "drip": 3,
+    "stopper": 1
+   },
+   "spawn_m": 300
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "hiding_middles_03",
+    "hiding_middles_04",
+    "hiding_middles_02"
+   ],
+   "suggest_after_s": 0
+  },
+  {
+   "id": "to_memorial",
+   "type": "reach",
+   "place": "memorial",
+   "quiet": true,
+   "must_play": [
+    "M14_NANA_012",
+    "M14_DELL_005",
+    "M14_NANA_013"
+   ]
+  },
+  {
+   "id": "confession",
+   "type": "stop",
+   "place": "memorial",
+   "hold_s": 12,
+   "waits_for_calm": true,
+   "quiet": true,
+   "checkpoint": true,
+   "must_play": [
+    "M14_NANA_014",
+    "M14_NANA_015",
+    "M14_NANA_016",
+    "M14_NANA_017",
+    "M14_NANA_018",
+    "M14_DELL_006",
+    "M14_NANA_019",
+    "M14_DELL_007"
+   ]
+  },
+  {
+   "id": "to_dock",
+   "type": "reach",
+   "place": "lowtide_dock",
+   "quiet": true
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "lowtide_dock",
+   "people": [
+    "ozzie"
+   ],
+   "must_play": [
+    "M14_OZZIE_002",
+    "M14_DELL_008",
+    "M14_NANA_020",
+    "M14_DELL_009",
+    "M14_NANA_021",
+    "M14_DELL_010",
+    "M14_NANA_022",
+    "M14_DELL_011",
+    "M14_NANA_023"
+   ]
+  }
+ ],
+ "bonus": {
+  "type": "no_crash",
+  "reward_reputation": 5
+ },
+ "fail_if": [
+  "busted",
+  "wrecked"
+ ],
+ "closes": [
+  "garage:last_call"
+ ],
+ "unlocks": [
+  "garage:lowtide_dock",
+  "records:warning"
+ ]
+}

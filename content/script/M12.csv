@@ -1,0 +1,74 @@
+id,speaker,step,trigger,text,direction
+M12_TICK_001,tick,pickup,start,"Good morning again, sir.","Discreet, a little proud"
+M12_PELL_001,pell,pickup,start,You remember me?,"Horrified, from under the hood"
+M12_DELL_001,dell,pickup,start,So that's who you are. Councillor Pell.,Seeing the face at last
+M12_PELL_002,pell,pickup,start,"Please, not so loudly. I've only the one hood.",Whisper
+M12_PELL_003,pell,pickup,start,"I need to go home, and pack a case, and then never go home again.",Trying to sound organised
+M12_NANA_001,nana,pickup,start,"He's paying two thousand, dear. I'd ask him for something better.","On the radio, sweet as anything"
+M12_PELL_004,pell,pickup,end,"You'd need a pass, for up there. I do sign them. But I can't sign one for a cab.",Stiff
+M12_DELL_002,dell,pickup,end,You signed something else. There was a lunch.,"Quiet. Not a threat, quite"
+M12_PELL_005,pell,pickup,end,How do you spell Marrow?,"A long pause, and a pen. He knows the name"
+M12_DELL_003,dell,pickup,end,The way it was in the report.,Flat
+M12_TICK_002,tick,to_gate,start,"Everybody knows his face, so this gate will cost us double. I merely mention those two trucks.",Innocent
+M12_PELL_006,pell,to_gate,gate_blocked,Is that all it takes? Standing behind something large?,Amazed
+M12_DELL_004,dell,to_gate,gate_blocked,It's how everybody else does it.,Dry
+M12_TICK_003,tick,to_gate,gate_seen,"The gate has recognised the councillor. It wished him a good morning, and told everyone.",Pained
+M12_BRAM_001,bram,gate_nine,start,Hello? It's Bram. I look after the Pell children. I know who's on the gate this morning.,"On the radio, whispering, a child humming behind"
+M12_BRAM_002,bram,gate_nine,start,His baby was up all night. Ask after her. Then go quietly.,"Very tired, very kind"
+M12_DELL_005,dell,gate_nine,check_stop,Morning. How's the baby?,Friendly. It comes out more real than they meant
+M12_TICK_004,tick,gate_nine,check_ok,He showed us a drawing she had done of a circle. Nobody looked in the back.,"Moved, against its will"
+M12_TICK_005,tick,gate_nine,check_run,We have declined to stop at Gate Nine. I did not know that one could.,Faint
+M12_TICK_006,tick,sunlight,after_s:10,You have stopped talking. I am told that is normal.,"Hushed. Above the clouds, in real sun"
+M12_DELL_006,dell,sunlight,after_s:10,It's warm.,"Like a child. They are 38, and it is the first time"
+M12_PELL_007,pell,sunlight,after_s:10,You stop noticing. That's the awful part.,Low
+M12_PELL_008,pell,house,start,Four minutes. One case.,"To himself, getting out"
+M12_BRAM_003,bram,house,after_s:2,Morning. Excuse the audience. They heard a cab.,"At the door, soft. Two sleepy children"
+M12_BRAM_004,bram,house,after_s:2,He's packed one case. There are three of them live here.,"Keeping his voice light, for the children"
+M12_DELL_007,dell,house,after_s:2,Does he know you know?,Quiet
+M12_BRAM_005,bram,house,after_s:2,"He looked at me, and then he looked at his shoes. I'll stay with them. I always do.",No blame. That is worse
+M12_DELL_008,dell,bins,start,Morning.,"Polite, to somebody going past"
+M12_ADA_001,ada,bins,start,"Don't mind me, dear. Nobody does. I do Mr. Roe's bins.","Steady, cheerful, not stopping"
+M12_PELL_009,pell,to_dome,start,They were at breakfast. I didn't go in.,To nobody. The case on his knees
+M12_PELL_010,pell,to_dome,after_s:8,"The Aviary, please. I can't leave without my witness.",Pulling himself together
+M12_DELL_009,dell,to_dome,after_s:8,Can they keep a secret?,Practical
+M12_PELL_011,pell,to_dome,after_s:8,No. Not one. That's the whole point of her.,Almost proud
+M12_TICK_007,tick,the_bird,start,The witness is a parrot.,Carefully
+M12_PELL_012,pell,the_bird,start,The council has its lunches under her perch. She's heard every one.,"Holding her, gentle"
+M12_ROE_001,roe,the_bird,start,Everything below three-fifty. More wine?,"Roe’s voice, from a parrot. Calm, kind, a perfect host"
+M12_DELL_010,dell,the_bird,start,Whose voice is that?,The hair is standing up on their neck
+M12_PELL_013,pell,the_bird,start,"Cassian Roe. He runs the lift. He pours it himself, you know. He's very good about that.",Hollow
+M12_DELL_011,dell,the_bird,start,Three-fifty what?,They know already
+M12_PELL_014,pell,the_bird,start,Floors.,One word
+M12_TICK_008,tick,silence,start,The birds have stopped. All of them. At the same moment.,"Very quiet, in dead silence"
+M12_PELL_015,pell,silence,start,They were a recording. Somebody's switched it off.,Terrified
+M12_FOREMAN_001,foreman,silence,start,Councillor Pell is unwell. Please bring him home.,Perfectly even
+M12_PELL_016,pell,any,assist,This is Councillor Pell. Lift that roadblock. Because I said so! I'm still a councillor until lunch!,"On the telephone. Pompous, shaking"
+M12_ROE_002,roe,hide,after_s:8,More wine?,The parrot. Untroubled
+M12_BRAM_006,bram,hide,after_s:15,It's Bram. There's a square hole beside the dome. That's the linen chute. It goes down to the Gorge.,"On the radio, whispering"
+M12_BRAM_007,bram,hide,after_s:15,It's quite safe. It's mostly pillowcases.,Kind
+M12_TICK_009,tick,hide,enters:linen_chute,"We are in the laundry. I have never been so clean, or so frightened.",Falling
+M12_ROE_003,roe,hide,after_s:30,More wine?,"The parrot, over sirens"
+M12_DELL_012,dell,three_fifty,start,When?,"Hidden, engine off"
+M12_PELL_017,pell,three_fifty,start,"The end of next week. Everything below three-fifty. Switched off, for good.",Saying it at last
+M12_DELL_013,dell,three_fifty,start,The Paper Tiger's at two forty-five.,Quiet. Starting to count
+M12_DELL_014,dell,three_fifty,start,"The shelter, two thirty-five. The rehearsal hall, two thirty. The clinic, two-fifteen.",One at a time. They can see each of them
+M12_PELL_018,pell,three_fifty,start,Please stop.,Small
+M12_DELL_015,dell,three_fifty,start,I've got more.,Level
+M12_DELL_016,dell,three_fifty,start,The top's built on the bottom. What do they think they're standing on?,Really asking
+M12_PELL_019,pell,three_fifty,start,"Nothing. That's the beauty of it. All of the lift, for the top.","Repeating what he was told, and hearing it"
+M12_PELL_020,pell,three_fifty,start,It won't need to stand on anything. It will be held.,The slogan. He used to like it
+M12_DELL_017,dell,three_fifty,start,That's what they told us.,After a silence
+M12_NANA_002,nana,three_fifty,start,"Bring him to Grin, Dell.",On the radio. No “dear”
+M12_PELL_021,pell,to_chapel,after_s:6,I was the last to sign. I could have been the only one who didn't.,Looking out
+M12_DELL_018,dell,to_chapel,after_s:6,You left two children at a breakfast table.,Not loud
+M12_PELL_022,pell,to_chapel,after_s:6,I know how many I've got.,Breaking
+M12_FATHER_GRIN_001,father_grin,dropoff,end,"Ah. A parrot. One does ask for a sign, and one ought to be more specific.","Rich, startled"
+M12_FATHER_GRIN_002,father_grin,dropoff,end,"Give me the bird, my child. Now give me the man.","Gentle, taking charge"
+M12_FATHER_GRIN_003,father_grin,dropoff,end,"I'll hear the rest of it now, my son. Properly.",Plain. No performance at all
+M12_DELL_019,dell,dropoff,end,"You heard all that, Nana?",Tired
+M12_NANA_003,nana,dropoff,end,"Every floor, dear.",Quiet
+M12_PELL_023,pell,bonus,end,"Nobody knew me. All that way, and nobody knew me. I've never been so happy.",Giddy with relief
+M12_PELL_024,pell,fail,busted,There's been a misunderstanding. I'm on holiday.,With great dignity
+M12_PELL_025,pell,fail,wrecked,The bird! Is she hurt? Is the bird hurt?,He has forgotten himself completely
+M12_PELL_026,pell,any,crash,Do be careful! I'm a councillor!,Out of habit
+M12_PELL_027,pell,any,hard_drop,"Oh, no. No. Oh, no.",Rising
