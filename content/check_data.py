@@ -182,10 +182,11 @@ DONE = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in (H / 'mission
 ENDINGS = {i: [o for s in m['steps'] for o in s.get('options', {})] for i, m in DONE.items()}
 OPTIONAL = {i: [s['id'] for s in m['steps'] if s.get('optional')] for i, m in DONE.items()}; EVENTS = {a['id'] for m in DONE.values() for a in m.get('afterwards', [])}
 QUIET = f"quiet:{radio['quiet_period']['from']}"
-LATER = {'stage:2', 'stage:3', QUIET} | {f'since:{m}' for m in missions if m not in ACT1}  # radio lines that come in as the story goes on
+AFTER_END = {'stage:4', *(f'stage:4:if:{o}' for o in ENDINGS.get('M18', ()))}
+LATER = {'stage:2', 'stage:3', QUIET} | AFTER_END | {f'since:{m}' for m in missions if m not in ACT1}  # radio lines that come in as the story goes on
 RULES = {  # part of the script: who may speak, which triggers
     'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase', 'clock:20:14'} | LATER),
-    'news': (set(hosts), {f'after:{m}{x}' for m in missions for x in ('', *(f':{w}:{s}' for w in ('if', 'unless') for s in OPTIONAL.get(m, ())), *(f':if:{o}' for o in ENDINGS.get(m, ())))} | {f'event:{e}' for e in EVENTS}), 'traffic': (set(hosts), {f'{s}:{d}' for s in SITUATIONS for d in DIST}),
+    'news': (set(hosts), {f'after:{m}{x}' for m in missions for x in ('', *(f':{w}:{s}' for w in ('if', 'unless') for s in OPTIONAL.get(m, ())), *(f':if:{o}' for o in ENDINGS.get(m, ())))} | {f'event:{e}' for e in EVENTS}), 'traffic': (set(hosts), {f'{s}:{d}{x}' for s in SITUATIONS for d in DIST for x in ('', ':stage:4')}),
     'advert': (ads, {'stage:1'} | LATER), 'heat': ({'tick'}, offences),
     'id': ({'tick'}, {'gate', 'drone', 'camera', 'police_alongside', 'tip_off', 'flagged', 'made'}),
     'cab': ({'tick', 'dell'}, {f'health:{h}' for h in (75, 50, 25, 10)} | {'near_miss', 'hard_drop', 'paid', 'clean_ride', 'burned', 'light_on', 'light_off', 'free_flight', 'escaped', 'memorial', 'high_view', 'shade_first', 'fog'}),
@@ -222,6 +223,11 @@ for a in ads: need('stage:1' in have.get((a, 'advert'), []), f'{a}: no first-sta
 if (H / 'script/M09.csv').exists():  # Act 2 is written
     for a in ads: need(have.get((a, 'advert'), []).count('stage:2') >= 2, f'{a}: fewer than two second-stage adverts')
     for h in ('old_world_auto', 'hermit'): need((h, 'ident') in have and len(have.get((h, 'host'), [])) >= 10, f'{h}: no station name, or fewer than 10 host lines')
+if (H / 'script/M18.csv').exists():  # Act 4 is written
+    for who, step in [(a, 'advert') for a in ads] + [(s['host'], 'host') for s in radio['stations'] if s['ready']]:
+        for o in ENDINGS['M18']:
+            on = have.get((who, step), []); need(on.count('stage:4') + on.count(f'stage:4:if:{o}') >= (1 if who == 'adstream' else 2), f'{who}: too little to say after the ending, if {o}')
+    for l, t in radio['stops_playing'].items(): need(l in seen and t in AFTER_END, f'{l}: cannot stop playing at {t}')
 if (H / 'script/M14.csv').exists():  # Act 3 is written
     for a in ads - {'nana'}: need(have.get((a, 'advert'), []).count('stage:3') >= 2, f'{a}: fewer than two third-stage adverts')
     need('stage:3' not in have.get(('nana', 'advert'), []), 'Last Call has no adverts after mission 14')
@@ -272,7 +278,7 @@ shut = {s['host'] for s in radio['stations'] if not s['ready']}  # stations nobo
 later = {i for i, j in J.items() if j['opens_after'] not in ACT1}; said = {}
 for n in (*ACT1, 'jobs', 'common', 'passengers', 'radio', 'gps', 'gps_numbers'):
     for l in rows(f'script/{n}.csv'):
-        if (n != 'jobs' or l['id'][:3] not in later) and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
+        if (n != 'jobs' or l['id'][:3] not in later) and not (n == 'radio' and (l['trigger'] in LATER or 'stage:4' in l['trigger'] or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
           and l['step'] != 'office_after' and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
 numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():

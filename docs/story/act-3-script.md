@@ -59,7 +59,7 @@ Her old everyday lines would undo the memorial, so 18 new ones replace them, and
 
 - **Only Ascendant's small print says 350.** No host explains it, because nobody outside the story knows about the Cut.
 - **No station compares** the blackout with Line 9.
-- **Last Call has no advert** after mission 14.
+- **Last Call has no advert** from mission 14 until the [ending](act-4-script.md#the-radio-after-the-ending).
 
 ## Lines that depend on you
 

@@ -225,9 +225,17 @@
   },
   {
    "stage": 3,
+   "until": "M18"
+  },
+  {
+   "stage": 4,
    "until": null
   }
  ],
+ "stops_playing": {
+  "RAD_LEDGER_NEWS_010": "stage:4",
+  "RAD_UNCLE_BAO_013": "stage:4:if:broadcast"
+ },
  "breaks": {
   "songs_between": [
    2,

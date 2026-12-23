@@ -319,3 +319,60 @@ RAD_UNDERSTORY_HOST_055,understory_host,news,after:M16,"The Foreman went quiet t
 RAD_UNDERSTORY_HOST_056,understory_host,news,after:M17,"All the police have been told to go upstairs tonight. Nobody will say why. Don't be on your own, family. Put the kettle on, and knock next door.","Friendly, and worried"
 RAD_UNDERSTORY_HOST_057,understory_host,news,after:M18:if:broadcast,"We read until the morning. If we missed your name out, family, come and tell me. We'll start again from the top.","Hoarse. She has been reading all night"
 RAD_UNDERSTORY_HOST_058,understory_host,news,after:M18:if:trade,"They say it was a worn part, that did for Line 9. Believe it if you like, family. I'd give a lot to be sure.","Quiet. She lets it go"
+RAD_AD_ASCENDANT_013,ad_ascendant,advert,stage:4,"Your lift is now steady. If you have got used to leaning, please stop. Ascendant Lift.","Calm, helpful. Not a word of thanks"
+RAD_AD_ASCENDANT_014,ad_ascendant,advert,stage:4:if:broadcast,Ascendant Lift. Holding you up since 2078. We have been told to say sorry here. Sorry.,The usual warm voice. The last word is read off a card
+RAD_AD_ASCENDANT_015,ad_ascendant,advert,stage:4:if:trade,"There was a fault. It has been found, and it has a plaque. Thank you for your patience. Ascendant Lift.","Warm, and completely closed"
+RAD_AD_HALO_HEIGHTS_009,ad_halo_heights,advert,stage:4,Halo Heights Homes. Currently dark. Viewings by torch.,As luxurious as ever
+RAD_AD_HALO_HEIGHTS_010,ad_halo_heights,advert,stage:4:if:broadcast,"For sale, a terrace with a view of everybody. Some of them are looking back. Halo Heights.","Luxurious, slightly unnerved"
+RAD_AD_HALO_HEIGHTS_011,ad_halo_heights,advert,stage:4:if:trade,Halo Heights reopens in a year. Your neighbours will be exactly the same people. We have checked.,A purr. It is meant to be comforting
+RAD_AD_GLEAM_008,ad_gleam,advert,stage:4,Nine in ten dentists have moved in with the tenth. Gleam.,Bright. A smile you can hear
+RAD_AD_GLEAM_009,ad_gleam,advert,stage:4:if:broadcast,"We promised that the Three Smiles would stay lit, whatever happened below. We have been asked what we meant by “whatever”. Gleam.","Bright, then less bright"
+RAD_AD_GLEAM_010,ad_gleam,advert,stage:4:if:trade,"Everything is back to normal. You can tell, because we are telling you. Gleam.",Dazzling
+RAD_AD_LATHER_LIGHT_008,ad_lather_light,advert,stage:4,She's looking straight ahead again. We don't know what she saw. Lather and Light.,"Soft, and too close to the microphone"
+RAD_AD_LATHER_LIGHT_009,ad_lather_light,advert,stage:4:if:broadcast,"Upstairs or downstairs, it's the same queue for the bath now. Lather and Light.","Soft, almost friendly"
+RAD_AD_LATHER_LIGHT_010,ad_lather_light,advert,stage:4:if:trade,"Some things do wash off, if nobody mentions them. Lather and Light.",A whisper
+RAD_AD_SOFT_LANDING_009,ad_soft_landing,advert,stage:4,"Soft Landing has reopened its lower offices. Please bring your policy, and a chair. We took the chairs.",Reassuring
+RAD_AD_SOFT_LANDING_010,ad_soft_landing,advert,stage:4:if:broadcast,Soft Landing is paying the Line 9 claim. All two hundred and twelve names. They were in a drawer marked “weather”.,Reassuring. He slows down for the number
+RAD_AD_SOFT_LANDING_011,ad_soft_landing,advert,stage:4:if:trade,The Line 9 claim is settled. It was a faulty part. Parts are not covered. Soft Landing.,"Reassuring, and quick"
+RAD_AD_UPWARD_ACADEMY_008,ad_upward_academy,advert,stage:4,"Upward Academy. New this term, going down. Stairs, doors, and saying good morning first.",Crisp
+RAD_AD_UPWARD_ACADEMY_009,ad_upward_academy,advert,stage:4:if:broadcast,Our most popular class is taught by a cleaner. We don't know what it's about. We have all signed up. Upward Academy.,"Crisp, and a little humbled"
+RAD_AD_UPWARD_ACADEMY_010,ad_upward_academy,advert,stage:4:if:trade,This week's lesson is not asking. You are all doing very well. Upward Academy.,"Crisp, pleased with the class"
+RAD_UNCLE_BAO_054,uncle_bao,advert,stage:4,Uncle Bao's! The Halo's eating here now! They asked for a menu! I pointed at the pot!,"Shouting, delighted"
+RAD_UNCLE_BAO_055,uncle_bao,advert,stage:4:if:broadcast,Uncle Bao's! Everybody pays again! Except the driver! Except Mrs. Quill! Except anybody who's crying! All right! Nobody pays!,Shouting. He argues himself out of it
+RAD_UNCLE_BAO_056,uncle_bao,advert,stage:4:if:trade,Uncle Bao's! Planned maintenance special! What's in it? I asked! Nobody would tell me!,Shouting. It is nearly a joke
+RAD_NANA_007,nana,advert,stage:4:if:broadcast,Last Call Cabs. We ask now. It takes a little longer. Cash.,"Low, unhurried. Steady"
+RAD_NANA_008,nana,advert,stage:4:if:broadcast,Last Call Cabs. We're open until somebody tells us otherwise. Do ring.,Dry. The card with the trial date is beside her
+RAD_NANA_009,nana,advert,stage:4:if:trade,Last Call Cabs. Any hour. Any floor.,She used to say “any reason” next. There is a gap where it was
+RAD_NANA_010,nana,advert,stage:4:if:trade,Last Call Cabs. We're open again. That's all.,"Low, careful"
+RAD_FOREMAN_009,foreman,advert,stage:4,"The gates to the Halo are open. The Constabulary has nowhere to stand. If you have a gate, please get in touch.",Perfectly even
+RAD_FOREMAN_010,foreman,advert,stage:4:if:broadcast,"The Constabulary would like to make clear that it was only asked what was booked. If you have a question, please ask an officer to ask it.",Perfectly even. Almost defensive
+RAD_FOREMAN_011,foreman,advert,stage:4:if:trade,"During the planned maintenance, every officer in the city was sent upstairs by mistake. The mistake was also planned.",Perfectly even
+RAD_ADSTREAM_004,adstream,host,stage:4:if:broadcast,Adstream. The next advert is an apology. So are the four after it.,"Bright, flat"
+RAD_ADSTREAM_005,adstream,host,stage:4:if:trade,"Adstream. The blank advert has been paid for again. A whole year, this time. We are not told by whom.","Bright, flat"
+RAD_LEDGER_NEWS_058,ledger_news,host,stage:4,The gap between rich and poor is down to one flight of stairs. It is a very crowded staircase.,Reading a number. He likes this one
+RAD_LEDGER_NEWS_059,ledger_news,host,stage:4:if:broadcast,For nine years I've told you what this city was worth. I'd like to make a correction. I was reading the wrong list.,Plain. No smoothness left
+RAD_LEDGER_NEWS_060,ledger_news,host,stage:4:if:broadcast,Not everybody on the council put a hand up. They'd like to know what all this will cost. It's a fair question. I haven't got the answer.,"Plain, and fair to them"
+RAD_LEDGER_NEWS_061,ledger_news,host,stage:4:if:trade,Ascendant shares are steady. Everything is steady. I've never had so little to read out.,Smooth. He ought to be happier
+RAD_LEDGER_NEWS_062,ledger_news,host,stage:4:if:trade,Our analyst asked what was being maintained. He was thanked for asking. He has moved his chair away from the window.,"Smooth, then a small pause"
+RAD_UNCLE_BAO_057,uncle_bao,host,stage:4,There's a man from the Halo washing my pans! He's terrible! He's never been so happy! I've had to do them all again!,"Shouting, very fond"
+RAD_UNCLE_BAO_058,uncle_bao,host,stage:4:if:broadcast,"Caller has a family from floor nine hundred in his spare room! They argue about the window all night! Caller, that's not a problem! That's neighbours!","Shouting, thrilled"
+RAD_UNCLE_BAO_059,uncle_bao,host,stage:4:if:broadcast,"Mrs. Okafor knows who broke her window now! She heard it on the radio, like everybody else! She says, come to dinner, and bring a window!","Shouting, delighted"
+RAD_UNCLE_BAO_060,uncle_bao,host,stage:4:if:trade,"Caller slept all night, and wants to know what's wrong! Nothing's wrong, caller! That's what it feels like! Go back to bed!","Shouting, and close to tears. Pure joy"
+RAD_UNCLE_BAO_061,uncle_bao,host,stage:4:if:trade,"I'm still keeping that table free! There's a cab that goes past, very slowly! It never stops! The soup's hot! That's all I'm saying!","Shouting, then not quite"
+RAD_TRAMLINE_HOST_041,tramline_host,host,stage:4,"I've put the hand bell away, on a high shelf. I can still reach it. But I'd have to stand on something.","Gentle, relieved"
+RAD_TRAMLINE_HOST_042,tramline_host,host,stage:4:if:broadcast,I gave Dell Marrow the tin of letters. It took both of us to get the lid off. Thank you for writing.,"Gentle, proud"
+RAD_TRAMLINE_HOST_043,tramline_host,host,stage:4:if:broadcast,The old cap from Line 9 is staying on its peg. The new pilots touch it on their way out. Nobody told them to.,"Gentle. It is kind, and it is not enough"
+RAD_TRAMLINE_HOST_044,tramline_host,host,stage:4:if:trade,There's a new pilot on the first tram. The brakes are so gentle that people keep missing their stop. Nobody has complained.,"Warm, and trying not to sound as if they know"
+RAD_TRAMLINE_HOST_045,tramline_host,host,stage:4:if:trade,"The tin of letters has gone from my shelf. There's a cap gone from its peg, too. I haven't reported either of them.","Warm, very pleased"
+RAD_DJ_MOTH_024,dj_moth,host,stage:4,"The building's in tune again. I had my ear on the wall all night, to be sure.",Barely above a breath
+RAD_DJ_MOTH_025,dj_moth,host,stage:4:if:broadcast,Some people came in from the top. They stood by the wall. Then somebody gave them a hand to hold.,Barely above a breath
+RAD_DJ_MOTH_026,dj_moth,host,stage:4:if:broadcast,There's a lamp on the stairs for everybody who used to dance here. So I've turned one on. Just one.,Very soft
+RAD_DJ_MOTH_027,dj_moth,host,stage:4:if:trade,I keep listening for the dip. It doesn't come. You can put your whole weight on this one.,Very soft. Amazed
+RAD_DJ_MOTH_028,dj_moth,host,stage:4:if:trade,Somebody asked me for the truth. I haven't got that one. I played them something close.,Very soft
+RAD_UNDERSTORY_HOST_059,understory_host,host,stage:4,Nobody's measuring our doors any more. We've kept their tape. You never know.,"Dry, friendly"
+RAD_UNDERSTORY_HOST_060,understory_host,host,stage:4:if:broadcast,"Radio Understory. This broadcast is happening. Sorry, family. I'll get used to it.",Trying it out. Nearly laughing
+RAD_UNDERSTORY_HOST_061,understory_host,host,stage:4:if:broadcast,"There's folk from the top on our stairs, and you're not all pleased. Nor was I. Then one of them asked me where the kettle goes.","Honest, then warm"
+RAD_UNDERSTORY_HOST_062,understory_host,host,stage:4:if:trade,"To whoever sorted it out. Because somebody did, family. These things don't plan themselves. We've left a light on for you.","Low, warm. She does not know, and she means it"
+RAD_UNDERSTORY_HOST_063,understory_host,host,stage:4:if:trade,"If you've got a copy of that log, keep it dry. Somebody will want it one day. Let them find that we never threw it out.","Low, plain"
+RAD_HERMIT_013,hermit,host,stage:4,A new letter. First one I've ever had with dry ink. It's from upstairs. “To whoever lives underneath.” Well. That's me.,"Slow, amazed, then rather proud"
+RAD_UNDERSTORY_HOST_064,understory_host,traffic,jam:slant:stage:4,Slow by the Slant tonight. They're measuring it again. It hasn't moved. They've gone back to check.,"Friendly, hardly believing it"
