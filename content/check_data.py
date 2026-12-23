@@ -59,7 +59,7 @@ need(trips == set(missions), 'missions differ between the map and tuning')
 # Missions and their script
 ACT1 = ['M01', 'M02', 'M03', 'M04']
 STEPS = {'pickup', 'dropoff', 'reach', 'stop', 'follow_route', 'escape', 'lose_tail', 'keep_tail', 'survive', 'collect', 'race', 'police_check', 'protect', 'choose', 'change_destination', 'event', 'scene', 'pass_gate', 'fall', 'visit_all', 'load', 'deliver', 'help', 'steady'}
-TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|refused|shaken_off|exploded|race_lost|missed_ring|rival_ahead|rival_behind|rival_dead_zone|fainted|woken|check_stop|dead_zone_near|dead_zone|dead_zone_end|water|seen|check_run|check_avoided|lift_doors|paused|sag|in_time|late|(after_s|heat_level|smooth|metal|shake|fall|after_stop):\d+|(enters|via|at|if|ally_in|ally_job|ally_done|not_chosen):\w+')
+TRIGGERS = re.compile(r'start|end|leaves_lane|police_near|heat_clear|hard_drop|busted|wrecked|crash|crowd|missed_chute|chute_missed|collect|assist|alongside|clean|gate_blocked|gate_seen|flagged|check_ok|song_done|each|last|half_time|too_late|cargo_low|cargo_perfect|ping|battery_dead|refused|shaken_off|exploded|race_lost|missed_ring|rival_ahead|rival_behind|rival_dead_zone|fainted|woken|check_stop|dead_zone_near|dead_zone|dead_zone_end|water|seen|check_run|check_avoided|lift_doors|paused|sag|in_time|late|(after_s|heat_level|smooth|metal|shake|fall|after_stop):\d+|(enters|via|at|if|ally_in|ally_job|ally_done|not_chosen|start:if|start:unless):\w+')
 net = load('map/routes.json'); PL = {p['id'] for p in load('map/places.json')['places']} | {p['id'] for p in net['points']}
 DONE_CHOICES = []  # who could be chosen in earlier missions
 CAST = {v for f in RIDES for v in f['voices']} | {'dell', 'ozzie', 'tick', 'foreman', 'tolliver', 'roe', 'uncle_bao', 'ad_ascendant', 'understory_host', 'tramline_host'} | {p['id'] for p in fares['small_parts']}
@@ -118,6 +118,7 @@ for path in sorted((H / 'missions').glob('*.json')):
     ends = {o for s in m['steps'] for o in s.get('options', {})}; allies = [a for s in m['steps'] for a in s.get('from', []) if s['type'] == 'choose']
     for l in lines:
         k, _, v = l['trigger'].partition(':')
+        need(':if:' not in l['trigger'] and ':unless:' not in l['trigger'] or v.partition(':')[2] in {a['id'] for p in (H / 'missions').glob('*.json') for a in json.loads(p.read_text(encoding='utf-8')).get('afterwards', []) if a.get('until', 'M99') <= i}, f"{l['id']}: depends on something that never happens, or could still happen later")
         need(k != 'if' or v in ends and l['step'] in ('after', 'last_scene'), f"{l['id']}: waits for an ending that does not exist")
         need(k not in ('ally_in', 'ally_job', 'ally_done', 'not_chosen') or v in {f['id'] for f in fares['fares']}, f"{l['id']}: no ally called {v}")
         need(not (l['speaker'] == 'nana' and i > 'M14' and l['trigger'] != 'if:broadcast') or not re.search(r'\bdear\b', l['text'], re.I), f"{l['id']}: Nana does not say “dear” again until the broadcast ending")

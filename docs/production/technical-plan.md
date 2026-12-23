@@ -137,6 +137,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `mutes` | Everyday triggers that stay silent for the whole mission, such as `memorial` |
 | `landed`, `unloads` | The cab is set down, so it cannot fall. The cargo comes off, and its meter with it |
 | `afterwards` | Something optional to do once the mission is over. The save remembers it, and `event:ID` lines can play from then on |
+| `until` in `afterwards` | From that mission on it can no longer be done, and side job lines that ask about it stop |
 | `checks_at`, `show_checks` | Gates where police stop everyone, and whether the GPS shows them |
 | `lift_held` | A freight lift that waits open, and shuts behind you |
 | `heat_after_each` | The least Heat after the first stop, the second, and so on |

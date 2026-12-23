@@ -12,6 +12,9 @@ M17_ADA_005,ada,allies,start,"He's had the Halo bolted. Every way in, all on the
 M17_ADA_006,ada,allies,start,Its eyes are behind the Blank. The switch is in a vault. And somebody must keep the front desk busy.,A list of chores
 M17_DELL_001,dell,allies,start,I can take three of you.,Looking round the table
 M17_NANA_001,nana,allies,start,"Then ask them, Dell. Don't tell them.",On the radio. She has learnt this
+M17_FATHER_GRIN_004,father_grin,allies,start:if:plate_posted,The staff in the Gorge have sent back my plate. It is full. And somebody has given a button.,Holding it as if it were hot. He cannot find a joke
+M17_FATHER_GRIN_005,father_grin,allies,start:unless:plate_posted,"That plate, my child. It is still in your boot. You may as well bring it in.",Kind. Then it goes round the table
+M17_TICK_010,tick,allies,start,"Eighteen hundred, for the fare. I have counted it twice. Nobody put it in by mistake.",Hushed
 M17_DELL_002,dell,the_blank,start,So that's who pays for it.,Looking up at an empty board
 M17_TICK_001,tick,the_blank,start,"Ascendant has been paying for nothing here, every month, for years. I had wondered.",Interested
 M17_TICK_002,tick,the_blank,end,The eyes have closed. That is one.,Counting

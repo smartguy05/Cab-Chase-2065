@@ -1,6 +1,6 @@
 # Act 4 script
 
-The lines for missions 15 to 18, both endings, and the news after each. Second draft: 328 mission lines and 15 bulletins. None have been read aloud. The missions are in `content/script/M15.csv` to `M18.csv`, and the news in `radio.csv`. The [mission sheets](missions/act-4.md) say what happens around them.
+The lines for missions 15 to 18, both endings, and the news after each. Second draft: 333 mission lines and 15 bulletins. None have been read aloud. The missions are in `content/script/M15.csv` to `M18.csv`, and the news in `radio.csv`. The [mission sheets](missions/act-4.md) say what happens around them.
 
 **To review it,** use the page kept in `review-site/script/act-4/`. Read Roe's offer first, in mission 18. After changing a line, run `python3 review-site/script/build.py`, which makes all four script pages.
 
@@ -35,10 +35,12 @@ Every scene after it depends on how reasonable he sounds, so these matter more t
 
 Before any more changes, read the offer aloud with somebody who does not know the story. The lines are on the review page, under mission 18.
 
-1. **Tell them only this:** "You used to fly trams. One fell, people died, and you were blamed. A man called Roe did it. His last test killed 1,908 people. Tonight he will switch off the bottom third of the city. You are nearly at the council, with a witness, when he rings you."
-2. **You read Roe. They read Dell.**
-3. **Ask:** "There are two lights, the council and his terrace. Which do you fly to?" Do not say which you would choose.
-4. **Try it with a few people.** If they all choose the same one, it still needs work. Write down the line that decided it.
+1. **Tell them only this:** "You used to fly trams, and it was the best job in the world. One fell, 212 people died, and you were blamed. It wasn't your fault. A man called Roe had cut the power. Mrs. Quill, who gave you a job when nobody else would, had sold him the key without knowing what it was for. Last week his test killed 1,908 people. Tonight he'll switch off the bottom third of the city. You're on your way to the council with a witness, Mr. Hask. Your friend Miss Adair is listening in. Then Roe rings you."
+2. **You read Roe. They read Dell.** Stop when the radio clicks off.
+3. **Ask three things:** Which light would you fly to, the council or his terrace? Which line decided it? How sure are you, out of ten?
+4. **Try it with three or four people.** Lots of fives is the best result. If they all choose the same light, or are all very sure, it still needs work.
+
+Do not say which you would choose. **The offer does not change until this has been done.**
 
 ## Lines that come back
 

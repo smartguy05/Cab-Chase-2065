@@ -100,7 +100,7 @@ After the vault, police are checking cabs all over the Glassline.
 - **Fails if:** caught, wrecked, or Grin bails out.
 - **Bonus:** help both people, +150. Refusing one costs 15 mood.
 - **Opens:** **House Visits** and **Never Late**.
-- **Posting the plate is optional,** after the mission, and pays nothing. Posy's door is marked, about 280 m from the ledge. Two stations report it if you do. If you have not, Grin asks after it, once, in **House Visits**.
+- **Posting the plate is optional,** after the mission, and pays nothing. Posy's door is marked, about 280 m from the ledge. Two stations report it if you do. If you have not, Grin asks after it, once, in **House Visits**. You can post it until [mission 17](act-4.md#17-favours), where it comes back either way.
 - **The confession never plays during a chase.** It waits, and the drop-off waits for it.
 
 **On paper**

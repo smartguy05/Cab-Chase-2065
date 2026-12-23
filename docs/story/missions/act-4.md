@@ -23,7 +23,7 @@ Missions 15 to 18, step by step, with both endings. Third draft, with a [first d
 
 **When:** week 6. Mission 18 is the last evening of it. The flicker is 8 seconds. Who knows what is in [calendar and clues](../calendar-and-clues.md), and the new rules are in the [systems reference](../../gameplay/systems-reference.md#rules-added-for-act-4).
 
-**Who pays:** nobody has money, so every fee is a gift. Dr. Sorrel has a jar. Varga pays back fines. The three allies chip in 600 each. Mission 18 is 3,000 marks in coins, from everybody.
+**Who pays:** nobody has money, so every fee is a gift. Hask pays for mission 15 with the coins Dr. Sorrel kept for him. Varga pays back fines. Mission 17 is a whip-round in Father Grin's plate. Mission 18 is the money Nana was paid for the key.
 
 **To review it,** use the page kept in `review-site/missions/act-4/`. After changing this doc, run `python3 review-site/missions/build.py`.
 
@@ -40,7 +40,7 @@ Missions 15 to 18, step by step, with both endings. Third draft, with a [first d
 | **The nets** | Four drones come down through the smog with searchlights. Heat 60. **Checkpoint** | |
 | **The red light** | The thing in the water comes up ahead, brushes turning, and stops. It is waiting at a traffic light. Hask: "It's the street sweeper. Nobody ever told it the streets had gone." The light turns green | The joke, exactly when you are most frightened |
 | **Behind it** | Get behind the sweeper and stay there. Its spray hides you, and any drone that follows is swept up | A monster becomes a friend |
-| **Drop-off** | The Refuge in the Slant. Nobody searches it, because it might fall over. The old woman from the blackout is at the door. "It's my week. Wipe your feet." Hask pays the fare with the jar of coins. "She never spent a single one" | The people who pay for the light take him in |
+| **Drop-off** | The Refuge in the Slant. Nobody searches it, because it might fall over. The old woman from the blackout is at the door. "It's my week. Wipe your feet." Hask pays the fare with the jar of coins | The people who pay for the light take him in |
 | **After** | Story pictures. The tomato plant under the sideways chandelier. Hask, awake, listening to people count | He has not heard anybody else count before |
 
 **The Sweeper**
@@ -133,6 +133,7 @@ Missions 15 to 18, step by step, with both endings. Third draft, with a [first d
 | **Tonight** | The council sits at eight o'clock, to note the Cut. Not to vote. A member may bring one witness, and nobody ever has. The Cut is booked for fourteen minutes past, because that is when the city uses least. "It's why they chose it the first time" | The clock for the last mission |
 | **The lid** | Roe has closed the Halo. Every way in is bolted, all from one switch, so the spine is bolted with the rest. Three things hold the bolts | What today is for |
 | **Who will you ask?** | Ten faces round the table. Choose three, and give each a job | Everybody you have driven |
+| **The plate** | If you posted it after mission 6, the staff in the Gorge have sent it back full, with a button in it. If you kept it, it is still in the boot. "You may as well bring it in." It goes round the table, and that is the fare | A small choice from mission 6 comes back |
 | **The Blank** | The empty billboard in the Gorge. Nobody ever knew who pays for it. It is Ascendant, and the lid's eyes are locked up behind it. You may have hidden beside them. **Checkpoint** | An old question, answered |
 | **The vault** | Ledger Row again. The bolts work from one switch, and it is the only one. "What Ascendant can't afford to lose, it keeps in somebody else's vault." Your ally brings the switch out with them, and it goes in the glovebox. **Checkpoint** | You came here once with Sixpence. And without the switch, nobody can shut the bolts again |
 | **The lobby** | Somebody has to keep the front desk busy, for as long as it takes | |
@@ -186,7 +187,7 @@ Anyone can do any job, and does it their own way. Each rides with their usual qu
 
 | Beat | What happens | Purpose |
 |---|---|---|
-| **The dock** | Story pictures. Nana puts the key in Dell's hand. Ozzie has polished Gerald. Nobody makes a speech. Tick asks where to. "Up" | The last quiet |
+| **The dock** | Story pictures. Nana puts the key in Dell's hand. Ozzie has polished Gerald. Then she holds out a tin, for the fare. "It's what he gave me for the key. I couldn't spend it, and I couldn't give it back." Nobody makes a speech. Tick asks where to. "Up" | The last quiet |
 | **Pickup** | Hask has left the plant behind. He has brought one tomato | |
 | **The net** | Everything Ascendant has, on the water. Heat 60. The Sweeper is waiting at its red light | One more use of an old friend |
 | **The door** | Old Street, behind a shoe shop. The key turns. 1234. **Checkpoint** | The woman who sold the wrong key has given you the right one |
@@ -203,7 +204,7 @@ Anyone can do any job, and does it their own way. Each rides with their usual qu
 | **The number** | "Nobody falls." Dell: "One thousand, nine hundred and eight." It takes him a moment to know what that is. "Yes. We had allowed for more" | The dead of the blackout, and what kind of man is being so reasonable. It comes early, so that he can finish on his best argument |
 | **Why would he?** | "Because you'll probably lose, and then it goes ahead. I'd rather it didn't." Dell: "You could always have done this." Roe: "Yes. It wasn't the cheaper one until tonight" | He is not lying, and he is not ashamed |
 | **What he is buying** | Silence about four things nobody outside knows: the Cut, Hask, Nana's part, and the plan to mend the grid. Everyone who was at Ada's table would have to agree. "I expect that they'd do it for you." If anybody talks, "the lights go back on upstairs. I should be sorry" | Line 9 becomes a rumour that nobody can prove. And Dell would have to ask their friends |
-| **No recording** | "Do tell Miss Adair not to bother recording. It comes out as birdsong." Afterwards Wren finds that it does. "How does he know my name?" | Why nobody can just play it back. And she is on no list |
+| **No recording** | "Do tell Miss Adair not to bother recording. It comes out as birdsong." He says it straight after he mentions Dell's friends. Wren answers as soon as he has gone. "How does he know my name?" Then a silence, before anybody else speaks | Why nobody can just play it back. And she is on no list |
 | **"And after a year?"** | Dell sees the hole in it. The grid will be mended, and the threat will stop working. Roe: "After a year, who would want to know?" | He does not need the threat to last. He only needs people to get used to it |
 | **"Mine is certain"** | First the licence: "You could be flying a tram by the weekend." Then: "You can go to the council. It's a show of hands, and I've had lunch with all of them. You may be lucky. Mine is certain. Can you say the same, for everybody down there?" | The honest case for the quiet deal. You do not know how the vote will go |
 | **Nobody tells you what to do** | Hask: "He'd do it. He always does what he says." Varga: "I'd have to burn the statement." Nana: "It isn't mine to say." Tick: "If the council says yes, the same people get home. I cannot work out the council" | Each of them has something to lose |
@@ -336,24 +337,17 @@ Both endings finish here. The garage in Noodle Heights is open again, and Varga 
 
 ## Changed after your review
 
-- **Roe has a reason.** "Because you'll probably lose, and then it goes ahead. I'd rather it didn't."
-- **The 1,908 comes early,** straight after "Nobody falls". He now finishes on the licence and "Mine is certain".
-- **"You could always have done this."** "Yes. It wasn't the cheaper one until tonight."
-- **It cannot be recorded.** It comes out as birdsong.
-- **Tick no longer gives the vote away.** "I cannot work out the council."
-- **Hask says "One"** when the Halo goes dark. He used to count the door code aloud from one, so that has gone.
-- **Wren answers Dell** at the table: "You'd already said yes."
-- **Roe has an exit** in the broadcast ending. "There isn't any more, sir."
-- **The jar of coins** reaches Hask, and it pays his fare.
+- **Birdsong moves up,** to follow "I expect that they'd do it for you". Roe's threat and "And after a year?" now sit together.
+- **Wren answers first** when the radio clicks off. Then a silence, then Hask.
+- **Father Grin's plate pays for mission 17,** and it depends on what you did with it in mission 6.
+- **The money for the key pays for mission 18.**
+- **Hask's jar is simpler.** "Take the jar. That's your fare." Nana's tin has the stronger version of the idea.
+- **The test has a new introduction,** and three questions. See the [script page](../act-4-script.md#the-test).
 
 ## New ideas to check
 
-- **"How does he know my name?"** Wren is on no list, and Roe knows her anyway.
-- **Hask pays with his own coins.** Six years of them, which Dr. Sorrel never spent.
-
-## Questions for you
-
-- **Who pays for missions 17 and 18?** Mission 17 could be a whip-round at Ada's table, in Father Grin's plate. Mission 18 could be Nana, with everything left in the Last Call tin. I suggest both.
+- **You can post the plate until mission 17.** After that it is on the table.
+- **In mission 13 Father Grin gives money back from a hat,** not his plate, because the plate may be in your boot.
 
 ## Agreed ideas
 
@@ -377,6 +371,7 @@ Both endings finish here. The garage in Noodle Heights is open again, and Varga 
 - **The cap** comes off its peg in one ending, and stays on it in the other.
 - **Posy serves the wine,** and hears the whole deal.
 - **Dell says the getaways aloud** in the hall. That is what costs them the licence.
+- **Wren is on no list,** and Roe knows her name anyway. He never learns who empties his bins.
 - **Hask counts from two,** because he was still saying stop.
 - **Benny nods first.** He has the most to lose by it.
 - **Posy talks in the end,** on the day somebody asks her. The game never says so.

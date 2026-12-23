@@ -33,7 +33,7 @@ M13_TOLLIVER_003,tolliver,club,late,"The Choir's carried them down the stairs, o
 M13_DELL_009,dell,club,end,What about you?,Meaning it
 M13_TOLLIVER_004,tolliver,club,end,Somebody's got to hold this end. It turns out I'm good at it.,Surprised at himself
 M13_TICK_007,tick,run_2,start,One cello. It is travelling free. Everybody is.,Firm
-M13_NANA_006,nana,run_2,after_s:15,Father Grin's been round the shelter with his plate. He's giving it back. Three people have rung me to check.,Nearly laughing
+M13_NANA_006,nana,run_2,after_s:15,Father Grin's been round the shelter with a hat full of money. He's giving it back. Three people have rung me to check.,Nearly laughing
 M13_DR_SORREL_004,dr_sorrel,shelter_2,start,Blankets on the left. The Velvet Table sent them. Do not mind the initials. They are other people's.,Dry
 M13_NANA_007,nana,to_hall,start,"The rehearsal hall, Dell. Nobody can see it for me. The last lanterns have gone.",Worried
 M13_DELL_010,dell,to_hall,start,Then how do I find it?,Peering into black

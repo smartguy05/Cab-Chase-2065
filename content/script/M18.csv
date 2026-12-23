@@ -1,6 +1,8 @@
 id,speaker,step,trigger,text,direction
 M18_NANA_001,nana,goodbye,start,"Here. I know which door, this time.",Putting the key in Dell's hand
 M18_OZZIE_001,ozzie,goodbye,start,I've polished Gerald. He won't go any faster. He'll just feel better about it.,Wiping his hands. Not looking at anybody
+M18_DELL_022,dell,goodbye,start,What's in the tin?,She is holding it out
+M18_NANA_008,nana,goodbye,start,"It's what he gave me for the key. I couldn't spend it, and I couldn't give it back.",It is the fare. She has never told anybody that she kept it
 M18_TICK_001,tick,goodbye,start,"Where to, please?",Very properly
 M18_DELL_001,dell,goodbye,start,Up.,That is all
 M18_HASK_001,hask,pickup,start,I've left the plant with Ozzie. I brought one tomato. It might be a long meeting.,Climbing in. His best coat
@@ -50,20 +52,20 @@ M18_DELL_008,dell,the_offer,start,What do you want?,Flat
 M18_ROE_006,roe,the_offer,start,"Four things, never said. What was booked for tonight. Mr. Hask. Mrs. Quill's part in it. And that the grid could have been mended.","A short list, gently read"
 M18_ROE_007,roe,the_offer,start,Not the logs. Those are out. People may believe what they like about Line 9. I only want them never to be sure.,Kind
 M18_ROE_008,roe,the_offer,start,Your friends would have to agree to it. All of them. I expect that they'd do it for you.,He has thought of everything
+M18_ROE_024,roe,the_offer,start,Do tell Miss Adair not to bother recording. It comes out as birdsong.,"Pleasantly, as if saving her the trouble"
 M18_DELL_009,dell,the_offer,start,And if one of us talks?,Too long a silence before it
 M18_ROE_010,roe,the_offer,start,Then the lights go back on upstairs. I should be sorry. I would do it.,No threat in the voice at all
-M18_ROE_024,roe,the_offer,start,Do tell Miss Adair not to bother recording. It comes out as birdsong.,"Pleasantly, as if saving her the trouble"
 M18_DELL_010,dell,the_offer,start,And after a year? When it's mended?,They have seen the hole in it
 M18_ROE_011,roe,the_offer,start,"After a year, who would want to know?",Honestly curious
 M18_ROE_009,roe,the_offer,start,And you would have your licence back. The report will say that a part was worn. You could be flying a tram by the weekend.,Softly. He knows what this is
 M18_ROE_014,roe,the_offer,start,"You can go to the council. It's a show of hands, and I've had lunch with all of them. You may be lucky.",Fair
 M18_ROE_015,roe,the_offer,start,"Mine is certain. Can you say the same, for everybody down there?",Gently. The only question that matters
 M18_ROE_016,roe,the_offer,end,There's a chair on my terrace. Do come as you are.,Kind. The radio clicks off
-M18_HASK_011,hask,top,start,He'd do it. He always does what he says.,After a long silence
-M18_WREN_003,wren,top,start,It is birdsong. All of it. How does he know my name?,On the radio. No jokes in it
-M18_VARGA_001,varga,top,after_s:5,I should have to burn the statement. I could do that. I would always know that I had.,On the radio. She has been listening
-M18_NANA_002,nana,top,after_s:12,It isn't mine to say.,"On the radio. She wants to say more, and does not"
-M18_TICK_009,tick,top,after_s:17,"I have worked out both. If the council says yes, the same people get home. I cannot work out the council.",Very gentle. It has tried
+M18_WREN_003,wren,top,start,It is birdsong. All of it. How does he know my name?,"On the radio, the moment he clicks off. No jokes in it"
+M18_HASK_011,hask,top,after_s:9,He'd do it. He always does what he says.,After a long silence
+M18_VARGA_001,varga,top,after_s:14,I should have to burn the statement. I could do that. I would always know that I had.,On the radio. She has been listening
+M18_NANA_002,nana,top,after_s:21,It isn't mine to say.,"On the radio. She wants to say more, and does not"
+M18_TICK_009,tick,top,after_s:25,"I have worked out both. If the council says yes, the same people get home. I cannot work out the council.",Very gentle. It has tried
 M18_HASK_012,hask,top,end,Stars. I'd forgotten they were up here.,The hatch opens
 M18_DELL_012,dell,top,end,I've never seen them.,Quiet
 M18_TICK_010,tick,choice,start,"Where to, please?","Soft. Two lights, a long way apart. Then nothing until you choose"

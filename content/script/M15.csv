@@ -43,7 +43,7 @@ M15_HASK_018,hask,to_slant,after_s:22,I only wanted to see if you could still fl
 M15_REFUGE_LADY_001,refuge_lady,dropoff,end,It's my week. Wipe your feet.,"At a crooked door, a coin in her hand"
 M15_HASK_019,hask,dropoff,end,I've brought a plant.,Holding it up. Worried
 M15_REFUGE_LADY_002,refuge_lady,dropoff,end,Then she'd better have the lamp.,Decided at once
-M15_HASK_025,hask,dropoff,end,"Take the jar. That's twelve hundred, near enough. She never spent a single one.",Pressing it on Dell
+M15_HASK_025,hask,dropoff,end,Take the jar. That's your fare.,Gruff. He has never been given a lift before
 M15_HASK_020,hask,after,start,They all count. When it dips. Out loud.,"Awake, in the dark, under the sideways chandelier"
 M15_REFUGE_LADY_003,refuge_lady,after,start,"Of course we do, love. You don't want to be doing that on your own.",From the next bed
 M15_HASK_021,hask,bonus,end,Not a leaf lost. She'll remember you.,Looking the plant over
