@@ -112,13 +112,14 @@ Twenty pieces of evidence about the tram crash. They add to the main story for p
 | **The night** | Mission 4 | The cab recorder, a lift gauge log, a platform camera still, a witness note | The lift failed four seconds *before* Dell touched the brakes |
 | **The inquiry** | Mission 8 | A page missing from the report, two versions of one graph, a payment, Varga's own doubts in a margin | Somebody changed the evidence before Varga saw it |
 | **The test** | Mission 10 | A test order, a schedule, an invoice for key 73 and its access codes, with the name torn off, an evacuation plan nobody used | Ascendant chose Line 9 because it was the cheapest route to lose |
-| **The warning** | Mission 14 | Three memos from Hask and one reply from Roe | They were told exactly what would happen |
+| **The warning** | Mission 15 | Three memos from Hask and one reply from Roe | They were told exactly what would happen |
 
 - Each can be read again from the garage. Dell says a line about each one. The words on the records are only read, never spoken.
 - **Dell's line waits until they are alone** and nobody is chasing. Then everything else stays quiet for 8 seconds, so that Tick does not joke over it.
 - **The game never stops for a record.** It shows on that player's half of the screen, and goes into their case file.
 - **Dell does not work it out.** The times on “The night” records give it away to a player who compares them, and nobody in the game says so. Dell explains each one away until mission 8. **Between missions 8 and 10 Dell reads it and says nothing,** because the excuses have stopped working. The 8 seconds of quiet still happen. If you find one after mission 10, Dell has a different line, because they know.
 - They are in `content/records.json`. First draft, not read aloud.
+- **“The warning” waits until Hask has spoken.** In mission 15 he tells Dell that he wrote three times, and nobody should have read the letters before that.
 - Any record you find gives the next one in its group, so the order always makes sense.
 - **Finding all 20** opens a scene at the Tramway Cross memorial. Alone, Dell takes back the lunchbox, the drawing, the badge and the telephone. It can be done at any time, before or after the ending.
 - **If you have all 20 before mission 18,** each [ending](../story/characters-and-story.md#the-two-endings) gains one line. In the council hall Dell puts Hask's letters on the table. After the quiet deal, Dell burns their own papers too. Neither changes the vote or the offer.

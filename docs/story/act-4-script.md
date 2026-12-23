@@ -120,7 +120,8 @@ Oriel, Bram and Ada each have a last scene. The four jobs and their lines are in
 
 ## The last lesson, and all 20 records
 
-First draft. Hask's [lesson](../gameplay/exploration-and-progress.md#route-lessons) on the service spine fits both endings. The scene and two lines for finding all 20 [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records) are here too.
+First draft. Hask's [lesson](../gameplay/exploration-and-progress.md#route-lessons) on the service spine fits both endings. The last four [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records), “The warning”, appear after mission 15. The scene and two lines for finding all 20 are here too.
 
+- **Hask's three letters and Roe's answer come after he has told Dell about them,** in mission 15. They agree with him: he wrote three times, and was invited to watch.
 - **Dell gives things back, and does not read the names.** The broadcast ending already does that, and it should happen only once.
 - **The papers do not decide the vote.** Ascendant calls the logs forged from mission 10, which is why Hask has to speak.

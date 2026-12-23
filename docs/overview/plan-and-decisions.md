@@ -90,7 +90,8 @@
 | D85 | Does the plate from mission 6 matter later? | Yes, in mission 17. It comes back full if it was posted, and out of the boot if it was not |
 | D86 | What happens to side jobs that need the old Halo? | They stop at the ending. Oriel, Bram and Ada get [new ones](../story/side-jobs.md#after-the-ending) |
 | D87 | When can the Halo's stations be heard? | From mission 12, when the Halo opens |
-| D88 | What does finding all 20 Line 9 Records do? | First draft, for review. Dell takes four belongings back to the memorial. It used to be reading the names, which the broadcast ending now does |
+| D88 | What does finding all 20 Line 9 Records do? | Dell takes four belongings back to the memorial. Reading the names stays in the broadcast ending |
+| D89 | When can Hask's letters be found? | After mission 15, once he has told Dell about them himself |
 
 Also settled:
 

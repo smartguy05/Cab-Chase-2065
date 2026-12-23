@@ -174,7 +174,7 @@ for s in load('radio.json')['stations']:
     elif rs: scene('radio-3-' + s['id'].replace('_', '-'), 'Radio', s['name'], 'New lines, added to the ones from Acts 1 and 2.', [(when(k), '', v) for k, v in by(rs, 'trigger').items()])
 scene('nana-after', 'Everyday lines', 'Nana after mission 14', 'These replace all her old everyday lines and side job lines. She is careful, and never says “dear”.', [('On the radio', '', [r for r in rows('common') if r['step'] == 'office_after' and not act4(r)])])
 scene('fares-3', 'Everyday lines', 'Act 3 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act3(r) and r['step'] == 'fare'], 'speaker').items()])
-records('records-3', 'Line 9 Records', '“The test” can be found after mission 10, and “The warning” after mission 14.', 'test', 'warning')
+records('records-3', 'Line 9 Records', '“The test” can be found after mission 10.', 'test')
 lesson('L05', 'Father Grin teaches Gate Nine. After the ending the gate is empty, so that part changes.')
 act3_scenes, scenes = scenes, []
 ACT4 = {
@@ -198,6 +198,7 @@ scene('adverts-4', 'Radio', 'Adverts after the ending', 'One for either ending, 
 scene('hosts-4', 'Radio', 'Hosts after the ending', 'These play in free flight, for as long as you like. Old World Radio is a recording, so it has nothing new.', [(names[k], '', v) for k, v in by([r for r in END if r['step'] != 'advert'], 'speaker').items()])
 scene('jobs-end', 'Everyday lines', 'Side jobs after the ending', 'The Other Duchess, The Minister and Taking the Rubbish Out stop, and these replace them.', [job(t) for t in jobs['templates'] if t['opens_after'] == 'M18'])
 scene('everyday-4', 'Everyday lines', 'Dell and Nana after the ending', 'These replace older lines that would no longer be true.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act4(r)], 'speaker').items()])
+records('records-4', 'Line 9 Records', '“The warning” can be found after mission 15, once Hask has told Dell about the letters himself.', 'warning')
 scene('returned', 'Hidden things', 'If you find all 20 records', 'Dell takes four things back to the memorial, alone. No music, and Tick is silent. Two more lines are in mission 18: one in the council hall, and one after the quiet deal.', [('At the memorial', '', [r for r in rows('common') if r['step'] == 'returned'])])
 lesson('L06', 'Hask teaches the service spine.')
 act4_scenes = scenes

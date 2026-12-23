@@ -97,12 +97,11 @@ The officer at Gate Nine, the florist, the children, the old lady with the coins
 
 Subtitles say **Caller** for the voice on the telephone in mission 14, and **The parrot** for Roe's voice in mission 12.
 
-## A lesson and more records
+## A lesson and four records
 
-First draft. Father Grin's [lesson](../gameplay/exploration-and-progress.md#route-lessons) on Gate Nine, and eight [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records): “The test” after mission 10, and “The warning” after mission 14.
+First draft. Father Grin's [lesson](../gameplay/exploration-and-progress.md#route-lessons) on Gate Nine, and four [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records), “The test”, after mission 10.
 
 - **The invoice for key 73 has two lines for Dell.** Until mission 14 they do not know whose name was torn off.
-- **Hask's three letters and Roe's answer** agree with what Hask says in mission 15: he wrote three times, and was invited to watch.
 - **No record mentions the Cut,** because these papers are six years old.
 
 ## Still to write
