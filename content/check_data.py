@@ -326,6 +326,7 @@ for a in assets:
     if a['kind'] == 'song' and a['id'] != 'song_test': need(sum(t['asset'] == a['id'] and not t.get('later') for t in tracks.values()) == int(a['count']), f"asset list: {a['id']} should match the prompts in music.json")
 need(any(l['text'].split(',')[:3] == re.split(r',|\n', tracks['mus_lull_solo']['lyrics'].split('\n', 1)[1])[:3] for l in rows('script/M04.csv') if l['id'] == 'M04_BIG_LULL_003'), "Big Lull's song does not match the script")
 for s in radio['stations']: need(set(s['songs']) <= set(tracks) and len(s['songs']) >= 6, f"{s['id']}: unknown song, or fewer than 6")
+for x in radio['song_times']: need(x['song'] in tracks and set(x.get('stages', [])) <= {a['stage'] for a in radio['advert_stages']} and all((H / f'missions/{i}.json').exists() for i in x.get('not_during', [])) and ('stages' in x or 'not_during' in x), f"{x['song']}: held back for a stage or mission that does not exist")
 for b in radio['beside_songs']: need(any(l['id'] == b['line'] and any(s['host'] == l['speaker'] and (b.get('before') or b.get('after')) in s['songs'] for s in radio['stations']) for l in rows('script/radio.csv')), f"{b['line']}: no such line, or its station does not play that song")
 for w in sorted(want - covered): bad.append(f'asset list: nothing covers {w}')
 print(f'{len(assets)} rows in the asset list, {len(tracks)} music prompts')

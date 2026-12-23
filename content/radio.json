@@ -353,5 +353,20 @@
    "line": "RAD_OLD_WORLD_AUTO_006",
    "before": "mus_oldworld_02"
   }
+ ],
+ "song_times": [
+  {
+   "song": "mus_halo_06",
+   "stages": [
+    3
+   ]
+  },
+  {
+   "song": "mus_drip_05",
+   "not_during": [
+    "M15",
+    "M18"
+   ]
+  }
  ]
 }

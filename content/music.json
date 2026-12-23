@@ -5,7 +5,15 @@
   "mus_lantern_01",
   "mus_halo_test"
  ],
- "always": "No spoken words, sirens, alarms, engine noise or crowd noise.",
+ "avoid_always": [
+  "sirens",
+  "alarms",
+  "engine noise"
+ ],
+ "avoid_without_words": [
+  "spoken words",
+  "crowd noise"
+ ],
  "tracks": [
   {
    "id": "mus_ledger_01",
@@ -304,7 +312,7 @@
    "seconds": 180,
    "bpm": 130,
    "key": "F minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Slow-building techno, huge soft kick, a sub bass that moves the walls, one tiny high bell far away.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Slow-building techno, huge soft kick, a sub bass that moves the walls, one tiny high bell far away.",
    "lyrics": "",
    "note": "Used in the music test"
   },
@@ -316,7 +324,7 @@
    "seconds": 175,
    "bpm": 118,
    "key": "D minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Heavy half-time groove, rolling sub bass, sparse metal percussion. Each drop is lower than the last, not louder.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Heavy half-time groove, rolling sub bass, sparse metal percussion. Each drop is lower than the last, not louder.",
    "lyrics": "",
    "note": ""
   },
@@ -328,7 +336,7 @@
    "seconds": 170,
    "bpm": 136,
    "key": "G minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Fast, straight and hypnotic. Repeating bass pulse like lamps going past at speed, rising filtered noise, tight claps.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Fast, straight and hypnotic. Repeating bass pulse like lamps going past at speed, rising filtered noise, tight claps.",
    "lyrics": "",
    "note": ""
   },
@@ -340,7 +348,7 @@
    "seconds": 185,
    "bpm": 112,
    "key": "C minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Slow, wet, dub-influenced techno. Soft crackling texture like rain, warm chords with long delay, patient bass.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Slow, wet, dub-influenced techno. Soft crackling texture like rain, warm chords with long delay, patient bass.",
    "lyrics": "",
    "note": ""
   },
@@ -352,7 +360,7 @@
    "seconds": 175,
    "bpm": 126,
    "key": "A minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Muffled, as if heard through concrete at first, then the door opens and it is suddenly close and huge. Closes again at the end.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Muffled, as if heard through concrete at first, then the door opens and it is suddenly close and huge. Closes again at the end.",
    "lyrics": "",
    "note": ""
   },
@@ -364,7 +372,7 @@
    "seconds": 170,
    "bpm": 140,
    "key": "E minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Broken-beat rhythm, prowling bassline, wooden percussion, sudden silences before each pounce.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Broken-beat rhythm, prowling bassline, wooden percussion, sudden silences before each pounce.",
    "lyrics": "",
    "note": ""
   },
@@ -532,9 +540,13 @@
    "seconds": 50,
    "bpm": 60,
    "key": "B flat major",
-   "style": "Unaccompanied solo song, one very deep, soft bass male voice. No instruments. Slow lullaby, private and tender, as if he does not know he is singing. Close, dry recording in a small space.",
+   "style": "Unaccompanied solo song, one very deep, soft bass male voice. Slow lullaby, private and tender, as if he does not know he is singing. Close, dry recording in a small space.",
    "lyrics": "[Verse]\nLow, slow, over the city\nOnly the lamps know me\nLow, slow, nobody waiting\nOnly the dark below me\n\n[Verse]\nSleep now, all of you, sleep now\nI have got hold of the floor\nLow, slow, over the city\nNobody falls any more",
-   "note": "The first line must match the script. Pick the take closest to his speaking voice, and lock it. Cut it into short phrases, so it can stop at any bump"
+   "note": "The first line must match the script. Pick the take closest to his speaking voice, and lock it. Cut it into short phrases, so it can stop at any bump",
+   "avoid": [
+    "instruments",
+    "drums"
+   ]
   },
   {
    "id": "mus_choir_rehearsal",
@@ -628,10 +640,14 @@
    "seconds": 190,
    "bpm": 72,
    "key": "D minor",
-   "style": "Formal piece for four solo strings: two violins, viola and cello. No piano. Beautiful, polite and badly heated. A plain tune passed carefully from one player to the next. Close, clear recording in a stone room.",
+   "style": "Formal piece for four solo strings: two violins, viola and cello. Beautiful, polite and badly heated. A plain tune passed carefully from one player to the next. Close, clear recording in a stone room.",
    "lyrics": "",
    "note": "Perpetua can say afterwards that the composer was very poor. So it must be strings only",
-   "later": true
+   "later": true,
+   "avoid": [
+    "piano",
+    "drums"
+   ]
   },
   {
    "id": "mus_halo_03",
@@ -641,10 +657,14 @@
    "seconds": 165,
    "bpm": 96,
    "key": "A flat major",
-   "style": "Solo grand piano. Exact, sparkling and slightly smug. Quick even notes in the right hand, a calm walking left hand. No other instruments. The piano is perfectly in tune, and wants you to notice.",
+   "style": "Solo grand piano. Exact, sparkling and slightly smug. Quick even notes in the right hand, a calm walking left hand. The piano is perfectly in tune, and wants you to notice.",
    "lyrics": "",
    "note": "Perpetua can say afterwards that the piano is perfect. Throw away any take that is out of tune",
-   "later": true
+   "later": true,
+   "avoid": [
+    "strings",
+    "drums"
+   ]
   },
   {
    "id": "mus_halo_04",
@@ -682,7 +702,7 @@
    "key": "E minor",
    "style": "Loud, driving piece for a large string orchestra and two pianos. Fierce repeated notes, heavy low strings, no quiet section and no pause for breath. Magnificent, and trying hard to cover something up.",
    "lyrics": "",
-   "note": "The only loud song on the station. It fits what she is asked to play in Act 3, but no line says so",
+   "note": "The only loud song on the station. It plays only between mission 14 and the ending, while she says that she has been asked for something loud. No line says that this is it",
    "later": true
   },
   {
@@ -720,7 +740,7 @@
    "bpm": 84,
    "key": "B flat major",
    "style": "Slow, elegant lounge song. Smooth, slightly sleepy male vocal, piano, brushed drums, muted trumpet. It starts as a charming joke, and becomes a little lonely by the end.",
-   "lyrics": "[Verse 1]\nSomebody found me my hat and my coat\nSomebody folded away what I wrote\nSomebody whistled, and there was the car\nThank you, whoever you are\n\n[Verse 2]\nSomebody straightened the roses again\nSomebody told me to watch for the rain\nI said, how clever, and lit my cigar\nThank you, whoever you are\n\n[Bridge]\nI've known you, I think, for a year and a day\nI'd know you by sight, if you'd just look this way\n\n[Verse 3]\nSomebody turned down the lamp in the hall\nI almost asked. I said nothing at all\nThe door closed so softly. It wasn't ajar\nThank you, whoever you are",
+   "lyrics": "[Verse 1]\nSomebody found me my hat and my coat\nSomebody folded away what I wrote\nSomebody whistled, and there was the car\nThank you, whoever you are\n\n[Verse 2]\nSomebody straightened the roses again\nSomebody told me to watch for the rain\nI said, how clever, and lit my cigar\nThank you, whoever you are\n\n[Bridge]\nI've known you, I think, for a year and a day\nI'd know you by sight, if you'd just look this way\n\n[Verse 3]\nSomebody turned down the lamp in the hall\nI almost asked. I said nothing at all\nThe door closed so softly. They hadn't gone far\nThank you, whoever you are",
    "note": "The Terrace's host never asks anybody's name until after the ending. The song gets there first. Nobody points it out",
    "later": true
   },
@@ -849,10 +869,14 @@
    "seconds": 240,
    "bpm": 56,
    "key": "D major",
-   "style": "Slow, warm ambient music. Soft felt piano, long quiet pads, single water drops in a very large room. Kind and patient, like somebody sorting letters. No drums, no electrical hum.",
+   "style": "Slow, warm ambient music. Soft felt piano, long quiet pads, single water drops in a very large room. Kind and patient, like somebody sorting letters. Beatless, floating over clean silence.",
    "lyrics": "",
    "note": "",
-   "later": true
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
   },
   {
    "id": "mus_drip_02",
@@ -862,10 +886,14 @@
    "seconds": 225,
    "bpm": 60,
    "key": "G major",
-   "style": "Gentle ambient piece. Small music-box notes, distant cello, water lapping softly. Something precious is still where somebody left it. No drums, no electrical hum.",
+   "style": "Gentle ambient piece. Small music-box notes, distant cello, water lapping softly. Something precious is still where somebody left it. Beatless, floating over clean silence.",
    "lyrics": "",
    "note": "",
-   "later": true
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
   },
   {
    "id": "mus_drip_03",
@@ -875,10 +903,14 @@
    "seconds": 230,
    "bpm": 50,
    "key": "A minor",
-   "style": "Very slow ambient music. Two warm chords breathe in and out, with a faint clarinet a long way off. A letter that takes its time. No drums, no electrical hum.",
+   "style": "Very slow ambient music. Two warm chords breathe in and out, with a faint clarinet a long way off. A letter that takes its time. Beatless, floating over clean silence.",
    "lyrics": "",
    "note": "",
-   "later": true
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
   },
   {
    "id": "mus_drip_04",
@@ -888,11 +920,15 @@
    "seconds": 250,
    "bpm": 48,
    "key": "F major",
-   "style": "Drifting ambient music. Slow rocking harmonium, soft plucked strings, wood creaking once in a while. Nowhere to be. No drums, no electrical hum.",
+   "style": "Drifting ambient music. Slow rocking harmonium, soft plucked strings, wood creaking once in a while. Nowhere to be. Beatless, floating over clean silence.",
    "lyrics": "",
    "note": "",
    "beats": 3,
-   "later": true
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
   },
   {
    "id": "mus_drip_05",
@@ -902,10 +938,14 @@
    "seconds": 270,
    "bpm": 45,
    "key": "C minor",
-   "style": "Dark, calm ambient music. Still, quiet pads and slow water drops. About every minute and a half, a very low, soft swell rises, passes underneath, and fades away again. Huge, but not frightening. No drums, no electrical hum.",
+   "style": "Dark, calm ambient music. Still, quiet pads and slow water drops. About every minute and a half, a very low, soft swell rises, passes underneath, and fades away again. Huge, but not frightening. Beatless, floating over clean silence.",
    "lyrics": "",
-   "note": "The Sweeper goes past Hask's window every 90 seconds. A tool will not time this exactly, so move the swells by hand. They must not sound like an engine",
-   "later": true
+   "note": "The Sweeper goes past Hask's window every 90 seconds. A tool will not time this exactly, so move the swells by hand. They must not sound like an engine. It never plays in missions 15 and 18, when players are listening for the real one",
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
   },
   {
    "id": "mus_drip_06",
@@ -915,10 +955,14 @@
    "seconds": 235,
    "bpm": 58,
    "key": "B flat major",
-   "style": "Hopeful, very gentle ambient music. Soft vibraphone, warm strings, one slow tune that stops halfway, as if it is waiting for an answer. No drums, no electrical hum. It ends without finishing the tune.",
+   "style": "Hopeful, very gentle ambient music. Soft vibraphone, warm strings, one slow tune that stops halfway, as if it is waiting for an answer. Beatless, floating over clean silence. It ends without finishing the tune.",
    "lyrics": "",
    "note": "",
-   "later": true
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
   },
   {
    "id": "mus_jingle_halo",

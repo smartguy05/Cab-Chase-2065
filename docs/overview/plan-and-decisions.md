@@ -92,6 +92,7 @@
 | D87 | When can the Halo's stations be heard? | From mission 12, when the Halo opens |
 | D88 | What does finding all 20 Line 9 Records do? | Dell takes four belongings back to the memorial. Reading the names stays in the broadcast ending |
 | D89 | When can Hask's letters be found? | After mission 15, once he has told Dell about them himself |
+| D90 | Do any songs wait for the story? | Two. See [making the music](../audio/radio-voice-and-sound.md#making-the-music) |
 
 Also settled:
 

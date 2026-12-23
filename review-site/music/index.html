@@ -59,7 +59,7 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='cab-music-1',PAGE=60;
-const TIP={google:'One box. Paste it into Google AI Studio, or send it as the prompt by API. The words are part of the prompt.',eleven:'Send this to the compose address of the music API. Check that your plan allows games before you use the result.',suno:'By hand on the website, in Custom mode. Switch on Instrumental for tracks with no Lyrics box.',ace:'Send this to /release_task on your own computer, port 8001. It makes two tries at a time.'};
+const TIP={google:'One box. Paste it into Google AI Studio, or send it as the prompt by API. The words are part of the prompt.',eleven:'Send this to the compose address of the music API. Check that your plan allows games before you use the result.',suno:'By hand on the website, in Custom mode. Switch on Instrumental for tracks with no Lyrics box. Exclude is the first thing under Advanced Options.',ace:'Send this to /release_task on your own computer, port 8001. It makes two tries at a time.'};
 let P=[],L={},N={},pend=new Set(),cur='',at='',opt={},more=PAGE,db=null,ready=false,busy=false,timer=0,shown=[];
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');N=o.N||{};pend=new Set(o.pend||[]);cur=o.cur||'';opt=o.opt||{}}catch{}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({N,pend:[...pend],cur,opt}))}catch{}};
@@ -79,7 +79,7 @@ const count=()=>{const ids=Object.keys(L),d=ids.filter(i=>st(i)==='done').length
  for(const s of P){const e=document.querySelector(`#nav [data-s="${s.id}"] small`),k=s.items.filter(i=>st(i.id)==='done').length;if(e)e.textContent=k===s.items.length?'✓ done':`${k}/${s.items.length}`}};
 const noting=new Set(),open=i=>!!(noting.has(i)||N[i]?.note||st(i)==='cut');
 const inner=l=>{const m=st(l.id);
- return `<div><div class="t">${esc(l.name)}</div><div class="f"><span>${esc(l.used_in)}</span> <span>${esc(l.length)}</span> <span>${l.bpm} BPM</span> <span>${esc(l.key)}</span> <span>${l.sung?'With words':'No words'}</span></div>${l.note?`<p class="b">${esc(l.note)}</p>`:''}</div>
+ return `<div><div class="t">${esc(l.name)}</div><div class="f"><span>${esc(l.used_in)}</span> <span>${esc(l.length)}</span> <span>${l.bpm} BPM</span> <span>${esc(l.key)}</span> <span>${l.sung?'With words':'No words'}</span></div>${l.note?`<p class="b">${esc(l.note)}</p>`:''}<p class="b"><b>Throw away a take with:</b> ${esc(l.avoid)}</p></div>
 <div class="seg" role="group" aria-label="Progress">${[['started','Made'],['done','✓ Picked'],['cut','Change']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}<button data-k="note" aria-expanded="${open(l.id)}">Note</button></div>
 ${l.boxes[opt.tool].map(([h,t],i)=>`<div class="box"><div><span>${esc(h)}</span><button class="btn go" data-copy="${i}">Copy</button></div><pre>${esc(t)}</pre></div>`).join('')}
 <div class="edit" ${open(l.id)?'':'hidden'}><label>Your note<textarea id="n-${l.id}" data-f="note">${esc(N[l.id]?.note)}</textarea></label></div>`};

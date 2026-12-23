@@ -96,6 +96,8 @@ That is 170 short pieces, before the extras. The first 66 average about 6 second
 
 - **Every station has six songs.** Halo Classical's first is the one from the music test.
 - **Some host lines belong beside one song,** such as "That was a piece for strings". They play only just before or after it. The pairs are `beside_songs` in `content/radio.json`.
+- **Two songs are held back** (`song_times` in `content/radio.json`). Halo Classical's loud one, "All the Doors Shut", plays only between mission 14 and the ending. The Drip's "Something Goes Past" never plays in missions 15 and 18, because it could be mistaken for the Sweeper. If one is playing when its time ends, the station fades to another song.
+- **Prompts never name an unwanted sound,** because some tools then add it. Suno has a box for sounds to leave out. The other three do not, in the kind of request we use, so listen for them and throw the take away.
 - **Old World Radio's songs never joke about the city.** They were recorded before it existed, and that is the joke. One of them names the place where [mission 18's door](../story/missions/act-4.md) is, and nobody mentions it.
 - **The Drip has no electrical hum,** because a hum that stops is a warning in mission 13.
 - **Singers are not characters.** If a singing voice sounds like somebody in the cast, make another. The one exception is Big Lull, who should sound like himself.
