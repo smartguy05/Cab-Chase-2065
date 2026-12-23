@@ -7,7 +7,7 @@ M18_HASK_001,hask,pickup,start,I've left the plant with Ozzie. I brought one tom
 M18_FOREMAN_001,foreman,net,start,Good evening. Everything we have is here. Thank you for being so easy to find.,Perfectly even. Lamps on the water
 M18_HASK_002,hask,net,after_s:6,There's our friend. It's on red.,Pointing at an amber light. Almost happy
 M18_HASK_003,hask,to_door,after_s:4,Old Street. Behind the shoe shop.,Leaning forward
-M18_HASK_004,hask,the_door,start,One. Two. Three. Four.,Pressing old buttons
+M18_HASK_004,hask,the_door,start,"The first four numbers, in order. There.",Pressing old buttons
 M18_TICK_002,tick,the_door,end,It has opened. I had expected that to be harder.,Whisper
 M18_HASK_005,hask,the_door,end,"If the lift goes in here, don't fight it. It comes back by itself, in eight seconds. They built things to come back, then.",Looking up into the dark
 M18_DELL_002,dell,shade,after_s:5,There's people. Behind the gratings.,Hushed
@@ -39,27 +39,31 @@ M18_DELL_006,dell,the_offer,start,You just tried to drop us.,Shaking
 M18_ROE_002,roe,the_offer,start,Somebody was frightened. I've asked them to stop.,Sincere. He has
 M18_ROE_003,roe,the_offer,start,"You have a plan of mine, and you have Mr. Hask. I should think that you're on your way to the council.",Pleasant. He is not guessing
 M18_ROE_004,roe,the_offer,start,"You needn't. I'll close the Halo myself, tonight, before fourteen minutes past. I'll call it maintenance. Nobody falls.",Simply
-M18_DELL_007,dell,the_offer,start,Why would you?,Wary
-M18_ROE_005,roe,the_offer,start,"Because they might say yes to you, loudly. I'd rather it were done quietly. It would be just as done.",Reasonable. That is the trouble with it
+M18_DELL_011,dell,the_offer,start,"One thousand, nine hundred and eight.",Level. It is the answer to “nobody falls”
+M18_ROE_012,roe,the_offer,start,I'm sorry?,He really does not know
+M18_ROE_013,roe,the_offer,start,Oh. The blackout. Yes. We had allowed for more.,A moment to place it. Then helpful. He is not trying to be cruel
+M18_DELL_007,dell,the_offer,start,Why would you close it?,Wary. It takes them a while to say it
+M18_ROE_005,roe,the_offer,start,"Because you'll probably lose, and then it goes ahead. I'd rather it didn't.",Reasonable. He would honestly prefer it
+M18_DELL_021,dell,the_offer,start,You could always have done this.,Quiet. It has only just struck them
+M18_ROE_023,roe,the_offer,start,Yes. It wasn't the cheaper one until tonight.,Agreeing. He sees nothing wrong with it
 M18_DELL_008,dell,the_offer,start,What do you want?,Flat
 M18_ROE_006,roe,the_offer,start,"Four things, never said. What was booked for tonight. Mr. Hask. Mrs. Quill's part in it. And that the grid could have been mended.","A short list, gently read"
 M18_ROE_007,roe,the_offer,start,Not the logs. Those are out. People may believe what they like about Line 9. I only want them never to be sure.,Kind
 M18_ROE_008,roe,the_offer,start,Your friends would have to agree to it. All of them. I expect that they'd do it for you.,He has thought of everything
-M18_ROE_009,roe,the_offer,start,And you would have your licence back. The report will say that a part was worn. You could be flying a tram by the weekend.,Softly. He knows what this is
 M18_DELL_009,dell,the_offer,start,And if one of us talks?,Too long a silence before it
 M18_ROE_010,roe,the_offer,start,Then the lights go back on upstairs. I should be sorry. I would do it.,No threat in the voice at all
+M18_ROE_024,roe,the_offer,start,Do tell Miss Adair not to bother recording. It comes out as birdsong.,"Pleasantly, as if saving her the trouble"
 M18_DELL_010,dell,the_offer,start,And after a year? When it's mended?,They have seen the hole in it
 M18_ROE_011,roe,the_offer,start,"After a year, who would want to know?",Honestly curious
-M18_DELL_011,dell,the_offer,start,"One thousand, nine hundred and eight.",Level
-M18_ROE_012,roe,the_offer,start,I'm sorry?,He really does not know
-M18_ROE_013,roe,the_offer,start,Oh. The blackout. Yes. We had allowed for more.,A moment to place it. Then helpful. He is not trying to be cruel
+M18_ROE_009,roe,the_offer,start,And you would have your licence back. The report will say that a part was worn. You could be flying a tram by the weekend.,Softly. He knows what this is
 M18_ROE_014,roe,the_offer,start,"You can go to the council. It's a show of hands, and I've had lunch with all of them. You may be lucky.",Fair
 M18_ROE_015,roe,the_offer,start,"Mine is certain. Can you say the same, for everybody down there?",Gently. The only question that matters
 M18_ROE_016,roe,the_offer,end,There's a chair on my terrace. Do come as you are.,Kind. The radio clicks off
 M18_HASK_011,hask,top,start,He'd do it. He always does what he says.,After a long silence
+M18_WREN_003,wren,top,start,It is birdsong. All of it. How does he know my name?,On the radio. No jokes in it
 M18_VARGA_001,varga,top,after_s:5,I should have to burn the statement. I could do that. I would always know that I had.,On the radio. She has been listening
 M18_NANA_002,nana,top,after_s:12,It isn't mine to say.,"On the radio. She wants to say more, and does not"
-M18_TICK_009,tick,top,after_s:17,I have worked out both. The same people get home. I am sorry. I had hoped that it would help.,Very gentle
+M18_TICK_009,tick,top,after_s:17,"I have worked out both. If the council says yes, the same people get home. I cannot work out the council.",Very gentle. It has tried
 M18_HASK_012,hask,top,end,Stars. I'd forgotten they were up here.,The hatch opens
 M18_DELL_012,dell,top,end,I've never seen them.,Quiet
 M18_TICK_010,tick,choice,start,"Where to, please?","Soft. Two lights, a long way apart. Then nothing until you choose"
@@ -83,7 +87,8 @@ M18_PELL_005,pell,the_hall,start,One. Two. Thank you. Thank you. That's enough. 
 M18_ENGINEER_001,engineer,the_hall,start,Control room. Close the Halo? The Halo? Say that again?,On a crackling line
 M18_PELL_006,pell,the_hall,start,The Halo. Yes. Please.,He has never said “please” to a control room
 M18_ENGINEER_002,engineer,the_hall,start,Closing the Halo.,"A big switch. The terraces go dark, one house at a time. Far below, the lamps dip"
-M18_HASK_015,hask,the_hall,end,Two. Three. And back.,"With the whole city counting. The lamps come up, brighter than anyone has seen them"
+M18_HASK_019,hask,the_hall,start,One.,As the lamps dip. For six years he has started at two. This time he was not saying stop
+M18_HASK_015,hask,the_hall,end,Two. Three. And back.,"After a beat, with the whole city counting. The lamps come up, brighter than anyone has seen them"
 M18_POSY_001,posy,the_terrace,start,Red or white?,"Holding a tray. She has not looked at Dell, on purpose"
 M18_ROE_018,roe,the_terrace,start,Do sit down. There. Signed. You ought to read it. People never do.,"A pen, on good paper"
 M18_ROE_019,roe,the_terrace,start,It's only a small switch. I had it put in for reading.,"Click. The Halo goes dark, all round them"
@@ -94,6 +99,8 @@ M18_TICK_011,tick,down,after_s:20,They are waving at us.,Small. It does not say 
 M18_TRAMLINE_HOST_002,tramline_host,dropoff,start,"It's fourteen minutes past eight. We'll take a minute now, for Line 9.","As every evening. Then the minute comes, and goes"
 M18_NEIGHBOUR_001,neighbour,dropoff,end,Is it all right?,"At the cab window, a lamp in her hand"
 M18_DELL_014,dell,dropoff,end,Planned maintenance.,Looking straight ahead
+M18_ROE_025,roe,after,if:broadcast,More wine?,"On his terrace, in the dark. From habit, to an empty chair"
+M18_POSY_003,posy,after,if:broadcast,"There isn't any more, sir.","Her coat is on. Polite, and finished with him"
 M18_POSY_002,posy,after,if:broadcast,There's no need to lock up.,"Holding a door, on the staff stairs. The Halo goes down past her, one bag each"
 M18_DELL_015,dell,after,if:broadcast,"I'll start at the front. Row one, by the door.","At the memorial, with no paper. The names fade under music"
 M18_DELL_016,dell,after,if:broadcast,"Row six, by the window. Frankie.",Much later. Benny is standing beside them
@@ -102,7 +109,8 @@ M18_VARGA_003,varga,after,if:broadcast,Let them finish.,"Police lights, at dawn.
 M18_VARGA_004,varga,after,if:broadcast,One. Two.,Still with her back to Dell. Slowly. She goes on counting as the picture fades
 M18_TRAMLINE_HOST_003,tramline_host,after,if:broadcast,The company's written to you. It's a kind letter. It says no. I asked if it meant for now. It doesn't.,"At the depot, by the pegs"
 M18_DELL_017,dell,after,if:broadcast,Smooth. They're good.,Watching somebody else take the first tram out
-M18_DELL_018,dell,after,if:trade,Nobody says any of it. Not ever. Can you all do that?,"Ada's table again. Benny nods first. They all nod. Wren is last, and it takes her a long time"
+M18_DELL_018,dell,after,if:trade,Nobody says any of it. Not ever. Can you all do that?,"Ada's table again. Benny nods first. Then all the others, one at a time, until there is only Wren"
+M18_WREN_004,wren,after,if:trade,You'd already said yes.,Not angry. A long look. Then she nods
 M18_VARGA_005,varga,after,if:trade,It isn't evidence of anything now.,Giving Nana key 73. Paper is burning in a bin
 M18_ROE_022,roe,after,if:trade,Ah. Good evening.,"To a cleaner, without looking up"
 M18_ADA_002,ada,after,if:trade,"Evening, sir. Don't mind me.",Emptying his bin. She looks at him. He does not see it

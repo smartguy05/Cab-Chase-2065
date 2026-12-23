@@ -36,7 +36,7 @@ M16_NANA_004,nana,statement,start,"Mr. Coats. It was my key. I sold it. Your Fra
 M16_HASK_003,hask,statement,start,Where did you get that?,"After a long silence. He is looking at the other key, in her hand"
 M16_NANA_005,nana,statement,start,The same man wanted it. I asked too late what it was for. What does it open?,Not hiding it
 M16_HASK_004,hask,statement,start,"The service spine. One shaft, from the Sump to the Halo. It came off the plans before I was born.",Wonder
-M16_HASK_005,hask,statement,start,"The door's right at the bottom. One, two, three, four, the code was. People were more trusting.",Nearly smiling
+M16_HASK_005,hask,statement,start,"The door's right at the bottom. The code's the first four numbers, in order. People were more trusting.",Nearly smiling
 M16_VARGA_018,varga,statement,start,They have finished searching the Sump. They start on this tower tomorrow.,Closing her notebook
 M16_HASK_006,hask,statement,start,Then I'll wait at the bottom.,Picking up the plant
 M16_NANA_006,nana,statement,end,"I'll keep hold of this, and bring it myself. I want to see which door.",Closing her hand on the key

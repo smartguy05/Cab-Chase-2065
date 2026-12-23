@@ -84,6 +84,9 @@
 | D79 | Who has to keep quiet in the quiet ending? | Everyone who was at Ada's table. They all agree, and Wren is last |
 | D80 | How does Dell get away in the broadcast ending? | Varga turns her back and counts, as in mission 8 |
 | D81 | Does Posy ever talk? | Yes, when somebody finally asks her. The player is never told |
+| D82 | Why can nobody record Roe's offer? | It comes out as birdsong |
+| D83 | Why does Roe offer a deal at all? | He expects the vote to fail and the Cut to go ahead, and would rather it did not. Until tonight the deal was not the cheaper choice |
+| D84 | Who pays for mission 15? | Hask, with the coins Dr. Sorrel never spent |
 
 Also settled:
 

@@ -1,6 +1,6 @@
 # Act 4 script
 
-The lines for missions 15 to 18, both endings, and the news after each. First draft: 318 mission lines and 15 bulletins. None have been read aloud. The missions are in `content/script/M15.csv` to `M18.csv`, and the news in `radio.csv`. The [mission sheets](missions/act-4.md) say what happens around them.
+The lines for missions 15 to 18, both endings, and the news after each. Second draft: 328 mission lines and 15 bulletins. None have been read aloud. The missions are in `content/script/M15.csv` to `M18.csv`, and the news in `radio.csv`. The [mission sheets](missions/act-4.md) say what happens around them.
 
 **To review it,** use the page kept in `review-site/script/act-4/`. Read Roe's offer first, in mission 18. After changing a line, run `python3 review-site/script/build.py`, which makes all four script pages.
 
@@ -23,18 +23,29 @@ These add to the [Act 1](act-1-script/README.md#how-they-talk), [Act 2](act-2-sc
 Every scene after it depends on how reasonable he sounds, so these matter more than any joke.
 
 - **He is telling the truth.** Everybody below floor 350 really would be safe.
-- **He answers every question,** and each answer is worse than the last without his tone changing.
+- **He answers every question,** and his tone never changes, however bad the answer is.
 - **He does not know who took his plan.** He never thinks of Ada, in either ending.
 - **He never says 1,908.** Dell does, and he has to work out what it is.
-- **His last argument is fair:** the vote might fail.
-- **Tick refuses to settle it.** "The same people get home."
+- **He wants the deal** because the vote will probably fail and the Cut would go ahead. He would rather it did not.
+- **The 1,908 comes early.** After it the player needs time to start listening to him again.
+- **He finishes on his two best arguments:** the licence, then "Mine is certain".
+- **Tick cannot settle it.** Nobody may hint that the vote will succeed.
+
+### The test
+
+Before any more changes, read the offer aloud with somebody who does not know the story. The lines are on the review page, under mission 18.
+
+1. **Tell them only this:** "You used to fly trams. One fell, people died, and you were blamed. A man called Roe did it. His last test killed 1,908 people. Tonight he will switch off the bottom third of the city. You are nearly at the council, with a witness, when he rings you."
+2. **You read Roe. They read Dell.**
+3. **Ask:** "There are two lights, the council and his terrace. Which do you fly to?" Do not say which you would choose.
+4. **Try it with a few people.** If they all choose the same one, it still needs work. Write down the line that decided it.
 
 ## Lines that come back
 
 | Line | First heard | Now |
 |---|---|---|
-| "Two. Three. Four" | Hask, mission 7 | He never had a one, because he was still saying stop |
-| "More wine?" | The parrot, mission 12 | Roe, on the terrace |
+| "Two. Three. Four" | Hask, mission 7 | He never had a one, because he was still saying stop. He says it when the Halo goes dark, and never counts from one before that |
+| "More wine?" | The parrot, mission 12 | Roe, on the terrace, in both endings. In one, Posy answers |
 | Counting to fifteen | Varga, mission 8 | At dawn, with her back to Dell |
 | "Evening, Rosie" | Dell, near the memorial | "Morning, Rosie", from the first tram |
 | "Running on time" | The Tramline host, after mission 10 | The signal box, and the first tram |

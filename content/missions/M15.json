@@ -39,6 +39,12 @@
    "quiet": true,
    "people": [
     "hask"
+   ],
+   "must_play": [
+    "M15_HASK_001",
+    "M15_DELL_011",
+    "M15_TICK_004",
+    "M15_HASK_002"
    ]
   },
   {
@@ -110,7 +116,8 @@
    "must_play": [
     "M15_REFUGE_LADY_001",
     "M15_HASK_019",
-    "M15_REFUGE_LADY_002"
+    "M15_REFUGE_LADY_002",
+    "M15_HASK_025"
    ]
   }
  ],
