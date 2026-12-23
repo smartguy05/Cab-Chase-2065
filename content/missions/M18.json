@@ -24,7 +24,7 @@
   "high_view"
  ],
  "clock": {
-  "waits_at": "20:12"
+  "waits_at": "20:05"
  },
  "steps": [
   {
@@ -126,7 +126,8 @@
   {
    "id": "eight",
    "type": "event",
-   "lift_drop_s": 8
+   "lift_drop_s": 8,
+   "shaft_switched_off": true
   },
   {
    "id": "the_offer",
@@ -155,12 +156,15 @@
    "id": "the_hall",
    "type": "dropoff",
    "place": "council_hall",
-   "set_clock": "20:12",
+   "set_clock": "20:05",
    "quiet": true,
    "people": [
     "pell",
     "ada",
     "bram",
+    "posy",
+    "colm",
+    "hettie",
     "roe"
    ],
    "only_if": "broadcast"
@@ -173,7 +177,8 @@
    "waits_for_calm": true,
    "quiet": true,
    "people": [
-    "roe"
+    "roe",
+    "posy"
    ],
    "only_if": "trade"
   },
@@ -201,7 +206,9 @@
  ],
  "unlocks": [
   "garage:last_call",
-  "lesson:service_spine",
+  "lesson:service_spine"
+ ],
+ "after_credits": [
   "other_ending"
  ]
 }

@@ -50,6 +50,6 @@ def build(act, OUT):
 build(2, H)
 for n, span in ((3, '10 to 14'), (4, '15 to 18')):
     O = H / f'act-{n}'; O.mkdir(exist_ok=True); build(n, O); page = (H / 'index.html').read_text(encoding='utf-8')
-    for a, b in (('Act 2', f'Act {n}'), ('Missions 5 to 9', f'Missions {span}'), ('missions 5 to 9', f'missions {span}'), ('cab-act2-1', f'cab-act{n}-1')) + ((('Start with “What changed”.', 'Start with “New ideas” and the questions.'),) if n == 4 else ()):
+    for a, b in (('Act 2', f'Act {n}'), ('Missions 5 to 9', f'Missions {span}'), ('missions 5 to 9', f'missions {span}'), ('cab-act2-1', f'cab-act{n}-1')):
         assert a in page, a; page = page.replace(a, b)
     (O / 'index.html').write_text(page, encoding='utf-8')

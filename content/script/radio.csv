@@ -223,6 +223,7 @@ RAD_HERMIT_008,hermit,host,any,No name on this one. No address. Just a drawing o
 RAD_HERMIT_009,hermit,host,any,A postcard. “Wish you were here.” The picture's washed off. So it could be anywhere. Could be here.,Thoughtful
 RAD_HERMIT_010,hermit,host,any,"This one says to reply at once. So I did. I said, not yet.",Pleased with that
 RAD_HERMIT_011,hermit,host,any,"If you've lost a letter, shout. Sound carries, on the water. I'll read it to you as if I never had.",Kind
+RAD_HERMIT_012,hermit,host,any,"“Dear Council, your street sweeper woke me at five again.” That's an old one. It woke me at five this morning, though.","Reading. Then a pause, as it strikes them"
 RAD_LEDGER_NEWS_041,ledger_news,news,after:M10,"Ascendant Lift says the grid logs are forgeries. It asks everybody to stop reading them, in case they are convincing.",Reading a statement. A pause after “forgeries”
 RAD_LEDGER_NEWS_042,ledger_news,news,after:M11,"A florist has reported a visit from an elderly lady. The elderly lady was at bingo at the time. So was the bishop, who lost.",Puzzled again
 RAD_LEDGER_NEWS_043,ledger_news,news,after:M12,"Councillor Auberon Pell is on holiday. He is very well. He is enjoying the weather, which is lovely, wherever it is.","Reading a statement, and noticing it"

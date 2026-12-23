@@ -186,7 +186,7 @@ First draft, not tested. They come from the [Act 3 missions](../story/missions/a
 
 ## Rules added for Act 4
 
-First draft, not tested, and not agreed yet. They come from the [Act 4 missions](../story/missions/act-4.md). Numbers are in `content/tuning.json`.
+First draft, not tested. They come from the [Act 4 missions](../story/missions/act-4.md). Numbers are in `content/tuning.json`.
 
 **The Sweeper** (Drowned Mile, from mission 15)
 
@@ -208,12 +208,13 @@ First draft, not tested, and not agreed yet. They come from the [Act 4 missions]
 **The service spine** (from mission 18)
 
 - No police. Heat does not rise or fall inside. The GPS does not know it.
-- In mission 18 lift falls to a fifth for 8 seconds. Boost still works.
+- In mission 18 Ascendant switches the shaft off: lift falls to a fifth for 8 seconds, until its own safety brings it back. Boost still works.
 
 **After the ending**
 
 - Last Call reopens and the dock stays. The Halo stays open to you, with no patrols or gates. Heat and ID work as before in both endings.
-- You can return to the last checkpoint and choose the other ending.
+- After the credits, and not before, you can return to the last checkpoint and choose the other ending.
+- In the quiet ending Nana's old lines come back after three more jobs.
 
 ## Being caught
 

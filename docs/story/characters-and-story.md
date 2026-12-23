@@ -97,6 +97,7 @@ They are not a crime faction. They have no boss, and no reputation meter.
 
 - **Nothing important is optional.** Every one of them appears in their own mission. If you have already given Ada her lift, she greets you as a friend, in one extra line.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
+- **All six are in the finale.** See [broadcast it](missions/act-4.md#broadcast-it).
 - **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
 - **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
 - **Still to write:** their lines in missions 10, 12 and 17. What they do is in the [Act 3](missions/act-3.md) and [Act 4 missions](missions/act-4.md).
@@ -179,14 +180,16 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 
 | | Broadcast it | Trade it quietly |
 |---|---|---|
-| **The city** | Saved. With everyone watching, the council has to close the Halo | Saved. Roe closes the Halo himself, and calls it planned maintenance |
+| **The city** | Saved. Pell forces a vote with everyone listening, and it could have failed | Saved for certain. Roe closes the Halo himself, and calls it planned maintenance |
 | **Roe** | Falls, and Ascendant with him | Stays in charge, and is thanked for it |
-| **Line 9** | Everyone learns why 212 people died | Buried for good. The report now blames a faulty part, and nobody |
-| **Dell** | Still an outlaw, and known to be innocent | Name cleared, licence returned |
-| **Hask** | Heard at last | Goes back into hiding |
-| **Last picture** | The names read aloud at the memorial, with police lights coming | A tram, a clean licence, and Ada emptying Roe's bins |
+| **Line 9** | Everyone learns why 212 people died | A rumour that nobody can prove. The report now blames a faulty part, and nobody |
+| **The blackout** | Every name is read | A plaque that says there was a fault |
+| **Dell** | Known to be innocent, and still an outlaw. Never flies a tram again | Name cleared, and flying a tram again |
+| **Nana** | Will stand trial | Free. Nobody ever knows |
+| **Hask** | Heard at last | Safe, and silent |
+| **Last picture** | Names read until morning, with police lights coming | A tram, a clean licence, and Ada emptying Roe's bins |
 
-**The quiet deal must be a real temptation.** It saves exactly as many people, and gives Dell the one thing they wanted at the start. The cost falls on the families, who are never told. The game shows both results and judges neither.
+**The player should be torn.** The quiet deal saves exactly as many people, for certain, and gives Dell the one thing they wanted at the start. Its cost falls on the families, who can never be sure. The game shows both results and judges neither.
 
 **Both endings finish on the same picture:** Last Call Cabs open again in Noodle Heights, and the C back on the roof sign.
 

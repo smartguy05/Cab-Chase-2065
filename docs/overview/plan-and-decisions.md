@@ -47,7 +47,7 @@
 | D42 | Is there a collision warning? | Yes, by sight, sound and rumble, 1.5 seconds ahead. It never steers for you. See [flight feel](../gameplay/flight-feel.md#collision-warning) |
 | D43 | What does the Hackney look like? | A streamlined, rounded yellow cab in the style of the 1940s, with a checkered stripe and a metal skirt, dented and patched. Our own design, not a copy of any film or toy cab. (Changed from a boxy van.) See the [garage doc](../gameplay/cabs-and-garage.md) |
 | D44 | How does Dell learn the grid can be repaired? | From Ada, who cleans for Roe, at the start of mission 17. Hask confirms it. See [the help](../story/characters-and-story.md#the-help) |
-| D45 | What does the quiet ending cost? | The city is saved, but Roe stays in charge and the truth about Line 9 is buried. See [the endings](../story/characters-and-story.md#the-two-endings) |
+| D45 | What does the quiet ending cost? | The city is saved, but Roe stays in charge and nobody can ever prove what happened to Line 9. See [the endings](../story/characters-and-story.md#the-two-endings) |
 | D46 | How do favours from the help work? | Hold one, choose when to use it, and keep it if the job fails. See the [rules](../gameplay/systems-reference.md#favours-from-the-help) |
 | D47 | When does the player choose Dell's look? | When starting a new game, from four looks. It cannot be changed later for now, but the list is in a data file so more looks, and a way to change, can be added. See [new game](../gameplay/screens.md#starting-a-new-game) |
 | D48 | Do the title screen and garage have music? | Yes, made ahead of time like the songs. See [making the music](../audio/radio-voice-and-sound.md#making-the-music) |
@@ -67,11 +67,18 @@
 | D62 | Is the Noodle Heights garage gone for good? | No. It reopens in both endings, with the C back on the sign |
 | D63 | What does the key Nana saves open? | The service spine. She hands it over in Act 4 |
 | D64 | Why would the top not fall in the Cut? | It would hang from the renewed grid and stand on nothing. See the [background](../story/characters-and-story.md#background) |
-| D65 | How many people die in the blackout? | 1,908, against 212 on Line 9. Said once, never compared aloud |
+| D65 | How many people die in the blackout? | 1,908, against 212 on Line 9. Said once after mission 13, and once by Dell to Roe in mission 18. Never compared aloud |
 | D66 | How did Nana learn which door her key opened? | From a newspaper picture, the morning after Line 9. He had asked for it by its number, 73 |
 | D67 | Why did she keep the second key? | He offered too much for it |
 | D68 | Does Nana sound the same after mission 14? | No. New everyday lines replace the old ones and her side job lines, with no "dear" until Act 4 |
 | D69 | What does the radio play after the blackout? | Only the news, a few quiet lines and songs, until mission 14 starts |
+| D70 | What does the broadcast ending cost? | Dell never flies a tram again, and Nana will stand trial. In the quiet ending Dell gets the trams back |
+| D71 | What does Roe buy? | Silence about the Cut, Hask, Nana's confession and the repair plan. Not the logs, which are already public |
+| D72 | Who decides to close the Halo in the broadcast ending? | The council, in a vote that Pell forces while the city listens |
+| D73 | Can a player see both endings from one save? | Yes, but it is offered only after the credits |
+| D74 | Does the Halo stay open after the ending? | Yes, dark and empty |
+| D75 | Is Nana's "dear" lost in the quiet ending? | Yes, until the end of the third job afterwards |
+| D76 | What is in the water? | The street sweeper, still on its round |
 
 Also settled:
 

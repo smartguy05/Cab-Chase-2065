@@ -37,7 +37,7 @@ These add to the [Act 1](act-1-script/README.md#how-they-talk) and [Act 2 habits
 
 ## The number
 
-**1,908 people die in the blackout.** Radio Understory says so once after mission 13, then leaves three seconds of silence. No other line gives the number, compares it with Line 9 or jokes near it. Ledger FM says only that Ascendant has not given one. It never depends on how you flew.
+**1,908 people die in the blackout.** Radio Understory says so once after mission 13, then leaves three seconds of silence. No other line gives the number until Dell asks Roe about it in mission 18. None compares it with Line 9 or jokes near it. Ledger FM says only that Ascendant has not given one. It never depends on how you flew.
 
 ## Nana after mission 14
 

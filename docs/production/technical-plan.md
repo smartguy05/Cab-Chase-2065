@@ -188,6 +188,7 @@ Fields added for Act 4:
 | `lid`, `ends_lid` | Every way into the Halo is shut, until the step that ends it |
 | `lamp_lane` | A lane of lamps through these places, shown even though the real lanes are shut |
 | `lift_drop_s` | The lift falls to a fifth for this long |
+| `after_credits` | What the game offers only once the credits have ended |
 | `after_stills` with options | A different set of pictures for each ending |
 
 A mission can stop at a junction from `routes.json` as well as at a place.
