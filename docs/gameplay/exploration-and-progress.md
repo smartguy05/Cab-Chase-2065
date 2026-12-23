@@ -115,7 +115,7 @@ Twenty pieces of evidence about the tram crash. They add to the main story for p
 - Each can be read again from the garage. Dell says a line about each one. The words on the records are only read, never spoken.
 - **Dell's line waits until they are alone** and nobody is chasing. Then everything else stays quiet for 8 seconds, so that Tick does not joke over it.
 - **The game never stops for a record.** It shows on that player's half of the screen, and goes into their case file.
-- **Dell does not work it out.** The times on “The night” records give it away to a player who compares them, and nobody in the game says so. Dell explains each one away until mission 10. If you find one after that, Dell has a different line, because they know.
+- **Dell does not work it out.** The times on “The night” records give it away to a player who compares them, and nobody in the game says so. Dell explains each one away until mission 8. **Between missions 8 and 10 Dell reads it and says nothing,** because the excuses have stopped working. The 8 seconds of quiet still happen. If you find one after mission 10, Dell has a different line, because they know.
 - The first eight are in `content/records.json`. The other twelve are [still to write](../story/act-2-script.md#still-to-write).
 - Any record you find gives the next one in its group, so the order always makes sense.
 - **Finding all 20** unlocks a scene where Dell reads the passengers' names at the Tramway Cross memorial, and changes a few lines in both [endings](../story/characters-and-story.md#the-two-endings).

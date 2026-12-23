@@ -28,7 +28,7 @@ WHEN = dict(start='At the start', end='At the end', leaves_lane='You leave the l
 TRAFFIC = dict(roadblock='Roadblock', jam='Traffic jam', fog='Fog', your_chase='Your own chase')
 def when(t):
     k, _, v = t.partition(':')
-    if k in FOUND: return 'If you find it after mission 10' if v else 'When you find it'
+    if k in FOUND: return 'If you find it after mission 10' if v else 'When you find it' + (', until mission 8. From then until mission 10, Dell says nothing' if k in HUSHED else '')
     if not v: return WHEN.get(k) or k.replace('_', ' ').capitalize()
     if k == 'clock': return f'At {v}, once a day'
     if k == 'after_s': return 'After 1 second' if v == '1' else f'After {v} seconds'
@@ -67,6 +67,7 @@ late = lambda r: 'stage:4' in r['trigger'] or r['speaker'] in SUMP | HALO or r['
 act4 = lambda r: 'stage:4' in r['trigger'] or r['step'] == 'news' and r['trigger'].startswith('after:') and r['trigger'][6:9] > 'M14'
 act3 = lambda r: not act4(r) and (r['speaker'] in HALO or r['step'] == 'office_after' or r['trigger'].startswith(('after:M1', 'since:M1', 'stage:3', 'quiet:')) or r['step'] == 'fare' and AFTER[r['speaker']] > 'M09')
 FOUND = {r['id'] for r in load('records.json')['records']}
+HUSHED = {r['id'] for r in load('records.json')['records'] for g in load('records.json')['groups'] if g['id'] == r['group'] and 'silent_after' in g}
 used = set(); scenes = []
 CHANGED = json.loads((R / 'review-site/script/changes.json').read_text(encoding='utf-8'))  # line ID: the wording last reviewed, empty if new
 SHOWN = {p.stem: json.loads(p.read_text(encoding='utf-8')).get('shown_as', {}) for p in (C / 'missions').glob('*.json')}  # subtitles hide some names for a whole mission

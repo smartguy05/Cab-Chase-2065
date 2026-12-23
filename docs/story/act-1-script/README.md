@@ -81,6 +81,6 @@ First draft: eight [records](../../gameplay/exploration-and-progress.md#line-9-r
 
 - **“The passengers” are people Dell saw every night.** Dell remembers small things about them. Nobody's seat is mentioned, because “Row six. By the window” belongs to mission 9.
 - **The four times on “The night” agree with the grid log:** lift off at 20:14:06, Dell's voice and the camera at 20:14:08, brakes at 20:14:10. Never write the word “four” on a record, or in Dell's lines about them.
-- **Every one has an innocent excuse,** so Dell can look away: a broken gauge, a bad memory, a crowd not looking up. Their first real doubt is still in mission 8.
-- **The note from the platform is not Marguerite's witness.** It is from somebody who was waiting for a tram. Nobody ever asked them, or collected the note. Hask was in the control room.
+- **Every one has an innocent excuse,** so Dell can look away: a broken gauge, a bad memory, a crowd not looking up. Their first real doubt is still in mission 8, and after it they stop making excuses and say nothing.
+- **The note from the platform is not Marguerite's witness.** It is from somebody who was only waiting for the next tram, and it says so. Nobody ever asked them, or collected the note. Hask was in the control room.
 - **Astrid learnt all eight chutes for Anders.** She tells Dell, and not him.

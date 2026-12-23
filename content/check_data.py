@@ -256,6 +256,7 @@ need(all(o in offences for o in tune['dialogue']['tick_quiet_while_hiding']), 'u
 for r in riders: need(len(set(have.get((r, 'ordinary'), []))) == 5, f'{r}: everyday lines are missing')
 need(sorted(have.get(('dell', 'record'), [])) == sorted(RECORD_ON), 'Dell needs exactly one line for each record, and another once the truth is known')
 for g in GROUPS.values(): need(g['appears_after'] in missions and sum(r['group'] == g['id'] for r in book['records']) == 4, f"records: {g['id']} needs four, and a mission to appear after")
+for g in GROUPS.values(): need('silent_after' not in g or g['appears_after'] < g['silent_after'] < g.get('known_after', ''), f"records: {g['id']} goes silent at the wrong time")
 for r in book['records']: need(r['group'] in GROUPS and r['name'].strip() and r['looks'].strip() and 0 < len(r['text']) <= 160 and not re.search(r'[*_#<>]', r['looks'] + r['text']), f"record {r['id']}: unknown group, empty, too long, or has marks in it")
 # Route lessons
 teach = load('lessons.json')['lessons']; ls = rows('script/lessons.csv')

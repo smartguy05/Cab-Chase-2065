@@ -9,6 +9,7 @@
   {
    "id": "night",
    "appears_after": "M04",
+   "silent_after": "M08",
    "known_after": "M10"
   }
  ],
@@ -46,7 +47,7 @@
    "group": "night",
    "name": "The cab recorder",
    "looks": "A typed page. The tram company recorded its pilots' voices, for training. The controls had a recorder of their own.",
-   "text": "20:13:38. Pilot: Evening, all. Next stop in two minutes. 20:14:08. Pilot: No. No, no. Come on. 20:14:10. Brakes. The rest cannot be played."
+   "text": "20:13:38. Pilot: Evening, all. Next stop in one minute. 20:14:08. Pilot: No. No, no. Come on. 20:14:10. Brakes. The rest cannot be played."
   },
   {
    "id": "gauge_log",
@@ -67,7 +68,7 @@
    "group": "night",
    "name": "A note from the platform",
    "looks": "The back of a timetable, handed in as lost property. The stamp says: not collected.",
-   "text": "Nobody has asked me, so I am writing it down. It dropped. Then I heard the brakes. I was standing quite still."
+   "text": "Nobody has asked me, so I am writing it down. I was only waiting for the next one. It dropped. Then I heard the brakes. I was standing quite still."
   }
  ]
 }
