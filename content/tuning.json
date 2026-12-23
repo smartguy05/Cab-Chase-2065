@@ -713,6 +713,7 @@
   }
  },
  "dialogue": {
+  "quiet_after_record_s": 8,
   "same_cause_s": 20,
   "tick_any_s": 6,
   "fare_any_s": 12,

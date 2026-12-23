@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "note": "Route lessons: short, optional, and never failed for good. Steps are the same as in a mission file. The other five are not written yet.",
+ "lessons": [
+  {
+   "id": "rubbish_chutes",
+   "code": "L01",
+   "title": "The Way Down",
+   "teacher": "astrid",
+   "opens_after": "M03",
+   "routes": "chute",
+   "no_heat": true,
+   "no_id": true,
+   "steps": [
+    {
+     "id": "call",
+     "type": "event"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "bingo_hall"
+    },
+    {
+     "id": "watch",
+     "type": "stop",
+     "place": "chute_07",
+     "hold_s": 8,
+     "must_play": [
+      "L01_ASTRID_007",
+      "L01_ASTRID_008"
+     ]
+    },
+    {
+     "id": "chute",
+     "type": "fall",
+     "any_of": [
+      "chute_07"
+     ]
+    },
+    {
+     "id": "to_club",
+     "type": "reach",
+     "place": "lantern_row_club"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "lantern_row_club"
+    }
+   ]
+  }
+ ]
+}

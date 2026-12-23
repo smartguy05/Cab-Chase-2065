@@ -81,6 +81,8 @@ Each important route appears in the story, then opens a short optional lesson of
 | **Gate Nine** | Mission 12 | Father Grin | The only legal way into the Halo, and how to bluff it |
 | **Service spine** | Mission 18 | Tobias Hask | Bottom to top with no police at all |
 
+**How a lesson works.** First draft, not tested. The teacher rings you, once the route has been in the story, and you can take it whenever you like. There is no fare, no Heat and no ID. If you wreck the cab you can start it again. The first is in `content/lessons.json`: Astrid on the rubbish chutes. She makes you hover over chute 7 until you have watched it shut and open, and only then lets you go in.
+
 Finishing a lesson gives experience and marks the route on the city map.
 
 ## Hidden things
@@ -110,7 +112,11 @@ Twenty pieces of evidence about the tram crash. They add to the main story for p
 | **The test** | Mission 10 | A test order, a schedule, an invoice for key 73 and its access codes, with the name torn off, an evacuation plan nobody used | Ascendant chose Line 9 because it was the cheapest route to lose |
 | **The warning** | Mission 14 | Three memos from Hask and one reply from Roe | They were told exactly what would happen |
 
-- Each can be read or heard again from the garage. Dell says a line about each one.
+- Each can be read again from the garage. Dell says a line about each one. The words on the records are only read, never spoken.
+- **Dell's line waits until they are alone** and nobody is chasing. Then everything else stays quiet for 8 seconds, so that Tick does not joke over it.
+- **The game never stops for a record.** It shows on that player's half of the screen, and goes into their case file.
+- **Dell does not work it out.** The times on “The night” records give it away to a player who compares them, and nobody in the game says so. Dell explains each one away until mission 10. If you find one after that, Dell has a different line, because they know.
+- The first eight are in `content/records.json`. The other twelve are [still to write](../story/act-2-script.md#still-to-write).
 - Any record you find gives the next one in its group, so the order always makes sense.
 - **Finding all 20** unlocks a scene where Dell reads the passengers' names at the Tramway Cross memorial, and changes a few lines in both [endings](../story/characters-and-story.md#the-two-endings).
 

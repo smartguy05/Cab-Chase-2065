@@ -1,0 +1,26 @@
+id,speaker,step,trigger,text,direction
+L01_ASTRID_001,astrid,call,start,This is Astrid Lindqvist. You have used a rubbish chute. That was luck. I am outside the bingo hall.,On the telephone. Flat
+L01_ASTRID_002,astrid,pickup,start,Anders is at home. I have given him something to count.,Shutting the door
+L01_DELL_001,dell,pickup,start,What's he counting?,Curious
+L01_ASTRID_003,astrid,pickup,start,Rice. We have an hour.,Entirely serious
+L01_ASTRID_004,astrid,watch,start,"Number seven. Last time you were busy. Stop here, and look down.",Precise
+L01_ASTRID_005,astrid,watch,start,"There are compactors. They open for five seconds, and shut for three.",Precise
+L01_DELL_002,dell,watch,start,I made it last time.,A little proud
+L01_ASTRID_006,astrid,watch,start,You guessed. You guessed well. Do not do it again.,"Flat, and it is nearly praise"
+L01_ASTRID_007,astrid,watch,compactor_shuts,Shut. Count to three. Do not be brave.,Under a heavy metal thud
+L01_ASTRID_008,astrid,watch,compactor_opens,"Open. You go as it opens, not when it has been open for a while.",Quick and exact
+L01_TICK_001,tick,chute,start,Destination: down. Category: rubbish. I have decided not to be offended.,"Prim, falling"
+L01_ASTRID_009,astrid,chute,after_s:4,Stay in the middle. The walls are for other people.,"Entirely calm, falling"
+L01_ASTRID_010,astrid,to_club,start,"The fast ones will not follow you down. They must go round, and round is a long way.",As if nothing had happened
+L01_ASTRID_011,astrid,to_club,start,It goes one way only. So count your passengers first.,Flat. It has happened
+L01_ASTRID_012,astrid,to_club,start,There are eight of them. Know where they all are before you need one.,Precise
+L01_DELL_003,dell,to_club,start,You learnt all eight?,Impressed
+L01_ASTRID_013,astrid,to_club,start,"In every plan I make, Anders drops something. So every plan I make ends near a chute.",Flat. This is how she says it
+L01_DELL_004,dell,to_club,start,Does he know that?,Gently
+L01_ASTRID_014,astrid,to_club,start,He thinks that I like rubbish.,"Flat, and very warm underneath"
+L01_ASTRID_015,astrid,dropoff,end,"I must go. He will have lost count by now, and he will not want to say so.",Already getting out
+L01_ASTRID_016,astrid,dropoff,end,"If anybody asks, we were at bingo.",Through the window
+L01_TICK_002,tick,dropoff,end,No fare. No receipt. I have written down “bingo”.,Pleased to be part of it
+L01_ASTRID_017,astrid,any,crash,That was shut. I did mention that it shuts.,Flat
+L01_ASTRID_018,astrid,any,missed_chute,You have flown past it. It will wait for you. The police would not.,Patient
+L01_ASTRID_019,astrid,fail,wrecked,The chute has won. Come back when you have a cab.,"Flat, brushing something off her sleeve"

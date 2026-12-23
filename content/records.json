@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "note": "Line 9 Records. The rules are in docs/gameplay/exploration-and-progress.md. Dell's lines are in script/common.csv, step record. The last three groups are not written yet.",
+ "groups": [
+  {
+   "id": "passengers",
+   "appears_after": "M01"
+  },
+  {
+   "id": "night",
+   "appears_after": "M04",
+   "known_after": "M10"
+  }
+ ],
+ "records": [
+  {
+   "id": "lunchbox",
+   "group": "passengers",
+   "name": "A lunchbox",
+   "looks": "A dented tin lunchbox. There is a note inside the lid, and its corners have been taped down again and again.",
+   "text": "Eat the crusts as well. I will check."
+  },
+  {
+   "id": "drawing",
+   "group": "passengers",
+   "name": "A child's drawing",
+   "looks": "Wax crayon, folded in four. A tram with a smile. The pilot has a hat, and seven fingers on each hand.",
+   "text": "For Gran, to look at on the way home."
+  },
+  {
+   "id": "badge",
+   "group": "passengers",
+   "name": "A work badge",
+   "looks": "A plastic badge, almost new. The name is in biro.",
+   "text": "Corin. Trainee. Please be patient with me."
+  },
+  {
+   "id": "last_message",
+   "group": "passengers",
+   "name": "A last message home",
+   "looks": "A cracked telephone. It has kept one message, sent at 20:13.",
+   "text": "On the tram. We're on time. We always are, with this one. Don't start without me."
+  },
+  {
+   "id": "recorder",
+   "group": "night",
+   "name": "The cab recorder",
+   "looks": "A typed page. The tram company recorded its pilots' voices, for training. The controls had a recorder of their own.",
+   "text": "20:13:38. Pilot: Evening, all. Next stop in two minutes. 20:14:08. Pilot: No. No, no. Come on. 20:14:10. Brakes. The rest cannot be played."
+  },
+  {
+   "id": "gauge_log",
+   "group": "night",
+   "name": "A lift gauge log",
+   "looks": "A strip of paper from the gauge room. The ink line is perfectly straight, and then it drops off the edge.",
+   "text": "20:14:05, normal. 20:14:06, nothing. In pencil: gauge faulty, order a new one."
+  },
+  {
+   "id": "platform_still",
+   "group": "night",
+   "name": "A platform camera still",
+   "looks": "A tram has dropped below its line, nose first. Its brake lamps are not lit. The people on the platform have not looked up yet.",
+   "text": "West platform. 20:14:08."
+  },
+  {
+   "id": "platform_note",
+   "group": "night",
+   "name": "A note from the platform",
+   "looks": "The back of a timetable, handed in as lost property. The stamp says: not collected.",
+   "text": "Nobody has asked me, so I am writing it down. It dropped. Then I heard the brakes. I was standing quite still."
+  }
+ ]
+}

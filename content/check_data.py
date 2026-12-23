@@ -186,13 +186,15 @@ QUIET = f"quiet:{radio['quiet_period']['from']}"
 AFTER_END = {'stage:4', *(f'stage:4:if:{o}' for o in ENDINGS.get('M18', ()))}
 ENDED = re.compile(r':stage:4(:if:(broadcast|trade))?$')  # on the end of any trigger: only after the ending
 LATER = {'stage:2', 'stage:3', QUIET} | AFTER_END | {f'since:{m}' for m in missions if m not in ACT1}  # radio lines that come in as the story goes on
+book = load('records.json'); GROUPS = {g['id']: g for g in book['groups']}  # Line 9 Records
+RECORD_ON = {r['id'] for r in book['records']} | {f"{r['id']}:since:{GROUPS[r['group']]['known_after']}" for r in book['records'] if 'known_after' in GROUPS[r['group']]}
 RULES = {  # part of the script: who may speak, which triggers
     'ident': (set(hosts), {'always'}), 'host': (set(hosts), {'any', 'morning', 'night', 'rain', 'fog', 'after_chase', 'clock:20:14'} | LATER),
     'news': (set(hosts), {f'after:{m}{x}' for m in missions for x in ('', *(f':{w}:{s}' for w in ('if', 'unless') for s in OPTIONAL.get(m, ())), *(f':if:{o}' for o in ENDINGS.get(m, ())))} | {f'event:{e}' for e in EVENTS}), 'traffic': (set(hosts), {f'{s}:{d}' for s in SITUATIONS for d in DIST}),
     'advert': (ads, {'stage:1'} | LATER), 'heat': ({'tick'}, offences),
     'id': ({'tick'}, {'gate', 'drone', 'camera', 'police_alongside', 'tip_off', 'flagged', 'made'}),
     'cab': ({'tick', 'dell'}, {f'health:{h}' for h in (75, 50, 25, 10)} | {'near_miss', 'hard_drop', 'paid', 'clean_ride', 'burned', 'light_on', 'light_off', 'free_flight', 'escaped', 'memorial', 'high_view', 'shade_first', 'fog'}),
-    'police': ({'foreman'}, {f'heat_level:{n}' for n in range(2, 6)} | {'search', 'search_lights', 'same_hiding_kind', 'search_end', 'roadblock', 'check_order', 'check_ok', 'caught'}),
+    'record': ({'dell'}, RECORD_ON), 'police': ({'foreman'}, {f'heat_level:{n}' for n in range(2, 6)} | {'search', 'search_lights', 'same_hiding_kind', 'search_end', 'roadblock', 'check_order', 'check_ok', 'caught'}),
     'office': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak'}),
     'office_after': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak', 'offer', 'offer_help', 'half_time', 'job_done'} | {f'offer:{j}' for j in J}),
     'garage': ({'ozzie'}, {'greet', 'repair_light', 'repair_heavy', 'repair_free', 'upgrade', 'paint', 'new_cab'} | {f"buy:{a['id']}" for a in acc} | {f'tip:{t}' for t in (*tune['police']['units'], 'searchlight')}),
@@ -252,6 +254,21 @@ for l in rows('script/common.csv') + rows('script/M02.csv'):
     if l['speaker'] == 'oriel' and l['trigger'] in ('crash', 'hard_drop', 'near_miss'): need(len(l['text'].split()) <= 8, f"{l['id']}: too long for a split-second moment")
 need(all(o in offences for o in tune['dialogue']['tick_quiet_while_hiding']), 'unknown offence in tick_quiet_while_hiding')
 for r in riders: need(len(set(have.get((r, 'ordinary'), []))) == 5, f'{r}: everyday lines are missing')
+need(sorted(have.get(('dell', 'record'), [])) == sorted(RECORD_ON), 'Dell needs exactly one line for each record, and another once the truth is known')
+for g in GROUPS.values(): need(g['appears_after'] in missions and sum(r['group'] == g['id'] for r in book['records']) == 4, f"records: {g['id']} needs four, and a mission to appear after")
+for r in book['records']: need(r['group'] in GROUPS and r['name'].strip() and r['looks'].strip() and 0 < len(r['text']) <= 160 and not re.search(r'[*_#<>]', r['looks'] + r['text']), f"record {r['id']}: unknown group, empty, too long, or has marks in it")
+# Route lessons
+teach = load('lessons.json')['lessons']; ls = rows('script/lessons.csv')
+for t in teach:
+    steps = {s['id']: s for s in t['steps']}; mine = [l for l in ls if l['id'].startswith(t['code'] + '_')]
+    need(f"lesson:{t['id']}" in DONE[t['opens_after']]['unlocks'], f"lesson {t['id']}: mission {t['opens_after']} does not open it"); need(len(steps) == len(t['steps']) and t['steps'][-1]['type'] == 'dropoff', f"lesson {t['id']}: repeated steps, or no drop-off")
+    for s in t['steps']:
+        need(s['type'] in STEPS and {*s.get('any_of', []), *([s['place']] if 'place' in s else [])} <= PL, f"lesson {t['id']} {s['id']}: unknown step type or place")
+        need(all(any(l['id'] == w and l['step'] == s['id'] for l in mine) for w in s.get('must_play', [])), f"lesson {t['id']} {s['id']}: a line that must play is missing")
+    for l in mine:
+        count += 1; need(l['id'] not in seen, f"line {l['id']} is used twice"); seen.add(l['id'])
+        need(l['step'] in [*steps, 'any', 'fail'] and (TRIGGERS.fullmatch(l['trigger']) or l['trigger'] in ('compactor_shuts', 'compactor_opens')) and l['speaker'] in {t['teacher'], 'dell', 'tick'} and l['text'].strip() and l['direction'].strip() and len(l['text']) <= 160, f"{l['id']}: wrong step, trigger or speaker, or empty, or too long")
+need(len(ls) == sum(l['id'][:3] in {t['code'] for t in teach} for l in ls), 'a lesson line belongs to no lesson')
 need({v for v, k in have if k == 'gps'} == GPS_VOICES, 'a GPS voice is missing')
 need(len({tuple(sorted(have[v, 'gps'])) for v in GPS_VOICES if (v, 'gps') in have}) == 1, 'GPS voices do not all have the same lines')
 need(all(i in seen for i in radio['replay_in_garage']), 'a garage bulletin does not exist')
@@ -284,10 +301,10 @@ for m in ACT1:
             if isinstance(v, dict) and 'what' in v: want.add(f"spawn:{v['what']}")
 shut = {s['host'] for s in radio['stations'] if not s['ready']}  # stations nobody can hear in Act 1
 later = {i for i, j in J.items() if j['opens_after'] not in ACT1}; said = {}
-for n in (*ACT1, 'jobs', 'common', 'passengers', 'radio', 'gps', 'gps_numbers'):
+for n in (*ACT1, 'jobs', 'common', 'lessons', 'passengers', 'radio', 'gps', 'gps_numbers'):
     for l in rows(f'script/{n}.csv'):
         if (n != 'jobs' or l['id'][:3] not in later) and 'stage:4' not in l['trigger'] and ':if:broadcast' not in l['trigger'] and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
-          and l['step'] != 'office_after' and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
+          and not (l['step'] == 'record' and ':since:' in l['trigger']) and not (n == 'lessons' and next(t['opens_after'] for t in teach if t['code'] == l['id'][:3]) not in ACT1) and l['step'] != 'office_after' and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
 numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():
     want.add(f'speaker:{v}'); n = n + numbers if v in GPS_VOICES else n * len(dell['voices']) if v == 'dell' else n

@@ -8,6 +8,8 @@ The numbers, words and places the game reads. Made in phase 1. How each file is 
 | `map/` | First draft. See the [city map](../docs/world/city-map.md), including the [freight ways](../docs/world/city-map.md#freight-ways) for giants |
 | `missions/`, `script/` | First draft of all 18 missions, and scripts for all of them. See [Act 1](../docs/story/missions/act-1.md), [Act 2](../docs/story/missions/act-2.md), [Act 3](../docs/story/missions/act-3.md) and [Act 4 missions](../docs/story/missions/act-4.md), and the [Act 2](../docs/story/act-2-script.md), [Act 3](../docs/story/act-3-script.md) and [Act 4 scripts](../docs/story/act-4-script.md) |
 | `jobs.json`, `script/jobs.csv` | First draft. See [side jobs](../docs/story/side-jobs.md) |
+| `lessons.json`, `script/lessons.csv` | First draft of one lesson of six. See [route lessons](../docs/gameplay/exploration-and-progress.md#route-lessons) |
+| `records.json` | First draft of eight of the twenty [Line 9 Records](../docs/gameplay/exploration-and-progress.md#line-9-records) |
 | `billboards.json` | First draft. Businesses that advertise only on [billboards](../docs/world/city.md). The rest are in `radio.json` |
 | `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | First draft for Act 1, plus the news for Act 2. See the [Act 1 script](../docs/story/act-1-script/README.md) |
 | `dell.json` | First draft. Dell's looks and voices. See [new game](../docs/gameplay/screens.md#starting-a-new-game) |

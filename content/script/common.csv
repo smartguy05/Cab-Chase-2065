@@ -309,3 +309,15 @@ ANY_NANA_030,nana,office_after,job_done,Everybody's where they should be. Thank 
 ANY_DELL_012,dell,cab,free_flight:stage:4:if:trade,Four hundred people in the morning. Nobody at all now. I like both.,"To themself. At peace, nearly"
 ANY_NANA_031,nana,office_after,board_open:stage:4:if:trade,"It's on the board. Where from, and where to.","Plain. She used to add who for, and why"
 ANY_NANA_032,nana,office,bad_streak:stage:4:if:broadcast,"Come in. Sit down. There's soup. Now, what happened?",Very gentle. She used to say that she was not asking
+ANY_DELL_013,dell,record,lunchbox,"He used to offer me half, at the end of the line. I always said I'd eaten.",Quiet. Not as dry as they meant it to be
+ANY_DELL_014,dell,record,drawing,That's me in the hat. I'd know those fingers anywhere.,Dry. It nearly works
+ANY_DELL_015,dell,record,badge,First night in the job. Asked me if the badge was straight. I said it was. It wasn't.,"Fond, and then not able to go on"
+ANY_DELL_016,dell,record,last_message,We were on time.,After a long silence
+ANY_DELL_017,dell,record,recorder,I don't remember saying anything.,Uneasy. They put it away
+ANY_DELL_018,dell,record,gauge_log,The gauge was broken. It says so.,Too quickly
+ANY_DELL_019,dell,record,platform_still,Look at them all. Nobody's looked up yet.,Looking anywhere but at the tram
+ANY_DELL_020,dell,record,platform_note,People remember things in the wrong order. I do.,Too quickly
+ANY_DELL_021,dell,record,recorder:since:M10,I said no before I touched the brakes. I'd forgotten that.,"Slowly, reading it again"
+ANY_DELL_022,dell,record,gauge_log:since:M10,There was never anything wrong with that gauge.,Level
+ANY_DELL_023,dell,record,platform_still:since:M10,The brake lamps are dark. Anybody could have seen that.,Quiet anger
+ANY_DELL_024,dell,record,platform_note:since:M10,Somebody wrote it down. It's been in a drawer for six years.,"Quiet. Grateful, and too late"

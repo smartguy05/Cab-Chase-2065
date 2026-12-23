@@ -20,7 +20,7 @@ WHEN = dict(start='At the start', end='At the end', leaves_lane='You leave the l
     rain='In the rain', fog='In fog', after_chase='After you are chased', no_lights='Flying without lights (never while hiding)', leave_lane='Leaving the lane', speeding='Speeding', against_traffic='Flying against traffic', hit_vehicle='Hitting a vehicle', hit_property='Hitting a building', restricted_airspace='Entering private airspace',
     ignore_stop='Ignoring an order to stop', hit_police='Hitting a police vehicle', gate='Scanned at a gate', drone='Seen by a drone', camera='Seen by a camera', police_alongside='Police look inside', tip_off='A bystander tips off the police', made='Passenger identified',
     near_miss='A near miss', paid='You get paid', clean_ride='A perfect ride', burned='Police know this cab', light_on='Roof light on', light_off='Roof light off', free_flight='Flying with nobody aboard', escaped='You get away', memorial='Near the Line 9 memorial', high_view='Looking down from high up',
-    shade_first='First time in the Shade', search='Police lose sight of you', search_lights='Searchlights come on', same_hiding_kind='You hide the same way again', search_end='The search ends', roadblock='A roadblock goes up', check_order='Ordering a police check', caught='You get caught',
+    compactor_shuts='The compactor shuts', compactor_opens='The compactor opens', shade_first='First time in the Shade', search='Police lose sight of you', search_lights='Searchlights come on', same_hiding_kind='You hide the same way again', search_end='The search ends', roadblock='A roadblock goes up', check_order='Ordering a police check', caught='You get caught',
     ordinary_done='After an ordinary passenger', offer_waiting='A job is waiting', board_open='You open the job board', low_money='You are short of money', rank_up='You gain a rank', bad_streak='Several bad jobs in a row', greet='Hello', repair_light='A small repair', repair_heavy='A big repair',
     repair_free='A free repair', upgrade='Fitting an upgrade', paint='New paint', new_cab='Buying a cab', chase='Being chased', mood_low='Unhappy passenger', mood_high='Happy passenger', arrived='Arriving', hail='Getting in', quirk='Their habit',
     off_route='You leave the route', woken='Benny wakes up, only if he fainted', check_stop='You stop at the check', dead_zone_near='A dead zone is ahead', refused='You fly on without helping', shaken_off='You shake the metal off', exploded='The crate explodes', race_lost='You lose the race', missed_ring='You miss a ring', rival_ahead='Tolliver is far ahead', rival_behind='Tolliver falls behind', rival_dead_zone='Tolliver hits the dead zone', fainted='Benny faints',
@@ -28,6 +28,7 @@ WHEN = dict(start='At the start', end='At the end', leaves_lane='You leave the l
 TRAFFIC = dict(roadblock='Roadblock', jam='Traffic jam', fog='Fog', your_chase='Your own chase')
 def when(t):
     k, _, v = t.partition(':')
+    if k in FOUND: return 'If you find it after mission 10' if v else 'When you find it'
     if not v: return WHEN.get(k) or k.replace('_', ' ').capitalize()
     if k == 'clock': return f'At {v}, once a day'
     if k == 'after_s': return 'After 1 second' if v == '1' else f'After {v} seconds'
@@ -65,6 +66,7 @@ HALO = {s['host'] for s in load('radio.json')['stations'] if s['layer'] == 'halo
 late = lambda r: 'stage:4' in r['trigger'] or r['speaker'] in SUMP | HALO or r['step'] == 'office_after' or r['trigger'][:6] in ('stage:', 'quiet:') and r['trigger'] != 'stage:1' or r['trigger'].startswith('since:') or r['step'] == 'news' and r['trigger'][6:] > 'M04' or r['step'] == 'fare' and AFTER[r['speaker']] > 'M04'  # belongs to Act 2
 act4 = lambda r: 'stage:4' in r['trigger'] or r['step'] == 'news' and r['trigger'].startswith('after:') and r['trigger'][6:9] > 'M14'
 act3 = lambda r: not act4(r) and (r['speaker'] in HALO or r['step'] == 'office_after' or r['trigger'].startswith(('after:M1', 'since:M1', 'stage:3', 'quiet:')) or r['step'] == 'fare' and AFTER[r['speaker']] > 'M09')
+FOUND = {r['id'] for r in load('records.json')['records']}
 used = set(); scenes = []
 CHANGED = json.loads((R / 'review-site/script/changes.json').read_text(encoding='utf-8'))  # line ID: the wording last reviewed, empty if new
 SHOWN = {p.stem: json.loads(p.read_text(encoding='utf-8')).get('shown_as', {}) for p in (C / 'missions').glob('*.json')}  # subtitles hide some names for a whole mission
@@ -105,7 +107,12 @@ def cab(rs, *a): return [r for r in rs if r['trigger'] in a]
 scene('tick-heat', 'Everyday lines', 'Tick on Heat', 'What the meter says when you break the law. You will hear these most.', [(when(k), '', v) for k, v in by(pick('tick', 'heat'), 'trigger').items()])
 scene('tick-id', 'Everyday lines', 'Tick on ID', 'When police find out who is in the back.', [(when(k), '', v) for k, v in by(pick('tick', 'id'), 'trigger').items()])
 scene('tick-cab', 'Everyday lines', 'Tick on the cab', 'Damage, near misses and money.', [('In the cab', '', pick('tick', 'cab'))])
-scene('dell', 'Everyday lines', 'Dell alone', 'Things Dell says to themself.', [('In the cab', '', pick('dell'))])
+scene('dell', 'Everyday lines', 'Dell alone', 'Things Dell says to themself.', [('In the cab', '', pick('dell', 'cab'))])
+book = load('records.json'); RECS = []
+scene('records', 'Hidden things', 'Line 9 Records', 'Two groups of four, found in this order. “The passengers” can be found from the start of Act 1, and “The night” after mission 4. Dell must not work it out before mission 10, so read the times yourself.', [(r['name'], '', [x for x in pick('dell', 'record') if x['trigger'].split(':')[0] == r['id']]) for r in book['records']])
+for r, b in zip(book['records'], scenes[-1]['blocks']):
+    i = f"REC_{r['id'].upper()}"; RECS.append(i); used.add(i); b['lines'].insert(0, [i, 'What it says', 'You find it', r['text'], r['looks']] + ([CHANGED[i]] if i in CHANGED else []))
+scene('lesson-chutes', 'Side jobs', 'Lesson: The Way Down', 'Astrid teaches the rubbish chutes. Optional, about two minutes, after mission 3.', [(h, '', [r for r in rows('lessons') if r['id'].startswith('L01') and r['step'] == s]) for s, h in dict(call='She rings', pickup='Outside the bingo hall', watch='Hovering over chute 7', chute='Going down', to_club='To the Paper Tiger', dropoff='Drop-off', any='At any time', fail='If it goes wrong').items()])
 scene('foreman', 'Everyday lines', 'The Foreman', 'Police radio. Always polite.', [('Police radio', '', pick('foreman'))])
 scene('nana', 'Everyday lines', 'Nana at the office', '', [('Between jobs', '', pick('nana'))])
 scene('ozzie', 'Everyday lines', 'Ozzie’s garage', '', [('Chat and repairs', '', [r for r in pick('ozzie') if ':' not in r['trigger']]), ('Selling accessories', '', [r for r in pick('ozzie') if r['trigger'].startswith('buy')]), ('Tips about the police', '', [r for r in pick('ozzie') if r['trigger'].startswith('tip')])])
@@ -179,7 +186,7 @@ scene('hosts-4', 'Radio', 'Hosts after the ending', 'These play in free flight, 
 scene('jobs-end', 'Everyday lines', 'Side jobs after the ending', 'The Other Duchess, The Minister and Taking the Rubbish Out stop, and these replace them.', [job(t) for t in jobs['templates'] if t['opens_after'] == 'M18'])
 scene('everyday-4', 'Everyday lines', 'Dell and Nana after the ending', 'These replace older lines that would no longer be true.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act4(r)], 'speaker').items()])
 act4_scenes = scenes
-every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)}
+every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)} | set(RECS)
 assert used == every and len(every) == sum(len(b['lines']) for s in act1 + act2 + act3_scenes + act4_scenes for b in s['blocks']), every ^ used
 H = R / 'review-site/script'; [(H / d).mkdir(exist_ok=True) for d in ('act-2', 'act-3', 'act-4')]
 for path, ss in ((H, act1), (H / 'act-2', act2), (H / 'act-3', act3_scenes), (H / 'act-4', act4_scenes)):

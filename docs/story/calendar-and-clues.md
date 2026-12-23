@@ -46,6 +46,7 @@ The flicker grows by one second a week, so it works as the story's clock.
 These matter as much. Check them before anyone speaks.
 
 - **Nana** did not know which door key 73 opened, until she saw it in the paper the morning after Line 9 fell. She has feared since then that it mattered, and the inquiry let her hope not. She is sure from mission 10, when Wren reads out the number. She hears Hask's name over the radio in mission 11. She first hears what the Cut is in mission 12, over the radio.
+- **Dell** may find “The night” records from mission 4, and does not add them up. See [why](act-1-script/README.md#line-9-records-and-astrids-lesson).
 - **Varga** believes there was no witness, until mission 8. After that she doubts the file, but has not read the real one. In mission 13 she learns that somebody knew about the blackout at lunchtime.
 - **Marguerite** knows a man was to be silenced, and not what he saw.
 - **Father Grin** has the word "Cut", what Pell confessed, and no name until mission 12. He does not tell anyone.

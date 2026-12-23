@@ -80,6 +80,8 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/fares.json` | Quirk, assist, mood multipliers, voice. Fares, the help and ordinary passengers |
 | `content/missions/M03.json` | One for each mission |
 | `content/jobs.json` | Side job templates |
+| `content/lessons.json` | Route lessons, with steps like a mission |
+| `content/records.json` | Line 9 Records: what each looks like, and the words on it |
 | `content/script/*.csv` | Every spoken line |
 | `content/radio.json` | Stations, ranges, playlists, when each news piece plays |
 | `content/dell.json` | The looks and voices a player can choose for Dell |
@@ -225,6 +227,10 @@ Triggers added for Act 2:
 | `fall:1`, `missed_ring`, `fainted` | The first fall of a race, a ring you missed, or a passenger at 0 mood |
 | `woken` | A passenger who fainted comes round. Plays before the step's `start` lines |
 | `rival_ahead`, `rival_behind`, `rival_dead_zone`, `race_lost` | The rival is far enough ahead to show off, falls behind, enters a dead zone, or finishes first |
+
+**Lessons:** lines are in `script/lessons.csv`, and `code` in `lessons.json` starts their IDs. `compactor_shuts` and `compactor_opens` wait until the `start` lines have finished, then play the next time it happens.
+
+**Records:** Dell's lines are in `common.csv` with the step `record`. The trigger is the record's ID, and `:since:M10` replaces it after that mission. `known_after` in `records.json` says which groups need both.
 
 **Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. News can depend on what the player did: `after:M06:if:help_2`, `after:M06:unless:help_2`, or `event:plate_posted` for the first break after it happens. Adverts and host lines can wait for the story: `stage:2` plays during that stage of `advert_stages`, and `since:M09` plays from the end of that mission until the stage changes. `quiet:M13` plays only during `quiet_period` in `content/radio.json`, when nothing else but its `plays` list may be heard. Nana's `office_after` lines replace her `office` lines and everything she says in side jobs, from the mission in `nana_after` in `content/tuning.json`. A station with `on_air_from` cannot be heard before that mission. In side jobs, `start:if:plate_posted` and `start:unless:plate_posted` depend on what the player has done, and each plays once in a save. `start:if:broadcast` and `start:if:trade` depend on the ending, and can play again. `stage:4` is after the ending, and `stage:4:if:broadcast` or `stage:4:if:trade` needs that ending. On the end of another trigger, as in `jam:slant:stage:4` or `free_flight:stage:4:if:trade`, it means the same thing. `stops_playing` in `content/radio.json` lists the older lines, on the radio or anywhere else, that would no longer be true, and when each one stops. A new stage's adverts replace the old ones, but its host lines are added to those marked `any`. Names in subtitles come from `subtitle_names` in `content/fares.json`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
 
