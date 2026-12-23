@@ -83,7 +83,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/lessons.json` | Route lessons, with steps like a mission |
 | `content/records.json` | Line 9 Records: what each looks like, and the words on it |
 | `content/script/*.csv` | Every spoken line |
-| `content/radio.json` | Stations, ranges, playlists, when each news piece plays |
+| `content/radio.json` | Stations, ranges, playlists, when each news piece plays, and host lines that play only `before` or `after` one song (`beside_songs`) |
 | `content/dell.json` | The looks and voices a player can choose for Dell |
 | `content/music.json` | Every piece of music and the prompt that makes it |
 | `content/map/districts.json` | Position and size of each district |

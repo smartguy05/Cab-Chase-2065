@@ -35,7 +35,7 @@ Counts for the building kits, shop signs, materials and menu icons are guesses u
 
 ## Music
 
-The prompts for all 51 tracks are in `content/music.json`: every song, jingle and loop, plus one Halo Classical song for the music test. Use the music prompt page, kept in `review-site/music/`, which words each prompt for the tool you choose. After changing a prompt, run `python3 review-site/music/build.py` and publish the page again. Nothing has been generated or heard yet.
+The prompts for all 51 tracks are in `content/music.json`, with 27 more marked `later` that Act 1 does not need: every song, jingle and loop, plus one Halo Classical song for the music test. Use the music prompt page, kept in `review-site/music/`, which words each prompt for the tool you choose. After changing a prompt, run `python3 review-site/music/build.py` and publish the page again. Nothing has been generated or heard yet.
 
 ## Traffic: the twelve kinds
 

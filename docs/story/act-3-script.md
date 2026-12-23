@@ -74,6 +74,7 @@ Her old everyday lines would undo the memorial, so 18 new ones replace them, and
 | **After the ending** | She goes downstairs, and answers the letter | They ask somebody's name |
 
 - **Nobody in the Halo knows about the Cut.** They are told small, odd things, and repeat them.
+- **Their [song prompts](../audio/radio-voice-and-sound.md#making-the-music)** are written.
 - **The Terrace reads the traffic** for Crown Terrace and the Aviary.
 - **The letters** come in three lines, and each makes sense without the others.
 - **Twelve of these lines stop at the ending,** eleven in both and one after a broadcast. Two are roadblocks, because the Halo has none by then. They are in `stops_playing` in `content/radio.json`.
@@ -103,7 +104,3 @@ First draft. Father Grin's [lesson](../gameplay/exploration-and-progress.md#rout
 
 - **The invoice for key 73 has two lines for Dell.** Until mission 14 they do not know whose name was torn off.
 - **No record mentions the Cut,** because these papers are six years old.
-
-## Still to write
-
-- **Songs for the Halo's two stations.**

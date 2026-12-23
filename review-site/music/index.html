@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Act 1 music prompts</title>
-<meta name="claude:search" content="Ready-to-copy prompts for every song, jingle and piece of background music in Act 1 of the game Cab Chase 2165. Choose a music tool and each prompt is worded for it. Copy a prompt, mark the track made, picked or needing a change, and add notes. Yellow and plum, text led. Also a prompt library or music production checklist.">
+<html lang="en"><head><meta charset="utf-8"><title>Music prompts</title>
+<meta name="claude:search" content="Ready-to-copy prompts for every song, jingle and piece of background music in the game Cab Chase 2165. Choose a music tool and each prompt is worded for it. Copy a prompt, mark the track made, picked or needing a change, and add notes. Yellow and plum, text led. Also a prompt library or music production checklist.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Figtree:ital,wght@0,400;0,600;0,800;1,400&display=swap">
 <style>
@@ -47,10 +47,10 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 .toolpick span{display:grid;place-items:center;min-height:46px;padding:6px 18px;border-radius:8px;border:1.5px solid var(--soft);background:var(--card);font-weight:600;font-size:16px}.toolpick input:checked+span{background:var(--sign);color:var(--plum);border-color:var(--plum)}.toolpick input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}.toolpick p{flex-basis:100%;margin:2px 0 0;font-size:15px;color:var(--soft);max-width:70ch}
 .box{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px 14px}.box div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;font-size:15px}.box pre{font:16px/1.5 Figtree,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;max-width:75ch}
 </style></head><body>
-<header><div><div><h1>Act 1 music prompts</h1><p>Pick your tool, copy a prompt, and make a few tries. Mark the track when you have one you like.</p></div>
+<header><div><div><h1>Music prompts</h1><p>Pick your tool, copy a prompt, and make a few tries. Mark the track when you have one you like.</p></div>
 <div id="meter"><b id="done">0</b> <span id="of">done</span><div class="bar"><i id="fill"></i></div></div></div></header>
 <main><nav id="nav" aria-label="Groups of tracks"></nav>
-<section><div class="tools"><label class="pick">Group<select id="part"></select></label><label>Search<input id="find" type="search" autocomplete="off"></label><label>Words<select id="kind"><option value="">With or without</option><option value="sung">With words</option><option value="plain">No words</option></select></label><label>Show<select id="show"><option value="">Everything</option><option value="none">Not started</option><option value="started">Made</option><option value="done">Picked</option><option value="cut">Change the prompt</option><option value="note">With a note</option></select></label></div>
+<section><div class="tools"><label class="pick">Group<select id="part"></select></label><label>Search<input id="find" type="search" autocomplete="off"></label><label>When<select id="when"><option value="">Whole game</option><option value="now">Needed for Act 1</option><option value="later">Acts 2 and 3</option></select></label><label>Words<select id="kind"><option value="">With or without</option><option value="sung">With words</option><option value="plain">No words</option></select></label><label>Show<select id="show"><option value="">Everything</option><option value="none">Not started</option><option value="started">Made</option><option value="done">Picked</option><option value="cut">Change the prompt</option><option value="note">With a note</option></select></label></div>
 <fieldset class="toolpick"><legend>Which tool are you using?</legend><label><input type="radio" name="tool" value="google" id="tool-google"><span>Google Lyria</span></label><label><input type="radio" name="tool" value="eleven" id="tool-eleven"><span>ElevenLabs</span></label><label><input type="radio" name="tool" value="suno" id="tool-suno"><span>Suno</span></label><label><input type="radio" name="tool" value="ace" id="tool-ace"><span>ACE-Step</span></label><p id="tip"></p></fieldset>
 <div class="opts"><label><input type="checkbox" id="one"> One at a time</label><label><input type="checkbox" id="hide"> Hide picked tracks</label></div>
 <div id="list"><p>Loading the list…</p></div></section></main>
@@ -85,9 +85,9 @@ ${l.boxes[opt.tool].map(([h,t],i)=>`<div class="box"><div><span>${esc(h)}</span>
 <div class="edit" ${open(l.id)?'':'hidden'}><label>Your note<textarea id="n-${l.id}" data-f="note">${esc(N[l.id]?.note)}</textarea></label></div>`};
 const row=l=>`<article class="l" tabindex="-1" id="l-${l.id}" data-id="${l.id}" data-m="${st(l.id)}">${inner(l)}</article>`;
 const redraw=id=>{const e=$('l-'+id);if(e){e.innerHTML=inner(L[id]);e.dataset.m=st(id)}};
-const F=['find','kind','show'];
-const hit=l=>{const q=$('find').value.trim().toLowerCase(),k=$('kind').value,s=$('show').value,m=st(l.id);
- return(!q||[l.name,l.used_in,l.id,l.s.title,l.boxes.google[0][1]].join(' ').toLowerCase().includes(q))&&(!k||(k==='sung')===l.sung)&&(!s||(s==='none'?!m:s==='note'?N[l.id]?.note:m===s))};
+const F=['find','when','kind','show'];
+const hit=l=>{const q=$('find').value.trim().toLowerCase(),k=$('kind').value,w=$('when').value,s=$('show').value,m=st(l.id);
+ return(!q||[l.name,l.used_in,l.id,l.s.title,l.boxes.google[0][1]].join(' ').toLowerCase().includes(q))&&(!k||(k==='sung')===l.sung)&&(!w||(w==='later')===l.later)&&(!s||(s==='none'?!m:s==='note'?N[l.id]?.note:m===s))};
 const solo=(all,s,wide)=>{shown=all;let i=all.findIndex(l=>l.id===at);if(i<0&&at!=='end')i=all.findIndex(l=>!over(l.id));const nx=!wide&&P[P.indexOf(s)+1],l=all[i];
  if(!l){at='end';return`<div class="solo"><h3 style="margin:0">${all.length?'✓ You reached the end of this list':'✓ Nothing left here'}</h3><div class="end">${all.length?'<button class="btn" data-a="again">Start of this list</button>':''}${nx?`<button class="btn go" data-a="next">Next: ${esc(nx.title)}</button>`:''}</div></div>`}
  at=l.id;return`<div class="m">Number ${i+1} of ${all.length}</div><div class="bar"><i style="width:${(i+1)/all.length*100}%"></i></div><div class="solo">${row(l)}</div><div class="end">${i?'<button class="btn" data-a="back">Back</button>':''}<button class="btn go" data-a="skip">Next one</button></div>`};
@@ -116,7 +116,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==cur)
 const text=()=>{const o=[];for(const s of P){const a=[],pn=N['part-'+s.id]?.note;if(pn)a.push('Whole group: '+pn);
   for(const l of s.items){const n=N[l.id];if(!empty(n))a.push(`- ${l.id} (${l.name})${n.mark?': '+{started:'MADE',done:'PICKED',cut:'CHANGE THE PROMPT'}[n.mark]:''}${n.note?`\n  Note: ${n.note}`:''}`)}
   if(a.length)o.push(`## ${s.title}\n${a.join('\n')}`)}
- return`# Act 1 music notes\n\n${o.join('\n\n')||'Nothing marked yet.'}\n`};
+ return`# Music notes\n\n${o.join('\n\n')||'Nothing marked yet.'}\n`};
 const copy=async()=>{$('out').value=text();if(!$('dlg').open)$('dlg').showModal();try{await navigator.clipboard.writeText($('out').value);$('dmsg').textContent='Copied. Paste it into the chat.'}catch{$('dmsg').textContent='Select the text below and copy it.';$('out').select()}};
 $('copy').addEventListener('click',copy);$('again').addEventListener('click',copy);$('close').addEventListener('click',()=>$('dlg').close());
 const sync=async()=>{say();db=await(window.claude?.use?.('db')??null);if(!db){say();return}

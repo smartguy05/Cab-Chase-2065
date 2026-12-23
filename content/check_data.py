@@ -319,13 +319,14 @@ need(piece.get('person_dell_looks') == piece.get('still_s01_2') == len(dell['loo
 music = load('music.json'); tracks = {t['id']: t for t in music['tracks']}
 need(len(tracks) == len(music['tracks']) and set(music['test']) <= set(tracks), 'music: repeated track, or an unknown one in the test')
 for t in tracks.values():
-    need(re.fullmatch(r'mus(_[a-z0-9]+)+', t['id']) and t['asset'] in piece, f"{t['id']}: bad ID or asset")
+    need(re.fullmatch(r'mus(_[a-z0-9]+)+', t['id']) and (t.get('later') or t['asset'] in piece), f"{t['id']}: bad ID or asset")
     need(10 <= t['seconds'] <= 600 and 30 <= t['bpm'] <= 300 and re.fullmatch(r'[A-G]( flat| sharp)? (major|minor)', t['key']), f"{t['id']}: length, speed or key is out of range")
     need(t['style'].strip() and (not t['lyrics'] or t['lyrics'].startswith('[')), f"{t['id']}: no style, or lyrics without a section tag")
 for a in assets:
-    if a['kind'] == 'song' and a['id'] != 'song_test': need(sum(t['asset'] == a['id'] for t in tracks.values()) == int(a['count']), f"asset list: {a['id']} should match the prompts in music.json")
+    if a['kind'] == 'song' and a['id'] != 'song_test': need(sum(t['asset'] == a['id'] and not t.get('later') for t in tracks.values()) == int(a['count']), f"asset list: {a['id']} should match the prompts in music.json")
 need(any(l['text'].split(',')[:3] == re.split(r',|\n', tracks['mus_lull_solo']['lyrics'].split('\n', 1)[1])[:3] for l in rows('script/M04.csv') if l['id'] == 'M04_BIG_LULL_003'), "Big Lull's song does not match the script")
-for s in radio['stations']: need(set(s['songs']) <= set(tracks) and (not s['ready'] or len(s['songs']) >= 6), f"{s['id']}: unknown song, or fewer than 6")
+for s in radio['stations']: need(set(s['songs']) <= set(tracks) and len(s['songs']) >= 6, f"{s['id']}: unknown song, or fewer than 6")
+for b in radio['beside_songs']: need(any(l['id'] == b['line'] and any(s['host'] == l['speaker'] and (b.get('before') or b.get('after')) in s['songs'] for s in radio['stations']) for l in rows('script/radio.csv')), f"{b['line']}: no such line, or its station does not play that song")
 for w in sorted(want - covered): bad.append(f'asset list: nothing covers {w}')
 print(f'{len(assets)} rows in the asset list, {len(tracks)} music prompts')
 print(f"{len(J)} side jobs")

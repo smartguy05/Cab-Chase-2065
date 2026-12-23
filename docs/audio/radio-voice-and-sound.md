@@ -92,8 +92,12 @@ That is 170 short pieces, before the extras. The first 66 average about 6 second
 
 **Plan:** make the same three songs with Suno, Lyria and ACE-Step, one each for Noodle Heights 88, Lantern Bass and Halo Classical. Pick the winner by ear. Different stations can use different tools, which would also help them sound different.
 
-**The prompts** for Act 1 are in `content/music.json`: 51 tracks, each with a style, speed, key, length and any words. The music prompt page in `review-site/music/` words them for each tool. They name no real artists or songs. First draft, not tried in any tool.
+**The prompts** are in `content/music.json`: 78 tracks, 51 for Act 1 and 27 for the four stations that open later, each with a style, speed, key, length and any words. The music prompt page in `review-site/music/` words them for each tool. They name no real artists or songs. First draft, not tried in any tool.
 
+- **Every station has six songs.** Halo Classical's first is the one from the music test.
+- **Some host lines belong beside one song,** such as "That was a piece for strings". They play only just before or after it. The pairs are `beside_songs` in `content/radio.json`.
+- **Old World Radio's songs never joke about the city.** They were recorded before it existed, and that is the joke. One of them names the place where [mission 18's door](../story/missions/act-4.md) is, and nobody mentions it.
+- **The Drip has no electrical hum,** because a hum that stops is a warning in mission 13.
 - **Singers are not characters.** If a singing voice sounds like somebody in the cast, make another. The one exception is Big Lull, who should sound like himself.
 - **Tramline never plays a song about falling.** Its host says so.
 - **No sirens or alarms in any song,** so nobody mistakes the radio for the police.

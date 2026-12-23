@@ -83,7 +83,7 @@ First draft. The five stations with hosts get 36 new lines, added to the Act 1 o
 - **The Tramline host hides the card they were sent to read.** This prepares for Act 3, when they stop reading the script.
 - **No line depends on something you may have skipped,** such as helping people in mission 6.
 
-**The two Sump stations** are written too, with 11 lines for Old World Radio and 12 for the Drip, because the Sump opens in mission 7. They stay off the air until then, even though the Shade is low enough to hear them, and they still need songs.
+**The two Sump stations** are written too, with 11 lines for Old World Radio and 12 for the Drip, because the Sump opens in mission 7. They stay off the air until then, even though the Shade is low enough to hear them. Their [song prompts](../audio/radio-voice-and-sound.md#making-the-music) are written.
 
 | Station | The joke | Underneath it |
 |---|---|---|
@@ -98,7 +98,3 @@ First draft. Three [lessons](../gameplay/exploration-and-progress.md#route-lesso
 
 - **Dell says what they see on a record, and never what it proves.** Varga tells them the evidence was changed in mission 16.
 - **Each lesson says why the route matters to its teacher.** Sixpence was once kept in a box. Dr. Sorrel hides patients. Ozzie knows how near the bottom is.
-
-## Still to write
-
-- **Songs for the Sump's two stations.**

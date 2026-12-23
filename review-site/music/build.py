@@ -6,7 +6,12 @@ PARTS = [('Music test', 'Make these three in each tool, then pick a winner by ea
     ('Ledger FM', 'Clean electronic. No words.', 'song_ledger-fm'), ('Adstream', 'Techno made from jingles. Each one is an advert.', 'song_adstream'),
     ('Lantern Bass', 'Heavy club music, no words. The sixth song is in the music test.', 'song_lantern-bass'), ('Radio Understory', 'Dub and hip-hop. Three with words, three without.', 'song_radio-understory'),
     ('Jingles', 'Six stations, and Uncle Bao.', ('song_station-jingles', 'song_bao-jingle')), ('Missions and chases', 'Big Lull, the Choir and the chase music.', ('song_lull-solo', 'song_choir', 'song_chase')),
-    ('Title and garage', 'The main tune, and something calm to work to.', ('song_title', 'song_garage'))]
+    ('Title and garage', 'The main tune, and something calm to work to.', ('song_title', 'song_garage')),
+    ('Old World Radio', 'Act 2, from mission 7. Newly written rock and roll from before the city went up. Four with words, two without. Make clean recordings, because wear can be added later and never taken away.', 'song_old-world-radio'),
+    ('The Drip', 'Act 2, from mission 7. Slow ambient music, no words. Throw away any take with an electrical hum in it, because a hum that stops is a warning in mission 13.', 'song_the-drip'),
+    ('Halo Classical', 'Act 3, from mission 12. Strings and piano, no words. The first of its six songs is in the music test.', 'song_halo-classical'),
+    ('The Terrace', 'Act 3, from mission 12. Lounge and soft jazz. Three with words, three without.', 'song_the-terrace'),
+    ('Later jingles', 'For the four stations that open after Act 1.', 'later')]
 def length(s): return f'{s} seconds' if s < 90 else f'{s // 60} minutes' + (f' {s % 60} seconds' if s % 60 else '')
 def boxes(t):
     sung = bool(t['lyrics']); wordless = t['asset'] == 'song_choir'
@@ -19,10 +24,10 @@ def boxes(t):
         'eleven': [['Request body', j({'prompt': one, 'music_length_ms': t['seconds'] * 1000, 'force_instrumental': not sung})]],
         'suno': [['Style box', f"{t['style']} {pace}" + ('' if sung else ' ' + rule)]] + ([['Lyrics box', t['lyrics']]] if sung else []),
         'ace': [['Request body', j({'prompt': t['style'], 'lyrics': t['lyrics'] or '[Instrumental]', 'bpm': t['bpm'], 'key_scale': key, 'time_signature': str(t.get('beats', 4)), 'audio_duration': t['seconds'], 'audio_format': 'wav', 'batch_size': 2})]]}
-def item(t): return {**{k: t[k] for k in ('id', 'name', 'used_in', 'bpm', 'key', 'note')}, 'length': length(t['seconds']), 'sung': bool(t['lyrics']), 'boxes': boxes(t)}
+def item(t): return {**{k: t[k] for k in ('id', 'name', 'used_in', 'bpm', 'key', 'note')}, 'length': length(t['seconds']), 'sung': bool(t['lyrics']), 'later': bool(t.get('later')), 'boxes': boxes(t)}
 T = M['tracks']; out = []
 for title, blurb, assets in PARTS:
-    mine = [t for t in T if t['id'] in M['test']] if assets is None else [t for t in T if t['asset'] in ((assets,) if isinstance(assets, str) else assets) and t['id'] not in M['test']]
+    mine = [t for t in T if t['id'] in M['test']] if assets is None else [t for t in T if t.get('later') and t['asset'] == 'song_station-jingles'] if assets == 'later' else [t for t in T if not (t.get('later') and t['asset'] == 'song_station-jingles') and t['asset'] in ((assets,) if isinstance(assets, str) else assets) and t['id'] not in M['test']]
     out.append({'title': title, 'blurb': blurb, 'items': [item(t) for t in mine]})
 assert sorted(i['id'] for p in out for i in p['items']) == sorted(t['id'] for t in T), 'a track is missing or repeated'
 (H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in out) + '\n]\n', encoding='utf-8')

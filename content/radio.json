@@ -12,7 +12,14 @@
    "on_air_from": "M12",
    "host": "perpetua",
    "ready": false,
-   "songs": []
+   "songs": [
+    "mus_halo_test",
+    "mus_halo_02",
+    "mus_halo_03",
+    "mus_halo_04",
+    "mus_halo_05",
+    "mus_halo_06"
+   ]
   },
   {
    "id": "the_terrace",
@@ -25,7 +32,14 @@
    "on_air_from": "M12",
    "host": "terrace_host",
    "ready": false,
-   "songs": []
+   "songs": [
+    "mus_terrace_01",
+    "mus_terrace_02",
+    "mus_terrace_03",
+    "mus_terrace_04",
+    "mus_terrace_05",
+    "mus_terrace_06"
+   ]
   },
   {
    "id": "ledger_fm",
@@ -152,7 +166,14 @@
    "on_air_from": "M07",
    "host": "old_world_auto",
    "ready": false,
-   "songs": []
+   "songs": [
+    "mus_oldworld_01",
+    "mus_oldworld_02",
+    "mus_oldworld_03",
+    "mus_oldworld_04",
+    "mus_oldworld_05",
+    "mus_oldworld_06"
+   ]
   },
   {
    "id": "the_drip",
@@ -165,7 +186,14 @@
    "on_air_from": "M07",
    "host": "hermit",
    "ready": false,
-   "songs": []
+   "songs": [
+    "mus_drip_01",
+    "mus_drip_02",
+    "mus_drip_03",
+    "mus_drip_04",
+    "mus_drip_05",
+    "mus_drip_06"
+   ]
   }
  ],
  "advertisers": [
@@ -303,5 +331,27 @@
    "adstream",
    "lantern_bass"
   ]
- }
+ },
+ "beside_songs": [
+  {
+   "line": "RAD_PERPETUA_003",
+   "after": "mus_halo_02"
+  },
+  {
+   "line": "RAD_PERPETUA_004",
+   "before": "mus_halo_05"
+  },
+  {
+   "line": "RAD_PERPETUA_006",
+   "after": "mus_halo_03"
+  },
+  {
+   "line": "RAD_PERPETUA_007",
+   "before": "mus_halo_04"
+  },
+  {
+   "line": "RAD_OLD_WORLD_AUTO_006",
+   "before": "mus_oldworld_02"
+  }
+ ]
 }
