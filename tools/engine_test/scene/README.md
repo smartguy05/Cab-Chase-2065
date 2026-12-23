@@ -31,7 +31,7 @@ The vehicle models come from `tools/vehicles` in this repository: the Hackney in
 
 This builds the project, then makes 80 tower pieces, their simple versions, the cars, the adverts, the building detail and the materials in `Content/Generated`. It took about 4 minutes and used about 900 MB. Unreal also keeps its own prepared copies in its shared cache. The same settings always make the same set. The last lines show a content number that you can compare.
 
-The script limits memory to 18 GB and processors to 8 threads, and refuses to start with less than 20 GB of memory available. **It also refuses while a virtual machine or another build is running.** Do not go round that: on 2026-12-22 the computer crashed once and lost its graphics card once during this work. `settings.sh` has these numbers.
+The script limits memory to 18 GB and processors to 8 threads, and refuses to start with less than 20 GB of memory available. **It also refuses while somebody else's build is running, and stops a test if one starts.** A virtual machine may stay on, and counts as a build only while it works hard. Do not go round that: on 2026-12-22 the computer crashed once and lost its graphics card once during this work. `settings.sh` has these numbers.
 
 On Windows, from a command prompt, with `UNREAL` and `SCENE` as full paths:
 
