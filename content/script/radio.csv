@@ -33,6 +33,7 @@ RAD_LEDGER_NEWS_025,ledger_news,traffic,jam:ascendant_plaza,"Queues at Ascendant
 RAD_LEDGER_NEWS_026,ledger_news,traffic,fog:ascendant_plaza,Fog at Ascendant Plaza. Only the light on the Needle is showing. It does seem to be blinking.,Uneasy
 RAD_LEDGER_NEWS_027,ledger_news,traffic,your_chase:ascendant_plaza,Police pursued a cab past Ascendant Plaza. Security have asked us not to say how close it got.,Brisk
 RAD_ADSTREAM_001,adstream,ident,always,Adstream. You were listening to an advert. This is another one.,"Bright, clipped"
+RAD_ADSTREAM_003,adstream,host,stage:2,The next advert is blank. It has been paid for. We are not told by whom.,"Bright, clipped. Then five seconds of silence, exactly as long as an advert"
 RAD_AD_ASCENDANT_001,ad_ascendant,advert,stage:1,Ascendant Lift. Holding you up since 2078. Go on. Look down. That's us.,"Warm, corporate"
 RAD_AD_ASCENDANT_002,ad_ascendant,advert,stage:1,What's keeping you in the air right now? Trust. And Ascendant. Mostly Ascendant.,"Warm, corporate"
 RAD_AD_HALO_HEIGHTS_001,ad_halo_heights,advert,stage:1,"Sunlight. Remember it? Now by the hour, at Halo Heights Homes. Shade extra.","Breathless, luxurious"
@@ -291,9 +292,19 @@ RAD_FOREMAN_008,foreman,advert,stage:3,"Eleven cabs have confessed to being the 
 RAD_LEDGER_NEWS_050,ledger_news,host,stage:3,Ascendant shares are at a record high. I'd like to apologise for that.,"Smooth, until the second sentence"
 RAD_LEDGER_NEWS_051,ledger_news,host,stage:3,The express lifts to the Halo are going up full and coming down empty. Nobody has asked us to explain it.,"Reading a number, and hearing it"
 RAD_LEDGER_NEWS_052,ledger_news,host,stage:3,"I've read you these prices for nine years, and I'd never been below floor five hundred. I went yesterday.",Not smooth at all
+RAD_LEDGER_NEWS_053,ledger_news,news,after:M15,"Ascendant Lift has lost four drones in the Drowned Mile. It says that they were not looking for anybody, and that they did not find him.","Reading a statement, and noticing it"
+RAD_LEDGER_NEWS_054,ledger_news,news,after:M16,"Inspector Varga was reported unwell this morning. She has since reported herself well. She would like to know who does the reporting.","Smooth, and a little curious"
+RAD_LEDGER_NEWS_055,ledger_news,news,after:M17,"The Halo reports that all of its doors are open. Residents are asked not to panic. They are asking what the doors were for.","Smooth. Enjoying it"
+RAD_LEDGER_NEWS_056,ledger_news,news,after:M18:if:broadcast,"The council has closed the Halo, so that the grid can be mended. That was not on the card. It is only what happened.","Plain. A real newsreader, for the first time"
+RAD_LEDGER_NEWS_057,ledger_news,news,after:M18:if:trade,"The Halo is closed for a year, for planned maintenance. It says here that it was planned. It says so twice.","Smooth. A small pause after “twice”"
 RAD_UNCLE_BAO_046,uncle_bao,host,stage:3,Somebody left a pot on my step with the lid tied down. It's from the shop they shut. It's good! I'm furious!,"Shouting, delighted, furious"
 RAD_UNCLE_BAO_047,uncle_bao,host,stage:3,"There's sixty people asleep in my shop, so I'm whispering! This is me whispering!","A shout, held down as far as it will go"
 RAD_UNCLE_BAO_048,uncle_bao,host,stage:3,"Caller asks, should he take the bed upstairs? I said, who'd ring me up and complain? He's thinking about it.","Loud, then fond"
+RAD_UNCLE_BAO_049,uncle_bao,news,after:M15,"There's a monster in the Sump! Sixty metres long! It ate four drones! Then it stopped for a red light! I'd give it a job!","Shouting, thrilled"
+RAD_UNCLE_BAO_050,uncle_bao,news,after:M16,"A police inspector came to the memorial! She took her hat off! She stood there for an hour! I sent her some soup, and she paid for it!","Loud at first. Then not"
+RAD_UNCLE_BAO_051,uncle_bao,news,after:M17,"Every door in the Halo's open! All of them! And I've got forty covers and one pair of hands! Somebody go up and tell me what it's like!","Shouting, torn"
+RAD_UNCLE_BAO_052,uncle_bao,news,after:M18:if:broadcast,"The top's gone dark, and my kitchen's never been so bright! They're coming down the stairs with one bag each! Send them in! They can wash up!","Shouting, crying a little"
+RAD_UNCLE_BAO_053,uncle_bao,news,after:M18:if:trade,"Planned maintenance! At fourteen minutes past eight at night! Who plans that? Never mind! The lamps are on! Eat!","Shouting. He is not sure why he is uneasy"
 RAD_TRAMLINE_HOST_038,tramline_host,host,stage:3,The hand bell did ring that night. The signal box rang it for three hours. They'd like you to know that their arm's fine.,"Kind, very proud"
 RAD_TRAMLINE_HOST_039,tramline_host,host,stage:3,"I've nothing to read out, so I'll read you the stops. Slowly. It's a good line, this one.","Gentle, defiant in a small way"
 RAD_TRAMLINE_HOST_040,tramline_host,host,stage:3,"Somebody asked if there'll be a tram next week. I said, stand on the platform with me, and we'll see.","Kind, and not sure"
@@ -303,3 +314,8 @@ RAD_DJ_MOTH_023,dj_moth,host,stage:3,They offered me a place higher up. I put my
 RAD_UNDERSTORY_HOST_051,understory_host,host,stage:3,"They're offering beds upstairs. Four hundred. Family, there's more of us than that on my stairs.","Dry, hard"
 RAD_UNDERSTORY_HOST_052,understory_host,host,stage:3,"Every stair stays open now, day and night. If you find one locked, tell us which. It won't be for long.","Low, certain"
 RAD_UNDERSTORY_HOST_053,understory_host,host,stage:3,To the polite man asking where our driver sleeps. We did give you an address. How was the swim?,Pleased
+RAD_UNDERSTORY_HOST_054,understory_host,news,after:M15,"Somebody moved house in the night, family. You didn't see him. If he's next door to you, take him a cup of sugar.","Low, warm"
+RAD_UNDERSTORY_HOST_055,understory_host,news,after:M16,"The Foreman went quiet this morning, for forty seconds. Did you feel it? Like somebody had opened a window.","Wonder"
+RAD_UNDERSTORY_HOST_056,understory_host,news,after:M17,"All the police have been told to go upstairs tonight. Nobody will say why. Don't be on your own, family. Put the kettle on, and knock next door.","Friendly, and worried"
+RAD_UNDERSTORY_HOST_057,understory_host,news,after:M18:if:broadcast,"We read until the morning. If we missed your name out, family, come and tell me. We'll start again from the top.","Hoarse. She has been reading all night"
+RAD_UNDERSTORY_HOST_058,understory_host,news,after:M18:if:trade,"They say it was a worn part, that did for Line 9. Believe it if you like, family. I'd give a lot to be sure.","Quiet. She lets it go"

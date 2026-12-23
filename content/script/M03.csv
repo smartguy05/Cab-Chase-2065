@@ -32,7 +32,7 @@ M03_ANDERS_008,anders,to_club,start,You ever do this before?,Friendly
 M03_DELL_005,dell,to_club,start,I flew trams.,After a pause
 M03_ANDERS_009,anders,to_club,start,Must've been boring.,Friendly
 M03_DELL_006,dell,to_club,start,It was the best job in the world.,Quiet
-M03_ASTRID_011,astrid,dropoff,end,"Fifty-five thousand, less the eleven thousand my brother gave to the public. Your fare is not affected.",Counting
+M03_ASTRID_011,astrid,dropoff,end,"Fifty-five thousand, less the nine thousand my brother gave to the public. Your fare is not affected.",Counting
 M03_ANDERS_010,anders,dropoff,end,"They looked so happy, though.",Sincere
 M03_ASTRID_012,astrid,dropoff,end,You may call us again. I do not say that. Write it down.,"Flat, warm underneath"
 M03_TICK_004,tick,bonus,collect,Recovered: one banknote. Damp.,Prim

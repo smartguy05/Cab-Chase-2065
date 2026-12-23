@@ -208,7 +208,7 @@ ANY_FATHER_GRIN_007,father_grin,fare,mood_low,I have comforted people on their w
 ANY_FATHER_GRIN_008,father_grin,fare,mood_high,So peaceful. I could almost write a sermon. A real one.,Surprised at himself
 ANY_FATHER_GRIN_009,father_grin,fare,arrived,"Here we are. Bless you. No, honestly. That one was real.","Caught out, sincere"
 ANY_DR_SORREL_001,dr_sorrel,fare,greet,You again. Good. I have stopped trusting the others.,"Brisk, a compliment"
-ANY_DR_SORREL_002,dr_sorrel,fare,chase,"If they catch us, eleven people don't get a second dose. I mention it for motivation.",Level
+ANY_DR_SORREL_002,dr_sorrel,fare,chase,"If they catch us, sixteen people don't get a second dose. I mention it for motivation.",Level
 ANY_DR_SORREL_003,dr_sorrel,fare,hard_drop,My stomach is now upstairs.,"Clinical, falling"
 ANY_DR_SORREL_004,dr_sorrel,fare,crash,Anything broken? I can fix people. Not cabs.,Quick
 ANY_DR_SORREL_005,dr_sorrel,fare,near_miss,I treat people who do that.,Sharp breath

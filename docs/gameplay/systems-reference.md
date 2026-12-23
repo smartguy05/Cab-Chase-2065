@@ -210,6 +210,10 @@ First draft, not tested. They come from the [Act 4 missions](../story/missions/a
 - No police. Heat does not rise or fall inside. The GPS does not know it.
 - In mission 18 Ascendant switches the shaft off: lift falls to a fifth for 8 seconds, until its own safety brings it back. Boost still works.
 
+**The first tram** (quiet ending)
+
+- It flies itself at 45 km/h for about 720 m, and the player has only the brakes. If you never brake, it stops itself at the end of the platform. You cannot fail, and there is no pay, Heat or damage.
+
 **After the ending**
 
 - Last Call reopens and the dock stays. The Halo stays open to you, with no patrols or gates. Heat and ID work as before in both endings.

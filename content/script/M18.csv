@@ -1,0 +1,129 @@
+id,speaker,step,trigger,text,direction
+M18_NANA_001,nana,goodbye,start,"Here. I know which door, this time.",Putting the key in Dell's hand
+M18_OZZIE_001,ozzie,goodbye,start,I've polished Gerald. He won't go any faster. He'll just feel better about it.,Wiping his hands. Not looking at anybody
+M18_TICK_001,tick,goodbye,start,"Where to, please?",Very properly
+M18_DELL_001,dell,goodbye,start,Up.,That is all
+M18_HASK_001,hask,pickup,start,I've left the plant with Ozzie. I brought one tomato. It might be a long meeting.,Climbing in. His best coat
+M18_FOREMAN_001,foreman,net,start,Good evening. Everything we have is here. Thank you for being so easy to find.,Perfectly even. Lamps on the water
+M18_HASK_002,hask,net,after_s:6,There's our friend. It's on red.,Pointing at an amber light. Almost happy
+M18_HASK_003,hask,to_door,after_s:4,Old Street. Behind the shoe shop.,Leaning forward
+M18_HASK_004,hask,the_door,start,One. Two. Three. Four.,Pressing old buttons
+M18_TICK_002,tick,the_door,end,It has opened. I had expected that to be harder.,Whisper
+M18_HASK_005,hask,the_door,end,"If the lift goes in here, don't fight it. It comes back by itself, in eight seconds. They built things to come back, then.",Looking up into the dark
+M18_DELL_002,dell,shade,after_s:5,There's people. Behind the gratings.,Hushed
+M18_HASK_006,hask,shade,after_s:5,They've heard an engine. There's never been one in here.,Hushed
+M18_TICK_003,tick,shade,after_s:15,They are holding up lamps. I am not charging for this part.,Soft
+M18_TICK_004,tick,kitchen,start,There is a kitchen in the way.,Baffled
+M18_COOK_001,cook,kitchen,start,"Sorry, love. You'll have to go round. We've been here forty years.",Over frying
+M18_HASK_007,hask,kitchen,start,It isn't on the plan.,Affronted
+M18_COOK_002,cook,kitchen,start,What plan?,Cheerful. Stirring something
+M18_FOREMAN_002,foreman,everyone,start,There you are. All units. All lanes. Thank you all for coming.,Perfectly even
+M18_UNDERSTORY_HOST_001,understory_host,everyone,after_s:4,"Put a lamp in your window tonight, family. Somebody needs to see the way.",On every radio at once. Warm
+M18_DELL_003,dell,everyone,after_s:4,They've lit us a lane.,Can hardly say it
+M18_TOLLIVER_001,tolliver,lamps,start,"I see that cab, folks. I see it fine. I want you all to see it.","Six cameras. Full voice, and he means every word"
+M18_TOLLIVER_002,tolliver,lamps,start,"Tuck in behind me, cabbie. This is going to look marvellous.","Off the microphone. Then he turns, and flies at the roadblock"
+M18_TICK_005,tick,paperwork,start,I have another list.,Brave
+M18_FOREMAN_003,foreman,paperwork,start,I have seen this from you. I have set it aside.,Perfectly even
+M18_TICK_006,tick,paperwork,start,You have seen it from me. You have not seen it from everybody.,Steady. It has never been so sure of anything
+M18_TICK_007,tick,paperwork,after_s:9,That is every meter in the city. It turns out that we were all saving them.,Overcome
+M18_FOREMAN_004,foreman,paperwork,after_s:13,Thank you. Thank you. Thank you. Thank you.,"Perfectly even, and faster and faster"
+M18_TRAMLINE_HOST_001,tramline_host,gantry,start,"This is the signal box. The upper door's stuck, so we're opening it by hand. Two minutes, driver. You're running on time.","Breathless, kind. Several people heaving. A bell"
+M18_TICK_008,tick,glassline,start,Nobody is chasing us. I keep looking.,Quiet
+M18_DELL_004,dell,eight,start,That's the lift!,The hum stops
+M18_HASK_008,hask,eight,after_s:1,Two. Three. Four. Five. Six. Seven. Eight. And back.,"Steady, one count a second. The lift returns on “and back”"
+M18_HASK_009,hask,eight,after_s:10,That wasn't the grid. It never dips this high. That was somebody's hand.,"Shaken, and certain"
+M18_HASK_010,hask,eight,after_s:10,"Opening the door will have lit a lamp somewhere. Somebody saw it, and turned off the shaft.",Working it out
+M18_DELL_005,dell,eight,after_s:10,With us in it.,Very quiet
+M18_ROE_001,roe,the_offer,start,Good evening. I'm Cassian Roe. I believe that you've met a bird who does my voice.,"On the radio. Calm, warm, in no hurry. A perfect host"
+M18_DELL_006,dell,the_offer,start,You just tried to drop us.,Shaking
+M18_ROE_002,roe,the_offer,start,Somebody was frightened. I've asked them to stop.,Sincere. He has
+M18_ROE_003,roe,the_offer,start,"You have a plan of mine, and you have Mr. Hask. I should think that you're on your way to the council.",Pleasant. He is not guessing
+M18_ROE_004,roe,the_offer,start,"You needn't. I'll close the Halo myself, tonight, before fourteen minutes past. I'll call it maintenance. Nobody falls.",Simply
+M18_DELL_007,dell,the_offer,start,Why would you?,Wary
+M18_ROE_005,roe,the_offer,start,"Because they might say yes to you, loudly. I'd rather it were done quietly. It would be just as done.",Reasonable. That is the trouble with it
+M18_DELL_008,dell,the_offer,start,What do you want?,Flat
+M18_ROE_006,roe,the_offer,start,"Four things, never said. What was booked for tonight. Mr. Hask. Mrs. Quill's part in it. And that the grid could have been mended.","A short list, gently read"
+M18_ROE_007,roe,the_offer,start,Not the logs. Those are out. People may believe what they like about Line 9. I only want them never to be sure.,Kind
+M18_ROE_008,roe,the_offer,start,Your friends would have to agree to it. All of them. I expect that they'd do it for you.,He has thought of everything
+M18_ROE_009,roe,the_offer,start,And you would have your licence back. The report will say that a part was worn. You could be flying a tram by the weekend.,Softly. He knows what this is
+M18_DELL_009,dell,the_offer,start,And if one of us talks?,Too long a silence before it
+M18_ROE_010,roe,the_offer,start,Then the lights go back on upstairs. I should be sorry. I would do it.,No threat in the voice at all
+M18_DELL_010,dell,the_offer,start,And after a year? When it's mended?,They have seen the hole in it
+M18_ROE_011,roe,the_offer,start,"After a year, who would want to know?",Honestly curious
+M18_DELL_011,dell,the_offer,start,"One thousand, nine hundred and eight.",Level
+M18_ROE_012,roe,the_offer,start,I'm sorry?,He really does not know
+M18_ROE_013,roe,the_offer,start,Oh. The blackout. Yes. We had allowed for more.,A moment to place it. Then helpful. He is not trying to be cruel
+M18_ROE_014,roe,the_offer,start,"You can go to the council. It's a show of hands, and I've had lunch with all of them. You may be lucky.",Fair
+M18_ROE_015,roe,the_offer,start,"Mine is certain. Can you say the same, for everybody down there?",Gently. The only question that matters
+M18_ROE_016,roe,the_offer,end,There's a chair on my terrace. Do come as you are.,Kind. The radio clicks off
+M18_HASK_011,hask,top,start,He'd do it. He always does what he says.,After a long silence
+M18_VARGA_001,varga,top,after_s:5,I should have to burn the statement. I could do that. I would always know that I had.,On the radio. She has been listening
+M18_NANA_002,nana,top,after_s:12,It isn't mine to say.,"On the radio. She wants to say more, and does not"
+M18_TICK_009,tick,top,after_s:17,I have worked out both. The same people get home. I am sorry. I had hoped that it would help.,Very gentle
+M18_HASK_012,hask,top,end,Stars. I'd forgotten they were up here.,The hatch opens
+M18_DELL_012,dell,top,end,I've never seen them.,Quiet
+M18_TICK_010,tick,choice,start,"Where to, please?","Soft. Two lights, a long way apart. Then nothing until you choose"
+M18_TEDDY_001,teddy,the_hall,start,"Terribly sorry. It won't start. No, none of them will.","Outside, on the only road, among twenty bankers' cars"
+M18_HETTIE_001,hettie,the_hall,start,Sit down. You've not finished. Nobody leaves my table hungry.,"Next door, to a roomful of guards"
+M18_PELL_001,pell,the_hall,start,Excuse me. I'm sorry to interrupt. No. I'm not.,"In a waiter's jacket, by the staff door"
+M18_PELL_002,pell,the_hall,start,I have a witness.,His voice shakes. He says it anyway
+M18_WREN_001,wren,the_hall,start,That's every radio in the city. Go on. Talk.,"In Dell's ear, low"
+M18_DELL_013,dell,the_hall,start,My name's Dell Marrow. I was flying it. I've been driving getaways ever since.,Hat in hand
+M18_HASK_013,hask,the_hall,start,"I'm Tobias Hask. I was in the room. They turned off the lift, and I counted. Two. Three. Four. Then the brakes.",To all of them
+M18_NANA_003,nana,the_hall,start,This is Last Call Cabs. I sold them the key.,"From the dock, on her own channel, to the whole city"
+M18_ADA_001,ada,the_hall,start,"That's his plan, for mending it. Mind the edges. He'd torn it up quite small.",Putting it on the table
+M18_VARGA_002,varga,the_hall,start,"Foreman. This is an officer, asking. What is booked for tonight?",On the radio. By the book
+M18_FOREMAN_005,foreman,the_hall,start,Fourteen minutes past eight. Everything below three-fifty. Would you like the job number?,Perfectly even. The whole city hears it
+M18_ROE_017,roe,the_hall,start,It is arithmetic. Somebody has to do it.,Not angry. A little tired
+M18_HASK_014,hask,the_hall,start,I did it. You left the people out.,Quiet
+M18_PELL_003,pell,the_hall,start,This paper only asks us to note it. I'd like to sign something else.,"He turns it over, and writes one line on the back"
+M18_PELL_004,pell,the_hall,start,"Close the Halo. Mend it. That's all it says. Hands, please.",He puts up his own. Nobody moves
+M18_COLM_001,colm,the_hall,start,There. That's the last of the soap.,"Outside, on his rope, to himself. Behind him the lamps go all the way down"
+M18_PELL_005,pell,the_hall,start,One. Two. Thank you. Thank you. That's enough. That is enough.,Counting hands. Not all of them
+M18_ENGINEER_001,engineer,the_hall,start,Control room. Close the Halo? The Halo? Say that again?,On a crackling line
+M18_PELL_006,pell,the_hall,start,The Halo. Yes. Please.,He has never said “please” to a control room
+M18_ENGINEER_002,engineer,the_hall,start,Closing the Halo.,"A big switch. The terraces go dark, one house at a time. Far below, the lamps dip"
+M18_HASK_015,hask,the_hall,end,Two. Three. And back.,"With the whole city counting. The lamps come up, brighter than anyone has seen them"
+M18_POSY_001,posy,the_terrace,start,Red or white?,"Holding a tray. She has not looked at Dell, on purpose"
+M18_ROE_018,roe,the_terrace,start,Do sit down. There. Signed. You ought to read it. People never do.,"A pen, on good paper"
+M18_ROE_019,roe,the_terrace,start,It's only a small switch. I had it put in for reading.,"Click. The Halo goes dark, all round them"
+M18_ROE_020,roe,the_terrace,start,And this is yours. I kept the old photograph. You look so happy in it.,Sliding a tram licence across the table
+M18_ROE_021,roe,the_terrace,end,More wine?,Exactly as the parrot says it
+M18_HASK_016,hask,down,after_s:6,I had it all ready. What I'd say.,A tomato in his hand
+M18_TICK_011,tick,down,after_s:20,They are waving at us.,Small. It does not say anything else
+M18_TRAMLINE_HOST_002,tramline_host,dropoff,start,"It's fourteen minutes past eight. We'll take a minute now, for Line 9.","As every evening. Then the minute comes, and goes"
+M18_NEIGHBOUR_001,neighbour,dropoff,end,Is it all right?,"At the cab window, a lamp in her hand"
+M18_DELL_014,dell,dropoff,end,Planned maintenance.,Looking straight ahead
+M18_POSY_002,posy,after,if:broadcast,There's no need to lock up.,"Holding a door, on the staff stairs. The Halo goes down past her, one bag each"
+M18_DELL_015,dell,after,if:broadcast,"I'll start at the front. Row one, by the door.","At the memorial, with no paper. The names fade under music"
+M18_DELL_016,dell,after,if:broadcast,"Row six, by the window. Frankie.",Much later. Benny is standing beside them
+M18_UNDERSTORY_HOST_002,understory_host,after,if:broadcast,"I've a list as well. It's from the shelter. I'd like to read it, if nobody's going home.","In person, for the first time. Nobody goes home"
+M18_VARGA_003,varga,after,if:broadcast,Let them finish.,"Police lights, at dawn. She has her back to Dell"
+M18_VARGA_004,varga,after,if:broadcast,One. Two.,Still with her back to Dell. Slowly. She goes on counting as the picture fades
+M18_TRAMLINE_HOST_003,tramline_host,after,if:broadcast,The company's written to you. It's a kind letter. It says no. I asked if it meant for now. It doesn't.,"At the depot, by the pegs"
+M18_DELL_017,dell,after,if:broadcast,Smooth. They're good.,Watching somebody else take the first tram out
+M18_DELL_018,dell,after,if:trade,Nobody says any of it. Not ever. Can you all do that?,"Ada's table again. Benny nods first. They all nod. Wren is last, and it takes her a long time"
+M18_VARGA_005,varga,after,if:trade,It isn't evidence of anything now.,Giving Nana key 73. Paper is burning in a bin
+M18_ROE_022,roe,after,if:trade,Ah. Good evening.,"To a cleaner, without looking up"
+M18_ADA_002,ada,after,if:trade,"Evening, sir. Don't mind me.",Emptying his bin. She looks at him. He does not see it
+M18_TRAMLINE_HOST_004,tramline_host,tram,start,Good morning. This is the first tram on the new Line 9. It's running on time.,Station loudspeaker. Very proud
+M18_DELL_019,dell,tram,via:line9_break,"Morning, Rosie.","Very quiet, as they pass the place where it fell"
+M18_DELL_020,dell,tram,end,Tramway Cross. Mind the step.,"The doors open. It is the happiest they have ever sounded, and it is not quite happy"
+M18_NANA_004,nana,last_scene,if:broadcast,"You've been to the top, then. Come down slowly, dear. Your ears will pop.",Without thinking. Then she hears herself say it
+M18_NANA_005,nana,last_scene,if:broadcast,"Last Call Cabs. Who's it for, and what have they done?","The telephone. A pencil, ready"
+M18_NANA_006,nana,last_scene,if:trade,"You've been to the top, then. Come down slowly.",She stops where the word would go
+M18_NANA_007,nana,last_scene,if:trade,Last Call Cabs. Where to?,The telephone. She does not ask
+M18_FOREMAN_006,foreman,fail,busted,There. Everybody will be home by fourteen minutes past.,Perfectly even
+M18_HASK_017,hask,fail,wrecked,I've walked further than this. Give me a minute.,"Winded, stubborn"
+M18_HASK_018,hask,any,crash,Tomato's all right!,Quick
+M18_BENNY_001,benny,any,not_chosen:benny,Officer! Officer! I'd like to report forty-one watches!,Waving both arms
+M18_ORIEL_001,oriel,any,not_chosen:oriel,"Constable, I have been robbed. Do sit down. It is a very long list.",Blocking a whole patrol
+M18_ANDERS_001,anders,any,not_chosen:lindqvist_twins,WE'RE IN A HURRY!,"Joyful, flying the wrong way, with sirens after him"
+M18_ASTRID_001,astrid,any,not_chosen:lindqvist_twins,This time it is on purpose.,Flat. Enjoying it
+M18_BIG_LULL_001,big_lull,any,not_chosen:big_lull,The Choir will now stand in the road. We know only slow songs.,Calm. Forty men breathe in
+M18_SIXPENCE_001,sixpence,any,not_chosen:sixpence,"All their badges jumped on to me! Hello, badges!",Thrilled
+M18_FATHER_GRIN_001,father_grin,any,not_chosen:father_grin,"A short service, my children, in the middle of the road. Nobody leaves before the plate.","Rich, unhurried"
+M18_DR_SORREL_001,dr_sorrel,any,not_chosen:dr_sorrel,Quarantine. All of you. It is extremely catching. I have just decided.,Brisk
+M18_MARGUERITE_001,marguerite,any,not_chosen:marguerite,"Turn that off, dear, and come out here where I can see you.",To a Plunger. It turns off
+M18_WREN_002,wren,any,not_chosen:wren,I've told their maps that every street's one way. The other way.,Gleeful
+M18_NOBODY_001,nobody,any,not_chosen:nobody,"All units, this is the Foreman. Do go home. I'm almost sure I'm him.","The Foreman’s manner, slightly off"

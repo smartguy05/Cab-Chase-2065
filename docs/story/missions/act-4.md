@@ -1,6 +1,6 @@
 # Act 4 missions
 
-Missions 15 to 18, step by step, with both endings. Second draft: worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. The quoted lines are examples. The script is still to write.
+Missions 15 to 18, step by step, with both endings. Third draft, with a [first draft script](../act-4-script.md): worked out on paper and on the map, never flown. The game reads `content/missions/`, and this page explains the thinking. The quoted lines are examples. The script is still to write.
 
 | # | Mission | Teaches | The feeling |
 |---|---|---|---|
@@ -87,7 +87,7 @@ Missions 15 to 18, step by step, with both endings. Second draft: worked out on 
 | **Somewhere new** | Varga: "It has six years of my notes and six weeks of you. Go somewhere you never go" | The one chase where the best route is the wrong one |
 | **The statement** | The Refuge. Hask swears, and Varga writes it down by hand. Then she puts the key from the box on the table. Number 73. "That's mine," says Nana. Benny is there, handing out blankets. She does not look at Varga. She looks at him. "Mr. Coats. It was my key. I sold it. Your Frankie was in row six, by the window." **Checkpoint** | She says it aloud, to the person it hurt most |
 | **Benny** | He puts the blankets down, very neatly. He goes out. Nobody follows him | No joke, for the only time |
-| **The other key** | Hask is looking at Nana's hand. "Where did you get that?" It opens the service spine: one shaft, from the Sump to the Halo, not on any plan since 2078. The code is 1234. "People were more trusting." The keyhole is at the bottom. "They've finished searching the Sump," says Varga. "They start on this tower tomorrow." So the Lowtide will take him back down. Nana closes her hand on the key again. She will bring it herself | The way in, and why he goes back |
+| **The other key** | Hask is looking at Nana's hand. "Where did you get that?" It opens the service spine: one shaft, from the Sump to the Halo, not on any plan since 2078. Ascendant knows that there is a shaft, and has been looking for its door for six years. That is why the polite man tried to buy this key too. The code is 1234. "People were more trusting." The keyhole is at the bottom. "They've finished searching the Sump," says Varga. "They start on this tower tomorrow." So the Lowtide will take him back down. Nana closes her hand on the key again. She will bring it herself | The way in, and why he goes back |
 | **Paperwork** | Heat 80 again, with everything the police have. Tick has an idea. A meter must itemise every crime, and the Foreman must record every item. "I have been saving them." It sends all of them at once. For 40 seconds the Foreman can only read | Tick's whole character pays off in one move |
 | **Drop-off** | The memorial, at first light. Varga has never come. "I told myself it was procedure." To Dell: "I wrote that it was you. I was wrong." Dell: "Not to me." There are people lighting lamps. She takes off her hat, and walks over | The line Dell gave Nana, given again |
 | **After** | Story pictures. Her hat on the wall by the lamps. Varga listening to somebody. She pays in the exact amount: "Fines. You should never have had them" | |
@@ -131,13 +131,13 @@ Missions 15 to 18, step by step, with both endings. Second draft: worked out on 
 |---|---|---|
 | **The table** | Story pictures. The Chapel of Calm, and a table covered in taped strips. "I clean for Cassian Roe. Thirty years." The grid can be mended, if the Halo is shut for a year. Hask checks it over the radio: "That would work. That's how I'd have done it." Then: "They worked out how to mend it. Then they decided not to" | There was always another way |
 | **Tonight** | The council sits at eight o'clock, to note the Cut. Not to vote. A member may bring one witness, and nobody ever has. The Cut is booked for fourteen minutes past, because that is when the city uses least. "It's why they chose it the first time" | The clock for the last mission |
-| **The lid** | Roe has closed the Halo. Every way in is bolted, the spine too. Three things hold the bolts | What today is for |
+| **The lid** | Roe has closed the Halo. Every way in is bolted, all from one switch, so the spine is bolted with the rest. Three things hold the bolts | What today is for |
 | **Who will you ask?** | Ten faces round the table. Choose three, and give each a job | Everybody you have driven |
 | **The Blank** | The empty billboard in the Gorge. Nobody ever knew who pays for it. It is Ascendant, and the lid's eyes are locked up behind it. You may have hidden beside them. **Checkpoint** | An old question, answered |
-| **The vault** | Ledger Row again. The bolts work from one spare switch. "What Ascendant can't afford to lose, it keeps in somebody else's vault." Your ally brings the switch out with them, and it goes in the glovebox. **Checkpoint** | You came here once with Sixpence. And without the switch, nobody can shut the bolts again |
+| **The vault** | Ledger Row again. The bolts work from one switch, and it is the only one. "What Ascendant can't afford to lose, it keeps in somebody else's vault." Your ally brings the switch out with them, and it goes in the glovebox. **Checkpoint** | You came here once with Sixpence. And without the switch, nobody can shut the bolts again |
 | **The lobby** | Somebody has to keep the front desk busy, for as long as it takes | |
-| **The lid comes off** | All three, one after another. A sound like a hundred doors unlocking. Heat 60. The police notice at once, and all they can do is put more cars on Gate Nine. Nobody thinks of the spine, because nobody up there knows it exists. **Checkpoint** | Why it stays open until eight |
-| **The queue** | Pell is at the visitor cab rank, in a borrowed coat, in a queue. He has waited eleven minutes. "Does everybody do this?" | He has never queued before |
+| **The lid comes off** | All three, one after another. A sound like a hundred doors unlocking. Heat 60. The police notice at once, and all they can do is put more cars on Gate Nine. Dell asks about the spine. Hask: "They know there's a shaft. They've been looking for the door for six years." **Checkpoint** | Why it stays open until eight |
+| **The queue** | Pell is at the visitor cab rank, in a borrowed coat, in a queue. "Does everybody do this?" | He has never queued before |
 | **Gate Nine** | Tolliver is on the gate. No cameras today. "They've told us all to be above three-fifty tonight. My mum's at two-ninety." He looks at the back seat. "I'm on my break" | He is the next one to choose |
 | **Drop-off** | The house at floor 940. Bram opens the door. Two children. "You went to work and didn't say goodbye." "No. I didn't. Hello" | He came back |
 | **The staff stairs** | Bram: "They'll look here first. They'll look in every room." So he takes Pell through a door behind the linen cupboard. "How long have we had stairs?" "Nine years, sir. You've never asked" | Where he hides until eight. The police search the house twice, and nobody mentions the stairs |
@@ -166,7 +166,7 @@ Anyone can do any job, and does it their own way. Each rides with their usual qu
 - **Hask is not on the list,** because he must stay hidden. Neither is Pell, because he has somewhere to be.
 - **The ones you do not choose** are not left out. They are in mission 18.
 - **The police checks and the lid** never stop you leaving a district. They stop you going up.
-- **The table always plays.** If you gave Ada her lift, she says "Hello again".
+- **The table always plays.** Ada says "Hello again", because you met her by the bins in mission 12.
 
 **On paper**
 
@@ -197,9 +197,10 @@ Anyone can do any job, and does it their own way. Each rides with their usual qu
 | **Tolliver** | In front of you, with six cameras. "I see that cab, folks. I see it fine. I want you all to see it." He turns round, and flies ahead of you, straight at the roadblock, with a roll | In mission 9 he said he never saw you. He was good when nobody was watching. Now everybody is |
 | **Every meter in the city** | Tick tries its list again. The Foreman: "I have seen this from you. I have set it aside." Tick: "You have seen it from me. You have not seen it from everybody." Then every meter in the city sends everything it ever itemised. "Thank you. Thank you. Thank you." For a minute there is nobody directing the police | The Foreman learns, so the trick has to grow |
 | **The signal box** | The Tramline signallers open the upper door by hand. A bell rings | |
-| **Eight** | In the last stretch the lift goes. It is not a flicker, because flickers never reach this high. Hask: "That's not the grid. That's somebody's hand." Opening the bottom door lit a lamp at Ascendant that has not been lit since 2078, and somebody has switched off the shaft. "It has its own safety. It comes back by itself. Eight seconds. Count." He counts aloud, and Dell flies it | They do to you, on purpose, what they did to Line 9. This time the lift comes back |
-| **The offer** | Cassian Roe, on the radio. The voice you know from a parrot. He has read Ada's plan. He wrote it. He will close the Halo himself, tonight, and call it maintenance. Nobody falls. Dell's name is cleared, and the tram licence comes back. "I can't unsay the logs. People may believe what they like about Line 9. I only want them never to be sure" | A real temptation. He means every word |
-| **What he is buying** | Silence about four things nobody outside knows: the Cut, Hask, Nana's confession, and the plan to mend the grid. "If I hear any of them, the lights go back on upstairs. I would be sorry" | Line 9 becomes a rumour that nobody can prove |
+| **Eight** | In the last stretch the lift goes. It is not a flicker, because flickers never reach this high. Hask: "That's not the grid. That's somebody's hand." Opening the bottom door lit a lamp at Ascendant, and somebody has switched off the shaft. Hask warned you at the door: "It comes back by itself, in eight seconds." He counts aloud, and Dell flies it | They do to you, on purpose, what they did to Line 9. This time the lift comes back |
+| **The offer** | Cassian Roe, on the radio. The voice you know from a parrot. He knows that you have a plan of his. He does not know who took it. He will close the Halo himself, tonight, and call it maintenance. Nobody falls. Dell's name is cleared, and the tram licence comes back. "I can't unsay the logs. People may believe what they like about Line 9. I only want them never to be sure" | A real temptation. He means every word |
+| **"You just tried to drop us"** | Dell says so. Roe: "Somebody was frightened. I've asked them to stop" | He is not a man who drops people himself. He would be hurt to be thought so |
+| **What he is buying** | Silence about four things nobody outside knows: the Cut, Hask, Nana's part, and the plan to mend the grid. Everyone who was at Ada's table would have to agree. "I expect that they'd do it for you." If anybody talks, "the lights go back on upstairs. I should be sorry" | Line 9 becomes a rumour that nobody can prove. And Dell would have to ask their friends |
 | **"And after a year?"** | Dell sees the hole in it. The grid will be mended, and the threat will stop working. Roe: "After a year, who would want to know?" | He does not need the threat to last. He only needs people to get used to it |
 | **The number** | Dell: "One thousand, nine hundred and eight." It takes him a moment to know what that is. "Yes. We had allowed for more" | The dead of the blackout, and what kind of man is being so reasonable |
 | **"Mine is certain"** | "You could go to the council. It's a show of hands, and I have had lunch with all of them. Mine is certain. Can you say the same, for everybody down there?" | The honest case for the quiet deal. You do not know how the vote will go |
@@ -234,7 +235,7 @@ Fly to the council hall.
 | Beat | What happens |
 |---|---|
 | **The hall** | The council, and Roe. Posy is pouring the water. Nobody looks at her. Colm is outside on a rope, cleaning the windows, so that everyone in the room can see the city. Pell comes in by the staff door. "I have a witness" |
-| **The help** | Bram holds the door. Hettie has sat the guards down to dinner, and nobody leaves her table until they have finished. Teddy has parked eleven bankers' cars across the only road. "Terribly sorry. It won't start." Ada puts the taped plan on the table. Wren puts the room on every radio in the city |
+| **The help** | Bram holds the door. Hettie has sat the guards down to dinner, and nobody leaves her table until they have finished. Teddy has parked twenty bankers' cars across the only road. "Terribly sorry. It won't start." Ada puts the taped plan on the table. Wren puts the room on every radio in the city |
 | **Dell** | "My name's Dell Marrow. I was flying it. I've been driving getaways ever since" |
 | **Hask** | He tells it, and he counts it. "Two. Three. Four" |
 | **Nana** | From the dock, on her own channel, to everyone. "This is Last Call Cabs. I sold them the key" |
@@ -244,7 +245,7 @@ Fly to the council hall.
 | **20:14** | The order goes to the control room. The engineer asks for it twice, to be sure. The Halo goes dark, one house at a time. Far below the lamps dip, and the whole city counts. Then they come back, brighter than anybody has ever seen them |
 | **One bag** | Story pictures. The people of the Halo on the staff stairs, going down, with one bag each. Posy is holding a door for them. "There's no need to lock up" |
 | **The names** | The memorial. Dell reads the 212, from memory. When they finish, nobody goes home. The host of Radio Understory has the list from the shelter, and she begins to read hers. People take turns. It lasts until morning, and there is a new lamp for every name, all the way down the stairs to the Shade |
-| **Last pictures** | Police lights, coming. Varga, with her back to you: "Let them finish." The tomato plant, in real sunlight. Then the tram depot. Dell's old cap is on its peg, and somebody else is flying the first tram out. Dell watches it go |
+| **Last pictures** | Dawn, and police lights. Varga, with her back to Dell: "Let them finish." Then she begins to count. "One. Two." It is what she did in mission 8, and nobody explains it. When she turns round, Dell has gone. The tomato plant, in real sunlight. Then the tram depot. Dell's old cap is on its peg, and somebody else is flying the first tram out. Dell watches it go |
 
 **What it costs**
 
@@ -265,9 +266,22 @@ Fly to the terrace.
 | **Hask** | He never gets out of the cab. He has the tomato in his hand |
 | **The way down** | The spine, with nothing on the radio. The lamps are still at the gratings. People wave |
 | **20:14** | The memorial. Everyone is out, for Line 9's minute, as they are every evening. It comes, and goes, and nothing happens. Only you know what that means. A woman comes to the window. "Is it all right?" Dell: "Planned maintenance" |
-| **Varga** | Story pictures. She burns the statement, and both copies, and puts the seal back on the box. She gives Nana the key, number 73. "It isn't evidence of anything now" |
+| **The same table** | Story pictures. The Chapel of Calm, and everybody who heard about the Cut. Dell asks them never to say it. Benny nods first. They all nod. Wren is last, and it takes her a long time |
+| **Varga** | She burns the statement, and both copies, and puts the seal back on the box. She gives Nana the key, number 73. "It isn't evidence of anything now" |
 | **The shelter** | A small plaque, paid for by Ascendant. It says there was a fault |
-| **Last pictures** | Dell takes the old cap off its peg. The first tram out, with Dell at the controls, very smooth. Ada, emptying Mr. Roe's bins. The tomato plant, under its lamp |
+| **Last pictures** | Ada, emptying Mr. Roe's bins. The tomato plant, under its lamp. Dell takes the old cap off its peg |
+
+**The first tram**
+
+Then you fly it. It is morning, on the rebuilt end of Line 9.
+
+| | |
+|---|---|
+| **What you do** | The tram flies itself, and you have only the brakes. They are what Dell held all the way down |
+| **The way** | About 720 m: through the gap, past the place where it fell, and into the station at Tramway Cross. About a minute |
+| **Where it fell** | "Morning, Rosie." If you stop there, nobody complains |
+| **The platform** | Brake gently, and the doors open. "Tramway Cross. Mind the step." |
+| **You cannot fail** | If you never brake, the tram stops itself at the end of the platform, with a bump |
 
 **What it gives**
 
@@ -319,32 +333,20 @@ Both endings finish here. The garage in Noodle Heights is open again, and Varga 
 
 ## Changed after your review
 
-- **The final choice is a real one.** Broadcasting now costs Dell the trams for good, and Nana will stand trial. The quiet deal puts Dell back at the controls of a tram.
-- **Roe buys only what is still secret:** the Cut, Hask, Nana's confession and the plan. Line 9 stays a rumour that nobody can prove.
-- **"And after a year?"** "After a year, who would want to know?"
-- **The council votes.** Pell turns the paper over: "I'd like to sign something else."
-- **The blackout's dead are remembered.** Dell asks Roe about them, and in the broadcast ending their names are read until morning.
-- **Varga returns key 73** in the quiet ending. "It isn't evidence of anything now."
-- **The eight seconds are done on purpose.** Ascendant switches off the shaft, because flickers never reach that high.
-- **Nobody can shut the lid again,** because the only switch is in your glovebox.
-- **Pell hides on the staff stairs** of his own house. He did not know it had any.
-- **Hask goes back down** because the search has moved on to the Slant.
-- **Tick's trick grows.** "You have not seen it from everybody."
-- **The help are all in the ending.** Posy pours the water, Colm cleans the windows, Hettie feeds the guards and Teddy blocks the road.
-- **The other ending is offered only after the credits.**
-- **The hermit mentions the Sweeper** on the Drip, from mission 7.
+- **Ascendant knows about the shaft,** but not where its door is. "They've been looking for the door for six years."
+- **Everybody at Ada's table has to agree** in the quiet ending. One picture, with Wren last.
+- **Dell answers back.** "You just tried to drop us." "Somebody was frightened. I've asked them to stop."
+- **Varga counts** at the end of the broadcast ending, and that is how Dell gets away.
+- **There is only one switch** for the bolts, and it is in your glovebox.
+- **You fly the first tram,** with only the brakes.
+- **The number eleven** now belongs to the painted cabs. Six other lines changed.
+- **The Blank is set up in Act 2.** Adstream: "The next advert is blank. It has been paid for. We are not told by whom."
 
 ## New ideas to check
 
-- **"Mine is certain."** Roe's best argument is that the council might vote no. You only find out if you risk it.
-- **"We had allowed for more."** His answer about the 1,908. It is the coldest line he has.
-- **The cap on its peg.** Tramline said in Act 3 that it was put back. In one ending Dell takes it down, and in the other it stays.
-- **Posy serves the wine** in the quiet ending, and hears the whole deal.
-- **Dell says the getaways aloud** in the hall. That is what costs them the licence.
-
-## Questions for you
-
-- **Should the player fly the tram?** In the quiet ending, you could have the controls for the last minute, along the rebuilt end of Line 9. I suggest yes, if a tram can be made to fly simply. If not, it is a picture.
+- **Why Hask counts from two.** "I never had a one. I was still saying stop." He has done it since mission 7.
+- **Benny nods first** at the table. He has the most to lose by it.
+- **Does Posy ever talk?** Yes, on the day that somebody asks her. Nobody does, and the game never says so.
 
 ## Agreed ideas
 
@@ -363,3 +365,9 @@ Both endings finish here. The garage in Noodle Heights is open again, and Varga 
 - **The telephone** answers the first scene of the game: "Who's it for, and what have they done?"
 - **Nana's "dear" is lost in the quiet ending,** and comes back after three jobs.
 - **The Halo stays open afterwards,** dark and empty.
+- **"Mine is certain."** The council might vote no, and you only find out if you risk it.
+- **"We had allowed for more."** He is not trying to be cruel.
+- **The cap** comes off its peg in one ending, and stays on it in the other.
+- **Posy serves the wine,** and hears the whole deal.
+- **Dell says the getaways aloud** in the hall. That is what costs them the licence.
+- **Colm's clean windows** are why the council sees the lamps. Nobody in the room ever knows.

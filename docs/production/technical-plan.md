@@ -188,6 +188,10 @@ Fields added for Act 4:
 | `lid`, `ends_lid` | Every way into the Halo is shut, until the step that ends it |
 | `lamp_lane` | A lane of lamps through these places, shown even though the real lanes are shut |
 | `lift_drop_s` | The lift falls to a fifth for this long |
+| `after_ride` | A ride after the last pictures, through `stops`, with only the brakes. Its lines use its `id` as their step |
+| `id` in `after_in_cab` | The step its lines use, when `after` is already taken by pictures |
+| Triggers `ally_in`, `ally_job`, `ally_done`, `not_chosen` | A line for one ally, by whether they were chosen in mission 17 |
+| Trigger `if:` | A line for one ending |
 | `after_credits` | What the game offers only once the credits have ended |
 | `after_stills` with options | A different set of pictures for each ending |
 

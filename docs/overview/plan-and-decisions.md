@@ -79,6 +79,11 @@
 | D74 | Does the Halo stay open after the ending? | Yes, dark and empty |
 | D75 | Is Nana's "dear" lost in the quiet ending? | Yes, until the end of the third job afterwards |
 | D76 | What is in the water? | The street sweeper, still on its round |
+| D77 | Can the player fly the tram in the quiet ending? | Yes. It flies itself, and the player has only the brakes. It cannot fail |
+| D78 | Does Ascendant know about the spine? | It knows there is a shaft, and has looked for the door for six years |
+| D79 | Who has to keep quiet in the quiet ending? | Everyone who was at Ada's table. They all agree, and Wren is last |
+| D80 | How does Dell get away in the broadcast ending? | Varga turns her back and counts, as in mission 8 |
+| D81 | Does Posy ever talk? | Yes, when somebody finally asks her. The player is never told |
 
 Also settled:
 

@@ -95,12 +95,13 @@ They are not a crime faction. They have no boss, and no reputation meter.
 5. **Hask confirms it, over the radio.** Taped paper proves little by itself, so he checks the figures: "One year with the Halo down. That would work. That's how I'd have done it."
 6. **Why he did not know:** he had only warned that the grid could not take another test. The repair was worked out after Line 9, when he was already in hiding: "They worked out how to mend it after I'd gone. Then they decided not to."
 
-- **Nothing important is optional.** Every one of them appears in their own mission. If you have already given Ada her lift, she greets you as a friend, in one extra line.
+- **Nothing important is optional.** Every one of them appears in their own mission. Ada greets Dell as somebody she knows, because they met by the bins in mission 12.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
 - **All six are in the finale.** See [broadcast it](missions/act-4.md#broadcast-it).
 - **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
 - **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
-- **Still to write:** their lines in missions 10, 12 and 17. What they do is in the [Act 3](missions/act-3.md) and [Act 4 missions](missions/act-4.md).
+- **Posy talks in the end,** on the day somebody asks her what she heard on Roe's terrace. It is after the game, and the player is never told.
+- **What they do** is in the [Act 3](missions/act-3.md) and [Act 4 missions](missions/act-4.md).
 
 **Posy in Act 1:** she waves Dell in during mission 2, because Nana has known her for years. She works out what people have done from how they treat the staff.
 

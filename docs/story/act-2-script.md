@@ -1,6 +1,6 @@
 # Act 2 script
 
-The lines for missions 5 to 9, the radio, and what the new people say in side jobs. Second draft: 274 mission lines, 18 bulletins and 54 everyday lines. First draft: 26 [darker adverts](#darker-adverts) and 59 [radio lines](#new-radio-chatter). None have been read aloud. The missions are in `content/script/M05.csv` to `M09.csv`, the radio in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
+The lines for missions 5 to 9, the radio, and what the new people say in side jobs. Second draft: 274 mission lines, 18 bulletins and 54 everyday lines. First draft: 26 [darker adverts](#darker-adverts) and 60 [radio lines](#new-radio-chatter). None have been read aloud. The missions are in `content/script/M05.csv` to `M09.csv`, the radio in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
 
 **To review it,** use the page kept in `review-site/script/act-2/`. After changing a line, run `python3 review-site/script/build.py`, which makes this page and the Act 1 page.
 
@@ -79,6 +79,7 @@ First draft. They replace the Act 1 adverts after mission 4 and run until missio
 
 First draft. The five stations with hosts get 36 new lines, added to the Act 1 ones. They are about people quietly getting ready: pans tied down, a hand bell in the signal box, shoes by the door.
 
+- **Adstream runs a blank advert.** "It has been paid for. We are not told by whom." This sets up the Blank, in [mission 17](missions/act-4.md#17-favours).
 - **The Tramline host hides the card they were sent to read.** This prepares for Act 3, when they stop reading the script.
 - **No line depends on something you may have skipped,** such as helping people in mission 6.
 

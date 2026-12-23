@@ -8,7 +8,7 @@ M10_WREN_003,wren,pickup,end,"Mind the gates. They can't tell who I am, but they
 M10_WREN_004,wren,practice,start,Go slow and straight for a bit. I want to warm up. Somebody up here is ordering tomorrow's lunch.,Already typing
 M10_DELL_002,dell,practice,start,Can't you do that while I'm driving?,Dry
 M10_WREN_005,wren,practice,start,I can do it while you're driving. Not while you're swerving.,Amused
-M10_WREN_006,wren,practice,end,"Eleven salads. And one enormous pie, ordered under somebody else's name. I love people.",Delighted
+M10_WREN_006,wren,practice,end,"Nine salads. And one enormous pie, ordered under somebody else's name. I love people.",Delighted
 M10_DELL_003,dell,to_roof,start,What are we after?,Businesslike
 M10_WREN_007,wren,to_roof,start,The grid's own logs. Every time the lift's been turned up or down in ten years. I want one night.,"Slower, careful"
 M10_DELL_004,dell,to_roof,start,Which night?,They already know

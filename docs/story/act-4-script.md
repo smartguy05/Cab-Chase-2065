@@ -1,0 +1,62 @@
+# Act 4 script
+
+The lines for missions 15 to 18, both endings, and the news after each. First draft: 318 mission lines and 15 bulletins. None have been read aloud. The missions are in `content/script/M15.csv` to `M18.csv`, and the news in `radio.csv`. The [mission sheets](missions/act-4.md) say what happens around them.
+
+**To review it,** use the page kept in `review-site/script/act-4/`. Read Roe's offer first, in mission 18. After changing a line, run `python3 review-site/script/build.py`, which makes all four script pages.
+
+The rules on [who may speak, and when](act-1-script/README.md#who-may-speak-and-when) are the same as in Act 1.
+
+## How the new people talk
+
+These add to the [Act 1](act-1-script/README.md#how-they-talk), [Act 2](act-2-script.md#how-the-new-people-talk) and [Act 3 habits](act-3-script.md#how-the-new-people-talk).
+
+| Character | Sentences | Habit |
+|---|---|---|
+| **Roe** | Calm and complete. Never hurries, never raises his voice | Offers, agrees and is sorry. He never lies and never threatens, he only says what he would do |
+| **Hask** | Plain and hoarse, with an engineer's exactness | Counts, starting from two. Kind to machines and plants |
+| **Varga** | Formal even when she is ashamed | Asks if there is a form |
+
+**Nana stays careful.** She has no "dear" in any of these missions. The first one is in the last scene of the broadcast ending, and the checker refuses any before it.
+
+## Roe's offer
+
+Every scene after it depends on how reasonable he sounds, so these matter more than any joke.
+
+- **He is telling the truth.** Everybody below floor 350 really would be safe.
+- **He answers every question,** and each answer is worse than the last without his tone changing.
+- **He does not know who took his plan.** He never thinks of Ada, in either ending.
+- **He never says 1,908.** Dell does, and he has to work out what it is.
+- **His last argument is fair:** the vote might fail.
+- **Tick refuses to settle it.** "The same people get home."
+
+## Lines that come back
+
+| Line | First heard | Now |
+|---|---|---|
+| "Two. Three. Four" | Hask, mission 7 | He never had a one, because he was still saying stop |
+| "More wine?" | The parrot, mission 12 | Roe, on the terrace |
+| Counting to fifteen | Varga, mission 8 | At dawn, with her back to Dell |
+| "Evening, Rosie" | Dell, near the memorial | "Morning, Rosie", from the first tram |
+| "Running on time" | The Tramline host, after mission 10 | The signal box, and the first tram |
+| "We are in a hurry" | Anders, mission 3 | On purpose this time |
+| "Where to, please?" | Tick, always | Before the choice, and then it says nothing else |
+
+## Lines that depend on you
+
+| When | What changes |
+|---|---|
+| **The three you choose,** mission 17 | Getting in, doing the job, and afterwards. Each line fits any of the three jobs |
+| **The seven you did not,** mission 18 | One moment each |
+| **The ending** | The last pictures, the last scene and the news |
+
+Everything important is in `must_play`, so no route and no speed can miss it.
+
+## Small parts
+
+Five people speak once or twice: the old lady at the Refuge, Pell's daughter, the cook in the shaft, the engineer in the control room and a neighbour at the memorial. Each has [their own voice](../audio/voice-casting.md#small-parts). The hosts of Radio Understory and Tramline also speak in mission 18, in their usual voices.
+
+## Still to write
+
+- **Radio and adverts after the ending.** Until then the third-stage adverts would go on selling beds in a dark Halo, so they must stop at the ending.
+- **Lines for the Halo's two stations.**
+- **Hask's lesson** for the spine, in free flight.

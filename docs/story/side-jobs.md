@@ -214,7 +214,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J20 | dropoff, end | Father Grin | I came to rob her and I fixed her sink. I worry about myself. | Puzzled |
 | J21 | offer, start | Nana | Medicine for the doctor. It dislikes corners. And drops. And you. | Careful |
 | J21 | load, end | Dr Sorrel | If it turns blue, open a window. If it turns green, do not bother. | Brisk |
-| J21 | deliver, end | Dr Sorrel | Eleven people will sleep tonight. Thank you. | Tired, sincere |
+| J21 | deliver, end | Dr Sorrel | Sixteen people will sleep tonight. Thank you. | Tired, sincere |
 | J22 | offer, start | Nana | The Lowtide have found something heavy. They won't say what it was. | Curious |
 | J22 | load, end | Tick | It is dripping. It may be a fridge. It may be a boat. | Prim |
 | J22 | deliver, end | Nana | It was a fridge and a boat. | Pleased to know. Stress “and” |
@@ -239,7 +239,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J29 | deliver, cargo perfect | Hettie | Not a crumb. Sit. Eat something. Nobody that thin should be driving. | Stern, which is how she is kind |
 | J29 | deliver, end | Hettie | There's a freight lift that opens when I tell it to. Say Hettie sent you. | Gruff |
 | J30 | offer, start | Nana | Teddy drives a banker. Teddy's car has broken down, and the banker doesn't know yet. It's half fare, but Teddy never forgets a kindness. | Quick |
-| J30 | pickup, start | Teddy | Eleven years, and he's never asked my name. He'd notice one minute, though. | Polite, sweating |
+| J30 | pickup, start | Teddy | Twelve years, and he's never asked my name. He'd notice one minute, though. | Polite, sweating |
 | J30 | drive, half time | Teddy | Quickly, please, but calmly. He can smell hurry on a person. | Tight |
 | J30 | dropoff, end | Teddy | To the second. Now, they're checking licences tonight, and I know where. | Breathing out |
 | J30 | fail, too late | Teddy | He's got into somebody else's car. He hasn't noticed. | Quiet |

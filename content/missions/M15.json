@@ -45,7 +45,22 @@
    "id": "the_room",
    "type": "event",
    "after_s": 3,
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M15_DELL_004",
+    "M15_HASK_003",
+    "M15_DELL_005",
+    "M15_HASK_004",
+    "M15_DELL_006",
+    "M15_HASK_005",
+    "M15_HASK_006",
+    "M15_HASK_007",
+    "M15_HASK_008",
+    "M15_HASK_009",
+    "M15_HASK_010",
+    "M15_DELL_007",
+    "M15_HASK_011"
+   ]
   },
   {
    "id": "nets",
@@ -65,7 +80,14 @@
    "id": "red_light",
    "type": "event",
    "after_s": 6,
-   "sweeper": true
+   "sweeper": true,
+   "must_play": [
+    "M15_TICK_006",
+    "M15_DELL_008",
+    "M15_HASK_013",
+    "M15_HASK_014",
+    "M15_TICK_007"
+   ]
   },
   {
    "id": "hide",
@@ -84,7 +106,12 @@
   {
    "id": "dropoff",
    "type": "dropoff",
-   "place": "slant_refuge"
+   "place": "slant_refuge",
+   "must_play": [
+    "M15_REFUGE_LADY_001",
+    "M15_HASK_019",
+    "M15_REFUGE_LADY_002"
+   ]
   }
  ],
  "bonus": {

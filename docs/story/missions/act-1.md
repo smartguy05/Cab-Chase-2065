@@ -251,7 +251,7 @@ Even at Heat 80 there are never more than two patrols and one interceptor. Roadb
 | to_club | start | Dell | I flew trams. | After a pause |
 | to_club | start | Anders | Must've been boring. | Friendly |
 | to_club | start | Dell | It was the best job in the world. | Quiet |
-| dropoff | end | Astrid | Fifty-five thousand, less the eleven thousand my brother gave to the public. Your fare is not affected. | Counting |
+| dropoff | end | Astrid | Fifty-five thousand, less the nine thousand my brother gave to the public. Your fare is not affected. | Counting |
 | dropoff | end | Anders | They looked so happy, though. | Sincere |
 | dropoff | end | Astrid | You may call us again. I do not say that. Write it down. | Flat, warm underneath |
 | bonus | collect | Tick | Recovered: one banknote. Damp. | Prim |

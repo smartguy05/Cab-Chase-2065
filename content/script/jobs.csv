@@ -92,7 +92,7 @@ J20_FATHER_GRIN_003,father_grin,drive,start:unless:plate_posted,"That plate, my 
 J20_FATHER_GRIN_004,father_grin,drive,start:if:plate_posted,I hear somebody posted a whole collection plate through a door in the Gorge. The fool.,Trying not to look pleased
 J21_NANA_001,nana,offer,start,Medicine for the doctor. It dislikes corners. And drops. And you.,Careful
 J21_DR_SORREL_001,dr_sorrel,load,end,"If it turns blue, open a window. If it turns green, do not bother.",Brisk
-J21_DR_SORREL_002,dr_sorrel,deliver,end,Eleven people will sleep tonight. Thank you.,"Tired, sincere"
+J21_DR_SORREL_002,dr_sorrel,deliver,end,Sixteen people will sleep tonight. Thank you.,"Tired, sincere"
 J22_NANA_001,nana,offer,start,The Lowtide have found something heavy. They won't say what it was.,Curious
 J22_TICK_001,tick,load,end,It is dripping. It may be a fridge. It may be a boat.,Prim
 J22_NANA_002,nana,deliver,end,It was a fridge and a boat.,Pleased to know. Stress “and”
@@ -128,7 +128,7 @@ J29_HETTIE_002,hettie,drive,crash,That was the third tier. I know her voice.,Col
 J29_HETTIE_003,hettie,deliver,cargo_perfect,Not a crumb. Sit. Eat something. Nobody that thin should be driving.,"Stern, which is how she is kind"
 J29_HETTIE_004,hettie,deliver,end,There's a freight lift that opens when I tell it to. Say Hettie sent you.,Gruff
 J30_NANA_001,nana,offer,start,"Teddy drives a banker. Teddy's car has broken down, and the banker doesn't know yet. It's half fare, but Teddy never forgets a kindness.",Quick
-J30_TEDDY_001,teddy,pickup,start,"Eleven years, and he's never asked my name. He'd notice one minute, though.","Polite, sweating"
+J30_TEDDY_001,teddy,pickup,start,"Twelve years, and he's never asked my name. He'd notice one minute, though.","Polite, sweating"
 J30_TEDDY_002,teddy,drive,half_time,"Quickly, please, but calmly. He can smell hurry on a person.",Tight
 J30_TEDDY_003,teddy,dropoff,end,"To the second. Now, they're checking licences tonight, and I know where.",Breathing out
 J30_TEDDY_004,teddy,fail,too_late,He's got into somebody else's car. He hasn't noticed.,Quiet

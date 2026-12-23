@@ -54,6 +54,7 @@ The whole spec for Cab Chase 2165, in folders by subject. This page tells you wh
 | [Calendar and clues](story/calendar-and-clues.md) | When each mission happens, and who knows what |
 | [Act 2 script](story/act-2-script.md) | How the Act 2 people talk, clues, and what is still to write |
 | [Act 3 script](story/act-3-script.md) | How the Act 3 people talk, clues, and what is still to write |
+| [Act 4 script](story/act-4-script.md) | How Roe and Hask talk, lines that come back, and what is still to write |
 | [Side jobs](story/side-jobs.md) | Job templates, cargo and pay |
 | [Act 1 script](story/act-1-script/README.md) | Radio, Tick, passenger and GPS lines, one page each |
 

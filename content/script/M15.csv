@@ -1,0 +1,51 @@
+id,speaker,step,trigger,text,direction
+M15_DR_SORREL_001,dr_sorrel,sorrel,start,"The old man with the tomatoes. They are searching the Sump for him, one street at a time.","At the dock, out of breath, a jar of coins under her arm"
+M15_DELL_001,dell,sorrel,start,I know who he is.,Careful
+M15_DR_SORREL_002,dr_sorrel,sorrel,start,So do I. I've known for six years.,Level. Neither of them looks at the other
+M15_DELL_002,dell,sorrel,start,You could have said.,Not angry
+M15_DR_SORREL_003,dr_sorrel,sorrel,start,So could you.,Dry. Then she holds out the jar
+M15_DR_SORREL_004,dr_sorrel,sorrel,start,"He won't leave for me. He has paid me every week, in coins. Give them back. Tell him he'll need them.","Gruff, because she is fond of him"
+M15_NANA_001,nana,to_hideout,after_s:3,They've four streets left to search. His is the third.,"On the lamp-radio. Brisk, and careful"
+M15_TICK_001,tick,to_hideout,after_s:12,I have a fare with no name. You told me not to write it down. I have been not writing it down for weeks.,Proud
+M15_TICK_002,tick,swell,start,Something has gone past us. It was sixty metres long. I would rather not itemise that.,Whisper
+M15_DELL_003,dell,swell,after_s:7,Was that a light?,Whisper
+M15_TICK_003,tick,swell,after_s:7,It was amber. It went round and round. I should like to go somewhere else.,Very small
+M15_HASK_001,hask,pickup,start,Take the plant first. She doesn't like the damp.,"Hoarse. One bag, one tomato plant, already packed"
+M15_TICK_004,tick,pickup,start,One passenger. One plant. I have given the plant the seatbelt.,Formal
+M15_HASK_002,hask,pickup,end,Quite right. She's the one with a future.,He means it. The door shuts
+M15_DELL_004,dell,the_room,start,“You land like a tram pilot.” You said that.,Engine running. Not setting off
+M15_HASK_003,hask,the_room,start,Yes.,He has been waiting for this
+M15_DELL_005,dell,the_room,start,You knew who I was.,Flat
+M15_HASK_004,hask,the_room,start,Yes.,No excuse in it
+M15_DELL_006,dell,the_room,start,Six years.,Barely a voice
+M15_HASK_005,hask,the_room,start,"I wrote to them three times. The third time, they invited me to come and watch.",Plain. He has told this to nobody
+M15_HASK_006,hask,the_room,start,I was in the room. I said stop. I said it quite loudly.,Slower
+M15_HASK_007,hask,the_room,start,Then I counted. Two. Three. Four. Then you hit the brakes. I've counted it every night since.,One count a second
+M15_HASK_008,hask,the_room,start,I never had a one. I was still saying stop.,Quieter
+M15_HASK_009,hask,the_room,start,"They sent somebody for me. She had a handbag. She told me to run, so I ran.",Tired
+M15_HASK_010,hask,the_room,start,Then they said it was you. And I kept running.,He looks at Dell for this one
+M15_DELL_007,dell,the_room,start,You'll have to say that again. To more people than me.,"After a long silence. Level, as they were with Nana"
+M15_HASK_011,hask,the_room,start,I know. That's why I'm packed.,Very quiet
+M15_TICK_005,tick,nets,start,Four drones. They are coming down through the smog with their lamps on.,Quick
+M15_HASK_012,hask,nets,assist,By that chimney. The lift's always been strong there. Nobody ever mapped it.,Pointing. An engineer again
+M15_TICK_006,tick,red_light,start,It is coming up. It has brushes.,"Whisper. The amber light, dead ahead"
+M15_DELL_008,dell,red_light,start,Why's it stopping?,Not breathing
+M15_HASK_013,hask,red_light,start,It's a red light.,As if it were obvious
+M15_HASK_014,hask,red_light,start,That's the street sweeper. Nobody ever told it the streets had gone.,Fond
+M15_TICK_007,tick,red_light,start,It is the only vehicle in this city with no offences.,Deep respect
+M15_HASK_015,hask,hide,start,Get in behind it. That spray's as good as a wall.,Leaning forward
+M15_HASK_016,hask,hide,end,"Every ninety seconds, past my window. I used to set my watch by it.",Calm again
+M15_DELL_009,dell,to_slant,start,"There's a tower in the Slant. It leans. Nobody searches it, in case it goes.",Quiet
+M15_HASK_017,hask,to_slant,start,I know the one. I wrote to them about it. They said it had character.,Dry
+M15_DELL_010,dell,to_slant,after_s:22,You could have told me. At the dock.,Not looking round
+M15_HASK_018,hask,to_slant,after_s:22,I only wanted to see if you could still fly. I was that glad you could.,It nearly stops him
+M15_REFUGE_LADY_001,refuge_lady,dropoff,end,It's my week. Wipe your feet.,"At a crooked door, a coin in her hand"
+M15_HASK_019,hask,dropoff,end,I've brought a plant.,Holding it up. Worried
+M15_REFUGE_LADY_002,refuge_lady,dropoff,end,Then she'd better have the lamp.,Decided at once
+M15_HASK_020,hask,after,start,They all count. When it dips. Out loud.,"Awake, in the dark, under the sideways chandelier"
+M15_REFUGE_LADY_003,refuge_lady,after,start,"Of course we do, love. You don't want to be doing that on your own.",From the next bed
+M15_HASK_021,hask,bonus,end,Not a leaf lost. She'll remember you.,Looking the plant over
+M15_HASK_022,hask,fail,busted,I'm sorry. I should have stayed lost.,Quiet
+M15_HASK_023,hask,fail,wrecked,Is she all right? The plant. Then I'm all right.,Winded
+M15_HASK_024,hask,any,crash,Mind her stem!,Arms round the pot
+M15_TICK_008,tick,any,crash,That was a leaf. I have entered it as damage.,Stern

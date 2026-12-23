@@ -1,4 +1,4 @@
-"""Makes lines.json for the three script review pages from content/: Act 1 here, the others in act-2/ and act-3/. Run: python3 review-site/script/build.py"""
+"""Makes lines.json for the four script review pages from content/: Act 1 here, the others in act-2/, act-3/ and act-4/. Run: python3 review-site/script/build.py"""
 import csv, json, pathlib, re
 R = pathlib.Path(__file__).resolve().parents[2]; C = R / 'content'
 rows = lambda n: list(csv.DictReader((C / f'script/{n}.csv').open(newline='', encoding='utf-8')))
@@ -7,7 +7,7 @@ fares = load('fares.json'); names = {}
 for f in fares['fares'] + fares['help'] + fares['ordinary_passengers']:
     for v in f.get('voices', [f['id']]): names[v] = f['name']
 names.update(fares['subtitle_names'])  # the same names the game shows
-names.update(ledger_news='Ledger FM', adstream='Adstream', tramline_host='Tramline host', dj_moth='DJ Moth', understory_host='Radio Understory host', old_world_auto='Old World Radio', hermit='The hermit',
+names.update(tramline_host='Tramline host', understory_host='Radio Understory host', ledger_news='Ledger FM', adstream='Adstream', dj_moth='DJ Moth', old_world_auto='Old World Radio', hermit='The hermit',
     ad_ascendant='Ascendant advert', ad_halo_heights='Halo Heights advert', ad_gleam='Gleam advert', ad_lather_light='Lather and Light advert', ad_soft_landing='Soft Landing advert', ad_upward_academy='Upward Academy advert')
 names.update({f'gps_{v}': f"{v.replace('_', ' ').title()} GPS" for v in ('standard', 'executive', 'night_shift', 'old_hand', 'budget')})
 districts = {d['id']: d['name'] for d in load('map/districts.json')['districts']}
@@ -40,11 +40,13 @@ def when(t):
     if k == 'fall': return f'Fall number {v}'
     if k == 'after_stop': return f'After stop number {v}'
     if k == 'at': return f'Stop: {places[v]}'
-    if k == 'via': return dict(overflow_pool='You take the waterfall', drop_landing='You take the Drop')[v]
+    if k == 'via': return dict(line9_break='Passing the place where Line 9 fell', overflow_pool='You take the waterfall', drop_landing='You take the Drop')[v]
     if v == 'linen_chute': return 'You take the linen chute'
+    if k == 'if': return {'broadcast': 'If you broadcast it', 'trade': 'If you trade quietly'}[v]
+    if k in ('ally_in', 'ally_job', 'ally_done', 'not_chosen'): return dict(ally_in='Getting in', ally_job='Doing the job', ally_done='Job done', not_chosen='If you did not choose them in mission 17')[k]
     if k == 'enters': return f'Entering the {v.title()}'
     if k == 'after':
-        m, _, c = v.partition(':'); return f'After mission {int(m[1:])}' + {'': '', 'if:help_2': ', if you helped him', 'unless:help_2': ', if you flew past him'}[c]
+        m, _, c = v.partition(':'); return f'After mission {int(m[1:])}' + {'': '', 'if:help_2': ', if you helped him', 'unless:help_2': ', if you flew past him', 'if:broadcast': ', if you broadcast it', 'if:trade': ', if you trade quietly'}[c]
     if k == 'event': return 'Later, only if you post the plate'
     if k == 'offer': return f"The offer for “{next(t['title'] for t in jobs['templates'] if t['id'] == v)}”"
     if k == 'quiet': return 'Between missions 13 and 14'
@@ -57,7 +59,8 @@ def when(t):
 AFTER = {v: f['first_mission'] for f in fares['fares'] + fares['help'] for v in f['voices']}
 SUMP = {s['host'] for s in load('radio.json')['stations'] if s['layer'] == 'sump'}
 late = lambda r: r['speaker'] in SUMP or r['step'] == 'office_after' or r['trigger'][:6] in ('stage:', 'quiet:') and r['trigger'] != 'stage:1' or r['trigger'].startswith('since:') or r['step'] == 'news' and r['trigger'][6:] > 'M04' or r['step'] == 'fare' and AFTER[r['speaker']] > 'M04'  # belongs to Act 2
-act3 = lambda r: r['step'] == 'office_after' or r['trigger'].startswith(('after:M1', 'since:M1', 'stage:3', 'quiet:')) or r['step'] == 'fare' and AFTER[r['speaker']] > 'M09'
+act4 = lambda r: r['step'] == 'news' and r['trigger'].startswith('after:') and r['trigger'][6:9] > 'M14'
+act3 = lambda r: not act4(r) and (r['step'] == 'office_after' or r['trigger'].startswith(('after:M1', 'since:M1', 'stage:3', 'quiet:')) or r['step'] == 'fare' and AFTER[r['speaker']] > 'M09')
 used = set(); scenes = []
 CHANGED = json.loads((R / 'review-site/script/changes.json').read_text(encoding='utf-8'))  # line ID: the wording last reviewed, empty if new
 SHOWN = {p.stem: json.loads(p.read_text(encoding='utf-8')).get('shown_as', {}) for p in (C / 'missions').glob('*.json')}  # subtitles hide some names for a whole mission
@@ -117,7 +120,7 @@ for m, (blurb, steps) in ACT2.items():
     b = by(rows(m), 'step'); extra = dict(bonus='If you earn the bonus', fail='If it goes wrong', any='At any time'); order = [*steps, 'any', 'bonus', 'fail']
     assert set(b) <= set(order), set(b) - set(order)
     scene(m.lower(), 'Missions', f"{int(m[1:])}. {load(f'missions/{m}.json')['title']}", blurb, [({**steps, **extra}[s], NOTES.get((m, s), ''), b[s]) for s in order if s in b])
-scene('news-2', 'Radio', 'News after each mission', 'Three stations, one bulletin each.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if late(r) and not act3(r) and r['step'] == 'news'], 'trigger').items()])
+scene('news-2', 'Radio', 'News after each mission', 'Three stations, one bulletin each.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if late(r) and not act3(r) and not act4(r) and r['step'] == 'news'], 'trigger').items()])
 new = [r for r in rows('radio') if late(r) and not act3(r) and r['step'] != 'news']
 scene('adverts-2', 'Radio', 'Darker adverts', 'These replace the Act 1 adverts after mission 4. Some wait for a mission.', [(names[k], '', v) for k, v in by([r for r in new if r['step'] == 'advert'], 'speaker').items()])
 for s in load('radio.json')['stations']:
@@ -147,12 +150,28 @@ for s in load('radio.json')['stations']:
     if rs: scene('radio-3-' + s['id'].replace('_', '-'), 'Radio', s['name'], 'New lines, added to the ones from Acts 1 and 2.', [(when(k), '', v) for k, v in by(rs, 'trigger').items()])
 scene('nana-after', 'Everyday lines', 'Nana after mission 14', 'These replace all her old everyday lines and side job lines. She is careful, and never says “dear”.', [('On the radio', '', [r for r in rows('common') if r['step'] == 'office_after'])])
 scene('fares-3', 'Everyday lines', 'Act 3 people on side jobs', 'Nine each, on any job.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act3(r) and r['step'] == 'fare'], 'speaker').items()])
-act3_scenes = scenes
+act3_scenes, scenes = scenes, []
+ACT4 = {
+ 'M15': ('Hask has to be moved before Ascendant finds him. Dell finds out what he has known all along.', dict(sorrel='Story pictures: Dr. Sorrel at the dock', to_hideout='Across the Drowned Mile', swell='Something in the water', pickup='He is already packed', the_room='“You knew”', nets='Drones', red_light='The thing in the water', hide='Behind it', to_slant='To the Slant', dropoff='The Refuge', after='Story pictures: that night')),
+ 'M16': ('Inspector Varga rings for a cab.', dict(call='Story pictures: the telephone', pickup='The police pound', habits='The Foreman knows you', hide='Hiding', to_slant='To the Slant', statement='The statement', second_net='Every unit they have', paperwork='Tick has an idea', hide_2='Hiding again', to_memorial='One more stop', dropoff='The memorial', after='Story pictures: the wall')),
+ 'M17': ('Ada has the plans. Three friends open the way up. Pell goes home.', dict(the_plan='Story pictures: Ada’s table', allies='Choosing three', the_blank='The Blank', the_vault='Ledger Row', the_lobby='Ascendant’s front desk', lid_off='The bolts open', hide='Hiding', the_queue='The cab rank', gate_nine='Gate Nine', dropoff='Pell’s house', after='Story pictures: the staff stairs')),
+ 'M18': ('One key, one shaft, the whole city, and a choice. Roe’s offer is the part to read first.', dict(goodbye='Story pictures: the dock', pickup='Hask gets in', net='Everything they have', to_door='Old Street', the_door='The door', shade='Up through the Shade', kitchen='Floor 460', everyone='Tramway Cross', lamps='The lane of lamps', paperwork='Every meter in the city', gantry='The signal box', glassline='Back in the shaft', eight='Eight seconds', the_offer='Roe’s offer', top='The top', choice='The choice', the_hall='Broadcast it: the council hall', the_terrace='Trade it quietly: the terrace', down='Trade: the way down', dropoff='Trade: 20:14', after='Story pictures, for each ending', tram='Trade: you fly the first tram', last_scene='The last scene, for each ending'))}
+NOTES4 = {('M15', 'the_room'): 'Nothing else may speak here. The drones wait until it is over.', ('M16', 'statement'): 'Nothing else may speak here. After Nana’s confession Benny leaves, and nobody follows him.', ('M18', 'the_offer'): 'Nothing else may speak from here to the end, and no chase can start.', ('M18', 'choice'): 'You choose by flying to one of two lights.',
+    ('M18', 'the_hall'): 'Posy pours the water. Nobody looks at her.', ('M18', 'the_terrace'): 'Hask stays in the cab.', ('M18', 'tram'): 'The tram flies itself. You have only the brakes.', ('M18', 'last_scene'): 'Broadcast: Benny puts one of his coats round Nana. Trade: he sits down, wearing both.'}
+who = {f['id']: f['name'] for f in fares['fares']}
+for m, (blurb, steps) in ACT4.items():
+    rs = rows(m); b = by([r for r in rs if ':' not in r['trigger'] or r['trigger'].split(':')[0] not in ('ally_in', 'ally_job', 'ally_done', 'not_chosen')], 'step'); extra = dict(any='At any time', bonus='If you earn the bonus', fail='If it goes wrong'); order = [*steps, *extra]
+    assert set(b) <= set(order), set(b) - set(order)
+    scene(m.lower(), 'Missions', f"{int(m[1:])}. {load(f'missions/{m}.json')['title']}", blurb, [({**steps, **extra}[s], NOTES4.get((m, s), ''), b[s]) for s in order if s in b])
+    ally = [dict(r, ally=r['trigger'].split(':')[1]) for r in rs if r['trigger'].startswith(('ally_', 'not_chosen:'))]
+    if ally: scene(m.lower() + '-allies', 'Missions', f'{int(m[1:])}. The ten allies', 'Three of the ten, whichever you choose. These lines fit any of the three jobs.' if m == 'M17' else 'The seven you did not choose, one moment each at Tramway Cross.', [(who[k], '', v) for k, v in by(ally, 'ally').items()])
+scene('news-4', 'Radio', 'News after each mission', 'Three stations each time. After mission 18 it depends on the ending.', [(when(k), '', v) for k, v in by([r for r in rows('radio') if act4(r)], 'trigger').items()])
+act4_scenes = scenes
 every = {r['id'] for f in (C / 'script').glob('*.csv') if f.stem != 'gps_numbers' for r in rows(f.stem)}
-assert used == every and len(every) == sum(len(b['lines']) for s in act1 + act2 + act3_scenes for b in s['blocks']), every ^ used
-H = R / 'review-site/script'; [(H / d).mkdir(exist_ok=True) for d in ('act-2', 'act-3')]
-for path, ss in ((H, act1), (H / 'act-2', act2), (H / 'act-3', act3_scenes)):
+assert used == every and len(every) == sum(len(b['lines']) for s in act1 + act2 + act3_scenes + act4_scenes for b in s['blocks']), every ^ used
+H = R / 'review-site/script'; [(H / d).mkdir(exist_ok=True) for d in ('act-2', 'act-3', 'act-4')]
+for path, ss in ((H, act1), (H / 'act-2', act2), (H / 'act-3', act3_scenes), (H / 'act-4', act4_scenes)):
     (path / 'lines.json').write_text('[\n' + ',\n'.join(json.dumps(s, ensure_ascii=False) for s in ss) + '\n]\n', encoding='utf-8')
     print(len(ss), 'scenes,', sum(len(b['lines']) for s in ss for b in s['blocks']), 'lines')
 page = (H / 'index.html').read_text(encoding='utf-8')  # the other pages are copies, with their own names and notes
-for n in '23': (H / f'act-{n}/index.html').write_text(page.replace('Act 1', f'Act {n}').replace('cab-script-1', f'cab-script-act-{n}'), encoding='utf-8')
+for n in '234': (H / f'act-{n}/index.html').write_text(page.replace('Act 1', f'Act {n}').replace('cab-script-1', f'cab-script-act-{n}'), encoding='utf-8')

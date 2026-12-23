@@ -10,7 +10,8 @@
   "trade": "S18_tram"
  },
  "after_in_cab": {
-  "place": "last_call"
+  "place": "last_call",
+  "id": "last_scene"
  },
  "start": {
   "place": "lowtide_dock",
@@ -63,7 +64,12 @@
    "type": "stop",
    "place": "spine_bottom",
    "hold_s": 4,
-   "checkpoint": true
+   "checkpoint": true,
+   "must_play": [
+    "M18_HASK_004",
+    "M18_TICK_002",
+    "M18_HASK_005"
+   ]
   },
   {
    "id": "shade",
@@ -95,22 +101,41 @@
     "hiding_middles_15",
     "spine_middles"
    ],
-   "allies": "not_chosen"
+   "allies": "not_chosen",
+   "must_play": [
+    "M18_FOREMAN_002",
+    "M18_UNDERSTORY_HOST_001",
+    "M18_DELL_003"
+   ]
   },
   {
    "id": "lamps",
    "type": "reach",
-   "place": "memorial"
+   "place": "memorial",
+   "must_play": [
+    "M18_TOLLIVER_001",
+    "M18_TOLLIVER_002"
+   ]
   },
   {
    "id": "paperwork",
    "type": "event",
-   "foreman_busy_s": 60
+   "foreman_busy_s": 60,
+   "must_play": [
+    "M18_TICK_005",
+    "M18_FOREMAN_003",
+    "M18_TICK_006",
+    "M18_TICK_007",
+    "M18_FOREMAN_004"
+   ]
   },
   {
    "id": "gantry",
    "type": "reach",
-   "place": "hiding_middles_15"
+   "place": "hiding_middles_15",
+   "must_play": [
+    "M18_TRAMLINE_HOST_001"
+   ]
   },
   {
    "id": "back_in",
@@ -127,19 +152,58 @@
    "id": "eight",
    "type": "event",
    "lift_drop_s": 8,
-   "shaft_switched_off": true
+   "shaft_switched_off": true,
+   "must_play": [
+    "M18_DELL_004",
+    "M18_HASK_008",
+    "M18_HASK_009",
+    "M18_HASK_010",
+    "M18_DELL_005"
+   ]
   },
   {
    "id": "the_offer",
    "type": "event",
    "after_s": 3,
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M18_ROE_001",
+    "M18_DELL_006",
+    "M18_ROE_002",
+    "M18_ROE_003",
+    "M18_ROE_004",
+    "M18_DELL_007",
+    "M18_ROE_005",
+    "M18_DELL_008",
+    "M18_ROE_006",
+    "M18_ROE_007",
+    "M18_ROE_008",
+    "M18_ROE_009",
+    "M18_DELL_009",
+    "M18_ROE_010",
+    "M18_DELL_010",
+    "M18_ROE_011",
+    "M18_DELL_011",
+    "M18_ROE_012",
+    "M18_ROE_013",
+    "M18_ROE_014",
+    "M18_ROE_015",
+    "M18_ROE_016"
+   ]
   },
   {
    "id": "top",
    "type": "reach",
    "place": "spine_halo",
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M18_HASK_011",
+    "M18_VARGA_001",
+    "M18_NANA_002",
+    "M18_TICK_009",
+    "M18_HASK_012",
+    "M18_DELL_012"
+   ]
   },
   {
    "id": "choice",
@@ -167,7 +231,30 @@
     "hettie",
     "roe"
    ],
-   "only_if": "broadcast"
+   "only_if": "broadcast",
+   "must_play": [
+    "M18_TEDDY_001",
+    "M18_HETTIE_001",
+    "M18_PELL_001",
+    "M18_PELL_002",
+    "M18_WREN_001",
+    "M18_DELL_013",
+    "M18_HASK_013",
+    "M18_NANA_003",
+    "M18_ADA_001",
+    "M18_VARGA_002",
+    "M18_FOREMAN_005",
+    "M18_ROE_017",
+    "M18_HASK_014",
+    "M18_PELL_003",
+    "M18_PELL_004",
+    "M18_COLM_001",
+    "M18_PELL_005",
+    "M18_ENGINEER_001",
+    "M18_PELL_006",
+    "M18_ENGINEER_002",
+    "M18_HASK_015"
+   ]
   },
   {
    "id": "the_terrace",
@@ -180,14 +267,25 @@
     "roe",
     "posy"
    ],
-   "only_if": "trade"
+   "only_if": "trade",
+   "must_play": [
+    "M18_POSY_001",
+    "M18_ROE_018",
+    "M18_ROE_019",
+    "M18_ROE_020",
+    "M18_ROE_021"
+   ]
   },
   {
    "id": "down",
    "type": "reach",
    "place": "spine_middles",
    "quiet": true,
-   "only_if": "trade"
+   "only_if": "trade",
+   "must_play": [
+    "M18_HASK_016",
+    "M18_TICK_011"
+   ]
   },
   {
    "id": "dropoff",
@@ -196,7 +294,12 @@
    "set_clock": "20:14",
    "fade_s": 1,
    "quiet": true,
-   "only_if": "trade"
+   "only_if": "trade",
+   "must_play": [
+    "M18_TRAMLINE_HOST_002",
+    "M18_NEIGHBOUR_001",
+    "M18_DELL_014"
+   ]
   }
  ],
  "fail_if": [
@@ -210,5 +313,15 @@
  ],
  "after_credits": [
   "other_ending"
- ]
+ ],
+ "after_ride": {
+  "id": "tram",
+  "only_if": "trade",
+  "stops": [
+   "mid_tc_j04",
+   "line9_break",
+   "tram_cross"
+  ],
+  "time_of_day": "07:00"
+ }
 }

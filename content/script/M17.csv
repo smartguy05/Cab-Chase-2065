@@ -1,0 +1,80 @@
+id,speaker,step,trigger,text,direction
+M17_ADA_001,ada,the_plan,start,"Hello again, dear. Sit down, all of you. I clean for Cassian Roe. Thirty years.",A table covered in taped strips of paper
+M17_ADA_002,ada,the_plan,start,"He tears things up very small, and he never looks where they go. I like a jigsaw.",Smoothing the tape
+M17_ADA_003,ada,the_plan,start,This one says the grid can be mended. If the Halo's shut for a year.,Plain
+M17_HASK_001,hask,the_plan,start,Read me the numbers down the side. Yes. That would work. That's how I'd have done it.,"On the radio, from the water. Then slower"
+M17_HASK_002,hask,the_plan,start,"They worked out how to mend it, after I'd gone. Then they decided not to.",Very quiet
+M17_PELL_001,pell,the_plan,start,"The council sits at eight o'clock, to note the Cut. Not to vote. One notes things. I have noted a great deal.",Ashamed
+M17_PELL_002,pell,the_plan,start,A member may bring one witness. Nobody ever has. I had to look it up.,A little braver
+M17_ADA_004,ada,the_plan,start,And it's booked for fourteen minutes past. That's when the city uses the least.,Pointing to the line
+M17_HASK_003,hask,the_plan,start,It's why they chose it the first time.,Nobody speaks after this
+M17_ADA_005,ada,allies,start,"He's had the Halo bolted. Every way in, all on the one switch.",Finger on the plan
+M17_ADA_006,ada,allies,start,Its eyes are behind the Blank. The switch is in a vault. And somebody must keep the front desk busy.,A list of chores
+M17_DELL_001,dell,allies,start,I can take three of you.,Looking round the table
+M17_NANA_001,nana,allies,start,"Then ask them, Dell. Don't tell them.",On the radio. She has learnt this
+M17_DELL_002,dell,the_blank,start,So that's who pays for it.,Looking up at an empty board
+M17_TICK_001,tick,the_blank,start,"Ascendant has been paying for nothing here, every month, for years. I had wondered.",Interested
+M17_TICK_002,tick,the_blank,end,The eyes have closed. That is one.,Counting
+M17_TICK_003,tick,the_vault,start,Ledger Row. We have been here before. We took cutlery.,Fond
+M17_DELL_003,dell,the_vault,end,Is that it? It's tiny.,Turning a switch over
+M17_TICK_004,tick,the_vault,end,"It is the only one they have. I have put it in the glovebox, with the biscuits.",Careful. That is two
+M17_TICK_005,tick,the_lobby,start,There is a bell on the front desk. It says to ring once.,Hopeful
+M17_TICK_006,tick,lid_off,start,I can hear bolts. A hundred of them. They are all opening.,Awe
+M17_FOREMAN_001,foreman,lid_off,after_s:4,"The Halo is unlocked. This was not planned. More cars to Gate Nine, please.",Perfectly even
+M17_DELL_004,dell,lid_off,after_s:9,Won't they watch the spine?,"Low, to the radio"
+M17_HASK_004,hask,lid_off,after_s:9,They know there's a shaft. They've been looking for the door for six years.,On the radio
+M17_DELL_005,dell,lid_off,after_s:9,And they can't lock it all again?,Checking
+M17_TICK_007,tick,lid_off,after_s:9,Not without the switch. It is next to the biscuits.,Smug
+M17_FOREMAN_002,foreman,hide,after_s:14,You are hiding where you like to hide. It is one of the nice things about you.,Perfectly even
+M17_PELL_003,pell,the_queue,start,Marrow! Thank heaven. I have been standing in a queue. Does everybody do this?,In a borrowed coat. Truly asking
+M17_DELL_006,dell,the_queue,start,Every day.,Dry
+M17_PELL_004,pell,the_queue,end,But who goes to the front?,Working it out
+M17_TICK_008,tick,the_queue,end,Whoever got there first.,Patient
+M17_TOLLIVER_001,tolliver,gate_nine,start,"Morning, cabbie. No cameras today.",Low. No show in it
+M17_TOLLIVER_002,tolliver,gate_nine,start,They've told us all to be above three-fifty tonight. My mum's at two-ninety.,He has been thinking about it all day
+M17_TOLLIVER_003,tolliver,gate_nine,start,"That's a councillor, in your back seat. And I'm on my break.","Looking straight at him, then away"
+M17_PELL_005,pell,gate_nine,end,I signed for two-ninety.,"Very small, when the gate is behind them"
+M17_BRAM_001,bram,dropoff,end,"In you come, sir. Quick. They've been round once already.","At the door, soft"
+M17_PELL_CHILD_001,pell_child,dropoff,end,"You went to work, and you didn't say goodbye.",Not crying. Wanting to know
+M17_PELL_006,pell,dropoff,end,No. I didn't. Hello.,On his knees in the hall
+M17_BRAM_002,bram,dropoff,end,They'll be back. They'll look in every room.,He opens a door behind the linen cupboard
+M17_PELL_007,pell,dropoff,end,How long have we had stairs?,Astonished
+M17_BRAM_003,bram,dropoff,end,"Nine years, sir. You've never asked.",No blame at all
+M17_PELL_CHILD_002,pell_child,after,start,That's you. That's Bram. He's the big one.,"Showing a drawing, on the staff stairs"
+M17_PELL_008,pell,after,start,Yes. I see that he is.,Looking at it for a long time
+M17_ADA_007,ada,after,start,I'd best get back. He'll want his bins done.,"With an empty bag, at the staff door"
+M17_TICK_009,tick,bonus,end,Everybody did the thing that they are good at. I have never seen that work before.,Wonder
+M17_FOREMAN_003,foreman,fail,busted,The Halo is closing again. Thank you for your interest.,Perfectly even
+M17_DELL_007,dell,fail,wrecked,There's still time. There's a bit of time.,To themself
+M17_BENNY_001,benny,any,ally_in:benny,I'm not doing this for her. I'm doing it for row six.,No jokes in it. He gets in the front
+M17_BENNY_002,benny,any,ally_job:benny,"Gentlemen! Forty-one watches! What time do you make it? No, look again!","The old Benny, at the top of his voice"
+M17_BENNY_003,benny,any,ally_done:benny,"Not one of them agrees. They'll be arguing until tomorrow, whenever they think that is.","On the radio, running"
+M17_ORIEL_001,oriel,any,ally_in:oriel,"My dear, I have dressed for a burglary. I do hope that it shows.",Silk
+M17_ORIEL_002,oriel,any,ally_job:oriel,"No, do not get up. Well, do get up, all of you, and open everything.",Arriving
+M17_ORIEL_003,oriel,any,ally_done:oriel,"They held every door for me, one after another, and not one of them has thought to shut it.","On the radio, delighted"
+M17_ASTRID_001,astrid,any,ally_in:lindqvist_twins,I have a plan. It has fourteen steps.,Flat
+M17_ANDERS_001,anders,any,ally_in:lindqvist_twins,Which one's the lunch?,Hopeful
+M17_ASTRID_002,astrid,any,ally_job:lindqvist_twins,"Step one. Anders, do not lean on that.",Flat. Then a very long crash
+M17_ANDERS_002,anders,any,ally_done:lindqvist_twins,I leaned on it! It's open!,"On the radio, overjoyed"
+M17_ASTRID_003,astrid,any,ally_done:lindqvist_twins,The other thirteen steps were very good.,On the radio. Grief
+M17_BIG_LULL_001,big_lull,any,ally_in:big_lull,I would like to help. I have brought my own cushion.,Considerate
+M17_BIG_LULL_002,big_lull,any,ally_job:big_lull,Good morning. Please open this. No? Then excuse me.,Polite. He begins to hum
+M17_BIG_LULL_003,big_lull,any,ally_done:big_lull,It was a strong door. I told it so.,"On the radio, respectful"
+M17_SIXPENCE_001,sixpence,any,ally_in:sixpence,Is it a lock? Please say that it is a lock!,Bright
+M17_SIXPENCE_002,sixpence,any,ally_job:sixpence,Oh! It is a very small lock. It is lonely.,Tender
+M17_SIXPENCE_003,sixpence,any,ally_done:sixpence,We talked. It feels much more open now.,"On the radio, content"
+M17_FATHER_GRIN_001,father_grin,any,ally_in:father_grin,I have told the bishop that I am visiting a sick friend. I did not say that it was a city.,"Rich, warm"
+M17_FATHER_GRIN_002,father_grin,any,ally_job:father_grin,"You look troubled, officer. Sit down. Begin at the beginning, and leave nothing out.",Pouring it on
+M17_FATHER_GRIN_003,father_grin,any,ally_done:father_grin,He is still confessing. He has not noticed that I left.,"On the radio, whispering"
+M17_DR_SORREL_001,dr_sorrel,any,ally_in:dr_sorrel,I have something for everybody's nerves. It is mostly for theirs.,Brisk
+M17_DR_SORREL_002,dr_sorrel,any,ally_job:dr_sorrel,Good morning. I'm a doctor. Breathe in. All of you. Thank you.,Brisk. A soft hiss
+M17_DR_SORREL_003,dr_sorrel,any,ally_done:dr_sorrel,"They'll wake in an hour, very well rested. I left a note about their blood pressure.","On the radio, dry"
+M17_MARGUERITE_001,marguerite,any,ally_in:marguerite,"I've put my good gloves on, dear. Is it far?",Sweet
+M17_MARGUERITE_002,marguerite,any,ally_job:marguerite,"Might I have a word, dear? Only the one.",To a guard. Sweet
+M17_MARGUERITE_003,marguerite,any,ally_done:marguerite,Such a nice young man. He's going to live by the sea.,"On the radio, mild"
+M17_WREN_001,wren,any,ally_in:wren,I'm not on the list. I'm not on any list. It's the best pass there is.,"Fast, cheerful"
+M17_WREN_002,wren,any,ally_job:wren,Morning! Don't look me up. You'll only upset yourself.,Walking straight past
+M17_WREN_003,wren,any,ally_done:wren,Nobody stopped me. One of them held the lift.,"On the radio, laughing"
+M17_NOBODY_001,nobody,any,ally_in:nobody,I shall be a sergeant. Would you mind not looking for a moment?,Mild
+M17_NOBODY_002,nobody,any,ally_job:nobody,"Stand easy, lads. It's only me.","A new voice, bluff. The sergeant’s face"
+M17_NOBODY_003,nobody,any,ally_done:nobody,They saluted. I do hope that he won't mind.,"On the radio, lost again"

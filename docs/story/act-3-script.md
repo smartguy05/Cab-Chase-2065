@@ -2,7 +2,7 @@
 
 The lines for missions 10 to 14, the radio, what the new people say in side jobs, and how Nana changes. Second draft: 311 mission lines, 17 bulletins and 45 everyday lines. First draft: 62 [radio lines](#the-radio-in-act-3) and 18 [for Nana](#nana-after-mission-14). None have been read aloud. The missions are in `content/script/M10.csv` to `M14.csv`, the news in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-3.md) say what happens around them.
 
-**To review it,** use the page kept in `review-site/script/act-3/`. After changing a line, run `python3 review-site/script/build.py`, which makes all three script pages.
+**To review it,** use the page kept in `review-site/script/act-3/`. After changing a line, run `python3 review-site/script/build.py`, which makes all four script pages.
 
 The rules on [who may speak, and when](act-1-script/README.md#who-may-speak-and-when) are the same as in Act 1.
 

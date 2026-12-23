@@ -831,5 +831,11 @@
    "seconds": 8,
    "catch_boost": true
   }
+ },
+ "tram_ride": {
+  "note": "The quiet ending. First draft, not tested. The tram flies itself and the player has only the brakes. It cannot fail.",
+  "speed_kmh": 45,
+  "brake_ms2": 1.5,
+  "own_brake_at_platform_end": true
  }
 }

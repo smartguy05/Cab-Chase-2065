@@ -28,6 +28,19 @@
    "people": [
     "varga",
     "ozzie"
+   ],
+   "must_play": [
+    "M16_TICK_001",
+    "M16_OZZIE_001",
+    "M16_VARGA_004",
+    "M16_OZZIE_002",
+    "M16_DELL_001",
+    "M16_VARGA_005",
+    "M16_VARGA_006",
+    "M16_VARGA_007",
+    "M16_DELL_002",
+    "M16_VARGA_008",
+    "M16_VARGA_009"
    ]
   },
   {
@@ -43,7 +56,15 @@
     "stopper": 2
    },
    "spawn_m": 300,
-   "foreman_habits": true
+   "foreman_habits": true,
+   "must_play": [
+    "M16_FOREMAN_001",
+    "M16_VARGA_010",
+    "M16_FOREMAN_002",
+    "M16_DELL_003",
+    "M16_VARGA_011",
+    "M16_TICK_002"
+   ]
   },
   {
    "id": "hide",
@@ -72,7 +93,22 @@
     "benny"
    ],
    "passenger_leaves": true,
-   "passenger_returns": true
+   "passenger_returns": true,
+   "must_play": [
+    "M16_HASK_001",
+    "M16_VARGA_016",
+    "M16_HASK_002",
+    "M16_VARGA_017",
+    "M16_NANA_003",
+    "M16_NANA_004",
+    "M16_HASK_003",
+    "M16_NANA_005",
+    "M16_HASK_004",
+    "M16_HASK_005",
+    "M16_VARGA_018",
+    "M16_HASK_006",
+    "M16_NANA_006"
+   ]
   },
   {
    "id": "second_net",
@@ -92,7 +128,15 @@
    "id": "paperwork",
    "type": "event",
    "after_s": 20,
-   "foreman_busy_s": 40
+   "foreman_busy_s": 40,
+   "must_play": [
+    "M16_TICK_003",
+    "M16_TICK_004",
+    "M16_VARGA_019",
+    "M16_TICK_005",
+    "M16_FOREMAN_004",
+    "M16_FOREMAN_005"
+   ]
   },
   {
    "id": "hide_2",
@@ -108,7 +152,13 @@
    "id": "dropoff",
    "type": "dropoff",
    "place": "memorial",
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M16_VARGA_021",
+    "M16_VARGA_022",
+    "M16_DELL_006",
+    "M16_VARGA_023"
+   ]
   }
  ],
  "bonus": {

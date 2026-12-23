@@ -22,7 +22,18 @@
   {
    "id": "the_plan",
    "type": "scene",
-   "stills": "S17_table"
+   "stills": "S17_table",
+   "must_play": [
+    "M17_ADA_001",
+    "M17_ADA_002",
+    "M17_ADA_003",
+    "M17_HASK_001",
+    "M17_HASK_002",
+    "M17_PELL_001",
+    "M17_PELL_002",
+    "M17_ADA_004",
+    "M17_HASK_003"
+   ]
   },
   {
    "id": "allies",
@@ -99,7 +110,15 @@
     "drip": 2
    },
    "spawn_m": 300,
-   "ends_lid": true
+   "ends_lid": true,
+   "must_play": [
+    "M17_TICK_006",
+    "M17_FOREMAN_001",
+    "M17_DELL_004",
+    "M17_HASK_004",
+    "M17_DELL_005",
+    "M17_TICK_007"
+   ]
   },
   {
    "id": "hide",
@@ -125,7 +144,13 @@
    "police": {
     "snake": 1
    },
-   "police_mode": "talk"
+   "police_mode": "talk",
+   "must_play": [
+    "M17_TOLLIVER_001",
+    "M17_TOLLIVER_002",
+    "M17_TOLLIVER_003",
+    "M17_PELL_005"
+   ]
   },
   {
    "id": "dropoff",
@@ -134,7 +159,15 @@
    "people": [
     "bram"
    ],
-   "quiet": true
+   "quiet": true,
+   "must_play": [
+    "M17_BRAM_001",
+    "M17_PELL_CHILD_001",
+    "M17_PELL_006",
+    "M17_BRAM_002",
+    "M17_PELL_007",
+    "M17_BRAM_003"
+   ]
   }
  ],
  "lid": true,
