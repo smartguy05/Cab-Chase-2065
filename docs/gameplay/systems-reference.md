@@ -94,6 +94,7 @@ In the Sump you can see 75 m. Some lights show further, as a glow without a shap
 |---|---|
 | **Searchlights** | 300 m |
 | **Race rings** | 300 m, about 6 seconds away at a Hackney's speed there |
+| **Lit landmarks** in the [Sump](../world/districts/sump.md#finding-your-way-in-the-smog) | 300 m |
 | **A rival's lights** | 150 m |
 
 A glow only shows you something is there. It never makes police see further.

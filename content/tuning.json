@@ -771,7 +771,8 @@
  "glow_in_smog_m": {
   "searchlight": 300,
   "race_ring": 300,
-  "rival": 150
+  "rival": 150,
+  "landmark": 300
  },
  "steady_work": {
   "turn_deg_s": 30,

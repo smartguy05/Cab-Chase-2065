@@ -9,9 +9,9 @@ Where everything is. First draft: positions are real and checked by a script, bu
 | File | Holds |
 |---|---|
 | `content/map/districts.json` | Layers, and the size and place of 13 districts |
-| `content/map/routes.json` | 189 points joined by 302 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
+| `content/map/routes.json` | 197 points joined by 314 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
 | `content/map/freight_ways.json` | Three loops for [giants](#freight-ways) |
-| `content/map/places.json` | 282 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops and hidden things |
+| `content/map/places.json` | 326 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
 After any change, run `python3 content/map/check_map.py`. It checks the map and redraws the picture above and the district plans.
@@ -125,4 +125,4 @@ These are flying times only, with no chase, hiding or talking. Expect real missi
 
 ## Not placed yet
 
-The Halo and Sump need district sheets: alleys, hiding places, cameras, landmarks and the last 32 hidden things. The Sump has only the four dead zones, the four hiding places that Act 2 uses and the Sweeper, and the Halo only the chute, staff bay, Roe's terrace and three hiding places that mission 12 uses. Two-player play areas come with milestone 2. The other three layers are in the [district sheets](districts/README.md).
+The Halo needs district sheets: alleys, hiding places, cameras, landmarks and the last 13 hidden things. It has only the chute, staff bay, Roe's terrace and three hiding places that mission 12 uses. Two-player play areas come with milestone 2. The other four layers are in the [district sheets](districts/README.md).

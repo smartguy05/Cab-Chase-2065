@@ -93,6 +93,7 @@
 | D88 | What does finding all 20 Line 9 Records do? | Dell takes four belongings back to the memorial. Reading the names stays in the broadcast ending |
 | D89 | When can Hask's letters be found? | After mission 15, once he has told Dell about them himself |
 | D90 | Do any songs wait for the story? | Two. See [making the music](../audio/radio-voice-and-sound.md#making-the-music) |
+| D91 | How do you find your way in the Sump's smog? | Lit landmarks glow from 300 m, and the Falls can be heard from 500 m. First draft, see [the Sump](../world/districts/sump.md#finding-your-way-in-the-smog) |
 
 Also settled:
 
