@@ -74,7 +74,7 @@ Part of the [Act 1 script](README.md).
 | Commuter | chase | I'm going to be late because of a crime? | Appalled. Stress “crime” |
 | Commuter | quirk | The approved route is left. It's on the poster. It's a very clear poster. | Helpful, unhelpfully |
 | Commuter | arrived | Two minutes early. I don't know what to do with two minutes. | Lost |
-| Tourist | hail | Hello! Drive slowly! We have come eleven floors for this! | Beaming |
+| Tourist | hail | Hello! Drive slowly! We have come six floors for this! | Beaming |
 | Tourist | crash | Is that part of the tour? | Hopeful |
 | Tourist | chase | Real police! Get the sign in! Get the sign in! | Ecstatic. Stress “sign” |
 | Tourist | quirk | Smile! That one's going to my sister. She works for the police. | Cheerful |

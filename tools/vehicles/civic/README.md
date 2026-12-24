@@ -4,7 +4,7 @@
 - **Baler** collects refuse below the Glassline. A green ribbed compactor feeds from a dark rear hopper between two lifting forks.
 - **Loop** is a two-section commuter bus. A flexible waist lets the two blue passenger cabins take corners around the towers.
 - **Deluge** fights fires on the outside of the towers. Twin pressure tanks feed a roof-mounted water cannon.
-- **Gantry** repairs the lifts and service spine. A folded yellow crane carries a suspended grab over an open work deck.
+- **Gantry** repairs the lifts and lane lights. A folded yellow crane carries a suspended grab over an open work deck.
 
 These are static traffic models. Equipment, articulation and warning lights are modelled in their travel positions. The builders share the section and export tools in the neighbouring highline pack. From the repository root run
 

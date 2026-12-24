@@ -251,7 +251,7 @@ Even at Heat 80 there are never more than two patrols and one interceptor. Roadb
 | to_club | start | Dell | I flew trams. | After a pause |
 | to_club | start | Anders | Must've been boring. | Friendly |
 | to_club | start | Dell | It was the best job in the world. | Quiet |
-| dropoff | end | Astrid | Fifty-five thousand, less the eleven thousand my brother gave to the public. Your fare is not affected. | Counting |
+| dropoff | end | Astrid | Fifty-five thousand, less the nine thousand my brother gave to the public. Your fare is not affected. | Counting |
 | dropoff | end | Anders | They looked so happy, though. | Sincere |
 | dropoff | end | Astrid | You may call us again. I do not say that. Write it down. | Flat, warm underneath |
 | bonus | collect | Tick | Recovered: one banknote. Damp. | Prim |
@@ -344,6 +344,6 @@ A shelter in the Shade has begun to sag. Big Lull is fixing it the only way he k
 - **The truck gap in mission 2** is 12 seconds. Too long is boring, too short makes the choice for you.
 - **The flicker** should frighten people once, not make them put the controller down.
 
-## Not written yet
+## The rest of the script
 
-Radio news after each mission, GPS lines, Tick's everyday remarks and police radio come with the rest of the Act 1 script. The story pictures for mission 1 need a shot list.
+Radio news after each mission, GPS lines, Tick's everyday remarks, police radio and the shot list for mission 1's story pictures are in the [Act 1 script](../act-1-script/README.md).

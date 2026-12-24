@@ -1,6 +1,6 @@
 # Act 2 script
 
-The lines for missions 5 to 9, the radio, and what the new people say in side jobs. Second draft: 274 mission lines, 18 bulletins and 54 everyday lines. First draft: 26 [darker adverts](#darker-adverts) and 58 [radio lines](#new-radio-chatter). None have been read aloud. The missions are in `content/script/M05.csv` to `M09.csv`, the radio in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
+The lines for missions 5 to 9, the radio, and what the new people say in side jobs. Second draft: 274 mission lines, 18 bulletins and 54 everyday lines. First draft: 26 [darker adverts](#darker-adverts) and 60 [radio lines](#new-radio-chatter). None have been read aloud. The missions are in `content/script/M05.csv` to `M09.csv`, the radio in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-2.md) say what happens around them.
 
 **To review it,** use the page kept in `review-site/script/act-2/`. After changing a line, run `python3 review-site/script/build.py`, which makes this page and the Act 1 page.
 
@@ -79,14 +79,22 @@ First draft. They replace the Act 1 adverts after mission 4 and run until missio
 
 First draft. The five stations with hosts get 36 new lines, added to the Act 1 ones. They are about people quietly getting ready: pans tied down, a hand bell in the signal box, shoes by the door.
 
+- **Adstream runs a blank advert.** "It has been paid for. We are not told by whom." This sets up the Blank, in [mission 17](missions/act-4.md#17-favours).
 - **The Tramline host hides the card they were sent to read.** This prepares for Act 3, when they stop reading the script.
 - **No line depends on something you may have skipped,** such as helping people in mission 6.
 
-**The two Sump stations** are written too, with 11 lines each, because the Sump opens in mission 7. They stay off the air until then, even though the Shade is low enough to hear them, and they still need songs.
+**The two Sump stations** are written too, with 11 lines for Old World Radio and 12 for the Drip, because the Sump opens in mission 7. They stay off the air until then, even though the Shade is low enough to hear them. Their [song prompts](../audio/radio-voice-and-sound.md#making-the-music) are written.
 
 | Station | The joke | Underneath it |
 |---|---|---|
 | **Old World Radio** | Recorded before lift, for people on solid ground. "And now the weather. Dry." | Nobody ever switched it off |
-| **The Drip** | A hermit reads out other people's lost post | They are kind about it. One birthday card, six years old, is from somebody "getting the tram". Nobody says which tram |
+| **The Drip** | A hermit reads out other people's lost post | They are kind about it. One birthday card, six years old, is from somebody "getting the tram". Nobody says which tram. One letter complains about a street sweeper, which sets up [mission 15](missions/act-4.md#15-the-witness) |
 
 Neither has adverts or news.
+
+## Lessons and records
+
+First draft. Three [lessons](../gameplay/exploration-and-progress.md#route-lessons): Sixpence on the freight lifts, Dr. Sorrel on the Overflow, and Ozzie on the Drop. Four [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records), “The inquiry”.
+
+- **Dell says what they see on a record, and never what it proves.** Varga tells them the evidence was changed in mission 16.
+- **Each lesson says why the route matters to its teacher.** Sixpence was once kept in a box. Dr. Sorrel hides patients. Ozzie knows how near the bottom is.

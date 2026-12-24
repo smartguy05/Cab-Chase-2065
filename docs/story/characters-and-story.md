@@ -26,7 +26,7 @@ Dell does not know this at the start. The fares each hold a piece of it.
 - **Age:** 71. Runs Last Call from the back of a noodle shop.
 - **Background:** spent forty years arranging getaways and has never been arrested.
 - **Personality:** warm, bossy, terrifying on the subject of late fares.
-- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt. The buyer asked for two keys, by number. She sold him 41, with the codes on its tag. She learned which door it was from a picture in the paper, the morning after Line 9 fell. He offered too much for the second, so she kept it. She does not know what it opens. It is the service spine.
+- **Secret:** six years ago she sold Ascendant the access codes used in the Line 9 test, without knowing what they were for. She hired Dell out of guilt. The buyer asked for two keys, by number. She sold him 73, with the codes on its tag. She learned which door it was from a picture in the paper, the morning after Line 9 fell. He offered too much for the second, so she kept it. She does not know what it opens. It is the service spine.
 
 ### Ozzie Fen, mechanic
 - **Age:** 29. Builds and sells your upgrades.
@@ -95,11 +95,13 @@ They are not a crime faction. They have no boss, and no reputation meter.
 5. **Hask confirms it, over the radio.** Taped paper proves little by itself, so he checks the figures: "One year with the Halo down. That would work. That's how I'd have done it."
 6. **Why he did not know:** he had only warned that the grid could not take another test. The repair was worked out after Line 9, when he was already in hiding: "They worked out how to mend it after I'd gone. Then they decided not to."
 
-- **Nothing important is optional.** Every one of them appears in their own mission. If you have already given Ada her lift, she greets you as a friend, in one extra line.
+- **Nothing important is optional.** Every one of them appears in their own mission. Ada greets Dell as somebody she knows, because they met by the bins in mission 12.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
+- **All six are in the finale.** See [broadcast it](missions/act-4.md#broadcast-it).
 - **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
-- **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
-- **Still to write:** their lines in missions 10, 12 and 17. What they do in 10 and 12 is in the [Act 3 missions](missions/act-3.md).
+- **As passengers,** they are the going-home-after-a-double-shift people. The ordinary passengers stay as they are.
+- **Posy talks in the end,** on the day somebody asks her what she heard on Roe's terrace. It is after the game, and the player is never told.
+- **What they do** is in the [Act 3](missions/act-3.md) and [Act 4 missions](missions/act-4.md).
 
 **Posy in Act 1:** she waves Dell in during mission 2, because Nana has known her for years. She works out what people have done from how they treat the staff.
 
@@ -179,21 +181,23 @@ By now Dell has two things: Hask, who can say what Ascendant did to Line 9, and 
 
 | | Broadcast it | Trade it quietly |
 |---|---|---|
-| **The city** | Saved. With everyone watching, the council has to close the Halo | Saved. Roe closes the Halo himself, and calls it planned maintenance |
+| **The city** | Saved. Pell forces a vote with everyone listening, and it could have failed | Saved for certain. Roe closes the Halo himself, and calls it planned maintenance |
 | **Roe** | Falls, and Ascendant with him | Stays in charge, and is thanked for it |
-| **Line 9** | Everyone learns why 212 people died | Buried for good. The report now blames a faulty part, and nobody |
-| **Dell** | Still an outlaw, and known to be innocent | Name cleared, licence returned |
-| **Hask** | Heard at last | Goes back into hiding |
-| **Last picture** | The names read aloud at the memorial, with police lights coming | A tram, a clean licence, and Ada emptying Roe's bins |
+| **Line 9** | Everyone learns why 212 people died | A rumour that nobody can prove. The report now blames a faulty part, and nobody |
+| **The blackout** | Every name is read | A plaque that says there was a fault |
+| **Dell** | Known to be innocent, and still an outlaw. Never flies a tram again | Name cleared, and flying a tram again |
+| **Nana** | Will stand trial | Free. Nobody ever knows |
+| **Hask** | Heard at last | Safe, and silent |
+| **Last picture** | Names read until morning, with police lights coming | A tram, a clean licence, and Ada emptying Roe's bins |
 
-**The quiet deal must be a real temptation.** It saves exactly as many people, and gives Dell the one thing they wanted at the start. The cost falls on the families, who are never told. The game shows both results and judges neither.
+**The player should be torn.** The quiet deal saves exactly as many people, for certain, and gives Dell the one thing they wanted at the start. Its cost falls on the families, who can never be sure. The game shows both results and judges neither.
 
 **Both endings finish on the same picture:** Last Call Cabs open again in Noodle Heights, and the C back on the roof sign.
 
-**Still owed in Act 4:** Pell comes back for his children. Nana says aloud what she did, and hands over the key to the service spine.
+Step by step, with the last scene, both are in the [Act 4 missions](missions/act-4.md#broadcast-it).
 
 ## Missions in detail
 
 When each one happens, and who knows what by then, is in [calendar and clues](calendar-and-clues.md).
 
-Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc, and 10 to 14 in the [Act 3 missions](missions/act-3.md) doc. Every other mission needs the same treatment before it is built.
+Missions 1 to 4 are written out in the [Act 1 missions](missions/act-1.md) doc, and 5 to 9 in the [Act 2 missions](missions/act-2.md) doc, 10 to 14 in the [Act 3 missions](missions/act-3.md) doc, and 15 to 18 in the [Act 4 missions](missions/act-4.md) doc.

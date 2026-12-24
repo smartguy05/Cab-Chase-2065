@@ -100,7 +100,7 @@ After the vault, police are checking cabs all over the Glassline.
 - **Fails if:** caught, wrecked, or Grin bails out.
 - **Bonus:** help both people, +150. Refusing one costs 15 mood.
 - **Opens:** **House Visits** and **Never Late**.
-- **Posting the plate is optional,** after the mission, and pays nothing. Posy's door is marked, about 280 m from the ledge. Two stations report it if you do. If you have not, Grin asks after it, once, in **House Visits**.
+- **Posting the plate is optional,** after the mission, and pays nothing. Posy's door is marked, about 280 m from the ledge. Two stations report it if you do. If you have not, Grin asks after it, once, in **House Visits**. You can post it until mission 16 starts. It comes back either way in [mission 17](act-4.md#17-favours).
 - **The confession never plays during a chase.** It waits, and the drop-off waits for it.
 
 **On paper**
@@ -320,7 +320,5 @@ New in this act, and approved:
 
 ## Still to write
 
-- **Songs for the two Sump stations.** Everything that is spoken has a [first draft](../act-2-script.md).
-- **District sheets for the Sump.** These missions have only what they need: four dead zones and four hiding places.
 - **What the act needs made.** The [asset list](../../production/milestone-1-assets.md) covers Act 1 only.
 - **Two sets of story pictures:** the fitting before mission 7, and the end of the act.

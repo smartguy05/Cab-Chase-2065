@@ -1,8 +1,8 @@
 # Act 3 script
 
-The lines for missions 10 to 14, the news after each one, and what the new people say in side jobs. First draft: 311 mission lines, 17 bulletins and 45 everyday lines. None have been read aloud. The missions are in `content/script/M10.csv` to `M14.csv`, the news in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-3.md) say what happens around them.
+The lines for missions 10 to 14, the radio, what the new people say in side jobs, and how Nana changes. Second draft: 311 mission lines, 17 bulletins and 45 everyday lines. First draft: 62 [radio lines](#the-radio-in-act-3) and 18 [for Nana](#nana-after-mission-14). None have been read aloud. The missions are in `content/script/M10.csv` to `M14.csv`, the news in `radio.csv` and the everyday lines in `common.csv`. The [mission sheets](missions/act-3.md) say what happens around them.
 
-**To review it,** use the page kept in `review-site/script/act-3/`. After changing a line, run `python3 review-site/script/build.py`, which makes all three script pages.
+**To review it,** use the page kept in `review-site/script/act-3/`. After changing a line, run `python3 review-site/script/build.py`, which makes all four script pages.
 
 The rules on [who may speak, and when](act-1-script/README.md#who-may-speak-and-when) are the same as in Act 1.
 
@@ -25,7 +25,7 @@ These add to the [Act 1](act-1-script/README.md#how-they-talk) and [Act 2 habits
 
 | Mission | Line | What it sets up |
 |---|---|---|
-| 10 | Wren: "Only the key. Number forty-one." Nana: "I see" | Nana's confession in mission 14 |
+| 10 | Wren: "Only the key. Number seventy-three." Nana: "I see" | Nana's confession in mission 14 |
 | 10 | Wren: "You want a person. Somebody who was in the room" | Hask |
 | 11 | Dell: "Tomatoes" | Nobody notices, and lets it go |
 | 11 | Nana: "If you happen to get lost yourself, take your time" | She has heard Hask's name, and is helping |
@@ -37,7 +37,47 @@ These add to the [Act 1](act-1-script/README.md#how-they-talk) and [Act 2 habits
 
 ## The number
 
-**1,908 people die in the blackout.** Radio Understory says so once after mission 13, then leaves three seconds of silence. No other line gives the number, compares it with Line 9 or jokes near it. Ledger FM says only that Ascendant has not given one. It never depends on how you flew.
+**1,908 people die in the blackout.** Radio Understory says so once after mission 13, then leaves three seconds of silence. No other line gives the number until Dell asks Roe about it in mission 18. None compares it with Line 9 or jokes near it. Ledger FM says only that Ascendant has not given one. It never depends on how you flew.
+
+## Nana after mission 14
+
+Her old everyday lines would undo the memorial, so 18 new ones replace them, and replace everything she says in side jobs.
+
+- **No "dear".** Her last one is in the confession. The checker refuses any more, even to Ozzie. The first to return belongs to Act 4.
+- **She asks questions now.** "I asked who they were, and I asked what for. It's all there." She used to be proud of not asking.
+- **She does not ask to be forgiven,** and never mentions the key.
+- **Ada's job has its own line,** because what Ada carries matters in Act 4.
+
+## The radio in Act 3
+
+| When | How it sounds |
+|---|---|
+| **After the leak,** mission 10 | People are sorry about Dell, and use the name. The advertisers are nervous |
+| **After Pell runs,** mission 12 | Nobody knows why, and everybody has a theory |
+| **After the blackout,** mission 13 | Quiet. News, one line from each station with a host, and Tramline's minute for Line 9. No adverts, jokes or station names. The two Sump stations play no speech |
+| **After the raid,** mission 14 | The third-stage adverts offer beds upstairs. The hosts are tired, kind and staying where they are |
+
+- **Only Ascendant's small print says 350.** No host explains it, because nobody outside the story knows about the Cut.
+- **No station compares** the blackout with Line 9.
+- **Last Call has no advert** from mission 14 until the [ending](act-4-script.md#the-radio-after-the-ending).
+
+## The Halo's two stations
+
+66 lines, from mission 12 to after the ending. First draft, not read aloud. They come on the air in mission 12, when the Halo opens, even though the top of the Glassline is high enough to hear one of them before that.
+
+| | Halo Classical | The Terrace |
+|---|---|---|
+| **Who** | Perpetua Vale. She has never been below floor 800, and is proud of it | A gossip with no name, who never says anybody else's either |
+| **What is funny** | She is polite about people, and has never met one | Most of the gossip is about your passengers |
+| **After the blackout** | She reads Ascendant's card, and hears what it says | Their cleaner has not come, and they have never asked where she lives |
+| **Before the Cut** | Somebody on floor 240 writes to her. She is asked to play something loud, and not to stop | Every house has guests, and nobody looks over the edge |
+| **After the ending** | She goes downstairs, and answers the letter | They ask somebody's name |
+
+- **Nobody in the Halo knows about the Cut.** They are told small, odd things, and repeat them.
+- **Their [song prompts](../audio/radio-voice-and-sound.md#making-the-music)** are written.
+- **The Terrace reads the traffic** for Crown Terrace and the Aviary.
+- **The letters** come in three lines, and each makes sense without the others.
+- **Twelve of these lines stop at the ending,** eleven in both and one after a broadcast. Two are roadblocks, because the Halo has none by then. They are in `stops_playing` in `content/radio.json`.
 
 ## Lines that depend on you
 
@@ -58,8 +98,9 @@ The officer at Gate Nine, the florist, the children, the old lady with the coins
 
 Subtitles say **Caller** for the voice on the telephone in mission 14, and **The parrot** for Roe's voice in mission 12.
 
-## Still to write
+## A lesson and four records
 
-- **The third-stage adverts,** which begin after mission 14.
-- **New radio chatter for Act 3,** between songs. Only the news is written.
-- **Lines for the Halo's two stations.**
+First draft. Father Grin's [lesson](../gameplay/exploration-and-progress.md#route-lessons) on Gate Nine, and four [Line 9 Records](../gameplay/exploration-and-progress.md#line-9-records), “The test”, after mission 10.
+
+- **The invoice for key 73 has two lines for Dell.** Until mission 14 they do not know whose name was torn off.
+- **No record mentions the Cut,** because these papers are six years old.

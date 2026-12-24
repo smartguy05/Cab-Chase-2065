@@ -116,7 +116,8 @@
    "id": "plate_posted",
    "type": "visit",
    "place": "posys_door",
-   "optional": true
+   "optional": true,
+   "until": "M16"
   }
  ],
  "bonus": {

@@ -1,0 +1,334 @@
+{
+ "id": "M18",
+ "title": "All the Way Up",
+ "fare": "hask",
+ "base_pay": 3000,
+ "target_time_s": 660,
+ "opens_layer": "service_spine",
+ "after_stills": {
+  "broadcast": "S18_names",
+  "trade": "S18_tram"
+ },
+ "after_in_cab": {
+  "place": "last_call",
+  "id": "last_scene"
+ },
+ "start": {
+  "place": "lowtide_dock",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "19:50",
+  "weather": "clear"
+ },
+ "mutes": [
+  "memorial",
+  "high_view"
+ ],
+ "clock": {
+  "waits_at": "20:05"
+ },
+ "steps": [
+  {
+   "id": "goodbye",
+   "type": "scene",
+   "stills": "S18_dock"
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "lowtide_dock",
+   "people": [
+    "nana",
+    "ozzie"
+   ]
+  },
+  {
+   "id": "net",
+   "type": "event",
+   "after_s": 5,
+   "set_heat": 60,
+   "police": {
+    "drip": 4,
+    "wrench": 1
+   },
+   "spawn_m": 300,
+   "sweeper": true
+  },
+  {
+   "id": "to_door",
+   "type": "reach",
+   "place": "spine_bottom"
+  },
+  {
+   "id": "the_door",
+   "type": "stop",
+   "place": "spine_bottom",
+   "hold_s": 4,
+   "checkpoint": true,
+   "must_play": [
+    "M18_HASK_004",
+    "M18_TICK_002",
+    "M18_HASK_005"
+   ]
+  },
+  {
+   "id": "shade",
+   "type": "reach",
+   "place": "spine_shade",
+   "quiet": true
+  },
+  {
+   "id": "kitchen",
+   "type": "reach",
+   "place": "spine_middles"
+  },
+  {
+   "id": "everyone",
+   "type": "event",
+   "checkpoint": true,
+   "set_heat": 100,
+   "police": {
+    "wrench": 2,
+    "snake": 2,
+    "drip": 4,
+    "stopper": 2,
+    "plunger": 1
+   },
+   "officer": "tolliver",
+   "spawn_m": 300,
+   "lamp_lane": [
+    "memorial",
+    "hiding_middles_15",
+    "spine_middles"
+   ],
+   "allies": "not_chosen",
+   "must_play": [
+    "M18_FOREMAN_002",
+    "M18_UNDERSTORY_HOST_001",
+    "M18_DELL_003"
+   ]
+  },
+  {
+   "id": "lamps",
+   "type": "reach",
+   "place": "memorial",
+   "must_play": [
+    "M18_TOLLIVER_001",
+    "M18_TOLLIVER_002"
+   ]
+  },
+  {
+   "id": "paperwork",
+   "type": "event",
+   "foreman_busy_s": 60,
+   "must_play": [
+    "M18_TICK_005",
+    "M18_FOREMAN_003",
+    "M18_TICK_006",
+    "M18_TICK_007",
+    "M18_FOREMAN_004"
+   ]
+  },
+  {
+   "id": "gantry",
+   "type": "reach",
+   "place": "hiding_middles_15",
+   "must_play": [
+    "M18_TRAMLINE_HOST_001"
+   ]
+  },
+  {
+   "id": "back_in",
+   "type": "reach",
+   "place": "spine_middles"
+  },
+  {
+   "id": "glassline",
+   "type": "reach",
+   "place": "spine_glassline",
+   "checkpoint": true
+  },
+  {
+   "id": "eight",
+   "type": "event",
+   "lift_drop_s": 8,
+   "shaft_switched_off": true,
+   "must_play": [
+    "M18_DELL_004",
+    "M18_HASK_008",
+    "M18_HASK_009",
+    "M18_HASK_010",
+    "M18_DELL_005"
+   ]
+  },
+  {
+   "id": "the_offer",
+   "type": "event",
+   "after_s": 3,
+   "quiet": true,
+   "must_play": [
+    "M18_ROE_001",
+    "M18_DELL_006",
+    "M18_ROE_002",
+    "M18_ROE_003",
+    "M18_ROE_004",
+    "M18_DELL_011",
+    "M18_ROE_012",
+    "M18_ROE_013",
+    "M18_DELL_007",
+    "M18_ROE_005",
+    "M18_DELL_021",
+    "M18_ROE_023",
+    "M18_DELL_008",
+    "M18_ROE_006",
+    "M18_ROE_007",
+    "M18_ROE_008",
+    "M18_ROE_024",
+    "M18_DELL_009",
+    "M18_ROE_010",
+    "M18_DELL_010",
+    "M18_ROE_011",
+    "M18_ROE_009",
+    "M18_ROE_014",
+    "M18_ROE_015",
+    "M18_ROE_016"
+   ]
+  },
+  {
+   "id": "top",
+   "type": "reach",
+   "place": "spine_halo",
+   "quiet": true,
+   "must_play": [
+    "M18_WREN_003",
+    "M18_HASK_011",
+    "M18_VARGA_001",
+    "M18_NANA_002",
+    "M18_TICK_009",
+    "M18_HASK_012",
+    "M18_DELL_012"
+   ]
+  },
+  {
+   "id": "choice",
+   "type": "choose",
+   "place": "spine_halo",
+   "options": {
+    "broadcast": "council_hall",
+    "trade": "roe_terrace"
+   },
+   "checkpoint": true,
+   "quiet": true
+  },
+  {
+   "id": "the_hall",
+   "type": "dropoff",
+   "place": "council_hall",
+   "set_clock": "20:05",
+   "quiet": true,
+   "people": [
+    "pell",
+    "ada",
+    "bram",
+    "posy",
+    "colm",
+    "hettie",
+    "roe"
+   ],
+   "only_if": "broadcast",
+   "must_play": [
+    "M18_TEDDY_001",
+    "M18_HETTIE_001",
+    "M18_PELL_001",
+    "M18_PELL_002",
+    "M18_WREN_001",
+    "M18_DELL_013",
+    "M18_HASK_013",
+    "M18_NANA_003",
+    "M18_ADA_001",
+    "M18_VARGA_002",
+    "M18_FOREMAN_005",
+    "M18_ROE_017",
+    "M18_HASK_014",
+    "M18_PELL_003",
+    "M18_PELL_004",
+    "M18_COLM_001",
+    "M18_PELL_005",
+    "M18_ENGINEER_001",
+    "M18_PELL_006",
+    "M18_ENGINEER_002",
+    "M18_HASK_019",
+    "M18_HASK_015"
+   ]
+  },
+  {
+   "id": "the_terrace",
+   "place": "roe_terrace",
+   "type": "stop",
+   "hold_s": 12,
+   "waits_for_calm": true,
+   "quiet": true,
+   "people": [
+    "roe",
+    "posy"
+   ],
+   "only_if": "trade",
+   "must_play": [
+    "M18_POSY_001",
+    "M18_ROE_018",
+    "M18_ROE_019",
+    "M18_ROE_020",
+    "M18_ROE_021"
+   ]
+  },
+  {
+   "id": "down",
+   "type": "reach",
+   "place": "spine_middles",
+   "quiet": true,
+   "only_if": "trade",
+   "must_play": [
+    "M18_HASK_016",
+    "M18_TICK_011"
+   ]
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "memorial",
+   "set_clock": "20:14",
+   "fade_s": 1,
+   "quiet": true,
+   "only_if": "trade",
+   "must_play": [
+    "M18_TRAMLINE_HOST_002",
+    "M18_NEIGHBOUR_001",
+    "M18_DELL_014"
+   ]
+  }
+ ],
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "garage:last_call",
+  "lesson:service_spine"
+ ],
+ "after_credits": [
+  "other_ending"
+ ],
+ "after_ride": {
+  "id": "tram",
+  "only_if": "trade",
+  "stops": [
+   "mid_tc_j04",
+   "line9_break",
+   "tram_cross"
+  ],
+  "time_of_day": "07:00"
+ },
+ "private_gardens_off": true,
+ "board_note": "Last mission. Records found: {records_found} of {records_total}."
+}

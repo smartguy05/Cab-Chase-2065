@@ -1,0 +1,62 @@
+id,speaker,step,trigger,text,direction
+M16_VARGA_001,varga,call,start,I should like a cab.,On an old telephone line. The voice from the warning
+M16_NANA_001,nana,call,start,I know that voice.,Very still
+M16_VARGA_002,varga,call,start,You had fifteen minutes.,Not quite a question
+M16_NANA_002,nana,call,start,I had fourteen. Where from?,Picking up a pencil
+M16_VARGA_003,varga,call,start,The police pound. My own car has locked me out.,As if reporting the weather
+M16_TICK_001,tick,pickup,start,"Good morning, Inspector. I am required to read you your rights. No. That is your line.",Flustered
+M16_OZZIE_001,ozzie,pickup,start,I'll follow in that interceptor. You're stealing it?,Delighted. Under the dashboard already
+M16_VARGA_004,varga,pickup,start,I am commandeering it. I have never done it before. Is there a form?,Sincere
+M16_OZZIE_002,ozzie,pickup,start,There's never been a form.,Gently
+M16_DELL_001,dell,pickup,start,What's in the box?,Guarded
+M16_VARGA_005,varga,pickup,start,"The controls of Line 9. They have stood on that shelf for six years, with a seal on them.",Fog. The box on her knees
+M16_VARGA_006,varga,pickup,start,I was told that they were burnt inside. So I signed for them unopened.,Each word costs her
+M16_VARGA_007,varga,pickup,start,I opened it tonight. It is not burnt. It says lift. Then four seconds. Then brakes.,Exact
+M16_DELL_002,dell,pickup,start,I know. I've heard it read.,Quiet
+M16_VARGA_008,varga,pickup,start,So had I. I told people that it was forged.,No defence
+M16_VARGA_009,varga,pickup,end,There is a key in its door. I have not touched it.,Lower
+M16_FOREMAN_001,foreman,habits,start,Inspector Varga is unwell. Please bring her home.,Perfectly even
+M16_VARGA_010,varga,habits,start,It works for them. I think that it always did.,Hearing it for the first time
+M16_FOREMAN_002,foreman,habits,after_s:9,"Good morning, driver. You usually turn left here.",Perfectly even. The way on the left shuts
+M16_DELL_003,dell,habits,after_s:9,How does it know that?,Cold all over
+M16_VARGA_011,varga,habits,after_s:9,"It has six years of my notes, and six weeks of you. Go somewhere you never go.",Quick
+M16_TICK_002,tick,habits,after_s:22,I have six weeks of you as well. I told nobody.,"Hurt, loyal"
+M16_VARGA_012,varga,hide,start,I wrote half of how it searches. It guesses the rest.,"Low, watching the lamps"
+M16_VARGA_013,varga,hide,end,So that is what it's like.,Breathing out
+M16_DELL_004,dell,hide,end,What is?,Still hiding
+M16_VARGA_014,varga,hide,end,Being looked for.,Thoughtful
+M16_DELL_005,dell,to_slant,start,There's somebody I'd like you to meet. You said he didn't exist.,Even
+M16_VARGA_015,varga,to_slant,start,Is he well?,The first thing she thinks to ask
+M16_HASK_001,hask,statement,start,Tobias Hask. I was an engineer with Ascendant. I was in the room.,Sitting very straight
+M16_VARGA_016,varga,statement,start,"Slowly, please. I am writing it all down. This time I shall read it afterwards.",A pencil. No machine
+M16_HASK_002,hask,statement,start,I said stop. They wrote down that I had coughed.,Flat
+M16_VARGA_017,varga,statement,start,This was in the door of the tram controls. Number seventy-three.,She puts a key on the table
+M16_NANA_003,nana,statement,start,That's mine.,At once
+M16_NANA_004,nana,statement,start,"Mr. Coats. It was my key. I sold it. Your Frankie was in row six, by the window.","Looking at Benny, not at Varga. He puts the blankets down, very neatly, and goes out"
+M16_HASK_003,hask,statement,start,Where did you get that?,"After a long silence. He is looking at the other key, in her hand"
+M16_NANA_005,nana,statement,start,The same man wanted it. I asked too late what it was for. What does it open?,Not hiding it
+M16_HASK_004,hask,statement,start,"The service spine. One shaft, from the Sump to the Halo. It came off the plans before I was born.",Wonder
+M16_HASK_005,hask,statement,start,"The door's right at the bottom. The code's the first four numbers, in order. People were more trusting.",Nearly smiling
+M16_VARGA_018,varga,statement,start,They have finished searching the Sump. They start on this tower tomorrow.,Closing her notebook
+M16_HASK_006,hask,statement,start,Then I'll wait at the bottom.,Picking up the plant
+M16_NANA_006,nana,statement,end,"I'll keep hold of this, and bring it myself. I want to see which door.",Closing her hand on the key
+M16_FOREMAN_003,foreman,second_net,start,Good morning again. Every unit is now available. Thank you for waiting.,Perfectly even
+M16_TICK_003,tick,paperwork,start,"I have had an idea. I do not have many, so I should like to use it.",Trembling slightly
+M16_TICK_004,tick,paperwork,start,A meter must itemise every offence. The Foreman must record every item. I have been saving them.,Building
+M16_VARGA_019,varga,paperwork,after_s:9,How many are there?,Alarmed
+M16_TICK_005,tick,paperwork,after_s:9,All of them.,Its finest moment
+M16_FOREMAN_004,foreman,paperwork,after_s:14,Thank you. Item one. Leaving a lane. Thank you. Item two. Leaving a lane. Thank you. Item three.,"Perfectly even. It goes on, fading, under the engine"
+M16_FOREMAN_005,foreman,paperwork,after_s:40,Thank you. That is all recorded. Where did everybody go?,Perfectly even
+M16_TICK_006,tick,hide_2,end,Nobody has ever read my work before.,Moved
+M16_VARGA_020,varga,to_memorial,start,One more stop. It is not far. I have never been.,Looking out of the window
+M16_VARGA_021,varga,dropoff,end,I told myself that it was procedure.,First light. Two hundred lamps
+M16_VARGA_022,varga,dropoff,end,I wrote that it was you. I was wrong.,"To Dell. Formal, because she cannot do it otherwise"
+M16_DELL_006,dell,dropoff,end,Not to me.,Quiet. There are people lighting lamps
+M16_VARGA_023,varga,dropoff,end,No.,"She takes off her hat, and walks over"
+M16_VARGA_024,varga,after,start,I have made two copies. I shall go to work now. Somebody ought to be standing next to it.,"Her hat is on the wall, by the lamps"
+M16_VARGA_025,varga,after,start,Fines. You should never have had them.,Counting out the exact amount
+M16_TICK_007,tick,bonus,end,You did not use one single thing you knew. I was terrified. Well done.,Honest
+M16_FOREMAN_006,foreman,fail,busted,There. The Inspector can have a rest now.,Perfectly even
+M16_VARGA_026,varga,fail,wrecked,I am unhurt. I have written up worse.,"Winded, exact"
+M16_VARGA_027,varga,any,police_near,I trained that one. He is very good. Go faster.,"Proud, and worried"
+M16_VARGA_028,varga,any,crash,I shall not be writing that down.,Eyes shut

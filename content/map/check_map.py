@@ -57,13 +57,18 @@ def graph(official, mission=18):
                 if v: g.setdefault(s['id'], []).append((t['id'], m / v + turn, m, e['id']))
     return g
 OFFICIAL = {i for e in net['lines'] if e['official'] for i in (e['from'], e['to'])} | {p['id'] for p in PT.values() if 'joins' in p}
+# The Sump has no lanes, so its main ways (lines numbered L, not A) stand in for them
+OFFICIAL |= {i for e in net['lines'] if e['id'].startswith('SUM_') and '_L' in e['id'] for i in (e['from'], e['to'])}
 def route(g, a, b):
     """Quickest way between two places. Each joins the network at the three nearest points
-    in its layer, and the three nearest on official lanes."""
+    in its layer, and the three nearest on official lanes (or the Sump's main ways),
+    In the Halo it looks at the twelve nearest, because alley openings would crowd the junctions out."""
     def near(p):
         c = [q for q in PT.values() if q['layer'] == p['layer'] and q['id'] in g]
         c = sorted((math.dist(pos(p), pos(q)), q['id']) for q in c)
-        return c[:3] + [i for i in c if i[1] in OFFICIAL][:3]
+        c, lanes = c[:12 if p['layer'] == 'halo' else None], [i for i in c if i[1] in OFFICIAL]
+        if p['layer'] == 'halo': return c + [i for i in lanes if 'joins' not in PT[i[1]]][:3]
+        return c[:3] + lanes[:3]
     goal = {i: d for d, i in near(b)}
     best, q, n = {}, [], 0
     for d, i in near(a): n += 1; heapq.heappush(q, (d / 22, n, i, d, []))
@@ -112,9 +117,9 @@ for p in PT.values():
     if 'joins' in p:
         e = LINE.get(p['joins']); need(e and e['kind'] == 'lane', f"{p['id']} joins a lane that does not exist")
         if e: need(off_line(pos(p), *path(e)) < 2, f"{p['id']} is not on the lane it joins")
-KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'halo glassline middles shade sump', 'steam_vent': 'shade', 'crowd': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles', 'garage': 'halo glassline middles shade sump'}
+KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'halo glassline middles', 'ledge': 'halo glassline middles shade sump', 'steam_vent': 'shade', 'crowd': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles sump', 'garage': 'halo glassline middles shade sump'}
 TYPES = {'laundry_run': 6, 'zigzag': 12, 'slot': 1.8, 'fork': 7, 'through_room': 3.5, 'chimney': 5, 'closing_gap': 4, 'street': 20, 'pipe': 12}
-PLACED = {'glassline', 'middles', 'shade'}  # layers whose district sheets are written
+PLACED = {'glassline', 'middles', 'shade', 'sump', 'halo'}  # layers whose district sheets are written
 hide = [p for p in places if p['kind'] == 'hiding']; finds = [p for p in places if p['kind'] == 'hidden']
 for e in net['lines']:
     if 'type' not in e: continue
@@ -135,7 +140,7 @@ for e in net['lines']:
 for p in places:
     d = min(off_line(pos(p), a, b) for a, b in SEG[p['layer']])
     p['_off'] = d
-    if p['layer'] in PLACED: need(d <= (700 if p['floor'] - LAY[p['layer']]['main_lane_floor'] > 60 else 300), f"{p['id']} ({p['name']}) is {d:.0f} m from any route")
+    if p['layer'] in PLACED: need(d <= (700 if p['floor'] - (LAY[p['layer']]['main_lane_floor'] or 0) > 60 else 300), f"{p['id']} ({p['name']}) is {d:.0f} m from any route")
 for h in hide: need(h['layer'] in KINDS.get(h.get('hiding'), '').split(), f"{h['id']}: {h.get('hiding')} is not allowed in this layer")
 for d in D:
     if d['layer'] not in PLACED: continue
@@ -144,9 +149,30 @@ for d in D:
     alleys = {e['name'] for e in net['lines'] if e.get('type') and d['code'] in e['id'].split('_')}
     need(n['landmark'] >= 3 and len(alleys) >= 4 and n['respray_booth'] and n['passenger_stop'] >= 3, f"{d['id']} is missing landmarks, alleys, stops or a respray booth")
     need(sum(h['district'] == d['id'] for h in hide) >= 5 and len(kinds) >= 2, f"{d['id']} needs five hiding places of at least two kinds")
+# In the Sump you find your way by glow and by sound, so every named route there needs one in reach
+glow_m = json.loads((H.parent / 'tuning.json').read_text())['glow_in_smog_m']['landmark']
+BEACON = [(pos(p), glow_m if 'glow' in p else p.get('heard_m', 0)) for p in places if p['kind'] == 'landmark' and p['layer'] == 'sump']
+for e in net['lines']:
+    if 'type' in e and PT[e['from']]['layer'] == 'sump':
+        P = path(e); dark = [q for a, b in zip(P, P[1:]) for q in [tuple(i + (j - i) * k / 10 for i, j in zip(a, b)) for k in range(11)] if not any(math.dist(q, c) <= r for c, r in BEACON)]
+        need(not dark, f"{e['id']} ({e['name']}) is out of reach of every landmark at {dark[0][:2] if dark else ''}")
+for p in places: need(not (p['kind'] == 'camera' and p['layer'] == 'sump') and not (p.get('glow') in ('white', 'amber', 'red')), f"{p['id']}: the Sump has no cameras, and no landmark may look like a searchlight or the Sweeper")
+# Private gardens: only the air above them, never an official lane, and every route through one says so
+own = json.loads((H.parent / 'tuning.json').read_text())['private_gardens']; GARDENS = [p for p in places if p['kind'] == 'private_garden']
+def inside(q, g): return math.dist(q[:2], (g['x'], g['y'])) < g['across_m'] / 2 and -own['below_m'] <= q[2] - g['floor'] * 3.5 <= own['above_m']
+def crosses(P): return any(inside([i + (j - i) * k / 40 for i, j in zip(a, b)], g) for a, b in zip(P, P[1:]) for k in range(41) for g in GARDENS)
+for e in net['lines']:
+    if PT[e['from']]['layer'] == PT[e['to']]['layer'] == 'halo': need(crosses(path(e)) == e.get('private', False) and not (e['official'] and e.get('private')), f"{e['id']} ({e.get('name')}) is wrong about crossing a private garden")
+for p in places: need(p['kind'] not in ('passenger_stop', 'hiding', 'respray_booth') or not any(inside(pos(p), g) for g in GARDENS), f"{p['id']} ({p['name']}) is in a private garden")
+for e in net['lines']:  # on the plan too, a route that is not private keeps clear of every garden, unless it says that it runs underneath
+    if PT[e['from']]['layer'] == PT[e['to']]['layer'] == 'halo' and not e.get('private'):
+        over = any(math.dist([i + (j - i) * k / 40 for i, j in zip(a, b)][:2], (g['x'], g['y'])) < g['across_m'] / 2 for a, b in zip(path(e), path(e)[1:]) for k in range(41) for g in GARDENS)
+        need(over == e.get('under_private', False), f"{e['id']} ({e.get('name')}) looks as if it crosses a private garden")
+need(not any(p['kind'] == 'camera' and p['layer'] == 'halo' for p in places), 'the Halo has no street cameras')
+glows = [p['glow'] for p in places if p['kind'] == 'landmark' and 'glow' in p]; need(len(glows) == len(set(glows)), 'two landmarks in the Sump have the same glow')
 TOTAL = {'dogs': 25, 'records': 20, 'cats': 15, 'signs': 12, 'boosters': 10, 'gaps': 18}
 sets = collections.Counter(p.get('set') for p in finds)
-for k, v in sets.items(): need(v <= TOTAL.get(k, 0), f'too many hidden things in the set {k}')
+need(dict(sets) == TOTAL, f'the hidden things do not add up: {dict(sets)}')
 for l in PLACED: need(sum(p['layer'] == l and p['set'] == 'dogs' for p in finds) == 5, f'{l} does not have five Nodding Dogs')
 for g, v in collections.Counter(p.get('group') for p in finds if p['set'] == 'records').items(): need(v <= 4 and g, f'record group {g} has {v}')
 
@@ -201,20 +227,21 @@ mins = lambda s: f'{int(s // 60)}:{int(s % 60):02d}'
 for w in WAYS: T_ = w['length_m'] / (G['speed_kmh'] / 3.6); print(f"| {w['name']} | {w['floor']} | {w['length_m'] / 1000:.1f} km | {mins(T_)} | {mins(T_ / w['ships']['desktop'])}, or {mins(T_ / w['ships']['steam_deck'])} on the Steam Deck |")
 print('\n| Mission | Journey | Official route | Quickest with shortcuts |\n|---|---|---|---|')
 fmt = lambda r: f"{r[1] / 1000:.1f} km, {int(r[0] // 60)}:{int(r[0] % 60):02d}"
+AT = {**PT, **PL}  # a mission can stop at a junction as well as at a place
 for m in trips:
     allg, off = graph(False, m['mission']), graph(True, m['mission'])
     O = [0, 0]; Q = [0, 0]; okO = True
     for s, t in zip(m['stops'], m['stops'][1:]):
-        for i in (s, t): need(i in PL, f"mission {m['mission']}: no place called {i}")
-        if s not in PL or t not in PL: continue
-        q = route(allg, PL[s], PL[t]); need(q, f"mission {m['mission']}: no way from {s} to {t}")
+        for i in (s, t): need(i in AT, f"mission {m['mission']}: no place called {i}")
+        if s not in AT or t not in AT: continue
+        q = route(allg, AT[s], AT[t]); need(q, f"mission {m['mission']}: no way from {s} to {t}")
         if q: Q[0] += q[0]; Q[1] += q[1]
-        r = None if 'sump' in (PL[s]['layer'], PL[t]['layer']) else route(off, PL[s], PL[t])
+        r = None if 'sump' in (AT[s]['layer'], AT[t]['layer']) else route(off, AT[s], AT[t])
         if r:
             O[0] += r[0]; O[1] += r[1]
             need(not q or q[0] <= r[0] + .1, f"mission {m['mission']}: the quickest route is slower than the official one")
         else: okO = False
-    print(f"| {m['mission']}. {m['title']} | {' → '.join(PL[i]['name'] for i in m['stops'])} | {fmt(O) if okO else 'None. Includes the Sump'} | {fmt(Q)} |")
+    print(f"| {m['mission']}. {m['title']} | {' → '.join(AT[i].get('name', 'Service spine') for i in m['stops'])} | {fmt(O) if okO else 'None. Includes the Sump'} | {fmt(Q)} |")
 
 # Side jobs: is every journey possible, long enough, and fairly paid?
 jobs = json.loads((H.parent / 'jobs.json').read_text()); tune = json.loads((H.parent / 'tuning.json').read_text())
@@ -241,7 +268,7 @@ for j in jobs['templates']:
             legs = [(a, b)]
             if j['type'] == 'errands':
                 s = [p for p in pool(j['stops']) if p not in (a, b)]
-                need(len(s) >= j['stop_count'] + 2, f"{j['id']}: too few stops to choose from")
+                need(len(s) >= j['stop_count'] + 2 or len(j['stops']) == j['stop_count'], f"{j['id']}: too few stops to choose from")
                 legs = list(zip([a] + s[::max(1, len(s) // j['stop_count'])][:j['stop_count']], s[::max(1, len(s) // j['stop_count'])][:j['stop_count']] + [b]))
             elif a == b: continue
             R = [trip(m, *l) for l in legs]
@@ -252,7 +279,7 @@ for j in jobs['templates']:
             if j['type'] == 'rush':
                 o, q = R[0]; need(q[0] <= .85 * j['limit_share'] * o[0], f"{j['id']}: {a} to {b} cannot be done in time ({q[0]:.0f} s of {j['limit_share'] * o[0]:.0f})")
     ways = len(good) * (math.comb(len(pool(j['stops'])), j['stop_count']) if j['type'] == 'errands' else 1)
-    need(ways >= 4, f"{j['id']}: only {ways} usable journeys")
+    need(ways >= (1 if j.get('once') else 4), f"{j['id']}: only {ways} usable journeys")
     if not good: continue
     P = [base(j, *g) for g in good]; K = [g[0] for g in good]
     print(f"| {j['id']} {j['title']} | {jobs['types'][j['type']]['name']} | {ways:,} | {min(K):.1f}–{max(K):.1f} km | {min(P):,.0f}–{max(P):,.0f} |")
@@ -293,29 +320,37 @@ T(20, HH - 14, 'Dark lines: official lanes and ramps, used by the GPS. Red: shor
 # diagram: a plan of each finished district
 S, G, out = 430, 26, []
 ICON = {'landmark': ('#8a4fd0', 'L'), 'hiding': ('#1f7a4d', 'H'), 'camera': ('#c22f2a', 'C'), 'respray_booth': ('#0f7f93', 'R'), 'passenger_stop': ('#7d6a50', 'P')}
-todo = [d for d in D if d['layer'] in PLACED]; todo.sort(key=lambda d: ['middles', 'glassline', 'shade'].index(d['layer']))
+todo = [d for d in D if d['layer'] in PLACED]; todo.sort(key=lambda d: ['middles', 'glassline', 'shade', 'sump', 'halo'].index(d['layer']))
 for n, d in enumerate(todo):
     ox, oy = 20 + n % 3 * (S + G), 48 + n // 3 * (S + 56); k = S / 1400; l = d['layer']
     X = lambda x: ox + S / 2 + (x - d['x']) * k; Y = lambda y: oy + S / 2 - (y - d['y']) * k
     out.append(f'<svg x="{ox}" y="{oy}" width="{S}" height="{S}" viewBox="{ox} {oy} {S} {S}"><rect x="{ox}" y="{oy}" width="{S}" height="{S}" fill="{COL[l]}"/><rect x="{X(d["x"] - d["size_x"] / 2):.0f}" y="{Y(d["y"] + d["size_y"] / 2):.0f}" width="{d["size_x"] * k:.0f}" height="{d["size_y"] * k:.0f}" fill="#fff" fill-opacity=".72"/>')
-    key = []
+    key = {}
     for e in net['lines']:
         if PT[e['from']]['layer'] == PT[e['to']]['layer'] == l and e['kind'] != 'tram':
             own = e.get('type') and d['code'] in e['id'].split('_')
             c, wd = ('#34102f', 7) if e['official'] else ('#c22f2a', 5 if e.get('type') == 'street' else 2.5) if own else ('#c22f2a', 1.2)
             out.append(f'<path fill="none" stroke-linejoin="round" stroke="{c}" stroke-opacity="{.28 if e["official"] else 1 if own else .45}" stroke-width="{wd}" {"stroke-dasharray='5 4'" if e.get("dead_end") else ""} d="M{"L".join(f"{X(q[0]):.1f} {Y(q[1]):.1f}" for q in path(e))}"/>')
-            if own and e['name'] not in key:
-                key.append(e['name']); P = path(e); a, b = P[(len(P) - 1) // 2], P[(len(P) - 1) // 2 + 1]
-                x, y = X((a[0] + b[0]) / 2), Y((a[1] + b[1]) / 2)
-                out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="8.5" fill="#fff" stroke="#c22f2a" stroke-width="1.5"/>'); T(x, y + 4, len(key), 11, 700)
+            if own: key.setdefault(e['name'], []).append(path(e))
     for p in places:
         if p['layer'] == l and p['kind'] in ICON:
             c, t = ICON[p['kind']]; x, y = X(p['x']), Y(p['y'])
             out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="7" fill="{c}"/><text x="{x:.0f}" y="{y + 3.5:.0f}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">{t}</text>')
+        if p['layer'] == l and p['kind'] == 'dead_zone': out.append(f'<circle cx="{X(p["x"]):.0f}" cy="{Y(p["y"]):.0f}" r="{p["across_m"] * k / 2:.0f}" fill="#34102f" fill-opacity=".18" stroke="#34102f" stroke-width="1.5" stroke-dasharray="3 3"/>')
+        if p['layer'] == l and p['kind'] == 'private_garden': out.append(f'<circle cx="{X(p["x"]):.0f}" cy="{Y(p["y"]):.0f}" r="{p["across_m"] * k / 2:.0f}" fill="#b8860b" fill-opacity=".18" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="3 3"/>')
         if p['layer'] == l and p['kind'] == 'hidden': out.append(f'<path d="M{X(p["x"]):.0f} {Y(p["y"]) - 5:.0f}l5 5l-5 5l-5 -5z" fill="#e0a100" stroke="#34102f"/>')
+    # route numbers go on last, on the clearest part of their own route
+    busy = [(X(p['x']), Y(p['y'])) for p in places if p['layer'] == l and (p['kind'] in ICON or p['kind'] == 'hidden')]
+    for m, ways in enumerate(key.values(), 1):
+        spots = [(X(a[0] + (b[0] - a[0]) * t / 12), Y(a[1] + (b[1] - a[1]) * t / 12)) for P in ways for a, b in zip(P, P[1:]) for t in range(1, 12)]
+        others = [(X(a[0] + (b[0] - a[0]) * t / 6), Y(a[1] + (b[1] - a[1]) * t / 6)) for n2, W2 in key.items() if W2 is not ways for P in W2 for a, b in zip(P, P[1:]) for t in range(7)]
+        spots = [q for q in spots if ox + 14 < q[0] < ox + S - 14 and oy + 14 < q[1] < oy + S - 14]
+        x, y = max(spots, key=lambda q: min(22, min(math.dist(q, b) for b in busy)) + .4 * min([12] + [math.dist(q, b) for b in others]))
+        need(min(math.dist((x, y), b) for b in busy) >= 12, f"{d['name']}: route number {m} is hidden on the plan"); busy.append((x, y))
+        out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="8.5" fill="#fff" stroke="#c22f2a" stroke-width="1.5"/>'); T(x, y + 4, m, 11, 700)
     out.append('</svg>'); T(ox, oy - 10, f'{d["name"]} ({l.capitalize()})', 16, 700, 'start')
-W, HH = 3 * S + 2 * G + 40, 48 + 3 * (S + 56) + 16
-T(20, HH - 24, 'L landmark, H hiding place, C camera, R respray booth, P passenger stop, yellow diamond: hidden thing. Each square is 1.4 km.', 13, 400, 'start')
+W, HH = 3 * S + 2 * G + 40, 48 + math.ceil(len(todo) / 3) * (S + 56) + 16
+T(20, HH - 24, 'L landmark, H hiding place, C camera, R respray booth, P passenger stop, dark ring: dead zone, gold ring: private garden, yellow diamond: hidden thing. Each square is 1.4 km.', 13, 400, 'start')
 T(20, HH - 6, 'Wide pale lines: official lanes. Red with a number: routes in the district sheet, wide for streets. Dashed: dead end.', 13, 400, 'start')
 (H.parent.parent / 'docs' / 'world' / 'district-plans.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out) + '</svg>')
 if bad: print('\nPROBLEMS\n' + '\n'.join('- ' + b for b in bad)); sys.exit(1)

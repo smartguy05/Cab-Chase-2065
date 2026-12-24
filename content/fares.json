@@ -35,7 +35,16 @@
   "bram": "Bram",
   "ada": "Ada",
   "uncle_bao": "Uncle Bao",
-  "ad_ascendant": "Ascendant Lift"
+  "ad_ascendant": "Ascendant Lift",
+  "refuge_lady": "Old lady",
+  "pell_child": "Pell's daughter",
+  "cook": "Cook",
+  "engineer": "Control room",
+  "neighbour": "Neighbour",
+  "understory_host": "Radio Understory",
+  "perpetua": "Halo Classical",
+  "terrace_host": "The Terrace",
+  "tramline_host": "Tramline"
  },
  "fares": [
   {
@@ -524,6 +533,45 @@
     "at_mood": 80
    },
    "mood_multipliers": {}
+  },
+  {
+   "id": "bus_stop",
+   "name": "Somebody at the bus stop",
+   "opens_after": "M18",
+   "waits_at": [
+    "passenger_stop_sump_01"
+   ],
+   "complication": "none",
+   "values": {},
+   "mood_multipliers": {},
+   "nobody_remarks": true
+  }
+ ],
+ "small_parts": [
+  {
+   "id": "refuge_lady",
+   "name": "Old lady",
+   "mission": "M15"
+  },
+  {
+   "id": "pell_child",
+   "name": "Pell's daughter",
+   "mission": "M17"
+  },
+  {
+   "id": "cook",
+   "name": "Cook",
+   "mission": "M18"
+  },
+  {
+   "id": "engineer",
+   "name": "Control room",
+   "mission": "M18"
+  },
+  {
+   "id": "neighbour",
+   "name": "Neighbour",
+   "mission": "M18"
   }
  ]
 }

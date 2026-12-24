@@ -43,7 +43,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 |---|---|
 | **Title** | Continue, new game, load, two players, settings, quit |
 | **Job offer** | World paused. Fare, quirk, pickup, drop-off, route on a small map, pay, expected police interest. Accept, decline, save for later |
-| **Job board** | Six offers, the story mission, sort by pay, faction or layer. Shows the favour you hold, a switch to use it, and which jobs it would not help |
+| **Job board** | Six offers, the story mission, sort by pay, faction or layer. Shows the favour you hold, a switch to use it, and which jobs it would not help. Mission 18's card says that it is the last one, and how many records you have found |
 | **City map** | One layer at a time, with a side view of the whole city. Markers, discovered shortcuts, hidden thing counts, garages |
 | **Garage** | Turn the cab around with the right stick. Tabs for cabs, upgrades, accessories, paint, repair. Shows how a change affects stats before you buy |
 | **Results** | Pay broken down line by line, experience, reputation, retry |

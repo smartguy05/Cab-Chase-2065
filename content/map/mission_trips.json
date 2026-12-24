@@ -159,16 +159,25 @@
    "title": "Favours",
    "stops": [
     "chapel_of_calm",
+    "landmark_glassline_06",
+    "posys_door",
+    "ledger_vault",
+    "ledger_service_door",
     "ascendant_lobby",
-    "ledger_vault"
+    "hiding_glassline_12",
+    "pell_residence"
    ]
   },
   {
    "mission": 18,
    "title": "All the Way Up",
    "stops": [
-    "hask_hideout",
-    "sump_clinic",
+    "lowtide_dock",
+    "spine_bottom",
+    "spine_middles",
+    "memorial",
+    "hiding_middles_15",
+    "spine_middles",
     "council_hall"
    ]
   }

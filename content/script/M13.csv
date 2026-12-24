@@ -33,7 +33,7 @@ M13_TOLLIVER_003,tolliver,club,late,"The Choir's carried them down the stairs, o
 M13_DELL_009,dell,club,end,What about you?,Meaning it
 M13_TOLLIVER_004,tolliver,club,end,Somebody's got to hold this end. It turns out I'm good at it.,Surprised at himself
 M13_TICK_007,tick,run_2,start,One cello. It is travelling free. Everybody is.,Firm
-M13_NANA_006,nana,run_2,after_s:15,Father Grin's been round the shelter with his plate. He's giving it back. Three people have rung me to check.,Nearly laughing
+M13_NANA_006,nana,run_2,after_s:15,Father Grin's been round the shelter with a hat full of money. He's giving it back. Three people have rung me to check.,Nearly laughing
 M13_DR_SORREL_004,dr_sorrel,shelter_2,start,Blankets on the left. The Velvet Table sent them. Do not mind the initials. They are other people's.,Dry
 M13_NANA_007,nana,to_hall,start,"The rehearsal hall, Dell. Nobody can see it for me. The last lanterns have gone.",Worried
 M13_DELL_010,dell,to_hall,start,Then how do I find it?,Peering into black
@@ -53,7 +53,7 @@ M13_VARGA_004,varga,varga,start,I was told to keep my people above three-fifty t
 M13_DELL_015,dell,varga,start,You came down anyway.,Careful
 M13_VARGA_005,varga,varga,start,My people live down here.,As if that settled it. Perhaps it does
 M13_VARGA_006,varga,varga,start,"Go home, Marrow. Before I remember who you are.",After looking at the cab for a while
-M13_NANA_009,nana,dropoff,end,"That's everyone we can reach. Come home, dear.",Hoarse. She has talked for hours
+M13_NANA_009,nana,dropoff,end,"That's everyone we can reach. Come home, dear.","Hoarse. It is three hours later, and she has talked all through them"
 M13_OZZIE_003,ozzie,dropoff,end,Nana? You've been on the open channel all night. Anybody could've traced it.,"Behind her, worried"
 M13_NANA_010,nana,dropoff,end,"Yes, dear. I know.",Quite calm
 M13_TICK_008,tick,dropoff,end,Total for the evening: nothing. I have checked it twice. It is correct.,Proud

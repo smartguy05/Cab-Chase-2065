@@ -1,0 +1,261 @@
+{
+ "version": 1,
+ "note": "Route lessons: short, optional, and never failed for good. Steps are the same as in a mission file. Not offered while their route is shut.",
+ "lessons": [
+  {
+   "id": "rubbish_chutes",
+   "code": "L01",
+   "title": "The Way Down",
+   "teacher": "astrid",
+   "opens_after": "M03",
+   "routes": "chute",
+   "no_heat": true,
+   "no_id": true,
+   "steps": [
+    {
+     "id": "call",
+     "type": "event"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "bingo_hall"
+    },
+    {
+     "id": "watch",
+     "type": "stop",
+     "place": "chute_07",
+     "hold_s": 8,
+     "must_play": [
+      "L01_ASTRID_007",
+      "L01_ASTRID_008"
+     ]
+    },
+    {
+     "id": "chute",
+     "type": "fall",
+     "any_of": [
+      "chute_07"
+     ]
+    },
+    {
+     "id": "to_club",
+     "type": "reach",
+     "place": "lantern_row_club"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "lantern_row_club"
+    }
+   ]
+  },
+  {
+   "id": "freight_lifts",
+   "code": "L02",
+   "title": "Going Down",
+   "teacher": "sixpence",
+   "opens_after": "M05",
+   "routes": "lift",
+   "no_heat": true,
+   "no_id": true,
+   "steps": [
+    {
+     "id": "call",
+     "type": "event"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "tangle_market_gate"
+    },
+    {
+     "id": "doors",
+     "type": "reach",
+     "place": "freight_01_middles"
+    },
+    {
+     "id": "ride",
+     "type": "reach",
+     "place": "freight_01_shade"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "passenger_stop_shade_02"
+    }
+   ]
+  },
+  {
+   "id": "overflow",
+   "code": "L03",
+   "title": "The Wet Way",
+   "teacher": "dr_sorrel",
+   "opens_after": "M07",
+   "routes": "shaft",
+   "no_heat": true,
+   "no_id": true,
+   "steps": [
+    {
+     "id": "call",
+     "type": "event"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "sorrel_clinic"
+    },
+    {
+     "id": "to_top",
+     "type": "reach",
+     "place": "overflow_top"
+    },
+    {
+     "id": "water",
+     "type": "fall",
+     "any_of": [
+      "overflow_pool"
+     ]
+    },
+    {
+     "id": "to_clinic",
+     "type": "reach",
+     "place": "sump_clinic"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "sump_clinic"
+    }
+   ]
+  },
+  {
+   "id": "the_drop",
+   "code": "L04",
+   "title": "Half a Minute",
+   "teacher": "ozzie",
+   "opens_after": "M09",
+   "routes": "shaft",
+   "no_heat": true,
+   "no_id": true,
+   "steps": [
+    {
+     "id": "call",
+     "type": "event"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "passenger_stop_glassline_08"
+    },
+    {
+     "id": "edge",
+     "type": "stop",
+     "place": "drop_glassline",
+     "hold_s": 4,
+     "must_play": [
+      "L04_OZZIE_004",
+      "L04_OZZIE_005"
+     ]
+    },
+    {
+     "id": "falling",
+     "type": "fall",
+     "any_of": [
+      "drop_landing"
+     ]
+    },
+    {
+     "id": "to_dock",
+     "type": "reach",
+     "place": "lowtide_dock"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "lowtide_dock"
+    }
+   ]
+  },
+  {
+   "id": "gate_nine",
+   "code": "L05",
+   "title": "One True Thing",
+   "teacher": "father_grin",
+   "opens_after": "M12",
+   "routes": "ramp",
+   "no_heat": true,
+   "no_id": true,
+   "steps": [
+    {
+     "id": "call",
+     "type": "event"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "chapel_of_calm"
+    },
+    {
+     "id": "practice",
+     "type": "stop",
+     "place": "gate_nine_glassline",
+     "hold_s": 4,
+     "must_play": [
+      "L05_FATHER_GRIN_003",
+      "L05_FATHER_GRIN_004",
+      "L05_FATHER_GRIN_005",
+      "L05_FATHER_GRIN_006"
+     ]
+    },
+    {
+     "id": "gate",
+     "type": "police_check",
+     "gate": "gate_nine_halo",
+     "after_ending": "event"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "staff_bay"
+    }
+   ]
+  },
+  {
+   "id": "service_spine",
+   "code": "L06",
+   "title": "The Long Ladder",
+   "teacher": "hask",
+   "opens_after": "M18",
+   "routes": "shaft",
+   "no_heat": true,
+   "no_id": true,
+   "steps": [
+    {
+     "id": "call",
+     "type": "event"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "sump_clinic"
+    },
+    {
+     "id": "to_door",
+     "type": "reach",
+     "place": "spine_bottom"
+    },
+    {
+     "id": "shaft",
+     "type": "reach",
+     "place": "spine_halo"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "spine_halo"
+    }
+   ]
+  }
+ ]
+}

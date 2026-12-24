@@ -80,8 +80,10 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/fares.json` | Quirk, assist, mood multipliers, voice. Fares, the help and ordinary passengers |
 | `content/missions/M03.json` | One for each mission |
 | `content/jobs.json` | Side job templates |
+| `content/lessons.json` | Route lessons, with steps like a mission |
+| `content/records.json` | Line 9 Records: what each looks like, and the words on it |
 | `content/script/*.csv` | Every spoken line |
-| `content/radio.json` | Stations, ranges, playlists, when each news piece plays |
+| `content/radio.json` | Stations, ranges, playlists, when each news piece plays, and host lines that play only `before` or `after` one song (`beside_songs`). `song_times` holds a song back to some story `stages`, or keeps it out of some missions |
 | `content/dell.json` | The looks and voices a player can choose for Dell |
 | `content/music.json` | Every piece of music and the prompt that makes it |
 | `content/map/districts.json` | Position and size of each district |
@@ -101,7 +103,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Rules:** IDs never change once used. Text is UTF-8. A checking script runs on every change and reports missing IDs, broken links between files and numbers out of range.
 
-**Mission files:** missions 1 to 14 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
+**Mission files:** missions 1 to 18 are in `content/missions/`. Steps run in order. Each finishes, then the next begins.
 
 | Step type | Finishes when |
 |---|---|
@@ -123,7 +125,8 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `race` | Someone passes `finish`. `course` lists laps, falls and the finish in order. If `rival` wins, the mission fails with `race_lost` |
 | `steady` | The [steady work](../gameplay/systems-reference.md#rules-added-for-act-3) bar has filled for `seconds`, within `within_m` of `place` if there is one |
 | `change_destination` | You have flown `after_m` towards `said`. The GPS then moves to `place` |
-| `keep_tail`, `collect`, `protect`, `choose` | For later missions |
+| `choose` | You have picked `count` people from `from`, one for each of `jobs`, or flown to one of the `options` |
+| `keep_tail`, `collect`, `protect` | Not used by any mission yet |
 
 | Field | Meaning |
 |---|---|
@@ -136,6 +139,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `mutes` | Everyday triggers that stay silent for the whole mission, such as `memorial` |
 | `landed`, `unloads` | The cab is set down, so it cannot fall. The cargo comes off, and its meter with it |
 | `afterwards` | Something optional to do once the mission is over. The save remembers it, and `event:ID` lines can play from then on |
+| `until` in `afterwards` | From that mission on it can no longer be done, and side job lines that ask about it stop |
 | `checks_at`, `show_checks` | Gates where police stop everyone, and whether the GPS shows them |
 | `lift_held` | A freight lift that waits open, and shuts behind you |
 | `heat_after_each` | The least Heat after the first stop, the second, and so on |
@@ -167,16 +171,45 @@ Fields added for Act 3:
 | `blackout`, `ends_blackout` | The layer that is blacked out from the start, and the step where it ends |
 | `guide_sound` | A sound at `place`, loud enough to fly towards |
 | `reputation`, `reward_reputation` | Reputation instead of the usual 15 for the fare's faction, and as a bonus |
-| `closes` | What shuts when the mission ends |
+| `closes`, `reopens` | What shuts, or opens again, when the mission ends. `layer:` means a whole layer, for free flight and jobs |
+| `board_note` | One line on the mission's card. The game fills in `{records_found}` and `{records_total}` |
+| `free_flight_from` | Where the cab is when free flight begins afterwards |
 | `clock`, `set_clock` | The dashboard clock runs at real speed and waits at `waits_at`. A step with `set_clock` moves it on |
 | `radio` | The radio plays this station from here until the escape begins, whatever its floors and even if it was off |
 | `plays` | One line from `radio.csv`, before the step's own lines. If it is a daily line, it counts as played that day |
+| `fade_s`, with `set_clock` | On a drop-off: the screen fades, the clock moves on, and the lines play afterwards. The target time has already stopped |
 | `after_in_cab` | A scene after the drop-off, with the cab parked at `place`. Its lines use the step `after`, and no job is offered until it ends |
 | `painted_cabs` in `spawn` | Cabs that look like yours. All but one police unit follow them for `police_follow_them_s` |
 
+Fields added for Act 4:
+
+| Field | Meaning |
+|---|---|
+| `only_if` | The step happens only if that option was chosen |
+| `rides` | Who gets in at this pickup. `$ally_1` is the first person chosen |
+| `allies` | `not_chosen` brings in everyone you did not pick |
+| `sweeper` | The [Sweeper](../gameplay/systems-reference.md#rules-added-for-act-4) is placed ahead of you, whatever its round |
+| `foreman_habits`, `foreman_busy_s` | The Foreman shuts your favourite routes, or stops giving orders for so long |
+| `lid`, `ends_lid` | Every way into the Halo is shut, until the step that ends it |
+| `private_gardens_off` | [Private gardens](../gameplay/systems-reference.md#private-gardens) do not count in this mission |
+| `lamp_lane` | A lane of lamps through these places, shown even though the real lanes are shut |
+| `lift_drop_s` | The lift falls to a fifth for this long |
+| `after_ride` | A ride after the last pictures, through `stops`, with only the brakes. Its lines use its `id` as their step |
+| `id` in `after_in_cab` | The step its lines use, when `after` is already taken by pictures |
+| Triggers `ally_in`, `ally_job`, `ally_done`, `not_chosen` | A line for one ally, by whether they were chosen in mission 17 |
+| Trigger `if:` | A line for one ending |
+| `after_credits` | What the game offers only once the credits have ended |
+| `after_stills` with options | A different set of pictures for each ending |
+
+A mission can stop at a junction from `routes.json` as well as at a place.
+
 **Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
 
-`first_offer` means it is the first job offered once it opens.
+`first_offer` means it is the first job offered once it opens. `closes_after` stops a job when that mission ends, `once` means that it is never offered again after it is finished, and `ending` means that it needs that ending.
+
+`keeps_on_board` in a favour keeps that job on the board while you hold it, and drops its `min_reputation`.
+
+**Ordinary passengers** can have `opens_after`, the mission after which they appear, and `waits_at`, the only stops where they wait. `nobody_remarks` turns off the automatic lines of everyone listed in `dialogue.nobody_remarks` in `content/tuning.json`.
 
 **The help** are in `content/fares.json` under `help`, in the same form as fares, so a job can carry them. Their favours and `base_share` are in `content/tuning.json`. The favour a player holds is part of the save.
 
@@ -202,7 +235,11 @@ Triggers added for Act 2:
 | `woken` | A passenger who fainted comes round. Plays before the step's `start` lines |
 | `rival_ahead`, `rival_behind`, `rival_dead_zone`, `race_lost` | The rival is far enough ahead to show off, falls behind, enters a dead zone, or finishes first |
 
-**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. News can depend on what the player did: `after:M06:if:help_2`, `after:M06:unless:help_2`, or `event:plate_posted` for the first break after it happens. Adverts and host lines can wait for the story: `stage:2` plays during that stage of `advert_stages`, and `since:M09` plays from the end of that mission until the stage changes. A station with `on_air_from` cannot be heard before that mission. In side jobs, `start:if:plate_posted` and `start:unless:plate_posted` depend on what the player has done, and each plays once in a save. A new stage's adverts replace the old ones, but its host lines are added to those marked `any`. Names in subtitles come from `subtitle_names` in `content/fares.json`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
+**Lessons:** lines are in `script/lessons.csv`, and `code` in `lessons.json` starts their IDs. `compactor_shuts` and `compactor_opens` wait until the `start` lines have finished, then play the next time it happens. `start:stage:4` lines replace a step's `start` lines after the ending, and `after_ending` is what the step becomes.
+
+**Records:** Dell's lines are in `common.csv` with the step `record`. The trigger is the record's ID, and `:since:M10` replaces it after that mission. `known_after` in `records.json` says which groups, or single records, need both. After `silent_after`, and until `known_after`, no line plays at all, and the quiet still does. `all_found` is the scene for finding all 20, and `records_20` is true in a mission if they were all found before it.
+
+**Lines used anywhere** are in `radio.csv`, `common.csv`, `passengers.csv`, `gps.csv` and `gps_numbers.csv`, with the same columns. Here `step` is the part of the game, such as `heat` or `news`. News can depend on what the player did: `after:M06:if:help_2`, `after:M06:unless:help_2`, or `event:plate_posted` for the first break after it happens. Adverts and host lines can wait for the story: `stage:2` plays during that stage of `advert_stages`, and `since:M09` plays from the end of that mission until the stage changes. `quiet:M13` plays only during `quiet_period` in `content/radio.json`, when nothing else but its `plays` list may be heard. Nana's `office_after` lines replace her `office` lines and everything she says in side jobs, from the mission in `nana_after` in `content/tuning.json`. A station with `on_air_from` cannot be heard before that mission. In side jobs, `start:if:plate_posted` and `start:unless:plate_posted` depend on what the player has done, and each plays once in a save. `start:if:broadcast` and `start:if:trade` depend on the ending, and can play again. `stage:4` is after the ending, and `stage:4:if:broadcast` or `stage:4:if:trade` needs that ending. On the end of another trigger, as in `jam:slant:stage:4` or `free_flight:stage:4:if:trade`, it means the same thing. `stops_playing` in `content/radio.json` lists the older lines, on the radio or anywhere else, that would no longer be true, and when each one stops. A new stage's adverts replace the old ones, but its host lines are added to those marked `any`. Names in subtitles come from `subtitle_names` in `content/fares.json`. `content/radio.json` lists stations, advertisers and breaks. Priorities are in the [Act 1 script doc](../story/act-1-script/README.md#who-may-speak-and-when).
 
 ## Packs: mods and extra content
 

@@ -1,0 +1,136 @@
+{
+ "id": "M15",
+ "title": "The Witness",
+ "fare": "hask",
+ "base_pay": 1200,
+ "target_time_s": 330,
+ "after_stills": "S15_chandelier",
+ "start": {
+  "place": "lowtide_dock",
+  "heat": 0,
+  "id": 0,
+  "time_of_day": "02:00",
+  "weather": "rain"
+ },
+ "mutes": [
+  "fog"
+ ],
+ "steps": [
+  {
+   "id": "sorrel",
+   "type": "scene",
+   "stills": "S15_sorrel"
+  },
+  {
+   "id": "to_hideout",
+   "type": "reach",
+   "place": "hask_hideout"
+  },
+  {
+   "id": "swell",
+   "type": "event",
+   "after_m": 900,
+   "sweeper": true
+  },
+  {
+   "id": "pickup",
+   "type": "pickup",
+   "place": "hask_hideout",
+   "quiet": true,
+   "people": [
+    "hask"
+   ],
+   "must_play": [
+    "M15_HASK_001",
+    "M15_DELL_011",
+    "M15_TICK_004",
+    "M15_HASK_002"
+   ]
+  },
+  {
+   "id": "the_room",
+   "type": "event",
+   "after_s": 3,
+   "quiet": true,
+   "must_play": [
+    "M15_DELL_004",
+    "M15_HASK_003",
+    "M15_DELL_005",
+    "M15_HASK_004",
+    "M15_DELL_006",
+    "M15_HASK_005",
+    "M15_HASK_006",
+    "M15_HASK_007",
+    "M15_HASK_008",
+    "M15_HASK_009",
+    "M15_HASK_010",
+    "M15_DELL_007",
+    "M15_HASK_011"
+   ]
+  },
+  {
+   "id": "nets",
+   "type": "event",
+   "after_m": 500,
+   "checkpoint": true,
+   "set_heat": 60,
+   "police": {
+    "drip": 4
+   },
+   "spawn_m": 300,
+   "teaches": [
+    "assist"
+   ]
+  },
+  {
+   "id": "red_light",
+   "type": "event",
+   "after_s": 6,
+   "sweeper": true,
+   "must_play": [
+    "M15_TICK_006",
+    "M15_DELL_008",
+    "M15_HASK_013",
+    "M15_HASK_014",
+    "M15_TICK_007"
+   ]
+  },
+  {
+   "id": "hide",
+   "type": "escape",
+   "suggest": [
+    "hiding_sump_05",
+    "hiding_sump_01"
+   ],
+   "suggest_after_s": 0
+  },
+  {
+   "id": "to_slant",
+   "type": "reach",
+   "place": "slant_refuge"
+  },
+  {
+   "id": "dropoff",
+   "type": "dropoff",
+   "place": "slant_refuge",
+   "must_play": [
+    "M15_REFUGE_LADY_001",
+    "M15_HASK_019",
+    "M15_REFUGE_LADY_002",
+    "M15_HASK_025"
+   ]
+  }
+ ],
+ "bonus": {
+  "type": "no_crash",
+  "reward": 200
+ },
+ "fail_if": [
+  "busted",
+  "wrecked",
+  "bailed_out"
+ ],
+ "unlocks": [
+  "sweeper"
+ ]
+}

@@ -109,7 +109,7 @@ A whole tower leaning on another. Floors are walls. People have built homes at e
 
 | Hiding place | Kind | Notes |
 |---|---|---|
-| **Burst heating main** | Steam vent | Has been burst for eleven years |
+| **Burst heating main** | Steam vent | Has been burst for thirteen years |
 | **Laundry room** | Steam vent | Everything slides to one end |
 | **Under the Kiss** | Ledge | Two towers above you. Try not to think about it |
 | **Balcony that is now a floor** | Ledge | The railings point at the sky |

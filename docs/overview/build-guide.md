@@ -45,7 +45,7 @@ flowchart LR
 | Engine choice | **Needs step 2.0** | Step 2.1 |
 | Art guide | **To write, after the first art test** | Making final models |
 | Voice recipes | **Needs the audition** | Making final voices |
-| [City map](../world/city-map.md) | First draft written, with [district sheets](../world/districts/README.md) for three layers | Phase 3 |
+| [City map](../world/city-map.md) | First draft written, with [district sheets](../world/districts/README.md) for every layer | Phase 3 |
 | Missions 1 to 4 in detail | First draft written | Phase 3 |
 | [Side job templates](../story/side-jobs.md) | First draft written | Step 2.6 |
 | [Script for Act 1](../story/act-1-script/README.md) | First draft written. Not read aloud | Phase 3 |
@@ -53,7 +53,7 @@ flowchart LR
 | Two-player play areas | To write | Milestone 2 |
 | [Missions 5 to 9](../story/missions/act-2.md) in detail | First draft written, with a [first draft script](../story/act-2-script.md). Not read aloud | Milestone 3 |
 | [Missions 10 to 14](../story/missions/act-3.md) in detail | First draft written, with a [first draft script](../story/act-3-script.md). Not read aloud | Milestone 3 |
-| Act 4 in detail | To write | Milestone 3 |
+| [Act 4](../story/missions/act-4.md) in detail | Third draft written, with a [first draft script](../story/act-4-script.md). Not read aloud | Milestone 3 |
 
 "Ready" means a programmer should not have to guess. It does not mean the numbers are right. Only playing will tell us that.
 
@@ -65,7 +65,7 @@ For milestone 1, in this order:
 |---|---|---|
 | 1.1 | **[City map](../world/city-map.md).** Draft done. All 13 districts placed, main lanes, routes between layers | Every mission's journey can be traced on it, and distances match the flight speeds |
 | 1.2 | **[Data files](../../content/README.md).** Draft done. For cabs, accessories, fares and tuning numbers | They match the docs, and use the agreed formats |
-| 1.3 | **[District sheets](../world/districts/README.md).** Draft done. For the Middles, Glassline and Shade | Each has landmarks, routes, hiding places and hidden things placed |
+| 1.3 | **[District sheets](../world/districts/README.md).** Draft done. For all 13 districts | Each has landmarks, routes, hiding places and hidden things placed |
 | 1.4 | **[Mission sheets and files](../story/missions/act-1.md)** for 1 to 4, and all [side job templates](../story/side-jobs.md). Drafts done | Each can be played through on paper with the Heat and ID numbers |
 | 1.5 | **[Script for Act 1](../story/act-1-script/README.md),** including GPS lines and six radio stations. Draft done | Read aloud from start to finish, and you laugh in the right places |
 | 1.6 | **[Asset list](../production/milestone-1-assets.md)** for milestone 1. Draft done | Every model, sound and picture phase 2 must make is on it |

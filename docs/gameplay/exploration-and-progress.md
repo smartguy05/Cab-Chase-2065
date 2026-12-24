@@ -52,6 +52,7 @@ Tick still explains Heat and ID, but leaves directions to the GPS.
 Switch off the roof light and you are off duty. No fare, no timer, the whole city.
 
 - Available from the end of mission 1, any time you are not on a job, in every layer you have opened. See [opening the layers](../world/city.md#opening-the-layers).
+- **A story mission never starts by itself.** It waits on the job board until you take it, so there is free flight between every two missions, for as long as you like. No mission may run straight into the next.
 - **Heat works as normal.** Fly badly in view of the police and they chase you. ID is hidden, because there is nobody in the back.
 - Being caught costs a fine. Being wrecked puts you back at the garage with a repair bill.
 - Set your own markers, and the GPS will guide you to them.
@@ -81,6 +82,10 @@ Each important route appears in the story, then opens a short optional lesson of
 | **Gate Nine** | Mission 12 | Father Grin | The only legal way into the Halo, and how to bluff it |
 | **Service spine** | Mission 18 | Tobias Hask | Bottom to top with no police at all |
 
+**How a lesson works.** First draft, not tested. The teacher rings you, once the route has been in the story, and you can take it whenever you like. There is no fare, no Heat and no ID. If you wreck the cab you can start it again. A lesson is not offered while its route is shut. All six are in `content/lessons.json`, with their lines in `content/script/lessons.csv`.
+
+**After the ending nobody guards Gate Nine,** so Father Grin's lesson changes there. The practice stays the same, and **The Knowledge** can still be earned.
+
 Finishing a lesson gives experience and marks the route on the city map.
 
 ## Hidden things
@@ -107,12 +112,19 @@ Twenty pieces of evidence about the tram crash. They add to the main story for p
 | **The passengers** | Mission 1 | A lunchbox, a child's drawing, a work badge, a last message home | Who was on board. The crash stops being a number |
 | **The night** | Mission 4 | The cab recorder, a lift gauge log, a platform camera still, a witness note | The lift failed four seconds *before* Dell touched the brakes |
 | **The inquiry** | Mission 8 | A page missing from the report, two versions of one graph, a payment, Varga's own doubts in a margin | Somebody changed the evidence before Varga saw it |
-| **The test** | Mission 10 | A test order, a schedule, an invoice for key 41 and its access codes, with the name torn off, an evacuation plan nobody used | Ascendant chose Line 9 because it was the cheapest route to lose |
-| **The warning** | Mission 14 | Three memos from Hask and one reply from Roe | They were told exactly what would happen |
+| **The test** | Mission 10 | A test order, a schedule, an invoice for key 73 and its access codes, with the name torn off, an evacuation plan nobody used | Ascendant chose Line 9 because it was the cheapest route to lose |
+| **The warning** | Mission 15 | Three memos from Hask and one reply from Roe | They were told exactly what would happen |
 
-- Each can be read or heard again from the garage. Dell says a line about each one.
+- Each can be read again from the garage. Dell says a line about each one. The words on the records are only read, never spoken.
+- **Dell's line waits until they are alone** and nobody is chasing. Then everything else stays quiet for 8 seconds, so that Tick does not joke over it.
+- **The game never stops for a record.** It shows on that player's half of the screen, and goes into their case file.
+- **Dell does not work it out.** The times on “The night” records give it away to a player who compares them, and nobody in the game says so. Dell explains each one away until mission 8. **Between missions 8 and 10 Dell reads it and says nothing,** because the excuses have stopped working. The 8 seconds of quiet still happen. If you find one after mission 10, Dell has a different line, because they know.
+- They are in `content/records.json`. First draft, not read aloud.
+- **“The warning” waits until Hask has spoken.** In mission 15 he tells Dell that he wrote three times, and nobody should have read the letters before that.
 - Any record you find gives the next one in its group, so the order always makes sense.
-- **Finding all 20** unlocks a scene where Dell reads the passengers' names at the Tramway Cross memorial, and changes a few lines in both [endings](../story/characters-and-story.md#the-two-endings).
+- **Finding all 20** opens a scene at the Tramway Cross memorial. Alone, Dell takes back the lunchbox, the drawing, the badge and the telephone. It can be done at any time, before or after the ending.
+- **There are two chances to find “The warning” before mission 18:** after mission 15, and after mission 17. Two of the four are in the Halo, which is [shut in between](systems-reference.md#rules-added-for-act-4). Mission 17 leaves you there with the doors open, right beside one of them. `content/check_data.py` checks that every record has two chances.
+- **If you have all 20 before mission 18,** each [ending](../story/characters-and-story.md#the-two-endings) gains one line. In the council hall Dell puts Hask's letters on the table. After the quiet deal, Dell burns their own papers too. Neither changes the vote or the offer.
 
 ## Experience and driver rank
 

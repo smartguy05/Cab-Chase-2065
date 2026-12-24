@@ -5,7 +5,15 @@
   "mus_lantern_01",
   "mus_halo_test"
  ],
- "always": "No spoken words, sirens, alarms, engine noise or crowd noise.",
+ "avoid_always": [
+  "sirens",
+  "alarms",
+  "engine noise"
+ ],
+ "avoid_without_words": [
+  "spoken words",
+  "crowd noise"
+ ],
  "tracks": [
   {
    "id": "mus_ledger_01",
@@ -304,7 +312,7 @@
    "seconds": 180,
    "bpm": 130,
    "key": "F minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Slow-building techno, huge soft kick, a sub bass that moves the walls, one tiny high bell far away.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Slow-building techno, huge soft kick, a sub bass that moves the walls, one tiny high bell far away.",
    "lyrics": "",
    "note": "Used in the music test"
   },
@@ -316,7 +324,7 @@
    "seconds": 175,
    "bpm": 118,
    "key": "D minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Heavy half-time groove, rolling sub bass, sparse metal percussion. Each drop is lower than the last, not louder.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Heavy half-time groove, rolling sub bass, sparse metal percussion. Each drop is lower than the last, not louder.",
    "lyrics": "",
    "note": ""
   },
@@ -328,7 +336,7 @@
    "seconds": 170,
    "bpm": 136,
    "key": "G minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Fast, straight and hypnotic. Repeating bass pulse like lamps going past at speed, rising filtered noise, tight claps.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Fast, straight and hypnotic. Repeating bass pulse like lamps going past at speed, rising filtered noise, tight claps.",
    "lyrics": "",
    "note": ""
   },
@@ -340,7 +348,7 @@
    "seconds": 185,
    "bpm": 112,
    "key": "C minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Slow, wet, dub-influenced techno. Soft crackling texture like rain, warm chords with long delay, patient bass.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Slow, wet, dub-influenced techno. Soft crackling texture like rain, warm chords with long delay, patient bass.",
    "lyrics": "",
    "note": ""
   },
@@ -352,7 +360,7 @@
    "seconds": 175,
    "bpm": 126,
    "key": "A minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Muffled, as if heard through concrete at first, then the door opens and it is suddenly close and huge. Closes again at the end.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Muffled, as if heard through concrete at first, then the door opens and it is suddenly close and huge. Closes again at the end.",
    "lyrics": "",
    "note": ""
   },
@@ -364,7 +372,7 @@
    "seconds": 170,
    "bpm": 140,
    "key": "E minor",
-   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. No vocals at all. Broken-beat rhythm, prowling bassline, wooden percussion, sudden silences before each pounce.",
+   "style": "Instrumental club music, very deep bass, dark and spacious, long echoes. Broken-beat rhythm, prowling bassline, wooden percussion, sudden silences before each pounce.",
    "lyrics": "",
    "note": ""
   },
@@ -532,9 +540,13 @@
    "seconds": 50,
    "bpm": 60,
    "key": "B flat major",
-   "style": "Unaccompanied solo song, one very deep, soft bass male voice. No instruments. Slow lullaby, private and tender, as if he does not know he is singing. Close, dry recording in a small space.",
+   "style": "Unaccompanied solo song, one very deep, soft bass male voice. Slow lullaby, private and tender, as if he does not know he is singing. Close, dry recording in a small space.",
    "lyrics": "[Verse]\nLow, slow, over the city\nOnly the lamps know me\nLow, slow, nobody waiting\nOnly the dark below me\n\n[Verse]\nSleep now, all of you, sleep now\nI have got hold of the floor\nLow, slow, over the city\nNobody falls any more",
-   "note": "The first line must match the script. Pick the take closest to his speaking voice, and lock it. Cut it into short phrases, so it can stop at any bump"
+   "note": "The first line must match the script. Pick the take closest to his speaking voice, and lock it. Cut it into short phrases, so it can stop at any bump",
+   "avoid": [
+    "instruments",
+    "drums"
+   ]
   },
   {
    "id": "mus_choir_rehearsal",
@@ -612,13 +624,397 @@
    "id": "mus_halo_test",
    "name": "Above the Weather",
    "asset": "song_test",
-   "used_in": "Music test only",
+   "used_in": "Halo Classical",
    "seconds": 150,
    "bpm": 66,
    "key": "E flat major",
    "style": "Elegant instrumental for strings and piano. Slow, clear, expensive and slightly chilly. High violins, wide spaces, a melody that never touches the ground.",
    "lyrics": "",
-   "note": "For the test. It can become a Halo Classical song in milestone 3"
+   "note": "Used in the music test. It becomes the first Halo Classical song"
+  },
+  {
+   "id": "mus_halo_02",
+   "name": "Quartet in a Cold Room",
+   "asset": "song_halo-classical",
+   "used_in": "Halo Classical",
+   "seconds": 190,
+   "bpm": 72,
+   "key": "D minor",
+   "style": "Formal piece for four solo strings: two violins, viola and cello. Beautiful, polite and badly heated. A plain tune passed carefully from one player to the next. Close, clear recording in a stone room.",
+   "lyrics": "",
+   "note": "Perpetua can say afterwards that the composer was very poor. So it must be strings only",
+   "later": true,
+   "avoid": [
+    "piano",
+    "drums"
+   ]
+  },
+  {
+   "id": "mus_halo_03",
+   "name": "Study for a Perfect Piano",
+   "asset": "song_halo-classical",
+   "used_in": "Halo Classical",
+   "seconds": 165,
+   "bpm": 96,
+   "key": "A flat major",
+   "style": "Solo grand piano. Exact, sparkling and slightly smug. Quick even notes in the right hand, a calm walking left hand. The piano is perfectly in tune, and wants you to notice.",
+   "lyrics": "",
+   "note": "Perpetua can say afterwards that the piano is perfect. Throw away any take that is out of tune",
+   "later": true,
+   "avoid": [
+    "strings",
+    "drums"
+   ]
+  },
+  {
+   "id": "mus_halo_04",
+   "name": "Something Cheerful",
+   "asset": "song_halo-classical",
+   "used_in": "Halo Classical",
+   "seconds": 95,
+   "bpm": 112,
+   "key": "G major",
+   "style": "Very short, light piece for plucked strings and piano. Dainty, correct and almost happy. It gets a little carried away in the middle, remembers itself, and stops neatly on one quiet note.",
+   "lyrics": "",
+   "note": "Perpetua can introduce it: “This one ends.” It should end sooner than you expect",
+   "later": true
+  },
+  {
+   "id": "mus_halo_05",
+   "name": "The Long Movement",
+   "asset": "song_halo-classical",
+   "used_in": "Halo Classical",
+   "seconds": 300,
+   "bpm": 54,
+   "key": "C minor",
+   "style": "Very slow, vast piece for strings and piano. One low chord changes almost too slowly to notice, while a single high violin climbs above it. Grand, patient and completely unhurried. No big finish.",
+   "lyrics": "",
+   "note": "The longest song in the game. Some tools stop sooner, so you may need to extend it",
+   "later": true
+  },
+  {
+   "id": "mus_halo_06",
+   "name": "All the Doors Shut",
+   "asset": "song_halo-classical",
+   "used_in": "Halo Classical",
+   "seconds": 200,
+   "bpm": 132,
+   "key": "E minor",
+   "style": "Loud, driving piece for a large string orchestra and two pianos. Fierce repeated notes, heavy low strings, no quiet section and no pause for breath. Magnificent, and trying hard to cover something up.",
+   "lyrics": "",
+   "note": "The only loud song on the station. It plays only between mission 14 and the ending, while she says that she has been asked for something loud. No line says that this is it",
+   "later": true
+  },
+  {
+   "id": "mus_terrace_01",
+   "name": "You Didn't Hear It from Me",
+   "asset": "song_the-terrace",
+   "used_in": "The Terrace",
+   "seconds": 170,
+   "bpm": 112,
+   "key": "F major",
+   "style": "Light lounge jazz with a purring, amused female vocal. Brushed drums, upright bass, piano, vibraphone. She is enjoying every word, and never raises her voice.",
+   "lyrics": "[Verse 1]\nA certain lady, at a certain ball\nLeft by the window, or not at all\nA certain husband was counting to three\nBut darling, you didn't hear it from me\n\n[Chorus]\nI wouldn't say, I couldn't say\nI only mention it every day\nI swore I'd carry it to the grave\nI made it as far as the stairs\n\n[Verse 2]\nA certain gentleman, dressed for the part\nLent out his ring, and then his heart\nHe's had them both valued. I went along to see\nBut darling, you didn't hear it from me\n\n[Chorus]\nI wouldn't say, I couldn't say\nI only mention it every day",
+   "note": "The singer must not sound like the host",
+   "later": true
+  },
+  {
+   "id": "mus_terrace_02",
+   "name": "Olives",
+   "asset": "song_the-terrace",
+   "used_in": "The Terrace",
+   "seconds": 160,
+   "bpm": 124,
+   "key": "D minor",
+   "style": "Smooth instrumental with a gentle bossa nova rhythm. Nylon guitar, soft flute, brushed drums, warm electric piano. Cool drinks, tiny food, nobody sitting down.",
+   "lyrics": "",
+   "note": "",
+   "later": true
+  },
+  {
+   "id": "mus_terrace_03",
+   "name": "Thank You, Whoever You Are",
+   "asset": "song_the-terrace",
+   "used_in": "The Terrace",
+   "seconds": 175,
+   "bpm": 84,
+   "key": "B flat major",
+   "style": "Slow, elegant lounge song. Smooth, slightly sleepy male vocal, piano, brushed drums, muted trumpet. It starts as a charming joke, and becomes a little lonely by the end.",
+   "lyrics": "[Verse 1]\nSomebody found me my hat and my coat\nSomebody folded away what I wrote\nSomebody whistled, and there was the car\nThank you, whoever you are\n\n[Verse 2]\nSomebody straightened the roses again\nSomebody told me to watch for the rain\nI said, how clever, and lit my cigar\nThank you, whoever you are\n\n[Bridge]\nI've known you, I think, for a year and a day\nI'd know you by sight, if you'd just look this way\n\n[Verse 3]\nSomebody turned down the lamp in the hall\nI almost asked. I said nothing at all\nThe door closed so softly. They hadn't gone far\nThank you, whoever you are",
+   "note": "The Terrace's host never asks anybody's name until after the ending. The song gets there first. Nobody points it out",
+   "later": true
+  },
+  {
+   "id": "mus_terrace_04",
+   "name": "The Second-Best Party",
+   "asset": "song_the-terrace",
+   "used_in": "The Terrace",
+   "seconds": 155,
+   "bpm": 138,
+   "key": "C major",
+   "style": "Bright instrumental lounge jazz. Quick vibraphone tune, finger clicks, walking bass, small neat horn section. Everybody here has heard that there is a better party next door.",
+   "lyrics": "",
+   "note": "",
+   "later": true
+  },
+  {
+   "id": "mus_terrace_05",
+   "name": "Such a Lovely View",
+   "asset": "song_the-terrace",
+   "used_in": "The Terrace",
+   "seconds": 165,
+   "bpm": 104,
+   "key": "E flat major",
+   "style": "Breezy vocal jazz for a male and female duet. Piano, upright bass, brushed drums, light strings. They are flirting, and neither is really listening to the other.",
+   "lyrics": "[Verse 1, her]\nCome and stand here, by the rail, by the vine\n\n[Verse 1, him]\nI did, and I'm holding your glass, and it's mine\n\n[Chorus, both]\nIsn't it a lovely view\nI could look all night at you\nWhat's it of? I never knew\nSuch a lovely view\n\n[Verse 2, him]\nLook at the lights there. I think that they moved\n\n[Verse 2, her]\nI had it all lowered. It's so much improved\n\n[Chorus, both]\nIsn't it a lovely view\nI could look all night at you\nWhat's it of? I never knew\nSuch a lovely view",
+   "note": "Two voices. If a tool will not sing a duet, one voice is fine",
+   "later": true
+  },
+  {
+   "id": "mus_terrace_06",
+   "name": "Last Guest",
+   "asset": "song_the-terrace",
+   "used_in": "The Terrace",
+   "seconds": 180,
+   "bpm": 62,
+   "key": "G minor",
+   "style": "Very slow late-night jazz trio, instrumental. Tired piano, soft bass, brushes on a drum. The chairs are up on the tables, and one person has not noticed.",
+   "lyrics": "",
+   "note": "",
+   "later": true
+  },
+  {
+   "id": "mus_oldworld_01",
+   "name": "Feet on the Floor",
+   "asset": "song_old-world-radio",
+   "used_in": "Old World Radio",
+   "seconds": 140,
+   "bpm": 168,
+   "key": "A major",
+   "style": "Newly written rock and roll with an early, simple band sound. Excited young male vocal, twanging electric guitar, slapped upright bass, pounding piano, snappy drums. Pure joy, no irony at all.",
+   "lyrics": "[Verse 1]\nWell I don't want a rocket and I don't want a plane\nI just want some pavement and a little bit of rain\nYou can keep your ladder, you can keep your door\nI got everything I need with my feet on the floor\n\n[Chorus]\nFeet on the floor, baby, feet on the floor\nIt was here this morning, it'll be here some more\nNobody ever had to ask what it was for\nFeet on the floor, baby, feet on the floor\n\n[Guitar solo]\n\n[Verse 2]\nMy brother climbed a mountain and he never felt right\nHe said it's mighty pretty but it's cold at night\nHe came down in the morning and he knocked on my door\nAnd he kissed the kitchen lino with his feet on the floor\n\n[Chorus]\nFeet on the floor, baby, feet on the floor\nIt was here this morning, it'll be here some more",
+   "note": "Sung by somebody who has never thought about it",
+   "later": true
+  },
+  {
+   "id": "mus_oldworld_02",
+   "name": "Down on the Beach",
+   "asset": "song_old-world-radio",
+   "used_in": "Old World Radio",
+   "seconds": 150,
+   "bpm": 150,
+   "key": "E major",
+   "style": "Sunny, newly written rock and roll for a beach party. Close male harmonies, bright guitar with plenty of reverb, simple drums, hand claps. Everybody is seventeen.",
+   "lyrics": "[Verse 1]\nWe parked by the water at a quarter to ten\nYou lost both your shoes and you found them again\nThe tide's going out and it won't go far\nIt'll never come up to the wheels of the car\n\n[Chorus]\nDown on the beach, down on the beach\nWith the whole wide sea just out of reach\nIt'll be here tomorrow, it'll keep for you\nDown on the beach with the sky so blue\n\n[Verse 2]\nWe wrote both our names where the sand was wet\nYou said it won't last. Well, it hasn't gone yet\n\n[Chorus]\nDown on the beach, down on the beach\nWith the whole wide sea just out of reach",
+   "note": "The presenter can introduce it. The beach has been under water for a very long time",
+   "later": true
+  },
+  {
+   "id": "mus_oldworld_03",
+   "name": "Meet Me Outside the Shoe Shop",
+   "asset": "song_old-world-radio",
+   "used_in": "Old World Radio",
+   "seconds": 160,
+   "bpm": 76,
+   "key": "C major",
+   "style": "Newly written slow dance from the early days of rock and roll. Tender high male lead, soft backing singers going “ooh”, piano triplets, brushed drums, one shy saxophone.",
+   "lyrics": "[Verse 1]\nMeet me outside the shoe shop\nOld Street, a quarter to nine\nI'll be the one in the window\nPretending the good pair is mine\n\n[Chorus]\nI'll wait, I'll wait\nI don't mind if you're late\nI'll know you're coming by the sound of your feet\nMeet me on Old Street\n\n[Verse 2]\nThey're closing up now at the shoe shop\nThey've taken the sign from the door\nThere's a man with a key round the back there\nI never have seen him before\n\n[Chorus]\nI'll wait, I'll wait\nI don't mind if you're late\nI'll know you're coming by the sound of your feet\nMeet me on Old Street",
+   "note": "Mission 18's door is behind the shoe shop on Old Street. The song can be heard from mission 7, and nobody mentions it. “Old Street” and “shoe shop” must be easy to hear",
+   "later": true
+  },
+  {
+   "id": "mus_oldworld_04",
+   "name": "Nine Forty-One",
+   "asset": "song_old-world-radio",
+   "used_in": "Old World Radio",
+   "seconds": 135,
+   "bpm": 160,
+   "key": "E minor",
+   "style": "Newly written rock and roll instrumental. Low twanging guitar plays one short, cool tune over a galloping drum beat. Tremolo, slapped bass, a clock ticking on the woodblock.",
+   "lyrics": "",
+   "note": "The station's clock has stopped at 9:41",
+   "later": true
+  },
+  {
+   "id": "mus_oldworld_05",
+   "name": "Ground Floor Baby",
+   "asset": "song_old-world-radio",
+   "used_in": "Old World Radio",
+   "seconds": 145,
+   "bpm": 172,
+   "key": "G major",
+   "style": "Fast, funny, newly written rock and roll. Cheeky female lead vocal, boogie piano, honking saxophone, hand claps, shouted answers from the band.",
+   "lyrics": "[Verse 1]\nI had a boy on seven, he was always out of breath\nI had a boy on twenty, and the stairs were nearly death\nNow I've got a new one, and I'm never late no more\nHe's my ground floor baby, and I walk right in the door\n\n[Chorus]\nGround floor! (Ground floor!)\nBaby! (Baby!)\nNo more stairs and no more maybe\nGround floor! (Ground floor!)\nBaby! (Baby!)\nEverybody wants a ground floor baby\n\n[Saxophone solo]\n\n[Verse 2]\nHe's got a little garden and he's got a little gate\nHe's got the cheapest rent in town, he says it's worth the wait\nThe man upstairs is jealous, he can hear us through the floor\nHe's my ground floor baby, and I walk right in the door\n\n[Chorus]\nGround floor! (Ground floor!)\nBaby! (Baby!)\nEverybody wants a ground floor baby",
+   "note": "",
+   "later": true
+  },
+  {
+   "id": "mus_oldworld_06",
+   "name": "Puncture",
+   "asset": "song_old-world-radio",
+   "used_in": "Old World Radio",
+   "seconds": 130,
+   "bpm": 144,
+   "key": "B flat major",
+   "style": "Newly written rock and roll instrumental with a comic limp. Fat saxophone tune, stomping drums, boogie piano. Every fourth bar stumbles, as if one wheel is flat, and the band cheerfully carries on.",
+   "lyrics": "",
+   "note": "A cab has no wheels, so nobody in the city would get the joke",
+   "later": true
+  },
+  {
+   "id": "mus_drip_01",
+   "name": "Not Known at This Address",
+   "asset": "song_the-drip",
+   "used_in": "The Drip",
+   "seconds": 240,
+   "bpm": 56,
+   "key": "D major",
+   "style": "Slow, warm ambient music. Soft felt piano, long quiet pads, single water drops in a very large room. Kind and patient, like somebody sorting letters. Beatless, floating over clean silence.",
+   "lyrics": "",
+   "note": "",
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
+  },
+  {
+   "id": "mus_drip_02",
+   "name": "The Flowerpot",
+   "asset": "song_the-drip",
+   "used_in": "The Drip",
+   "seconds": 225,
+   "bpm": 60,
+   "key": "G major",
+   "style": "Gentle ambient piece. Small music-box notes, distant cello, water lapping softly. Something precious is still where somebody left it. Beatless, floating over clean silence.",
+   "lyrics": "",
+   "note": "",
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
+  },
+  {
+   "id": "mus_drip_03",
+   "name": "Second Class",
+   "asset": "song_the-drip",
+   "used_in": "The Drip",
+   "seconds": 230,
+   "bpm": 50,
+   "key": "A minor",
+   "style": "Very slow ambient music. Two warm chords breathe in and out, with a faint clarinet a long way off. A letter that takes its time. Beatless, floating over clean silence.",
+   "lyrics": "",
+   "note": "",
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
+  },
+  {
+   "id": "mus_drip_04",
+   "name": "Boat, No Oars",
+   "asset": "song_the-drip",
+   "used_in": "The Drip",
+   "seconds": 250,
+   "bpm": 48,
+   "key": "F major",
+   "style": "Drifting ambient music. Slow rocking harmonium, soft plucked strings, wood creaking once in a while. Nowhere to be. Beatless, floating over clean silence.",
+   "lyrics": "",
+   "note": "",
+   "beats": 3,
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
+  },
+  {
+   "id": "mus_drip_05",
+   "name": "Something Goes Past",
+   "asset": "song_the-drip",
+   "used_in": "The Drip",
+   "seconds": 270,
+   "bpm": 45,
+   "key": "C minor",
+   "style": "Dark, calm ambient music. Still, quiet pads and slow water drops. About every minute and a half, a very low, soft swell rises, passes underneath, and fades away again. Huge, but not frightening. Beatless, floating over clean silence.",
+   "lyrics": "",
+   "note": "The Sweeper goes past Hask's window every 90 seconds. A tool will not time this exactly, so move the swells by hand. They must not sound like an engine. It never plays in missions 15 and 18, when players are listening for the real one",
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
+  },
+  {
+   "id": "mus_drip_06",
+   "name": "Reply When You Can",
+   "asset": "song_the-drip",
+   "used_in": "The Drip",
+   "seconds": 235,
+   "bpm": 58,
+   "key": "B flat major",
+   "style": "Hopeful, very gentle ambient music. Soft vibraphone, warm strings, one slow tune that stops halfway, as if it is waiting for an answer. Beatless, floating over clean silence. It ends without finishing the tune.",
+   "lyrics": "",
+   "note": "",
+   "later": true,
+   "avoid": [
+    "drums",
+    "electrical hum"
+   ]
+  },
+  {
+   "id": "mus_jingle_halo",
+   "name": "Halo Classical jingle",
+   "asset": "song_station-jingles",
+   "used_in": "Halo Classical",
+   "seconds": 10,
+   "bpm": 66,
+   "key": "E flat major",
+   "style": "Very short radio station jingle. One flawless string chord, a long pause, one single piano note. Instrumental.",
+   "lyrics": "",
+   "note": "Ask for 10 seconds, then trim to about 5. The host speaks the station name, so the jingle has no words",
+   "later": true
+  },
+  {
+   "id": "mus_jingle_terrace",
+   "name": "The Terrace jingle",
+   "asset": "song_station-jingles",
+   "used_in": "The Terrace",
+   "seconds": 10,
+   "bpm": 112,
+   "key": "F major",
+   "style": "Very short radio station jingle. Quick vibraphone run, brushed cymbal, ice in a glass. Instrumental.",
+   "lyrics": "",
+   "note": "Ask for 10 seconds, then trim to about 5. The host speaks the station name, so the jingle has no words",
+   "later": true
+  },
+  {
+   "id": "mus_jingle_oldworld",
+   "name": "Old World Radio jingle",
+   "asset": "song_station-jingles",
+   "used_in": "Old World Radio",
+   "seconds": 10,
+   "bpm": 160,
+   "key": "A major",
+   "style": "Very short radio station jingle. Big twanging guitar chord, fast drum roll, triumphant piano slide. Instrumental.",
+   "lyrics": "",
+   "note": "Ask for 10 seconds, then trim to about 5. The host speaks the station name, so the jingle has no words",
+   "later": true
+  },
+  {
+   "id": "mus_jingle_drip",
+   "name": "The Drip jingle",
+   "asset": "song_station-jingles",
+   "used_in": "The Drip",
+   "seconds": 10,
+   "bpm": 56,
+   "key": "D major",
+   "style": "Very short radio station jingle. Three water drops in a very large room. They are nearly a tune. One soft low piano note answers. Instrumental.",
+   "lyrics": "",
+   "note": "Ask for 10 seconds, then trim to about 5. The host speaks the station name, so the jingle has no words",
+   "later": true
   }
  ]
 }

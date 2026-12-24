@@ -783,7 +783,8 @@
     "chapel_of_calm",
     "marguerites_flat"
    ],
-   "min_reputation": 20
+   "min_reputation": 20,
+   "closes_after": "M18"
   },
   {
    "id": "J28",
@@ -894,7 +895,8 @@
     "passenger_stop_glassline_04",
     "ledger_service_door"
    ],
-   "stop_count": 3
+   "stop_count": 3,
+   "closes_after": "M18"
   },
   {
    "id": "J33",
@@ -914,7 +916,88 @@
     "marguerites_flat",
     "memorial"
    ],
-   "heat": 40
+   "heat": 40,
+   "closes_after": "M18",
+   "first_offer": true
+  },
+  {
+   "id": "J34",
+   "title": "Wrong Direction",
+   "type": "errands",
+   "fare": "oriel",
+   "faction": "velvet_table",
+   "opens_after": "M18",
+   "once": true,
+   "from": [
+    "passenger_stop_glassline_01",
+    "passenger_stop_glassline_02"
+   ],
+   "to": [
+    "passenger_stop_glassline_01",
+    "passenger_stop_glassline_02"
+   ],
+   "stops": [
+    "aviary_dome"
+   ],
+   "stop_count": 1
+  },
+  {
+   "id": "J35",
+   "title": "The Minister Stayed Behind",
+   "type": "errands",
+   "fare": "bram",
+   "faction": null,
+   "opens_after": "M18",
+   "once": true,
+   "from": [
+    "passenger_stop_glassline_03",
+    "passenger_stop_glassline_04"
+   ],
+   "to": [
+    "passenger_stop_glassline_03",
+    "passenger_stop_glassline_04"
+   ],
+   "stops": [
+    "pell_residence"
+   ],
+   "stop_count": 1
+  },
+  {
+   "id": "J36",
+   "title": "Lesson One",
+   "type": "quiet_ride",
+   "fare": "ada",
+   "faction": null,
+   "opens_after": "M18",
+   "ending": "broadcast",
+   "from": [
+    "florist",
+    "memorial",
+    "marguerites_flat",
+    "nobody_cafe"
+   ],
+   "to": [
+    "passenger_stop_glassline_11"
+   ]
+  },
+  {
+   "id": "J37",
+   "title": "Light Reading",
+   "type": "quiet_ride",
+   "fare": "ada",
+   "faction": null,
+   "opens_after": "M18",
+   "ending": "trade",
+   "from": [
+    "passenger_stop_glassline_09",
+    "passenger_stop_glassline_10"
+   ],
+   "to": [
+    "florist",
+    "nobody_cafe",
+    "marguerites_flat",
+    "memorial"
+   ]
   }
  ]
 }

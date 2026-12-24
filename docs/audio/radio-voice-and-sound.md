@@ -75,7 +75,7 @@ Every station breaks for short spoken pieces, like real radio. The writing and v
 | Adverts | 54 | Nine advertisers, three stages, two each |
 | Endings | 10 | Five stations, two endings |
 
-The second-stage [adverts for Act 2](../story/act-2-script.md#darker-adverts) are written too, with eight extra that wait for a mission.
+The second-stage [adverts for Act 2](../story/act-2-script.md#darker-adverts) are written too, with eight extra that wait for a mission. So are the [third-stage adverts](../story/act-3-script.md#the-radio-in-act-3), and a fourth stage for [after the ending](../story/act-4-script.md#the-radio-after-the-ending). The [Halo's two stations](../story/act-3-script.md#the-halos-two-stations) are written from mission 12 to the end.
 
 That is 170 short pieces, before the extras. The first 66 average about 6 seconds, so a break plays three or four, and the whole set is under 20 minutes of speech.
 
@@ -92,8 +92,14 @@ That is 170 short pieces, before the extras. The first 66 average about 6 second
 
 **Plan:** make the same three songs with Suno, Lyria and ACE-Step, one each for Noodle Heights 88, Lantern Bass and Halo Classical. Pick the winner by ear. Different stations can use different tools, which would also help them sound different.
 
-**The prompts** for Act 1 are in `content/music.json`: 51 tracks, each with a style, speed, key, length and any words. The music prompt page in `review-site/music/` words them for each tool. They name no real artists or songs. First draft, not tried in any tool.
+**The prompts** are in `content/music.json`: 78 tracks, 51 for Act 1 and 27 for the four stations that open later, each with a style, speed, key, length and any words. The music prompt page in `review-site/music/` words them for each tool. They name no real artists or songs. First draft, not tried in any tool.
 
+- **Every station has six songs.** Halo Classical's first is the one from the music test.
+- **Some host lines belong beside one song,** such as "That was a piece for strings". They play only just before or after it. The pairs are `beside_songs` in `content/radio.json`.
+- **Two songs are held back** (`song_times` in `content/radio.json`). Halo Classical's loud one, "All the Doors Shut", plays only between mission 14 and the ending. The Drip's "Something Goes Past" never plays in missions 15 and 18, because it could be mistaken for the Sweeper. If one is playing when its time ends, the station fades to another song.
+- **Prompts never name an unwanted sound,** because some tools then add it. Suno has a box for sounds to leave out. The other three do not, in the kind of request we use, so listen for them and throw the take away.
+- **Old World Radio's songs never joke about the city.** They were recorded before it existed, and that is the joke. One of them names the place where [mission 18's door](../story/missions/act-4.md) is, and nobody mentions it.
+- **The Drip has no electrical hum,** because a hum that stops is a warning in mission 13.
 - **Singers are not characters.** If a singing voice sounds like somebody in the cast, make another. The one exception is Big Lull, who should sound like himself.
 - **Tramline never plays a song about falling.** Its host says so.
 - **No sirens or alarms in any song,** so nobody mistakes the radio for the police.
@@ -171,7 +177,7 @@ Each spoken line gets an ID, so text, audio and subtitles stay matched.
 | `NEWS_LFM_013` | Ledger FM | After mission 13 | "Ascendant has thanked Shade residents for their patience, and asked them to use less." | Smooth |
 | `RAD_NH88_021` | Uncle Bao | After mission 3 | "If you're missing money over Tangle Market, no you're not." | Delighted |
 
-The full script is its own document, still to be written.
+The full scripts are in `content/script/`. The pages about them are listed in [the docs index](../README.md).
 
 ## Sound effects
 

@@ -1750,6 +1750,244 @@
    "x": -640,
    "y": 440,
    "floor": 716
+  },
+  {
+   "id": "sum_os_j01",
+   "name": "Picture House corner",
+   "layer": "sump",
+   "district": "old_street",
+   "x": 640,
+   "y": 540,
+   "floor": 7
+  },
+  {
+   "id": "sum_os_j02",
+   "name": "Back lane",
+   "layer": "sump",
+   "district": "old_street",
+   "x": 440,
+   "y": 720,
+   "floor": 7
+  },
+  {
+   "id": "sum_os_j03",
+   "name": "Bus terminus",
+   "layer": "sump",
+   "district": "old_street",
+   "x": 130,
+   "y": 600,
+   "floor": 6
+  },
+  {
+   "id": "sum_os_j04",
+   "name": "Loading dock",
+   "layer": "sump",
+   "district": "old_street",
+   "x": 420,
+   "y": 120,
+   "floor": 7
+  },
+  {
+   "id": "sum_of_j01",
+   "name": "Top of the weir",
+   "layer": "sump",
+   "district": "outfall",
+   "x": -1500,
+   "y": -50,
+   "floor": 14
+  },
+  {
+   "id": "sum_of_j02",
+   "name": "Filter hall",
+   "layer": "sump",
+   "district": "outfall",
+   "x": -1550,
+   "y": -450,
+   "floor": 14
+  },
+  {
+   "id": "sum_of_j03",
+   "name": "Settling tanks",
+   "layer": "sump",
+   "district": "outfall",
+   "x": -1050,
+   "y": -550,
+   "floor": 10
+  },
+  {
+   "id": "sum_of_j04",
+   "name": "Sorting Office yard",
+   "layer": "sump",
+   "district": "outfall",
+   "x": -830,
+   "y": 0,
+   "floor": 9
+  },
+  {
+   "id": "hal_ct_j01",
+   "name": "Croquet Lawn, opening",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 487.5,
+   "y": 287.5,
+   "floor": 900,
+   "joins": "HAL_CT_L001"
+  },
+  {
+   "id": "hal_ct_j02",
+   "name": "Tradesmen's Entrance, opening",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 750.0,
+   "y": 130.0,
+   "floor": 900,
+   "joins": "HAL_CT_L001"
+  },
+  {
+   "id": "hal_ct_j03",
+   "name": "Croquet Lawn, far side",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 780.0,
+   "y": 700.0,
+   "floor": 900,
+   "joins": "HAL_CT_L002"
+  },
+  {
+   "id": "hal_ct_j04",
+   "name": "Tradesmen's Entrance, far end",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 460.0,
+   "y": 500.0,
+   "floor": 900,
+   "joins": "HAL_CT_L002"
+  },
+  {
+   "id": "hal_ct_j05",
+   "name": "The Maze, way in",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 0.0,
+   "y": 525.0,
+   "floor": 900,
+   "joins": "HAL_CT_L003"
+  },
+  {
+   "id": "hal_ct_j06",
+   "name": "The Cascade, foot",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 234.0,
+   "y": 730.0,
+   "floor": 900,
+   "joins": "HAL_CT_L005"
+  },
+  {
+   "id": "hal_ct_j07",
+   "name": "The Underside, opening",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 200.0,
+   "y": 100.0,
+   "floor": 900,
+   "joins": "HAL_CT_L006"
+  },
+  {
+   "id": "halo_staff_yard",
+   "name": "Staff yard",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 735,
+   "y": 300,
+   "floor": 930
+  },
+  {
+   "id": "halo_council_roof",
+   "name": "Council hall roof",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 300,
+   "y": 560,
+   "floor": 990
+  },
+  {
+   "id": "halo_maze_fork",
+   "name": "The Maze, fork",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 90,
+   "y": 640,
+   "floor": 902
+  },
+  {
+   "id": "halo_maze_heart",
+   "name": "The Maze, heart",
+   "layer": "halo",
+   "district": "crown_terrace",
+   "x": 150,
+   "y": 590,
+   "floor": 902
+  },
+  {
+   "id": "hal_av_j01",
+   "name": "Lily House, staff door",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -1480.0,
+   "y": -126.0,
+   "floor": 900,
+   "joins": "HAL_AV_L001"
+  },
+  {
+   "id": "hal_av_j02",
+   "name": "Nest Boxes, east end",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -690.0,
+   "y": -540.0,
+   "floor": 900,
+   "joins": "HAL_AV_L002"
+  },
+  {
+   "id": "hal_av_j03",
+   "name": "Nest Boxes, south end",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -1011.0,
+   "y": -561.0,
+   "floor": 900,
+   "joins": "HAL_AV_L003"
+  },
+  {
+   "id": "hal_av_j04",
+   "name": "The Canopy, north door",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -900.0,
+   "y": 0.0,
+   "floor": 900,
+   "joins": "HAL_AV_L004"
+  },
+  {
+   "id": "hal_av_j05",
+   "name": "The Canopy, east door",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -660.0,
+   "y": -160.0,
+   "floor": 900,
+   "joins": "HAL_CT_L004"
+  },
+  {
+   "id": "hal_av_j06",
+   "name": "The Promenade, west end",
+   "layer": "halo",
+   "district": "aviary",
+   "x": -1250.0,
+   "y": -195.0,
+   "floor": 900,
+   "joins": "HAL_AV_L001"
   }
  ],
  "lines": [
@@ -4872,7 +5110,10 @@
    "length_m": 532,
    "width_m": 25,
    "height_m": 12,
-   "open": true
+   "open": true,
+   "name": "High Street",
+   "type": "street",
+   "min_width_m": 20
   },
   {
    "id": "SUM_OS_L003",
@@ -4950,7 +5191,10 @@
    "length_m": 297,
    "width_m": 25,
    "height_m": 12,
-   "open": true
+   "open": true,
+   "name": "Shoe Lane",
+   "type": "street",
+   "min_width_m": 20
   },
   {
    "id": "SUM_OS_L007",
@@ -6604,6 +6848,751 @@
    "width_m": 10,
    "height_m": 8,
    "open": true
+  },
+  {
+   "id": "SUM_OS_A01",
+   "from": "sum_os_j03",
+   "to": "spine_bottom",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 354,
+   "width_m": 25,
+   "height_m": 10,
+   "open": true,
+   "name": "Bus Lane",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": 150,
+     "y": 430,
+     "floor": 5
+    }
+   ]
+  },
+  {
+   "id": "SUM_OS_A02",
+   "from": "old_street_hub",
+   "to": "sum_os_j01",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 319,
+   "width_m": 8,
+   "height_m": 10,
+   "open": true,
+   "name": "The Arcade",
+   "type": "through_room",
+   "min_width_m": 3.5,
+   "via": [
+    {
+     "x": 500,
+     "y": 390,
+     "floor": 8
+    },
+    {
+     "x": 590,
+     "y": 450,
+     "floor": 8
+    }
+   ]
+  },
+  {
+   "id": "SUM_OS_A03",
+   "from": "sum_os_j01",
+   "to": "sum_os_j02",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 272,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "Back of the Pictures",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": 560,
+     "y": 640,
+     "floor": 8
+    }
+   ]
+  },
+  {
+   "id": "SUM_OS_A04",
+   "from": "sum_os_j02",
+   "to": "sum_os_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 481,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "Up and Over",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": 370,
+     "y": 780,
+     "floor": 10
+    },
+    {
+     "x": 310,
+     "y": 710,
+     "floor": 13
+    },
+    {
+     "x": 250,
+     "y": 770,
+     "floor": 15
+    },
+    {
+     "x": 190,
+     "y": 690,
+     "floor": 12
+    }
+   ]
+  },
+  {
+   "id": "SUM_OS_A05",
+   "from": "old_street_hub",
+   "to": "sum_os_j04",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 264,
+   "width_m": 8,
+   "height_m": 10,
+   "open": true,
+   "name": "The Revolving Door",
+   "type": "closing_gap",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": 345,
+     "y": 250,
+     "floor": 8
+    }
+   ],
+   "cycle_s": {
+    "open": 5,
+    "closed": 3
+   }
+  },
+  {
+   "id": "SUM_OS_A06",
+   "from": "sum_os_j04",
+   "to": "drop_landing",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 461,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "Under the Flyover",
+   "type": "laundry_run",
+   "min_width_m": 6,
+   "via": [
+    {
+     "x": 280,
+     "y": 40,
+     "floor": 6
+    },
+    {
+     "x": 140,
+     "y": -30,
+     "floor": 6
+    }
+   ]
+  },
+  {
+   "id": "SUM_OF_A01",
+   "from": "overflow_pool",
+   "to": "sum_of_j01",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 329,
+   "width_m": 12,
+   "height_m": 10,
+   "open": true,
+   "name": "Behind the Falls",
+   "type": "through_room",
+   "min_width_m": 6,
+   "via": [
+    {
+     "x": -1290,
+     "y": -90,
+     "floor": 24
+    },
+    {
+     "x": -1400,
+     "y": -50,
+     "floor": 18
+    }
+   ]
+  },
+  {
+   "id": "SUM_OF_A02",
+   "from": "sum_of_j01",
+   "to": "sum_of_j02",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 500,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "The Weir",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": -1570,
+     "y": -150,
+     "floor": 15
+    },
+    {
+     "x": -1490,
+     "y": -250,
+     "floor": 12
+    },
+    {
+     "x": -1590,
+     "y": -350,
+     "floor": 15
+    }
+   ]
+  },
+  {
+   "id": "SUM_OF_A03",
+   "from": "sum_of_j02",
+   "to": "sum_of_j03",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 525,
+   "width_m": 10,
+   "height_m": 10,
+   "open": true,
+   "name": "The Strainer",
+   "type": "closing_gap",
+   "min_width_m": 5,
+   "via": [
+    {
+     "x": -1430,
+     "y": -530,
+     "floor": 12
+    },
+    {
+     "x": -1250,
+     "y": -540,
+     "floor": 11
+    }
+   ],
+   "cycle_s": {
+    "open": 6,
+    "closed": 5
+   }
+  },
+  {
+   "id": "SUM_OF_A04",
+   "from": "sum_of_j03",
+   "to": "outfall_hub",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 343,
+   "width_m": 25,
+   "height_m": 10,
+   "open": true,
+   "name": "Tank Row",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -1090,
+     "y": -390,
+     "floor": 12
+    }
+   ]
+  },
+  {
+   "id": "SUM_OF_A05",
+   "from": "drowned_mile",
+   "to": "sum_of_j04",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 262,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "Second Post",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": -700,
+     "y": 30,
+     "floor": 9
+    }
+   ]
+  },
+  {
+   "id": "SUM_OF_A06",
+   "from": "sum_of_j04",
+   "to": "overflow_pool",
+   "kind": "tunnel",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 477,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "Dead Letter Drain",
+   "type": "pipe",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": -930,
+     "y": 60,
+     "floor": 5
+    },
+    {
+     "x": -1070,
+     "y": 10,
+     "floor": 8
+    }
+   ]
+  },
+  {
+   "id": "HAL_CT_A01",
+   "from": "hal_ct_j02",
+   "to": "halo_staff_yard",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 223,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Tradesmen's Entrance",
+   "type": "laundry_run",
+   "min_width_m": 6,
+   "via": [
+    {
+     "x": 790,
+     "y": 230,
+     "floor": 918
+    }
+   ]
+  },
+  {
+   "id": "HAL_CT_A09",
+   "from": "halo_staff_yard",
+   "to": "hal_ct_j04",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 477,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Tradesmen's Entrance",
+   "type": "laundry_run",
+   "min_width_m": 6,
+   "via": [
+    {
+     "x": 650,
+     "y": 292,
+     "floor": 927
+    },
+    {
+     "x": 560,
+     "y": 262,
+     "floor": 920
+    },
+    {
+     "x": 470,
+     "y": 330,
+     "floor": 908
+    }
+   ]
+  },
+  {
+   "id": "HAL_CT_A02",
+   "from": "hal_ct_j01",
+   "to": "hal_ct_j03",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 515,
+   "width_m": 24,
+   "height_m": 10,
+   "open": true,
+   "name": "The Croquet Lawn",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": 590,
+     "y": 380,
+     "floor": 908
+    },
+    {
+     "x": 680,
+     "y": 540,
+     "floor": 908
+    }
+   ],
+   "private": true
+  },
+  {
+   "id": "HAL_CT_A03",
+   "from": "hal_ct_j07",
+   "to": "hal_ct_j04",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 640,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "The Underside",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": 300,
+     "y": 190,
+     "floor": 886
+    },
+    {
+     "x": 400,
+     "y": 300,
+     "floor": 882
+    },
+    {
+     "x": 520,
+     "y": 330,
+     "floor": 884
+    },
+    {
+     "x": 540,
+     "y": 440,
+     "floor": 886
+    }
+   ],
+   "under_private": true
+  },
+  {
+   "id": "HAL_CT_A04",
+   "from": "crown_terrace_hub",
+   "to": "halo_council_roof",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 384,
+   "width_m": 8,
+   "height_m": 10,
+   "open": true,
+   "name": "The Bell Tower",
+   "type": "chimney",
+   "min_width_m": 5,
+   "via": [
+    {
+     "x": 330,
+     "y": 460,
+     "floor": 915
+    },
+    {
+     "x": 330,
+     "y": 500,
+     "floor": 975
+    }
+   ]
+  },
+  {
+   "id": "HAL_CT_A05",
+   "from": "halo_council_roof",
+   "to": "hal_ct_j06",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 448,
+   "width_m": 14,
+   "height_m": 10,
+   "open": true,
+   "name": "The Cascade",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": 230,
+     "y": 600,
+     "floor": 965
+    },
+    {
+     "x": 310,
+     "y": 660,
+     "floor": 940
+    },
+    {
+     "x": 220,
+     "y": 710,
+     "floor": 918
+    }
+   ]
+  },
+  {
+   "id": "HAL_CT_A06",
+   "from": "hal_ct_j05",
+   "to": "halo_maze_fork",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 151,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Maze",
+   "type": "fork",
+   "min_width_m": 7,
+   "via": [
+    {
+     "x": 20,
+     "y": 580,
+     "floor": 902
+    }
+   ],
+   "private": true
+  },
+  {
+   "id": "HAL_CT_A07",
+   "from": "halo_maze_fork",
+   "to": "hal_ct_j06",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 216,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Maze",
+   "type": "fork",
+   "min_width_m": 7,
+   "via": [
+    {
+     "x": 110,
+     "y": 730,
+     "floor": 902
+    }
+   ],
+   "private": true
+  },
+  {
+   "id": "HAL_CT_A08",
+   "from": "halo_maze_fork",
+   "to": "halo_maze_heart",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 78,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Maze",
+   "type": "fork",
+   "min_width_m": 7,
+   "dead_end": true,
+   "private": true
+  },
+  {
+   "id": "HAL_AV_A01",
+   "from": "hal_av_j05",
+   "to": "hal_av_j04",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 577,
+   "width_m": 16,
+   "height_m": 10,
+   "open": true,
+   "name": "The Canopy",
+   "type": "zigzag",
+   "min_width_m": 12,
+   "via": [
+    {
+     "x": -740,
+     "y": -240,
+     "floor": 912
+    },
+    {
+     "x": -790,
+     "y": -150,
+     "floor": 916
+    },
+    {
+     "x": -860,
+     "y": -210,
+     "floor": 918
+    },
+    {
+     "x": -820,
+     "y": -70,
+     "floor": 910
+    }
+   ]
+  },
+  {
+   "id": "HAL_AV_A02",
+   "from": "hal_av_j01",
+   "to": "linen_chute",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 554,
+   "width_m": 8,
+   "height_m": 10,
+   "open": true,
+   "name": "The Lily House",
+   "type": "through_room",
+   "min_width_m": 3.5,
+   "via": [
+    {
+     "x": -1330,
+     "y": -60,
+     "floor": 898
+    },
+    {
+     "x": -1150,
+     "y": -120,
+     "floor": 897
+    },
+    {
+     "x": -1050,
+     "y": -140,
+     "floor": 896
+    }
+   ]
+  },
+  {
+   "id": "HAL_AV_A03",
+   "from": "hal_av_j03",
+   "to": "hal_av_j02",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 344,
+   "width_m": 5,
+   "height_m": 10,
+   "open": true,
+   "name": "The Nest Boxes",
+   "type": "slot",
+   "min_width_m": 2.2,
+   "via": [
+    {
+     "x": -920,
+     "y": -520,
+     "floor": 906
+    },
+    {
+     "x": -800,
+     "y": -500,
+     "floor": 908
+    }
+   ]
+  },
+  {
+   "id": "HAL_AV_A04",
+   "from": "hal_av_j04",
+   "to": "hal_av_j06",
+   "kind": "alley",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 506,
+   "width_m": 9,
+   "height_m": 10,
+   "open": true,
+   "name": "The Louvres",
+   "type": "closing_gap",
+   "min_width_m": 4,
+   "via": [
+    {
+     "x": -1030,
+     "y": 20,
+     "floor": 922
+    },
+    {
+     "x": -1160,
+     "y": -20,
+     "floor": 926
+    }
+   ],
+   "cycle_s": {
+    "open": 6,
+    "closed": 4
+   }
+  },
+  {
+   "id": "HAL_AV_A05",
+   "from": "hal_av_j03",
+   "to": "hal_av_j06",
+   "kind": "street",
+   "official": false,
+   "one_way": false,
+   "speed_kmh": 0,
+   "length_m": 487,
+   "width_m": 24,
+   "height_m": 10,
+   "open": true,
+   "name": "The Promenade",
+   "type": "street",
+   "min_width_m": 20,
+   "via": [
+    {
+     "x": -1140,
+     "y": -520,
+     "floor": 903
+    },
+    {
+     "x": -1220,
+     "y": -400,
+     "floor": 903
+    }
+   ],
+   "private": true
   }
  ]
 }

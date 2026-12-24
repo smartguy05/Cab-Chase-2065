@@ -58,7 +58,7 @@ The one canyon in the Glassline where adverts are allowed, so all of them are he
 |---|---|---|
 | **The Three Smiles** | 700 | Three identical mouths, thirty floors tall. Learn which one has the gold tooth |
 | **The Woman with the Soap** | 760 | An advert that turns to watch you pass. It is only a loop. Probably |
-| **The Blank** | 720 | The one empty board in the Gorge. Nobody knows who pays for it |
+| **The Blank** | 720 | The one empty board in the Gorge. Nobody knows who pays for it, until mission 17 |
 
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|

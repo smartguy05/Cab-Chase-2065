@@ -94,6 +94,7 @@ In the Sump you can see 75 m. Some lights show further, as a glow without a shap
 |---|---|
 | **Searchlights** | 300 m |
 | **Race rings** | 300 m, about 6 seconds away at a Hackney's speed there |
+| **Lit landmarks** in the [Sump](../world/districts/sump.md#finding-your-way-in-the-smog) | 300 m |
 | **A rival's lights** | 150 m |
 
 A glow only shows you something is there. It never makes police see further.
@@ -177,10 +178,58 @@ First draft, not tested. They come from the [Act 3 missions](../story/missions/a
 - A full cab handles as if Big Lull were aboard.
 - A place that has waited too long is rescued by somebody else, always on foot. You lose only the bonus.
 
+**After the blackout,** until mission 14 starts, the radio plays no adverts, jokes or station names. Adstream and Lantern Bass play no songs either.
+
 **Losing the base** (from mission 14)
 
 - The garage at Last Call shuts. The dock in the Sump does everything it did, and free flight starts there. Last Call reopens in the ending.
 - Nothing you own is lost.
+
+## Rules added for Act 4
+
+First draft, not tested. They come from the [Act 4 missions](../story/missions/act-4.md). Numbers are in `content/tuning.json`.
+
+**When the Halo is shut**
+
+| After mission | The Halo in free flight |
+|---|---|
+| **15** | Open |
+| **16** | Shut. No job goes there or starts there |
+| **17** | Open again. Free flight begins where you left Pell, outside the house |
+
+Mission 18 waits until you take it, like every story mission. Its card on the job board says that it is the last one, and how many records you have found.
+
+**The Sweeper** (Drowned Mile, from mission 15)
+
+- 60 m long, 40 km/h, once every 90 seconds. It stops 10 seconds at its red light.
+- Within 20 m in front of it, and lower than 15 m above the water, you are pulled down at 6 m/s².
+- For 40 m behind it, spray blocks scans. It counts as a moving hiding place. Drones that fly in front of it are lost.
+
+**The Foreman's habits** (missions 16 to 18)
+
+- It shuts the three unofficial routes you have used most in this save, counting only those within reach. With too little history it shuts the busiest.
+- Drones check your most used kind of hiding place first.
+- It never shuts every way out, and the map shows what is shut.
+- **Paperwork:** when Tick sends its list, units keep doing what they were last told. Nothing new is shared or shut for 40 seconds, or 60 in mission 18.
+
+**Choosing allies** (mission 17)
+
+- Three of ten, each given a job. Each rides with their own quirk and has one assist. Every ally can do every job.
+
+**The service spine** (from mission 18)
+
+- No police. Heat does not rise or fall inside. The GPS does not know it.
+- In mission 18 Ascendant switches the shaft off: lift falls to a fifth for 8 seconds, until its own safety brings it back. Boost still works.
+
+**The first tram** (quiet ending)
+
+- It flies itself at 45 km/h for about 720 m, and the player has only the brakes. If you never brake, it stops itself at the end of the platform. You cannot fail, and there is no pay, Heat or damage.
+
+**After the ending**
+
+- Last Call reopens and the dock stays. The Halo stays open to you, with no patrols, roadblocks, checks or gates (`after_ending` in `content/tuning.json`). A chase that starts lower down can still follow you in. Heat and ID work as before in both endings.
+- After the credits, and not before, you can return to the last checkpoint and choose the other ending.
+- In the quiet ending Nana's old lines come back after three more jobs.
 
 ## Being caught
 
@@ -262,6 +311,19 @@ Everyone can buy other accessories from the start.
 - **Types, cargo and what gets offered** are in the [side jobs doc](../story/side-jobs.md).
 - **The job board** holds six offers and refreshes when you finish one or after 10 minutes.
 
+## Private gardens
+
+First draft, not tested. Numbers are in `content/tuning.json` under `private_gardens`. The five gardens are in the [Halo's sheet](../world/districts/halo.md#private-gardens). They are the only [restricted airspace](gameplay-systems.md#what-raises-heat-0-to-100) placed so far, so Tick's three lines about it can first play in mission 12.
+
+- **Flying into one adds 20 Heat, once,** if a police unit sees it. It counts again only after you have been out for 10 seconds.
+- **It reaches 60 m up,** and 5 m below the grass. Further under the lawn is nobody's.
+- **You can see the edge** from 150 m: a low line of gold light, never a wall.
+- **It does not count during a chase or a search.** Nobody needs to add trespassing by then. In mission 12 you are already at 80.
+- **It is off for all of mission 18.**
+- **Official lanes are never private.**
+- **It does not count where you have been sent.** If your job picks up, stops or drops off inside a garden, that garden is yours until the job ends.
+- **A Halo pass does not help.** It gets you through Gate Nine, not over the roses. [Ada's favour](#favours-from-the-help) does.
+
 ## Favours from the help
 
 First draft, not tested. Numbers are in `content/tuning.json` under `help`. These are called favours because "tip" already means the passenger's cash.
@@ -287,6 +349,13 @@ First draft, not tested. Numbers are in `content/tuning.json` under `help`. Thes
 | **Ada** | Private airspace in the Halo is not an offence |
 
 **What blind means:** a blind camera adds no ID and cannot witness an offence. Police, drones and scanner gates still can. The Halo has no street cameras, so Colm's favour does nothing there.
+
+**Ada's favour**, so that it gets used:
+
+- **Taking the Rubbish Out** is the first job offered after mission 13.
+- **The Other Duchess** stays on the board for as long as you hold the favour, whatever the Velvet Table think of you. From the council hall, the [Croquet Lawn](../world/districts/halo.md#crown-terrace) gets you out of Crown Terrace without passing a gate.
+- **[While the Halo is shut](#rules-added-for-act-4)** you keep the favour, and The Other Duchess leaves the board. Both are back after mission 17, with as much free flight as you want before mission 18.
+- **After the ending** there is nobody left to see you, so Ada's jobs earn any one of the other five favours instead. You choose.
 
 **No overlap with passengers:** Colm's favour cannot be used with Wren aboard. Her trick also blinds gates and works anywhere, but only while you hold steady.
 
@@ -338,7 +407,7 @@ Accessories that cost health never take the cab below 1%.
 
 **Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.
 
-**Ordinary passengers:** the Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.
+**Ordinary passengers:** there are eight, and a ninth who waits in the [Sump](../world/districts/sump.md#who-waits-here) after the ending. On that ride Nana, Tick and Dell say nothing at all, from the hail until 10 seconds after the drop-off: no remark on the fare, the pay or the flying, and no job offers. Those lines are dropped, not saved for later. The GPS, the radio and the police carry on. The Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.
 
 **Mood multipliers** for every fare are in `content/fares.json`.
 

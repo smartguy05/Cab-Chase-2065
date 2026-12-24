@@ -62,6 +62,18 @@ No single voices are left, so each is its own blend. **Not heard yet.** None sha
 | **Bram Tolle** | Blend of `am_echo` and `bm_george` | 0.93 | Soft |
 | **Ada Finch** | Blend of `af_aoede` and `bf_emma` | 0.88 | Clean |
 
+### Small parts
+
+Each speaks once or twice in Act 4. **Not heard yet.** Each gets a Piper voice used nowhere else, not even in crowds. The list is in `content/fares.json` under `small_parts`.
+
+| Character | Voice | Mission |
+|---|---|---|
+| **The old lady at the Refuge** | Piper, voice to choose. Elderly, brisk | 15 |
+| **Pell's daughter** | Piper, voice to choose. A light adult voice, pitched up | 17 |
+| **The cook in the shaft** | Piper, voice to choose. Cheerful, over frying | 18 |
+| **The control room engineer** | Piper, voice to choose. A crackling line | 18 |
+| **The neighbour at the memorial** | Piper, voice to choose. Quiet | 18 |
+
 ### Radio
 
 | Voice | Source | Speed | Effects |
@@ -91,7 +103,7 @@ No single voices are left, so each is its own blend. **Not heard yet.** None sha
 | **Old Hand** | Blend of `bm_george` and `am_adam` | 0.92 |
 | **Budget** | eSpeak NG, a different variant from Old World Radio | 1.00 |
 
-The eight ordinary passengers each get their own Piper voice, used nowhere else. Crowds use another separate set.
+The nine ordinary passengers each get their own Piper voice, used nowhere else. Crowds use another separate set.
 
 ## Audition
 
