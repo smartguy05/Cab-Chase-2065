@@ -83,7 +83,7 @@ Driving offences count only when **witnessed** by a police unit with a clear vie
 | Flying against traffic, per second | +4 |
 | Hitting another vehicle | +10 |
 | Damaging property | +10 |
-| Entering restricted airspace | +20 |
+| Entering [restricted airspace](systems-reference.md#private-gardens) | +20 |
 | Ignoring an order to stop | +20 |
 | Hitting a police unit | +25 |
 
@@ -165,8 +165,8 @@ stateDiagram-v2
 | Hiding place | Where | Catch |
 |---|---|---|
 | Join a cab rank | Middles, Glassline | Fails if you are Made |
-| Parking tower | Middles, Glassline | One exit |
-| Ledge or gantry, going dark | Everywhere below the Halo | Drones can see engine heat for the first 5 seconds |
+| Parking tower | Middles, Glassline, Halo | One exit |
+| Ledge or gantry, going dark | Everywhere | Drones can see engine heat for the first 5 seconds |
 | Steam vent | Shade | Slowly damages the cab |
 | Crowd, going dark | Shade | Scatters if you arrive too fast |
 | Smog bank | Sump | You cannot see either, it slows you, and flying fast leaves a trail |

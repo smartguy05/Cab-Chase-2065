@@ -1,10 +1,10 @@
 # District sheets
 
-The eleven districts of the Middles, Glassline, Shade and Sump. The Halo comes with Act 3.
+All thirteen districts, one page for each layer.
 
 First draft. Everything here has a real position in `content/map/`, and [the map checker](../city-map.md) confirms it fits together. Nobody has flown it.
 
-![Plans of the eleven districts](../district-plans.svg)
+![Plans of the thirteen districts](../district-plans.svg)
 
 Numbers on the plan match the route numbers in each table.
 
@@ -16,6 +16,7 @@ Numbers on the plan match the route numbers in each table.
 | [The Glassline](glassline.md) | Ledger Row, Billboard Gorge, Ascendant Plaza |
 | [The Shade](shade.md) | Pipeworks, Lantern Row, The Slant |
 | [The Sump](sump.md) | Old Street, The Outfall |
+| [The Halo](halo.md) | Crown Terrace, The Aviary |
 
 ## Rules every district follows
 
@@ -27,6 +28,8 @@ The checker enforces these:
 - at least 40 metres between bends, so you can see the next one coming
 - nothing further than 300 metres from a route, unless it is high above the lanes
 - in the Sump, every named route in reach of a landmark's [glow or sound](sump.md#finding-your-way-in-the-smog), and no cameras
+- in the Halo, every route over a [private garden](halo.md#private-gardens) marked, no lane or stop inside one, and no cameras
+- all 100 hidden things placed, with the right number in every set
 
 And these are for whoever builds them:
 
@@ -35,9 +38,9 @@ And these are for whoever builds them:
 - **Streets are fast and exposed. Alleys are slow and safe.** That is the choice in every chase.
 - **The Brick and the Niner cannot use slots,** so every slot has another way out nearby.
 
-## Hidden things so far
+## Hidden things
 
-| Set | Middles | Glassline | Shade | Sump | Left for the Halo |
+| Set | Middles | Glassline | Shade | Sump | Halo |
 |---|---|---|---|---|---|
 | Nodding Dogs | 5 | 5 | 5 | 5 | 5 |
 | Line 9 Records | 6 | 8 | 3 | 1 | 2 |

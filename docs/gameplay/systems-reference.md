@@ -301,6 +301,17 @@ Everyone can buy other accessories from the start.
 - **Types, cargo and what gets offered** are in the [side jobs doc](../story/side-jobs.md).
 - **The job board** holds six offers and refreshes when you finish one or after 10 minutes.
 
+## Private gardens
+
+First draft, not tested. Numbers are in `content/tuning.json` under `private_gardens`. The five gardens are in the [Halo's sheet](../world/districts/halo.md#private-gardens). They are the only [restricted airspace](gameplay-systems.md#what-raises-heat-0-to-100) placed so far, so Tick's three lines about it first play after mission 12.
+
+- **Flying into one adds 20 Heat, once,** if a police unit sees it. It counts again only after you have been out for 10 seconds.
+- **It reaches 60 m up,** and 5 m below the grass. Further under the lawn is nobody's.
+- **You can see the edge** from 150 m: a low line of gold light, never a wall.
+- **Official lanes are never private.**
+- **It does not count where you have been sent.** If your job picks up, stops or drops off inside a garden, that garden is yours until the job ends.
+- **A Halo pass does not help.** It gets you through Gate Nine, not over the roses. [Ada's favour](#favours-from-the-help) does.
+
 ## Favours from the help
 
 First draft, not tested. Numbers are in `content/tuning.json` under `help`. These are called favours because "tip" already means the passenger's cash.

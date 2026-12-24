@@ -61,11 +61,14 @@ OFFICIAL = {i for e in net['lines'] if e['official'] for i in (e['from'], e['to'
 OFFICIAL |= {i for e in net['lines'] if e['id'].startswith('SUM_') and '_L' in e['id'] for i in (e['from'], e['to'])}
 def route(g, a, b):
     """Quickest way between two places. Each joins the network at the three nearest points
-    in its layer, and the three nearest on official lanes (or the Sump's main ways)."""
+    in its layer, and the three nearest on official lanes (or the Sump's main ways),
+    In the Halo it looks at the twelve nearest, because alley openings would crowd the junctions out."""
     def near(p):
         c = [q for q in PT.values() if q['layer'] == p['layer'] and q['id'] in g]
         c = sorted((math.dist(pos(p), pos(q)), q['id']) for q in c)
-        return c[:3] + [i for i in c if i[1] in OFFICIAL][:3]
+        c, lanes = c[:12 if p['layer'] == 'halo' else None], [i for i in c if i[1] in OFFICIAL]
+        if p['layer'] == 'halo': return c + [i for i in lanes if 'joins' not in PT[i[1]]][:3]
+        return c[:3] + lanes[:3]
     goal = {i: d for d, i in near(b)}
     best, q, n = {}, [], 0
     for d, i in near(a): n += 1; heapq.heappush(q, (d / 22, n, i, d, []))
@@ -114,9 +117,9 @@ for p in PT.values():
     if 'joins' in p:
         e = LINE.get(p['joins']); need(e and e['kind'] == 'lane', f"{p['id']} joins a lane that does not exist")
         if e: need(off_line(pos(p), *path(e)) < 2, f"{p['id']} is not on the lane it joins")
-KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'glassline middles', 'ledge': 'halo glassline middles shade sump', 'steam_vent': 'shade', 'crowd': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles sump', 'garage': 'halo glassline middles shade sump'}
+KINDS = {'cab_rank': 'glassline middles', 'parking_tower': 'halo glassline middles', 'ledge': 'halo glassline middles shade sump', 'steam_vent': 'shade', 'crowd': 'shade', 'smog_bank': 'sump', 'hauler': 'glassline middles sump', 'garage': 'halo glassline middles shade sump'}
 TYPES = {'laundry_run': 6, 'zigzag': 12, 'slot': 1.8, 'fork': 7, 'through_room': 3.5, 'chimney': 5, 'closing_gap': 4, 'street': 20, 'pipe': 12}
-PLACED = {'glassline', 'middles', 'shade', 'sump'}  # layers whose district sheets are written
+PLACED = {'glassline', 'middles', 'shade', 'sump', 'halo'}  # layers whose district sheets are written
 hide = [p for p in places if p['kind'] == 'hiding']; finds = [p for p in places if p['kind'] == 'hidden']
 for e in net['lines']:
     if 'type' not in e: continue
@@ -154,9 +157,17 @@ for e in net['lines']:
         P = path(e); dark = [q for a, b in zip(P, P[1:]) for q in [tuple(i + (j - i) * k / 10 for i, j in zip(a, b)) for k in range(11)] if not any(math.dist(q, c) <= r for c, r in BEACON)]
         need(not dark, f"{e['id']} ({e['name']}) is out of reach of every landmark at {dark[0][:2] if dark else ''}")
 for p in places: need(not (p['kind'] == 'camera' and p['layer'] == 'sump') and not (p.get('glow') in ('white', 'amber', 'red')), f"{p['id']}: the Sump has no cameras, and no landmark may look like a searchlight or the Sweeper")
+# Private gardens: only the air above them, never an official lane, and every route through one says so
+own = json.loads((H.parent / 'tuning.json').read_text())['private_gardens']; GARDENS = [p for p in places if p['kind'] == 'private_garden']
+def inside(q, g): return math.dist(q[:2], (g['x'], g['y'])) < g['across_m'] / 2 and -own['below_m'] <= q[2] - g['floor'] * 3.5 <= own['above_m']
+def crosses(P): return any(inside([i + (j - i) * k / 40 for i, j in zip(a, b)], g) for a, b in zip(P, P[1:]) for k in range(41) for g in GARDENS)
+for e in net['lines']:
+    if PT[e['from']]['layer'] == PT[e['to']]['layer'] == 'halo': need(crosses(path(e)) == e.get('private', False) and not (e['official'] and e.get('private')), f"{e['id']} ({e.get('name')}) is wrong about crossing a private garden")
+for p in places: need(p['kind'] not in ('passenger_stop', 'hiding', 'respray_booth') or not any(inside(pos(p), g) for g in GARDENS), f"{p['id']} ({p['name']}) is in a private garden")
+need(not any(p['kind'] == 'camera' and p['layer'] == 'halo' for p in places), 'the Halo has no street cameras')
 TOTAL = {'dogs': 25, 'records': 20, 'cats': 15, 'signs': 12, 'boosters': 10, 'gaps': 18}
 sets = collections.Counter(p.get('set') for p in finds)
-for k, v in sets.items(): need(v <= TOTAL.get(k, 0), f'too many hidden things in the set {k}')
+need(dict(sets) == TOTAL, f'the hidden things do not add up: {dict(sets)}')
 for l in PLACED: need(sum(p['layer'] == l and p['set'] == 'dogs' for p in finds) == 5, f'{l} does not have five Nodding Dogs')
 for g, v in collections.Counter(p.get('group') for p in finds if p['set'] == 'records').items(): need(v <= 4 and g, f'record group {g} has {v}')
 
@@ -304,7 +315,7 @@ T(20, HH - 14, 'Dark lines: official lanes and ramps, used by the GPS. Red: shor
 # diagram: a plan of each finished district
 S, G, out = 430, 26, []
 ICON = {'landmark': ('#8a4fd0', 'L'), 'hiding': ('#1f7a4d', 'H'), 'camera': ('#c22f2a', 'C'), 'respray_booth': ('#0f7f93', 'R'), 'passenger_stop': ('#7d6a50', 'P')}
-todo = [d for d in D if d['layer'] in PLACED]; todo.sort(key=lambda d: ['middles', 'glassline', 'shade', 'sump'].index(d['layer']))
+todo = [d for d in D if d['layer'] in PLACED]; todo.sort(key=lambda d: ['middles', 'glassline', 'shade', 'sump', 'halo'].index(d['layer']))
 for n, d in enumerate(todo):
     ox, oy = 20 + n % 3 * (S + G), 48 + n // 3 * (S + 56); k = S / 1400; l = d['layer']
     X = lambda x: ox + S / 2 + (x - d['x']) * k; Y = lambda y: oy + S / 2 - (y - d['y']) * k
@@ -324,10 +335,11 @@ for n, d in enumerate(todo):
             c, t = ICON[p['kind']]; x, y = X(p['x']), Y(p['y'])
             out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="7" fill="{c}"/><text x="{x:.0f}" y="{y + 3.5:.0f}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">{t}</text>')
         if p['layer'] == l and p['kind'] == 'dead_zone': out.append(f'<circle cx="{X(p["x"]):.0f}" cy="{Y(p["y"]):.0f}" r="{p["across_m"] * k / 2:.0f}" fill="#34102f" fill-opacity=".18" stroke="#34102f" stroke-width="1.5" stroke-dasharray="3 3"/>')
+        if p['layer'] == l and p['kind'] == 'private_garden': out.append(f'<circle cx="{X(p["x"]):.0f}" cy="{Y(p["y"]):.0f}" r="{p["across_m"] * k / 2:.0f}" fill="#b8860b" fill-opacity=".18" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="3 3"/>')
         if p['layer'] == l and p['kind'] == 'hidden': out.append(f'<path d="M{X(p["x"]):.0f} {Y(p["y"]) - 5:.0f}l5 5l-5 5l-5 -5z" fill="#e0a100" stroke="#34102f"/>')
     out.append('</svg>'); T(ox, oy - 10, f'{d["name"]} ({l.capitalize()})', 16, 700, 'start')
 W, HH = 3 * S + 2 * G + 40, 48 + math.ceil(len(todo) / 3) * (S + 56) + 16
-T(20, HH - 24, 'L landmark, H hiding place, C camera, R respray booth, P passenger stop, dark ring: dead zone, yellow diamond: hidden thing. Each square is 1.4 km.', 13, 400, 'start')
+T(20, HH - 24, 'L landmark, H hiding place, C camera, R respray booth, P passenger stop, dark ring: dead zone, gold ring: private garden, yellow diamond: hidden thing. Each square is 1.4 km.', 13, 400, 'start')
 T(20, HH - 6, 'Wide pale lines: official lanes. Red with a number: routes in the district sheet, wide for streets. Dashed: dead end.', 13, 400, 'start')
 (H.parent.parent / 'docs' / 'world' / 'district-plans.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {HH}" font-family="sans-serif" fill="#34102f"><rect width="{W}" height="{HH}" fill="#fff"/>' + ''.join(out) + '</svg>')
 if bad: print('\nPROBLEMS\n' + '\n'.join('- ' + b for b in bad)); sys.exit(1)

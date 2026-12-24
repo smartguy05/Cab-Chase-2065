@@ -349,6 +349,5 @@ So the second change never punishes a player who is hiding in the Middles, where
 
 ## Still to write
 
-- **District sheets for the Halo.** Mission 12 has only what it needs: one chute, three hiding places and the staff bay. The rules for private airspace need those sheets too.
 - **Two sets of story pictures,** both in mission 14.
 - **What the act needs made.** The [asset list](../../production/milestone-1-assets.md) covers Act 1 only.

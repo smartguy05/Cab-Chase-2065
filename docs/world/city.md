@@ -30,8 +30,8 @@ Two rules hold everywhere:
 
 - **Who:** old money, council members, the owners of everything below.
 - **Traffic:** sparse and slow. A scruffy cab stands out.
-- **Police:** cameras see everything, so every offence is witnessed.
-- **Hazards:** private airspace, garden domes, wind.
+- **Police:** more patrols than anywhere else, and scanner gates. No street cameras, because nobody up here would stand for it.
+- **Hazards:** [private gardens](districts/halo.md#private-gardens), garden domes, wind.
 - **Sound and colour:** strings, quiet engines. White, gold, pale blue.
 
 | District | Description | Good for |
