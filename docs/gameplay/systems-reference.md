@@ -197,7 +197,7 @@ First draft, not tested. They come from the [Act 4 missions](../story/missions/a
 | **16** | Shut. No job goes there or starts there |
 | **17** | Open again. Free flight begins where you left Pell, outside the house |
 
-Mission 18 waits until you take it, like every story mission.
+Mission 18 waits until you take it, like every story mission. Its card on the job board says that it is the last one, and how many records you have found.
 
 **The Sweeper** (Drowned Mile, from mission 15)
 

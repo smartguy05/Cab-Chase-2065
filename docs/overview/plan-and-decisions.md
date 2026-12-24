@@ -97,6 +97,7 @@
 | D92 | What is private airspace? | Five gardens in the Halo. Crossing one adds 20 Heat if the police see it. First draft, see [private gardens](../gameplay/systems-reference.md#private-gardens) |
 | D93 | Where can you hide in the Halo? | Ledges, and parking towers like those lower down. First draft, see [the Halo](../world/districts/halo.md) |
 | D94 | Do ordinary passengers wait in the Sump? | Not until the ending. Then [one person does](../world/districts/sump.md#who-waits-here), at a bus stop |
+| D95 | Does the game say which mission is the last? | Yes, in one plain line on mission 18's card, with the number of records found |
 
 Also settled:
 

@@ -329,5 +329,6 @@
   ],
   "time_of_day": "07:00"
  },
- "private_gardens_off": true
+ "private_gardens_off": true,
+ "board_note": "Last mission. Records found: {records_found} of {records_total}."
 }

@@ -265,6 +265,9 @@ for m in sorted(DONE)[:-1]:
     d = DONE[m]; need(all(x[6:] in open_now for x in d.get('closes', []) + d.get('reopens', []) if x.startswith('layer:')) or d.get('reopens'), f'{m}: shuts a layer that is not open')
     need(bool(d.get('lid')) == ('layer:halo' in d.get('reopens', [])), f'{m}: the lid and the open layers disagree')
     open_now = (open_now | {l for l, o in tune['layers_open'].items() if o == m} | {x[6:] for x in d.get('reopens', [])}) - {x[6:] for x in d.get('closes', [])}; free[m] = set(open_now)
+for m, d in DONE.items():
+    if 'board_note' in d: need(set(re.findall(r'{(.*?)}', d['board_note'])) <= {'records_found', 'records_total'} and len(d['board_note']) <= 80, f'{m}: the note on its card is too long, or asks for something unknown')
+need('board_note' in DONE['M18'], 'the last mission must say on its card that it is the last')
 need(tune['jobs']['story_mission_waits'], 'a story mission must wait until the player takes it')
 for p in load('map/places.json')['places']:
     if p.get('set') == 'records': need(sum(p['layer'] in o for m, o in free.items() if m >= GROUPS[p['group']]['appears_after']) >= 2, f"{p['id']}: needs two chances to find it before mission 18")
