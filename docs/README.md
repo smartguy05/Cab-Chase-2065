@@ -20,6 +20,7 @@ The whole spec for Cab Chase 2165, in folders by subject. This page tells you wh
 | [Game overview](overview/game-overview.md) | The pitch, the core loop, tone and scope |
 | [Plan and decisions](overview/plan-and-decisions.md) | Every settled decision, risks, milestones and ideas for later |
 | [Build guide](overview/build-guide.md) | The four phases, their steps, and when each is finished |
+| [Remaining work](overview/remaining-work.md) | Everything still open, who does it, and what it holds up |
 
 ### `gameplay/`: how it plays
 
