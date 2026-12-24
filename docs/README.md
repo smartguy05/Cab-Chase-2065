@@ -21,6 +21,7 @@ The whole spec for Cab Chase 2165, in folders by subject. This page tells you wh
 | [Plan and decisions](overview/plan-and-decisions.md) | Every settled decision, risks, milestones and ideas for later |
 | [Build guide](overview/build-guide.md) | The four phases, their steps, and when each is finished |
 | [Remaining work](overview/remaining-work.md) | Everything still open, who does it, and what it holds up |
+| [Four later items](overview/four-later-items.md) | Plans for the Acts 3 and 4 pictures, two-player places, later asset lists and indoor hidden things |
 
 ### `gameplay/`: how it plays
 

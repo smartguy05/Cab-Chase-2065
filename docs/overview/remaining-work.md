@@ -9,7 +9,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 1. **You:** the engine test, step 2.0. Everything in the game waits for it.
 2. **You:** mark the screen text and prompts on their review page.
 3. **You:** read Act 1 aloud, one mission at a sitting.
-4. **Cloud:** the picture lists for Acts 3 and 4. They need nothing from you first.
+4. **Cloud:** the picture lists for Acts 3 and 4. The full plan for these and three other items is in [four later items](four-later-items.md).
 
 ## Milestone 1: Act 1
 
@@ -32,14 +32,15 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 - [ ] **Codex:** steps 2.1 to 2.10, in order, with both stopping points.
 - [ ] **Codex:** every row of the [asset list](../production/milestone-1-assets.md), in its order of work. The rows hold their own state.
-- [ ] **Codex, then you:** the vehicle models. Neither the first set nor the first revision has the look you want, so none is accepted yet. *Done when you say one vehicle is right, and the rest match it.* Do one vehicle first, not all of them.
-- [ ] **You, then Cloud:** write down what the look needs, from your feedback to Codex, in the [visual style](../production/art-production-and-steam.md). Then every later model starts from it. It becomes part of the art guide.
+- [ ] **Codex:** bring every other vehicle up to the look of the second revision of the rubbish barge, Plumber's Special, Niner and Quay. You liked those four, after turning down two earlier sets. *Done when you have said yes to each.*
+- [ ] **Codex, then Cloud:** commit those four with a picture of each, then write down what makes them right in the [visual style](../production/art-production-and-steam.md), so every later model starts from it. It becomes part of the art guide.
 - [ ] **Codex:** the three files that `tools/vehicles/freight/README.md` links to and that were never committed: `scale.png`, `freight.jpg` and `launch.mp4`. Or remove the links.
 - [ ] **You, in the engine:** look at each vehicle from behind at 100 m, in fog. *Done when you can tell what each one is.*
 - [ ] **You:** choose the sign lettering and the reading font, and check their licences.
 
 ### Put together and test
 
+- [ ] **You now, Codex in step 3.5:** new spots for the eight [hidden things that sound indoors](four-later-items.md#hidden-things-that-sound-indoors). All are in Act 1's layers, and three can be found in Act 1.
 - [ ] Phase 3, steps 3.1 to 3.5, and phase 4, checks 4.1 to 4.6.
 - [ ] **You:** settle what only playing can: the three points in [Act 1](../story/missions/act-1.md#still-to-decide-by-playing).
 - [ ] **You:** can a new player finish mission 1 with the prompts on, and mission 4 with them off?
@@ -47,7 +48,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ## Milestone 2: two players
 
-- [ ] **Cloud:** play areas for [Cops and Cabbies](../gameplay/two-player.md), about 2 km across and three layers deep. *Done when each has start points, drop-offs, hiding places and roadblock spots on the map.*
+- [ ] **Cloud, then you:** [places for two-player games](four-later-items.md#places-for-two-player-games).
 - [ ] **Cloud:** the cop's rules in full: scan beam, drone, roadblock and alert, with recharge times in `content/tuning.json`.
 - [ ] **Cloud:** screen text and prompts for both sides, the short symbols that stand for destinations, and the setup screen.
 - [ ] **Cloud:** [whose lines are heard](../story/act-1-script/README.md#who-may-speak-and-when) when both cabs have something to say.
@@ -57,19 +58,17 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ### Words and pictures
 
-- [ ] **Cloud:** picture lists for Act 3: `S14_fifteen_minutes`, `S14_lowtide`.
-- [ ] **Cloud:** picture lists for Act 4: `S15_sorrel`, `S15_chandelier`, `S16_call`, `S16_hat`, `S17_table`, `S17_nine_forty`, `S18_dock`, `S18_names`, `S18_tram`. *Done when each has its pictures described as in [Act 2](../story/act-2-script.md#story-pictures).*
+- [ ] **Cloud, then you:** [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4, eleven sets. Can start now.
 - [ ] **Cloud:** goals, mission cards, failure words, quirks and favours for missions 5 to 18, the other five lessons, races and allies, in `content/text.csv`. Prompts are already written. Tick's failure lines need gentler versions around missions 13 and 14.
 - [ ] **You:** read Acts 2, 3 and 4 aloud. Only Roe's offer has been.
 
 ### World
 
-- [ ] **Cloud, when each district is built:** a window, balcony or new place for the eight hidden things that [sound as if they are indoors](../world/districts/README.md). Dell never leaves the cab.
 - [ ] **You:** fly the Sump and the Halo before their art is made. Widths, dead zones and gardens are all guesses.
 
 ### Assets
 
-- [ ] **Cloud:** asset lists for Acts 2, 3 and 4, one act at a time, once Act 1 has shown how long things take. *Done when the checker compares them with the data, as it does for Act 1.*
+- [ ] **Cloud, then you:** [asset lists](four-later-items.md#asset-lists-for-acts-2-to-4) for Acts 2, 3 and 4.
 - [ ] **Codex and you:** make them. This includes the other four cabs, the Stopper and Plunger, the 14 Act 1 rows marked "can wait", and the songs marked `later`.
 
 ## Milestones 4 to 6
