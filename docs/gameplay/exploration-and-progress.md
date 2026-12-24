@@ -52,6 +52,7 @@ Tick still explains Heat and ID, but leaves directions to the GPS.
 Switch off the roof light and you are off duty. No fare, no timer, the whole city.
 
 - Available from the end of mission 1, any time you are not on a job, in every layer you have opened. See [opening the layers](../world/city.md#opening-the-layers).
+- **A story mission never starts by itself.** It waits on the job board until you take it, so there is free flight between every two missions, for as long as you like. No mission may run straight into the next.
 - **Heat works as normal.** Fly badly in view of the police and they chase you. ID is hidden, because there is nobody in the back.
 - Being caught costs a fine. Being wrecked puts you back at the garage with a repair bill.
 - Set your own markers, and the GPS will guide you to them.
@@ -122,6 +123,7 @@ Twenty pieces of evidence about the tram crash. They add to the main story for p
 - **“The warning” waits until Hask has spoken.** In mission 15 he tells Dell that he wrote three times, and nobody should have read the letters before that.
 - Any record you find gives the next one in its group, so the order always makes sense.
 - **Finding all 20** opens a scene at the Tramway Cross memorial. Alone, Dell takes back the lunchbox, the drawing, the badge and the telephone. It can be done at any time, before or after the ending.
+- **There are two chances to find “The warning” before mission 18:** after mission 15, and after mission 17. Two of the four are in the Halo, which is [shut in between](systems-reference.md#rules-added-for-act-4). Mission 17 leaves you there with the doors open, right beside one of them. `content/check_data.py` checks that every record has two chances.
 - **If you have all 20 before mission 18,** each [ending](../story/characters-and-story.md#the-two-endings) gains one line. In the council hall Dell puts Hask's letters on the table. After the quiet deal, Dell burns their own papers too. Neither changes the vote or the offer.
 
 ## Experience and driver rank

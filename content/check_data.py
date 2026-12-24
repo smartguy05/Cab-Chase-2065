@@ -259,6 +259,17 @@ need(all(v.get('keeps_on_board', 'J01') in J for v in tune['help']['favours'].va
 for r in riders: need(len(set(have.get((r, 'ordinary'), []))) == 5, f'{r}: everyday lines are missing')
 need(sorted(have.get(('dell', 'record'), [])) == sorted(RECORD_ON), 'Dell needs exactly one line for each record, and another once the truth is known')
 for g in GROUPS.values(): need(g['appears_after'] in missions and sum(r['group'] == g['id'] for r in book['records']) == 4, f"records: {g['id']} needs four, and a mission to appear after")
+# Nothing may be shut away: after each mission but the last there is free flight, so list the layers open then
+free = {}; open_now = set()
+for m in sorted(DONE)[:-1]:
+    d = DONE[m]; need(all(x[6:] in open_now for x in d.get('closes', []) + d.get('reopens', []) if x.startswith('layer:')) or d.get('reopens'), f'{m}: shuts a layer that is not open')
+    need(bool(d.get('lid')) == ('layer:halo' in d.get('reopens', [])), f'{m}: the lid and the open layers disagree')
+    open_now = (open_now | {l for l, o in tune['layers_open'].items() if o == m} | {x[6:] for x in d.get('reopens', [])}) - {x[6:] for x in d.get('closes', [])}; free[m] = set(open_now)
+need(tune['jobs']['story_mission_waits'], 'a story mission must wait until the player takes it')
+for p in load('map/places.json')['places']:
+    if p.get('set') == 'records': need(sum(p['layer'] in o for m, o in free.items() if m >= GROUPS[p['group']]['appears_after']) >= 2, f"{p['id']}: needs two chances to find it before mission 18")
+for i, v in tune['help']['favours'].items():
+    if 'layer' in v and v['layer'] in tune['layers_open']: need(v['layer'] in free['M17'], f'{i}: that favour cannot be used before mission 18')
 for g in GROUPS.values(): need('silent_after' not in g or g['appears_after'] < g['silent_after'] < g.get('known_after', ''), f"records: {g['id']} goes silent at the wrong time")
 for r in book['records']: need(r['group'] in GROUPS and r['name'].strip() and r['looks'].strip() and 0 < len(r['text']) <= 160 and not re.search(r'[*_#<>]', r['looks'] + r['text']), f"record {r['id']}: unknown group, empty, too long, or has marks in it")
 need(len(book['records']) == 20 and book['all_found']['place'] in PL and have.get(('dell', 'returned'), []) == ['start'] * len(book['all_found']['returns']) and set(book['all_found']['returns']) <= {r['id'] for r in book['records']}, 'records: there must be 20, and one line for each thing Dell takes back')

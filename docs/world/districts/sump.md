@@ -114,8 +114,8 @@ Where all the city's waste water lands. Brown foam, warm steam, and a noise you 
 
 - **Until the ending, nobody.** Ordinary passengers do not come down here.
 - **After either ending, one person waits at the Last bus stop.** The timetable is wrong and the street is drowned, and they are standing there anyway. It is always the same person, and they want an ordinary ride somewhere higher up.
-- **Nobody remarks on it.** Not Dell, not Nana, not Tick, not the radio. No marker points to them either.
+- **Nobody remarks on it.** Not Dell, not Nana, not Tick, not the radio. Their automatic lines are off for the [whole ride](../../gameplay/systems-reference.md#fares-in-numbers), so nobody says "They got home, then" or "Fare complete". No marker points to them either.
 - **They ask for the nine forty-one,** which is what Old World Radio always says the time is. Nobody explains that.
 - The other five stops are only for side jobs.
 
-Their five lines are first drafts, in `content/script/passengers.csv`.
+Their five lines are in `content/script/passengers.csv`. Reviewed: keep them exactly as they are.

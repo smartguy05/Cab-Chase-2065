@@ -189,6 +189,16 @@ First draft, not tested. They come from the [Act 3 missions](../story/missions/a
 
 First draft, not tested. They come from the [Act 4 missions](../story/missions/act-4.md). Numbers are in `content/tuning.json`.
 
+**When the Halo is shut**
+
+| After mission | The Halo in free flight |
+|---|---|
+| **15** | Open |
+| **16** | Shut. No job goes there or starts there |
+| **17** | Open again. Free flight begins where you left Pell, outside the house |
+
+Mission 18 waits until you take it, like every story mission.
+
 **The Sweeper** (Drowned Mile, from mission 15)
 
 - 60 m long, 40 km/h, once every 90 seconds. It stops 10 seconds at its red light.
@@ -344,7 +354,7 @@ First draft, not tested. Numbers are in `content/tuning.json` under `help`. Thes
 
 - **Taking the Rubbish Out** is the first job offered after mission 13.
 - **The Other Duchess** stays on the board for as long as you hold the favour, whatever the Velvet Table think of you. From the council hall, the [Croquet Lawn](../world/districts/halo.md#crown-terrace) gets you out of Crown Terrace without passing a gate.
-- **The Halo is shut from the end of mission 16** until the bolts open in mission 17. You keep the favour, and it works again from then until mission 18.
+- **[While the Halo is shut](#rules-added-for-act-4)** you keep the favour, and The Other Duchess leaves the board. Both are back after mission 17, with as much free flight as you want before mission 18.
 - **After the ending** there is nobody left to see you, so Ada's jobs earn any one of the other five favours instead. You choose.
 
 **No overlap with passengers:** Colm's favour cannot be used with Wren aboard. Her trick also blinds gates and works anywhere, but only while you hold steady.
@@ -397,7 +407,7 @@ Accessories that cost health never take the cab below 1%.
 
 **Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.
 
-**Ordinary passengers:** there are eight, and a ninth who waits in the [Sump](../world/districts/sump.md#who-waits-here) after the ending. The Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.
+**Ordinary passengers:** there are eight, and a ninth who waits in the [Sump](../world/districts/sump.md#who-waits-here) after the ending. On that ride Nana, Tick and Dell say nothing at all, from the hail until 10 seconds after the drop-off: no remark on the fare, the pay or the flying, and no job offers. Those lines are dropped, not saved for later. The GPS, the radio and the police carry on. The Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.
 
 **Mood multipliers** for every fare are in `content/fares.json`.
 

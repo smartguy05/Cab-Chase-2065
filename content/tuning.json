@@ -626,7 +626,8 @@
    180
   ],
   "better_job_pay": 1.25,
-  "chase_level_for_decoy": 2
+  "chase_level_for_decoy": 2,
+  "story_mission_waits": true
  },
  "difficulty": {
   "easy": {
@@ -735,6 +736,14 @@
     "broadcast": "ending",
     "trade": "three jobs after the ending"
    }
+  },
+  "nobody_remarks": {
+   "silent": [
+    "nana",
+    "tick",
+    "dell"
+   ],
+   "after_s": 10
   }
  },
  "dead_zones": {

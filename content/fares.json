@@ -543,7 +543,8 @@
    ],
    "complication": "none",
    "values": {},
-   "mood_multipliers": {}
+   "mood_multipliers": {},
+   "nobody_remarks": true
   }
  ],
  "small_parts": [

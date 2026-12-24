@@ -171,7 +171,8 @@ Fields added for Act 3:
 | `blackout`, `ends_blackout` | The layer that is blacked out from the start, and the step where it ends |
 | `guide_sound` | A sound at `place`, loud enough to fly towards |
 | `reputation`, `reward_reputation` | Reputation instead of the usual 15 for the fare's faction, and as a bonus |
-| `closes` | What shuts when the mission ends |
+| `closes`, `reopens` | What shuts, or opens again, when the mission ends. `layer:` means a whole layer, for free flight and jobs |
+| `free_flight_from` | Where the cab is when free flight begins afterwards |
 | `clock`, `set_clock` | The dashboard clock runs at real speed and waits at `waits_at`. A step with `set_clock` moves it on |
 | `radio` | The radio plays this station from here until the escape begins, whatever its floors and even if it was off |
 | `plays` | One line from `radio.csv`, before the step's own lines. If it is a daily line, it counts as played that day |
@@ -207,7 +208,7 @@ A mission can stop at a junction from `routes.json` as well as at a place.
 
 `keeps_on_board` in a favour keeps that job on the board while you hold it, and drops its `min_reputation`.
 
-**Ordinary passengers** can have `opens_after`, the mission after which they appear, and `waits_at`, the only stops where they wait.
+**Ordinary passengers** can have `opens_after`, the mission after which they appear, and `waits_at`, the only stops where they wait. `nobody_remarks` turns off the automatic lines of everyone listed in `dialogue.nobody_remarks` in `content/tuning.json`.
 
 **The help** are in `content/fares.json` under `help`, in the same form as fares, so a job can carry them. Their favours and `base_share` are in `content/tuning.json`. The favour a player holds is part of the save.
 

@@ -43,16 +43,11 @@ for layer in ('sump', 'halo'):
             (H / p['plan']).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" {plans[n][0]} font-family="sans-serif" fill="#34102f">{plans[n][1]}</svg>\n', encoding='utf-8')
         parts.append(p)
 CHANGED = [
-    ('Somebody at the bus stop', 'Nobody waits in the Sump until the ending. Then one person stands at the Last bus stop, always the same one. Nobody in the game remarks on it. They have five lines, on the Act 4 script page.'),
-    ('No garden Heat in a chase', 'Private gardens do not count during a chase or a search, or anywhere in mission 18.'),
-    ('The birdsong advert stays', 'Now it is only the Halo itself that may not hint at it.'),
-    ("The Tradesmen's Entrance goes round", "It keeps clear of Pell's garden and the Croquet Lawn, on the plan too. Pell's garden is a little smaller to make room."),
-    ('Four hidden things moved outside', "The two at the council hall are now on its terrace. In the Sump, one moved from inside the Sorting Office to the post box outside, and one from Hask's wall to his windowsill."),
-    ("Ada's favour gets used", "Her job is the first offered after mission 13. While you hold her favour, The Other Duchess stays on the board, and the Croquet Lawn gets you out without passing a gate. After the ending, she gives you any one of the other five favours."),
-    ('Route numbers are never hidden', 'On all 13 plans. The checker now refuses a plan that hides one.'),
-    ('Every glow is different', 'The Big Wheel has bulbs of every colour but white, amber and red.'),
-    ('Two chairs turn', 'In mission 18, one chair scrapes round to face the window. Then another. Then hands.')]
-parts.insert(0, dict(title='What changed', blurb='The fixes from your review.', items=[dict(id='changed-' + slug(t), name=t, kind='idea', brief=b, why='', facts='', table=[]) for t, b in CHANGED]))
+    ('The bus stop ride is silent', 'Nana, Tick and Dell say nothing from the hail until 10 seconds after the drop-off. No “They got home, then”, no “Fare complete”, and no job offers. The five lines are kept exactly as they are.'),
+    ('Free flying time before mission 18', 'Every story mission waits on the job board until you take it. After mission 17 you begin outside Pell’s house, with the Halo open and one of the two Halo records about 70 metres away.'),
+    ('Two chances at every record', 'The two in the Halo can be found after mission 15 and after mission 17. The checker now refuses any record with fewer than two chances before mission 18.'),
+    ("Ada's favour comes back", 'It rests while the Halo is shut after mission 16, and works again after mission 17.')]
+parts.insert(0, dict(title='What changed', blurb='The two things you asked me to check.', items=[dict(id='changed-' + slug(t), name=t, kind='idea', brief=b, why='', facts='', table=[]) for t, b in CHANGED]))
 parts.sort(key=lambda p: (p['title'] != 'What changed', 'plan' in p or any(i['kind'] == 'note' for i in p['items'])))
 ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
 (H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in parts) + '\n]\n', encoding='utf-8')

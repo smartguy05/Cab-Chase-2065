@@ -171,5 +171,8 @@
  ],
  "unlocks": [
   "cab:plumbers_special"
+ ],
+ "closes": [
+  "layer:halo"
  ]
 }

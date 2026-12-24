@@ -179,5 +179,9 @@
   "busted",
   "wrecked",
   "bailed_out"
- ]
+ ],
+ "reopens": [
+  "layer:halo"
+ ],
+ "free_flight_from": "pell_residence"
 }
