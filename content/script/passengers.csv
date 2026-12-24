@@ -39,3 +39,8 @@ PAS_CHATTERBOX_002,chatterbox,ordinary,crash,"Anyway, as I was saying.",Not paus
 PAS_CHATTERBOX_003,chatterbox,ordinary,chase,My brother-in-law was chased once. By geese. It's a longer story than you'd think.,Happily
 PAS_CHATTERBOX_004,chatterbox,ordinary,quirk,"I'll tell you something, since you're a lovely driver. I saw something shiny near here. Tucked away. You have a look.",Confiding
 PAS_CHATTERBOX_005,chatterbox,ordinary,arrived,And that's only the first wedding. Same time next week?,Hopeful. Stress “first”
+PAS_BUS_STOP_001,bus_stop,ordinary,hail,Is this the nine forty-one?,"Getting up. Polite, and quite serious"
+PAS_BUS_STOP_002,bus_stop,ordinary,crash,The bus never did that.,Interested
+PAS_BUS_STOP_003,bus_stop,ordinary,chase,Do we stop for them? The bus would have stopped for them.,"Concerned, for the police"
+PAS_BUS_STOP_004,bus_stop,ordinary,quirk,I've got the right money. I've had it ready for some time.,Showing Dell a warm coin
+PAS_BUS_STOP_005,bus_stop,ordinary,arrived,Lovely. What time's the one back?,"Getting out, looking up at everything"

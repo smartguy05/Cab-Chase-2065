@@ -38,9 +38,9 @@ Mansions on floating lawns, white stone, long shadows. Very quiet, and very well
 
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|
-| 1 | **The Tradesmen's Entrance** | Laundry run | 6 m | Behind the houses, past the bins and the washing. Misses the gate on the lane from Gate Nine |
+| 1 | **The Tradesmen's Entrance** | Laundry run | 6 m | Behind the houses, past the bins and the washing, and round the edge of every garden. Misses the gate on the lane from Gate Nine |
 | 2 | **The Croquet Lawn** | Street, private | 20 m | Straight over the hoops. Misses the other gate |
-| 3 | **The Underside** | Zigzag | 12 m | Beneath the lawns, among roots, pipes and lost balls. The air down here belongs to nobody |
+| 3 | **The Underside** | Zigzag | 12 m | Underneath the Croquet Lawn, among roots, pipes and lost balls. The air down here belongs to nobody, so there is no garden Heat |
 | 4 | **The Bell Tower** | Chimney | 5 m | Straight up the inside, 90 floors, to the council hall roof |
 | 5 | **The Cascade** | Zigzag | 12 m | Down again, one stepped fountain at a time |
 | 6 | **The Maze** | Fork, private | 7 m | One way goes through and one does not. A clipped cone marks the dead end |
@@ -59,8 +59,8 @@ Mansions on floating lawns, white stone, long shadows. Very quiet, and very well
 
 | Hidden thing | Where |
 |---|---|
-| **Nodding Dogs** | On an empty council seat, agreeing. Among the croquet hoops. At the heart of the Maze |
-| **Line 9 Records** | In Mr. Roe's bins, at the staff bay. Under the short leg of a council table. Both belong to “The warning”, so they wait until after mission 15 |
+| **Nodding Dogs** | On a chair on the council hall's terrace, agreeing. Among the croquet hoops. At the heart of the Maze |
+| **Line 9 Records** | In Mr. Roe's bins, at the staff bay. Under the short leg of a table on the council hall's terrace. Both belong to “The warning”, so they wait until after mission 15 |
 | **Missing Cats** | On the Sundial, telling the time |
 | **Pirate Boosters** | The Terrace mast |
 | **Daredevil Gaps** | Under the tail of the Whale: between the tail and the hedge |
@@ -106,7 +106,7 @@ One glass dome, a whole wood inside it, and a lane through the middle. Warm, gre
 
 ## Notes for whoever builds them
 
-- **Do not hint that the birdsong is a recording.** Mission 12 turns on it. No speakers, wires or signs may be seen before then.
+- **Nothing in the Halo itself may hint that the birdsong is a recording.** Mission 12 turns on it, so no speakers, wires or signs. An Act 1 advert says so out loud, and it stays: everybody will take it for a joke.
 - **The birds in the Canopy are real,** before and after mission 12.
-- **The council hall's glass matters.** In mission 18 everybody inside has to be able to see the whole city through it.
+- **The council hall's glass and chairs matter.** The chairs face inwards until the [vote](../../story/missions/act-4.md) in mission 18. Then two of them scrape round to face the window, and everybody inside has to be able to see the whole city through it.
 - **After the ending the Halo is dark,** with no patrols or gates. The gardens and their edges are dark too, and nobody is left to see you cross one. The Sundial still works.

@@ -99,7 +99,7 @@ They are not a crime faction. They have no boss, and no reputation meter.
 - **They know each other.** Posy feeds Colm and carries Hettie's food, so players hear most of the names early.
 - **All six are in the finale.** See [broadcast it](missions/act-4.md#broadcast-it).
 - **They are not fares.** They do not count towards the 12, have no assist, and cannot be chosen in mission 17.
-- **As passengers,** they are the going-home-after-a-double-shift people. The eight ordinary passengers stay as they are.
+- **As passengers,** they are the going-home-after-a-double-shift people. The ordinary passengers stay as they are.
 - **Posy talks in the end,** on the day somebody asks her what she heard on Roe's terrace. It is after the game, and the player is never told.
 - **What they do** is in the [Act 3](missions/act-3.md) and [Act 4 missions](missions/act-4.md).
 

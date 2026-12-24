@@ -26,9 +26,10 @@ The checker enforces these:
 - at least five hiding places of two or more kinds, because the Foreman remembers which kind you used
 - a hiding place within 350 metres of one end of every alley
 - at least 40 metres between bends, so you can see the next one coming
+- no route number hidden on its plan
 - nothing further than 300 metres from a route, unless it is high above the lanes
 - in the Sump, every named route in reach of a landmark's [glow or sound](sump.md#finding-your-way-in-the-smog), and no cameras
-- in the Halo, every route over a [private garden](halo.md#private-gardens) marked, no lane or stop inside one, and no cameras
+- in the Halo, every route over a [private garden](halo.md#private-gardens) marked, no lane or stop inside one, no other route near one unless it runs underneath, and no cameras
 - all 100 hidden things placed, with the right number in every set
 
 And these are for whoever builds them:
@@ -52,8 +53,10 @@ And these are for whoever builds them:
 - Three records are between districts in the Shade: two at the police pound, and one in the tram safety net below the break.
 - **Records belong to a group, not to a place.** The game gives the next record in that group wherever you find one, so the order always makes sense.
 - No hidden thing needs a particular cab.
+- **Dell never leaves the cab,** so everything has to be collected by hovering beside it. Nothing may be deep inside a room.
 
 ## What still needs work
 
 - **Things bunch up near the middle of each district.** The outer parts are emptier. That is good for speed, but may feel bare, so look at it once it can be flown.
+- **Some older hidden things sound as if they are indoors:** the ticket office drawer, behind the Golden Door, the security desk, Varga's old desk, the Test control room, the Scheduling office, the Accounts chair and the Safety office. Each needs a window, a balcony or a new place.
 - **Everyday city between districts** has streets passing through, but no landmarks yet.

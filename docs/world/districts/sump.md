@@ -4,9 +4,10 @@ Part of the [district sheets](README.md).
 
 ## Finding your way in the smog
 
-You can see [75 metres](../../gameplay/systems-reference.md#smog) down here, so the usual rule of seeing a landmark from every lane cannot work. Two things replace it:
+You can see [75 metres](../../gameplay/systems-reference.md#smog) down here, so the usual rule of seeing a landmark from every lane cannot work. Three things replace it:
 
 - **Lit landmarks show as a coloured glow from 300 metres.** Every named route is in reach of one for its whole length, and the checker enforces it.
+- **Every glow is different,** so one look tells you where you are.
 - **You can hear the Falls from 500 metres.** They need no light.
 
 **No landmark glows white, amber or red.** White is a searchlight, amber is the Sweeper, and red is the light it stops at. None of them may ever turn out to be a cinema.
@@ -48,7 +49,7 @@ Shop signs over black water. Everything is shut, and some of it is still lit.
 | **Bus shelter smog bank** | Smog bank | There is a timetable. It is not accurate |
 | **Tidemark Motors** | Friendly garage (reputation 60) | The Lowtide's. They can mend anything that has already sunk once |
 
-**Respray booth:** Wet Paint. **Passenger stops:** Last bus stop, Picture House steps, Department store awning. [Nobody waits at them yet](#still-to-decide).
+**Respray booth:** Wet Paint. **Passenger stops:** Last bus stop, Picture House steps, Department store awning. [Only one is ever used](#who-waits-here).
 
 | Hidden thing | Where |
 |---|---|
@@ -66,7 +67,7 @@ Where all the city's waste water lands. Brown foam, warm steam, and a noise you 
 | Landmark | Floor | Glow | What it is |
 |---|---|---|---|
 | **The Falls** | 60 | None. Heard from 500 m | The whole city's waste water, landing. You hear it long before you see it |
-| **The Big Wheel** | 28 | Green | A fairground wheel, turned by the falls. It lights its own bulbs and nobody else's |
+| **The Big Wheel** | 28 | Many colours | A fairground wheel, turned by the falls. Its bulbs are every colour but white, amber and red, and light nothing but themselves |
 | **The Sorting Office** | 20 | Blue | One lamp in an upstairs window. The Drip comes from here. Nobody answers the door |
 
 | # | Route | Type | Narrowest | What it is like |
@@ -86,12 +87,12 @@ Where all the city's waste water lands. Brown foam, warm steam, and a noise you 
 | **Foam bank** | Smog bank | It looks like snow. Do not taste it |
 | **Filter hall steam** | Smog bank | Warm, brown and very private |
 
-**Respray booth:** The Dip Tank. **Passenger stops:** Under the Big Wheel, Tank workers' raft, Sorting Office step. [Nobody waits at them yet](#still-to-decide).
+**Respray booth:** The Dip Tank. **Passenger stops:** Under the Big Wheel, Tank workers' raft, Sorting Office step. [Nobody waits at them](#who-waits-here).
 
 | Hidden thing | Where |
 |---|---|
-| **Nodding Dogs** | Riding the Big Wheel. In a pigeonhole for the letter D |
-| **Line 9 Records** | Behind the wallpaper in Hask's hideout. It belongs to “The warning”, so it waits until after mission 15 |
+| **Nodding Dogs** | Riding the Big Wheel. In the post box outside the Sorting Office, waiting to be collected |
+| **Line 9 Records** | On Hask's windowsill, where a plant pot stood. It belongs to “The warning”, so it waits until after mission 15 |
 | **Missing Cats** | Asleep on the parcels |
 | **Old Street Signs** | Used as a raft. Mending a hole in tank three |
 | **Pirate Boosters** | The Drip mast |
@@ -107,8 +108,14 @@ Where all the city's waste water lands. Brown foam, warm steam, and a noise you 
 
 - **Do not mark the way to mission 18's door.** Shoe Lane ends near it and has the right shop, and that is all. No sign, glint or remark until the mission.
 - **The Big Wheel turns steadily and never stops,** so it cannot be taken for the lift failing. The hermit's lamp never flickers, for the same reason.
-- **Nobody ever sees the hermit.** Hovering at the window gets you a closed curtain.
+- **Nobody ever sees the hermit.** This one is never to be broken. Hovering at the window gets you a closed curtain.
 
-## Still to decide
+## Who waits here
 
-**Do ordinary passengers wait in the Sump?** Nothing says so either way. The stops are placed because side jobs can use them too. Until this is settled, nobody waves you down here.
+- **Until the ending, nobody.** Ordinary passengers do not come down here.
+- **After either ending, one person waits at the Last bus stop.** The timetable is wrong and the street is drowned, and they are standing there anyway. It is always the same person, and they want an ordinary ride somewhere higher up.
+- **Nobody remarks on it.** Not Dell, not Nana, not Tick, not the radio. No marker points to them either.
+- **They ask for the nine forty-one,** which is what Old World Radio always says the time is. Nobody explains that.
+- The other five stops are only for side jobs.
+
+Their five lines are first drafts, in `content/script/passengers.csv`.

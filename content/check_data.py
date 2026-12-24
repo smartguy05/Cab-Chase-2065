@@ -18,7 +18,7 @@ for n, items in (('cab', cabs), ('accessory', acc), ('achievement', ach), ('fare
     ids = [i['id'] for i in items]
     need(len(ids) == len(set(ids)), f'duplicate {n} IDs')
     for i in ids: need(re.fullmatch('[a-z0-9_]+', i), f'{n} ID {i!r} should be lower case letters, digits and _')
-need((len(cabs), len(acc), len(ach), len(fares['fares']), len(fares['help']), len(fares['ordinary_passengers'])) == (7, 18, 30, 14, 6, 8), 'the number of items is not what the docs say')
+need((len(cabs), len(acc), len(ach), len(fares['fares']), len(fares['help']), len(fares['ordinary_passengers'])) == (7, 18, 30, 14, 6, 9), 'the number of items is not what the docs say')
 
 fac, missions = tune['reputation']['factions'], tune['pay']['missions']
 def unlock(i):
@@ -254,6 +254,8 @@ for f in RIDES:
 for l in rows('script/common.csv') + rows('script/M02.csv'):
     if l['speaker'] == 'oriel' and l['trigger'] in ('crash', 'hard_drop', 'near_miss'): need(len(l['text'].split()) <= 8, f"{l['id']}: too long for a split-second moment")
 need(all(o in offences for o in tune['dialogue']['tick_quiet_while_hiding']), 'unknown offence in tick_quiet_while_hiding')
+for p in fares['ordinary_passengers']: need(p.get('opens_after', 'M01') in missions and all(s in PL and s.startswith('passenger_stop') for s in p.get('waits_at', [])), f"{p['id']}: waits nowhere")
+need(all(v.get('keeps_on_board', 'J01') in J for v in tune['help']['favours'].values()), 'a favour keeps an unknown job on the board')
 for r in riders: need(len(set(have.get((r, 'ordinary'), []))) == 5, f'{r}: everyday lines are missing')
 need(sorted(have.get(('dell', 'record'), [])) == sorted(RECORD_ON), 'Dell needs exactly one line for each record, and another once the truth is known')
 for g in GROUPS.values(): need(g['appears_after'] in missions and sum(r['group'] == g['id'] for r in book['records']) == 4, f"records: {g['id']} needs four, and a mission to appear after")
@@ -286,7 +288,7 @@ for a in assets:
     need(all(a[k].strip() for k in ('name', 'group', 'used_in', 'brief', 'tool', 'licence')), f"asset {a['id']}: something is empty")
 want = {f'{p}:{c}' for c in CABS_M1 for p in ('cab', 'damage', 'engine')} | {f'{p}:{l}' for l in OPEN for p in ('layer', 'ambient')}
 want |= {f"accessory:{a['id']}" for a in acc} | {f"police:{u}" for u in tune['police']['units']} | {f'siren:{u}' for u in ('wrench', 'snake', 'drip')}
-want |= {f"passenger:{p['id']}" for p in fares['ordinary_passengers']} | {f'cargo:{c}' for c in jobs['cargo']} | {f'mission:{m}' for m in ACT1}
+want |= {f"passenger:{p['id']}" for p in fares['ordinary_passengers'] if p.get('opens_after', 'M01') in ACT1} | {f'cargo:{c}' for c in jobs['cargo']} | {f'mission:{m}' for m in ACT1}
 want |= {f"advertiser:{a['voice']}" for a in radio['advertisers']} | {f"station:{s['id']}" for s in radio['stations'] if s['ready']}
 want |= {f'character:{v}' for v in ('nana', 'ozzie', 'dell', 'tick')}
 for f in RIDES:
@@ -304,10 +306,11 @@ for m in ACT1:
             if isinstance(v, dict) and 'what' in v: want.add(f"spawn:{v['what']}")
 shut = {s['host'] for s in radio['stations'] if not s['ready']}  # stations nobody can hear in Act 1
 LATE_RECORDS = {r['id'] for r in book['records'] if GROUPS[r['group']]['appears_after'] not in ACT1}
+GONE = {p['id'] for p in fares['ordinary_passengers'] if p.get('opens_after', 'M01') not in ACT1}
 later = {i for i, j in J.items() if j['opens_after'] not in ACT1}; said = {}
 for n in (*ACT1, 'jobs', 'common', 'lessons', 'passengers', 'radio', 'gps', 'gps_numbers'):
     for l in rows(f'script/{n}.csv'):
-        if (n != 'jobs' or l['id'][:3] not in later) and 'stage:4' not in l['trigger'] and ':if:broadcast' not in l['trigger'] and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
+        if (n != 'jobs' or l['id'][:3] not in later) and l['speaker'] not in GONE and 'stage:4' not in l['trigger'] and ':if:broadcast' not in l['trigger'] and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
           and not (l['step'] == 'returned' or l['step'] == 'record' and (':since:' in l['trigger'] or l['trigger'] in LATE_RECORDS)) and not (n == 'lessons' and next(t['opens_after'] for t in teach if t['code'] == l['id'][:3]) not in ACT1) and l['step'] != 'office_after' and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
 numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():

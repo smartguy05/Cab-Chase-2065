@@ -37,7 +37,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 
 ## What gets offered
 
-- **Leftovers** is the first job offered after mission 2, so Posy gets her lift home. After that it comes round like any other.
+- **Leftovers** is the first job offered after mission 2, so Posy gets her lift home. After that it comes round like any other. **Taking the Rubbish Out** is the first offered after mission 13, so that Ada's [favour](../gameplay/systems-reference.md#favours-from-the-help) can be used before the Halo shuts.
 - Journeys are between 1 and 10 km.
 - The board has at most two jobs of one type, and at most two for one fare.
 - A template does not come back until four others have been offered.

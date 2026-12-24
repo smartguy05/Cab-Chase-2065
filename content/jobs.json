@@ -917,7 +917,8 @@
     "memorial"
    ],
    "heat": 40,
-   "closes_after": "M18"
+   "closes_after": "M18",
+   "first_offer": true
   },
   {
    "id": "J34",

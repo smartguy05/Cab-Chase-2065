@@ -7214,7 +7214,7 @@
    "official": false,
    "one_way": false,
    "speed_kmh": 0,
-   "length_m": 529,
+   "length_m": 477,
    "width_m": 9,
    "height_m": 10,
    "open": true,
@@ -7223,13 +7223,13 @@
    "min_width_m": 6,
    "via": [
     {
-     "x": 660,
-     "y": 235,
+     "x": 650,
+     "y": 292,
      "floor": 927
     },
     {
      "x": 560,
-     "y": 215,
+     "y": 262,
      "floor": 920
     },
     {
@@ -7304,7 +7304,8 @@
      "y": 440,
      "floor": 886
     }
-   ]
+   ],
+   "under_private": true
   },
   {
    "id": "HAL_CT_A04",

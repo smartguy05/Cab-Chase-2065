@@ -533,6 +533,17 @@
     "at_mood": 80
    },
    "mood_multipliers": {}
+  },
+  {
+   "id": "bus_stop",
+   "name": "Somebody at the bus stop",
+   "opens_after": "M18",
+   "waits_at": [
+    "passenger_stop_sump_01"
+   ],
+   "complication": "none",
+   "values": {},
+   "mood_multipliers": {}
   }
  ],
  "small_parts": [

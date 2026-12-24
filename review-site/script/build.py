@@ -98,7 +98,7 @@ def job(t):
     return (t['title'], f'{kind}, {who}' + (', one of the help' if t['fare'] in {f['id'] for f in fares['help']} else ''), jl[t['id']])
 for n in range(1, 5): scene(f'jobs-{n}', 'Side jobs', f'After mission {n}', 'Nana has more than one way to offer each job, and the game picks one.', [job(t) for t in jobs['templates'] if t['opens_after'] == f'M{n:02d}'])
 scene('jobs-later', 'Side jobs', 'Later acts', 'Not needed for Act 1. Read these last, or not yet.', [job(t) for t in jobs['templates'] if 'M04' < t['opens_after'] < 'M18'])
-radio, common, riders, gps = [r for r in rows('radio') if not late(r)], [r for r in rows('common') if not late(r)], rows('passengers'), rows('gps')
+radio, common, riders, gps = [r for r in rows('radio') if not late(r)], [r for r in rows('common') if not late(r)], [r for r in rows('passengers') if r['speaker'] != 'bus_stop'], rows('gps')
 RH = dict(ident='Station name', host='Between songs', news='News', traffic='Traffic')
 for s in load('radio.json')['stations']:
     rs = [r for r in radio if r['speaker'] == s['host'] and r['step'] != 'advert']
@@ -198,6 +198,7 @@ scene('adverts-4', 'Radio', 'Adverts after the ending', 'One for either ending, 
 scene('hosts-4', 'Radio', 'Hosts after the ending', 'These play in free flight, for as long as you like. Old World Radio is a recording, so it has nothing new.', [(names[k], '', v) for k, v in by([r for r in END if r['step'] != 'advert'], 'speaker').items()])
 scene('jobs-end', 'Everyday lines', 'Side jobs after the ending', 'The Other Duchess, The Minister and Taking the Rubbish Out stop, and these replace them.', [job(t) for t in jobs['templates'] if t['opens_after'] == 'M18'])
 scene('everyday-4', 'Everyday lines', 'Dell and Nana after the ending', 'These replace older lines that would no longer be true.', [(names[k], '', v) for k, v in by([r for r in rows('common') if act4(r)], 'speaker').items()])
+scene('bus-stop', 'Everyday lines', 'Somebody at the bus stop', 'After either ending, one person waits at the last bus stop in Old Street. Nobody remarks on it.', [('An ordinary fare', '', [r for r in rows('passengers') if r['speaker'] == 'bus_stop'])])
 records('records-4', 'Line 9 Records', '“The warning” can be found after mission 15, once Hask has told Dell about the letters himself.', 'warning')
 scene('returned', 'Hidden things', 'If you find all 20 records', 'Dell takes four things back to the memorial, alone. No music, and Tick is silent. Two more lines are in mission 18: one in the council hall, and one after the quiet deal.', [('At the memorial', '', [r for r in rows('common') if r['step'] == 'returned'])])
 lesson('L06', 'Hask teaches the service spine.')

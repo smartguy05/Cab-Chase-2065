@@ -164,7 +164,12 @@ def crosses(P): return any(inside([i + (j - i) * k / 40 for i, j in zip(a, b)], 
 for e in net['lines']:
     if PT[e['from']]['layer'] == PT[e['to']]['layer'] == 'halo': need(crosses(path(e)) == e.get('private', False) and not (e['official'] and e.get('private')), f"{e['id']} ({e.get('name')}) is wrong about crossing a private garden")
 for p in places: need(p['kind'] not in ('passenger_stop', 'hiding', 'respray_booth') or not any(inside(pos(p), g) for g in GARDENS), f"{p['id']} ({p['name']}) is in a private garden")
+for e in net['lines']:  # on the plan too, a route that is not private keeps clear of every garden, unless it says that it runs underneath
+    if PT[e['from']]['layer'] == PT[e['to']]['layer'] == 'halo' and not e.get('private'):
+        over = any(math.dist([i + (j - i) * k / 40 for i, j in zip(a, b)][:2], (g['x'], g['y'])) < g['across_m'] / 2 for a, b in zip(path(e), path(e)[1:]) for k in range(41) for g in GARDENS)
+        need(over == e.get('under_private', False), f"{e['id']} ({e.get('name')}) looks as if it crosses a private garden")
 need(not any(p['kind'] == 'camera' and p['layer'] == 'halo' for p in places), 'the Halo has no street cameras')
+glows = [p['glow'] for p in places if p['kind'] == 'landmark' and 'glow' in p]; need(len(glows) == len(set(glows)), 'two landmarks in the Sump have the same glow')
 TOTAL = {'dogs': 25, 'records': 20, 'cats': 15, 'signs': 12, 'boosters': 10, 'gaps': 18}
 sets = collections.Counter(p.get('set') for p in finds)
 need(dict(sets) == TOTAL, f'the hidden things do not add up: {dict(sets)}')
@@ -320,16 +325,13 @@ for n, d in enumerate(todo):
     ox, oy = 20 + n % 3 * (S + G), 48 + n // 3 * (S + 56); k = S / 1400; l = d['layer']
     X = lambda x: ox + S / 2 + (x - d['x']) * k; Y = lambda y: oy + S / 2 - (y - d['y']) * k
     out.append(f'<svg x="{ox}" y="{oy}" width="{S}" height="{S}" viewBox="{ox} {oy} {S} {S}"><rect x="{ox}" y="{oy}" width="{S}" height="{S}" fill="{COL[l]}"/><rect x="{X(d["x"] - d["size_x"] / 2):.0f}" y="{Y(d["y"] + d["size_y"] / 2):.0f}" width="{d["size_x"] * k:.0f}" height="{d["size_y"] * k:.0f}" fill="#fff" fill-opacity=".72"/>')
-    key = []
+    key = {}
     for e in net['lines']:
         if PT[e['from']]['layer'] == PT[e['to']]['layer'] == l and e['kind'] != 'tram':
             own = e.get('type') and d['code'] in e['id'].split('_')
             c, wd = ('#34102f', 7) if e['official'] else ('#c22f2a', 5 if e.get('type') == 'street' else 2.5) if own else ('#c22f2a', 1.2)
             out.append(f'<path fill="none" stroke-linejoin="round" stroke="{c}" stroke-opacity="{.28 if e["official"] else 1 if own else .45}" stroke-width="{wd}" {"stroke-dasharray='5 4'" if e.get("dead_end") else ""} d="M{"L".join(f"{X(q[0]):.1f} {Y(q[1]):.1f}" for q in path(e))}"/>')
-            if own and e['name'] not in key:
-                key.append(e['name']); P = path(e); a, b = P[(len(P) - 1) // 2], P[(len(P) - 1) // 2 + 1]
-                x, y = X((a[0] + b[0]) / 2), Y((a[1] + b[1]) / 2)
-                out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="8.5" fill="#fff" stroke="#c22f2a" stroke-width="1.5"/>'); T(x, y + 4, len(key), 11, 700)
+            if own: key.setdefault(e['name'], []).append(path(e))
     for p in places:
         if p['layer'] == l and p['kind'] in ICON:
             c, t = ICON[p['kind']]; x, y = X(p['x']), Y(p['y'])
@@ -337,6 +339,15 @@ for n, d in enumerate(todo):
         if p['layer'] == l and p['kind'] == 'dead_zone': out.append(f'<circle cx="{X(p["x"]):.0f}" cy="{Y(p["y"]):.0f}" r="{p["across_m"] * k / 2:.0f}" fill="#34102f" fill-opacity=".18" stroke="#34102f" stroke-width="1.5" stroke-dasharray="3 3"/>')
         if p['layer'] == l and p['kind'] == 'private_garden': out.append(f'<circle cx="{X(p["x"]):.0f}" cy="{Y(p["y"]):.0f}" r="{p["across_m"] * k / 2:.0f}" fill="#b8860b" fill-opacity=".18" stroke="#b8860b" stroke-width="1.5" stroke-dasharray="3 3"/>')
         if p['layer'] == l and p['kind'] == 'hidden': out.append(f'<path d="M{X(p["x"]):.0f} {Y(p["y"]) - 5:.0f}l5 5l-5 5l-5 -5z" fill="#e0a100" stroke="#34102f"/>')
+    # route numbers go on last, on the clearest part of their own route
+    busy = [(X(p['x']), Y(p['y'])) for p in places if p['layer'] == l and (p['kind'] in ICON or p['kind'] == 'hidden')]
+    for m, ways in enumerate(key.values(), 1):
+        spots = [(X(a[0] + (b[0] - a[0]) * t / 12), Y(a[1] + (b[1] - a[1]) * t / 12)) for P in ways for a, b in zip(P, P[1:]) for t in range(1, 12)]
+        others = [(X(a[0] + (b[0] - a[0]) * t / 6), Y(a[1] + (b[1] - a[1]) * t / 6)) for n2, W2 in key.items() if W2 is not ways for P in W2 for a, b in zip(P, P[1:]) for t in range(7)]
+        spots = [q for q in spots if ox + 14 < q[0] < ox + S - 14 and oy + 14 < q[1] < oy + S - 14]
+        x, y = max(spots, key=lambda q: min(22, min(math.dist(q, b) for b in busy)) + .4 * min([12] + [math.dist(q, b) for b in others]))
+        need(min(math.dist((x, y), b) for b in busy) >= 12, f"{d['name']}: route number {m} is hidden on the plan"); busy.append((x, y))
+        out.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="8.5" fill="#fff" stroke="#c22f2a" stroke-width="1.5"/>'); T(x, y + 4, m, 11, 700)
     out.append('</svg>'); T(ox, oy - 10, f'{d["name"]} ({l.capitalize()})', 16, 700, 'start')
 W, HH = 3 * S + 2 * G + 40, 48 + math.ceil(len(todo) / 3) * (S + 56) + 16
 T(20, HH - 24, 'L landmark, H hiding place, C camera, R respray booth, P passenger stop, dark ring: dead zone, gold ring: private garden, yellow diamond: hidden thing. Each square is 1.4 km.', 13, 400, 'start')

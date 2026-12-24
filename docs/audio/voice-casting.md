@@ -103,7 +103,7 @@ Each speaks once or twice in Act 4. **Not heard yet.** Each gets a Piper voice u
 | **Old Hand** | Blend of `bm_george` and `am_adam` | 0.92 |
 | **Budget** | eSpeak NG, a different variant from Old World Radio | 1.00 |
 
-The eight ordinary passengers each get their own Piper voice, used nowhere else. Crowds use another separate set.
+The nine ordinary passengers each get their own Piper voice, used nowhere else. Crowds use another separate set.
 
 ## Audition
 

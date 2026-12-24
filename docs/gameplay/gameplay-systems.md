@@ -204,6 +204,7 @@ With the roof light on, ordinary people wave you down from balconies, platforms 
 - **Pay:** 60 to 250 marks and 100 experience. Quick, low-stakes work between bigger jobs.
 - **ID stays hidden**, because they are not wanted. Heat works as normal.
 - **They react.** A chase with an ordinary passenger on board is terrifying for them, and a few love it.
+- **None of them wait in the Sump.** After the ending, [one person does](../world/districts/sump.md#who-waits-here).
 - **Picking one up is optional.** Fly past and nothing happens.
 - Some come back. A regular commuter slowly works out what you do for a living.
 

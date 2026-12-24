@@ -96,6 +96,7 @@
 | D91 | How do you find your way in the Sump's smog? | Lit landmarks glow from 300 m, and the Falls can be heard from 500 m. First draft, see [the Sump](../world/districts/sump.md#finding-your-way-in-the-smog) |
 | D92 | What is private airspace? | Five gardens in the Halo. Crossing one adds 20 Heat if the police see it. First draft, see [private gardens](../gameplay/systems-reference.md#private-gardens) |
 | D93 | Where can you hide in the Halo? | Ledges, and parking towers like those lower down. First draft, see [the Halo](../world/districts/halo.md) |
+| D94 | Do ordinary passengers wait in the Sump? | Not until the ending. Then [one person does](../world/districts/sump.md#who-waits-here), at a bus stop |
 
 Also settled:
 

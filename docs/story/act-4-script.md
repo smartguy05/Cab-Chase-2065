@@ -114,6 +114,10 @@ Five people speak once or twice: the old lady at the Refuge, Pell's daughter, th
 - **The Halo's two stations** have their own endings, counted on the [Act 3 page](act-3-script.md#the-halos-two-stations). Both hosts come downstairs.
 - **Old World Radio does not change.** It is a recording.
 
+## Somebody at the bus stop
+
+After either ending, one person waits at the [last bus stop](../world/districts/sump.md#who-waits-here) in Old Street. Five lines, first draft. They only talk about the bus, and nobody else mentions them.
+
 ## Side jobs after the ending
 
 Oriel, Bram and Ada each have a last scene. The four jobs and their lines are in the [side jobs doc](side-jobs.md#after-the-ending).

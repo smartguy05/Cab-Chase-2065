@@ -47,10 +47,10 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 @media(max-width:640px){.l .seg button{flex:1 1 auto}}
 .plan{display:block;width:100%;max-width:620px;border-radius:12px;margin:14px 0 8px}.d{color:var(--soft);font-size:15px;max-width:62ch}
 </style></head><body>
-<header><div><div><h1>The Sump and the Halo</h1><p>The last four districts. Start with the one question, then the new rules. Nobody has flown any of it, so skip the widths if you like.</p></div>
+<header><div><div><h1>The Sump and the Halo</h1><p>The last four districts. Start with “What changed”. Nobody has flown any of it, so skip the widths if you like.</p></div>
 <div id="meter"><b id="done">0</b> <span id="of">done</span><div class="bar"><i id="fill"></i></div></div></div></header>
 <main><nav id="nav" aria-label="Districts"></nav>
-<section><div class="tools"><label class="pick">Part of the list<select id="part"></select></label><label>Search everything<input id="find" type="search" autocomplete="off"></label><label>Kind<select id="kind"><option value="">Everything</option><option value="landmark">Landmark</option><option value="route">Route</option><option value="hiding">Hiding place</option><option value="hidden">Hidden things</option><option value="garden">Private garden</option><option value="choice">Choice</option><option value="rule">Rule</option><option value="place">Stops and services</option><option value="note">Note</option><option value="ask">Question for you</option></select></label><label>Show<select id="show"><option value="">Everything</option><option value="none">Not marked</option><option value="done">Good</option><option value="cut">To change</option><option value="note">With a note</option></select></label></div>
+<section><div class="tools"><label class="pick">Part of the list<select id="part"></select></label><label>Search everything<input id="find" type="search" autocomplete="off"></label><label>Kind<select id="kind"><option value="">Everything</option><option value="landmark">Landmark</option><option value="route">Route</option><option value="hiding">Hiding place</option><option value="hidden">Hidden things</option><option value="garden">Private garden</option><option value="choice">Choice</option><option value="rule">Rule</option><option value="place">Stops and services</option><option value="note">Note</option><option value="idea">Changed</option></select></label><label>Show<select id="show"><option value="">Everything</option><option value="none">Not marked</option><option value="done">Good</option><option value="cut">To change</option><option value="note">With a note</option></select></label></div>
 <div class="opts"><label><input type="checkbox" id="one"> One at a time</label><label><input type="checkbox" id="hide"> Hide things marked good</label></div>
 <div id="list"><p>Loading the list…</p></div></section></main>
 <div id="tray"><span id="status" role="status">Loading your notes…</span><button class="btn go" id="copy">Copy my notes</button></div>
@@ -58,7 +58,7 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='cab-districts-1',PAGE=60;
-const KIND={"landmark": "Landmark", "route": "Route", "hiding": "Hiding place", "hidden": "Hidden things", "garden": "Private garden", "choice": "Choice", "rule": "Rule", "place": "Stops and services", "note": "Note", "ask": "Question for you"};
+const KIND={"landmark": "Landmark", "route": "Route", "hiding": "Hiding place", "hidden": "Hidden things", "garden": "Private garden", "choice": "Choice", "rule": "Rule", "place": "Stops and services", "note": "Note", "idea": "Changed"};
 let P=[],L={},N={},pend=new Set(),cur='',at='',opt={},more=PAGE,db=null,ready=false,busy=false,timer=0,shown=[];
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');N=o.N||{};pend=new Set(o.pend||[]);cur=o.cur||'';opt=o.opt||{}}catch{}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({N,pend:[...pend],cur,opt}))}catch{}};

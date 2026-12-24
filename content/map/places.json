@@ -3200,8 +3200,8 @@
    "x": -1420,
    "y": -200,
    "floor": 28,
-   "glow": "green",
-   "note": "A fairground wheel, turned by the falls. It lights its own bulbs and nobody else's"
+   "glow": "many",
+   "note": "A fairground wheel, turned by the falls. Its bulbs are every colour but white, amber and red, and light nothing but themselves"
   },
   {
    "id": "landmark_sump_06",
@@ -3464,13 +3464,13 @@
   },
   {
    "id": "hidden_sump_04",
-   "name": "In a pigeonhole for the letter D",
+   "name": "In the post box outside, waiting to be collected",
    "kind": "hidden",
    "layer": "sump",
    "district": "outfall",
-   "x": -820,
-   "y": 60,
-   "floor": 12,
+   "x": -850,
+   "y": 20,
+   "floor": 9,
    "set": "dogs"
   },
   {
@@ -3633,13 +3633,13 @@
   },
   {
    "id": "hidden_sump_19",
-   "name": "Behind the wallpaper, Hask's hideout",
+   "name": "On Hask's windowsill, where a plant pot stood",
    "kind": "hidden",
    "layer": "sump",
    "district": "outfall",
-   "x": -1350,
-   "y": -400,
-   "floor": 13,
+   "x": -1330,
+   "y": -385,
+   "floor": 12,
    "set": "records",
    "group": "warning"
   },
@@ -3891,10 +3891,10 @@
    "kind": "private_garden",
    "layer": "halo",
    "district": "crown_terrace",
-   "x": 650,
-   "y": 250,
+   "x": 645,
+   "y": 245,
    "floor": 938,
-   "across_m": 120,
+   "across_m": 80,
    "note": "There is a swing, and a very small slide"
   },
   {
@@ -3935,13 +3935,13 @@
   },
   {
    "id": "hidden_halo_01",
-   "name": "On an empty council seat, agreeing",
+   "name": "On a chair on the hall's terrace, agreeing",
    "kind": "hidden",
    "layer": "halo",
    "district": "crown_terrace",
-   "x": 300,
-   "y": 500,
-   "floor": 986,
+   "x": 250,
+   "y": 470,
+   "floor": 980,
    "set": "dogs"
   },
   {
@@ -4002,13 +4002,13 @@
   },
   {
    "id": "hidden_halo_07",
-   "name": "Under the short leg of a council table",
+   "name": "Under the short leg of a table, on the hall's terrace",
    "kind": "hidden",
    "layer": "halo",
    "district": "crown_terrace",
-   "x": 310,
-   "y": 480,
-   "floor": 985,
+   "x": 350,
+   "y": 470,
+   "floor": 980,
    "set": "records",
    "group": "warning"
   },

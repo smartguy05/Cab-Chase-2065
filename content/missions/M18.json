@@ -328,5 +328,6 @@
    "tram_cross"
   ],
   "time_of_day": "07:00"
- }
+ },
+ "private_gardens_off": true
 }

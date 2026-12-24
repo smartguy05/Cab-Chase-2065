@@ -189,6 +189,7 @@ Fields added for Act 4:
 | `sweeper` | The [Sweeper](../gameplay/systems-reference.md#rules-added-for-act-4) is placed ahead of you, whatever its round |
 | `foreman_habits`, `foreman_busy_s` | The Foreman shuts your favourite routes, or stops giving orders for so long |
 | `lid`, `ends_lid` | Every way into the Halo is shut, until the step that ends it |
+| `private_gardens_off` | [Private gardens](../gameplay/systems-reference.md#private-gardens) do not count in this mission |
 | `lamp_lane` | A lane of lamps through these places, shown even though the real lanes are shut |
 | `lift_drop_s` | The lift falls to a fifth for this long |
 | `after_ride` | A ride after the last pictures, through `stops`, with only the brakes. Its lines use its `id` as their step |
@@ -203,6 +204,10 @@ A mission can stop at a junction from `routes.json` as well as at a place.
 **Side jobs:** `content/jobs.json` has the steps for each type once, and each template fills in the parts that start with `$`. `stops:middles` means every passenger stop in that layer. The game picks a journey that is open and between 1 and 10 km.
 
 `first_offer` means it is the first job offered once it opens. `closes_after` stops a job when that mission ends, `once` means that it is never offered again after it is finished, and `ending` means that it needs that ending.
+
+`keeps_on_board` in a favour keeps that job on the board while you hold it, and drops its `min_reputation`.
+
+**Ordinary passengers** can have `opens_after`, the mission after which they appear, and `waits_at`, the only stops where they wait.
 
 **The help** are in `content/fares.json` under `help`, in the same form as fares, so a job can carry them. Their favours and `base_share` are in `content/tuning.json`. The favour a player holds is part of the save.
 

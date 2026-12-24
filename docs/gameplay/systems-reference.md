@@ -308,6 +308,8 @@ First draft, not tested. Numbers are in `content/tuning.json` under `private_gar
 - **Flying into one adds 20 Heat, once,** if a police unit sees it. It counts again only after you have been out for 10 seconds.
 - **It reaches 60 m up,** and 5 m below the grass. Further under the lawn is nobody's.
 - **You can see the edge** from 150 m: a low line of gold light, never a wall.
+- **It does not count during a chase or a search.** Nobody needs to add trespassing by then. In mission 12 you are already at 80.
+- **It is off for all of mission 18.**
 - **Official lanes are never private.**
 - **It does not count where you have been sent.** If your job picks up, stops or drops off inside a garden, that garden is yours until the job ends.
 - **A Halo pass does not help.** It gets you through Gate Nine, not over the roses. [Ada's favour](#favours-from-the-help) does.
@@ -337,6 +339,13 @@ First draft, not tested. Numbers are in `content/tuning.json` under `help`. Thes
 | **Ada** | Private airspace in the Halo is not an offence |
 
 **What blind means:** a blind camera adds no ID and cannot witness an offence. Police, drones and scanner gates still can. The Halo has no street cameras, so Colm's favour does nothing there.
+
+**Ada's favour**, so that it gets used:
+
+- **Taking the Rubbish Out** is the first job offered after mission 13.
+- **The Other Duchess** stays on the board for as long as you hold the favour, whatever the Velvet Table think of you. From the council hall, the [Croquet Lawn](../world/districts/halo.md#crown-terrace) gets you out of Crown Terrace without passing a gate.
+- **The Halo is shut from the end of mission 16** until the bolts open in mission 17. You keep the favour, and it works again from then until mission 18.
+- **After the ending** there is nobody left to see you, so Ada's jobs earn any one of the other five favours instead. You choose.
 
 **No overlap with passengers:** Colm's favour cannot be used with Wren aboard. Her trick also blinds gates and works anywhere, but only while you hold steady.
 
@@ -388,7 +397,7 @@ Accessories that cost health never take the cab below 1%.
 
 **Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.
 
-**Ordinary passengers:** the Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.
+**Ordinary passengers:** there are eight, and a ninth who waits in the [Sump](../world/districts/sump.md#who-waits-here) after the ending. The Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.
 
 **Mood multipliers** for every fare are in `content/fares.json`.
 
