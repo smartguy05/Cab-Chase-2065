@@ -303,7 +303,7 @@ Everyone can buy other accessories from the start.
 
 ## Private gardens
 
-First draft, not tested. Numbers are in `content/tuning.json` under `private_gardens`. The five gardens are in the [Halo's sheet](../world/districts/halo.md#private-gardens). They are the only [restricted airspace](gameplay-systems.md#what-raises-heat-0-to-100) placed so far, so Tick's three lines about it first play after mission 12.
+First draft, not tested. Numbers are in `content/tuning.json` under `private_gardens`. The five gardens are in the [Halo's sheet](../world/districts/halo.md#private-gardens). They are the only [restricted airspace](gameplay-systems.md#what-raises-heat-0-to-100) placed so far, so Tick's three lines about it can first play in mission 12.
 
 - **Flying into one adds 20 Heat, once,** if a police unit sees it. It counts again only after you have been out for 10 seconds.
 - **It reaches 60 m up,** and 5 m below the grass. Further under the lawn is nobody's.
