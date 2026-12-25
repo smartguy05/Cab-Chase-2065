@@ -101,6 +101,7 @@
 | D96 | How does the game teach you? | People say why. One short [prompt](../gameplay/screens.md#prompts) says how, once, and goes when you have done it. First draft, not yet agreed |
 | D97 | How are Dell and the cab shown in story pictures? | Dell by [hands, or far off in a hat and collar](../story/story-pictures.md), so one picture suits every look. The cab only in part, because players fly different ones. First draft, not yet agreed |
 | D98 | Where do the eight hidden things that sound indoors go? | To [spots you can hover beside](four-later-items.md#hidden-things-that-sound-indoors). They move when their districts are built |
+| D99 | How much do goals, cards and bonuses tell you? | Where to go, and nothing else. A bonus is [named only once you earn it](../gameplay/screens.md#words-on-the-screen). First draft, not yet agreed |
 
 Also settled:
 

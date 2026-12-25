@@ -375,21 +375,33 @@ for i, t, most, ok in [(w['id'], w['text'], LONGEST.get(w['kind'], 0), FILL) for
         need(dig(h[1:]) is not None if h[0] == '=' else h.startswith('step:') or h in ok, f'{i}: nothing fills {{{h}}}')
 taught = set()
 for f in sorted((H / 'missions').glob('*.json')):
-    m = json.loads(f.read_text(encoding='utf-8')); now = m['id'] in ACT1
+    m = json.loads(f.read_text(encoding='utf-8')); own = {s['id'] for s in [*m['steps'], *m.get('afterwards', []), m.get('after_ride', {'id': ''})]}
     for s in m['steps']:
         for p in s.get('teaches', []):
             taught.add(p); need(p in G and 'when' not in G[p], f"{m['id']} {s['id']}: teaches {p}, which prompts.json lacks or shows at any time")
             for h in re.findall(r'\{step:(\w+)\}', G.get(p, {'text': ''})['text']): need(h in s, f"{m['id']} {s['id']}: the prompt needs {h}")
-        if now and s['type'] not in ('scene', 'event'): need(f"goal.{m['id']}.{s['id']}" in W, f"text.csv: no goal for {m['id']} {s['id']}")
-    if now: need(m['id'] == 'M01' or f"card.{m['id']}" in W, f"text.csv: no card for {m['id']}")
+        if s['type'] not in ('scene', 'event') or 'said' in s: need(f"goal.{m['id']}.{s['id']}" in W, f"text.csv: no goal for {m['id']} {s['id']}")
+    for x in [*m.get('afterwards', []), *([m['after_ride']] if 'after_ride' in m else [])]: need(f"goal.{m['id']}.{x['id']}" in W, f"text.csv: no goal for {m['id']} {x['id']}")
+    need(m['id'] == 'M01' or f"card.{m['id']}" in W, f"text.csv: no card for {m['id']}"); need('bonus' not in m or f"bonus.{m['id']}" in W, f"text.csv: no bonus line for {m['id']}")
+    for w in words:
+        p = w['id'].split('.')
+        if p[0] == 'goal' and p[1] == m['id']: need(p[2] in own, f"{w['id']}: no such step")
+        if p[0] == 'failed' and p[-1] == m['id']: need(p[1] in m['fail_if'], f"{w['id']}: that cannot happen in this mission")
+        if m['id'] in p: need(w['milestone'] == ('1' if m['id'] in ACT1 else '3'), f"{w['id']}: wrong milestone")
+    for s in m['steps']:
+        for j in s.get('jobs', []): need(f'ally.job.{j}' in W, f'text.csv: no ally.job.{j}')
 need(taught == {p['id'] for p in guide if 'when' not in p}, f"prompts.json: never taught: {sorted({p['id'] for p in guide if 'when' not in p} - taught)}")
+HIDDEN = {'nobody': 'Nobody', 'pell': 'Pell', 'hask': 'Hask', 'marguerite': 'Marguerite'}; SHOWN = {**fares['name_hidden_until'], 'marguerite': 'M08'}
+for w in words:
+    if re.fullmatch(r'(goal|card|bonus)\.M\d\d.*', w['id']):
+        for who, n in HIDDEN.items(): need(w['id'].split('.')[1] >= SHOWN[who] or not re.search(rf'\b{n}\b', w['text']), f"{w['id']}: gives away {n} before {SHOWN[who]}")
+need(not re.search('Pell|council', W['card.M12']['text']) and not re.search('Hask', W['card.M15']['text']) and not re.search('Varga|Inspector|police', W['card.M16']['text']), 'text.csv: a card gives away its passenger')
 for t in teach:
-    if t['opens_after'] in ACT1:
         for s in t['steps']: need(s['type'] == 'event' or f"goal.{t['code']}.{s['id']}" in W, f"text.csv: no goal for {t['code']} {s['id']}")
 JT = load('jobs.json')
-reasons = {r.split(':')[0] for x in [*[load(f'missions/{m}.json') for m in ACT1], *JT['types'].values()] for r in x['fail_if']}
+reasons = {r.split(':')[0] for x in [*[json.loads(f.read_text(encoding='utf-8')) for f in (H / 'missions').glob('*.json')], *JT['types'].values()] for r in x['fail_if']}
 for want_id in [f'{a}{r}{b}' for r in reasons for a, b in (('failed.', ''), ('failed.', '.tick'))] + [f'type.{t}' for t in JT['types']] + [f'cargo.{c}' for c in JT['cargo']] + [f"goal.job.{s['id']}" for t in JT['types'].values() for s in t['steps']] \
-        + [f"difficulty.{d}{x}" for d in tune['difficulty'] for x in ('', '.about')] + [f"cab.{c['id']}.special" for c in cabs] + [f"{k}.{f['id']}" for f in fares['fares'] if f['first_mission'] in ACT1 for k in ('quirk', 'assist') if f.get(k)]:
+        + [f"difficulty.{d}{x}" for d in tune['difficulty'] for x in ('', '.about')] + [f"cab.{c['id']}.special" for c in cabs] + [f"{k}.{f['id']}" for f in fares['fares'] for k in ('quirk', 'assist') if f.get(k)] + [f"{k}.{f['id']}" for f in fares['help'] for k in ('quirk', 'favour')]:
     need(want_id in W, f'text.csv: no {want_id}')
 for a in acc:
     c = next(r for r in table('gameplay/cabs-and-garage.md', a['name']) if len(r) > 3 or a['unlock'][:4] != 'rank'); c = c[3:5] if a['unlock'].startswith('rank') else c[1:3]

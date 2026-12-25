@@ -60,7 +60,8 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 ### Words and pictures
 
 - [ ] **You:** review the [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4. All eleven sets are written.
-- [ ] **Cloud:** goals, mission cards, failure words, quirks and favours for missions 5 to 18, the other five lessons, races and allies, in `content/text.csv`. Prompts are already written. Tick's failure lines need gentler versions around missions 13 and 14.
+- [x] **Cloud:** goals, mission cards, failure words, passengers, favours, the other five lessons, the race and allies, for missions 5 to 18.
+- [ ] **You:** review [those words](../gameplay/screens.md#words-on-the-screen) on their page, kept in `review-site/words-later/`. *Done when every item is marked good.* Then settle D99.
 - [ ] **You:** read Acts 2, 3 and 4 aloud. Only Roe's offer has been.
 
 ### World

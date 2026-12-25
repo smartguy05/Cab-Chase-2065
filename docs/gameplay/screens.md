@@ -72,11 +72,14 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 
 ## Words on the screen
 
-First draft, not tested. Every menu, button, goal and warning for Act 1 is in `content/text.csv`, apart from place names, titles and achievements, which are with their own data. The default buttons are in `content/controls.csv`.
+First draft, not tested. Every menu, button, goal and warning for all 18 missions is in `content/text.csv`, apart from place names, titles and achievements, which are with their own data. The default buttons are in `content/controls.csv`.
 
 - `{name}` and other words in brackets are filled in by the game. `{=costs.repaint}` is a number from `tuning.json`, so changing the number changes the words.
-- **Each mission step that you play has a goal.** During an event, the goal before it stays.
-- **Lines marked `tick`** appear on the meter when a job fails. They are read, not spoken. The spoken line for that failure still plays.
+- **`milestone`** is `1` for words that Act 1 needs, and `3` for the full story.
+- **Each mission step that you play has a goal.** During an event, the goal before it stays, unless the event has a goal of its own.
+- **A goal says where, never why.** It does not give away a name, a surprise or a hint that a person is about to say. In the last mission it never leans towards either ending.
+- **A bonus is named only on the results screen,** and only if you earned it. The screen says nothing about it before that.
+- **Lines marked `tick`** appear on the meter when a job fails. They are read, not spoken. The spoken line for that failure still plays. Missions 13, 14 and 18 have plainer lines of their own, such as `failed.wrecked.tick.M14`.
 - **`name_before`** in `places.json` keeps a name back. Marguerite's flat is "A flat in Noodle Heights" until mission 8.
 
 ## Prompts
