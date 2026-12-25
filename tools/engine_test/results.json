@@ -34,7 +34,7 @@
       "recorded": "2026-12-24T20:31:10"
     },
     "drop": {
-      "status": "incomplete",
+      "status": "pass",
       "measured": {
         "recording": {
           "frames": 1751,
@@ -43,11 +43,12 @@
           "p99_ms": 20.01,
           "worst_ms": 20.78,
           "reasons": []
-        }
+        },
+        "looked_smooth": true
       },
       "reasons": [],
       "note": "1080p, medium, drawn at 71%. Capped at 50 fps to spare the graphics card",
-      "recorded": "2026-12-24T20:31:10"
+      "recorded": "2026-12-24T21:13:30"
     }
   }
 }
