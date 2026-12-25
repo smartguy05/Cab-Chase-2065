@@ -9,7 +9,7 @@ First draft. Counts marked "about" are guesses until the work is done.
 | Order | Item | Start | Must be done before |
 |---|---|---|---|
 | **1** | [Story picture lists](#story-picture-lists) for Acts 3 and 4 | Written. Waiting for your review | The asset lists for Acts 3 and 4 |
-| **2** | [Hidden things](#hidden-things-that-sound-indoors) that sound indoors | Choose the new spots now. Place them as each district is built | Step 3.5 of milestone 1, for three of them |
+| **2** | [Hidden things](#hidden-things-that-sound-indoors) that sound indoors | Spots agreed. Place them as each district is built | Step 3.5 of milestone 1, for three of them |
 | **3** | [Places for two-player games](#places-for-two-player-games) | When the Hackney flies well, after step 2.2 | Milestone 2 |
 | **4** | [Asset lists](#asset-lists-for-acts-2-to-4) for Acts 2 to 4 | When Noodle Heights is finished, in step 3.5 | Milestone 3 |
 
@@ -31,16 +31,16 @@ First draft. Counts marked "about" are guesses until the work is done.
 
 ## Hidden things that sound indoors
 
-Dell never leaves the cab, so each needs a spot you can hover beside. You asked for these to wait until their districts are built. This keeps to that, and only chooses the spots early.
+Dell never leaves the cab, so each needs a spot you can hover beside. You asked for these to wait until their districts are built. This keeps to that. **You agreed all eight new spots,** so only moving them is left.
 
 | Step | Who | Done when |
 |---|---|---|
-| **1. Choose the eight spots** | You, from the table below | Each is marked good or changed |
+| **1. Choose the eight spots** | You | Done. They are in the table below |
 | **2. Leave the map alone** until its district is being built | Everyone | |
 | **3. Move each one with its district** | Codex, in step 3.5 | A cab can hover within 6 m and collect it |
 | **4. Correct its name and floor** in the same commit | Codex | `check_map.py` passes, and the district sheet says the same |
 
-| Now | Suggested spot | What, and when it appears |
+| On the map now | New spot, agreed | What, and when it appears |
 |---|---|---|
 | **In the ticket office drawer** | Asleep on the ticket office window ledge | Cat, Tramway Cross. After mission 1 |
 | **Behind the Golden Door** | On the ledge above the Golden Door | Dog, Ledger Row. After mission 2 |

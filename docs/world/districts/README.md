@@ -58,5 +58,5 @@ And these are for whoever builds them:
 ## What still needs work
 
 - **Things bunch up near the middle of each district.** The outer parts are emptier. That is good for speed, but may feel bare, so look at it once it can be flown.
-- **Some older hidden things sound as if they are indoors:** the ticket office drawer, behind the Golden Door, the security desk, Varga's old desk, the Test control room, the Scheduling office, the Accounts chair and the Safety office. Each needs a window, a balcony or a new place, when its district is built and not before. Suggested spots are in the [plan](../../overview/four-later-items.md#hidden-things-that-sound-indoors).
+- **Some older hidden things sound as if they are indoors:** the ticket office drawer, behind the Golden Door, the security desk, Varga's old desk, the Test control room, the Scheduling office, the Accounts chair and the Safety office. Each moves to a window, a ledge or a yard when its district is built, and not before. The agreed spots are in the [plan](../../overview/four-later-items.md#hidden-things-that-sound-indoors).
 - **Everyday city between districts** has streets passing through, but no landmarks yet.

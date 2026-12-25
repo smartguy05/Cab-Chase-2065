@@ -40,7 +40,8 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ### Put together and test
 
-- [ ] **You now, Codex in step 3.5:** new spots for the eight [hidden things that sound indoors](four-later-items.md#hidden-things-that-sound-indoors). All are in Act 1's layers, and three can be found in Act 1.
+- [x] **You:** agree new spots for the eight [hidden things that sound indoors](four-later-items.md#hidden-things-that-sound-indoors).
+- [ ] **Codex, in step 3.5:** move each of the eight to its agreed spot as its district is built. Three can be found in Act 1. *Done when a cab can hover beside each one and collect it.*
 - [ ] Phase 3, steps 3.1 to 3.5, and phase 4, checks 4.1 to 4.6.
 - [ ] **You:** settle what only playing can: the three points in [Act 1](../story/missions/act-1.md#still-to-decide-by-playing).
 - [ ] **You:** can a new player finish mission 1 with the prompts on, and mission 4 with them off?
