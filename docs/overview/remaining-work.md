@@ -9,7 +9,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 1. **You:** the engine test, step 2.0. Everything in the game waits for it.
 2. **You:** mark the screen text and prompts on their review page.
 3. **You:** read Act 1 aloud, one mission at a sitting.
-4. **Cloud:** the picture lists for Acts 3 and 4. The full plan for these and three other items is in [four later items](four-later-items.md).
+4. **You:** mark the story pictures for Acts 3 and 4 on their review page. The plan for these and three other items is in [four later items](four-later-items.md).
 
 ## Milestone 1: Act 1
 
@@ -58,7 +58,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ### Words and pictures
 
-- [ ] **Cloud, then you:** [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4, eleven sets. Can start now.
+- [ ] **You:** review the [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4. All eleven sets are written.
 - [ ] **Cloud:** goals, mission cards, failure words, quirks and favours for missions 5 to 18, the other five lessons, races and allies, in `content/text.csv`. Prompts are already written. Tick's failure lines need gentler versions around missions 13 and 14.
 - [ ] **You:** read Acts 2, 3 and 4 aloud. Only Roe's offer has been.
 

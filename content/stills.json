@@ -1,0 +1,652 @@
+{
+ "version": 1,
+ "note": "Story pictures. Each set belongs to a mission step, or plays after the mission. Every line of that scene is under one picture, in order. hold_s is how long a picture stays with no line, or after its last one. Rules are in docs/story/story-pictures.md.",
+ "sets": [
+  {
+   "id": "S01_hired",
+   "title": "Hired",
+   "place": "Last Call Cabs, evening",
+   "pictures": [
+    {
+     "name": "The licence",
+     "shows": "A tram licence on a desk, stamped CANCELLED. The photo is hidden by Nana's thumb.",
+     "camera": "Slow push in",
+     "lines": [
+      "M01_NANA_001"
+     ],
+     "words": [
+      "CANCELLED"
+     ],
+     "dell": "hidden"
+    },
+    {
+     "name": "Dell at the window",
+     "shows": "Dell from behind in the office chair, hat in hand. The window is full of lights fading down into fog, with no ground to be seen.",
+     "camera": "Slow drift to the window",
+     "lines": [
+      "M01_DELL_001",
+      "M01_NANA_008"
+     ],
+     "dell": "back",
+     "each_look": true
+    },
+    {
+     "name": "Nana's desk",
+     "shows": "Nana across the desk, filling in the wrong name on a form. Behind her, a wall of keys and one empty hook. It is dusty, and its label is worn off: that key went long ago. She takes the cab's key from her desk drawer.",
+     "camera": "Slow pull back",
+     "lines": [
+      "M01_DELL_007",
+      "M01_NANA_002"
+     ]
+    },
+    {
+     "name": "The key",
+     "shows": "The key dropping into Dell's open, gloved hand. Beyond it, the Hackney, with Ozzie's boots sticking out from under it.",
+     "camera": "Still. Only the key swings",
+     "lines": [],
+     "hold_s": 3,
+     "dell": "hands",
+     "note": "Tick switches on with a small, unhappy chime."
+    }
+   ]
+  },
+  {
+   "id": "S07_fitting",
+   "title": "Gerald",
+   "place": "The garage at Last Call",
+   "pictures": [
+    {
+     "name": "Under the cab",
+     "shows": "Ozzie under the cab with Gerald, the new lift unit.",
+     "camera": "Slow push in",
+     "lines": [
+      "M07_OZZIE_001",
+      "M07_DELL_001",
+      "M07_OZZIE_002",
+      "M07_DELL_002",
+      "M07_OZZIE_003"
+     ]
+    },
+    {
+     "name": "The doorway",
+     "shows": "Nana in the doorway, with the light behind her.",
+     "camera": "Still",
+     "lines": [
+      "M07_NANA_001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S09_regulars",
+   "title": "The regulars",
+   "place": "All over the city",
+   "pictures": [
+    {
+     "name": "Famous",
+     "shows": "The cab on every billboard.",
+     "camera": "Slow pull back",
+     "lines": [
+      "M09_UNCLE_BAO_004"
+     ]
+    },
+    {
+     "name": "Playing cabs",
+     "shows": "Children playing cabs.",
+     "camera": "Slow drift along the street",
+     "lines": [],
+     "carries_on": true,
+     "note": "Uncle Bao's line is still going."
+    },
+    {
+     "name": "The takings",
+     "shows": "Nana counting money, not smiling.",
+     "camera": "Slow push in",
+     "lines": [
+      "M09_NANA_003",
+      "M09_DELL_008",
+      "M09_NANA_004"
+     ]
+    },
+    {
+     "name": "Somebody's bin",
+     "shows": "Ada emptying the bin in Roe's office, with Roe at the window, seen from behind.",
+     "camera": "Slow drift from him to her",
+     "lines": [],
+     "hold_s": 4,
+     "note": "Nobody names Ada or Roe. Players should know her face again in mission 12."
+    },
+    {
+     "name": "The advert",
+     "shows": "The Ascendant advert. Only the top of the city is coloured in.",
+     "camera": "Slow drift down, out of the colour",
+     "lines": [
+      "M09_AD_ASCENDANT_001"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S14_fifteen_minutes",
+   "title": "Fifteen minutes",
+   "place": "Last Call Cabs, before dawn, rain",
+   "pictures": [
+    {
+     "name": "The telephone",
+     "shows": "The old telephone on Nana's desk, with the receiver lifted out of the picture. One lamp is on. Rain runs down the window behind it.",
+     "camera": "Slow push in, until the click",
+     "lines": [
+      "M14_VARGA_001"
+     ],
+     "note": "Nothing may hint at who is calling. No hat, no badge and no police light in the window."
+    },
+    {
+     "name": "Everything",
+     "shows": "Ozzie with one arm in his coat and the other already full of parts. Behind him the cabs stand nose to tail with their lamps on. Nana's hand is still on the receiver, at the edge.",
+     "camera": "Quick drift from her hand to Ozzie. The only fast one in the set",
+     "lines": [
+      "M14_NANA_001",
+      "M14_OZZIE_001"
+     ]
+    },
+    {
+     "name": "The wall of keys",
+     "shows": "Nana from behind, small in front of the whole wall of keys. She is reaching for one of them. The dusty empty hook is there, off to one side.",
+     "camera": "Slow pull back",
+     "lines": [
+      "M14_NANA_002"
+     ],
+     "hold_s": 2,
+     "note": "She takes only one. Which one it is stays out of sight."
+    }
+   ]
+  },
+  {
+   "id": "S14_lowtide",
+   "title": "The Lowtide",
+   "place": "Noodle Heights, then the Sump",
+   "pictures": [
+    {
+     "name": "Somebody has left us some soup",
+     "shows": "The dark noodle shop, seen from the floor. Police boots, and torches pointing everywhere. On the counter are a pan with the steam still rising, a ladle, and a neat row of clean bowls.",
+     "camera": "Slow drift from the boots up to the pan",
+     "lines": [
+      "M14_FOREMAN_003"
+     ]
+    },
+    {
+     "name": "LAST ALL",
+     "shows": "Ozzie's van beside black water, so full that the doors will not shut. The roof sign is tied across the back, still lit: LAST ALL. One small lamp hangs from a post.",
+     "camera": "Slow pull back into the smog",
+     "lines": [
+      "M14_OZZIE_003"
+     ],
+     "words": [
+      "LAST ALL"
+     ]
+    },
+    {
+     "name": "By the water",
+     "shows": "Nana at the edge of the water, with her back half turned. One hand is shut tight round a key. She looks smaller than she did behind the desk.",
+     "camera": "Still",
+     "lines": [
+      "M14_NANA_024"
+     ]
+    },
+    {
+     "name": "Two hooks",
+     "shows": "The wall of keys again, in an empty office, by the light from the street. Two hooks have nothing on them. One is thick with dust. The other is clean.",
+     "camera": "Still. Then the light from the street goes out",
+     "lines": [],
+     "hold_s": 5,
+     "note": "The end of Act 3. Neither hook has a number that can be read."
+    }
+   ]
+  },
+  {
+   "id": "S15_sorrel",
+   "title": "A jar of coins",
+   "place": "The Lowtide dock",
+   "pictures": [
+    {
+     "name": "Out of breath",
+     "shows": "Dr. Sorrel coming out of the smog into the light of Ozzie's one lamp, with a big glass jar of coins under her arm. At the edge, the open door of a cab.",
+     "camera": "Slow push in",
+     "lines": [
+      "M15_DR_SORREL_001"
+     ]
+    },
+    {
+     "name": "Side by side",
+     "shows": "The two of them leaning on the rail, looking out at the water and not at each other. There is a space between them, wide enough for somebody else.",
+     "camera": "Very slow drift along the water",
+     "lines": [
+      "M15_DELL_001",
+      "M15_DR_SORREL_002",
+      "M15_DELL_002",
+      "M15_DR_SORREL_003"
+     ],
+     "dell": "far"
+    },
+    {
+     "name": "The jar",
+     "shows": "Her hands putting the jar into Dell's. The lamp shines through it. Every coin in it is a small one.",
+     "camera": "Slow push in, to the coins",
+     "lines": [
+      "M15_DR_SORREL_004"
+     ],
+     "dell": "hands"
+    }
+   ]
+  },
+  {
+   "id": "S15_chandelier",
+   "title": "The sideways chandelier",
+   "place": "The Refuge, in the Slant, night",
+   "pictures": [
+    {
+     "name": "Her week",
+     "shows": "The ballroom at thirty degrees, with people asleep in rows of beds propped level on books. The chandelier hangs sideways above them, and the tomato plant stands in the best of its light.",
+     "camera": "Slow drift down, from the chandelier to the plant",
+     "lines": [],
+     "hold_s": 4,
+     "note": "The light dips once, and comes back."
+    },
+    {
+     "name": "Awake",
+     "shows": "Hask on his back in a narrow bed, wide awake. The next bed is only a shape under a blanket, and a hand.",
+     "camera": "Slow push in, to his face",
+     "lines": [
+      "M15_HASK_020",
+      "M15_REFUGE_LADY_003"
+     ],
+     "note": "He looks like somebody hearing something for the first time. He is not crying."
+    }
+   ]
+  },
+  {
+   "id": "S16_call",
+   "title": "I should like a cab",
+   "place": "The Lowtide dock, then the police pound",
+   "pictures": [
+    {
+     "name": "The lamp-radio",
+     "shows": "The lamp-radio on an upturned crate, lit up. Nana's hand has stopped in the air just above it.",
+     "camera": "Slow push in",
+     "lines": [
+      "M16_VARGA_001",
+      "M16_NANA_001"
+     ]
+    },
+    {
+     "name": "The pencil",
+     "shows": "Nana close up, lit from underneath by the radio. Her eyes are on it, and nowhere else. Her other hand has found a pencil.",
+     "camera": "Still",
+     "lines": [
+      "M16_VARGA_002",
+      "M16_NANA_002"
+     ]
+    },
+    {
+     "name": "Locked out",
+     "shows": "The police pound, in fog. Varga stands beside her own car, with a call box in one hand and a plain metal box under her arm. The car is shut tight. All its lights are on, and there is nobody in it.",
+     "camera": "Slow pull back, past the car",
+     "lines": [
+      "M16_VARGA_003"
+     ],
+     "note": "The first time we see who made the call. Nana has already said so, so the picture never tells it first."
+    }
+   ]
+  },
+  {
+   "id": "S16_hat",
+   "title": "The hat",
+   "place": "The Line 9 memorial, first light",
+   "pictures": [
+    {
+     "name": "On the wall",
+     "shows": "Varga's hat on the memorial wall, between two lamps. She is behind it, out of focus, with a folded paper going into her coat.",
+     "camera": "Slow drift along the lamps to the hat",
+     "lines": [
+      "M16_VARGA_024"
+     ]
+    },
+    {
+     "name": "Listening",
+     "shows": "Varga on the low wall beside somebody in a work coat, who is talking. Her notebook is shut on her knee. Other people are lighting lamps, and nobody is making room for her or moving away.",
+     "camera": "Still",
+     "lines": [],
+     "hold_s": 4,
+     "note": "We never hear what is said, or learn who it is."
+    },
+    {
+     "name": "The exact amount",
+     "shows": "Varga's hands counting money into Dell's glove, one coin at a time.",
+     "camera": "Slow push in",
+     "lines": [
+      "M16_VARGA_025"
+     ],
+     "dell": "hands"
+    }
+   ]
+  },
+  {
+   "id": "S17_table",
+   "title": "Ada's table",
+   "place": "The Chapel of Calm, morning",
+   "pictures": [
+    {
+     "name": "Sit down, all of you",
+     "shows": "A very big table, covered from edge to edge in strips of paper taped side by side. Ada stands at the far end in her work coat. Everybody you could choose as an ally is finding a chair.",
+     "camera": "Slow drift down the whole table to Ada",
+     "lines": [
+      "M17_ADA_001"
+     ],
+     "note": "The Twins count as one choice and need two chairs. Do not favour anybody."
+    },
+    {
+     "name": "A jigsaw",
+     "shows": "Ada's hands smoothing down a piece of tape. The strips under them have come together into a drawing of the grid.",
+     "camera": "Slow push in",
+     "lines": [
+      "M17_ADA_002",
+      "M17_ADA_003"
+     ]
+    },
+    {
+     "name": "From the water",
+     "shows": "Hask on a crate by dark water, with the lamp-radio in his lap and the tomato plant beside him. He is working something out on his fingers.",
+     "camera": "Slow push in, stopping before the second line",
+     "lines": [
+      "M17_HASK_001",
+      "M17_HASK_002"
+     ]
+    },
+    {
+     "name": "One notes things",
+     "shows": "Pell at the table, in the good suit he ran away in. He is looking at his own hands. Father Grin has put a cup of tea in front of him.",
+     "camera": "Still",
+     "lines": [
+      "M17_PELL_001",
+      "M17_PELL_002"
+     ]
+    },
+    {
+     "name": "Fourteen minutes past",
+     "shows": "Ada's finger on one line of the plan. Everybody has leaned in to see it. Nobody has sat back.",
+     "camera": "Slow pull back from her finger",
+     "lines": [
+      "M17_ADA_004",
+      "M17_HASK_003"
+     ],
+     "hold_s": 4,
+     "note": "Nobody speaks after this. No clock in the picture."
+    }
+   ]
+  },
+  {
+   "id": "S17_nine_forty",
+   "title": "The staff stairs",
+   "place": "Pell's house, floor 940",
+   "pictures": [
+    {
+     "name": "The drawing",
+     "shows": "A child's drawing in a small hand. There are two people in crayon. One is enormous and smiling. The other is about as tall as his knee.",
+     "camera": "Still",
+     "lines": [
+      "M17_PELL_CHILD_002"
+     ]
+    },
+    {
+     "name": "I see that he is",
+     "shows": "Pell on a bare step in his borrowed coat, holding the drawing with both hands. The children are on the step above, looking over his shoulder. Bram is at the top, keeping an ear to the door.",
+     "camera": "Slow push in to Pell",
+     "lines": [
+      "M17_PELL_008"
+     ],
+     "hold_s": 2,
+     "note": "Bram is listening for the police. He has not noticed what is being said."
+    },
+    {
+     "name": "An empty bag",
+     "shows": "Ada at a plain grey door, with an empty bin bag folded over her arm. Through the gap behind her is one bright strip of the Halo.",
+     "camera": "Still. The door shuts behind her",
+     "lines": [
+      "M17_ADA_007"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S18_dock",
+   "title": "The dock",
+   "place": "The Lowtide dock, evening",
+   "pictures": [
+    {
+     "name": "The key",
+     "shows": "The key from Nana's hand going into Dell's, over dark water. She has not quite let go.",
+     "camera": "Slow push in",
+     "lines": [
+      "M18_NANA_001"
+     ],
+     "dell": "hands"
+    },
+    {
+     "name": "Gerald",
+     "shows": "Gerald, shining, under the dirty edge of a cab. Ozzie is wiping his hands on a cloth that is worse than they are, and looking at the water.",
+     "camera": "Slow drift from Gerald up to Ozzie",
+     "lines": [
+      "M18_OZZIE_001"
+     ]
+    },
+    {
+     "name": "The tin",
+     "shows": "An old biscuit tin held out in both of Nana's hands, with the lid off. The money inside is still in the paper band it came in.",
+     "camera": "Still",
+     "lines": [
+      "M18_DELL_022",
+      "M18_NANA_008"
+     ],
+     "note": "The tin is plain. It is not the tin that Marguerite uses."
+    },
+    {
+     "name": "Up",
+     "shows": "The dashboard, with Tick lit up in the middle, and a glove on the wheel. Through the windscreen there is nothing but smog, with one faint light a very long way above.",
+     "camera": "Slow tilt, up to the light. Cut on the word",
+     "lines": [
+      "M18_TICK_001",
+      "M18_DELL_001"
+     ],
+     "dell": "hands"
+    }
+   ]
+  },
+  {
+   "id": "S18_names",
+   "title": "The names",
+   "place": "The broadcast ending: the Halo, the memorial, the depot",
+   "pictures": [
+    {
+     "name": "Two chairs",
+     "shows": "Roe's terrace, dark. Roe is in one chair, holding out an empty glass towards the other one, where nobody is sitting. Posy is in the doorway with her coat on. Far below them, every window in the city is lit.",
+     "camera": "Still",
+     "lines": [
+      "M18_ROE_025",
+      "M18_POSY_003"
+     ]
+    },
+    {
+     "name": "One bag each",
+     "shows": "The staff stairs, seen from below. People in very good clothes are coming down in single file, with one bag each, and none of them know where to look. Posy is holding the door.",
+     "camera": "Slow drift down with them",
+     "lines": [
+      "M18_POSY_002"
+     ],
+     "note": "Nobody is jeering, and nobody is being punished. They are only walking downstairs."
+    },
+    {
+     "name": "Row one",
+     "shows": "The memorial, at night. Dell's hat is on the wall beside the first lamp, with a gloved hand next to it. There is no paper. Behind them, the whole street is full of people standing still.",
+     "camera": "Slow drift away along the lamps",
+     "lines": [
+      "M18_DELL_015"
+     ],
+     "dell": "hands",
+     "note": "The names fade under the music, and the lamps go on."
+    },
+    {
+     "name": "Row six",
+     "shows": "Much later. The lamps have burnt low. Benny is standing at the wall in both his coats, close beside the edge of a sleeve, and looking at one lamp.",
+     "camera": "Very slow push in to the lamp",
+     "lines": [
+      "M18_DELL_016"
+     ],
+     "hold_s": 3,
+     "dell": "hands",
+     "note": "He has no line, and he does not look round."
+    },
+    {
+     "name": "In person",
+     "shows": "A woman at the front of the crowd whom we have never seen, holding a long list, folded many times. Nobody behind her has left.",
+     "camera": "Slow pull back over the crowd",
+     "lines": [
+      "M18_UNDERSTORY_HOST_002"
+     ],
+     "note": "The host of Radio Understory. Nobody says her name."
+    },
+    {
+     "name": "All the way down",
+     "shows": "The long stairs from the memorial to the Shade, before dawn. There is a new lamp on every step, down and down, until they are too small to see.",
+     "camera": "Slow drift down the stairs",
+     "lines": [],
+     "hold_s": 5,
+     "note": "The names on her list. Never count or caption them."
+    },
+    {
+     "name": "Let them finish",
+     "shows": "Dawn, with police lights turning on the wet stones. Varga stands across the street with her hat in her hand and her back to us. A line of officers is waiting for her to speak. Somebody at the wall is still reading.",
+     "camera": "Still. The picture fades before she stops",
+     "lines": [
+      "M18_VARGA_003",
+      "M18_VARGA_004"
+     ],
+     "note": "No smile, no wink and no look over her shoulder. Nobody explains it."
+    },
+    {
+     "name": "Nobody there",
+     "shows": "The same view. Varga has turned round. Where the hat was on the wall there is only a lamp.",
+     "camera": "Still",
+     "lines": [],
+     "hold_s": 3
+    },
+    {
+     "name": "Sunlight",
+     "shows": "The tomato plant on a balcony rail, in real sunlight. It has one green tomato.",
+     "camera": "Slow push in",
+     "lines": [],
+     "hold_s": 4
+    },
+    {
+     "name": "The pegs",
+     "shows": "A row of pegs at the tram depot, with one old cap that nobody has moved. The Tramline host stands beside it, holding a letter that has been opened and folded again.",
+     "camera": "Slow push in to the cap",
+     "lines": [
+      "M18_TRAMLINE_HOST_003"
+     ],
+     "note": "We see the host from the side. They are looking at the cap, and not at Dell."
+    },
+    {
+     "name": "The first tram",
+     "shows": "Morning. The first tram is pulling out of the depot with somebody else at the front. Small in the corner are a hat and a turned-up collar, watching it go.",
+     "camera": "Still, until the tram has gone",
+     "lines": [
+      "M18_DELL_017"
+     ],
+     "hold_s": 3,
+     "dell": "far"
+    }
+   ]
+  },
+  {
+   "id": "S18_tram",
+   "title": "The same table",
+   "place": "The quiet ending: the Chapel, the shelter, the Halo, the depot",
+   "pictures": [
+    {
+     "name": "Benny first",
+     "shows": "The big table again, bare now, with the strips swept into a pile. All of the faces are round it. Benny is the only one looking down, in the middle of a nod.",
+     "camera": "Slow drift from face to face",
+     "lines": [
+      "M18_DELL_018"
+     ],
+     "same_view_as": "S17_table_1"
+    },
+    {
+     "name": "Then Wren",
+     "shows": "Wren alone in the picture, looking straight at us. Everyone else at the table is looking at the wood.",
+     "camera": "Still, until she nods",
+     "lines": [
+      "M18_WREN_004"
+     ],
+     "hold_s": 2
+    },
+    {
+     "name": "Number 73",
+     "shows": "Paper burning in a metal bin. Above it, Varga is putting a key into Nana's hand. The control box is behind them, with a new seal on it.",
+     "camera": "Slow drift from the fire to the key",
+     "lines": [
+      "M18_VARGA_005"
+     ]
+    },
+    {
+     "name": "These, too",
+     "shows": "A gloved hand holding twenty old papers over the same bin. The top one has already caught.",
+     "camera": "Slow push in",
+     "lines": [
+      "M18_DELL_024"
+     ],
+     "dell": "hands",
+     "only_if": "records_20"
+    },
+    {
+     "name": "A small plaque",
+     "shows": "The shelter wall in the Shade, in daylight. There is a small, new, very shiny plaque on it, held by four screws. People are walking past.",
+     "camera": "Still",
+     "lines": [],
+     "hold_s": 4,
+     "words": [
+      "There was a fault."
+     ]
+    },
+    {
+     "name": "Mr. Roe's bins",
+     "shows": "Roe at his desk, writing, with his head down. Ada is beside him with his bin in her hands. She is looking at him.",
+     "camera": "Still",
+     "lines": [
+      "M18_ROE_022",
+      "M18_ADA_002"
+     ],
+     "hold_s": 2
+    },
+    {
+     "name": "Under the lamp",
+     "shows": "The tomato plant on its crate by the dark water, under its lamp. It has one green tomato.",
+     "camera": "Slow push in",
+     "lines": [],
+     "hold_s": 4,
+     "same_view_as": "S18_names_9"
+    },
+    {
+     "name": "The cap",
+     "shows": "The row of pegs at the tram depot. A gloved hand is lifting the old cap off.",
+     "camera": "Still. Cut as it leaves the peg",
+     "lines": [],
+     "hold_s": 3,
+     "dell": "hands",
+     "same_view_as": "S18_names_10",
+     "note": "Straight into flying the first tram."
+    }
+   ]
+  }
+ ]
+}

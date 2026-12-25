@@ -57,6 +57,7 @@ The whole spec for Cab Chase 2165, in folders by subject. This page tells you wh
 | [Act 2 script](story/act-2-script.md) | How the Act 2 people talk, clues, lessons and records |
 | [Act 3 script](story/act-3-script.md) | How the Act 3 people talk, clues, a lesson and records |
 | [Act 4 script](story/act-4-script.md) | How Roe and Hask talk, lines that come back, the read-aloud test, and what finding all 20 records adds |
+| [Story pictures](story/story-pictures.md) | Rules for every still picture, and where the lists are |
 | [Side jobs](story/side-jobs.md) | Job templates, cargo and pay |
 | [Act 1 script](story/act-1-script/README.md) | Radio, Tick, passenger and GPS lines, one page each |
 

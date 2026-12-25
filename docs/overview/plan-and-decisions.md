@@ -99,6 +99,7 @@
 | D94 | Do ordinary passengers wait in the Sump? | Not until the ending. Then [one person does](../world/districts/sump.md#who-waits-here), at a bus stop |
 | D95 | Does the game say which mission is the last? | Yes, in one plain line on mission 18's card, with the number of records found |
 | D96 | How does the game teach you? | People say why. One short [prompt](../gameplay/screens.md#prompts) says how, once, and goes when you have done it. First draft, not yet agreed |
+| D97 | How are Dell and the cab shown in story pictures? | Dell by [hands, or far off in a hat and collar](../story/story-pictures.md), so one picture suits every look. The cab only in part, because players fly different ones. First draft, not yet agreed |
 
 Also settled:
 

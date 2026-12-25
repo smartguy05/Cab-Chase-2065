@@ -91,6 +91,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `content/map/freight_ways.json` | [Freight ways](../world/city-map.md#freight-ways): loops for giants. The GPS never uses them |
 | `content/map/mission_trips.json` | Provisional mission stops, only for checking the map |
 | `content/map/places.json` | Pickups, hiding places, cameras, gates, garages, hidden things |
+| `content/stills.json` | [Story pictures](../story/story-pictures.md): what each shows, how the camera moves, and which lines play over it |
 | `content/text.csv` | Every word on the screens: goals, menus, buttons, warnings. See [words on the screen](../gameplay/screens.md#words-on-the-screen) |
 | `content/prompts.json` | What the game teaches, and when. See [prompts](../gameplay/screens.md#prompts) |
 | `content/controls.csv` | Every action, with its default buttons |

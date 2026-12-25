@@ -330,6 +330,33 @@ numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():
     want.add(f'speaker:{v}'); n = n + numbers if v in GPS_VOICES else n * len(dell['voices']) if v == 'dell' else n
     need(any(f'speaker:{v}' in a['covers'].split() and int(a['count']) == n for a in assets), f'asset list: {v} should have {n} recordings')
+# Story pictures: every line of a scene sits under one picture, in order
+stills = load('stills.json')['sets']; SETS = {s['id']: s for s in stills}; shown = set()
+need(len(SETS) == len(stills), 'stills.json: repeated set')
+def pictures(m, i, lines):
+    shown.add(i)
+    need(i in SETS, f'{m}: stills.json has no set {i}')
+    if i in SETS:
+        P = SETS[i]['pictures']; need([x for p in P for x in p['lines']] == [l['id'] for l in lines], f'{i}: its lines are not the lines of the scene, in order')
+        by = {l['id']: l for l in lines}
+        for n, p in enumerate(P, 1):
+            for x in p['lines']: need(x not in by or (p['only_if'] in by[x]['trigger'].split(':') if 'only_if' in p else 'records_' not in by[x]['trigger']), f'{i}_{n}: only_if does not match {x}')
+for f in sorted((H / 'missions').glob('*.json')):
+    m = json.loads(f.read_text(encoding='utf-8')); L = rows(f"script/{m['id']}.csv"); a = m.get('after_stills')
+    for s in m['steps']:
+        if 'stills' in s: pictures(m['id'], s['stills'], [l for l in L if l['step'] == s['id']])
+    if isinstance(a, str): pictures(m['id'], a, [l for l in L if l['step'] == 'after'])
+    for end, i in (a.items() if isinstance(a, dict) else ()): pictures(m['id'], i, [l for l in L if l['step'] == 'after' and l['trigger'].split(':')[1:2] == [end]])
+need(shown == set(SETS), f'stills.json: no mission uses {sorted(set(SETS) - shown)}')
+frames = {f"{s['id']}_{n}" for s in stills for n in range(1, len(s['pictures']) + 1)}
+for s in stills:
+    for n, p in enumerate(s['pictures'], 1):
+        k = f"{s['id']}_{n}"; need(p['name'].strip() and p['camera'].strip() and 20 <= len(p['shows']) <= 330, f'{k}: no name or camera, or what it shows is missing or too long')
+        need(p['lines'] or p.get('hold_s') or p.get('carries_on') and n > 1, f'{k}: no line, and nothing says how long it stays'); need(0 < p.get('hold_s', 1) <= 6, f'{k}: stays too long')
+        need(p.get('dell') in (None, 'hidden', 'hands', 'far', 'back') and (p.get('dell') == 'back') == p.get('each_look', False), f"{k}: a picture of the back of Dell's head is made once for each look")
+        need(p.get('same_view_as', k) in frames, f'{k}: no picture called {p.get("same_view_as")}')
+        if s['id'][1:3] in ('01', '02', '03', '04'): want.add(f'still:{k}'); need(f'still:{k}' in covered, f'asset list: nothing covers still:{k}')
+print(f"{len(stills)} sets of story pictures, {len(frames)} pictures")
 # Words on the screen, and what the game teaches
 words, controls, guide = rows('text.csv'), {c['id']: c for c in rows('controls.csv')}, load('prompts.json')['prompts']
 W = {w['id']: w for w in words}; G = {p['id']: p for p in guide}

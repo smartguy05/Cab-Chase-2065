@@ -349,5 +349,4 @@ So the second change never punishes a player who is hiding in the Middles, where
 
 ## Still to write
 
-- **Two sets of story pictures,** both in mission 14.
 - **What the act needs made.** The [asset list](../../production/milestone-1-assets.md) covers Act 1 only.
