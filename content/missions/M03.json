@@ -36,7 +36,10 @@
     "snake": 1
    },
    "spawn_m": 250,
-   "checkpoint": true
+   "checkpoint": true,
+   "teaches": [
+    "hard_drop"
+   ]
   },
   {
    "id": "chase",
@@ -44,6 +47,10 @@
    "any_of": [
     "chute_07",
     "chute_06"
+   ],
+   "teaches": [
+    "drift",
+    "chute"
    ]
   },
   {

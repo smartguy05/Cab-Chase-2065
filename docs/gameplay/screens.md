@@ -30,6 +30,8 @@ Layout and behaviour for every screen. Final art comes later.
 | **Damage** | Outline of the cab with six areas | When damaged, or for 5 seconds after a hit |
 | **Accessories** | Icon, uses left, recharge | When fitted |
 | **Job offer card** | One line and the button to review it | For 30 seconds |
+| **Goal** | What to do now, in one line. | For 5 seconds when it changes, and always on the pause screen and the map |
+| **Prompt** | How to do something new. See [prompts](#prompts) | The first time it matters |
 | **Collision warning** | A mark at the edge of the screen, on the side of the danger. See [flight feel](flight-feel.md#collision-warning) | 1.5 seconds before a hit |
 | **Boxed-in ring** | Fills around the cab | When being caught |
 
@@ -44,7 +46,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Title** | Continue, new game, load, two players, settings, quit |
 | **Job offer** | World paused. Fare, quirk, pickup, drop-off, route on a small map, pay, expected police interest. Accept, decline, save for later |
 | **Job board** | Six offers, the story mission, sort by pay, faction or layer. Shows the favour you hold, a switch to use it, and which jobs it would not help. Mission 18's card says that it is the last one, and how many records you have found |
-| **City map** | One layer at a time, with a side view of the whole city. Markers, discovered shortcuts, hidden thing counts, garages |
+| **City map** | Opens the job board too, on its second tab, so you can look at jobs from anywhere. One layer at a time, with a side view of the whole city. Markers, discovered shortcuts, hidden thing counts, garages |
 | **Garage** | Turn the cab around with the right stick. Tabs for cabs, upgrades, accessories, paint, repair. Shows how a change affects stats before you buy |
 | **Results** | Pay broken down line by line, experience, reputation, retry |
 | **Failed** | Why it happened, in Tick's words. Checkpoint, restart, leave |
@@ -67,6 +69,26 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 - **If a saved look is missing,** such as one from a pack that was removed, the first look is used and the save keeps the old ID.
 - **Every player has their own.** In two-player modes each player picks a look on the setup screen, and it is not part of the story save.
 - All looks share one body, coat, hat and gloves, so story pictures need little extra work. Only picture 2 of the opening shows the back of Dell's head, so it is made once for each look.
+
+## Words on the screen
+
+First draft, not tested. Every menu, button, goal and warning for Act 1 is in `content/text.csv`, apart from place names, titles and achievements, which are with their own data. The default buttons are in `content/controls.csv`.
+
+- `{name}` and other words in brackets are filled in by the game. `{=costs.repaint}` is a number from `tuning.json`, so changing the number changes the words.
+- **Each mission step that you play has a goal.** During an event, the goal before it stays.
+- **Lines marked `tick`** appear on the meter when a job fails. They are read, not spoken. The spoken line for that failure still plays.
+- **`name_before`** in `places.json` keeps a name back. Marguerite's flat is "A flat in Noodle Heights" until mission 8.
+
+## Prompts
+
+First draft, not tested. Nana, Ozzie, Tick and the passengers explain *why*. A prompt only says *how*, in one line, with the player's own buttons in it. All of them are in `content/prompts.json`.
+
+- **They come up only when needed,** and only for a player who has not done that thing yet. Each goes as soon as it is done.
+- **One at a time,** half a second after anyone stops speaking, for up to 12 seconds. If it is not done, it comes back once, a minute later, and then no more.
+- **Never while you are hiding still,** unless the prompt is about hiding, and never during story pictures.
+- **Every prompt can be read again** in the pause menu, under "How to fly". They can be switched off in the settings.
+- **Each player has their own,** and the save remembers what they have done.
+- `teaches` in a mission step names the prompts for that step. A prompt with `when` can come up at any time. One with `only_if` also waits for that to happen.
 
 ## Rules for all screens
 

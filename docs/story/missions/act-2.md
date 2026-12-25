@@ -321,4 +321,5 @@ New in this act, and approved:
 ## Still to write
 
 - **What the act needs made.** The [asset list](../../production/milestone-1-assets.md) covers Act 1 only.
-- **Two sets of story pictures:** the fitting before mission 7, and the end of the act.
+
+Both sets of story pictures are described in the [Act 2 script](../act-2-script.md#story-pictures).

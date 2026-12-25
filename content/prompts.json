@@ -1,0 +1,304 @@
+{
+ "version": 1,
+ "note": "What the game teaches, in words. A prompt with `when` can come up at any time. The others are named by `teaches` in a mission step. {boost} and other actions are filled in from controls.csv with the player's own buttons, {=...} from tuning.json, and {step:...} from the mission step.",
+ "rules": {
+  "most_at_once": 1,
+  "wait_after_line_s": 0.5,
+  "shown_s": 12,
+  "gap_s": 6,
+  "again_after_s": 60,
+  "most_times": 2
+ },
+ "prompts": [
+  {
+   "id": "accelerate",
+   "text": "{accelerate} to go. {brake} to slow down.",
+   "done": "Reaches 60 km/h"
+  },
+  {
+   "id": "steer",
+   "text": "{steer} to steer.",
+   "done": "Turns 45 degrees"
+  },
+  {
+   "id": "climb",
+   "text": "{climb} to climb or dive.",
+   "done": "Changes height by 10 m"
+  },
+  {
+   "id": "gps",
+   "text": "Follow the line in the air. The strip beside the map shows your floor, and the one you want.",
+   "done": "Flies 300 m along the route"
+  },
+  {
+   "id": "lanes",
+   "text": "Stay between the lane lights. The cab holds the lane for you until you steer out.",
+   "done": "Stays in a lane for 10 seconds"
+  },
+  {
+   "id": "hover",
+   "text": "{brake} until you stop beside them. They'll get in by themselves.",
+   "done": "Somebody gets in"
+  },
+  {
+   "id": "heat",
+   "text": "If the police see you fly badly, Heat goes up. Fly nicely and it comes down.",
+   "done": "Heat falls"
+  },
+  {
+   "id": "boost",
+   "text": "{boost} for a burst of speed.",
+   "done": "Boosts"
+  },
+  {
+   "id": "break_sight",
+   "text": "Get something big between you and the police for {=escape.unseen_s} seconds.",
+   "done": "The chase becomes a search"
+  },
+  {
+   "id": "hiding",
+   "text": "Now find somewhere to hide until they give up.",
+   "done": "Enters a hiding place"
+  },
+  {
+   "id": "id",
+   "text": "The poster shows how well the police know your passenger. Blurred is good.",
+   "done": "10 seconds have passed"
+  },
+  {
+   "id": "cover",
+   "text": "Keep a truck between you and the scanner, and it can't see in.",
+   "done": "Passes a gate"
+  },
+  {
+   "id": "police_check",
+   "text": "They want you to stop. Hover for {=id.check.wait_s} seconds, or run and be chased.",
+   "done": "Stops or runs",
+   "only_if": "told_to_stop"
+  },
+  {
+   "id": "keep_away",
+   "text": "Don't run. Just stay more than {step:beyond_m} metres from the patrol.",
+   "done": "Loses the patrol"
+  },
+  {
+   "id": "hard_drop",
+   "text": "{hard_drop} to fall out of sight. Passengers don't enjoy it.",
+   "done": "Uses a hard drop"
+  },
+  {
+   "id": "drift",
+   "text": "{drift} while you turn, for the tightest corners. The fast one can't follow.",
+   "done": "Drifts through 45 degrees"
+  },
+  {
+   "id": "chute",
+   "text": "Dive into a rubbish chute. Look for one under the market.",
+   "done": "Enters a chute"
+  },
+  {
+   "id": "going_dark",
+   "text": "{go_dark} to switch everything off. You glide, and you're much harder to see.",
+   "done": "Goes dark"
+  },
+  {
+   "id": "crowds",
+   "text": "Drop into the crowd slowly, with everything off. Nobody will point.",
+   "done": "Hides in a crowd"
+  },
+  {
+   "id": "weight",
+   "text": "You're heavy now. You climb slowly and turn wide, and you push harder.",
+   "done": "Climbs 30 m"
+  },
+  {
+   "id": "alleys",
+   "text": "Turn into the alleys. The fast one is clumsy in there.",
+   "done": "Enters an alley"
+  },
+  {
+   "id": "assist",
+   "text": "{assist} to ask your passenger for help. It works once.",
+   "done": "Uses it"
+  },
+  {
+   "id": "look",
+   "text": "{look} to look around.",
+   "done": "Looks around",
+   "when": "first_flight"
+  },
+  {
+   "id": "collision",
+   "text": "The mark at the edge shows where you're about to hit something.",
+   "done": "5 seconds have passed",
+   "when": "first_collision_warning"
+  },
+  {
+   "id": "tuck",
+   "text": "Line up with the gap. The cab tips onto its side by itself.",
+   "done": "Goes through",
+   "when": "first_narrow_gap"
+  },
+  {
+   "id": "look_behind",
+   "text": "{look_behind} to see who's behind you.",
+   "done": "Looks behind",
+   "when": "second_chase"
+  },
+  {
+   "id": "boxed_in",
+   "text": "You're boxed in. Get out before the ring fills!",
+   "done": "Breaks free",
+   "when": "first_boxed_in"
+  },
+  {
+   "id": "low_mood",
+   "text": "Your passenger has nearly had enough. Fly gently, or they'll get out.",
+   "done": "Mood goes up",
+   "when": "first_low_mood"
+  },
+  {
+   "id": "made",
+   "text": "They know who's in the back now. A respray booth would blur the poster again.",
+   "done": "Uses a respray booth",
+   "when": "first_made"
+  },
+  {
+   "id": "steam",
+   "text": "Steam hides you, and slowly eats the cab. Don't stay long.",
+   "done": "Leaves the steam",
+   "when": "first_steam_vent"
+  },
+  {
+   "id": "damage",
+   "text": "Your cab's in a bad way. Ozzie can mend it at the garage.",
+   "done": "Repairs the cab",
+   "when": "first_health_below_50"
+  },
+  {
+   "id": "burned",
+   "text": "The police know this cab now. New paint will fix that.",
+   "done": "Repaints the cab",
+   "when": "first_burned"
+  },
+  {
+   "id": "headlights",
+   "text": "{headlights} for your headlights. With them off you're harder to see, and in a lane it's an offence.",
+   "done": "Switches the lights",
+   "when": "first_dark_above_shade"
+  },
+  {
+   "id": "free_flight",
+   "text": "{roof_light} to go off duty and just fly. Do it again when you want work.",
+   "done": "Switches the roof light",
+   "when": "first_mission_done"
+  },
+  {
+   "id": "job_offer",
+   "text": "{assist} to read the job. Everything stops while you look.",
+   "done": "Reads an offer",
+   "when": "first_offer"
+  },
+  {
+   "id": "job_board",
+   "text": "{city_map} to see the map and all your jobs. The next story mission waits there too.",
+   "done": "Opens the job board",
+   "when": "first_offer_missed_or_120_s_free"
+  },
+  {
+   "id": "ordinary",
+   "text": "Somebody wants a cab. Stop beside them if you like.",
+   "done": "Picks somebody up, or flies past",
+   "when": "first_ordinary_passenger"
+  },
+  {
+   "id": "radio",
+   "text": "{radio} to change the station.",
+   "done": "Changes station",
+   "when": "free_flight_60_s"
+  },
+  {
+   "id": "hidden",
+   "text": "Something's hidden near here. Listen, and look for a glint.",
+   "done": "Finds it, or leaves",
+   "when": "first_hidden_thing_near"
+  },
+  {
+   "id": "cat",
+   "text": "Hover gently, and it'll jump in.",
+   "done": "The cat jumps in",
+   "when": "first_cat_near"
+  },
+  {
+   "id": "accessory",
+   "text": "{accessory_1} to use your {name}.",
+   "done": "Uses it",
+   "when": "first_active_accessory"
+  },
+  {
+   "id": "metal",
+   "text": "Metal sticks to you near other vehicles, and slows you down. Keep your distance.",
+   "done": "Flies 15 seconds without picking any up"
+  },
+  {
+   "id": "freight_lifts",
+   "text": "Fly into the freight lift. When the doors shut, you're hidden.",
+   "done": "Rides a freight lift"
+  },
+  {
+   "id": "shake_meter",
+   "text": "Crashes, drops, drifting and boosting all fill the shake bar. If it gets to the top, it goes off.",
+   "done": "15 seconds have passed"
+  },
+  {
+   "id": "overflow",
+   "text": "Fly behind the falling water. Nothing can scan you there.",
+   "done": "Enters the Overflow"
+  },
+  {
+   "id": "smog",
+   "text": "You can't see far down here, and the cab gets sluggish. Slow down and follow the lights.",
+   "done": "Flies 300 m in smog"
+  },
+  {
+   "id": "dead_zones",
+   "text": "Where the drops fall, there's hardly any lift. Cross quickly, or fly over.",
+   "done": "Crosses one"
+  },
+  {
+   "id": "any_order",
+   "text": "Make the stops in any order you like.",
+   "done": "Reaches the first stop"
+  },
+  {
+   "id": "the_drop",
+   "text": "Go through every lit ring. If you miss one, it waits for you.",
+   "done": "Passes 3 rings"
+  },
+  {
+   "id": "smog_banks",
+   "text": "The smog's thicker in places. Get right inside and stay there.",
+   "done": "Hides in one"
+  },
+  {
+   "id": "steady_work",
+   "text": "Fly slowly and gently near the target until the bar is full. It never empties.",
+   "done": "Fills the bar"
+  },
+  {
+   "id": "changing_destination",
+   "text": "There's a new destination. The line has already moved.",
+   "done": "Flies 300 m along the route"
+  },
+  {
+   "id": "gate_nine",
+   "text": "You have a pass. Stop, and they'll wave you through.",
+   "done": "Is waved through"
+  },
+  {
+   "id": "blackout",
+   "text": "No police tonight, and hardly any lift. When the hum drops, get ready to fall.",
+   "done": "The lift comes back"
+  }
+ ]
+}

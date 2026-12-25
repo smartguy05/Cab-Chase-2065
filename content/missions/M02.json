@@ -71,7 +71,10 @@
    "type": "lose_tail",
    "beyond_m": 60,
    "seconds": 20,
-   "ends_after_s": 60
+   "ends_after_s": 60,
+   "teaches": [
+    "keep_away"
+   ]
   },
   {
    "id": "to_marguerite",

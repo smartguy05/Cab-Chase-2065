@@ -330,6 +330,46 @@ numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():
     want.add(f'speaker:{v}'); n = n + numbers if v in GPS_VOICES else n * len(dell['voices']) if v == 'dell' else n
     need(any(f'speaker:{v}' in a['covers'].split() and int(a['count']) == n for a in assets), f'asset list: {v} should have {n} recordings')
+# Words on the screen, and what the game teaches
+words, controls, guide = rows('text.csv'), {c['id']: c for c in rows('controls.csv')}, load('prompts.json')['prompts']
+W = {w['id']: w for w in words}; G = {p['id']: p for p in guide}
+need(len(W) == len(words) and len(G) == len(guide), 'text.csv or prompts.json: repeated ID')
+for side in ('gamepad', 'keyboard'):
+    need(len({(c[side + '_how'] if c[side + '_how'] in ('Tap', 'Hold', 'Move') and side == 'gamepad' else '', c[side]) for c in controls.values()}) == len(controls), f'controls.csv: two actions share a {side} button')
+def dig(path):
+    v = tune
+    for k in path.split('.'): v = v.get(k) if isinstance(v, dict) else None
+    return v
+LONGEST = {'goal': 64, 'label': 44, 'button': 28, 'text': 150, 'tick': 100}
+FILL = {'name', 'faction', 'place', 'mission', 'title', 'cost', 'count', 'done', 'total', 'seconds', 'minutes', 'hours', 'number', 'rank', 'floor', 'speed', 'records_found', 'records_total'}
+for i, t, most, ok in [(w['id'], w['text'], LONGEST.get(w['kind'], 0), FILL) for w in words] + [(f"prompt {p['id']}", p['text'], 115, FILL | set(controls)) for p in guide]:
+    need(0 < len(t) <= most and t == t.strip() and not re.search(r'[*_#<>]', re.sub(r'\{.*?\}', '', t)), f'{i}: empty, too long or an odd character')
+    for h in re.findall(r'\{(.*?)\}', t):
+        need(dig(h[1:]) is not None if h[0] == '=' else h.startswith('step:') or h in ok, f'{i}: nothing fills {{{h}}}')
+taught = set()
+for f in sorted((H / 'missions').glob('*.json')):
+    m = json.loads(f.read_text(encoding='utf-8')); now = m['id'] in ACT1
+    for s in m['steps']:
+        for p in s.get('teaches', []):
+            taught.add(p); need(p in G and 'when' not in G[p], f"{m['id']} {s['id']}: teaches {p}, which prompts.json lacks or shows at any time")
+            for h in re.findall(r'\{step:(\w+)\}', G.get(p, {'text': ''})['text']): need(h in s, f"{m['id']} {s['id']}: the prompt needs {h}")
+        if now and s['type'] not in ('scene', 'event'): need(f"goal.{m['id']}.{s['id']}" in W, f"text.csv: no goal for {m['id']} {s['id']}")
+    if now: need(m['id'] == 'M01' or f"card.{m['id']}" in W, f"text.csv: no card for {m['id']}")
+need(taught == {p['id'] for p in guide if 'when' not in p}, f"prompts.json: never taught: {sorted({p['id'] for p in guide if 'when' not in p} - taught)}")
+for t in teach:
+    if t['opens_after'] in ACT1:
+        for s in t['steps']: need(s['type'] == 'event' or f"goal.{t['code']}.{s['id']}" in W, f"text.csv: no goal for {t['code']} {s['id']}")
+JT = load('jobs.json')
+reasons = {r.split(':')[0] for x in [*[load(f'missions/{m}.json') for m in ACT1], *JT['types'].values()] for r in x['fail_if']}
+for want_id in [f'{a}{r}{b}' for r in reasons for a, b in (('failed.', ''), ('failed.', '.tick'))] + [f'type.{t}' for t in JT['types']] + [f'cargo.{c}' for c in JT['cargo']] + [f"goal.job.{s['id']}" for t in JT['types'].values() for s in t['steps']] \
+        + [f"difficulty.{d}{x}" for d in tune['difficulty'] for x in ('', '.about')] + [f"cab.{c['id']}.special" for c in cabs] + [f"{k}.{f['id']}" for f in fares['fares'] if f['first_mission'] in ACT1 for k in ('quirk', 'assist') if f.get(k)]:
+    need(want_id in W, f'text.csv: no {want_id}')
+for a in acc:
+    c = next(r for r in table('gameplay/cabs-and-garage.md', a['name']) if len(r) > 3 or a['unlock'][:4] != 'rank'); c = c[3:5] if a['unlock'].startswith('rank') else c[1:3]
+    need([W.get(f"accessory.{a['id']}.{k}", {}).get('text') for k in ('good', 'catch')] == c, f"text.csv: {a['name']} is described differently in the garage doc")
+for l in (DOC / 'gameplay/gameplay-systems.md').read_text(encoding='utf-8').split('\n| Action |')[1].split('\n\n')[0].split('\n')[2:]:
+    need(any(c['name'].split(',')[0].split()[0].lower()[:8] in l.lower() for c in controls.values()), f'controls.csv: nothing for {l[2:40]}')
+print(f'{len(words)} pieces of screen text, {len(guide)} prompts')
 # Dell's looks, and the prompts for songs
 piece = {a['id']: int(a['count']) for a in assets}
 need(piece.get('person_dell_looks') == piece.get('still_s01_2') == len(dell['looks']), "asset list: Dell's looks and the picture that shows them must match dell.json")

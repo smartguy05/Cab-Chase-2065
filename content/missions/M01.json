@@ -24,6 +24,7 @@
    "type": "reach",
    "place": "tram_platform_west",
    "teaches": [
+    "accelerate",
     "steer",
     "climb",
     "gps",
@@ -33,7 +34,10 @@
   {
    "id": "pickup",
    "type": "pickup",
-   "place": "tram_platform_west"
+   "place": "tram_platform_west",
+   "teaches": [
+    "hover"
+   ]
   },
   {
    "id": "to_market",
@@ -61,7 +65,10 @@
     "wrench": 1
    },
    "spawn_m": 250,
-   "checkpoint": true
+   "checkpoint": true,
+   "teaches": [
+    "boost"
+   ]
   },
   {
    "id": "hide",

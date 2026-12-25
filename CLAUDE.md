@@ -26,6 +26,7 @@ Repeated for each milestone. The first is Act 1 only.
 
 | Topic | Doc |
 |---|---|
+| Everything still to do | `docs/overview/remaining-work.md`. Tick a line in the commit that finishes it, and add what you notice |
 | Flying, sizes of spaces, camera | `docs/gameplay/flight-feel.md` |
 | Exact rules and numbers | `docs/gameplay/systems-reference.md` |
 | Traffic, police, GPS | `docs/gameplay/traffic-police-and-gps.md` |
@@ -36,7 +37,7 @@ Repeated for each milestone. The first is Act 1 only.
 | Side jobs | `docs/story/side-jobs.md`, `content/jobs.json` |
 | Radio, GPS and everyday lines | `docs/story/act-1-script/README.md`, `content/radio.json`, `content/script/` |
 | What to make for Act 1 | `docs/production/milestone-1-assets.md`, `content/assets.csv` |
-| Screens and controls | `docs/gameplay/screens.md`, `docs/gameplay/gameplay-systems.md` |
+| Screens, their words, prompts and controls | `content/text.csv`, `content/prompts.json`, `docs/gameplay/screens.md`, `docs/gameplay/gameplay-systems.md` |
 | Architecture, data formats, saves, speed budget | `docs/production/technical-plan.md` |
 | Cabs and accessories | `docs/gameplay/cabs-and-garage.md` |
 | Decisions already made | `docs/overview/plan-and-decisions.md` |

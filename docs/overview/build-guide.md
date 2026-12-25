@@ -42,6 +42,7 @@ flowchart LR
 | Cabs, upgrades, accessories, economy | Ready | |
 | Screens and controls | Ready | |
 | Systems, data formats, saves | Ready | |
+| [Words on the screen and prompts](../gameplay/screens.md#words-on-the-screen) | First draft written for Act 1. Not reviewed | Step 2.6 |
 | Engine choice | **Needs step 2.0** | Step 2.1 |
 | Art guide | **To write, after the first art test** | Making final models |
 | Voice recipes | **Needs the audition** | Making final voices |
@@ -53,7 +54,9 @@ flowchart LR
 | Two-player play areas | To write | Milestone 2 |
 | [Missions 5 to 9](../story/missions/act-2.md) in detail | First draft written, with a [first draft script](../story/act-2-script.md). Not read aloud | Milestone 3 |
 | [Missions 10 to 14](../story/missions/act-3.md) in detail | First draft written, with a [first draft script](../story/act-3-script.md). Not read aloud | Milestone 3 |
-| [Act 4](../story/missions/act-4.md) in detail | Third draft written, with a [first draft script](../story/act-4-script.md). Not read aloud | Milestone 3 |
+| [Act 4](../story/missions/act-4.md) in detail | Third draft written, with a [first draft script](../story/act-4-script.md). Only Roe's offer has been read aloud, and it passed | Milestone 3 |
+
+What is still open, and who does it, is in [remaining work](remaining-work.md).
 
 "Ready" means a programmer should not have to guess. It does not mean the numbers are right. Only playing will tell us that.
 
