@@ -7,18 +7,17 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 ## Do these next
 
 1. **You:** the engine test, step 2.0. Everything in the game waits for it.
-2. **You:** mark the Act 1 screen text and prompts on their review page.
-3. **You:** read Act 1 aloud, one mission at a sitting.
-4. **You:** mark the story pictures for Acts 3 and 4 on their review page. The plan for these and three other items is in [four later items](four-later-items.md).
+2. **You:** read Act 1 aloud, one mission at a sitting.
+3. **You:** mark the story pictures for Acts 3 and 4 on their review page. The plan for these and three other items is in [four later items](four-later-items.md).
 
 ## Milestone 1: Act 1
 
 ### Words and rules
 
 - [ ] **You:** read missions 1 to 4 aloud. [How to do it](#reading-act-1-aloud). *Done when you laugh in the right places.*
-- [ ] **You:** review the Act 1 screen text and [prompts](../gameplay/screens.md#prompts), then settle D96. *Done when every item is marked good.*
+- [x] **You:** review the Act 1 screen text and [prompts](../gameplay/screens.md#prompts), and settle D96. All agreed.
 - [x] **You:** read Act 1's script from start to finish, against the later acts. Six changes, all made.
-- [ ] **Cloud:** make the changes from reading aloud and from the screen text. *Done when the checkers pass and the asset list has the new recording counts.*
+- [ ] **Cloud:** make the changes from reading aloud. *Done when the checkers pass and the asset list has the new recording counts.*
 - [ ] **You:** read and agree the four rule pages in [before coding starts](plan-and-decisions.md#before-coding-starts).
 
 ### Tests that hold up other work
