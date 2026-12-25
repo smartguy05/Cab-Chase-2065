@@ -15,6 +15,9 @@
 #include "InputMappingContext.h"
 #include "Misc/App.h"
 #include "Serialization/JsonSerializer.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabInput, Log, All);
 
@@ -103,6 +106,30 @@ void ACabPlayerController::ReceivedPlayer()
 	Input = MakeUnique<FCabPlayerInput>(Shared->Controls(), Shared->Choices().Player(PlayerIndex()));
 	UseChoices();
 	GetGameInstance()->OnInputDeviceConnectionChange.AddUniqueDynamic(this, &ACabPlayerController::DeviceChanged);
+	ShowHint();
+}
+
+// Until there is a city, the game is a black screen, which looks broken. This says what to press. It goes when step 2.2 adds the towers.
+void ACabPlayerController::ShowHint()
+{
+	UGameViewportClient* View = GetLocalPlayer()->ViewportClient;
+	const FCabItem* Words = FCabContent::Current()->Find(TEXT("text"), TEXT("start.empty"));
+	if (Hint || !View || !Words || !FSlateApplication::IsInitialized()) { return; }
+	const FString Text = Words->Text(TEXT("text"));
+	const TWeakObjectPtr<ACabPlayerController> Weak = this;
+	auto Line = [&](ECabDevice Device)
+	{
+		return SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 20)).Justification(ETextJustify::Center).Text_Lambda([Weak, Text, Device]
+		{
+			const ACabPlayerController* Me = Weak.Get();
+			UCabInputHost* Shared = Me && !Me->Rules ? Me->Host() : nullptr;
+			return Shared ? FText::FromString(Text.Replace(TEXT("{name}"), *CabPrompt::Action(Shared->Controls(), Shared->Choices().Player(Me->PlayerIndex()), Device, "pause"))) : FText::GetEmpty();
+		});
+	};
+	Hint = SNew(SVerticalBox).Visibility(EVisibility::HitTestInvisible)
+		+ SVerticalBox::Slot().FillHeight(1.f).VAlign(VAlign_Bottom).HAlign(HAlign_Center)[Line(ECabDevice::Gamepad)]
+		+ SVerticalBox::Slot().FillHeight(1.f).VAlign(VAlign_Top).HAlign(HAlign_Center)[Line(ECabDevice::Keyboard)];
+	View->AddViewportWidgetForPlayer(GetLocalPlayer(), Hint.ToSharedRef(), 0);
 }
 
 // Unreal does not say that the keys of an unplugged gamepad were let go, so the cab would fly on with them held.
@@ -220,5 +247,7 @@ void ACabPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
 	if (UGameInstance* Game = GetGameInstance()) { Game->OnInputDeviceConnectionChange.RemoveAll(this); }
 	CloseRemapScreen();
+	if (Hint && GetLocalPlayer() && GetLocalPlayer()->ViewportClient) { GetLocalPlayer()->ViewportClient->RemoveViewportWidgetForPlayer(GetLocalPlayer(), Hint.ToSharedRef()); }
+	Hint.Reset();
 	Super::EndPlay(Reason);
 }

@@ -548,6 +548,7 @@ set.reset,Settings,button,Put it all back,,1
 set.reset_ask,Settings,text,Put every setting on this page back to how it was at first?,,1
 set.keep_ask,Settings,text,Keep these picture settings? They go back in {seconds} seconds.,,1
 set.keep,Settings,button,Keep them,,1
+start.empty,Settings,text,{name} to change your buttons,"Only until there is a city to fly in. Shown once for each device, and {name} is its pause button",1
 set.remap,Settings,button,Change buttons,,1
 set.remap_press,Settings,text,Press the button you want for: {name},,1
 set.remap_clash,Settings,text,That button already does this: {name}. Swap them?,,1

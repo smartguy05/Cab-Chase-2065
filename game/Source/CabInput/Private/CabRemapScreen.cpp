@@ -389,10 +389,11 @@ void SCabRemapScreen::Draw(float Scale)
 		];
 	if (!bList)
 	{
+		const float Wide = FMath::Min(Text * 26.f, Window.X / Scale * 0.9f);
 		const TSharedRef<SVerticalBox> Ask = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, Text)
 			[
-				SNew(STextBlock).Font(Font).AutoWrapText(true).Text(FText::FromString(Screen->Message()))
+				SNew(STextBlock).Font(Font).WrapTextAt(Wide - Text * 2.f).Text(FText::FromString(Screen->Message()))
 			];
 		const TArray<FString> Choices = Screen->Choices();
 		for (int32 i = 0; i < Choices.Num(); ++i)
@@ -402,13 +403,15 @@ void SCabRemapScreen::Draw(float Scale)
 		}
 		All->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(FMath::Min(Text * 26.f, Window.X / Scale * 0.9f))
+			SNew(SBox).WidthOverride(Wide)
 			[
 				SNew(SBorder).BorderImage(White).BorderBackgroundColor(Panel).Padding(Text)[Ask]
 			]
 		];
 	}
 	ChildSlot[SNew(SBorder).BorderImage(White).BorderBackgroundColor(Behind).Padding(0.f)[All]];
+	// Slate has already measured everything for this frame. Without this the new rows have no height until the next one: a flash
+	ChildSlot.GetWidget()->SlatePrepass(Scale);
 }
 
 void SCabRemapScreen::After()

@@ -313,6 +313,34 @@ bool FCabInputWidgetTest::RunTest(const FString&)
 	return true;
 }
 
+// A change makes the screen anew in the middle of a frame. If its size is not known at once, that frame is drawn without its
+// rows, which the player sees as a flash.
+CAB_INPUT_TEST(FCabInputNoFlashTest, "Screen.AChangeIsDrawnWholeAtOnce")
+bool FCabInputNoFlashTest::RunTest(const FString&)
+{
+	FCabControls Controls;
+	if (!Load(*this, Controls)) { return false; }
+	FCabControlSettings Settings(Controls);
+	const TSharedRef<FCabRemapScreen> Screen = MakeShared<FCabRemapScreen>(Controls, Settings, 0, ECabDevice::Gamepad);
+	const TSharedRef<SCabRemapScreen> Widget = SNew(SCabRemapScreen, Screen);
+	const FGeometry Whole = FGeometry::MakeRoot(FVector2f(1920.f, 1080.f), FSlateLayoutTransform());
+	auto Height = [&Widget] { return Widget->GetChildren()->GetChildAt(0)->GetDesiredSize().Y; };
+	auto Press = [&Widget](FKey Key)
+	{
+		const FKeyEvent Event(Key, FModifierKeysState(), 0u, false, 0, 0);
+		Widget->OnKeyDown(FGeometry(), Event);
+		Widget->OnKeyUp(FGeometry(), Event);
+	};
+
+	Widget->Tick(Whole, 0., 0.f);
+	const float Opened = Height();
+	TestTrue(TEXT("The screen has its rows in its first frame"), Opened > 300.f);
+	Press(EKeys::Gamepad_DPad_Down);
+	Widget->Tick(Whole, 0., 0.f);
+	TestEqual(TEXT("And in the frame after a press"), (float)Height(), Opened);
+	return true;
+}
+
 // The change reaches Unreal's Enhanced Input. Each player has their own, and Esc is always there.
 CAB_INPUT_TEST(FCabInputMappingTest, "Mapping.EnhancedInputHasExactlyTheChosenKeys")
 bool FCabInputMappingTest::RunTest(const FString&)

@@ -29,7 +29,7 @@ The last line opens the game in a window. There is nothing to see behind the men
 
 ### Try the buttons
 
-1. Plug in the gamepad, start the game, and press Menu on the gamepad or Esc on the keyboard. **Remap controls** opens.
+1. Plug in the gamepad and start the game. The screen is black, with two lines that say what to press, because there is no city yet. Click on the window, then press Menu on the gamepad or Esc on the keyboard. **Remap controls** opens.
 2. The first row chooses the gamepad or the keyboard. Move with the D-pad or the arrow keys, and choose with A or Enter.
 3. Choose an action, then press its new button. If something else uses it, the game offers to swap.
 4. Close the screen with B or Esc. **Buttons now,** in the [debug menu](#debug-menu), lists the button of every action. Only pause does something you can see until flying works, in step 2.2. The automatic tests press all the others.
