@@ -43,7 +43,7 @@ flowchart LR
 | Screens and controls | Ready | |
 | Systems, data formats, saves | Ready | |
 | [Words on the screen and prompts](../gameplay/screens.md#words-on-the-screen) | First draft written for Act 1. Not reviewed | Step 2.6 |
-| Engine choice | **Needs step 2.0** | Step 2.1 |
+| Engine choice | Unreal 5.9.0, [chosen by you](plan-and-decisions.md#settled-decisions) before four checks of step 2.0 were done: split screen, an hour in the editor, Steam Deck and Windows | |
 | Art guide | **To write, after the first art test** | Making final models |
 | Voice recipes | **Needs the audition** | Making final voices |
 | [City map](../world/city-map.md) | First draft written, with [district sheets](../world/districts/README.md) for every layer | Phase 3 |
@@ -108,6 +108,8 @@ These run alongside the systems, on the same computer:
 | 2.C | **Music test,** then songs for six stations | You would leave each station on |
 | 2.D | **Models:** three cabs, police, traffic, Act 1 characters, building kits for three layers | They match the art guide and the speed budget |
 | 2.E | **Sound effects** | The cab sounds heavy, and each police unit can be recognised by ear |
+
+The game's project, its scripts and how to add a system to it are in [`game/`](../../game/README.md).
 
 Do not make final models before 2.A, or final voices before 2.B and the script.
 

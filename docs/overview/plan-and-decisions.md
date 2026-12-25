@@ -13,7 +13,7 @@
 | D7 | Is Dell customisable? | Fixed story, selectable look and voice |
 | D8 | Can the player shoot? | No. Passengers and gadgets only |
 | D9 | Who is making it? | One person, as a hobby. Released only if it is really good and fun |
-| D10 | Which game engine? | Unreal Engine 5, if it passes a [test on your computer](../production/art-production-and-steam.md#the-engine). If not, Godot 4 |
+| D10 | Which game engine? | Unreal Engine 5.9.0. Chosen by you before its [test](../production/art-production-and-steam.md#the-engine) was finished. Still open: split screen, an hour in the editor, the Steam Deck and Windows. (Changed from "if it passes the test, or else Godot 4") |
 | D11 | When does coding start? | Once everything the game systems need is specified. Story, missions and map continue alongside. (Changed from "detail the whole game first") |
 | D12 | How does the city open up? | One layer at a time as the story goes on |
 | D13 | What does driver rank unlock? | Four special accessories and one special cab, plus looks and conveniences |

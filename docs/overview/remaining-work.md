@@ -6,7 +6,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ## Do these next
 
-1. **You:** the engine test, step 2.0. Everything in the game waits for it.
+1. **You:** the rest of the engine test, step 2.0. Unreal 5.9.0 is chosen, so building goes on meanwhile.
 2. **You:** mark the screen text and prompts on their review page.
 3. **You:** read Act 1 aloud, one mission at a sitting.
 4. **You:** mark the story pictures for Acts 3 and 4 on their review page. The plan for these and three other items is in [four later items](four-later-items.md).
@@ -22,7 +22,8 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ### Tests that hold up other work
 
-- [ ] **You:** engine test, 2.0. *Holds up every system.*
+- [ ] **You:** the rest of the engine test, 2.0: split screen, an hour in the editor, Steam Deck and Windows. Unreal 5.9.0 is already chosen, so this no longer holds up step 2.1.
+- [ ] **You:** do the Steam Deck check before step 2.4. *Traffic, view distance and lighting are planned around what it can do.*
 - [ ] **Codex, then you:** art test, 2.A: one cab, one tower and one corner in three kinds of light. *Holds up the art guide and every final model.*
 - [ ] **Cloud, from your notes on the art test:** write the art guide.
 - [ ] **You:** voice audition, 2.B. *Holds up every final voice.* Then lock each recipe in [voice casting](../audio/voice-casting.md).

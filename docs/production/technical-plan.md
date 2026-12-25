@@ -269,7 +269,7 @@ The game loads its content as packs. Its own content is the first pack, and mods
 
 **Vehicles** have their own [guide](making-vehicles.md) and checker, which can be used before stage 3 is ready.
 
-**For Unreal:** its packaged games lock their files away, so our data files are kept as ordinary readable files beside the game. Modders may need Unreal itself to make models, so check what Epic's licence allows us to share. **For Godot:** loading extra packs is built in, which makes stage 3 easier.
+**For Unreal:** its packaged games lock their files away, so our data files are kept as ordinary readable files beside the game, in [`Data/`](../../game/README.md#data-files). Modders may need Unreal itself to make models, so check what Epic's licence allows us to share. **For Godot:** loading extra packs is built in, which makes stage 3 easier.
 
 ## Saves
 

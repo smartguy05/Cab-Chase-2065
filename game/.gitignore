@@ -1,0 +1,10 @@
+# Unreal builds these again from the text files.
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Packaged/
+Build/
+
+# Copied from content/ when the game is built. Change the files there, never here.
+Data/

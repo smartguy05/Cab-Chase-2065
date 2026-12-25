@@ -1,0 +1,99 @@
+# The game
+
+The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview/build-guide.md#the-game-systems). It needs Unreal 5.9.0. The scripts look for it in `UnrealEngine-5.9` in your home folder. To use another folder, set `UNREAL` first. On a new computer, read the [engine test's notes](../tools/engine_test/README.md#unreal-590-on-ubuntu-2604) first.
+
+## Scripts
+
+| Script | Does |
+|---|---|
+| `tools/build.sh` | Builds the editor version. The tests need it |
+| `tools/test.sh FILTER` | Runs the tests whose names contain `FILTER`, such as `CabChase.Project`, and prints how many passed and failed. It fails if none ran. `CabChase` alone runs them all |
+| `tools/package.sh` | Makes the Linux version in `Packaged/Linux`, replacing the old one. It took 2 minutes and made 1.2 GB |
+| `tools/start_check.sh` | Starts the packaged game once without a window, checks that its first map opens, and closes it |
+| `tools/check_read_results.sh` | Checks the counting of test results. Does not start Unreal |
+
+**Every Unreal program goes through one guard,** `limited` in the [engine test's settings](../tools/engine_test/scene/settings.sh). It limits memory and processors, and does not start beside another build. Exit code 3 means too little memory, 4 means something else is running, and 5 means a test was stopped because a build started. Wait and try again. Do not go round it: this computer has crashed under load.
+
+## What is where
+
+| Place | Holds |
+|---|---|
+| `Config/` | Unreal's settings. `DefaultGameUserSettings.ini` is what a new player starts with: a 1920 x 1080 window and at most 60 frames a second |
+| `Config/DefaultInput.ini` | Written by the editor when it is missing, then kept |
+| `Source/CabChase/` | The main module. It only starts the game |
+| `Source/NAME/` | One folder for each other system |
+
+The first map is Unreal's own empty one, `/Engine/Maps/Entry`.
+
+## Data files
+
+The words and numbers are in [`content/`](../content/README.md), never here.
+
+| Running | Data folder, in code |
+|---|---|
+| In the editor, and in tests | `FPaths::ProjectDir() / TEXT("../content")` |
+| A built game | `FPaths::ProjectDir() / TEXT("Data")`, which is `CabChase/Data` in the package |
+
+`WITH_EDITOR` tells the two apart. The folder is not called `content` in the package, because Windows would mix it up with Unreal's own `Content`.
+
+`CabChase.Build.cs` copies every `.json` and `.csv` file there as ordinary, readable files. It leaves out `assets.csv` and `map/mission_trips.json`, which only help to make the game. The copy in `game/Data` is made again by each package, so never change it.
+
+## Adding a module
+
+Each system is a module with its own tests. For one called `CabContent`:
+
+```
+Source/CabContent/
+  CabContent.Build.cs
+  Public/                    headers that other modules may use
+  Private/                   everything else
+    CabContentModule.cpp
+    Tests/                   its tests
+```
+
+`CabContent.Build.cs`, with any other modules it needs added to the list:
+
+```
+using UnrealBuildTool;
+
+public class CabContent : ModuleRules
+{
+	public CabContent(ReadOnlyTargetRules Target) : base(Target)
+	{
+		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine" });
+	}
+}
+```
+
+`Private/CabContentModule.cpp`:
+
+```
+#include "Modules/ModuleManager.h"
+
+IMPLEMENT_MODULE(FDefaultModuleImpl, CabContent)
+```
+
+- Mark every class or function that another module uses with `CABCONTENT_API`.
+- No module may depend on `CabChase`, the main one.
+- Put tests inside `#if WITH_DEV_AUTOMATION_TESTS`. Name them `CabChase.Content.WhatIsTrue`, so that `test.sh CabChase.Content` finds them. `Source/CabChase/Private/Tests/ProjectTests.cpp` is an example.
+
+**To switch it on,** change three files:
+
+1. `CabChase.uproject`, in `Modules`: `{ "Name": "CabContent", "Type": "Runtime", "LoadingPhase": "Default" }`
+2. `Source/CabChase.Target.cs`: `ExtraModuleNames.Add("CabContent");`
+3. `Source/CabChaseEditor.Target.cs`: the same line.
+
+Until then the folder is ignored, even if its code does not compile. Only its `Build.cs` must be correct, because Unreal reads all of those.
+
+## Files that are not text
+
+`.gitattributes` in this folder sends Unreal's own files, such as `.uasset` and `.umap`, to Git LFS. Run `git lfs install --local` once in each new copy of the repository.
+
+## Windows
+
+**Not tried yet.** From a command prompt in Windows, with `UNREAL` and `GAME` as full paths:
+
+```
+"%UNREAL%\Engine\Build\BatchFiles\RunUAT.bat" BuildCookRun -project="%GAME%\CabChase.uproject" -platform=Win64 -clientconfig=Development -build -cook -stage -pak -iostore -ubtargs=-NoUBTMakefiles -stagingdirectory="%GAME%\Packaged"
+```

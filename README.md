@@ -2,7 +2,7 @@
 
 You fly a cab for criminals in a city a thousand floors tall. Pick up the bad guy, keep the police from working out who is in your back seat, and get away when they do.
 
-**Status:** build step 2.0, testing the engine. The game itself has no code yet. The rules needed to build the game are written, and the [build guide](docs/overview/build-guide.md) shows what is ready and what comes next.
+**Status:** build step 2.1, the foundation of the game, in Unreal 5.9.0. The project is in [`game/`](game/README.md). Some checks of the engine test are still open. The rules needed to build the game are written, and the [build guide](docs/overview/build-guide.md) shows what is ready and what comes next.
 
 ## Documents
 

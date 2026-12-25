@@ -64,7 +64,7 @@ Not having an image generator is no loss. This art style needs clean, consistent
 
 ## The engine
 
-**Choice: Unreal Engine 5, as long as it passes a test on your computer.**
+**Choice: Unreal Engine 5.9.0.** You chose it before the test below was finished. Split screen, an hour in the editor, the Steam Deck and Windows are still to be checked.
 
 **Can your computer run it?** On paper, yes. Epic asks for 8 GB of graphics memory on Linux and lists the RX 6000 series for its Lumen lighting. Your card is on the weaker side of what Epic recommends, so expect medium settings, and it sets a sensible target for players too.
 
