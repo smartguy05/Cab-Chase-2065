@@ -61,7 +61,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 - [ ] **You:** review the [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4. All eleven sets are written.
 - [x] **Cloud:** goals, mission cards, failure words, passengers, favours, the other five lessons, the race and allies, for missions 5 to 18.
-- [ ] **You:** review [those words](../gameplay/screens.md#words-on-the-screen) on their page, kept in `review-site/words-later/`. *Done when every item is marked good.* Then settle D99.
+- [x] **You:** review [those words](../gameplay/screens.md#words-on-the-screen). All agreed, with the changes you asked for made.
 - [ ] **You:** read Acts 2, 3 and 4 aloud. Only Roe's offer has been.
 
 ### World

@@ -176,7 +176,7 @@ Fields added for Act 3:
 | `guide_sound` | A sound at `place`, loud enough to fly towards |
 | `reputation`, `reward_reputation` | Reputation instead of the usual 15 for the fare's faction, and as a bonus |
 | `closes`, `reopens` | What shuts, or opens again, when the mission ends. `layer:` means a whole layer, for free flight and jobs |
-| `board_note` | One line on the mission's card. The game fills in `{records_found}` and `{records_total}` |
+| `board_note` | Small text under the mission's card, by its ID in `text.csv` |
 | `free_flight_from` | Where the cab is when free flight begins afterwards |
 | `clock`, `set_clock` | The dashboard clock runs at real speed and waits at `waits_at`. A step with `set_clock` moves it on |
 | `radio` | The radio plays this station from here until the escape begins, whatever its floors and even if it was off |

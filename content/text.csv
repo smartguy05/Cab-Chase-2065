@@ -143,7 +143,7 @@ goal.M16.statement,Goals,goal,Stop at the Refuge,,3
 goal.M16.hide_2,Goals,goal,Lose the police,,3
 goal.M16.to_memorial,Goals,goal,Take Varga to the memorial,,3
 goal.M16.dropoff,Goals,goal,Stop at the memorial,,3
-goal.M17.allies,Goals,goal,Choose three people to help,,3
+goal.M17.allies,Goals,goal,Choose three people to ask,,3
 goal.M17.pickup,Goals,goal,Pick up {name},,3
 goal.M17.the_blank,Goals,goal,Take {name} to the Blank,,3
 goal.M17.second,Goals,goal,Pick up {name},,3
@@ -209,7 +209,8 @@ card.M14,Mission cards,text,Nana wants a cab. She's never asked for one before.,
 card.M15,Mission cards,text,"Dr. Sorrel has come down to the dock. She needs you, and she's in a hurry.",Does not say who for,3
 card.M16,Mission cards,text,The lamp-radio's ringing at the dock. Nana hasn't answered it yet.,Does not say who is calling,3
 card.M17,Mission cards,text,"There's a big table at the Chapel of Calm, and a chair for you.",,3
-card.M18,Mission cards,text,Last mission. Records found: {records_found} of {records_total}.,It says no more than this. See D95,3
+card.M18,Mission cards,text,"Hask's at the dock, with one tomato. He'd like to go up.","card.M18.small goes underneath, in small text",3
+card.M18.small,Mission cards,text,Last mission. Records found: {records_found} of {records_total},Small text under the card. See D95,3
 flight.checkpoint,In flight,label,Checkpoint,,1
 flight.saved,In flight,label,Saved,,1
 flight.watched,In flight,label,Watched,Heat level 1,1
@@ -249,11 +250,11 @@ flight.shake,In flight,label,Shake,The meter in mission 7,3
 flight.stuck_on,In flight,label,Stuck to the cab: {count},,3
 flight.work,In flight,label,Work done,The bar in mission 10,3
 flight.work_paused,In flight,label,"Slower, and gentler",When that bar has stopped,3
-flight.lap,In flight,label,Lap {number} of {total},,3
+flight.lap,In flight,label,Round {number} of {total},A round is two laps and a fall,3
 flight.ahead,In flight,label,{seconds} seconds ahead,,3
 flight.behind,In flight,label,{seconds} seconds behind,,3
 flight.race_won,In flight,label,You won,,3
-flight.holds,In flight,label,Can hold for {minutes}:{seconds},"Mission 13. Beside the place, on the map and the GPS",3
+flight.holds,In flight,label,Can hold for {time},"Mission 13. Beside the place, on the map and the GPS. Minutes and seconds, with a zero: 3:02",3
 flight.foreman_busy,In flight,label,The Foreman is busy,Missions 16 and 18,3
 flight.layer_open,In flight,label,Now open: {name},,3
 title.continue,Title and saves,button,Continue,,1
@@ -353,7 +354,13 @@ quirk.pell,Jobs,text,"Everybody knows his face. In the Glassline and the Halo, h
 assist.pell,Jobs,text,Makes a telephone call. One roadblock lifts.,,3
 quirk.hask,Jobs,text,"Above the Shade, the police never quite stop looking for him.",,3
 assist.hask,Jobs,text,"Shows you where the dead zones are, and a way through.",,3
+job.unknown,Jobs,text,Nana couldn't say.,For “Watch out for” and “Can help by”. Until you have finished their mission,3
+name.nobody.first,Jobs,label,Somebody,Until you have finished their mission,3
+name.pell.first,Jobs,label,The man in the borrowed hood,Until you have finished their mission,3
+name.hask.first,Jobs,label,A friend of Dr. Sorrel's,Until you have finished their mission,3
+name.varga.first,Jobs,label,An early caller,Until you have finished their mission,3
 job.no_assist,Jobs,text,"Nothing, in a chase. They mean well.",Benny and Nobody,1
+job.bonus,Jobs,label,Bonus,On the card once the results screen has named it,1
 quirk.hettie,Jobs,text,She'll tell you to eat something. She can only pay half.,,3
 favour.hettie,Jobs,text,One freight lift will be open and waiting for you when you get close.,,3
 quirk.teddy,Jobs,text,He'll notice how you park. He can only pay half.,,3
@@ -441,6 +448,7 @@ results.clean,Results,label,Never recognised,,1
 results.quick,Results,label,Quick,,1
 results.unscratched,Results,label,Unscratched,,1
 results.bonus,Results,label,Bonus,,1
+results.bonus_missed,Results,label,Missed: {title},Names the bonus even when the player did not earn it,1
 results.tip,Results,label,Tip,,1
 results.repairs,Results,label,Repairs,,1
 results.total,Results,label,Total,,1

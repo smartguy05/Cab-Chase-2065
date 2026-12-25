@@ -262,7 +262,7 @@
   },
   {
    "id": "dead_zones",
-   "text": "Where the drops fall, there's hardly any lift. Cross quickly, or fly over.",
+   "text": "Where the dust falls, there's hardly any lift. Cross quickly, or fly over.",
    "done": "Crosses one"
   },
   {
@@ -297,7 +297,7 @@
   },
   {
    "id": "blackout",
-   "text": "No police tonight, and hardly any lift. When the hum drops, get ready to fall.",
+   "text": "Nobody's chasing anybody tonight, and there's hardly any lift. When the hum drops, get ready to fall.",
    "done": "The lift comes back"
   }
  ]

@@ -266,7 +266,7 @@ for m in sorted(DONE)[:-1]:
     need(bool(d.get('lid')) == ('layer:halo' in d.get('reopens', [])), f'{m}: the lid and the open layers disagree')
     open_now = (open_now | {l for l, o in tune['layers_open'].items() if o == m} | {x[6:] for x in d.get('reopens', [])}) - {x[6:] for x in d.get('closes', [])}; free[m] = set(open_now)
 for m, d in DONE.items():
-    if 'board_note' in d: need(set(re.findall(r'{(.*?)}', d['board_note'])) <= {'records_found', 'records_total'} and len(d['board_note']) <= 80, f'{m}: the note on its card is too long, or asks for something unknown')
+    if 'board_note' in d: need(any(w['id'] == d['board_note'] and len(w['text']) <= 80 for w in rows('text.csv')), f'{m}: the small text under its card is missing or too long')
 need('board_note' in DONE['M18'], 'the last mission must say on its card that it is the last')
 need(tune['jobs']['story_mission_waits'], 'a story mission must wait until the player takes it')
 for p in load('map/places.json')['places']:
@@ -368,7 +368,7 @@ def dig(path):
     for k in path.split('.'): v = v.get(k) if isinstance(v, dict) else None
     return v
 LONGEST = {'goal': 64, 'label': 44, 'button': 28, 'text': 150, 'tick': 100}
-FILL = {'name', 'faction', 'place', 'mission', 'title', 'cost', 'count', 'done', 'total', 'seconds', 'minutes', 'hours', 'number', 'rank', 'floor', 'speed', 'records_found', 'records_total'}
+FILL = {'name', 'faction', 'place', 'mission', 'title', 'cost', 'count', 'done', 'total', 'seconds', 'minutes', 'hours', 'number', 'rank', 'floor', 'speed', 'records_found', 'records_total', 'time'}
 for i, t, most, ok in [(w['id'], w['text'], LONGEST.get(w['kind'], 0), FILL) for w in words] + [(f"prompt {p['id']}", p['text'], 115, FILL | set(controls)) for p in guide]:
     need(0 < len(t) <= most and t == t.strip() and not re.search(r'[*_#<>]', re.sub(r'\{.*?\}', '', t)), f'{i}: empty, too long or an odd character')
     for h in re.findall(r'\{(.*?)\}', t):
@@ -396,6 +396,10 @@ for w in words:
     if re.fullmatch(r'(goal|card|bonus)\.M\d\d.*', w['id']):
         for who, n in HIDDEN.items(): need(w['id'].split('.')[1] >= SHOWN[who] or not re.search(rf'\b{n}\b', w['text']), f"{w['id']}: gives away {n} before {SHOWN[who]}")
 need(not re.search('Pell|council', W['card.M12']['text']) and not re.search('Hask', W['card.M15']['text']) and not re.search('Varga|Inspector|police', W['card.M16']['text']), 'text.csv: a card gives away its passenger')
+names = {f['id']: f['name'] for f in fares['fares']}
+for who in fares['kept_back_on_first_ride']:
+    first = W.get(f'name.{who}.first', {}).get('text', ''); need(who in names and first and not set(re.findall(r'\w{4,}', names[who].lower())) & set(re.findall(r'\w{4,}', first.lower())), f'text.csv: no first name for {who}, or it gives them away')
+need('dust' in G['dead_zones']['text'], 'prompts.json: Dr. Sorrel and Tolliver both talk about the dust, so the dead zone prompt must too')
 for t in teach:
         for s in t['steps']: need(s['type'] == 'event' or f"goal.{t['code']}.{s['id']}" in W, f"text.csv: no goal for {t['code']} {s['id']}")
 JT = load('jobs.json')

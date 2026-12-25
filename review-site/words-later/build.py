@@ -5,28 +5,31 @@ H = pathlib.Path(__file__).parent; C = H.parents[1] / 'content'
 rows = lambda n: list(csv.DictReader((C / n).open(newline='', encoding='utf-8'))); load = lambda n: json.loads((C / n).read_text(encoding='utf-8'))
 W = [w for w in rows('text.csv') if w['milestone'] == '3']; ALL = {w['id']: w for w in rows('text.csv')}; used = set()
 NAMES = {'idea': 'Choice', 'card': 'Job card', 'goals': 'Goals', 'tick': 'Tick', 'who': 'Passenger', 'button': 'Labels and buttons'}
-EXAMPLE = {'name': 'Benny', 'place': 'the Drop', 'count': '3', 'done': '1', 'total': '3', 'seconds': '2', 'minutes': '3', 'number': '2', 'records_found': '18', 'records_total': '20'}
+EXAMPLE = {'name': 'Benny', 'place': 'the Drop', 'count': '3', 'done': '1', 'total': '3', 'seconds': '2', 'number': '2', 'records_found': '18', 'records_total': '20', 'time': '3:02'}
 def say(i): used.add(i); return re.sub(r'\{(\w+)\}', lambda m: EXAMPLE[m[1]], ALL[i]['text'])
 def item(i, name, kind, brief='', facts='', table=[], after=''): return dict(id=re.sub(r'[^a-z0-9-]+', '-', i.lower()), name=name, kind=kind, brief=brief, why='', after=after, facts=facts, table=table)
 CHOICES = [
     ('Goals say where, never why', 'They never give away a name or a surprise. Mission 6 calls Pell nothing at all, and mission 12 says “the man in the hood” until he gets in.'),
     ('The rehearsal hall gives no hint about the singing', 'In mission 13 the goal only says “Get to the rehearsal hall”. The player notices the singing alone.'),
     ('The last choice does not lean', '“Go to the council hall, or to the terrace.” Nothing says what each one means.'),
-    ('A bonus is named only when you earn it', 'It appears on the results screen, for example “Not a leaf lost”. Nothing tells you about it before, so it is a small surprise. The other way is to show it on the job card.'),
+    ('A bonus is a surprise the first time', 'The results screen names it, even if you missed it: “Missed: Not a leaf lost”. From then on the job card shows it, so it is a reason to fly again.'),
     ('Tick is plainer on three nights', 'In missions 13, 14 and 18 the failure screen has its own quiet lines. Everywhere else Tick keeps its jokes.'),
     ('Failing the race is still a joke', '“We came second. There were two of us.”'),
-    ('Nana and Varga have no quirk on their cards', 'They each ride once, and the missions already say what is different about them.')]
+    ('Nana and Varga have no quirk on their cards', 'They each ride once, and the missions already say what is different about them.'),
+    ('Four passengers are kept back', 'Nobody, Pell, Hask and Varga. Until you have finished their mission, the card has no name, and says “Nana couldn’t say.”')]
 parts = [dict(title='Choices', blurb='Things I decided while writing these. Mark each one good, or say what you would rather have.', items=[item(f'choice-{n}', t, 'idea', b) for n, (t, b) in enumerate(CHOICES, 1)])]
 for n in range(5, 19):
-    m = load(f'missions/M{n:02}.json'); i = m['id']; items = [item(f'{i}-card', 'On the job card', 'card', say(f'card.{i}'))]
+    m = load(f'missions/M{n:02}.json'); i = m['id']; items = [item(f'{i}-card', 'On the job card', 'card', say(f'card.{i}'), after='**In small text underneath:** ' + say('card.M18.small') if n == 18 else '')]
     g = [w for w in W if w['id'].startswith(f'goal.{i}.')]; ids = [s['id'] for s in m['steps']]; g.sort(key=lambda w: ids.index(w['id'].split('.')[2]) if w['id'].split('.')[2] in ids else 99)
     items.append(item(f'{i}-goals', 'Goals, in order', 'goals', table=[['', 'Goal']] + [[str(k), say(w['id'])] for k, w in enumerate(g, 1)]))
     t = [w for w in W if re.fullmatch(rf'failed\.\w+\.tick\.{i}', w['id'])]
     if t: items.append(item(f'{i}-tick', 'If it goes wrong, Tick writes', 'tick', table=[['When', 'Tick']] + [[ALL[f"failed.{w['id'].split('.')[1]}"]['text'], say(w['id'])] for w in t]))
-    if 'bonus' in m: items.append(item(f'{i}-bonus', 'The bonus, once you earn it', 'button', say(f'bonus.{i}')))
+    if 'bonus' in m: items.append(item(f'{i}-bonus', 'The bonus, named afterwards', 'button', say(f'bonus.{i}')))
     parts.append(dict(title=f"Mission {n}: {m['title']}", blurb='', items=items))
 F = load('fares.json'); who = []
 for f in F['fares']:
+    k = f['id']
+    if k in F['kept_back_on_first_ride']: who.append(item(f'first-{k}', f"{f['name']}, the first time", 'who', table=[['On the card', 'Words'], ['Name', say(f'name.{k}.first')]] + ([['Watch out for', say('job.unknown')], ['Can help by', say('job.unknown')]] if f.get('quirk') else [])))
     if f"quirk.{f['id']}" in ALL and ALL[f"quirk.{f['id']}"]['milestone'] == '3':
         who.append(item(f"who-{f['id']}", f['name'], 'who', table=[['On the card', 'Words'], ['Watch out for', say(f"quirk.{f['id']}")], ['Can help by', say(f"assist.{f['id']}" if f.get('assist') else 'job.no_assist')]]))
 parts.append(dict(title='Passengers', blurb='What each job card says about who is getting in.', items=who))
