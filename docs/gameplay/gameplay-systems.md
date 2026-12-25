@@ -42,6 +42,8 @@ First draft, not tested. The screen is described in [screens](screens.md#remap-c
 - **A clash swaps everything on the two buttons.** So headlights and go dark stay together, and so do GPS and the roof light.
 - **Esc always pauses,** and cannot be given to anything else, so nobody can lock themselves out. Mouse movement is only for looking around.
 - **Steering** follows the square of the push: two thirds of the way gives 44% of the turn. The dead zone can be set from 0% to 50%.
+- **If an update or a [pack](../production/technical-plan.md#packs-mods-and-extra-content) changes the controls,** everybody keeps the choices that still fit. An action that lost its button gets its default, or a free one. If there are too few, that device goes back to its default buttons.
+- **If a controller is unplugged,** the cab lets go of everything, toggles too.
 - **If the file of choices is damaged,** everybody goes back to the defaults and the game says so.
 - **Only buttons that every gamepad has can be chosen,** and keys with a name in `content/text.csv`. Letters that only some countries' keyboards have, such as ö, cannot be used yet.
 

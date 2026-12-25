@@ -198,11 +198,10 @@ bool FCabInputDamagedTest::RunTest(const FString&)
 		{ TEXT("An unknown button"), File(TEXT("0"), TEXT("\"buttons\":{\"boost\":\"Banana\"}")) },
 		{ TEXT("A button that is a number"), File(TEXT("0"), TEXT("\"buttons\":{\"boost\":4}")) },
 		{ TEXT("A key for a gamepad"), File(TEXT("0"), TEXT("\"buttons\":{\"boost\":\"SpaceBar\"}")) },
-		{ TEXT("Two actions on one button"), File(TEXT("0"), TEXT("\"buttons\":{\"boost\":\"Gamepad_FaceButton_Left\",\"drift\":\"Gamepad_FaceButton_Left\"}")) },
 		{ TEXT("A dead zone that covers the stick"), File(TEXT("0"), TEXT("\"dead_zone\":1")) },
 		{ TEXT("A dead zone below nought"), File(TEXT("0"), TEXT("\"dead_zone\":-0.1")) },
 		{ TEXT("A dead zone too big for any number"), File(TEXT("0"), TEXT("\"dead_zone\":1e999")) },
-		{ TEXT("A toggle for something that is not held"), File(TEXT("0"), TEXT("\"toggled\":[\"boost\"]")) },
+		{ TEXT("A toggle that is a number"), File(TEXT("0"), TEXT("\"toggled\":[4]")) },
 		{ TEXT("The wrong kind of answer"), File(TEXT("0"), TEXT("\"invert_climb\":\"maybe\"")) },
 	};
 	for (const FCase& Case : Cases)
@@ -230,6 +229,67 @@ bool FCabInputDamagedTest::RunTest(const FString&)
 		&& Settings.Player(0).Gamepad == Gamepad);
 	Message.Empty();
 	TestTrue(TEXT("No file yet is not damage"), Settings.Load(FPaths::ProjectSavedDir() / TEXT("InputTest/none.json"), Message) && Message.IsEmpty());
+	return true;
+}
+
+// An update of the game, or a pack that comes or goes, may change every rule that a choice depends on. technical-plan.md: a pack
+// "never stops the game from starting", so it must not cost everybody their buttons either.
+CAB_INPUT_TEST(FCabInputNewRulesTest, "Settings.ChoicesOutliveNewControls")
+bool FCabInputNewRulesTest::RunTest(const FString&)
+{
+	FCabControls Old;
+	if (!Load(*this, Old)) { return false; }
+	FString Csv = Content(TEXT("controls.csv")), Problem, Message;
+	const TCHAR* Changes[][2] = {
+		{ TEXT("Hold,Y,Hold,C"), TEXT("Hold,D-pad down,Hold,C") }, // Go dark leaves the headlights, and joins the assist
+		{ TEXT("Press,D-pad down,"), TEXT("Tap,D-pad down,") },
+		{ TEXT("Hold,X,Hold,Q"), TEXT("Hold,X,Press,Q") },         // Drift is no longer held
+	};
+	for (const auto& Change : Changes)
+	{
+		TestTrue(FString(Change[0]) + TEXT(" is in the file"), Csv.Contains(Change[0]));
+		Csv = Csv.Replace(Change[0], Change[1]);
+	}
+	FCabInputTuning Smaller = Numbers();
+	Smaller.DeadZoneMost = 0.1f;
+	FCabControls New;
+	if (!TestTrue(TEXT("The new controls work"), FCabControls::Read(Csv, Words(), Smaller, New, Problem))) { AddError(Problem); return false; }
+
+	FCabControlSettings Before(Old);
+	for (int32 Player : { 0, 1 })
+	{
+		FCabPlayerControls& Mine = Before.Player(Player);
+		Mine.Gamepad.DeadZone = 0.3f;
+		Mine.Gamepad.bInvertClimb = true;
+		Mine.Keyboard.Toggled = { "drift", "brake" };
+	}
+	const FCabSlot Boost{ "boost" }, Horn{ "horn" };
+	const FCabButton LeftShoulder{ EKeys::Gamepad_LeftShoulder }, J{ EKeys::J };
+	CabRemap::Apply(Old, ECabDevice::Gamepad, Before.Player(1).Gamepad, Boost, LeftShoulder, true);
+	CabRemap::Apply(Old, ECabDevice::Keyboard, Before.Player(1).Keyboard, Horn, J, false);
+
+	FCabControlSettings After(New);
+	TestTrue(TEXT("New controls are not damage"), After.FromText(Before.ToText(), Message) && Message.IsEmpty());
+	for (int32 Player : { 0, 1 })
+	{
+		const FCabPlayerControls& Mine = After.Player(Player);
+		TestTrue(TEXT("Nothing clashes"), Mine.Gamepad.IsSound(New, ECabDevice::Gamepad) && Mine.Keyboard.IsSound(New, ECabDevice::Keyboard));
+		TestTrue(TEXT("Who no longer fits gets the new default"), Mine.Gamepad.Buttons.FindRef({ "go_dark" }) == FCabButton{ EKeys::Gamepad_DPad_Down }
+			&& Mine.Gamepad.Buttons.FindRef({ "headlights" }) == FCabButton{ EKeys::Gamepad_FaceButton_Top });
+		TestEqual(TEXT("The dead zone goes down to the new limit"), Mine.Gamepad.DeadZone, 0.1f);
+		TestTrue(TEXT("Only the toggle that still applies stays"), Mine.Keyboard.Toggled.Num() == 1 && Mine.Keyboard.Toggled.Contains("brake"));
+		TestTrue(TEXT("The rest is kept"), Mine.Gamepad.bInvertClimb);
+	}
+	TestTrue(TEXT("So are the second player's own buttons"), After.Player(1).Gamepad.Buttons.FindRef(Boost) == LeftShoulder
+		&& After.Player(1).Keyboard.Buttons.FindRef(Horn) == J);
+
+	// Going dark has a button to itself and boost is new, so there are more actions than buttons. Only this gamepad starts again
+	const FString Text = Before.ToText(), Split = TEXT("\"go_dark\": \"Gamepad_FaceButton_Top\"");
+	TestTrue(TEXT("The button is in the file"), Text.Contains(Split));
+	FCabControlSettings Full(Old);
+	TestTrue(TEXT("Too few buttons is not damage"), Full.FromText(Text.Replace(*Split, TEXT("\"go_dark\": \"Gamepad_FaceButton_Bottom\"")).Replace(TEXT("\"boost\""), TEXT("\"old_boost\"")), Message));
+	TestTrue(TEXT("The gamepad has the default buttons"), Full.Player(0).Gamepad.Buttons.OrderIndependentCompareEqual(FCabLayout::Default(Old, ECabDevice::Gamepad).Buttons));
+	TestTrue(TEXT("The other choices are kept"), Full.Player(0).Gamepad.bInvertClimb && Full.Player(1).Keyboard.Buttons.FindRef(Horn) == J);
 	return true;
 }
 

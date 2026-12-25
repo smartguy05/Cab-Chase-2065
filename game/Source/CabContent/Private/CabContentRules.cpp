@@ -1,6 +1,7 @@
 #include "CabContentParts.h"
 
 #include "Algo/AllOf.h"
+#include "CabUnits.h"
 #include "Misc/Paths.h"
 
 // The checks of content/check_data.py and content/map/check_map.py that matter to a pack. Our own content goes
@@ -233,12 +234,25 @@ namespace
 		return Count;
 	}
 
+	/**
+	 * What many lines of one pack ask for again and again. Each is worked out once, because a large pack has a hundred
+	 * thousand lines and as many steps, and looking through all the steps for each line would take an hour.
+	 */
+	struct FKnown
+	{
+		TMap<const FCabItem*, FCabWords> Steps;   // By mission. Null for the side jobs
+		TMap<const FCabItem*, FCabWords> Options; // By mission
+		TCabMap<bool> HasMission;                 // By the name of a script file
+		TOptional<FCabWords> Factions;
+	};
+
 	struct FChecker
 	{
 		const FCabState& State;
 		const FCabModel& Model;
 		const FCabGiven& Given;
 		FCabFault& Fault;
+		FKnown& Known;
 		const FCabItem* Item = nullptr; // As it is after merging. Null for loose values
 
 		bool Bad(ECabPackProblem Problem, const FString& Id = FString()) { return Fault.Set(Problem, Given.File, Id.IsEmpty() ? Given.Id : Id); }
@@ -273,7 +287,15 @@ namespace
 
 		bool IsFaction(const FString& Id) const
 		{
-			return AsList(State.Value(TEXT("tuning"), TEXT("reputation.factions"))).ContainsByPredicate([&Id](const FCabValue& One) { return AsText(One).Equals(Id, ESearchCase::CaseSensitive); });
+			if (!Known.Factions)
+			{
+				FCabWords& All = Known.Factions.Emplace();
+				for (const FCabValue& One : AsList(State.Value(TEXT("tuning"), TEXT("reputation.factions"))))
+				{
+					All.Add(AsText(One));
+				}
+			}
+			return Known.Factions->Contains(Id);
 		}
 
 		bool Exists(const FString& Target, const FString& Id) const
@@ -695,8 +717,7 @@ namespace
 			const FCabItem* To = State.Find(TEXT("map/routes/points"), TextOf(TEXT("to")));
 			auto Metres = [](const FCabItem& Point)
 			{
-				constexpr double FloorHeight = 3.5; // As in "units" in routes.json
-				return FVector(Point.Number(TEXT("x")).Get(0), Point.Number(TEXT("y")).Get(0), Point.Number(TEXT("floor")).Get(0) * FloorHeight);
+				return FVector(Point.Number(TEXT("x")).Get(0), Point.Number(TEXT("y")).Get(0), Point.Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
 			};
 			return !From || !To || NumberOf(TEXT("length_m")) >= FVector::Dist(Metres(*From), Metres(*To)) - 1 || Bad(ECabPackProblem::OutOfRange);
 		}
@@ -763,6 +784,66 @@ namespace
 			return State.Find(TEXT("missions"), Id);
 		}
 
+		/** The steps that a line of this mission may name. Without a mission, those of the side jobs. */
+		const FCabWords& StepsOf(const FCabItem* Story) const
+		{
+			if (const FCabWords* Done = Known.Steps.Find(Story))
+			{
+				return *Done;
+			}
+			FCabWords& Steps = Known.Steps.Add(Story);
+			if (!Story)
+			{
+				for (const FCabValue& Id : Collect(State.Docs.FindRef(TEXT("jobs")), TEXT("types.*.steps[].id")))
+				{
+					Steps.Add(AsText(Id));
+				}
+				return Steps;
+			}
+			for (const TCHAR* Path : {TEXT("steps[].id"), TEXT("afterwards[].id"), TEXT("after_in_cab.id"), TEXT("after_ride.id")})
+			{
+				for (const FCabValue& Id : Collect(Story->Fields, Path))
+				{
+					Steps.Add(AsText(Id));
+				}
+			}
+			return Steps;
+		}
+
+		/** The choices that a mission offers. */
+		const FCabWords& OptionsOf(const FCabItem* Story) const
+		{
+			if (const FCabWords* Done = Known.Options.Find(Story))
+			{
+				return *Done;
+			}
+			FCabWords& All = Known.Options.Add(Story);
+			for (const FCabValue& Options : Collect(Story->Fields, TEXT("steps[].options")))
+			{
+				if (const FCabObject Object = AsObject(Options))
+				{
+					for (const auto& Option : Object->Values)
+					{
+						All.Add(FString(Option.Key.ToView()));
+					}
+				}
+			}
+			return All;
+		}
+
+		/** Whether some mission is in a file with this name. */
+		bool IsMissionFile(const FString& Stem) const
+		{
+			if (const bool* Done = Known.HasMission.Find(Stem))
+			{
+				return *Done;
+			}
+			return Known.HasMission.Add(Stem, State.Tables.FindChecked(TEXT("missions")).Items.ContainsByPredicate([&Stem](const TSharedPtr<const FCabItem>& One)
+			{
+				return FPaths::GetBaseFilename(One->File).Equals(Stem, ESearchCase::CaseSensitive);
+			}));
+		}
+
 		bool IsKnownAnywhere(const FString& Id, const FCabItem* Story) const
 		{
 			for (const TPair<FString, FCabTable>& Table : State.Tables)
@@ -772,14 +853,7 @@ namespace
 					return true;
 				}
 			}
-			for (const FCabValue& Options : Story ? Collect(Story->Fields, TEXT("steps[].options")) : TArray<FCabValue>())
-			{
-				if (Get(AsObject(Options), Id))
-				{
-					return true;
-				}
-			}
-			return false;
+			return Story && OptionsOf(Story).Contains(Id);
 		}
 
 		bool IsTrigger(const FString& Trigger, const FCabItem* Story) const
@@ -812,14 +886,10 @@ namespace
 			const FString Stem = FPaths::GetBaseFilename(Given.File);
 			const FCabItem* Story = StoryOf(Stem);
 			const FCabWords* OwnSteps = Model.Words.Find(TEXT("steps of ") + Stem);
-			if (!Story && !OwnSteps)
+			if (!Story && !OwnSteps && !IsMissionFile(Stem))
 			{
 				// Lines for nothing. Another pack's mission has them in a file of the same name
-				const bool bOther = State.Tables.FindChecked(TEXT("missions")).Items.ContainsByPredicate([&Stem](const TSharedPtr<const FCabItem>& One) { return FPaths::GetBaseFilename(One->File).Equals(Stem, ESearchCase::CaseSensitive); });
-				if (!bOther)
-				{
-					return Bad(ECabPackProblem::BadReference);
-				}
+				return Bad(ECabPackProblem::BadReference);
 			}
 			const FString Speaker = AsText(Get(Given.Fields, TEXT("speaker")));
 			if (!Speaker.IsEmpty() && !Knows(TEXT("speaker"), Speaker) && !HasName(TEXT("fares"), TEXT("subtitle_names"), Speaker))
@@ -829,20 +899,9 @@ namespace
 			const FString Step = AsText(Get(Given.Fields, TEXT("step")));
 			if (!Step.IsEmpty() && !(OwnSteps && OwnSteps->Contains(Step)) && (Story || OwnSteps))
 			{
-				FCabWords Steps;
-				for (const TCHAR* Path : {TEXT("steps[].id"), TEXT("afterwards[].id"), TEXT("after_in_cab.id"), TEXT("after_ride.id")})
-				{
-					for (const FCabValue& Id : Story ? Collect(Story->Fields, Path) : TArray<FCabValue>())
-					{
-						Steps.Add(AsText(Id));
-					}
-				}
-				for (const FCabValue& Id : Stem == TEXT("jobs") ? Collect(State.Docs.FindRef(TEXT("jobs")), TEXT("types.*.steps[].id")) : TArray<FCabValue>())
-				{
-					Steps.Add(AsText(Id));
-				}
 				const bool bAnytime = Story && (Step == TEXT("any") || Step == TEXT("fail") || Step == TEXT("bonus") || Step == TEXT("after"));
-				if (!bAnytime && !Steps.Contains(Step))
+				const bool bHasSteps = Story || Stem == TEXT("jobs");
+				if (!bAnytime && !(bHasSteps && StepsOf(Story).Contains(Step)))
 				{
 					return Bad(ECabPackProblem::BadReference);
 				}
@@ -1023,9 +1082,10 @@ void CabContent::LearnWords(const TArray<FCabGiven>& Ours, FCabModel& Model)
 
 bool CabContent::Check(const FCabState& State, const FCabModel& Model, const TArray<FCabGiven>& Given, FCabFault& Fault)
 {
+	FKnown Known; // Nothing changes in State while this runs
 	for (const FCabGiven& One : Given)
 	{
-		if (!FChecker{State, Model, One, Fault}.Run())
+		if (!FChecker{State, Model, One, Fault, Known}.Run())
 		{
 			return false;
 		}

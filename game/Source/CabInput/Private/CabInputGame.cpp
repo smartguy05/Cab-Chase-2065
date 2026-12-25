@@ -102,6 +102,19 @@ void ACabPlayerController::ReceivedPlayer()
 	if (!GetLocalPlayer() || !Shared) { return; }
 	Input = MakeUnique<FCabPlayerInput>(Shared->Controls(), Shared->Choices().Player(PlayerIndex()));
 	UseChoices();
+	GetGameInstance()->OnInputDeviceConnectionChange.AddUniqueDynamic(this, &ACabPlayerController::DeviceChanged);
+}
+
+// Unreal does not say that the keys of an unplugged gamepad were let go, so the cab would fly on with them held.
+void ACabPlayerController::DeviceChanged(EInputDeviceConnectionState State, FPlatformUserId User, FInputDeviceId)
+{
+	if (State != EInputDeviceConnectionState::Disconnected || !Input || !GetLocalPlayer() || GetLocalPlayer()->GetPlatformUserId() != User) { return; }
+	Input->ReleaseAll();
+	FlushPressedKeys();
+	Before.Reset();
+	if (!Rules) { return; }
+	Rules->ReleaseAll();
+	if (Rules->WantsToClose()) { CloseRemapScreen(); } // It only waited for the last key to be let go
 }
 
 // Gives Enhanced Input the keys of this player's layouts, and takes away the old ones.
@@ -205,6 +218,7 @@ void ACabPlayerController::CloseRemapScreen()
 
 void ACabPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (UGameInstance* Game = GetGameInstance()) { Game->OnInputDeviceConnectionChange.RemoveAll(this); }
 	CloseRemapScreen();
 	Super::EndPlay(Reason);
 }

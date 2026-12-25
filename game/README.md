@@ -15,6 +15,29 @@ The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview
 
 **Every Unreal program goes through one guard,** `limited` in the [engine test's settings](../tools/engine_test/scene/settings.sh). It limits memory and processors, and does not start beside another build. Exit code 3 means too little memory, 4 means something else is running, and 5 means a test was stopped because a build started. Wait and try again. Do not go round it: this computer has crashed under load.
 
+## Build it and start it
+
+On Linux, from this folder. The first build takes longest:
+
+```
+tools/build.sh
+tools/package.sh
+Packaged/Linux/CabChase.sh
+```
+
+The last line opens the game in a window. There is nothing to see behind the menus yet, because the first map is empty. Press Alt+F4 to stop. While other heavy work runs, wait before you start it, because this line does not go through the guard.
+
+### Try the buttons
+
+1. Plug in the gamepad, start the game, and press Menu on the gamepad or Esc on the keyboard. **Remap controls** opens.
+2. The first row chooses the gamepad or the keyboard. Move with the D-pad or the arrow keys, and choose with A or Enter.
+3. Choose an action, then press its new button. If something else uses it, the game offers to swap.
+4. Close the screen with B or Esc. **Buttons now,** in the [debug menu](#debug-menu), lists the button of every action. Only pause does something you can see until flying works, in step 2.2. The automatic tests press all the others.
+5. Open the screen again, hold B, and unplug the gamepad. The screen should close.
+6. Close the game and start it again. Your buttons should still be there. **Each `package.sh` makes the folder new,** so they may be lost then.
+
+To go back to the defaults, choose reset at the end of the list.
+
 ## What is where
 
 | Place | Holds |
@@ -91,6 +114,8 @@ Every local player has an `ACabPlayerController`, in `Source/CabInput/Public/Cab
 
 - **A new action** is a row in `content/controls.csv`.
 - **A pack that renames a button** in `text.csv` must use the new name in `controls.csv` too. If the controls of the packs cannot be used, the game takes all its own controls, words and numbers for this module, and the log says why.
+- **A change to the controls,** in an update or a pack, keeps every choice that still fits. See `CabLayout.h`.
+- **Unreal's own keys for testing,** such as F5 for a shader view, are switched off in `DefaultInput.ini`. F11 and Alt+Enter still switch to full screen.
 - **Unreal's own dead zone** in `DefaultInput.ini` does nothing here, because Enhanced Input reads the stick before it.
 
 ## Debug menu

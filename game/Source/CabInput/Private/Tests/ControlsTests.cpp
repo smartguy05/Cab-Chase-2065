@@ -138,6 +138,17 @@ bool FCabInputTuningTest::RunTest(const FString&)
 		TestFalse(FString::Printf(TEXT("Refused: %s"), Change), FCabInputTuning::Read(Text, Read, Problem));
 		TestTrue(TEXT("It names the number"), Problem.Contains(TEXT("stick_dead_zone")));
 	}
+	const TCHAR* TooMuch[][3] = {
+		{ TEXT("hold_s"), TEXT("\"hold_s\": 0.3"), TEXT("\"hold_s\": 1000") }, // Nobody could go dark on a gamepad
+		{ TEXT("double_tap_s"), TEXT("\"double_tap_s\": 0.3"), TEXT("\"double_tap_s\": 1000") },
+		{ TEXT("mouse_push"), TEXT("\"mouse_push\": 60"), TEXT("\"mouse_push\": 100000") },
+	};
+	for (const auto& Change : TooMuch)
+	{
+		const FString Text = Good.Replace(Change[1], Change[2]);
+		TestNotEqual(TEXT("The number was found and changed"), Text, Good);
+		TestTrue(FString::Printf(TEXT("Refused by name: %s"), Change[2]), !FCabInputTuning::Read(Text, Read, Problem) && Problem.Contains(Change[0]));
+	}
 	TestFalse(TEXT("Not JSON"), FCabInputTuning::Read(TEXT("{"), Read, Problem));
 	TestEqual(TEXT("Nothing changed"), Read.DeadZone, Before.DeadZone);
 	return true;

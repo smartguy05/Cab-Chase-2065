@@ -101,8 +101,8 @@ namespace CabContent
 	bool ReadCsv(const FString& Text, TArray<FString>& Columns, TArray<TArray<FString>>& Rows);
 	/** Whether a file or folder is really there, and not a link, a pipe or a device. */
 	bool IsRealFile(const FString& Path);
-	/** Every file in a folder and the folders in it, by name, with / between the parts. False if one of them is a link. */
-	bool ListFiles(const FString& Folder, int32 MaxDepth, TArray<FString>& Out, FCabFault& Fault);
+	/** Every file in a folder and the folders in it, by name, with / between the parts. False if one of them is a link, or if there are too many. */
+	bool ListFiles(const FString& Folder, int32 MaxDepth, int32 MaxAll, TArray<FString>& Out, FCabFault& Fault);
 
 	// JSON
 	FCabValue Get(const FCabObject& Object, FStringView Key);

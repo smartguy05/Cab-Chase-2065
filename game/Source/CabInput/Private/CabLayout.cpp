@@ -68,16 +68,25 @@ namespace
 		{
 			const TSharedPtr<FJsonObject>* Given = nullptr;
 			if (!Buttons->TryGetObject(Given)) { return false; }
-			Out.Buttons.Reset();
+			TMap<FCabSlot, FCabButton> Chosen;
 			for (const FCabSlot& Slot : Controls.Slots())
 			{
 				const TSharedPtr<FJsonValue> Value = (*Given)->TryGetField(SlotField(Slot));
 				if (!Value) { continue; }
 				FCabButton Button;
 				if (Value->Type != EJson::String || !FCabButton::FromText(Value->AsString(), Button) || !CabRemap::Suits(Device, Slot, Button)) { return false; }
-				Out.Buttons.Add(Slot, Button);
+				Chosen.Add(Slot, Button);
 			}
-			if (!FillGaps(Controls, Device, Out)) { return false; }
+			// New controls may no longer let two actions share a button. The one whose usual button it is keeps it
+			Out.Buttons.Reset();
+			for (const bool bUsual : { true, false })
+			{
+				for (const TPair<FCabSlot, FCabButton>& Pair : Chosen)
+				{
+					if ((Pair.Value == Controls.DefaultButton(Device, Pair.Key)) == bUsual && !Clashes(Controls, Device, Out, Pair.Key, Pair.Value)) { Out.Buttons.Add(Pair.Key, Pair.Value); }
+				}
+			}
+			if (!FillGaps(Controls, Device, Out)) { Out.Buttons = FCabLayout::Default(Controls, Device).Buttons; }
 		}
 		if (const TSharedPtr<FJsonValue> Toggled = From.TryGetField(TEXT("toggled")))
 		{
@@ -87,9 +96,7 @@ namespace
 			{
 				if (!Value || Value->Type != EJson::String || Value->AsString().Len() >= NAME_SIZE) { return false; }
 				const FCabAction* Action = Controls.Find(FName(*Value->AsString()));
-				if (!Action) { continue; }
-				if (!Action->bCanToggle) { return false; }
-				Out.Toggled.Add(Action->Id);
+				if (Action && Action->bCanToggle) { Out.Toggled.Add(Action->Id); }
 			}
 		}
 		if (const TSharedPtr<FJsonValue> Invert = From.TryGetField(TEXT("invert_climb")))
@@ -100,7 +107,8 @@ namespace
 		if (const TSharedPtr<FJsonValue> DeadZone = From.TryGetField(TEXT("dead_zone")))
 		{
 			Out.DeadZone = DeadZone->Type == EJson::Number ? (float)DeadZone->AsNumber() : -1.f;
-			if (!(Out.DeadZone >= 0.f && Out.DeadZone <= Controls.Tuning().DeadZoneMost)) { return false; }
+			if (!(Out.DeadZone >= 0.f && Out.DeadZone < 1.f)) { return false; }
+			Out.DeadZone = FMath::Min(Out.DeadZone, Controls.Tuning().DeadZoneMost);
 		}
 		return Out.IsSound(Controls, Device);
 	}

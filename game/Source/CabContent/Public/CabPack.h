@@ -70,6 +70,7 @@ struct FCabPackLimits
 	int64 MaxFileBytes = 4 * 1024 * 1024;
 	int64 MaxTotalBytes = 32 * 1024 * 1024;
 	int32 MaxFiles = 1000; // Data files only: not pack.json, and not models, which come later
+	int32 MaxAllFiles = 10000; // Everything in the folder, with the folders in it
 	int32 MaxDepth = 32;   // { and [ inside each other, in one JSON file
 };
 

@@ -143,7 +143,7 @@ namespace
 		bool ReadFiles(const FPack& Pack, const FString& Id, FCabPackReport& Report, FCabFault& Fault)
 		{
 			TArray<FString> Files, Data;
-			if (!ListFiles(Pack.Folder, Options.Limits.MaxDepth, Files, Fault))
+			if (!ListFiles(Pack.Folder, Options.Limits.MaxDepth, Options.Limits.MaxAllFiles, Files, Fault))
 			{
 				return false;
 			}

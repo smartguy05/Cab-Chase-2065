@@ -28,6 +28,7 @@ bool FCabDebugGameTest::RunTest(const FString&)
 	UGameInstance* Game = NewObject<UGameInstance>(GEngine);
 	const FGCObjectScopeGuard Keep(Game);
 	Game->InitializeStandalone();
+	if (UCabInputHost* Input = Game->GetSubsystem<UCabInputHost>()) { Input->UseFile(FPaths::ProjectSavedDir() / TEXT("DebugGameTest/none.json")); } // Never the developer's own
 	UWorld* World = Game->GetWorld();
 	UGameViewportClient* View = NewObject<UGameViewportClient>(GEngine);
 	Game->GetWorldContext()->GameViewport = View;

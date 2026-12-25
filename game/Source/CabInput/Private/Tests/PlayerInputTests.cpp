@@ -211,6 +211,34 @@ bool FCabInputAnalogTest::RunTest(const FString&)
 	return true;
 }
 
+// build-guide.md, 2.1: "Every action can be remapped". The layout tests move them all. This one presses the new buttons.
+CAB_INPUT_TEST(FCabInputAllAnswerTest, "Play.EveryActionAnswersItsNewButton")
+bool FCabInputAllAnswerTest::RunTest(const FString&)
+{
+	FCabControls Controls;
+	if (!Load(*this, Controls)) { return false; }
+	for (ECabDevice Device : BothDevices)
+	{
+		for (const FCabSlot& Slot : Controls.Slots())
+		{
+			const FCabButton New{ Device == ECabDevice::Keyboard ? EKeys::J : Slot.Action == "accessory_1" ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Gamepad_LeftShoulder };
+			const FString What = SlotText(Slot) + TEXT(" on a ") + DeviceName(Device);
+			FCabPlayerControls Choices = DefaultChoices(Controls);
+			TestTrue(What + TEXT(" moves"), CabRemap::Apply(Controls, Device, Choices.For(Device), Slot, New, true));
+			FPlayer Player(Controls, Choices);
+			Player.Press(New.Key, 0.1f); // A tap, then a hold, because some buttons do both
+			Player.Wait(0.5f);
+			Player.Input.Raw(New.Key, 1.f);
+			Player.Wait(0.5f);
+			const FVector2D Push = Player.Input.Get(Slot.Action).Push;
+			TestTrue(What + TEXT(" answers"), Player.Starts.FindRef(Slot.Action) > 0);
+			const bool bRightWay = Slot.Part == ECabPart::Left ? Push.X < 0 : Slot.Part == ECabPart::Right ? Push.X > 0 : Slot.Part == ECabPart::Up ? Push.Y > 0 : Slot.Part == ECabPart::Down ? Push.Y < 0 : true;
+			TestTrue(What + TEXT(" goes the right way"), bRightWay);
+		}
+	}
+	return true;
+}
+
 // Buttons, triggers and sticks can stand in for each other, and nothing sticks when a controller goes away.
 CAB_INPUT_TEST(FCabInputPressTest, "Play.AnyButtonCanPressAndNothingSticks")
 bool FCabInputPressTest::RunTest(const FString&)

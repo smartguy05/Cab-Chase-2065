@@ -79,4 +79,7 @@ private:
 	int32 PlayerIndex() const;
 	void UseChoices();
 	bool HasTheMouse() const;
+
+	UFUNCTION()
+	void DeviceChanged(EInputDeviceConnectionState State, FPlatformUserId User, FInputDeviceId Device);
 };

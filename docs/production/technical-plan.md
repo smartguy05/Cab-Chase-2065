@@ -267,7 +267,7 @@ The game loads its content as packs. Its own content is the first pack, and mods
 - **A new mission** `mypack:night_run` is in `missions/night_run.json`, and its lines are in `script/night_run.csv`, because Windows does not allow a colon in a file name.
 - **Words that need code,** such as kinds of step, traits, effects and actions, cannot be added. A pack uses ours.
 - **`game_version`** is the oldest game that the pack works with. `needs` is a list of pack IDs. Those packs are loaded first, whatever the player's order.
-- **Limits:** 4 MB for a file, 32 MB for a pack, 1,000 data files, and 32 levels of brackets. Links to other files are refused.
+- **Limits:** 4 MB for a file, 32 MB for a pack, 1,000 data files, 10,000 files and folders of any kind, and 32 levels of brackets. Links inside a pack are refused. The pack's own folder may be a link, because the player made it.
 - **Files the game does not know** are listed and not read. Goals or lines that a pack forgets do not switch it off.
 - **Two packs with one ID:** the first stays on. The ID `game` is ours.
 

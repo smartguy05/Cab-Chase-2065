@@ -85,18 +85,23 @@ namespace
 		return false;
 	}
 
-	bool ListInto(const FString& Folder, const FString& Inside, int32 Depth, TArray<FString>& Out, FCabFault& Fault)
+	/** Left counts files and folders down, so that a huge folder is not even listed to its end. */
+	bool ListInto(const FString& Folder, const FString& Inside, int32 Depth, int32& Left, TArray<FString>& Out, FCabFault& Fault)
 	{
 		if (Depth < 0)
 		{
 			return Fault.Set(ECabPackProblem::TooBig, Inside);
 		}
 		TArray<TPair<FString, bool>> Found;
-		FPlatformFileManager::Get().GetPlatformFile().IterateDirectory(*(Folder / Inside), [&Found](const TCHAR* Path, bool bFolder)
+		FPlatformFileManager::Get().GetPlatformFile().IterateDirectory(*(Folder / Inside), [&Found, &Left](const TCHAR* Path, bool bFolder)
 		{
 			Found.Emplace(FPaths::GetCleanFilename(Path), bFolder);
-			return true;
+			return --Left >= 0;
 		});
+		if (Left < 0)
+		{
+			return Fault.Set(ECabPackProblem::TooBig, Inside);
+		}
 		Found.Sort([](const TPair<FString, bool>& A, const TPair<FString, bool>& B) { return A.Key.Compare(B.Key, ESearchCase::CaseSensitive) < 0; });
 		for (const TPair<FString, bool>& One : Found)
 		{
@@ -109,7 +114,7 @@ namespace
 			{
 				Out.Add(Path);
 			}
-			else if (!ListInto(Folder, Path, Depth - 1, Out, Fault))
+			else if (!ListInto(Folder, Path, Depth - 1, Left, Out, Fault))
 			{
 				return false;
 			}
@@ -160,9 +165,9 @@ bool CabContent::IsRealFile(const FString& Path)
 #endif
 }
 
-bool CabContent::ListFiles(const FString& Folder, int32 MaxDepth, TArray<FString>& Out, FCabFault& Fault)
+bool CabContent::ListFiles(const FString& Folder, int32 MaxDepth, int32 MaxAll, TArray<FString>& Out, FCabFault& Fault)
 {
-	return ListInto(Folder, FString(), MaxDepth, Out, Fault);
+	return ListInto(Folder, FString(), MaxDepth, MaxAll, Out, Fault);
 }
 
 bool CabContent::ReadText(const FString& FullPath, int64 MaxBytes, FString& Out, int64& OutBytes, ECabPackProblem& Problem)

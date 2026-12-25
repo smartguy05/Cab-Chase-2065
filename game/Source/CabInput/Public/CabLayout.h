@@ -58,7 +58,11 @@ namespace CabRemap
 //                  "toggled": ["go_dark"], "invert_climb": false, "dead_zone": 0.08 },
 //     "keyboard": { "buttons": { "boost": "LeftShift" }, "toggled": [], "invert_climb": false } } } }
 //
-// An action the file lacks gets its default, and one the game lacks is left out, as after an update or a removed pack.
+// An update, or a pack that comes or goes, may change the controls. So this is not damage:
+// - An action the file lacks gets its default, and one the game lacks is left out.
+// - Two actions that may no longer share a button: one keeps it, and the other gets its default, or a free button.
+//   If there are too few buttons, that device of that player gets the default buttons.
+// - A toggle for something that is not held is left out, and a dead zone above the most comes down to it.
 // Anything else that is wrong is damage: every player gets the defaults, and the player is told.
 class CABINPUT_API FCabControlSettings
 {

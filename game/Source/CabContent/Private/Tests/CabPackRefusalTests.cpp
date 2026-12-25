@@ -132,9 +132,10 @@ bool FCabPackLimitsTest::RunTest(const FString&)
 {
 	FCabPackScratch Scratch(TEXT("Limits"));
 	Scratch.Options.Limits.MaxFiles = 2;
+	Scratch.Options.Limits.MaxAllFiles = 5;
 	Scratch.Options.Limits.MaxTotalBytes = 1000;
 	const FString Filler = FString::ChrN(990, ' '); // Under the limit by itself, but not with the other file
-	for (const TCHAR* Name : {TEXT("many"), TEXT("heavy"), TEXT("fine")})
+	for (const TCHAR* Name : {TEXT("many"), TEXT("heavy"), TEXT("crowded"), TEXT("fine")})
 	{
 		Scratch.Pack(Name);
 		Scratch.Write(Name, TEXT("cabs.csv"), TEXT("id,speed\nwasp,6\n"));
@@ -142,12 +143,16 @@ bool FCabPackLimitsTest::RunTest(const FString&)
 	Scratch.Write(TEXT("many"), TEXT("text.csv"), TEXT("id,text\ngoal.M01.pickup,Collect Benny\n"));
 	Scratch.Write(TEXT("many"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 12}}"));
 	Scratch.Write(TEXT("heavy"), TEXT("tuning.json"), TEXT("{}") + Filler);
+	for (int32 At = 0; At < 4; ++At)
+	{
+		Scratch.Write(TEXT("crowded"), FString::Printf(TEXT("models/%d.glb"), At), TEXT("x"));
+	}
 	Scratch.Write(TEXT("fine"), TEXT("model.glb"), Filler + Filler); // Not data, so it does not count
 	const TSharedRef<const FCabContent> Content = Scratch.Load();
 
 	TestTrue(TEXT("The limits are for packs, not for the game"), Content->IsReady());
 	CabContentTest::IsOn(*this, *Content, TEXT("fine"));
-	for (const TCHAR* Name : {TEXT("many"), TEXT("heavy")})
+	for (const TCHAR* Name : {TEXT("many"), TEXT("heavy"), TEXT("crowded")})
 	{
 		// Which file is one too many depends on the order they are read in
 		if (const FCabPackReport* Pack = CabContentTest::Report(*this, *Content, Name))
@@ -156,6 +161,54 @@ bool FCabPackLimitsTest::RunTest(const FString&)
 			TestEqual(FString(Name) + TEXT(", problem"), (int32)Pack->Problem, (int32)EProblem::TooBig);
 		}
 	}
+	return true;
+}
+
+// A pack within every limit must not keep the game from starting. If each line of script looked through every step again,
+// the largest pack would take an hour. These are smaller, and the time is generous, so only that kind of mistake is caught.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPackSlowTest, "CabChase.CabContent.ALargePackIsCheckedInTime",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FCabPackSlowTest::RunTest(const FString&)
+{
+	constexpr int32 Many = 10000;
+	const TCHAR* Night = TEXT("missions/night.json");
+	const TCHAR* Lines = TEXT("script/night.csv");
+	FString Steps, Script = TEXT("id,speaker,step,trigger,text,direction\n"), Factions;
+	for (int32 At = 0; At < Many; ++At)
+	{
+		Steps += FString::Printf(TEXT("{\"id\": \"s%d\", \"type\": \"reach\", \"place\": \"last_call\", \"options\": {\"o%d\": \"last_call\"}}, {\"id\": \"d%d\", \"type\": \"dropoff\", \"place\": \"last_call\", \"only_if\": \"o%d\"}, "), At, At, At, At);
+		Script += FString::Printf(TEXT("PACK:l%d,nana,s%d,start:if:o%d,Go on.,Dry\n"), At, At, At);
+		Factions += FString::Printf(TEXT(", \"f%d\""), At);
+	}
+	Script += TEXT("PACK:last,nana,nowhere,start,Go on.,Dry\n");
+	Steps += TEXT("{\"id\": \"dropoff\", \"type\": \"dropoff\", \"place\": \"bennys_flat\", \"checkpoint\": true}");
+	const TCHAR* Columns = TEXT("id,name,speed,acceleration,handling,toughness,low_profile,slots_start,slots_max,price,unlock,repair_per_percent,width_m,height_m,length_m,trait,trait_values\n");
+	FString Cabs = Columns;
+	for (int32 At = 0; At < Many; ++At)
+	{
+		Cabs += FString::Printf(TEXT("factions:c%d,Kettle,5,5,5,5,5,2,3,4000,reputation:f%d:40,5,2.0,2.0,4.0,,\n"), At, Many - 1);
+	}
+
+	FCabPackScratch Scratch(TEXT("Slow"));
+	Scratch.Pack(TEXT("steps"));
+	Scratch.Write(TEXT("steps"), TEXT("tuning.json"), TEXT("{\"pay\": {\"missions\": {\"steps:night\": 500}}}"));
+	Scratch.Write(TEXT("steps"), Night, FString(TEXT("{\"id\": \"steps:night\", \"title\": \"Night\", \"fare\": \"benny\", \"base_pay\": 500, \"target_time_s\": 200, "))
+		+ TEXT("\"start\": {\"place\": \"last_call\", \"heat\": 0, \"id\": 0, \"time_of_day\": \"22:00\", \"weather\": \"clear\"}, \"track_id\": true, \"steps\": [")
+		+ Steps + TEXT("], \"fail_if\": [\"busted\"], \"unlocks\": []}"));
+	Scratch.Write(TEXT("steps"), Lines, Script.Replace(TEXT("PACK"), TEXT("steps")));
+	Scratch.Pack(TEXT("factions"));
+	Scratch.Write(TEXT("factions"), TEXT("tuning.json"), TEXT("{\"reputation\": {\"factions\": [\"velvet_table\", \"brass_choir\", \"understory\", \"lowtide\"") + Factions + TEXT("]}}"));
+	Scratch.Write(TEXT("factions"), TEXT("cabs.csv"), Cabs);
+
+	const double Began = FPlatformTime::Seconds();
+	const TSharedRef<const FCabContent> Content = Scratch.Load();
+	const double Took = FPlatformTime::Seconds() - Began;
+	AddInfo(FString::Printf(TEXT("Both packs took %.1f seconds"), Took));
+	TestTrue(FString::Printf(TEXT("%.1f seconds is soon enough"), Took), Took < 10);
+	// Every line but the last is good, so all of them were looked at
+	CabContentTest::IsOff(*this, *Content, TEXT("steps"), EProblem::BadReference, Lines, TEXT("steps:last"), TEXT("The steps pack"));
+	CabContentTest::IsOn(*this, *Content, TEXT("factions"));
 	return true;
 }
 

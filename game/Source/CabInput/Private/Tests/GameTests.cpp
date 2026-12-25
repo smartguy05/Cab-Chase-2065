@@ -13,7 +13,7 @@
 using namespace CabInputTest;
 
 // The parts joined together in a running game with two players, from Unreal's own keys to the actions. CLAUDE.md: never assume
-// a single player. build-guide.md, 2.1: every action can be remapped, here on the screen that pause opens.
+// a single player. build-guide.md, 2.1: an action is remapped on the screen that pause opens. PlayerInputTests.cpp does them all.
 CAB_INPUT_TEST(FCabInputGameTest, "Game.KeysReachTheirOwnPlayer")
 bool FCabInputGameTest::RunTest(const FString&)
 {
@@ -96,6 +96,28 @@ bool FCabInputGameTest::RunTest(const FString&)
 			Key(0, EKeys::Gamepad_LeftShoulder, true);
 			TestTrue(TEXT("The new button boosts, for that player only"), Boosts(1) && !Boosts(0));
 		}
+		// build-guide.md, 4.5: unplugging the controller. Unreal sends no key releases then
+		auto Unplug = [&]
+		{
+			Game->HandleInputDeviceConnectionChange(EInputDeviceConnectionState::Disconnected, Players[1]->GetLocalPlayer()->GetPlatformUserId(), INPUTDEVICEID_NONE);
+		};
+		Players[1]->InputKey(FInputKeyEventArgs(nullptr, INPUTDEVICEID_NONE, EKeys::Gamepad_LeftX, 0.8f, 1.f / 60.f, 1, 0));
+		Frame();
+		TestTrue(TEXT("Boosting and steering"), Boosts(1) && Players[1]->Cab()->Get("steer").Push.X > 0.5);
+		Unplug();
+		Frame();
+		TestTrue(TEXT("Nothing stays held without a controller"), !Boosts(1) && Players[1]->Cab()->Get("steer").Push.IsZero());
+		TestTrue(TEXT("The other player's is still there"), Players[0]->Cab()->Get("accessory_1").bActive);
+		Players[1]->OpenRemapScreen();
+		Players[1]->RemapScreen()->Down(EKeys::Gamepad_FaceButton_Bottom);
+		Unplug();
+		TestTrue(TEXT("The screen stays, but holds nothing"), Players[1]->RemapScreen() && !Players[1]->RemapScreen()->IsAnythingHeld());
+		Players[1]->CloseRemapScreen();
+		Players[1]->OpenRemapScreen();
+		Players[1]->RemapScreen()->Down(EKeys::Gamepad_FaceButton_Right);
+		Unplug();
+		TestNull(TEXT("One that waited for Back to be let go closes"), Players[1]->RemapScreen());
+
 		FCabControlSettings Saved(Host->Controls());
 		FString Message;
 		TestTrue(TEXT("The change was saved at once"), IFileManager::Get().FileExists(*File) && Saved.Load(File, Message)

@@ -610,7 +610,7 @@ bool CabContent::LoadGame(const FString& Folder, FCabState& State, FCabModel& Mo
 	for (const FString& Inside : {Missions, Script})
 	{
 		TArray<FString> Names;
-		ListFiles(Folder / Inside, 0, Names, Fault);
+		ListFiles(Folder / Inside, 0, MAX_int32, Names, Fault);
 		int32 Count = 0;
 		for (const FString& Name : Names)
 		{
