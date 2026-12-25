@@ -26,7 +26,9 @@ for file in /sys/class/drm/card*/device/gpu_busy_percent; do
 	[ -r "$file" ] && card="$file" && break
 done
 use() { [ -n "$card" ] && timeout 2 cat "$card"; }
-problems() { journalctl -k -b 0 --no-pager | grep -cE 'device lost|Recovery Failed|Hardware Error|ring .*timeout'; }
+# In its first minute the computer reports the error that made it restart, so that minute does not count.
+since="$(date -d "$(uptime -s) 60 seconds" '+%F %T')"
+problems() { journalctl -k -b 0 --since "$since" --no-pager | grep -cE 'device lost|Recovery Failed|Hardware Error|ring .*timeout'; }
 
 if [ "$(problems)" != 0 ] || { [ -n "$card" ] && [ -z "$(use)" ]; }; then
 	echo "The graphics card had a problem since the computer started. Restart it first." >&2
