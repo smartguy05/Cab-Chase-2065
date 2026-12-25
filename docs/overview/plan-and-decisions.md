@@ -99,7 +99,7 @@
 | D94 | Do ordinary passengers wait in the Sump? | Not until the ending. Then [one person does](../world/districts/sump.md#who-waits-here), at a bus stop |
 | D95 | Does the game say which mission is the last? | Yes, in small text under mission 18's card, with the number of records found |
 | D96 | How does the game teach you? | People say why. One short [prompt](../gameplay/screens.md#prompts) says how, once, and goes when you have done it |
-| D97 | How are Dell and the cab shown in story pictures? | Dell by [hands, or far off in a hat and collar](../story/story-pictures.md), so one picture suits every look. The cab only in part, because players fly different ones. First draft, not yet agreed |
+| D97 | How are Dell and the cab shown in story pictures? | Dell by [hands, or far off in a hat and collar](../story/story-pictures.md), so one picture suits every look. The cab only in part, because players fly different ones |
 | D98 | Where do the eight hidden things that sound indoors go? | To [spots you can hover beside](four-later-items.md#hidden-things-that-sound-indoors). They move when their districts are built |
 | D99 | How much do goals, cards and bonuses tell you? | Goals say where to go, and nothing else. A bonus is [a surprise the first time](../gameplay/screens.md#words-on-the-screen), then the job card shows it. Four passengers are kept back until you have finished their mission |
 
@@ -162,9 +162,9 @@ Each one is a complete, playable game. Stopping after any of them is fine.
 
 ## Before coding starts
 
-- [ ] You have read and agreed the [systems reference](../gameplay/systems-reference.md), [police doc](../gameplay/traffic-police-and-gps.md), [screens](../gameplay/screens.md) and [technical plan](../production/technical-plan.md)
+- [x] You have read and agreed the [systems reference](../gameplay/systems-reference.md), [police doc](../gameplay/traffic-police-and-gps.md), [screens](../gameplay/screens.md) and [technical plan](../production/technical-plan.md)
 - [ ] The engine test is passed, and the version locked
-- [ ] The docs are merged into `main`
+- [x] The docs are merged into `main`
 
 What each later step needs is listed in the [build guide](build-guide.md#is-the-spec-ready).
 

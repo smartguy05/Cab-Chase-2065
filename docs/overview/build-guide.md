@@ -42,7 +42,7 @@ flowchart LR
 | Cabs, upgrades, accessories, economy | Ready | |
 | Screens and controls | Ready | |
 | Systems, data formats, saves | Ready | |
-| [Words on the screen and prompts](../gameplay/screens.md#words-on-the-screen) | First draft written for Act 1. Not reviewed | Step 2.6 |
+| [Words on the screen and prompts](../gameplay/screens.md#words-on-the-screen) | Agreed for all 18 missions. Not tested in play | Step 2.6 |
 | Engine choice | **Needs step 2.0** | Step 2.1 |
 | Art guide | **To write, after the first art test** | Making final models |
 | Voice recipes | **Needs the audition** | Making final voices |

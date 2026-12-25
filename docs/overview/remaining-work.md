@@ -8,7 +8,8 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 1. **You:** the engine test, step 2.0. Everything in the game waits for it.
 2. **You:** read Act 1 aloud, one mission at a sitting.
-3. **You:** mark the story pictures for Acts 3 and 4 on their review page. The plan for these and three other items is in [four later items](four-later-items.md).
+
+Smaller things that wait for a later milestone are in [four later items](four-later-items.md).
 
 ## Milestone 1: Act 1
 
@@ -18,7 +19,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 - [x] **You:** review the Act 1 screen text and [prompts](../gameplay/screens.md#prompts), and settle D96. All agreed.
 - [x] **You:** read Act 1's script from start to finish, against the later acts. Six changes, all made.
 - [ ] **Cloud:** make the changes from reading aloud. *Done when the checkers pass and the asset list has the new recording counts.*
-- [ ] **You:** read and agree the four rule pages in [before coding starts](plan-and-decisions.md#before-coding-starts).
+- [x] **You:** read and agree the four rule pages in [before coding starts](plan-and-decisions.md#before-coding-starts).
 
 ### Tests that hold up other work
 
@@ -59,7 +60,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ### Words and pictures
 
-- [ ] **You:** review the [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4. All eleven sets are written.
+- [x] **You:** review the [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4. All eleven sets agreed.
 - [x] **Cloud:** goals, mission cards, failure words, passengers, favours, the other five lessons, the race and allies, for missions 5 to 18.
 - [x] **You:** review [those words](../gameplay/screens.md#words-on-the-screen). All agreed, with the changes you asked for made.
 - [ ] **You:** read Acts 2, 3 and 4 aloud. Only Roe's offer has been.

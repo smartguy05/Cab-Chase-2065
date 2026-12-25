@@ -1,6 +1,6 @@
 # Story pictures
 
-Rules for the still pictures that tell the big moments between flying. First draft for Acts 3 and 4, not reviewed.
+Rules for the still pictures that tell the big moments between flying. Agreed for Acts 3 and 4. No pictures made yet.
 
 **What each picture shows is in `content/stills.json`,** with how the camera moves and which lines play over it. To review it, use the page kept in `review-site/stills/`. After changing a picture, run `python3 review-site/stills/build.py` and publish the page again.
 
