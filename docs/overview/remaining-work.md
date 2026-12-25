@@ -32,6 +32,8 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 ### Systems and assets
 
 - [ ] **Codex:** steps 2.1 to 2.10, in order, with both stopping points.
+- [ ] **Cloud, then Codex:** a screen for [packs](../production/technical-plan.md#packs-mods-and-extra-content): their order, switching them off, and what one overrides. It has no place in the [screens doc](../gameplay/screens.md) yet. *Done when a player can do it without editing a file.*
+- [ ] **Cloud:** words for a pack that needs another pack or a newer game. For now both say that part of it is broken, in `problem.pack`.
 - [ ] **Codex:** every row of the [asset list](../production/milestone-1-assets.md), in its order of work. The rows hold their own state.
 - [ ] **Codex:** bring every other vehicle up to the look of the second revision of the rubbish barge, Plumber's Special, Niner and Quay. You liked those four, after turning down two earlier sets. *Done when you have said yes to each.*
 - [ ] **Codex, then Cloud:** commit those four with a picture of each, then write down what makes them right in the [visual style](../production/art-production-and-steam.md), so every later model starts from it. It becomes part of the art guide.

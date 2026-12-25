@@ -10,6 +10,7 @@ The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview
 | `tools/test.sh FILTER` | Runs the tests whose names contain `FILTER`, such as `CabChase.Project`, and prints how many passed and failed. It fails if none ran. `CabChase` alone runs them all |
 | `tools/package.sh` | Makes the Linux version in `Packaged/Linux`, replacing the old one. It took 2 minutes and made 1.2 GB |
 | `tools/start_check.sh` | Starts the packaged game once without a window, checks that its first map opens, and closes it |
+| `tools/pack_check.sh` | Starts the packaged game with two sample [packs](#packs) beside it, and checks that the good one changes a number and the broken one is left out |
 | `tools/check_read_results.sh` | Checks the counting of test results. Does not start Unreal |
 
 **Every Unreal program goes through one guard,** `limited` in the [engine test's settings](../tools/engine_test/scene/settings.sh). It limits memory and processors, and does not start beside another build. Exit code 3 means too little memory, 4 means something else is running, and 5 means a test was stopped because a build started. Wait and try again. Do not go round it: this computer has crashed under load.
@@ -21,7 +22,9 @@ The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview
 | `Config/` | Unreal's settings. `DefaultGameUserSettings.ini` is what a new player starts with: a 1920 x 1080 window and at most 60 frames a second |
 | `Config/DefaultInput.ini` | Written by the editor when it is missing, then kept |
 | `Source/CabChase/` | The main module. It only starts the game |
-| `Source/NAME/` | One folder for each other system |
+| `Config/DefaultGame.ini` | The game's version, `ProjectVersion`. Packs are compared with it |
+| `Source/CabContent/` | Reads the [data files](#data-files) and [packs](#packs) |
+| `Source/NAME/` | One folder for each other system. Folders that no `Target.cs` file names are not finished |
 
 The first map is Unreal's own empty one, `/Engine/Maps/Entry`.
 
@@ -37,6 +40,33 @@ The words and numbers are in [`content/`](../content/README.md), never here.
 `WITH_EDITOR` tells the two apart. The folder is not called `content` in the package, because Windows would mix it up with Unreal's own `Content`.
 
 `CabChase.Build.cs` copies every `.json` and `.csv` file there as ordinary, readable files. It leaves out `assets.csv` and `map/mission_trips.json`, which only help to make the game. The copy in `game/Data` is made again by each package, so never change it.
+
+Code gets them from `FCabContent::Current()`, in `Source/CabContent/Public/CabContent.h`:
+
+- `Tuning("flight.boost.seconds")`, `Text("goal.M01.pickup")`, `Cabs()` and `Controls()` have their own types.
+- `Find("missions", "M03")` finds any other item by its ID, and `Value("radio", "breaks.songs_between")` any other value.
+- It loads once, as the game starts. The log lines that begin with `LogCabContent` say how it went.
+- A new data file must be named at the top of `CabContentMerge.cpp`. If it can break, give it a check in `CabContentRules.cpp`.
+
+## Packs
+
+[What packs are](../docs/production/technical-plan.md#packs-mods-and-extra-content), and their rules, are in the technical plan. To try one, put its folder in the `Packs` folder and start the game:
+
+| Running | Packs folder |
+|---|---|
+| In the editor | `game/Packs` |
+| A Development build | `CabChase/Packs` in the package |
+| A Shipping build | `Packs` in the game's folder in the player's own settings. **Not tried yet** |
+
+There is no screen for packs yet. Until then, their order is read from the player's `GameUserSettings.ini`, by folder name. The last one wins. **Not tried yet in a built game:**
+
+```
+[CabContent.Packs]
++Order=faster_cabs
++Off=some_other_pack
+```
+
+Two samples are in `Source/CabContent/Private/Tests/Data/Packs`: one that works and one that is broken.
 
 ## Adding a module
 
@@ -76,7 +106,7 @@ IMPLEMENT_MODULE(FDefaultModuleImpl, CabContent)
 
 - Mark every class or function that another module uses with `CABCONTENT_API`.
 - No module may depend on `CabChase`, the main one.
-- Put tests inside `#if WITH_DEV_AUTOMATION_TESTS`. Name them `CabChase.Content.WhatIsTrue`, so that `test.sh CabChase.Content` finds them. `Source/CabChase/Private/Tests/ProjectTests.cpp` is an example.
+- Put tests inside `#if WITH_DEV_AUTOMATION_TESTS`. Name them `CabChase.CabContent.WhatIsTrue`, so that `test.sh CabChase.CabContent` finds them. `Source/CabChase/Private/Tests/ProjectTests.cpp` is an example.
 
 **To switch it on,** change three files:
 

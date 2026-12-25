@@ -258,6 +258,20 @@ The game loads its content as packs. Its own content is the first pack, and mods
 - **Data only, no code.** A pack cannot run programs, so installing a stranger's mod is safe. New kinds of rule need a change to the game.
 - **With mods on,** saves are marked, and Steam achievements are switched off. Online play later needs both players to have the same packs.
 
+**How changes are read.** First draft, not tested with real packs:
+
+- **Items** in a list are found by ID, and the fields given replace ours. Values inside `{ }` are merged the same way. Lists inside an item are replaced whole. An empty CSV cell changes nothing.
+- **Other values,** as in `tuning.json`, are found by their path. A new name there needs the pack's ID too.
+- **Tuning numbers** are at most a million, and keep their sign. Lists of them keep their length. Names that end in `per_second`, `every_s` or `_minutes` cannot be 0.
+- **A new mission** `mypack:night_run` is in `missions/night_run.json`, and its lines are in `script/night_run.csv`, because Windows does not allow a colon in a file name.
+- **Words that need code,** such as kinds of step, traits, effects and actions, cannot be added. A pack uses ours.
+- **`game_version`** is the oldest game that the pack works with. `needs` is a list of pack IDs. Those packs are loaded first, whatever the player's order.
+- **Limits:** 4 MB for a file, 32 MB for a pack, 1,000 data files, and 32 levels of brackets. Links to other files are refused.
+- **Files the game does not know** are listed and not read. Goals or lines that a pack forgets do not switch it off.
+- **Two packs with one ID:** the first stays on. The ID `game` is ours.
+
+Everything else that is wrong switches off the whole pack, not a part of it. The checks are in `game/Source/CabContent/Private/CabContentRules.cpp`. Change them together with `content/check_data.py`.
+
 **In stages:**
 
 | Stage | What modders can do | When |

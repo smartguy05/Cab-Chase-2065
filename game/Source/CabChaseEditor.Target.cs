@@ -8,5 +8,6 @@ public class CabChaseEditorTarget : TargetRules
 		DefaultBuildSettings = BuildSettingsVersion.V8;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_9;
 		ExtraModuleNames.Add("CabChase");
+		ExtraModuleNames.Add("CabContent");
 	}
 }
