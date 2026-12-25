@@ -70,6 +70,16 @@
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15
  },
+ "controls": {
+  "hold_s": 0.3,
+  "double_tap_s": 0.3,
+  "press_at": 0.5,
+  "release_at": 0.4,
+  "dead_zone_most": 0.5,
+  "dead_zone_step": 0.01,
+  "steer_power": 2,
+  "mouse_push": 60
+ },
  "camera": {
   "back_m": 9,
   "up_m": 2.5,

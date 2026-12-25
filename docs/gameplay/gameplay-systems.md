@@ -31,6 +31,20 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 
 **Main test controller: Manba One.** It has four programmable back buttons and Hall effect sticks and triggers. The back buttons are set up on the controller itself, so the game should see them as whichever standard button they copy (to confirm on the real controller). Suggested setup: boost, hard drop, drift and passenger assist, so your thumbs never leave the sticks. The game must never *require* back buttons, because most controllers have none.
 
+### Changing the buttons
+
+First draft, not tested. The screen is described in [screens](screens.md#remap-controls). Numbers are in `content/tuning.json` under `controls`.
+
+- **Every player has their own choices,** and each choice is for one device: buttons, inverted climbing, toggles and the dead zone. They are kept on the computer, apart from the saves.
+- **Holding or tapping:** a press of 0.3 seconds or longer is a hold. The second press of a double tap comes within 0.3 seconds.
+- **With going dark as a toggle on a shared button,** one tap goes dark 0.3 seconds later, because the game must first see that it is not a double tap.
+- **These can be toggles:** accelerate, brake, drift, go dark and look behind. The roof light is a switch already.
+- **A clash swaps everything on the two buttons.** So headlights and go dark stay together, and so do GPS and the roof light.
+- **Esc always pauses,** and cannot be given to anything else, so nobody can lock themselves out. Mouse movement is only for looking around.
+- **Steering** follows the square of the push: two thirds of the way gives 44% of the turn. The dead zone can be set from 0% to 50%.
+- **If the file of choices is damaged,** everybody goes back to the defaults and the game says so.
+- **Only buttons that every gamepad has can be chosen,** and keys with a name in `content/text.csv`. Letters that only some countries' keyboards have, such as ö, cannot be used yet.
+
 **Boost** refills in 10 seconds. Near misses refill it faster, which rewards risky flying.
 
 **Lanes** are visible streams of traffic at set heights, marked by [floating lights, arrows and signs](traffic-police-and-gps.md#lane-markers). Staying in one at lane speed counts as lawful driving. Leaving one is what gets noticed.

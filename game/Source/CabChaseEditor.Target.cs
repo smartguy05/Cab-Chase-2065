@@ -9,5 +9,6 @@ public class CabChaseEditorTarget : TargetRules
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_9;
 		ExtraModuleNames.Add("CabChase");
 		ExtraModuleNames.Add("CabContent");
+		ExtraModuleNames.Add("CabInput");
 	}
 }

@@ -33,6 +33,9 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 - [ ] **Codex:** steps 2.1 to 2.10, in order, with both stopping points.
 - [ ] **Cloud, then Codex:** a screen for [packs](../production/technical-plan.md#packs-mods-and-extra-content): their order, switching them off, and what one overrides. It has no place in the [screens doc](../gameplay/screens.md) yet. *Done when a player can do it without editing a file.*
+- [ ] **You, in step 2.1:** try the [Remap controls screen](../gameplay/screens.md#remap-controls) with the Manba One and with the keyboard. Start the game and press Menu or Esc. *Done when every action has been moved and works, including with a back button, and you can read it on a small screen.*
+- [ ] **Codex:** the pause screen. It should stop the game, open Remap controls from Settings, and show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
+- [ ] **Codex:** button pictures for the prompts. They are words until then.
 - [ ] **Cloud:** words for a pack that needs another pack or a newer game. For now both say that part of it is broken, in `problem.pack`.
 - [ ] **Codex:** every row of the [asset list](../production/milestone-1-assets.md), in its order of work. The rows hold their own state.
 - [ ] **Codex:** bring every other vehicle up to the look of the second revision of the rubbish barge, Plumber's Special, Niner and Quay. You liked those four, after turning down two earlier sets. *Done when you have said yes to each.*

@@ -289,7 +289,7 @@ Everything else that is wrong switches off the whole pack, not a part of it. The
 
 Three slots, plus an automatic save after every job, purchase and checkpoint.
 
-A save holds: format version, Dell's look and voice, story progress, marks, experience, reputation, cabs with upgrades, paint and damage, accessories, open layers, discovered routes and hiding places, hidden things found, bulletins heard, achievements, statistics, clock and weather, and the current checkpoint. Settings and controls are stored separately for each computer.
+A save holds: format version, Dell's look and voice, story progress, marks, experience, reputation, cabs with upgrades, paint and damage, accessories, open layers, discovered routes and hiding places, hidden things found, bulletins heard, achievements, statistics, clock and weather, and the current checkpoint. Settings and controls are stored separately for each computer. The players' buttons are in `Saved/Settings/controls.json`.
 
 Each save keeps the previous copy in case one is damaged. Older formats are upgraded when loaded.
 

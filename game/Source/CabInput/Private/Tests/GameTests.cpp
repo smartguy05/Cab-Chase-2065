@@ -1,0 +1,118 @@
+#include "InputTestTools.h"
+#include "CabInputGame.h"
+#include "CabRemapScreen.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/World.h"
+#include "HAL/FileManager.h"
+#include "UObject/GCObjectScopeGuard.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+using namespace CabInputTest;
+
+// The parts joined together in a running game with two players, from Unreal's own keys to the actions. CLAUDE.md: never assume
+// a single player. build-guide.md, 2.1: every action can be remapped, here on the screen that pause opens.
+CAB_INPUT_TEST(FCabInputGameTest, "Game.KeysReachTheirOwnPlayer")
+bool FCabInputGameTest::RunTest(const FString&)
+{
+	const FString Folder = FPaths::ProjectSavedDir() / TEXT("InputGameTest"), File = Folder / TEXT("controls.json");
+	IFileManager::Get().DeleteDirectory(*Folder, false, true);
+	UGameInstance* Game = NewObject<UGameInstance>(GEngine);
+	const FGCObjectScopeGuard Keep(Game);
+	Game->InitializeStandalone();
+	UWorld* World = Game->GetWorld();
+	UCabInputHost* Host = Game->GetSubsystem<UCabInputHost>();
+	ACabPlayerController* Players[2] = {};
+	bool bReady = TestTrue(TEXT("The game's own content gives the controls"), Host && Host->IsReady());
+	if (bReady)
+	{
+		Host->UseFile(File); // Never the developer's own
+		// A window's inside without the window. A local player finds its world through it
+		UGameViewportClient* View = NewObject<UGameViewportClient>(GEngine);
+		Game->GetWorldContext()->GameViewport = View;
+		View->Init(*Game->GetWorldContext(), Game, false);
+		World->SetGameMode(FURL()); // The one named in DefaultEngine.ini
+		World->InitializeActorsForPlay(FURL());
+		World->BeginPlay();
+		for (int32 i = 0; i < 2; ++i)
+		{
+			ULocalPlayer* Local = NewObject<ULocalPlayer>(GEngine);
+			Game->AddLocalPlayer(Local, FPlatformUserId::CreateFromInternalId(i));
+			FString Error;
+			Local->SpawnPlayActor(FString(), Error, World);
+			Players[i] = Cast<ACabPlayerController>(Local->PlayerController);
+			bReady &= TestTrue(FString::Printf(TEXT("The game gives each player their own input. %s"), *Error), Players[i] && Players[i]->Cab());
+		}
+	}
+	if (bReady)
+	{
+		auto Frame = [World]
+		{
+			++GFrameCounter; // Unreal ticks nothing twice in one frame
+			World->Tick(LEVELTICK_All, 1.f / 60.f);
+		};
+		auto Key = [&](int32 Player, FKey Which, bool bDown)
+		{
+			Players[Player]->InputKey(FInputKeyEventArgs(nullptr, INPUTDEVICEID_NONE, Which, bDown ? IE_Pressed : IE_Released, bDown ? 1.f : 0.f, false, 0));
+			Frame();
+		};
+		auto Boosts = [&](int32 Player) { return Players[Player]->Cab()->Get("boost").bActive; };
+		auto Choose = [&](int32 Row, FKey Which)
+		{
+			Players[1]->RemapScreen()->Click(Row);
+			Players[1]->RemapScreen()->Down(Which);
+			Players[1]->RemapScreen()->Up(Which);
+		};
+		Frame();
+		Key(1, EKeys::Gamepad_FaceButton_Bottom, true);
+		TestTrue(TEXT("A boosts the second player only"), Boosts(1) && !Boosts(0));
+		Key(1, EKeys::Gamepad_FaceButton_Bottom, false);
+		TestFalse(TEXT("Letting go ends it"), Boosts(1));
+
+		// Unreal has a dead zone of its own, 25%, which must not get in the way of the player's
+		Players[1]->InputKey(FInputKeyEventArgs(nullptr, INPUTDEVICEID_NONE, EKeys::Gamepad_LeftX, 0.2f, 1.f / 60.f, 1, 0));
+		Frame();
+		TestTrue(TEXT("A small push steers"), Players[1]->Cab()->Get("steer").Push.X > 0.1);
+		Players[1]->InputKey(FInputKeyEventArgs(nullptr, INPUTDEVICEID_NONE, EKeys::Gamepad_LeftX, 0.f, 1.f / 60.f, 1, 0));
+		Frame();
+		TestTrue(TEXT("And stops"), Players[1]->Cab()->Get("steer").Push.IsZero());
+
+		Key(1, EKeys::Gamepad_Special_Right, true);
+		Key(1, EKeys::Gamepad_Special_Right, false);
+		TestTrue(TEXT("Pause opens the screen for that player only"), Players[1]->RemapScreen() && !Players[0]->RemapScreen());
+		if (Players[1]->RemapScreen())
+		{
+			const int32 Row = Players[1]->RemapScreen()->Rows().IndexOfByPredicate([](const FCabRemapRow& One) { return One.Kind == ECabRemapRow::Button && One.Slot.Action == "boost"; });
+			Choose(Row, EKeys::Gamepad_LeftShoulder);
+			Players[1]->RemapScreen()->Click(0); // Swap
+			Key(1, EKeys::Gamepad_LeftShoulder, true);
+			TestFalse(TEXT("Nothing flies the cab while the screen is open"), Boosts(1));
+			Key(1, EKeys::Gamepad_LeftShoulder, false);
+			Players[1]->CloseRemapScreen();
+			Frame();
+			Key(1, EKeys::Gamepad_LeftShoulder, true);
+			Key(0, EKeys::Gamepad_LeftShoulder, true);
+			TestTrue(TEXT("The new button boosts, for that player only"), Boosts(1) && !Boosts(0));
+		}
+		FCabControlSettings Saved(Host->Controls());
+		FString Message;
+		TestTrue(TEXT("The change was saved at once"), IFileManager::Get().FileExists(*File) && Saved.Load(File, Message)
+			&& Saved.Player(1).Gamepad.Buttons.FindRef({ "boost" }) == FCabButton{ EKeys::Gamepad_LeftShoulder });
+
+		FFileHelper::SaveStringToFile(TEXT("broken"), *File);
+		Host->UseFile(File);
+		TestEqual(TEXT("A damaged file has something to say, once"), Host->TakeMessage(), Host->Controls().Word(TEXT("problem.controls")));
+		TestTrue(TEXT("Then nothing"), Host->TakeMessage().IsEmpty());
+	}
+	World->BeginTearingDown();
+	World->EndPlay(EEndPlayReason::Quit);
+	Game->Shutdown();
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	IFileManager::Get().DeleteDirectory(*Folder, false, true);
+	return true;
+}
+
+#endif

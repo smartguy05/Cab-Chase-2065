@@ -552,6 +552,13 @@ set.remap,Settings,button,Change buttons,,1
 set.remap_press,Settings,text,Press the button you want for: {name},,1
 set.remap_clash,Settings,text,That button already does this: {name}. Swap them?,,1
 set.remap_swap,Settings,button,Swap,,1
+set.remap_device,Settings,label,Buttons for,,1
+set.remap_gamepad,Settings,label,Gamepad,,1
+set.remap_keyboard,Settings,label,Keyboard and mouse,,1
+set.remap_toggle,Settings,label,Tap instead of hold: {name},,1
+set.remap_refused,Settings,text,That button can't be used for: {name}. Pick another one.,,1
+set.remap_no_swap,Settings,text,"That button already does this: {name}. They can't change places, so pick another one.",,1
+set.dead_zone,Settings,label,Ignore small stick movements,How far a stick moves before the cab answers. The dead zone,1
 set.invert,Settings,label,Turn climb and dive upside down,,1
 set.toggle,Settings,label,Tap instead of hold,,1
 set.vibration,Settings,label,Controller rumble,,1
@@ -594,6 +601,8 @@ problem.load,Problems,text,"This save won't open. We've kept it, and gone back t
 problem.newer,Problems,text,This save is from a newer version of the game. Update to open it.,,1
 problem.pack,Problems,text,"{name} was left out, because part of it is broken. The rest is fine.",,1
 problem.look,Problems,text,"The look you chose isn't here any more, so you have the first one for now.",,1
+problem.controls,Problems,text,"Your button choices couldn't be read, so the buttons are back to how they were at first.",,1
+problem.controls_save,Problems,text,Your button choices couldn't be saved. Is the disk full? They work until you quit.,,1
 common.back,Problems,button,Back,,1
 common.ok,Problems,button,OK,,1
 common.yes,Problems,button,Yes,,1
@@ -652,3 +661,114 @@ ally.ask,Choosing allies,button,Ask them,,3
 ally.change,Choosing allies,button,Somebody else,,3
 ally.go,Choosing allies,button,Let's go,,3
 ally.count,Choosing allies,label,Chosen: {done} of {total},,3
+controls.press,Buttons,label,Press,Comes before the name of a button,1
+controls.hold,Buttons,label,Hold,Comes before the name of a button,1
+controls.tap,Buttons,label,Tap,Comes before the name of a button,1
+controls.push,Buttons,label,Push,Comes before the name of a button,1
+controls.move,Buttons,label,Move,Comes before the name of a button,1
+controls.double_tap,Buttons,label,Double tap,Comes before the name of a button,1
+controls.or,Buttons,label,or,Between two buttons,1
+controls.left,Buttons,label,{name}: left,One direction of an action,1
+controls.right,Buttons,label,{name}: right,One direction of an action,1
+controls.up,Buttons,label,{name}: up,One direction of an action,1
+controls.down,Buttons,label,{name}: down,One direction of an action,1
+key.mouse,Buttons,label,The mouse,,1
+key.Gamepad_FaceButton_Bottom,Buttons,label,A,,1
+key.Gamepad_FaceButton_Right,Buttons,label,B,,1
+key.Gamepad_FaceButton_Left,Buttons,label,X,,1
+key.Gamepad_FaceButton_Top,Buttons,label,Y,,1
+key.Gamepad_LeftShoulder,Buttons,label,Left shoulder,,1
+key.Gamepad_RightShoulder,Buttons,label,Right shoulder,,1
+key.Gamepad_LeftTriggerAxis_more,Buttons,label,Left trigger,,1
+key.Gamepad_RightTriggerAxis_more,Buttons,label,Right trigger,,1
+key.Gamepad_LeftThumbstick,Buttons,label,Left stick,,1
+key.Gamepad_RightThumbstick,Buttons,label,Right stick,,1
+key.Gamepad_Special_Left,Buttons,label,View,,1
+key.Gamepad_Special_Right,Buttons,label,Menu,,1
+key.Gamepad_DPad_Up,Buttons,label,D-pad up,,1
+key.Gamepad_DPad_Down,Buttons,label,D-pad down,,1
+key.Gamepad_DPad_Left,Buttons,label,D-pad left,,1
+key.Gamepad_DPad_Right,Buttons,label,D-pad right,,1
+key.Gamepad_LeftX_less,Buttons,label,Left stick left,,1
+key.Gamepad_LeftX_more,Buttons,label,Left stick right,,1
+key.Gamepad_LeftY_less,Buttons,label,Left stick down,,1
+key.Gamepad_LeftY_more,Buttons,label,Left stick up,,1
+key.Gamepad_RightX_less,Buttons,label,Right stick left,,1
+key.Gamepad_RightX_more,Buttons,label,Right stick right,,1
+key.Gamepad_RightY_less,Buttons,label,Right stick down,,1
+key.Gamepad_RightY_more,Buttons,label,Right stick up,,1
+key.MouseX_less,Buttons,label,Mouse left,,1
+key.MouseX_more,Buttons,label,Mouse right,,1
+key.MouseY_less,Buttons,label,Mouse down,,1
+key.MouseY_more,Buttons,label,Mouse up,,1
+key.MouseScrollUp,Buttons,label,Mouse wheel up,,1
+key.MouseScrollDown,Buttons,label,Mouse wheel down,,1
+key.LeftMouseButton,Buttons,label,Left click,,1
+key.RightMouseButton,Buttons,label,Right click,,1
+key.MiddleMouseButton,Buttons,label,Middle click,,1
+key.ThumbMouseButton,Buttons,label,Mouse side button 1,,1
+key.ThumbMouseButton2,Buttons,label,Mouse side button 2,,1
+key.Tab,Buttons,label,Tab,,1
+key.Enter,Buttons,label,Enter,,1
+key.Pause,Buttons,label,Pause key,,1
+key.CapsLock,Buttons,label,Caps Lock,,1
+key.Escape,Buttons,label,Esc,,1
+key.SpaceBar,Buttons,label,Space,,1
+key.PageUp,Buttons,label,Page Up,,1
+key.PageDown,Buttons,label,Page Down,,1
+key.End,Buttons,label,End,,1
+key.Home,Buttons,label,Home,,1
+key.Left,Buttons,label,Left arrow,,1
+key.Up,Buttons,label,Up arrow,,1
+key.Right,Buttons,label,Right arrow,,1
+key.Down,Buttons,label,Down arrow,,1
+key.Insert,Buttons,label,Insert,,1
+key.BackSpace,Buttons,label,Backspace,,1
+key.Delete,Buttons,label,Delete,,1
+key.NumLock,Buttons,label,Num Lock,,1
+key.ScrollLock,Buttons,label,Scroll Lock,,1
+key.LeftShift,Buttons,label,Left Shift,,1
+key.RightShift,Buttons,label,Right Shift,,1
+key.LeftControl,Buttons,label,Left Ctrl,,1
+key.RightControl,Buttons,label,Right Ctrl,,1
+key.LeftAlt,Buttons,label,Left Alt,,1
+key.RightAlt,Buttons,label,Right Alt,,1
+key.LeftCommand,Buttons,label,Left Command,,1
+key.RightCommand,Buttons,label,Right Command,,1
+key.Multiply,Buttons,label,Number pad times,,1
+key.Add,Buttons,label,Number pad plus,,1
+key.Subtract,Buttons,label,Number pad minus,,1
+key.Decimal,Buttons,label,Number pad point,,1
+key.Divide,Buttons,label,Number pad divide,,1
+key.Semicolon,Buttons,label,Semicolon,,1
+key.Equals,Buttons,label,Equals,,1
+key.Comma,Buttons,label,Comma,,1
+key.Hyphen,Buttons,label,Hyphen,,1
+key.Underscore,Buttons,label,Underscore,,1
+key.Period,Buttons,label,Full stop,,1
+key.Slash,Buttons,label,Slash,,1
+key.Tilde,Buttons,label,Backquote,,1
+key.LeftBracket,Buttons,label,Left square bracket,,1
+key.RightBracket,Buttons,label,Right square bracket,,1
+key.Backslash,Buttons,label,Backslash,,1
+key.Apostrophe,Buttons,label,Apostrophe,,1
+key.Quote,Buttons,label,Quotation mark,,1
+key.LeftParantheses,Buttons,label,Left bracket,,1
+key.RightParantheses,Buttons,label,Right bracket,,1
+key.Ampersand,Buttons,label,Ampersand,,1
+key.Asterix,Buttons,label,Asterisk,,1
+key.Caret,Buttons,label,Caret,,1
+key.Dollar,Buttons,label,Dollar,,1
+key.Exclamation,Buttons,label,Exclamation mark,,1
+key.Colon,Buttons,label,Colon,,1
+key.Section,Buttons,label,Section sign,,1
+key.NumPadZero,Buttons,label,Number pad 0,,1
+key.NumPadOne,Buttons,label,Number pad 1,,1
+key.NumPadTwo,Buttons,label,Number pad 2,,1
+key.NumPadThree,Buttons,label,Number pad 3,,1
+key.NumPadFour,Buttons,label,Number pad 4,,1
+key.NumPadFive,Buttons,label,Number pad 5,,1
+key.NumPadSix,Buttons,label,Number pad 6,,1
+key.NumPadSeven,Buttons,label,Number pad 7,,1
+key.NumPadEight,Buttons,label,Number pad 8,,1
+key.NumPadNine,Buttons,label,Number pad 9,,1

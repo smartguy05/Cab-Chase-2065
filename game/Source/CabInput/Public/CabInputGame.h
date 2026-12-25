@@ -1,0 +1,82 @@
+#pragma once
+
+#include "CabPlayerInput.h"
+#include "GameFramework/PlayerController.h"
+#include "Subsystems/GameInstanceSubsystem.h"
+#include "CabInputGame.generated.h"
+
+class FCabContent;
+class FCabRemapScreen;
+class SCabRemapScreen;
+class UInputAction;
+class UInputMappingContext;
+
+// What all the players of a running game share: the actions, and everybody's choices in one file.
+UCLASS()
+class CABINPUT_API UCabInputHost : public UGameInstanceSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	// False if even our own content cannot be used. Then nothing can be controlled, and the log says why.
+	bool IsReady() const { return Settings.IsValid(); }
+	const FCabControls& Controls() const { return Actions; }
+	FCabControlSettings& Choices() { return *Settings; }
+
+	// Empty if it worked. Otherwise ready to show.
+	FString Save() const;
+	// Reads the choices from another place, and saves them there from now on. For tests.
+	void UseFile(const FString& Path);
+	// Something to tell the player about the file, once. Empty if there is nothing.
+	FString TakeMessage() { return MoveTemp(Message); }
+
+	// The actions, words and numbers in Content.
+	static bool ReadControls(const FCabContent& Content, FCabControls& Out, FString& OutProblem);
+
+private:
+	FCabControls Actions;
+	TUniquePtr<FCabControlSettings> Settings; // Points at Actions
+	FString File;
+	FString Message;
+};
+
+// One player on this computer, with their own buttons and their own Remap controls screen.
+UCLASS()
+class CABINPUT_API ACabPlayerController : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	// What this player is doing. Null for a player who is not on this computer.
+	const FCabPlayerInput* Cab() const { return Input.Get(); }
+	// What started and ended in this frame.
+	const TArray<FCabInputEvent>& CabEvents() const { return Events; }
+
+	void OpenRemapScreen();
+	void CloseRemapScreen();
+	// The rules of the open screen, or null.
+	FCabRemapScreen* RemapScreen() const { return Rules.Get(); }
+
+protected:
+	virtual void ReceivedPlayer() override;
+	virtual void PostProcessInput(const float DeltaTime, const bool bGamePaused) override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+
+private:
+	UPROPERTY()
+	TObjectPtr<UInputMappingContext> Mapping; // Keeps its actions alive
+
+	TMap<FKey, UInputAction*> Keys;
+	TMap<FKey, float> Before;
+	TUniquePtr<FCabPlayerInput> Input;
+	TArray<FCabInputEvent> Events;
+	TSharedPtr<FCabRemapScreen> Rules;
+	TSharedPtr<SCabRemapScreen> Drawn;
+
+	UCabInputHost* Host() const;
+	int32 PlayerIndex() const;
+	void UseChoices();
+	bool HasTheMouse() const;
+};

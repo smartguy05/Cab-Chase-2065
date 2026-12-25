@@ -10,7 +10,7 @@ public class CabChase : ModuleRules
 	public CabChase(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "CabInput" });
 
 		// The editor reads content/ directly. A built game gets its own copy.
 		if (!Target.bBuildEditor)

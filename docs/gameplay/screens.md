@@ -59,6 +59,18 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Stills** | Story pictures with subtitles. Pause, skip |
 | **Two-player setup** | Mode, sides, vehicles, play area, handicap, controller check |
 
+## Remap controls
+
+First draft, not tested. The rules for buttons are in [changing the buttons](gameplay-systems.md#changing-the-buttons).
+
+- One list for one device: the device, every action, what can be a toggle, upside-down climbing, the dead zone (gamepad only), reset, back.
+- **Moving about always uses the same keys,** whatever has been changed: arrows, Enter and Esc, or D-pad, left stick, A and B, or a mouse.
+- Choose an action, then press the new button. Esc cancels, or B or a click if it is on the other device. When changing pause on a keyboard, Esc is taken as the new button.
+- If the button is taken, the screen names what uses it and offers to swap. If a swap is not possible, it says so.
+- Reset asks first, and only changes the device being shown.
+- Every change is saved and works at once. In split screen each player opens their own, in their own half.
+- **Until there is a pause screen, the pause button opens this screen.** The game does not stop behind it yet.
+
 ## Starting a new game
 
 1. Pick one of three save slots.

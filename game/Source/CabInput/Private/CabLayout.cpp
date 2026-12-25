@@ -1,0 +1,279 @@
+#include "CabLayout.h"
+
+#include "Algo/AllOf.h"
+#include "Algo/AnyOf.h"
+#include "Dom/JsonObject.h"
+#include "HAL/FileManager.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+
+namespace
+{
+	const TCHAR* DeviceField(ECabDevice Device) { return Device == ECabDevice::Gamepad ? TEXT("gamepad") : TEXT("keyboard"); }
+
+	const TCHAR* PartField(ECabPart Part)
+	{
+		switch (Part)
+		{
+		case ECabPart::Left: return TEXT(".left");
+		case ECabPart::Right: return TEXT(".right");
+		case ECabPart::Up: return TEXT(".up");
+		case ECabPart::Down: return TEXT(".down");
+		default: return TEXT("");
+		}
+	}
+
+	// "steer.left"
+	FString SlotField(const FCabSlot& Slot) { return Slot.Action.ToString() + PartField(Slot.Part); }
+
+	bool Clashes(const FCabControls& Controls, ECabDevice Device, const FCabLayout& Layout, const FCabSlot& Slot, const FCabButton& Button)
+	{
+		return Algo::AnyOf(Layout.Buttons, [&](const TPair<FCabSlot, FCabButton>& Other)
+		{
+			return !(Other.Key == Slot) && Other.Value == Button && !Controls.MayShare(Device, Slot, Other.Key);
+		});
+	}
+
+	// Gives a button to every action that the file did not mention. False if there are not enough.
+	bool FillGaps(const FCabControls& Controls, ECabDevice Device, FCabLayout& Layout)
+	{
+		TArray<FCabSlot> Missing;
+		for (const FCabSlot& Slot : Controls.Slots())
+		{
+			const FCabButton Usual = Controls.DefaultButton(Device, Slot);
+			if (Layout.Buttons.Contains(Slot)) { continue; }
+			if (Clashes(Controls, Device, Layout, Slot, Usual)) { Missing.Add(Slot); }
+			else { Layout.Buttons.Add(Slot, Usual); }
+		}
+		TArray<FCabButton> Spare;
+		for (const FCabSlot& Slot : Controls.Slots()) { Spare.Add(Controls.DefaultButton(Device, Slot)); }
+		for (TCHAR Letter = TEXT('A'); Device == ECabDevice::Keyboard && Letter <= TEXT('Z'); ++Letter) { Spare.Add({ FKey(*FString::Chr(Letter)) }); }
+		for (const FCabSlot& Slot : Missing)
+		{
+			const FCabButton* Free = Spare.FindByPredicate([&](const FCabButton& Button)
+			{
+				return CabRemap::Suits(Device, Slot, Button) && !Clashes(Controls, Device, Layout, Slot, Button);
+			});
+			if (!Free) { return false; }
+			Layout.Buttons.Add(Slot, *Free);
+		}
+		return true;
+	}
+
+	bool ReadLayout(const FCabControls& Controls, ECabDevice Device, const FJsonObject& From, FCabLayout& Out)
+	{
+		if (const TSharedPtr<FJsonValue> Buttons = From.TryGetField(TEXT("buttons")))
+		{
+			const TSharedPtr<FJsonObject>* Given = nullptr;
+			if (!Buttons->TryGetObject(Given)) { return false; }
+			Out.Buttons.Reset();
+			for (const FCabSlot& Slot : Controls.Slots())
+			{
+				const TSharedPtr<FJsonValue> Value = (*Given)->TryGetField(SlotField(Slot));
+				if (!Value) { continue; }
+				FCabButton Button;
+				if (Value->Type != EJson::String || !FCabButton::FromText(Value->AsString(), Button) || !CabRemap::Suits(Device, Slot, Button)) { return false; }
+				Out.Buttons.Add(Slot, Button);
+			}
+			if (!FillGaps(Controls, Device, Out)) { return false; }
+		}
+		if (const TSharedPtr<FJsonValue> Toggled = From.TryGetField(TEXT("toggled")))
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Given = nullptr;
+			if (!Toggled->TryGetArray(Given)) { return false; }
+			for (const TSharedPtr<FJsonValue>& Value : *Given)
+			{
+				if (!Value || Value->Type != EJson::String || Value->AsString().Len() >= NAME_SIZE) { return false; }
+				const FCabAction* Action = Controls.Find(FName(*Value->AsString()));
+				if (!Action) { continue; }
+				if (!Action->bCanToggle) { return false; }
+				Out.Toggled.Add(Action->Id);
+			}
+		}
+		if (const TSharedPtr<FJsonValue> Invert = From.TryGetField(TEXT("invert_climb")))
+		{
+			if (Invert->Type != EJson::Boolean) { return false; }
+			Out.bInvertClimb = Invert->AsBool();
+		}
+		if (const TSharedPtr<FJsonValue> DeadZone = From.TryGetField(TEXT("dead_zone")))
+		{
+			Out.DeadZone = DeadZone->Type == EJson::Number ? (float)DeadZone->AsNumber() : -1.f;
+			if (!(Out.DeadZone >= 0.f && Out.DeadZone <= Controls.Tuning().DeadZoneMost)) { return false; }
+		}
+		return Out.IsSound(Controls, Device);
+	}
+
+	TSharedRef<FJsonObject> WriteLayout(const FCabLayout& Layout, ECabDevice Device)
+	{
+		const TSharedRef<FJsonObject> Made = MakeShared<FJsonObject>(), Buttons = MakeShared<FJsonObject>();
+		for (const TPair<FCabSlot, FCabButton>& Pair : Layout.Buttons) { Buttons->SetStringField(SlotField(Pair.Key), Pair.Value.ToText()); }
+		Made->SetObjectField(TEXT("buttons"), Buttons);
+		TArray<TSharedPtr<FJsonValue>> Toggled;
+		for (const FName& Action : Layout.Toggled) { Toggled.Add(MakeShared<FJsonValueString>(Action.ToString())); }
+		Made->SetArrayField(TEXT("toggled"), Toggled);
+		Made->SetBoolField(TEXT("invert_climb"), Layout.bInvertClimb);
+		if (Device == ECabDevice::Gamepad) { Made->SetNumberField(TEXT("dead_zone"), Layout.DeadZone); }
+		return Made;
+	}
+
+	FString BesideIt(const FString& Path) { return Path + TEXT(".new"); }
+}
+
+bool FCabLayout::operator==(const FCabLayout& Other) const
+{
+	return Buttons.OrderIndependentCompareEqual(Other.Buttons) && Toggled.Num() == Other.Toggled.Num() && Toggled.Includes(Other.Toggled)
+		&& bInvertClimb == Other.bInvertClimb && DeadZone == Other.DeadZone;
+}
+
+FCabLayout FCabLayout::Default(const FCabControls& Controls, ECabDevice Device)
+{
+	FCabLayout Layout;
+	for (const FCabSlot& Slot : Controls.Slots()) { Layout.Buttons.Add(Slot, Controls.DefaultButton(Device, Slot)); }
+	Layout.DeadZone = Controls.Tuning().DeadZone;
+	return Layout;
+}
+
+bool FCabLayout::IsSound(const FCabControls& Controls, ECabDevice Device) const
+{
+	const TArray<FCabSlot> Slots = Controls.Slots();
+	return Buttons.Num() == Slots.Num() && Algo::AllOf(Slots, [&](const FCabSlot& Slot)
+	{
+		const FCabButton* Button = Buttons.Find(Slot);
+		return Button && CabRemap::Suits(Device, Slot, *Button) && !Clashes(Controls, Device, *this, Slot, *Button);
+	});
+}
+
+bool CabRemap::Suits(ECabDevice Device, const FCabSlot& Slot, const FCabButton& Button)
+{
+	return Button.IsValid() && Button.Device() == Device
+		&& FCabButton::From(Button.Key, Button.Way ? (float)Button.Way : 1.f) == Button
+		&& (Button.Key != EKeys::Escape || Slot.Action == "pause")
+		&& ((Button.Key != EKeys::MouseX && Button.Key != EKeys::MouseY) || Slot.Action == "look");
+}
+
+FCabRemapCheck CabRemap::Check(const FCabControls& Controls, ECabDevice Device, const FCabLayout& Layout, const FCabSlot& Slot, const FCabButton& Button)
+{
+	FCabRemapCheck Result;
+	const FCabButton* Now = Layout.Buttons.Find(Slot);
+	if (!Now || !Suits(Device, Slot, Button)) { return Result; }
+	bool bAllSuit = true;
+	for (const TPair<FCabSlot, FCabButton>& Other : Layout.Buttons)
+	{
+		if (Other.Value == Button && !(Other.Key == Slot) && !Controls.MayShare(Device, Slot, Other.Key)) { Result.Clashes.Add(Other.Key); }
+		if (Other.Value == Button) { bAllSuit &= Suits(Device, Other.Key, *Now); }
+		if (Other.Value == *Now) { bAllSuit &= Suits(Device, Other.Key, Button); }
+	}
+	Result.Answer = Result.Clashes.IsEmpty() ? FCabRemapCheck::Free : FCabRemapCheck::Clash;
+	Result.bCanSwap = !Result.Clashes.IsEmpty() && bAllSuit;
+	return Result;
+}
+
+bool CabRemap::Apply(const FCabControls& Controls, ECabDevice Device, FCabLayout& Layout, const FCabSlot& Slot, const FCabButton& Button, bool bSwap)
+{
+	const FCabRemapCheck Result = Check(Controls, Device, Layout, Slot, Button);
+	if (Result.Answer == FCabRemapCheck::Free)
+	{
+		Layout.Buttons.Add(Slot, Button);
+		return true;
+	}
+	if (Result.Answer == FCabRemapCheck::Refused || !bSwap || !Result.bCanSwap) { return false; }
+	const FCabButton Old = Layout.Buttons.FindChecked(Slot);
+	for (TPair<FCabSlot, FCabButton>& Pair : Layout.Buttons)
+	{
+		if (Pair.Value == Button) { Pair.Value = Old; }
+		else if (Pair.Value == Old) { Pair.Value = Button; }
+	}
+	return true;
+}
+
+FCabPlayerControls& FCabControlSettings::Player(int32 Index)
+{
+	FCabPlayerControls* Found = Players.Find(Index);
+	return Found ? *Found : Players.Add(Index, { FCabLayout::Default(*Controls, ECabDevice::Gamepad), FCabLayout::Default(*Controls, ECabDevice::Keyboard) });
+}
+
+void FCabControlSettings::Reset(int32 PlayerIndex, ECabDevice Device)
+{
+	Player(PlayerIndex).For(Device) = FCabLayout::Default(*Controls, Device);
+}
+
+FString FCabControlSettings::ToText() const
+{
+	const TSharedRef<FJsonObject> All = MakeShared<FJsonObject>(), Everybody = MakeShared<FJsonObject>();
+	for (const TPair<int32, FCabPlayerControls>& Pair : Players)
+	{
+		const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+		for (ECabDevice Device : { ECabDevice::Gamepad, ECabDevice::Keyboard }) { One->SetObjectField(DeviceField(Device), WriteLayout(Pair.Value.For(Device), Device)); }
+		Everybody->SetObjectField(FString::FromInt(Pair.Key), One);
+	}
+	All->SetNumberField(TEXT("version"), 1);
+	All->SetObjectField(TEXT("players"), Everybody);
+	FString Text;
+	FJsonSerializer::Serialize(All, TJsonWriterFactory<>::Create(&Text));
+	return Text;
+}
+
+bool FCabControlSettings::FromText(const FString& Text, FString& OutMessage)
+{
+	TMap<int32, FCabPlayerControls> Read;
+	auto ReadAll = [this, &Text, &Read]()
+	{
+		TSharedPtr<FJsonObject> All;
+		if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), All) || !All) { return false; }
+		const TSharedPtr<FJsonValue> Version = All->TryGetField(TEXT("version"));
+		const TSharedPtr<FJsonObject>* Everybody = nullptr;
+		if (!Version || Version->Type != EJson::Number || Version->AsNumber() != 1. || !All->TryGetObjectField(TEXT("players"), Everybody)) { return false; }
+		for (const auto& Pair : (*Everybody)->Values)
+		{
+			const FString Name(Pair.Key.ToView());
+			const TSharedPtr<FJsonObject>* One = nullptr;
+			if (Name.IsEmpty() || Name.Len() > 3 || !Algo::AllOf(Name, [](TCHAR C) { return C >= TEXT('0') && C <= TEXT('9'); })) { return false; }
+			if (!Pair.Value || !Pair.Value->TryGetObject(One)) { return false; }
+			FCabPlayerControls& Mine = Read.Add(FCString::Atoi(*Name), { FCabLayout::Default(*Controls, ECabDevice::Gamepad), FCabLayout::Default(*Controls, ECabDevice::Keyboard) });
+			for (ECabDevice Device : { ECabDevice::Gamepad, ECabDevice::Keyboard })
+			{
+				const TSharedPtr<FJsonValue> Layout = (*One)->TryGetField(DeviceField(Device));
+				const TSharedPtr<FJsonObject>* Fields = nullptr;
+				if (Layout && (!Layout->TryGetObject(Fields) || !ReadLayout(*Controls, Device, **Fields, Mine.For(Device)))) { return false; }
+			}
+		}
+		return true;
+	};
+	const bool bRead = ReadAll();
+	Players = bRead ? MoveTemp(Read) : TMap<int32, FCabPlayerControls>();
+	if (!bRead) { OutMessage = Controls->Word(TEXT("problem.controls")); }
+	return bRead;
+}
+
+bool FCabControlSettings::Save(const FString& Path, FString& OutMessage) const
+{
+	const FString New = BesideIt(Path);
+	// Load looks for the new file too, in case the game stops between the two steps of Move
+	if (FFileHelper::SaveStringToFile(ToText(), *New, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)
+		&& IFileManager::Get().Move(*Path, *New, true, false, false, true))
+	{
+		return true;
+	}
+	OutMessage = Controls->Word(TEXT("problem.controls_save"));
+	return false;
+}
+
+bool FCabControlSettings::Load(const FString& Path, FString& OutMessage)
+{
+	const FString From = IFileManager::Get().FileExists(*Path) ? Path : BesideIt(Path);
+	if (!IFileManager::Get().FileExists(*From))
+	{
+		Players.Reset();
+		return true;
+	}
+	FString Text; // Stays empty if it cannot be read, which FromText takes as damage
+	FFileHelper::LoadFileToString(Text, *From);
+	return FromText(Text, OutMessage);
+}
+
+FString FCabControlSettings::DefaultPath()
+{
+	return FPaths::ProjectSavedDir() / TEXT("Settings/controls.json");
+}

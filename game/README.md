@@ -21,9 +21,10 @@ The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview
 |---|---|
 | `Config/` | Unreal's settings. `DefaultGameUserSettings.ini` is what a new player starts with: a 1920 x 1080 window and at most 60 frames a second |
 | `Config/DefaultInput.ini` | Written by the editor when it is missing, then kept |
-| `Source/CabChase/` | The main module. It only starts the game |
+| `Source/CabChase/` | The main module. It starts the game and says which parts it is made of, in `CabGameMode` |
 | `Config/DefaultGame.ini` | The game's version, `ProjectVersion`. Packs are compared with it |
 | `Source/CabContent/` | Reads the [data files](#data-files) and [packs](#packs) |
+| `Source/CabInput/` | [Buttons](#buttons): what each player presses, and the Remap controls screen |
 | `Source/NAME/` | One folder for each other system. Folders that no `Target.cs` file names are not finished |
 
 The first map is Unreal's own empty one, `/Engine/Maps/Entry`.
@@ -67,6 +68,27 @@ There is no screen for packs yet. Until then, their order is read from the playe
 ```
 
 Two samples are in `Source/CabContent/Private/Tests/Data/Packs`: one that works and one that is broken.
+
+## Buttons
+
+The rules are in [changing the buttons](../docs/gameplay/gameplay-systems.md#changing-the-buttons). Pause opens the Remap controls screen, until there is a pause screen.
+
+Every local player has an `ACabPlayerController`, in `Source/CabInput/Public/CabInputGame.h`. Never ask for "the" player: use the controller of the cab in question.
+
+- `Cab()->Get("steer").Value` is what the player asks for now, from -1 to 1 each way. `.Push` is the same before steering is shaped.
+- `CabEvents()` lists what started or ended in this frame, for things that happen once, such as the horn.
+- `CabPrompt::Fill` puts the player's own buttons into the words of a prompt.
+- Before opening another menu, call `ReleaseAll(true)`. It lets go of everything except toggles, so that a hiding cab stays dark.
+
+| Thing | Where |
+|---|---|
+| The players' choices | `Saved/Settings/controls.json`. Delete it to start again |
+| Whether the controls could be read | The log lines that begin with `LogCabInput` |
+| Which directions an action has | `PartsOf` in `CabControls.cpp`. A new action with directions needs a line there |
+
+- **A new action** is a row in `content/controls.csv`.
+- **A pack that renames a button** in `text.csv` must use the new name in `controls.csv` too. If the controls of the packs cannot be used, the game takes all its own controls, words and numbers for this module, and the log says why.
+- **Unreal's own dead zone** in `DefaultInput.ini` does nothing here, because Enhanced Input reads the stick before it.
 
 ## Adding a module
 
