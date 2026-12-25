@@ -131,7 +131,7 @@ for path in sorted((H / 'missions').glob('*.json')):
     for s in [*m['steps'], m.get('after_in_cab', {})]:
         need('plays' not in s or any(l['id'] == s['plays'] for l in rows('script/radio.csv')), f"{i}: {s.get('plays')} is not a radio line")
         need(s.get('radio') in (None, *(x['id'] for x in load('radio.json')['stations'])), f"{i}: no station called {s.get('radio')}")
-    need(set(m.get('mutes', [])) <= {'memorial', 'high_view', 'free_flight', 'fog'}, f'{i}: mutes something unknown')
+    need(set(m.get('mutes', [])) <= {'memorial', 'high_view', 'free_flight', 'fog', 'tick_jokes'}, f'{i}: mutes something unknown'); need(('tick_jokes' in m.get('mutes', [])) == (i in ('M13', 'M14', 'M18')), f'{i}: Tick must not joke about damage in missions 13, 14 and 18, and only then')
     for a in m.get('afterwards', []): need(a['place'] in PL and a.get('optional'), f"{i}: {a['id']} needs a real place, and must be optional")
     for v, until in fares['name_hidden_until'].items():
         need(i >= until or v not in {l['speaker'] for l in lines} or v in m.get('shown_as', {}), f'{i}: subtitles would give away {v}')
@@ -194,7 +194,7 @@ RULES = {  # part of the script: who may speak, which triggers
     'news': (set(hosts), {f'after:{m}{x}' for m in missions for x in ('', *(f':{w}:{s}' for w in ('if', 'unless') for s in OPTIONAL.get(m, ())), *(f':if:{o}' for o in ENDINGS.get(m, ())))} | {f'event:{e}' for e in EVENTS}), 'traffic': (set(hosts), {f'{s}:{d}' for s in SITUATIONS for d in DIST}),
     'advert': (ads, {'stage:1'} | LATER), 'heat': ({'tick'}, offences),
     'id': ({'tick'}, {'gate', 'drone', 'camera', 'police_alongside', 'tip_off', 'flagged', 'made'}),
-    'cab': ({'tick', 'dell'}, {f'health:{h}' for h in (75, 50, 25, 10)} | {'near_miss', 'hard_drop', 'paid', 'clean_ride', 'burned', 'light_on', 'light_off', 'free_flight', 'escaped', 'memorial', 'high_view', 'shade_first', 'fog'}),
+    'cab': ({'tick', 'dell'}, {f'health:{h}' for h in (75, 50, 25, 10)} | {'near_miss', 'hard_drop', 'paid', 'clean_ride', 'burned', 'light_on', 'light_off', 'free_flight', 'escaped', 'memorial', 'memorial:until:M10', 'memorial:since:M10', 'high_view', 'shade_first', 'fog'}),
     'record': ({'dell'}, RECORD_ON), 'returned': ({'dell'}, {'start'}), 'police': ({'foreman'}, {f'heat_level:{n}' for n in range(2, 6)} | {'search', 'search_lights', 'same_hiding_kind', 'search_end', 'roadblock', 'check_order', 'check_ok', 'caught'}),
     'office': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak'}),
     'office_after': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak', 'offer', 'offer_help', 'half_time', 'job_done'} | {f'offer:{j}' for j in J}),
@@ -220,6 +220,7 @@ for h in ('ledger_news', 'uncle_bao', 'understory_host'):
     on = have.get((h, 'news'), [])
     for m in missions:
         if (H / f'script/{m}.csv').exists(): need(f'after:{m}' in on or any({f'after:{m}:if:{s}', f'after:{m}:unless:{s}'} <= set(on) for s in OPTIONAL[m]) or (ENDINGS[m] and {f'after:{m}:if:{o}' for o in ENDINGS[m]} <= set(on)), f'{h}: news is missing for {m}, or only plays if the player did something')
+for a in acc: need(f"buy:{a['id']}" in have.get(('ozzie', 'garage'), []), f"{a['name']}: Ozzie says nothing about it")
 station = {s['id']: s['host'] for s in radio['stations']}
 for d, layer in DIST.items():
     if layer in radio['traffic_read_by']:
@@ -324,7 +325,7 @@ GONE = {p['id'] for p in fares['ordinary_passengers'] if p.get('opens_after', 'M
 later = {i for i, j in J.items() if j['opens_after'] not in ACT1}; said = {}
 for n in (*ACT1, 'jobs', 'common', 'lessons', 'passengers', 'radio', 'gps', 'gps_numbers'):
     for l in rows(f'script/{n}.csv'):
-        if (n != 'jobs' or l['id'][:3] not in later) and l['speaker'] not in GONE and 'stage:4' not in l['trigger'] and ':if:broadcast' not in l['trigger'] and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
+        if (n != 'jobs' or l['id'][:3] not in later) and l['speaker'] not in GONE and 'stage:4' not in l['trigger'] and l['trigger'] != 'memorial:since:M10' and ':if:broadcast' not in l['trigger'] and not (n == 'radio' and (l['trigger'] in LATER or l['speaker'] in shut)) and not (l['step'] == 'news' and l['trigger'][6:] not in ACT1) \
           and not (l['step'] == 'returned' or l['step'] == 'record' and (':since:' in l['trigger'] or l['trigger'] in LATE_RECORDS)) and not (n == 'lessons' and next(t['opens_after'] for t in teach if t['code'] == l['id'][:3]) not in ACT1) and l['step'] != 'office_after' and not (l['step'] == 'fare' and next(f['first_mission'] for f in RIDES if l['speaker'] in f['voices']) not in ACT1): said[l['speaker']] = said.get(l['speaker'], 0) + 1
 numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():

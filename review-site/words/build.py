@@ -23,6 +23,7 @@ def fill(t, side, s={}):
         return EXAMPLE[k]
     return re.sub(r'\{(.*?)\}', one, t.replace('use your {name}', 'use your Smoke pot'))
 ANY = {'first_flight': 'the first flight', 'first_collision_warning': 'the first crash warning', 'first_narrow_gap': 'the first gap too narrow to fit flat', 'second_chase': 'the second chase', 'first_boxed_in': 'the first time you are boxed in', 'first_low_mood': 'the first time a passenger is fed up', 'first_made': 'the first time police know who is aboard', 'first_steam_vent': 'the first steam vent', 'first_health_below_50': 'the first time the cab is half wrecked', 'first_burned': 'the first time police know the cab', 'first_dark_above_shade': 'the first dark flight above the Shade', 'first_mission_done': 'the end of mission 1', 'first_offer': 'the first job offer', 'first_offer_missed_or_120_s_free': 'the first offer you miss, or two minutes of free flight', 'first_ordinary_passenger': 'the first person waiting for a cab', 'free_flight_60_s': 'a minute of free flight', 'first_hidden_thing_near': 'the first hidden thing nearby', 'first_cat_near': 'the first cat nearby', 'first_active_accessory': 'the first accessory with a button'}
+SHOP = {a['id']: a['name'] for a in rows('accessories.csv')}
 def item(i, name, kind, brief='', facts='', table=[], why=''): return dict(id=re.sub(r'[^a-z0-9-]+', '-', i.lower()), name=name.replace('**', ''), kind=kind, brief=brief, why=why, facts=facts, table=table)
 parts = [dict(title='New rules', blurb='Things I had to decide to write the words. Mark each one good, or say what you would rather have.', items=[item('new-' + str(n), t, 'idea', b) for n, (t, b) in enumerate([
     ('A prompt goes once you have done the thing', 'It waits until nobody is speaking, stays for up to 12 seconds, and comes back once, a minute later. Then it never bothers you again.'),
@@ -51,11 +52,11 @@ for scr, ws in screens.items():
     long, small = [w for w in ws if w['kind'] in ('goal', 'text', 'tick')], [w for w in ws if w['kind'] in ('label', 'button')]
     def fact(w):
         m = re.match(r'(?:goal|card)\.(M\d\d)', w['id']); L = {'goal.job': 'Side jobs', 'goal.L01': "Astrid's lesson"}
-        a = w['id'].split('.'); return f"Mission {int(m[1][1:])}, {M[m[1]]['title']}" if m else L.get('.'.join(a[:2]), '') or {'accessory': a[1].replace('_', ' ').capitalize() + ': ' + a[-1], 'cab': a[1].replace('_', ' ').capitalize()}.get(a[0], '')
+        a = w['id'].split('.'); return f"Mission {int(m[1][1:])}, {M[m[1]]['title']}" if m else L.get('.'.join(a[:2]), '') or {'accessory': SHOP.get(a[1], '') + ': ' + a[-1], 'cab': a[1].replace('_', ' ').capitalize()}.get(a[0], '')
     items = [item(w['id'], fill(w['text'], 'gamepad'), w['kind'], w['note'], fact(w)) for w in long]
     for n in range(0, len(small), 12): items.append(item(f'{scr}-labels-{n // 12 + 1}', f'{scr}: short words' + (f', part {n // 12 + 1}' if len(small) > 12 else ''), 'button', table=[['Words', 'Kind']] + [[fill(w['text'], 'gamepad') + (f" ({w['note']})" if w['note'] else ''), w['kind'].capitalize()] for w in small[n:n + 12]]))
     if scr in ('Accessories',):  # good and catch together
-        items = [item('accessory-' + a, a.replace('_', ' ').capitalize(), 'text', table=[['Good', 'Catch'], [next(w['text'] for w in ws if w['id'] == f'accessory.{a}.{k}') for k in ('good', 'catch')]]) for a in dict.fromkeys(w['id'].split('.')[1] for w in ws)]
+        items = [item('accessory-' + a, SHOP[a], 'text', table=[['Good', 'Catch'], [next(w['text'] for w in ws if w['id'] == f'accessory.{a}.{k}') for k in ('good', 'catch')]]) for a in dict.fromkeys(w['id'].split('.')[1] for w in ws)]
     parts.append(dict(title=scr, blurb='Names and numbers here are examples.' if any('{' in w['text'] for w in ws) else '', items=items))
 ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)), [i for i in ids if ids.count(i) > 1]
 for p in parts:

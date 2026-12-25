@@ -227,7 +227,7 @@ effect_wet-lens,Lens glow and outline,effect,Effects,2.A,must,2,,Whole picture,T
 voice_nana,Nana Quill,voice,Voices,3.4,must,76,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
 voice_dell,Dell Marrow,voice,Voices,3.4,must,108,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_tick,Tick,voice,Voices,3.4,must,103,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
-voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,33,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,37,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Police radio, then a loudhailer. Four lines, and one of them matters most. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make

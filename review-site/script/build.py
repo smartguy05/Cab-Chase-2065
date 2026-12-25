@@ -37,6 +37,8 @@ def when(t):
     if k == 'start' and v: return 'At the start, once, ' + {'if:records_20': 'if you found all 20 records', 'if:plate_posted': 'if you posted the plate', 'unless:plate_posted': 'if you kept the plate'}[v]
     if k == 'smooth': return f'After {v} seconds of smooth flying'
     if k == 'heat_level': return f'Heat level {v}'
+    if t == 'memorial:until:M10': return 'Passing the memorial, until you finish mission 10'
+    if t == 'memorial:since:M10': return 'Passing the memorial, after mission 10'
     if k == 'health': return f'Cab at {v}% health'
     if k == 'metal': return f'Piece of metal number {v} sticks'
     if k == 'shake': return f'Shake meter at {v}'

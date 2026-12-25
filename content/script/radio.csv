@@ -37,7 +37,7 @@ RAD_ADSTREAM_003,adstream,host,stage:2,The next advert is blank. It has been pai
 RAD_AD_ASCENDANT_001,ad_ascendant,advert,stage:1,Ascendant Lift. Holding you up since 2078. Go on. Look down. That's us.,"Warm, corporate"
 RAD_AD_ASCENDANT_002,ad_ascendant,advert,stage:1,What's keeping you in the air right now? Trust. And Ascendant. Mostly Ascendant.,"Warm, corporate"
 RAD_AD_HALO_HEIGHTS_001,ad_halo_heights,advert,stage:1,"Sunlight. Remember it? Now by the hour, at Halo Heights Homes. Shade extra.","Breathless, luxurious"
-RAD_AD_HALO_HEIGHTS_002,ad_halo_heights,advert,stage:1,Halo Heights. Wake to birdsong. The birds are recorded. The feeling is real.,"Breathless, luxurious"
+RAD_AD_HALO_HEIGHTS_002,ad_halo_heights,advert,stage:1,"Halo Heights. Wake to birdsong. Every morning, at seven exactly. They never miss a note.","Breathless, luxurious"
 RAD_AD_GLEAM_001,ad_gleam,advert,stage:1,"Gleam toothpaste. Three smiles, thirty floors high. One of them is a wall. Drive carefully.","Dazzling, then very fast"
 RAD_AD_GLEAM_002,ad_gleam,advert,stage:1,Nine in ten dentists use Gleam. We are looking for the tenth.,"Dazzling, slightly threatening"
 RAD_AD_LATHER_LIGHT_001,ad_lather_light,advert,stage:1,Lather and Light. The soap that watches over you. Not literally. It is only a loop.,"Soft, then defensive"
@@ -45,7 +45,7 @@ RAD_AD_LATHER_LIGHT_002,ad_lather_light,advert,stage:1,Feeling grey? That's the 
 RAD_AD_SOFT_LANDING_001,ad_soft_landing,advert,stage:1,"Soft Landing Insurance. Because it's a long way down, and we've done the maths.",Gentle
 RAD_AD_SOFT_LANDING_002,ad_soft_landing,advert,stage:1,"Did you fall, or were you pushed? Soft Landing pays for one of those.",Gentle
 RAD_AD_UPWARD_ACADEMY_001,ad_upward_academy,advert,stage:1,"Upward Academy. Learn to speak, dress and breathe like someone from floor nine hundred.",Crisp
-RAD_AD_UPWARD_ACADEMY_002,ad_upward_academy,advert,stage:1,Our graduates have risen an average of eleven floors. Some by lift.,Crisp
+RAD_AD_UPWARD_ACADEMY_002,ad_upward_academy,advert,stage:1,Our graduates have risen an average of nine floors. Some by lift.,Crisp
 RAD_UNCLE_BAO_001,uncle_bao,advert,stage:1,Uncle Bao's Noodles! Hot! Wet! Mostly noodles!,"Shouting, in love with it"
 RAD_UNCLE_BAO_002,uncle_bao,advert,stage:1,Hungry? Uncle Bao's. Not hungry? Uncle Bao's. You will be.,A promise
 RAD_NANA_001,nana,advert,stage:1,Last Call Cabs. We don't ask. Please don't tell.,Warm

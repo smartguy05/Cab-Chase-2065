@@ -22,6 +22,9 @@ First draft, not tested. The numbers are in `content/tuning.json` under `dialogu
 - **One voice at a time.** From most to least important: story lines, GPS directions, police orders, the passenger, Tick, Dell to themself, the radio. A more important line waits for the current one to finish, and pushes back the rest. A remark that has waited 3 seconds is dropped.
 - **Tick** speaks at most every 6 seconds, and at most every 20 seconds about the same thing. The meter still shows every offence.
 - **Passengers** remark at most every 12 seconds, and the Foreman at most every 15.
+- **Tick does not joke about crashes, damage or near misses** in missions 13, 14 and 18. The meter and the damage outline still show them. Dell's own remarks still play.
+- **`until:M10` and `since:M10`** on a line mean only before, or only after, that mission is finished.
+- **Accessories you earn by rank are not bought,** so Ozzie's line plays the first time you see it in the garage.
 - **Tick never mentions the lights while you are hiding:** in a hiding place, gone dark, or while police are searching. The offence still counts as in the [rules](../../gameplay/systems-reference.md#headlights).
 - **Lines for a split-second moment,** such as a crash, drop or near miss, are kept to about 8 words for Madame Oriel, so they end before the moment has passed.
 - **Nothing repeats** until every other line for that moment has been heard.

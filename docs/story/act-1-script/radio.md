@@ -147,7 +147,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Advert: Ascendant | stage: 1 | Ascendant Lift. Holding you up since 2078. Go on. Look down. That's us. | Warm, corporate |
 | Advert: Ascendant | stage: 1 | What's keeping you in the air right now? Trust. And Ascendant. Mostly Ascendant. | Warm, corporate |
 | Advert: Halo Heights | stage: 1 | Sunlight. Remember it? Now by the hour, at Halo Heights Homes. Shade extra. | Breathless, luxurious |
-| Advert: Halo Heights | stage: 1 | Halo Heights. Wake to birdsong. The birds are recorded. The feeling is real. | Breathless, luxurious |
+| Advert: Halo Heights | stage: 1 | Halo Heights. Wake to birdsong. Every morning, at seven exactly. They never miss a note. | Breathless, luxurious |
 | Advert: Gleam | stage: 1 | Gleam toothpaste. Three smiles, thirty floors high. One of them is a wall. Drive carefully. | Dazzling, then very fast |
 | Advert: Gleam | stage: 1 | Nine in ten dentists use Gleam. We are looking for the tenth. | Dazzling, slightly threatening |
 | Advert: Lather Light | stage: 1 | Lather and Light. The soap that watches over you. Not literally. It is only a loop. | Soft, then defensive |
@@ -155,7 +155,7 @@ A break plays three or four of the 66 short pieces of news, traffic and adverts,
 | Advert: Soft Landing | stage: 1 | Soft Landing Insurance. Because it's a long way down, and we've done the maths. | Gentle |
 | Advert: Soft Landing | stage: 1 | Did you fall, or were you pushed? Soft Landing pays for one of those. | Gentle |
 | Advert: Upward Academy | stage: 1 | Upward Academy. Learn to speak, dress and breathe like someone from floor nine hundred. | Crisp |
-| Advert: Upward Academy | stage: 1 | Our graduates have risen an average of eleven floors. Some by lift. | Crisp |
+| Advert: Upward Academy | stage: 1 | Our graduates have risen an average of nine floors. Some by lift. | Crisp |
 | Uncle Bao | stage: 1 | Uncle Bao's Noodles! Hot! Wet! Mostly noodles! | Shouting, in love with it |
 | Uncle Bao | stage: 1 | Hungry? Uncle Bao's. Not hungry? Uncle Bao's. You will be. | A promise |
 | Nana | stage: 1 | Last Call Cabs. We don't ask. Please don't tell. | Warm |

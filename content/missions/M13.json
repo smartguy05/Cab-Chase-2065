@@ -21,6 +21,9 @@
   "time_of_day": "21:40",
   "weather": "clear"
  },
+ "mutes": [
+  "tick_jokes"
+ ],
  "steps": [
   {
    "id": "counting",

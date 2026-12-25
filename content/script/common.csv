@@ -120,6 +120,10 @@ ANY_OZZIE_021,ozzie,garage,buy:decoy_sign,Fires your roof light off and they cha
 ANY_OZZIE_022,ozzie,garage,buy:grapple_line,Grapple! Aim it at something. Something attached to something.,Barely contained. Stress “attached”
 ANY_OZZIE_023,ozzie,garage,buy:pulse_horn,"One honk, everything stops. Everything. So does the nice family next to them.",Guilty
 ANY_OZZIE_024,ozzie,garage,buy:ejector_cushion,Boxed in? Bang. You're out. So's some of your bodywork.,Proud
+ANY_OZZIE_029,ozzie,garage,buy:ghost_lights,Ghost lights. Drones think you're somebody's nan. Don't boost. Nans don't boost.,Delighted
+ANY_OZZIE_030,ozzie,garage,buy:wall_clamp,"Wall clamp. Park on anything. Takes a moment to let go, so don't park on anything cross.",Quick
+ANY_OZZIE_031,ozzie,garage,buy:echo_map,"Shows you the gaps before you find the bits that aren't. Boost fills slower, mind.",Quick
+ANY_OZZIE_032,ozzie,garage,buy:second_wind,"All your boost back, once. She pays for it, poor thing.","Fond, patting the cab"
 ANY_OZZIE_025,ozzie,garage,tip:wrench,Wrenches don't like corners. Nobody trained them on corners. I asked.,Confiding
 ANY_OZZIE_026,ozzie,garage,tip:snake,Snakes can't turn. I serviced one for a year. It's basically a drawer.,Confiding
 ANY_OZZIE_027,ozzie,garage,tip:drip,"Drips see heat. Engine off, count to five, think cold thoughts.",Confiding
@@ -130,8 +134,9 @@ ANY_DELL_003,dell,cab,near_miss,Fine. That was fine.,Not entirely fine
 ANY_DELL_004,dell,cab,hard_drop,Come on. Come on. Catch.,Through their teeth
 ANY_DELL_005,dell,cab,health:25,Hold together. I'll buy you something nice.,To the cab
 ANY_DELL_006,dell,cab,escaped,Still got it.,Surprised to have said it aloud
-ANY_DELL_007,dell,cab,memorial,I know. I know. I'm only passing.,Very quiet
+ANY_DELL_007,dell,cab,memorial:until:M10,I know. I know. I'm only passing.,Very quiet
 ANY_DELL_008,dell,cab,memorial,"Evening, Rosie.",Very quiet
+ANY_DELL_042,dell,cab,memorial:since:M10,"It wasn't us, Rosie. I looked it up.",Very quiet. The first time it has not been an apology
 ANY_DELL_009,dell,cab,high_view,Can't see the bottom from up here. Suppose that's the idea.,Dry
 ANY_DELL_010,dell,cab,shade_first,"It's not dark, exactly. It's just that nobody's paid for the light.",Dry
 ANY_DELL_011,dell,cab,fog,"If I can't see them, they can't see me. That's how it works. I'm fairly sure.",Dry
