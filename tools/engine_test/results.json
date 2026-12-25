@@ -19,6 +19,35 @@
       "reasons": [],
       "note": "",
       "recorded": "2026-12-22T11:16:31"
+    },
+    "busy_scene": {
+      "status": "pass",
+      "measured": {
+        "frames": 3966,
+        "seconds": 65.02,
+        "average_fps": 61.0,
+        "p99_ms": 16.4,
+        "worst_ms": 17.41
+      },
+      "reasons": [],
+      "note": "1080p, medium, drawn at 71%. Capped at 61 fps to spare the graphics card, so this shows that 60 is reached and not how much is left over",
+      "recorded": "2026-12-24T20:31:10"
+    },
+    "drop": {
+      "status": "incomplete",
+      "measured": {
+        "recording": {
+          "frames": 1751,
+          "seconds": 35.02,
+          "average_fps": 50.0,
+          "p99_ms": 20.01,
+          "worst_ms": 20.78,
+          "reasons": []
+        }
+      },
+      "reasons": [],
+      "note": "1080p, medium, drawn at 71%. Capped at 50 fps to spare the graphics card",
+      "recorded": "2026-12-24T20:31:10"
     }
   }
 }

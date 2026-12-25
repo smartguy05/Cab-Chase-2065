@@ -45,7 +45,7 @@ Checks 2, 3, 4 and 6 need a recording of how long each frame took. Use one of th
 - **Unreal's CSV profiler**, in a packaged Development or Test build. Do not use a Shipping build. Look up "CSV Profiler" in Epic's documentation for your version to see how to start and stop it, and where it saves the file.
 - **MangoHud**. Its own README explains how to turn on logging and where the logs go. Use the full log, not the summary file.
 
-**Turn off vertical sync and any frame limit while recording.** Otherwise the numbers show the limit, not what the computer can do. Check the game, the graphics driver, MangoHud and, on a Steam Deck, the system's own settings.
+**Turn off vertical sync and any frame limit while recording.** Otherwise the numbers show the limit, not what the computer can do. If the computer needs a limit to stay safe, set it above the frame rate that the check asks for, and say so in the note. Then a pass still counts, but it does not show how much speed is left over. Check the game, the graphics driver, MangoHud and, on a Steam Deck, the system's own settings.
 
 Record only the part you are testing. Loading screens and menus count as frames too.
 
