@@ -176,8 +176,15 @@ namespace CabTest
 
 	// The video billboards of one block, and its small signs and neon. All of each one is inside its
 	// block, fixed to a tower of that block. A billboard has the shape of its picture, and never the
-	// same picture as one within 20 m that faces the same way. Ask once when the block loads, not every frame.
+	// same picture as a neighbour that faces the same way: one within 20 m, or within the height of the
+	// lower of the two, or of the higher one if both are giants. Ask once when the block loads, not every frame.
+	// Giants is what GorgeGiants gives. The scene asks for that once. Without it, it is worked out each time.
+	CABENGINETEST_API TArray<FBoard> BoardsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look, const TArray<FBoard>& Giants);
 	CABENGINETEST_API TArray<FBoard> BoardsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look);
+
+	// All the giant boards of the Billboard Gorge. Their pictures are chosen together, so that the same
+	// one is seldom in view twice.
+	CABENGINETEST_API TArray<FBoard> GorgeGiants(const FSettings& Settings, const FLookSettings& Look);
 	CABENGINETEST_API TArray<FBoard> SignsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look);
 
 	// Whether a video billboard moves or holds a still picture. A distance equal to the limit is

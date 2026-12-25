@@ -87,6 +87,7 @@ private:
 
 	CabTest::FSettings Settings;
 	CabTest::FLookSettings Look;
+	TArray<CabTest::FBoard> Giants; // The giant boards of the Gorge
 	CabTest::FDressSettings Dress;
 	CabTest::EFogKind FogKind = CabTest::EFogKind::Plain;
 	bool bLow = false;

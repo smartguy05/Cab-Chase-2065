@@ -53,6 +53,7 @@ bool ACityLook::Start(const FSettings& InSettings, const FLookSettings& InLook, 
 {
 	Settings = InSettings;
 	Look = InLook;
+	Giants = GorgeGiants(InSettings, InLook);
 	Dress = InDress;
 	FogKind = FogKindFor(InQuality, true);
 	bLow = InQuality == EQuality::Low;
@@ -218,7 +219,7 @@ ACityLook::FDressed ACityLook::DressFar(const FBlock& Block)
 {
 	CSV_SCOPED_TIMING_STAT(CabLook, DressAdverts);
 	FDressed Dressed;
-	Dressed.Boards = BoardsIn(Block, Settings, Look);
+	Dressed.Boards = BoardsIn(Block, Settings, Look, Giants);
 	Dressed.Moving.Init(false, Dressed.Boards.Num());
 	TArray<FTransform> Places, Glows;
 	TArray<float> Data, GlowData;

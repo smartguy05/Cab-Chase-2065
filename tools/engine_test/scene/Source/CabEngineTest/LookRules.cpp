@@ -266,34 +266,49 @@ namespace CabTest
 				}
 			}
 
-			void AddBoards(const FBlock& At, const FSettings& S)
+			static constexpr double BoardThickness = 0.6;
+
+			// The giants of the Gorge go first, while there is room.
+			void AddGiants(FChance& Chance)
 			{
 				if (Towers.IsEmpty())
 				{
 					return;
 				}
-				constexpr double Thickness = 0.6;
-				FChance Chance({S.Seed, 11, At.X, At.Y, At.Z});
 				for (int32 Wall = 0; Wall < 4; ++Wall)
 				{
-					// The giants of the Gorge go first, while there is room.
 					FBoard Giant;
 					Giant.Picture = int32(Chance.Next() * ShapeCount);
 					const double Height = Chance.Between(Look.GiantMin, Look.GiantMax);
 					const double Across = Chance.Next();
 					const double Up = Chance.Next();
-					if (Place(Wall, Height * ShapeOf(Giant.Picture), Height, Thickness, Across, Up, Giant) && InGorge(Giant.Box.GetCenter(), Look))
+					if (Place(Wall, Height * ShapeOf(Giant.Picture), Height, BoardThickness, Across, Up, Giant) && InGorge(Giant.Box.GetCenter(), Look))
 					{
 						Break(Giant, Look.GorgeAdverts, Chance);
 						Boards.Add(Giant);
 					}
 				}
-				Fill(Boards, &FAdverts::Boards, Thickness, Chance, [&](int32 Picture)
+			}
+
+			static FChance ChanceOf(const FBlock& At, const FSettings& S) { return FChance({S.Seed, 11, At.X, At.Y, At.Z}); }
+
+			// Returns how many of them are giants. Those come first.
+			int32 AddBoards(const FBlock& At, const FSettings& S)
+			{
+				if (Towers.IsEmpty())
+				{
+					return 0;
+				}
+				FChance Chance = ChanceOf(At, S);
+				AddGiants(Chance);
+				const int32 Giants = Boards.Num();
+				Fill(Boards, &FAdverts::Boards, BoardThickness, Chance, [&](int32 Picture)
 				{
 					// Most are small.
 					const double Height = FMath::Lerp(Look.BoardMin, Look.BoardMax, FMath::Square(Chance.Next()));
 					return FVector2D(Height * ShapeOf(Picture), Height);
 				});
+				return Giants;
 			}
 
 			void AddSigns(const FBlock& At, const FSettings& S)
@@ -315,13 +330,43 @@ namespace CabTest
 
 	namespace
 	{
-		constexpr double Neighbours = 20.1; // Boards this near may not show the same business
-
-		TArray<FBoard> PlacedBoards(const FBlock& Block, const FSettings& S, const FLookSettings& L)
+		// Boards that look the same way may not show the same business if the gap between them is this or less.
+		// Large boards look like neighbours from further away. Two giants count from as far as the higher one is high.
+		double NeighbourGap(const FBoard& A, const FBoard& B, const FLookSettings& L)
 		{
-			FWalls Walls(Block, S, L);
-			Walls.AddBoards(Block, S);
-			return MoveTemp(Walls.Boards);
+			const double One = A.Box.GetSize().Z, Two = B.Box.GetSize().Z;
+			const double Lower = FMath::Min(One, Two);
+			return FMath::Max(20.0, Lower >= L.GiantMin ? FMath::Max(One, Two) : Lower) + 0.1;
+		}
+
+		bool AreNeighbours(const FBoard& A, const FBoard& B, const FLookSettings& L)
+		{
+			return A.Facing == B.Facing && FVector::Max(FVector::Max(A.Box.Min - B.Box.Max, B.Box.Min - A.Box.Max), FVector::ZeroVector).SizeSquared() <= FMath::Square(NeighbourGap(A, B, L));
+		}
+
+		constexpr double Street = 150; // Wider than any canyon
+		constexpr double FarApart = 500; // Further apart, two boards are not both large in one picture
+
+		FBox GorgeBox(const FLookSettings& L)
+		{
+			const FVector Middle(L.GorgeX, L.GorgeY, (L.GorgeBottomFloor + L.GorgeTopFloor) * L.FloorHeight / 2);
+			const FVector Half(L.GorgeSizeX / 2, L.GorgeSizeY / 2, (L.GorgeTopFloor - L.GorgeBottomFloor) * L.FloorHeight / 2);
+			return FBox(Middle - Half, Middle + Half);
+		}
+
+		// How bad it is if these two show the same business. More than 1000 for neighbours, and for others less the further apart.
+		double SamePictureCost(const FBoard& A, const FBoard& B, const FLookSettings& L)
+		{
+			const FVector Away = B.Box.GetCenter() - A.Box.GetCenter();
+			const double Distance = FMath::Max(1.0, Away.Size());
+			const double Ahead = A.Facing.Dot(Away); // How far B is in front of A
+			if (Distance > FarApart || (A.Facing == -B.Facing && (Ahead < 0 || Ahead > Street)))
+			{
+				return 0; // Nobody can see both at once
+			}
+			// On the walls of one street they are easily seen together. Others show behind corners.
+			const double Together = A.Facing.Dot(B.Facing) != 0 && FMath::Abs(Ahead) <= Street ? 1 : 0.5;
+			return Together * FMath::Pow(100 / Distance, 1.5) + (AreNeighbours(A, B, L) ? 1000 : 0);
 		}
 
 		// 0 or 1. Each half has as many tall and as many wide pictures as the other, or one more.
@@ -335,52 +380,69 @@ namespace CabTest
 			return Before & 1;
 		}
 
-		// Picture is still the place's shape when this is called. A place never has as many neighbours of
-		// its shape as there are pictures of that shape, so there is always one left.
-		// The two sides of a street are next to each other in the grid, so they prefer different halves of
-		// the pictures. Then the same business is seldom on both sides at once.
-		void ChoosePictures(TArray<FBoard>& Boards, const TArray<FBoard>& Others, const FBlock& Block, const FSettings& S)
+		// One of the pictures of this shape that cost least. All of those have the same chance.
+		int32 Cheapest(const double (&Costs)[PictureCount], double Shape, double Pick)
 		{
+			TArray<int32, TInlineAllocator<PictureCount>> Best;
+			for (int32 Picture = 0; Picture < PictureCount; ++Picture)
+			{
+				if (PictureList[Picture].Shape != Shape)
+				{
+					continue;
+				}
+				if (!Best.IsEmpty() && Costs[Picture] < Costs[Best[0]])
+				{
+					Best.Reset();
+				}
+				if (Best.IsEmpty() || Costs[Picture] == Costs[Best[0]])
+				{
+					Best.Add(Picture);
+				}
+			}
+			return Best[int32(Pick * Best.Num())];
+		}
+
+		// The first ones are giants and have their picture already. For the rest, Picture is still the place's
+		// shape when this is called. The two sides of a street are next to each other in the grid, so they
+		// prefer different halves of the pictures. Then the same business is seldom on both sides at once.
+		void ChoosePictures(TArray<FBoard>& Boards, int32 Giants, const TArray<FBoard>& Others, const TArray<FBoard>& AllGiants, const FBlock& Block, const FSettings& S, const FLookSettings& L)
+		{
+			constexpr double Neighbour = 1000;
+			TArray<FBoard> Near; // Most blocks have no giants near them
+			if (!Boards.IsEmpty())
+			{
+				const FBox Around = FBox(FVector(Block.X, Block.Y, Block.Z) * S.BlockSize, FVector(Block.X + 1, Block.Y + 1, Block.Z + 1) * S.BlockSize).ExpandBy(FarApart);
+				Near = AllGiants.FilterByPredicate([&](const FBoard& Giant) { return Around.IsInside(Giant.Box.GetCenter()); });
+			}
 			FChance Chance({S.Seed, 14, Block.X, Block.Y, Block.Z});
 			for (int32 I = 0; I < Boards.Num(); ++I)
 			{
+				const double Pick = Chance.Next();
+				if (I < Giants)
+				{
+					continue;
+				}
 				FBoard& Board = Boards[I];
-				uint32 Taken = 0;
-				const auto Look = [&](const FBoard& Other)
+				double Costs[PictureCount];
+				for (int32 Picture = 0; Picture < PictureCount; ++Picture)
 				{
-					if (Other.Facing == Board.Facing && FVector::Max(FVector::Max(Other.Box.Min - Board.Box.Max, Board.Box.Min - Other.Box.Max), FVector::ZeroVector).SizeSquared() <= FMath::Square(Neighbours))
-					{
-						Taken |= 1u << Other.Picture;
-					}
-				};
-				for (int32 J = 0; J < I; ++J)
+					Costs[Picture] = HalfOf(Picture) == ((Block.X + Block.Y) & 1) ? 0 : 0.1;
+				}
+				for (int32 J = Giants; J < I; ++J)
 				{
-					Look(Boards[J]);
+					Costs[Boards[J].Picture] += AreNeighbours(Board, Boards[J], L) ? Neighbour : 0;
 				}
 				for (const FBoard& Other : Others)
 				{
-					Look(Other);
+					Costs[Other.Picture] += AreNeighbours(Board, Other, L) ? Neighbour : 0;
 				}
-				// Every picture of the best group has the same chance, so no business is rare.
-				const double Shape = ShapeOf(Board.Picture);
-				enum { OwnHalf, OtherHalf, AlreadyNear, GroupCount };
-				TArray<int32, TInlineAllocator<PictureCount>> Groups[GroupCount];
-				for (int32 Picture = 0; Picture < PictureCount; ++Picture)
+				// A small board does not stand out beside a giant further away.
+				const bool bLarge = Board.Box.GetSize().Z >= L.BoardMax / 2;
+				for (const FBoard& Giant : Near)
 				{
-					if (PictureList[Picture].Shape == Shape)
-					{
-						Groups[Taken & 1u << Picture ? AlreadyNear : HalfOf(Picture) == ((Block.X + Block.Y) & 1) ? OwnHalf : OtherHalf].Add(Picture);
-					}
+					Costs[Giant.Picture] += bLarge ? SamePictureCost(Board, Giant, L) : AreNeighbours(Board, Giant, L) ? Neighbour : 0;
 				}
-				const double Pick = Chance.Next();
-				for (const auto& Group : Groups)
-				{
-					if (!Group.IsEmpty())
-					{
-						Board.Picture = Group[int32(Pick * Group.Num())];
-						break;
-					}
-				}
+				Board.Picture = Cheapest(Costs, ShapeOf(Board.Picture), Pick);
 			}
 		}
 	}
@@ -587,30 +649,82 @@ namespace CabTest
 
 	// ---- Adverts ----
 
-	TArray<FBoard> BoardsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look)
+	TArray<FBoard> GorgeGiants(const FSettings& Settings, const FLookSettings& Look)
 	{
-		// Blocks of even height choose first, and those between them keep clear of what these chose. Only
-		// the blocks above and below can have a board near one of these that faces the same way.
-		TArray<FBoard> Others;
-		if (Block.Z % 2 != 0)
+		TArray<FBoard> Giants;
+		const FBox Gorge = GorgeBox(Look);
+		const FBlock From = BlockAt(Gorge.Min, Settings), To = BlockAt(Gorge.Max, Settings);
+		for (int32 X = From.X; X <= To.X; ++X)
 		{
-			const double Low = Block.Z * Settings.BlockSize.Z;
-			for (const int32 Step : {-1, 1})
+			for (int32 Y = From.Y; Y <= To.Y; ++Y)
 			{
-				TArray<FBoard> Next = PlacedBoards({Block.X, Block.Y, Block.Z + Step}, Settings, Look);
-				ChoosePictures(Next, {}, {Block.X, Block.Y, Block.Z + Step}, Settings);
-				for (const FBoard& Board : Next)
+				for (int32 Z = From.Z; Z <= To.Z; ++Z)
 				{
-					if (Step < 0 ? Board.Box.Max.Z > Low - Neighbours : Board.Box.Min.Z < Low + Settings.BlockSize.Z + Neighbours)
-					{
-						Others.Add(Board);
-					}
+					FWalls Walls({X, Y, Z}, Settings, Look);
+					FChance Chance = FWalls::ChanceOf({X, Y, Z}, Settings);
+					Walls.AddGiants(Chance);
+					Giants.Append(Walls.Boards);
 				}
 			}
 		}
-		TArray<FBoard> Boards = PlacedBoards(Block, Settings, Look);
-		ChoosePictures(Boards, Others, Block, Settings);
-		return Boards;
+		// Each chooses the best picture beside those that chose before it. Then all choose again a few times,
+		// now that the others are known.
+		constexpr int32 Rounds = 6;
+		TArray<double> Shapes;
+		for (const FBoard& Giant : Giants)
+		{
+			Shapes.Add(ShapeOf(Giant.Picture));
+		}
+		FChance Chance({Settings.Seed, 15});
+		for (int32 Round = 0; Round < Rounds; ++Round)
+		{
+			for (int32 I = 0; I < Giants.Num(); ++I)
+			{
+				double Costs[PictureCount] = {};
+				for (int32 J = 0; J < (Round == 0 ? I : Giants.Num()); ++J)
+				{
+					Costs[Giants[J].Picture] += I == J ? 0 : SamePictureCost(Giants[I], Giants[J], Look);
+				}
+				Giants[I].Picture = Cheapest(Costs, Shapes[I], Chance.Next());
+			}
+		}
+		return Giants;
+	}
+
+	TArray<FBoard> BoardsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look, const TArray<FBoard>& Giants)
+	{
+		const auto Choose = [&](const FBlock& At, const TArray<FBoard>& Others)
+		{
+			FWalls Walls(At, Settings, Look);
+			const int32 Count = Walls.AddBoards(At, Settings);
+			for (int32 I = 0; I < Count; ++I)
+			{
+				const FBoard* Known = Giants.FindByPredicate([&](const FBoard& Giant) { return Giant.Box == Walls.Boards[I].Box; });
+				check(Known);
+				Walls.Boards[I].Picture = Known->Picture;
+			}
+			ChoosePictures(Walls.Boards, Count, Others, Giants, At, Settings, Look);
+			return MoveTemp(Walls.Boards);
+		};
+		// Blocks of even height choose first, and those between them keep clear of what these chose. Only
+		// the blocks above and below can have a board near one of these that faces the same way, apart from
+		// the giants, which have all chosen before.
+		TArray<FBoard> Others;
+		if (Block.Z % 2 != 0)
+		{
+			for (const int32 Step : {-1, 1})
+			{
+				Others.Append(Choose({Block.X, Block.Y, Block.Z + Step}, {}));
+			}
+		}
+		return Choose(Block, Others);
+	}
+
+	TArray<FBoard> BoardsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look)
+	{
+		// Far from the Gorge no giant matters, so there is no need to work them out.
+		const FBox Around = FBox(FVector(Block.X, Block.Y, Block.Z - 1) * Settings.BlockSize, FVector(Block.X + 1, Block.Y + 1, Block.Z + 2) * Settings.BlockSize).ExpandBy(FarApart);
+		return BoardsIn(Block, Settings, Look, Around.Intersect(GorgeBox(Look)) ? GorgeGiants(Settings, Look) : TArray<FBoard>());
 	}
 
 	TArray<FBoard> SignsIn(const FBlock& Block, const FSettings& Settings, const FLookSettings& Look)

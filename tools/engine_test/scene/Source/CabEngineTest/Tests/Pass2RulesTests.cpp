@@ -268,15 +268,27 @@ namespace CabPass2Checks
 
 	FVector CabForward(EMode Mode, const FCamera& C) { return Mode == EMode::Drop ? FVector(0.8, 0, -0.6) : C.Direction; }
 
-	// Whether a point is in the picture of one camera, which is 16 wide and 9 high.
-	bool InView(const FCamera& C, const FVector& P)
+	// The width of one player's picture for a height of 1. Two players share the screen side by side.
+	double ShapeOfView(EMode Mode, EMachine Machine)
+	{
+		return (Machine == EMachine::Desktop ? 16.0 / 9 : 16.0 / 10) / (Mode == EMode::Split ? 2 : 1);
+	}
+
+	// Where a point is in the picture of one camera: from -1 to 1, left to right and bottom to top. Unreal keeps
+	// the height of the view (AspectRatio_MaintainYFOV), so half a screen shows only half as much from side to side.
+	bool InView(const FCamera& C, const FVector& P, double Shape, FVector2D& Place)
 	{
 		const FMatrix Axes = FRotationMatrix::MakeFromXZ(C.Direction, FVector::UpVector);
 		const FVector To = P - C.Position;
 		const double Ahead = To.Dot(Axes.GetUnitAxis(EAxis::X));
 		const double Wide = FMath::Tan(FMath::DegreesToRadians(C.Fov / 2));
-		return Ahead > 0 && FMath::Abs(To.Dot(Axes.GetUnitAxis(EAxis::Y))) < Ahead * Wide && FMath::Abs(To.Dot(Axes.GetUnitAxis(EAxis::Z))) < Ahead * Wide * 9 / 16;
+		const double High = Wide * 9 / 16;
+		Place = FVector2D(To.Dot(Axes.GetUnitAxis(EAxis::Y)) / (High * Shape), To.Dot(Axes.GetUnitAxis(EAxis::Z)) / High) / Ahead;
+		return Ahead > 0 && Place.GetAbsMax() < 1;
 	}
+
+	// The player's own cab covers the middle of the lower part of the picture.
+	bool BehindOwnCab(const FVector2D& Place, double Shape) { return Place.Y < -0.3 && FMath::Abs(Place.X) * Shape < 0.4; }
 
 	// ---- Following everything that moves ----
 
@@ -767,10 +779,11 @@ namespace CabPass2Checks
 		for (const EMachine Machine : {EMachine::Desktop, EMachine::SteamDeck})
 		{
 			double Seen[4] = {}; // Seconds, for each path
-			double Large[4] = {}; // Seconds when it is also within 110 m, so that it is large in the picture
+			double Large[4] = {}; // Seconds when it is also within 110 m and not behind the player's own cab, so that it is large in the picture
 			double Closest = 1e9;
 			for (int32 P = 0; P < 4; ++P)
 			{
+				const double Shape = ShapeOfView(Paths[P].Mode, Machine);
 				for (double Time = 0; Time <= Paths[P].Seconds; Time += Step)
 				{
 					const FCamera C = CameraAt(Paths[P].Mode, Time, Paths[P].Player, L.Settings);
@@ -786,10 +799,11 @@ namespace CabPass2Checks
 						// Its middle and one end are in the picture with no tower in front, it is less than 400 m
 						// away, and at least two fifths of its light comes through the fog.
 						const FVector End = Giant.Velocity.GetSafeNormal() * Of(Giant.Vehicle).Size.X * 0.45;
-						const auto Shows = [&](const FVector& Point) { return InView(C, Point) && !City.Blocked(C.Position, Point); };
-						const bool bThis = Away < 400 && SeenThrough(C.Position, Giant.Position, L.Look) >= 0.4 && Shows(Giant.Position) && (Shows(Giant.Position + End) || Shows(Giant.Position - End));
+						FVector2D Place, Other;
+						const auto Shows = [&](const FVector& Point, FVector2D& At) { return InView(C, Point, Shape, At) && !City.Blocked(C.Position, Point); };
+						const bool bThis = Away < 400 && SeenThrough(C.Position, Giant.Position, L.Look) >= 0.4 && Shows(Giant.Position, Place) && (Shows(Giant.Position + End, Other) || Shows(Giant.Position - End, Other));
 						bSeen |= bThis;
-						bLarge |= bThis && Away <= 110;
+						bLarge |= bThis && Away <= 110 && !BehindOwnCab(Place, Shape);
 					}
 					Seen[P] += bSeen ? Step : 0;
 					Large[P] += bLarge ? Step : 0;
@@ -1384,6 +1398,120 @@ namespace CabPass2Checks
 			}
 		}
 		PASS_CHECK(Tally, Pairs > 10000, TEXT("Only %d pairs of neighbours"), Pairs);
+		return Tally.Finish();
+	}
+
+	PASS_TEST(FPass2BigNeighbours, "Boards.LargeNeighboursNeverShowTheSame")
+	bool FPass2BigNeighbours::RunTest(const FString&)
+	{
+		// Large boards look like neighbours from further away. Two that look the same way differ if the gap
+		// between them is no more than the height of the lower one, and no more than that of the higher one
+		// if both are giants (60 m or more).
+		const FLoaded L;
+		FTally Tally(*this);
+		int32 Pairs = 0, Giants = 0;
+		for (int32 X = -10; X < 10; ++X)
+		{
+			for (int32 Y = -10; Y < 10; ++Y)
+			{
+				for (int32 Z = 0; Z < 18; ++Z)
+				{
+					const TArray<FBoard> Own = BoardsIn({X, Y, Z}, L.Settings, L.Look);
+					// Above, and the blocks beside it along each wall. Blocks before this one have had their turn.
+					TArray<FBoard> Others = Own;
+					Others.Append(BoardsIn({X, Y, Z + 1}, L.Settings, L.Look));
+					if (Z >= 11) // The Gorge starts at 2170 m, and only it has boards that reach across a street
+					{
+						for (int32 Up = -1; Up <= 1; ++Up)
+						{
+							Others.Append(BoardsIn({X + 1, Y, Z + Up}, L.Settings, L.Look));
+							Others.Append(BoardsIn({X, Y + 1, Z + Up}, L.Settings, L.Look));
+						}
+					}
+					for (int32 A = 0; A < Own.Num(); ++A)
+					{
+						for (int32 B = A + 1; B < Others.Num(); ++B)
+						{
+							const double One = Own[A].Box.GetSize().Z, Two = Others[B].Box.GetSize().Z;
+							const bool bGiants = FMath::Min(One, Two) >= 60;
+							const double Gap = Distance(Own[A].Box, Others[B].Box);
+							if (Own[A].Facing == Others[B].Facing && Gap <= (bGiants ? FMath::Max(One, Two) : FMath::Min(One, Two)))
+							{
+								++Pairs;
+								Giants += bGiants;
+								PASS_CHECK(Tally, Own[A].Picture != Others[B].Picture, TEXT("Boards %.1f and %.1f m high, %.1f m apart, both show picture %d, at %s"), One, Two, Gap, Own[A].Picture, *Own[A].Box.GetCenter().ToString());
+							}
+						}
+					}
+				}
+			}
+		}
+		PASS_CHECK(Tally, Pairs > 1000 && Giants >= 20, TEXT("Only %d pairs of neighbours, and %d of giants"), Pairs, Giants);
+		return Tally.Finish();
+	}
+
+	PASS_TEST(FPass2GorgeView, "Boards.TheBusyFlightSeldomSeesALargeOneTwice")
+	bool FPass2GorgeView::RunTest(const FString&)
+	{
+		// A board looks large if it is at least a fifth as high as it is far away. A picture at 41 s once had
+		// the same one three times: two giants behind the edge of a tower, and a board of 31 m opposite.
+		// Two in the picture never match if they are less than 250 m apart. Further apart they may, but for no
+		// more than a second and a quarter of the whole flight: there are only 8 wide pictures and 7 tall ones.
+		const FLoaded L;
+		FCity City(L);
+		TArray<FBoard> Boards;
+		for (int32 X = -6; X < 1; ++X)
+			for (int32 Y = 0; Y < 5; ++Y)
+				for (int32 Z = 11; Z < 18; ++Z)
+					Boards.Append(BoardsIn({X, Y, Z}, L.Settings, L.Look));
+		FTally Tally(*this);
+		constexpr double Step = 0.25;
+		int32 Most = 0;
+		double Twice = 0;
+		for (double Time = 36; Time <= 50; Time += Step)
+		{
+			const FCamera C = CameraAt(EMode::Busy, Time, 0, L.Settings);
+			TArray<FBoard> Seen;
+			for (const FBoard& Board : Boards)
+			{
+				const FVector Middle = Board.Box.GetCenter() + Board.Facing;
+				const FVector To = C.Position - Middle;
+				if (To.Dot(Board.Facing) <= 0 || Board.Box.GetSize().Z < To.Size() / 5)
+				{
+					continue;
+				}
+				// Whether any upright strip of it is in the picture, without a tower in front.
+				bool bSeen = false;
+				for (const double Part : {-0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.45})
+				{
+					for (const double Up : {-0.35, 0.0, 0.35})
+					{
+						const FVector Size = Board.Box.GetSize();
+						const FVector Point = Middle + (Board.Facing.X == 0 ? FVector(Size.X * Part, 0, Size.Z * Up) : FVector(0, Size.Y * Part, Size.Z * Up));
+						FVector2D Place;
+						bSeen = bSeen || (InView(C, Point, 16.0 / 9, Place) && !City.Blocked(C.Position, Point));
+					}
+				}
+				if (bSeen)
+				{
+					Seen.Add(Board);
+				}
+			}
+			Most = FMath::Max(Most, Seen.Num());
+			bool bTwice = false;
+			for (int32 A = 0; A < Seen.Num(); ++A)
+			{
+				for (int32 B = A + 1; B < Seen.Num(); ++B)
+				{
+					const bool bSame = Seen[A].Picture == Seen[B].Picture;
+					bTwice |= bSame;
+					PASS_CHECK(Tally, !bSame || FVector::Dist(Seen[A].Box.GetCenter(), Seen[B].Box.GetCenter()) >= 250, TEXT("At %.2f s, boards %.0f and %.0f m high both show picture %d, at %s and %s"), Time, Seen[A].Box.GetSize().Z, Seen[B].Box.GetSize().Z, Seen[A].Picture, *Seen[A].Box.GetCenter().ToString(), *Seen[B].Box.GetCenter().ToString());
+				}
+			}
+			Twice += bTwice ? Step : 0;
+		}
+		PASS_CHECK(Tally, Twice <= 1.25, TEXT("For %.2f s two large boards show the same"), Twice);
+		PASS_CHECK(Tally, Most >= 5, TEXT("At most %d large boards are seen at once"), Most);
 		return Tally.Finish();
 	}
 

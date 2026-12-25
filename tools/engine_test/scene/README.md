@@ -13,8 +13,11 @@ It needs Unreal 5.9.0. The scripts look for it in `UnrealEngine-5.9` in your hom
 | The look (fog, adverts, neon, lights) on Linux, unpackaged, in all three modes on low and medium, and busy on high | Works |
 | Packaging for Linux with `package.sh`, with the look | Works |
 | All three modes on Linux from the package, with the look, on medium, for 35 to 65 seconds in a 1920 x 1080 window | Works. These were trial runs and do not count |
-| The newest look (wall lamps, and a giant close by in the drop), from the package: all three modes on medium and busy on low | Works |
-| The newest look, from the package: drop and split on low, Steam Deck traffic and `-Effects=off` | **Not tried.** They worked just before those last changes, except `-Effects=off` in split |
+| The newest look (brighter lane markers, a nearer giant in split screen, fewer repeated adverts), from the package with [`run_capped.sh`](#short-runs-with-a-frame-limit): all three modes on medium at full length | Works. The frame rate was limited, so these say nothing about speed |
+| The same, on low: 31 seconds of the drop, 20 of split and 30 of busy with Steam Deck traffic at 1280 x 800 | Works, on the computer |
+| The same, with `-Effects=off`: 30 seconds of busy on medium | Works |
+| The newest look: busy on low with desktop traffic | Works, for 20 seconds |
+| The newest look: anything on high, and `-Effects=off` in the drop or split | **Not tried** |
 | Anything on Windows | **Not tried** |
 | Anything on the Steam Deck | **Not tried** |
 | A recording that is fair to judge | **Not done** |
@@ -101,6 +104,21 @@ On Windows, restart the computer.
 
 On Windows, run `CabEngineTest.exe` with the same options. On the Steam Deck, also turn off the system's own frame limit.
 
+### Short runs with a frame limit
+
+`run_capped.sh` checks that the package works without working the graphics card hard. **Do not judge speed with it**, because it limits the frame rate.
+
+```
+tools/engine_test/scene/run_capped.sh NAME FPS SECONDS [the game's options]
+tools/engine_test/scene/run_capped.sh look 62 20 -CabTest=busy -Quality=medium -ShotAt=5
+```
+
+- **It draws at 1920 x 1080 without showing a window.** For a smaller picture, add `-ResX=` and `-ResY=`. Do not add `-Seconds=` or `-ExecCmds=`, because yours would replace the script's own, and the frame limit with it.
+- **Frame limits:** 62 for busy, 56 for the drop and 45 for split. On a Radeon RX 6600 XT they kept the middle reading at 59 to 66% use on medium. Single readings still reach 80 to 90%.
+- **It notes how busy the card is every 3 seconds**, in `NAME.use`, and the game's log in `NAME.log`. Both go to `Saved/Capped`, or to the folder in `CAB_OUT`. With a limit of 45 the readings can all fall at the same point of a frame, and then show about 0% while the game runs normally. `GPUTime` in the recording is better.
+- **It uses the same limits as the other scripts**, so it refuses beside a build and stops if one starts (exit code 4 or 5).
+- **It stops with exit code 9 if the kernel's log shows a problem with the card** since the computer started. It looks before and after the run. Run nothing more, and restart the computer.
+
 To try it without packaging, run `UnrealEditor` with the full path of `CabEngineTest.uproject`, `-game` and the same options. That is good for checking that it works, but not for judging speed. The first run is slow, because Unreal prepares the shaders and textures.
 
 ## The look
@@ -109,12 +127,12 @@ Everything here comes from `Config/scene.json` and is turned off by `-Effects=of
 
 - **Fog.** It follows the table of viewing distances in [the city doc](../../../docs/world/city.md): clear in the Halo, 2 km at the bottom of the Glassline, 600 m at the bottom of the Middles, about 180 m at the bottom of the Shade (the table says 200 m), and 64 to 87 m in the Sump (the table says 75 m). It hides the ground from every height. The fog moves its starting height with the camera, because Unreal's own fog puts a veil over everything when the camera is more than 655 m above it. On medium and high it is volumetric, so lamps light it. **Unreal's own medium has no volumetric fog. The scene turns it on**, because the game needs it. Low uses cheap fog that is just as thick, but lamps do not light it.
 - **Moving smog** around and behind the cab, stronger with speed, and smaller trails behind a few cars near the camera.
-- **Billboards** with the picture, the business name and a scrolling slogan. Those within 400 m of a camera move and the rest hold still. The brightest ones nearby get a real lamp.
+- **Billboards** with the picture, the business name and a scrolling slogan. Those within 400 m of a camera move and the rest hold still. The brightest ones nearby get a real lamp. **Neighbours never show the same business**: boards that face the same way within 20 m, or within the height of the lower one, or of the higher one if both are giants. The giants of the Gorge choose their pictures together. In the busy flight, two large boards may still match for a moment if they are more than 250 m apart.
 - **Neon and adverts** increase the lower you go. The exception is the Billboard Gorge in the Glassline. The busy flight passes through it from about 39 to 48 seconds, so record at least 60 seconds of busy.
 - **Headlights**, a few **police searchlights**, pipes, balconies, vents, ledges, walkways and cables. Pipes, ledges and railings give a little light of their own (`trim_light`), and lamps light pools of wall here and there (`wall_lamps`), so that the buildings show at night. These lamps are only drawn on the walls. They do not light anything else.
 - **The Hackney**, with TAXI on its roof sign.
 - **Traffic from the vehicle packs**, at their real sizes and only in the layers their `vehicle.json` allows. `traffic_mix` says how much of the traffic each one is where it may fly. The rest are simple cars in 8 colours. One in ten in the Middles is another cab. The number of cars has not changed.
-- **Giants**: four freighters fly east at 40 km/h, and one of them, the Apiary, sends out 12 delivery drones. `giant_ways` holds their routes, and traffic, markers and walkways keep out of them. The Steam Deck has three routes, and never more than 2 giants within 800 m. The busy flight passes under the Apiary at about 21 seconds. The drop passes the Quay at about 21 seconds, and the second player in split screen sees the Porter at 20 to 25 seconds.
+- **Giants**: four freighters fly east at 40 km/h, and one of them, the Apiary, sends out 12 delivery drones. `giant_ways` holds their routes, and traffic, markers and walkways keep out of them. The Steam Deck has three routes, and never more than 2 giants within 800 m. The busy flight passes under the Apiary at about 21 seconds. The drop passes the Quay at about 21 seconds, and the second player in split screen flies under the Porter at about 12 to 15 seconds. The drones are only 2 m long, so from the busy flight they are a few pixels each and look like other traffic.
 - **Lane markers**: edge lights, arrows that pulse the way traffic flows, gates and junction signs. They fade in from 300 m, and only add light, so they never hide a car. Only one level in five has them in each direction (`marker_every_levels`).
 - **Low has less sun and sky** (`low_sun` and `low_sky`), because it has no shadows and no Lumen. Without this, its towers turn bright brown.
 
