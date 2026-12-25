@@ -17,14 +17,18 @@ done
 trap 'rm -rf "$packs/faster_cabs" "$packs/broken_sample"; rmdir "$packs" 2>/dev/null || true' EXIT
 mkdir -p "$packs"
 cp -r "$samples/faster_cabs" "$samples/broken_sample" "$packs/"
-"$GAME/tools/start_check.sh"
+# The debug menu's switches print what the game now uses. See CabDebugSwitches.h.
+"$GAME/tools/start_check.sh" -CabShowTuning=flight.top_speed_kmh.base -CabShowPacks
 
 bad=0
 expect() { # WORDS_IN_THE_LOG
-	grep -F "LogCabContent" "$log" | grep -qF "$1" || { echo "The game's log does not say: $1" >&2; bad=1; }
+	grep -E "LogCab(Content|Debug)" "$log" | grep -qF "$1" || { echo "The game's log does not say: $1" >&2; bad=1; }
 }
 expect "The content is ready"
 expect "faster_cabs changed what game had set: tuning  flight.top_speed_kmh.base is now 200"
 expect "Broken sample was left out"
+expect "CabDebug: tuning flight.top_speed_kmh.base = 200 from faster_cabs"
+expect "CabDebug: pack faster_cabs 1.0 on"
+expect "CabDebug: pack broken_sample 1.0 broken"
 [ "$bad" = 0 ] && echo "The good pack changed a number, and the broken one was left out."
 exit "$bad"

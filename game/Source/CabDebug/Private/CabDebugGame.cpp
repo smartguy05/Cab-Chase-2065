@@ -1,0 +1,325 @@
+#include "CabDebugGame.h"
+
+#include "CabContent.h"
+#include "CabDebugSwitches.h"
+#include "CabInputGame.h"
+#include "CabRemapScreen.h"
+#include "CabUnits.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Framework/Application/SlateApplication.h"
+#include "InputKeyEventArgs.h"
+#include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
+#include "Misc/CoreDelegates.h"
+#include "Modules/ModuleManager.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SCompoundWidget.h"
+#include "Widgets/Text/STextBlock.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogCabDebug, Log, All);
+
+// ---- Drawing. Plain: the list on the left, and the last answer on the right. It never takes the focus or a click
+
+class SCabDebugScreen : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SCabDebugScreen) {}
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments&, TSharedRef<FCabDebugRegistry> InRegistry, TSharedRef<FCabDebugMenu> InMenu)
+	{
+		Registry = InRegistry;
+		Menu = InMenu;
+		SetVisibility(EVisibility::HitTestInvisible);
+		SetCanTick(true);
+		auto Words = [this](FString (SCabDebugScreen::* What)() const)
+		{
+			return SNew(STextBlock).AutoWrapText(true).Font_Lambda([this] { return Font; }).Text_Lambda([this, What] { return FText::FromString((this->*What)()); });
+		};
+		ChildSlot
+		[
+			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.8f)).Padding(16.f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0.f, 0.f, 16.f, 0.f)[Words(&SCabDebugScreen::List)]
+				+ SHorizontalBox::Slot().FillWidth(0.5f)[Words(&SCabDebugScreen::Answer)]
+			]
+		];
+	}
+
+	virtual void Tick(const FGeometry& Geometry, const double Time, const float Seconds) override
+	{
+		SCompoundWidget::Tick(Geometry, Time, Seconds);
+		const FVector2f Pixels(Geometry.GetAbsoluteSize());
+		const float Text = FCabRemapSizes::For(FIntPoint(FMath::RoundToInt(Pixels.X), FMath::RoundToInt(Pixels.Y))).Text;
+		Font = FCoreStyle::GetDefaultFontStyle("Regular", FMath::Max(1, FMath::FloorToInt(Text / FMath::Max(0.01f, Geometry.Scale) * 72.f / 96.f)));
+	}
+
+private:
+	TSharedPtr<FCabDebugRegistry> Registry;
+	TSharedPtr<FCabDebugMenu> Menu;
+	FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle("Regular", 14);
+
+	FString List() const
+	{
+		FString Out = Registry->Word(TEXT("debug.title")) + TEXT("\n") + FString::Join(Registry->Run(TEXT("show_frame_time"), INDEX_NONE, {}).Lines, TEXT("\n")) + TEXT("\n");
+		const TArray<FCabDebugRow> Rows = Menu->Rows();
+		for (int32 i = 0; i < Rows.Num(); ++i) { Out += (i == Menu->Selected() ? TEXT("\n> ") : TEXT("\n    ")) + Rows[i].Text; }
+		return Out;
+	}
+	FString Answer() const { return Menu->LastResult() ? FString::Join(Menu->LastResult()->Lines, TEXT("\n")) : FString(); }
+};
+
+// ---- What the menu gets from the rest of the game
+
+FCabDebugSources UCabDebugHost::ContentSources()
+{
+	FCabDebugSources Out;
+	Out.Word = [](const FString& Id) { return FCabContent::Current()->Text(Id).Get(FString()); };
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	auto Range = [&Content](const TCHAR* Path)
+	{
+		TArray<double> Ends;
+		const TSharedPtr<FJsonValue> Found = Content->Value(TEXT("map/districts"), Path);
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (Found && Found->TryGetArray(List)) { for (const TSharedPtr<FJsonValue>& One : *List) { Ends.Add(One->AsNumber()); } }
+		return Ends;
+	};
+	const TArray<double> X = Range(TEXT("city.x")), Y = Range(TEXT("city.y")), Floors = Range(TEXT("city.floors"));
+	if (X.Num() == 2 && Y.Num() == 2 && Floors.Num() == 2)
+	{
+		const FBox City(FVector(X[0], Y[0], Floors[0] * CabUnits::FloorM), FVector(X[1], Y[1], Floors[1] * CabUnits::FloorM));
+		Out.City = [City] { return City; };
+	}
+	Out.TuningNames = [] { return FCabContent::Current()->TuningPaths(); };
+	Out.Tuning = [](const FString& Name)
+	{
+		const TSharedRef<const FCabContent> Now = FCabContent::Current();
+		TOptional<FCabDebugTuning> Found;
+		if (const TOptional<FString> Value = Now->TuningText(Name))
+		{
+			Found.Emplace();
+			Found->Value = *Value;
+			Found->Pack = Now->TuningPack(Name);
+			for (const FCabOverride& Change : Now->Overrides())
+			{
+				if (Change.Table == TEXT("tuning") && Change.Id.IsEmpty() && Change.Field.Equals(Name, ESearchCase::CaseSensitive)) { Found->Overridden.Add(Change.Loser); }
+			}
+		}
+		return Found;
+	};
+	Out.Packs = []
+	{
+		const TSharedRef<const FCabContent> Now = FCabContent::Current();
+		auto Known = [](const FString& Text, const TCHAR* Otherwise) { return Text.IsEmpty() ? FString(Otherwise) : Text; };
+		TArray<FCabDebugPack> List;
+		FCabDebugPack& Ours = List.AddDefaulted_GetRef();
+		Ours.Id = TEXT("game");
+		GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Ours.Version, GGameIni);
+		Ours.Version = Known(Ours.Version, TEXT("?"));
+		Ours.State = Now->IsReady() ? ECabDebugPackState::On : ECabDebugPackState::Broken;
+		Ours.Messages = Now->Problems();
+		for (const FCabPackReport& Pack : Now->Packs())
+		{
+			FCabDebugPack& One = List.AddDefaulted_GetRef();
+			One.Id = Known(Pack.Id, *Pack.Folder);
+			One.Version = Known(Pack.Version, TEXT("?"));
+			One.State = Pack.bOn ? ECabDebugPackState::On : ECabDebugPackState::Broken;
+			if (!Pack.bOn)
+			{
+				One.Messages.Add(Pack.Message);
+				const FString Where = Pack.ProblemFile + (Pack.ProblemId.IsEmpty() ? TEXT("") : TEXT(": ")) + Pack.ProblemId;
+				if (!Where.IsEmpty()) { One.Messages.Add(Where); }
+			}
+		}
+		for (const FString& Folder : Now->SwitchedOff()) { List.Add({ Folder, TEXT("?"), ECabDebugPackState::Off, {} }); }
+		return List;
+	};
+	Out.Reload = [](TArray<FString>& Messages)
+	{
+		const bool bDone = FCabContent::Reload(Messages);
+		for (const FCabPackReport& Pack : FCabContent::Current()->Packs())
+		{
+			if (!Pack.bOn) { Messages.Add(Pack.Message); }
+		}
+		return bDone;
+	};
+	return Out;
+}
+
+void UCabDebugHost::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	FCabDebugSources Sources = ContentSources();
+	const TWeakObjectPtr<UCabDebugHost> Weak(this);
+	Sources.Players = [Weak]
+	{
+		TArray<int32> Out;
+		if (Weak.IsValid()) { for (const ULocalPlayer* Local : Weak->GetGameInstance()->GetLocalPlayers()) { Out.Add(Local->GetPlatformUserId().GetInternalId()); } }
+		return Out;
+	};
+	Sources.MovePawn = [Weak](int32 Player, const FVector& Metres, FString& Why)
+	{
+		const ULocalPlayer* Local = Weak.IsValid() ? Weak->FindPlayer(Player) : nullptr;
+		return CabDebug::TeleportPawn(Local && Local->PlayerController ? Local->PlayerController->GetPawn() : nullptr, Metres, Why);
+	};
+	Sources.Layout = [Weak](int32 Player)
+	{
+		TArray<FCabDebugBinding> Out;
+		const ULocalPlayer* Local = Weak.IsValid() ? Weak->FindPlayer(Player) : nullptr;
+		UCabInputHost* Shared = Weak.IsValid() ? Weak->GetGameInstance()->GetSubsystem<UCabInputHost>() : nullptr;
+		if (!Local || !Shared || !Shared->IsReady()) { return Out; }
+		const FCabControls& Controls = Shared->Controls();
+		const FCabPlayerControls& Mine = Shared->Choices().Player(FMath::Max(0, Local->GetIndexInGameInstance()));
+		for (const FCabAction& Action : Controls.Actions())
+		{
+			Out.Add({ Action.Name, CabPrompt::Action(Controls, Mine, ECabDevice::Gamepad, Action.Id), CabPrompt::Action(Controls, Mine, ECabDevice::Keyboard, Action.Id) });
+		}
+		return Out;
+	};
+	Sources.Frames = [Weak] { return Weak.IsValid() ? Weak->Times.Get() : FCabDebugFrames(); };
+	Registry = MakeShared<FCabDebugRegistry>(Sources);
+	// A new system's commands are added here, with Registry->Add. See game/README.md.
+
+	UGameInstance* Game = GetGameInstance();
+	Game->OnLocalPlayerAddedEvent.AddUObject(this, &UCabDebugHost::Joined);
+	Game->OnLocalPlayerRemovedEvent.AddUObject(this, &UCabDebugHost::Left);
+	Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UCabDebugHost::EveryFrame));
+	if (FSlateApplication::IsInitialized())
+	{
+		Activation = FSlateApplication::Get().OnApplicationActivationStateChanged().AddWeakLambda(this, [this](bool) { LetGo(); });
+	}
+}
+
+void UCabDebugHost::Deinitialize()
+{
+	for (TPair<int32, FMine>& One : Menus) { Hide(FindPlayer(One.Key), One.Value); }
+	Menus.Reset();
+	UGameInstance* Game = GetGameInstance();
+	Game->OnLocalPlayerAddedEvent.RemoveAll(this);
+	Game->OnLocalPlayerRemovedEvent.RemoveAll(this);
+	FTSTicker::RemoveTicker(Ticker);
+	if (FSlateApplication::IsInitialized()) { FSlateApplication::Get().OnApplicationActivationStateChanged().Remove(Activation); }
+	if (UGameViewportClient* View = Game->GetGameViewportClient())
+	{
+		if (View->OnOverrideInputKey().IsBoundToObject(this)) { View->OnOverrideInputKey().Unbind(); }
+		if (View->OnOverrideInputAxis().IsBoundToObject(this)) { View->OnOverrideInputAxis().Unbind(); }
+	}
+	Super::Deinitialize();
+}
+
+ULocalPlayer* UCabDebugHost::FindPlayer(int32 Player) const
+{
+	for (ULocalPlayer* Local : GetGameInstance()->GetLocalPlayers())
+	{
+		if (Local && Local->GetPlatformUserId().GetInternalId() == Player) { return Local; }
+	}
+	return nullptr;
+}
+
+void UCabDebugHost::Joined(ULocalPlayer* Local)
+{
+	const int32 Player = Local->GetPlatformUserId().GetInternalId();
+	Menus.Add(Player, { MakeShared<FCabDebugMenu>(Registry.ToSharedRef(), Player), nullptr });
+	// The view does not exist yet when this starts, but it does by the time somebody plays
+	if (UGameViewportClient* View = GetGameInstance()->GetGameViewportClient())
+	{
+		View->OnOverrideInputKey().BindUObject(this, &UCabDebugHost::OnKey);
+		View->OnOverrideInputAxis().BindUObject(this, &UCabDebugHost::OnAxis);
+	}
+}
+
+void UCabDebugHost::Left(ULocalPlayer* Local)
+{
+	const int32 Player = Local->GetPlatformUserId().GetInternalId();
+	if (FMine* Mine = Menus.Find(Player)) { Hide(Local, *Mine); }
+	Menus.Remove(Player);
+}
+
+bool UCabDebugHost::OnKey(FInputKeyEventArgs& Args)
+{
+	ULocalPlayer* Local = GEngine->GetLocalPlayerFromInputDevice(GetGameInstance()->GetGameViewportClient(), Args.InputDevice);
+	const int32 Player = Local ? Local->GetPlatformUserId().GetInternalId() : INDEX_NONE;
+	if (!Menus.Contains(Player)) { return false; }
+	const TSharedRef<FCabDebugMenu> Menu = Menus[Player].Menu.ToSharedRef();
+	const bool bTaken = Menu->HandleKey(Player, Args.Key, Args.Event);
+	// A command may have made somebody leave
+	FMine* Mine = Menus.Find(Player);
+	if (Mine && Menu->IsOpen() && !Mine->Drawn) { Show(*Local, *Mine); }
+	if (Mine && !Menu->IsOpen()) { Hide(Local, *Mine); }
+	return bTaken;
+}
+
+bool UCabDebugHost::OnAxis(FInputKeyEventArgs& Args, float& Delta, float&, int32&)
+{
+	const ULocalPlayer* Local = GEngine->GetLocalPlayerFromInputDevice(GetGameInstance()->GetGameViewportClient(), Args.InputDevice);
+	const int32 Player = Local ? Local->GetPlatformUserId().GetInternalId() : INDEX_NONE;
+	if (const FMine* Mine = Menus.Find(Player))
+	{
+		// The game still hears of it, so that a stick at rest is at rest there too
+		Delta = Mine->Menu->FilterAxis(Player, Delta);
+		Args.AmountDepressed = Mine->Menu->FilterAxis(Player, Args.AmountDepressed);
+	}
+	return false;
+}
+
+bool UCabDebugHost::EveryFrame(float)
+{
+	const double Now = FPlatformTime::Seconds();
+	if (LastFrame > 0) { Times.Add(Now - LastFrame); }
+	LastFrame = Now;
+	for (TPair<int32, FMine>& One : Menus)
+	{
+		// The Remap controls screen takes that player's keys before they get here, and their releases with them
+		const ULocalPlayer* Local = FindPlayer(One.Key);
+		const ACabPlayerController* Controller = Local ? Cast<ACabPlayerController>(Local->PlayerController) : nullptr;
+		if (Controller && Controller->RemapScreen()) { One.Value.Menu->LetGo(); }
+	}
+	return true;
+}
+
+void UCabDebugHost::LetGo()
+{
+	for (TPair<int32, FMine>& One : Menus) { One.Value.Menu->LetGo(); }
+}
+
+void UCabDebugHost::Show(ULocalPlayer& Local, FMine& Mine)
+{
+	// The cab lets go of everything held, but keeps its toggles, so that a hiding cab stays dark
+	if (Local.PlayerController) { Local.PlayerController->FlushPressedKeys(); }
+	if (!Local.ViewportClient || !FSlateApplication::IsInitialized()) { return; }
+	Mine.Drawn = SNew(SCabDebugScreen, Registry.ToSharedRef(), Mine.Menu.ToSharedRef());
+	Local.ViewportClient->AddViewportWidgetForPlayer(&Local, Mine.Drawn.ToSharedRef(), 200);
+}
+
+void UCabDebugHost::Hide(ULocalPlayer* Local, FMine& Mine)
+{
+	if (Mine.Drawn && Local && Local->ViewportClient) { Local->ViewportClient->RemoveViewportWidgetForPlayer(Local, Mine.Drawn.ToSharedRef()); }
+	Mine.Drawn.Reset();
+}
+
+// ---- The switches for scripts
+
+class FCabDebugModule : public FDefaultModuleImpl
+{
+public:
+	virtual void StartupModule() override
+	{
+		if (GIsEditor || IsRunningCommandlet() || !CabDebug::ReadSwitches(FCommandLine::Get()).ShouldQuit()) { return; }
+		FCoreDelegates::OnFEngineLoopInitComplete.AddStatic([]
+		{
+			// Without our own content, nothing can be answered
+			const FCabDebugSources Sources = FCabContent::Current()->IsReady() ? UCabDebugHost::ContentSources() : FCabDebugSources();
+			const FCabDebugAnswer Said = CabDebug::Answer(CabDebug::ReadSwitches(FCommandLine::Get()), Sources);
+			for (const FString& Line : Said.Lines) { UE_LOG(LogCabDebug, Display, TEXT("%s"), *Line); }
+			FPlatformMisc::RequestExitWithStatus(false, (uint8)Said.ExitCode);
+		});
+	}
+};
+
+IMPLEMENT_MODULE(FCabDebugModule, CabDebug)

@@ -34,6 +34,9 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 - [ ] **Codex:** steps 2.1 to 2.10, in order, with both stopping points.
 - [ ] **Cloud, then Codex:** a screen for [packs](../production/technical-plan.md#packs-mods-and-extra-content): their order, switching them off, and what one overrides. It has no place in the [screens doc](../gameplay/screens.md) yet. *Done when a player can do it without editing a file.*
 - [ ] **You, in step 2.1:** try the [Remap controls screen](../gameplay/screens.md#remap-controls) with the Manba One and with the keyboard. Start the game and press Menu or Esc. *Done when every action has been moved and works, including with a back button, and you can read it on a small screen.*
+- [ ] **You, in step 2.1:** open the [debug menu](../../game/README.md#debug-menu) with both sticks pressed together, and with F1. Nobody has seen it drawn yet. *Done when you can read it, use it with each device alone, and like the keys that open it.*
+- [ ] **You:** decide which way north points in Unreal, before step 2.2. The first draft is in the [shared measurements](../production/technical-plan.md#shared-measurements).
+- [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [ ] **Codex:** the pause screen. It should stop the game, open Remap controls from Settings, and show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
 - [ ] **Codex:** button pictures for the prompts. They are words until then.
 - [ ] **Cloud:** words for a pack that needs another pack or a newer game. For now both say that part of it is broken, in `problem.pack`.

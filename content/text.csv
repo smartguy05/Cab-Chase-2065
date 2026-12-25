@@ -772,3 +772,42 @@ key.NumPadSix,Buttons,label,Number pad 6,,1
 key.NumPadSeven,Buttons,label,Number pad 7,,1
 key.NumPadEight,Buttons,label,Number pad 8,,1
 key.NumPadNine,Buttons,label,Number pad 9,,1
+debug.teleport,Debug menu,label,Teleport,Only in builds for testing,1
+debug.set_heat,Debug menu,label,Set Heat,,1
+debug.set_id,Debug menu,label,Set ID,,1
+debug.show_routes,Debug menu,label,Show routes,,1
+debug.show_police_sight,Debug menu,label,Show what police see,,1
+debug.set_time,Debug menu,label,Change the time,,1
+debug.add_marks,Debug menu,label,Add marks,,1
+debug.skip_step,Debug menu,label,Skip a mission step,,1
+debug.show_tuning,Debug menu,label,Where a number comes from,,1
+debug.show_packs,Debug menu,label,Packs,,1
+debug.reload,Debug menu,label,Read the data again,,1
+debug.show_layout,Debug menu,label,Buttons now,,1
+debug.show_frame_time,Debug menu,label,Frame time,,1
+debug.title,Debug menu,label,Debug menu,,1
+debug.player,Debug menu,label,Player,,1
+debug.value.east,Debug menu,label,Metres east,,1
+debug.value.north,Debug menu,label,Metres north,,1
+debug.value.up,Debug menu,label,Metres up,,1
+debug.value.tuning,Debug menu,label,Number,,1
+debug.not_built,Debug menu,label,not built yet,,1
+debug.unknown,Debug menu,label,There is no such command:,,1
+debug.no_player,Debug menu,label,That player isn't here.,,1
+debug.wrong_count,Debug menu,label,Too many or too few values.,,1
+debug.bad_value,Debug menu,label,This can't be used:,,1
+debug.done,Debug menu,label,Done,,1
+debug.no_pawn,Debug menu,label,This player has no cab yet.,,1
+debug.cannot_move,Debug menu,label,The cab couldn't be moved.,,1
+debug.from,Debug menu,label,From:,,1
+debug.instead_of,Debug menu,label,Instead of:,,1
+debug.no_packs,Debug menu,label,No packs,,1
+debug.pack.on,Debug menu,label,on,,1
+debug.pack.off,Debug menu,label,switched off,,1
+debug.pack.broken,Debug menu,label,broken,,1
+debug.reloaded,Debug menu,label,The data was read again.,,1
+debug.reload_buttons,Debug menu,text,Buttons and stick numbers change when the game starts again.,,1
+debug.reload_failed,Debug menu,text,"The game's own data is broken, so the old data stays.",,1
+debug.frame_average,Debug menu,label,Average,,1
+debug.frame_worst,Debug menu,label,Worst,,1
+debug.no_frames,Debug menu,label,No frames yet,,1

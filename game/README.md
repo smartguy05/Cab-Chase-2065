@@ -10,7 +10,7 @@ The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview
 | `tools/test.sh FILTER` | Runs the tests whose names contain `FILTER`, such as `CabChase.Project`, and prints how many passed and failed. It fails if none ran. `CabChase` alone runs them all |
 | `tools/package.sh` | Makes the Linux version in `Packaged/Linux`, replacing the old one. It took 2 minutes and made 1.2 GB |
 | `tools/start_check.sh` | Starts the packaged game once without a window, checks that its first map opens, and closes it |
-| `tools/pack_check.sh` | Starts the packaged game with two sample [packs](#packs) beside it, and checks that the good one changes a number and the broken one is left out |
+| `tools/pack_check.sh` | Starts the packaged game with two sample [packs](#packs) beside it, and checks that the good one changes a number and the broken one is left out. It uses the [switches](#debug-menu) of the debug menu |
 | `tools/check_read_results.sh` | Checks the counting of test results. Does not start Unreal |
 
 **Every Unreal program goes through one guard,** `limited` in the [engine test's settings](../tools/engine_test/scene/settings.sh). It limits memory and processors, and does not start beside another build. Exit code 3 means too little memory, 4 means something else is running, and 5 means a test was stopped because a build started. Wait and try again. Do not go round it: this computer has crashed under load.
@@ -25,6 +25,7 @@ The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview
 | `Config/DefaultGame.ini` | The game's version, `ProjectVersion`. Packs are compared with it |
 | `Source/CabContent/` | Reads the [data files](#data-files) and [packs](#packs) |
 | `Source/CabInput/` | [Buttons](#buttons): what each player presses, and the Remap controls screen |
+| `Source/CabDebug/` | The [debug menu](#debug-menu). Never in a Shipping build |
 | `Source/NAME/` | One folder for each other system. Folders that no `Target.cs` file names are not finished |
 
 The first map is Unreal's own empty one, `/Engine/Maps/Entry`.
@@ -47,6 +48,8 @@ Code gets them from `FCabContent::Current()`, in `Source/CabContent/Public/CabCo
 - `Tuning("flight.boost.seconds")`, `Text("goal.M01.pickup")`, `Cabs()` and `Controls()` have their own types.
 - `Find("missions", "M03")` finds any other item by its ID, and `Value("radio", "breaks.songs_between")` any other value.
 - It loads once, as the game starts. The log lines that begin with `LogCabContent` say how it went.
+- `Reload()` reads every file again. The debug menu uses it. A system that keeps copies of numbers goes on with the old ones.
+- `CabUnits::ToUnreal`, in `CabUnits.h`, turns a place in the data into a place in Unreal. Use nothing else for this.
 - A new data file must be named at the top of `CabContentMerge.cpp`. If it can break, give it a check in `CabContentRules.cpp`.
 
 ## Packs
@@ -89,6 +92,32 @@ Every local player has an `ACabPlayerController`, in `Source/CabInput/Public/Cab
 - **A new action** is a row in `content/controls.csv`.
 - **A pack that renames a button** in `text.csv` must use the new name in `controls.csv` too. If the controls of the packs cannot be used, the game takes all its own controls, words and numbers for this module, and the log says why.
 - **Unreal's own dead zone** in `DefaultInput.ini` does nothing here, because Enhanced Input reads the stick before it.
+
+## Debug menu
+
+Only in builds for testing, never in Shipping. Each player has their own, in their own part of the screen, and it takes only their keys. The game goes on behind it. The keys are a first draft, not tested:
+
+| | Gamepad | Keyboard |
+|---|---|---|
+| Open and close | Press both sticks together | F1 |
+| Move | D-pad | Arrow keys |
+| Do it | A | Enter |
+| Back | B | Esc |
+
+The first row chooses which player the commands act on. Left and right change a value, and go faster if you hold them. The first stick you press still sounds the horn or looks behind. If you give F1 to an action, it still opens the menu.
+
+- **Commands that say "not built yet"** do nothing. They wait for their system.
+- **To add a command,** write it in `UCabDebugHost::Initialize`, in `Source/CabDebug/Private/CabDebugGame.cpp`, with `Registry->Add`. Use the ID that is already in the list, such as `set_heat`. Its words go in `content/text.csv`, as `debug.set_heat`. Add your module to `CabDebug.Build.cs`, never the other way round, because Shipping builds do not have CabDebug.
+- **Read the data again** does not change the buttons, or the numbers in the `controls` block. They change when the game starts again. Neither does the order of packs.
+
+**For scripts,** two switches make a packaged Development build print something and quit. They work with `-nullrhi`:
+
+| Switch | Prints |
+|---|---|
+| `-CabShowTuning=flight.climb_ms` | `CabDebug: tuning flight.climb_ms = 25 from game` |
+| `-CabShowPacks` | Every pack, with `on`, `off` or `broken`, and what is wrong with it |
+
+The exit code is 1 if the number was not found or the data could not be read. A broken pack still gives 0, because the game goes on.
 
 ## Adding a module
 
@@ -135,6 +164,8 @@ IMPLEMENT_MODULE(FDefaultModuleImpl, CabContent)
 1. `CabChase.uproject`, in `Modules`: `{ "Name": "CabContent", "Type": "Runtime", "LoadingPhase": "Default" }`
 2. `Source/CabChase.Target.cs`: `ExtraModuleNames.Add("CabContent");`
 3. `Source/CabChaseEditor.Target.cs`: the same line.
+
+CabDebug is the exception. `CabChase.uproject` and `CabChase.Target.cs` leave it out of Shipping builds, and a test checks that they still do.
 
 Until then the folder is ignored, even if its code does not compile. Only its `Build.cs` must be correct, because Unreal reads all of those.
 

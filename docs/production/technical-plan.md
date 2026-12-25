@@ -45,6 +45,7 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 
 - 1 unit in data files is 1 metre. Code converts if the engine uses something else (Unreal uses centimetres).
 - Position is **x** (east), **y** (north), **z** (up), in metres. Zero is the centre of the city at the original ground. The city runs from −2,500 to 2,500 across, and 0 to 3,500 up.
+- **In Unreal,** X is east, **Y is south**, and Z is up. Unreal's Y points to the right of X, so sending north straight to Y would build a mirror image of the city, with every left turn on the right. First draft, not tested. The engine test did send it straight.
 - Floor = z ÷ 3.5, rounded down.
 - The city is divided into blocks of 250 × 250 × 175 m (50 floors), named by position, such as `B_+03_-02_08`.
 
@@ -318,6 +319,6 @@ Cab-Chase-2065/
 ## Testing
 
 - **Automatic checks** for everything with rules: Heat, ID, pay, mood, GPS routes, saves, data files.
-- **A debug menu** from the first week: teleport, set Heat and ID, show routes and police sight, change time, add marks, skip mission steps.
+- **A debug menu** from the first week: teleport, set Heat and ID, show routes and police sight, change time, add marks, skip mission steps. It also shows where a number came from, the packs, the player's buttons and the frame time, and reads the data again. It is never in the version players get. See [how to use it](../../game/README.md#debug-menu).
 - **A speed recording** on the same flight path at the end of each build step.
 - **Real play,** by you, with the Manba One, at the end of every step.

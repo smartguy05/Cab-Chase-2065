@@ -87,6 +87,7 @@ First draft, not tested. The rules for buttons are in [changing the buttons](gam
 First draft, not tested. Every menu, button, goal and warning for all 18 missions is in `content/text.csv`, apart from place names, titles and achievements, which are with their own data. The default buttons are in `content/controls.csv`.
 
 - `{name}` and other words in brackets are filled in by the game. `{=costs.repaint}` is a number from `tuning.json`, so changing the number changes the words.
+- **Words that begin with `debug.`** are for the debug menu. Players never see it.
 - **`milestone`** is `1` for words that Act 1 needs, and `3` for the full story.
 - **Each mission step that you play has a goal.** During an event, the goal before it stays, unless the event has a goal of its own.
 - **A goal says where, never why.** It does not give away a name, a surprise or a hint that a person is about to say. In the last mission it never leans towards either ending.

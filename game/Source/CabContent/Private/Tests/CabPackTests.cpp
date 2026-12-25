@@ -180,6 +180,51 @@ bool FCabPackOrderTest::RunTest(const FString&)
 	return true;
 }
 
+// "The game shows what was overridden", for the debug menu: every number can be listed, with the pack it came from.
+// Reading the files again never takes away content that somebody is using.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTuningPackTest, "CabChase.CabContent.SaysWhichPackSetANumber",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FCabTuningPackTest::RunTest(const FString&)
+{
+	FCabPackScratch Scratch(TEXT("SetBy"));
+	Scratch.Pack(TEXT("one"));
+	Scratch.Write(TEXT("one"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 11, \"one:extra\": 3}}"));
+	Scratch.Pack(TEXT("two"));
+	Scratch.Write(TEXT("two"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 12}}"));
+	Scratch.Options.OffFolders = {TEXT("three")};
+	const TSharedRef<const FCabContent> Content = Scratch.Load();
+
+	const TArray<FString> Paths = Content->TuningPaths();
+	struct FCase { const TCHAR* Path; const TCHAR* Value; const TCHAR* Pack; };
+	const FCase Cases[] = {
+		{TEXT("camera.back_m"), TEXT("12"), TEXT("two")},
+		{TEXT("camera.one:extra"), TEXT("3"), TEXT("one")},
+		{TEXT("flight.climb_ms"), TEXT("25"), TEXT("game")},
+	};
+	for (const FCase& Case : Cases)
+	{
+		TestTrue(FString(Case.Path) + TEXT(" is listed"), Paths.Contains(Case.Path));
+		CabContentTest::Same(*this, Case.Path, Content->TuningText(Case.Path).Get(TEXT("nothing")), Case.Value);
+		CabContentTest::Same(*this, FString(Case.Path) + TEXT(", pack"), Content->TuningPack(Case.Path), Case.Pack);
+	}
+	for (const FString& Path : Paths)
+	{
+		if (!Content->TuningText(Path)) { AddError(Path + TEXT(" is listed, but has no value")); }
+	}
+	TestFalse(TEXT("The file's version is not a number of the game"), Paths.Contains(TEXT("version")));
+	TestFalse(TEXT("No such number"), Content->TuningText(TEXT("camera.wings")).IsSet());
+	TestTrue(TEXT("So no pack"), Content->TuningPack(TEXT("camera.wings")).IsEmpty());
+	TestTrue(TEXT("What the player switched off"), Content->SwitchedOff() == TArray<FString>{TEXT("three")});
+
+	const TSharedRef<const FCabContent> Old = FCabContent::Current();
+	TArray<FString> Problems;
+	TestTrue(TEXT("Read again"), FCabContent::Reload(Problems) && Problems.IsEmpty());
+	TestTrue(TEXT("The game has new content"), &Old.Get() != &FCabContent::Current().Get() && FCabContent::Current()->IsReady());
+	TestTrue(TEXT("The old one still works"), Old->TuningText(TEXT("flight.climb_ms")).IsSet());
+	return true;
+}
+
 // "The player sets the order." Also which packs are found, and which are switched off by the player.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPackFindTest, "CabChase.CabContent.FindsPacksInThePlayersOrder",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)

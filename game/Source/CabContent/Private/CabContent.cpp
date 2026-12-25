@@ -38,6 +38,7 @@ TSharedRef<const FCabContent> FCabContent::Load(const FCabContentOptions& Option
 	const TSharedRef<FCabContent> Content = MakeShared<FCabContent>();
 	const TSharedRef<FCabLoaded> Loaded = MakeShared<FCabLoaded>();
 	Content->Loaded = Loaded;
+	Content->OffList = Options.OffFolders;
 	FCabState& State = Loaded->State;
 	Content->bReady = CabContent::LoadGame(Options.GameFolder, State, Loaded->Model, Content->ProblemList);
 	if (!Content->bReady)
@@ -89,21 +90,50 @@ TSharedRef<const FCabContent> FCabContent::Load(const FCabContentOptions& Option
 	return Content;
 }
 
-TSharedRef<const FCabContent> FCabContent::Current()
+namespace
 {
-	static const TSharedRef<const FCabContent> Content = []()
+	TSharedRef<const FCabContent> LoadCurrent()
 	{
 		FCabContentOptions Options;
-		Options.GameFolder = GameFolder();
+		Options.GameFolder = FCabContent::GameFolder();
 		GConfig->GetString(TEXT("/Script/EngineSettings.GeneralProjectSettings"), TEXT("ProjectVersion"), Options.GameVersion, GGameIni);
 		// Written by the pack screen, when there is one
 		TArray<FString> Order, Off;
 		GConfig->GetArray(TEXT("CabContent.Packs"), TEXT("Order"), Order, GGameUserSettingsIni);
 		GConfig->GetArray(TEXT("CabContent.Packs"), TEXT("Off"), Off, GGameUserSettingsIni);
-		Options.PackFolders = FCabPackRules::FindFolders(PacksFolder(), Order, Off);
-		return Load(Options);
-	}();
-	return Content;
+		Options.PackFolders = FCabPackRules::FindFolders(FCabContent::PacksFolder(), Order, Off);
+		for (const FString& Folder : FCabPackRules::FindFolders(FCabContent::PacksFolder(), Order, {}))
+		{
+			if (!Options.PackFolders.Contains(Folder))
+			{
+				Options.OffFolders.Add(FPaths::GetCleanFilename(Folder));
+			}
+		}
+		return FCabContent::Load(Options);
+	}
+
+	TSharedRef<const FCabContent>& Running()
+	{
+		static TSharedRef<const FCabContent> Content = LoadCurrent();
+		return Content;
+	}
+}
+
+TSharedRef<const FCabContent> FCabContent::Current()
+{
+	return Running();
+}
+
+bool FCabContent::Reload(TArray<FString>& OutProblems)
+{
+	TSharedRef<const FCabContent>& Now = Running();
+	const TSharedRef<const FCabContent> New = LoadCurrent();
+	OutProblems = New->Problems();
+	if (New->IsReady())
+	{
+		Now = New;
+	}
+	return New->IsReady();
 }
 
 FString FCabContent::GameFolder()
@@ -124,6 +154,7 @@ bool FCabContent::IsReady() const { return bReady; }
 const TArray<FString>& FCabContent::Problems() const { return ProblemList; }
 const TArray<FCabPackReport>& FCabContent::Packs() const { return PackList; }
 const TArray<FCabOverride>& FCabContent::Overrides() const { return OverrideList; }
+const TArray<FString>& FCabContent::SwitchedOff() const { return OffList; }
 
 const FCabItem* FCabContent::Find(FStringView Table, FStringView Id) const
 {
@@ -175,6 +206,60 @@ TArray<double> FCabContent::TuningList(FStringView Path) const
 		Out.Add(Number);
 	}
 	return Out;
+}
+
+TArray<FString> FCabContent::TuningPaths() const
+{
+	TArray<FString> Out;
+	TFunction<void(const FCabObject&, const FString&)> Walk = [&](const FCabObject& Object, const FString& Path)
+	{
+		for (const auto& Field : Object->Values)
+		{
+			const FString Name(Field.Key.ToView());
+			const FString Here = Path.IsEmpty() ? Name : Path + TEXT(".") + Name;
+			if (const FCabObject Group = CabContent::AsObject(Field.Value))
+			{
+				Walk(Group, Here);
+			}
+			else if (!Path.IsEmpty() || (Name != TEXT("version") && Name != TEXT("note"))) // About the file, not the game
+			{
+				Out.Add(Here);
+			}
+		}
+	};
+	if (const FCabObject* Doc = Loaded ? Loaded->State.Docs.Find(TEXT("tuning")) : nullptr)
+	{
+		Walk(*Doc, FString());
+	}
+	return Out;
+}
+
+TOptional<FString> FCabContent::TuningText(FStringView Path) const
+{
+	const FCabValue Found = Value(TEXT("tuning"), Path);
+	return Found && Found->Type != EJson::Object ? CabContent::Write(Found) : TOptional<FString>();
+}
+
+FString FCabContent::TuningPack(FStringView Path) const
+{
+	if (!Value(TEXT("tuning"), Path))
+	{
+		return FString();
+	}
+	// A pack that added a whole { } is noted once, for the { }
+	FString Part(Path);
+	int32 Dot = INDEX_NONE;
+	do
+	{
+		if (const FString* Pack = Loaded->State.SetBy.Find(TEXT("tuning||") + Part))
+		{
+			return *Pack;
+		}
+		Part.FindLastChar('.', Dot);
+		Part.LeftInline(FMath::Max(0, Dot));
+	}
+	while (!Part.IsEmpty());
+	return CabContent::GameId;
 }
 
 TOptional<FString> FCabContent::Text(FStringView Id) const

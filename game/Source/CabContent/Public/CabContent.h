@@ -61,6 +61,7 @@ struct FCabContentOptions
 	TArray<FString> PackFolders; // Full paths, in the player's order. The last one wins
 	FString GameVersion;         // Numbers and dots. Current() takes it from the project's settings
 	FCabPackLimits Limits;
+	TArray<FString> OffFolders;  // Folder names of packs that the player switched off. Only listed, never read
 };
 
 /**
@@ -95,6 +96,12 @@ public:
 	/** What the running game uses. Loaded the first time it is asked for. */
 	static TSharedRef<const FCabContent> Current();
 
+	/**
+	 * Reads every file again, for trying changes while the game runs. False if our own content is now broken: then
+	 * Current() stays as it was, and OutProblems says why. Whoever still holds the old content can go on using it.
+	 */
+	static bool Reload(TArray<FString>& OutProblems);
+
 	/** Where our own content is: content/ in the editor, Data/ in a built game. See game/README.md. */
 	static FString GameFolder();
 
@@ -108,6 +115,8 @@ public:
 	/** The player's packs in the order they were given, on or off. Ours is not among them. */
 	const TArray<FCabPackReport>& Packs() const;
 	const TArray<FCabOverride>& Overrides() const;
+	/** The folder names of the packs that the player switched off. */
+	const TArray<FString>& SwitchedOff() const;
 
 	/**
 	 * An item by its ID, or null. Table is the file without its ending, then the list inside it if it is JSON:
@@ -126,6 +135,12 @@ public:
 	TOptional<bool> TuningFlag(FStringView Path) const;
 	/** Empty if it is not a list of numbers. */
 	TArray<double> TuningList(FStringView Path) const;
+	/** Every value in tuning.json by its path, in the order of the file. A list is one value. */
+	TArray<FString> TuningPaths() const;
+	/** One value as it would be written in JSON, whatever its type. Not set if there is none, or it is a { }. */
+	TOptional<FString> TuningText(FStringView Path) const;
+	/** The pack whose value is used. "game" if it is ours. Empty if there is no such value. */
+	FString TuningPack(FStringView Path) const;
 
 	/** The words of text.csv, not yet filled in. Not set if there is no such ID. */
 	TOptional<FString> Text(FStringView Id) const;
@@ -146,6 +161,7 @@ private:
 	TArray<FString> ProblemList;
 	TArray<FCabPackReport> PackList;
 	TArray<FCabOverride> OverrideList;
+	TArray<FString> OffList;
 	TArray<FCabCab> CabList;
 	TArray<FCabControl> ControlList;
 };
