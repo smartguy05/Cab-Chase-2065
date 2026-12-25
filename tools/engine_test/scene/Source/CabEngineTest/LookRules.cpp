@@ -324,8 +324,21 @@ namespace CabTest
 			return MoveTemp(Walls.Boards);
 		}
 
+		// 0 or 1. Each half has as many tall and as many wide pictures as the other, or one more.
+		int32 HalfOf(int32 Picture)
+		{
+			int32 Before = 0;
+			for (int32 I = 0; I < Picture; ++I)
+			{
+				Before += PictureList[I].Shape == PictureList[Picture].Shape;
+			}
+			return Before & 1;
+		}
+
 		// Picture is still the place's shape when this is called. A place never has as many neighbours of
 		// its shape as there are pictures of that shape, so there is always one left.
+		// The two sides of a street are next to each other in the grid, so they prefer different halves of
+		// the pictures. Then the same business is seldom on both sides at once.
 		void ChoosePictures(TArray<FBoard>& Boards, const TArray<FBoard>& Others, const FBlock& Block, const FSettings& S)
 		{
 			FChance Chance({S.Seed, 14, Block.X, Block.Y, Block.Z});
@@ -348,19 +361,26 @@ namespace CabTest
 				{
 					Look(Other);
 				}
+				// Every picture of the best group has the same chance, so no business is rare.
 				const double Shape = ShapeOf(Board.Picture);
-				const int32 First = int32(Chance.Next() * PictureCount);
-				int32 Free = INDEX_NONE, Same = INDEX_NONE;
-				for (int32 Step = 0; Step < PictureCount && Free == INDEX_NONE; ++Step)
+				enum { OwnHalf, OtherHalf, AlreadyNear, GroupCount };
+				TArray<int32, TInlineAllocator<PictureCount>> Groups[GroupCount];
+				for (int32 Picture = 0; Picture < PictureCount; ++Picture)
 				{
-					const int32 Picture = (First + Step * 7) % PictureCount; // 7 mixes the tall and the wide ones
 					if (PictureList[Picture].Shape == Shape)
 					{
-						Same = Picture;
-						Free = Taken & 1u << Picture ? Free : Picture;
+						Groups[Taken & 1u << Picture ? AlreadyNear : HalfOf(Picture) == ((Block.X + Block.Y) & 1) ? OwnHalf : OtherHalf].Add(Picture);
 					}
 				}
-				Board.Picture = Free != INDEX_NONE ? Free : Same;
+				const double Pick = Chance.Next();
+				for (const auto& Group : Groups)
+				{
+					if (!Group.IsEmpty())
+					{
+						Board.Picture = Group[int32(Pick * Group.Num())];
+						break;
+					}
+				}
 			}
 		}
 	}

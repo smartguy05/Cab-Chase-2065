@@ -53,6 +53,7 @@ namespace CabTest
 		double TrimLight = 0;          // trim_light: the light that pipes, railings and ledges give of their own, so that they show at night
 		double WallLamps = 0;          // wall_lamps: how bright the pools of lamp light on the walls are
 		double MarkerLight = 0;        // marker_light: how bright the brightest lane marker is
+		double MarkerThick = 1;        // marker_thick_times: how much thicker the bars are drawn, so that they show from far away
 		double VehicleGlow = 0;        // vehicle_glow: for the lamps of the vehicle models. Generate again after changing it
 		double VehicleLight = 0;       // vehicle_light: the light that the paint of a vehicle gives of its own
 		double GiantFull = 0;          // giant_full_m: giants further away than this have their simple shape

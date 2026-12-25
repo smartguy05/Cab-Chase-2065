@@ -307,7 +307,7 @@ ACityLook::FDressed ACityLook::DressNear(const FBlock& Block)
 
 void ACityLook::AddMarkers(FDressed& To, const FBlock& Block)
 {
-	constexpr double Bar = 0.14; // How thick the bars of arrows and gates are
+	const double Bar = 0.14 * Dress.MarkerThick; // How thick the bars of arrows and gates are
 	TArray<FTransform> Bars, Words;
 	TArray<float> BarData, WordData;
 	const TArray<FMarker> Markers = MarkersIn(Block, Settings, Look);
@@ -342,7 +342,7 @@ void ACityLook::AddMarkers(FDressed& To, const FBlock& Block)
 		switch (Marker.Kind)
 		{
 		case EMarker::EdgeLight:
-			AddBar(-Way * Half.X, Way * Half.X, Marker.Size.Y, -1);
+			AddBar(-Way * Half.X, Way * Half.X, Marker.Size.Y * Dress.MarkerThick, -1);
 			break;
 		case EMarker::Arrow:
 		{

@@ -767,13 +767,14 @@ namespace CabPass2Checks
 		for (const EMachine Machine : {EMachine::Desktop, EMachine::SteamDeck})
 		{
 			double Seen[4] = {}; // Seconds, for each path
+			double Large[4] = {}; // Seconds when it is also within 110 m, so that it is large in the picture
 			double Closest = 1e9;
 			for (int32 P = 0; P < 4; ++P)
 			{
 				for (double Time = 0; Time <= Paths[P].Seconds; Time += Step)
 				{
 					const FCamera C = CameraAt(Paths[P].Mode, Time, Paths[P].Player, L.Settings);
-					bool bSeen = false;
+					bool bSeen = false, bLarge = false;
 					for (const FGiant& Giant : GiantsAt(Time, Machine, L.Settings, L.Look))
 					{
 						if (!IsGiant(Giant.Vehicle))
@@ -786,15 +787,19 @@ namespace CabPass2Checks
 						// away, and at least two fifths of its light comes through the fog.
 						const FVector End = Giant.Velocity.GetSafeNormal() * Of(Giant.Vehicle).Size.X * 0.45;
 						const auto Shows = [&](const FVector& Point) { return InView(C, Point) && !City.Blocked(C.Position, Point); };
-						bSeen |= Away < 400 && SeenThrough(C.Position, Giant.Position, L.Look) >= 0.4 && Shows(Giant.Position) && (Shows(Giant.Position + End) || Shows(Giant.Position - End));
+						const bool bThis = Away < 400 && SeenThrough(C.Position, Giant.Position, L.Look) >= 0.4 && Shows(Giant.Position) && (Shows(Giant.Position + End) || Shows(Giant.Position - End));
+						bSeen |= bThis;
+						bLarge |= bThis && Away <= 110;
 					}
 					Seen[P] += bSeen ? Step : 0;
+					Large[P] += bLarge ? Step : 0;
 				}
 			}
 			const TCHAR* Which = Machine == EMachine::Desktop ? TEXT("desktop") : TEXT("Steam Deck");
 			TestTrue(FString::Printf(TEXT("%s, busy: a giant is clearly seen for %.1f s, at least 3"), Which, Seen[0]), Seen[0] >= 3);
 			TestTrue(FString::Printf(TEXT("%s, drop: a giant is clearly seen for %.1f s, at least 1.5"), Which, Seen[1]), Seen[1] >= 1.5);
 			TestTrue(FString::Printf(TEXT("%s, split: a giant is clearly seen for %.1f and %.1f s, at least 3 for one player"), Which, Seen[2], Seen[3]), FMath::Max(Seen[2], Seen[3]) >= 3);
+			TestTrue(FString::Printf(TEXT("%s, split: a giant is large in the picture for %.1f and %.1f s, at least 2 for one player"), Which, Large[2], Large[3]), FMath::Max(Large[2], Large[3]) >= 2);
 			TestTrue(FString::Printf(TEXT("%s: the busy flight passes a giant at %.1f m, 60 or less"), Which, Closest), Closest <= 60);
 		}
 		return true;
@@ -1380,6 +1385,43 @@ namespace CabPass2Checks
 		}
 		PASS_CHECK(Tally, Pairs > 10000, TEXT("Only %d pairs of neighbours"), Pairs);
 		return Tally.Finish();
+	}
+
+	PASS_TEST(FPass2Facing, "Boards.SeldomTheSameOnBothSidesOfAStreet")
+	bool FPass2Facing::RunTest(const FString&)
+	{
+		// Two boards that look at each other across a street. By pure chance about 1 in 8 pairs would match.
+		constexpr double Across = 90;
+		const FLoaded L;
+		int32 Pairs = 0, Same = 0;
+		for (int32 X = -8; X < 8; ++X)
+		{
+			for (int32 Y = -8; Y < 8; ++Y)
+			{
+				for (int32 Z = 0; Z < 16; ++Z)
+				{
+					const TArray<FBoard> Own = BoardsIn({X, Y, Z}, L.Settings, L.Look);
+					for (const FBlock& Next : {FBlock{X + 1, Y, Z}, FBlock{X, Y + 1, Z}})
+					{
+						for (const FBoard& Other : BoardsIn(Next, L.Settings, L.Look))
+						{
+							for (const FBoard& Board : Own)
+							{
+								const FVector Away = Other.Box.GetCenter() - Board.Box.GetCenter();
+								if (Board.Facing.Dot(Other.Facing) < -0.9 && Board.Facing.Dot(Away) > 0 && Distance(Board.Box, Other.Box) <= Across)
+								{
+									++Pairs;
+									Same += Board.Picture == Other.Picture;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		TestTrue(FString::Printf(TEXT("%d pairs face each other, more than 1000"), Pairs), Pairs > 1000);
+		TestTrue(FString::Printf(TEXT("%d of %d facing pairs show the same business, at most 3 in 100"), Same, Pairs), Same * 100 <= Pairs * 3);
+		return true;
 	}
 
 	PASS_TEST(FPass2Density, "Boards.AsManyAndInTheSamePlacesAsBefore")

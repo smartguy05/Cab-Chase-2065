@@ -58,7 +58,7 @@
   "giant_ways": [
     {"giant": "apiary", "canyon": 0, "height_m": 2589, "start_x_m": 267, "deck": true},
     {"giant": "quay", "canyon": 0, "height_m": 1500, "start_x_m": -165, "deck": true},
-    {"giant": "porter", "canyon": 0, "height_m": 2163, "start_x_m": 1267, "deck": true},
+    {"giant": "porter", "canyon": -2, "height_m": 2154, "start_x_m": 1340, "deck": true},
     {"giant": "cistern", "canyon": 6, "height_m": 1500, "start_x_m": -2400, "deck": false}
   ],
 
@@ -219,7 +219,8 @@
   "beam_glow": 0.6,
   "trim_light": 0.7,
   "wall_lamps": 6,
-  "marker_light": 5,
+  "marker_light": 12,
+  "marker_thick_times": 2,
   "vehicle_glow": 3,
   "vehicle_light": 0.25,
   "giant_full_m": 500,
