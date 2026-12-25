@@ -8,8 +8,8 @@ First draft. Counts marked "about" are guesses until the work is done.
 
 | Order | Item | Start | Must be done before |
 |---|---|---|---|
-| **1** | [Story picture lists](#story-picture-lists) for Acts 3 and 4 | Now. It waits for nothing | The asset lists for Acts 3 and 4 |
-| **2** | [Hidden things](#hidden-things-that-sound-indoors) that sound indoors | Choose the new spots now. Place them as each district is built | Step 3.5 of milestone 1, for three of them |
+| **1** | [Story picture lists](#story-picture-lists) for Acts 3 and 4 | Written. Waiting for your review | The asset lists for Acts 3 and 4 |
+| **2** | [Hidden things](#hidden-things-that-sound-indoors) that sound indoors | Spots agreed. Place them as each district is built | Step 3.5 of milestone 1, for three of them |
 | **3** | [Places for two-player games](#places-for-two-player-games) | When the Hackney flies well, after step 2.2 | Milestone 2 |
 | **4** | [Asset lists](#asset-lists-for-acts-2-to-4) for Acts 2 to 4 | When Noodle Heights is finished, in step 3.5 | Milestone 3 |
 
@@ -20,50 +20,27 @@ First draft. Counts marked "about" are guesses until the work is done.
 
 ## Story picture lists
 
-Eleven sets have their scenes and lines, but nothing says what each picture shows. Two are in Act 3 and nine in Act 4.
+**First draft written, and waiting for your review.** Eleven sets, 49 pictures: two sets in Act 3 and nine in Act 4. They are in `content/stills.json` with the three sets that already existed. The rules are in [story pictures](../story/story-pictures.md).
 
 | Step | Who | Done when |
 |---|---|---|
-| **1. Write Act 3's two sets** | Cloud | Each picture has what it shows, which line it sits under, and one slow movement |
-| **2. Write Act 4's nine sets** | Cloud | The same, with both endings |
-| **3. Put them on a review page** | Cloud | Each picture is beside its lines, with ticks and notes |
-| **4. Review them** | You | Every picture is marked good |
-| **5. Save them** | Cloud | They are in the act scripts, and the checker finds a list for every set a mission uses |
-
-**Rules for every set:**
-
-- **Dell's face is never shown,** because there are four looks. Use hands, hat, back or shadow. A picture that shows the back of the head must be made four times, so avoid it.
-- **One picture for every one or two lines,** and none without a reason to be there.
-- **The protected moments are described, never explained.** No picture may point out a link between two scenes.
-
-| Set | What it covers | Pictures |
-|---|---|---|
-| **S14_fifteen_minutes** | The telephone call, and packing up the garage | About 3 |
-| **S14_lowtide** | Boots in the noodle shop, the sign on the van, Nana by the water, two empty hooks | About 4 |
-| **S15_sorrel** | Dr. Sorrel at the dock with a jar of coins | About 3 |
-| **S15_chandelier** | The tomato plant, and Hask listening to people count | About 2 |
-| **S16_call** | The lamp-radio rings, and Nana knows the voice | About 3 |
-| **S16_hat** | Varga's hat on the wall, and the fines paid back | About 3 |
-| **S17_table** | Ada's taped strips on the table. An extra picture if the plate was posted | About 5 |
-| **S17_nine_forty** | Pell and the drawing, then Ada going back in | About 2 |
-| **S18_dock** | The key, Gerald polished, and the tin | About 4 |
-| **S18_names** | The broadcast ending: the terrace, the staff stairs, the names, dawn, the depot | About 9 |
-| **S18_tram** | The quiet ending: the table, the terrace, Ada and the bins, the plant, the cap | About 6 |
-
-That is about 44 pictures. The opening of the game has 4.
+| **1. Write all eleven sets** | Cloud | Done. The checker finds every line of every scene under one picture |
+| **2. Review them** | You | Every picture is marked good on the review page, kept in `review-site/stills/` |
+| **3. Make the changes** | Cloud | The checker still passes |
+| **4. Add them to the asset lists** for Acts 3 and 4 | Cloud | Each picture has a row |
 
 ## Hidden things that sound indoors
 
-Dell never leaves the cab, so each needs a spot you can hover beside. You asked for these to wait until their districts are built. This keeps to that, and only chooses the spots early.
+Dell never leaves the cab, so each needs a spot you can hover beside. You asked for these to wait until their districts are built. This keeps to that. **You agreed all eight new spots,** so only moving them is left.
 
 | Step | Who | Done when |
 |---|---|---|
-| **1. Choose the eight spots** | You, from the table below | Each is marked good or changed |
+| **1. Choose the eight spots** | You | Done. They are in the table below |
 | **2. Leave the map alone** until its district is being built | Everyone | |
 | **3. Move each one with its district** | Codex, in step 3.5 | A cab can hover within 6 m and collect it |
 | **4. Correct its name and floor** in the same commit | Codex | `check_map.py` passes, and the district sheet says the same |
 
-| Now | Suggested spot | What, and when it appears |
+| On the map now | New spot, agreed | What, and when it appears |
 |---|---|---|
 | **In the ticket office drawer** | Asleep on the ticket office window ledge | Cat, Tramway Cross. After mission 1 |
 | **Behind the Golden Door** | On the ledge above the Golden Door | Dog, Ledger Row. After mission 2 |

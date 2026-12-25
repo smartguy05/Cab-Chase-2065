@@ -4,7 +4,7 @@ import json, pathlib, re
 H = pathlib.Path(__file__).parent; ROOT = H.parents[1]
 src = (H.parent / 'missions/build.py').read_text(encoding='utf-8').split('FIRST =')[0]; exec(src.replace('H = pathlib.Path(__file__).parent; DOCS = H.parents[1]', 'DOCS = ROOT'))  # its small helpers
 NAMES = {'step': 'Step', 'order': 'Order', 'spot': 'Hidden thing', 'place': 'Two-player place', 'set': 'Picture set', 'act': 'Act', 'rule': 'Rule', 'point': 'Note'}
-KIND = {'Order': 'order', 'Step': 'step', 'Now': 'spot', 'Place': 'place', 'Set': 'set', 'Act': 'act'}
+KIND = {'Order': 'order', 'Step': 'step', 'On the map now': 'spot', 'Place': 'place', 'Set': 'set', 'Act': 'act'}
 parts = []
 for sec in re.split(r'^## ', (ROOT / 'docs/overview/four-later-items.md').read_text(encoding='utf-8'), flags=re.M)[1:]:
     title, body = sec.split('\n', 1); items = []; blurb = ''

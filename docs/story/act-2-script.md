@@ -46,10 +46,7 @@ Subtitles would give people away, so `shown_as` in the mission file replaces the
 
 ## Story pictures
 
-| Set | Pictures |
-|---|---|
-| `S07_fitting` | Ozzie under the cab with Gerald, the new lift unit. Then Nana in the doorway |
-| `S09_regulars` | 1. The cab on every billboard. 2. Children playing cabs. 3. Nana counting money, not smiling. 4. **Ada emptying the bin in Roe's office,** with Roe at the window, seen from behind. 5. The advert, with only the top of the city coloured in |
+`S07_fitting` and `S09_regulars` are in `content/stills.json`, and follow the [rules for story pictures](story-pictures.md).
 
 Nobody names Ada or Roe, and she has no line. Players should know her face again in mission 12.
 

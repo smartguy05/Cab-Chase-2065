@@ -119,7 +119,7 @@ Do not make final models before 2.A, or final voices before 2.B and the script.
 | 3.2 | Mission 3, start to finish | It matches its sheet and is worth replaying |
 | 3.3 | Missions 1, 2 and 4, and the side jobs | Someone new finishes Act 1 without help |
 | 3.4 | Voices, radio and story stills | No line is missing, and the radio reacts to the last mission |
-| 3.5 | Art replaces the grey blocks, one district at a time, Noodle Heights first | No grey is left in the three open layers |
+| 3.5 | Art replaces the grey blocks, one district at a time, Noodle Heights first | No grey is left in the three open layers, and the eight [hidden things that sound indoors](four-later-items.md#hidden-things-that-sound-indoors) are in their new spots |
 
 ## Phase 4: Final testing
 

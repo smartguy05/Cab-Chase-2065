@@ -266,7 +266,7 @@ for m in sorted(DONE)[:-1]:
     need(bool(d.get('lid')) == ('layer:halo' in d.get('reopens', [])), f'{m}: the lid and the open layers disagree')
     open_now = (open_now | {l for l, o in tune['layers_open'].items() if o == m} | {x[6:] for x in d.get('reopens', [])}) - {x[6:] for x in d.get('closes', [])}; free[m] = set(open_now)
 for m, d in DONE.items():
-    if 'board_note' in d: need(set(re.findall(r'{(.*?)}', d['board_note'])) <= {'records_found', 'records_total'} and len(d['board_note']) <= 80, f'{m}: the note on its card is too long, or asks for something unknown')
+    if 'board_note' in d: need(any(w['id'] == d['board_note'] and len(w['text']) <= 80 for w in rows('text.csv')), f'{m}: the small text under its card is missing or too long')
 need('board_note' in DONE['M18'], 'the last mission must say on its card that it is the last')
 need(tune['jobs']['story_mission_waits'], 'a story mission must wait until the player takes it')
 for p in load('map/places.json')['places']:
@@ -330,6 +330,33 @@ numbers = said.pop('all_gps'); dell = load('dell.json')
 for v, n in said.items():
     want.add(f'speaker:{v}'); n = n + numbers if v in GPS_VOICES else n * len(dell['voices']) if v == 'dell' else n
     need(any(f'speaker:{v}' in a['covers'].split() and int(a['count']) == n for a in assets), f'asset list: {v} should have {n} recordings')
+# Story pictures: every line of a scene sits under one picture, in order
+stills = load('stills.json')['sets']; SETS = {s['id']: s for s in stills}; shown = set()
+need(len(SETS) == len(stills), 'stills.json: repeated set')
+def pictures(m, i, lines):
+    shown.add(i)
+    need(i in SETS, f'{m}: stills.json has no set {i}')
+    if i in SETS:
+        P = SETS[i]['pictures']; need([x for p in P for x in p['lines']] == [l['id'] for l in lines], f'{i}: its lines are not the lines of the scene, in order')
+        by = {l['id']: l for l in lines}
+        for n, p in enumerate(P, 1):
+            for x in p['lines']: need(x not in by or (p['only_if'] in by[x]['trigger'].split(':') if 'only_if' in p else 'records_' not in by[x]['trigger']), f'{i}_{n}: only_if does not match {x}')
+for f in sorted((H / 'missions').glob('*.json')):
+    m = json.loads(f.read_text(encoding='utf-8')); L = rows(f"script/{m['id']}.csv"); a = m.get('after_stills')
+    for s in m['steps']:
+        if 'stills' in s: pictures(m['id'], s['stills'], [l for l in L if l['step'] == s['id']])
+    if isinstance(a, str): pictures(m['id'], a, [l for l in L if l['step'] == 'after'])
+    for end, i in (a.items() if isinstance(a, dict) else ()): pictures(m['id'], i, [l for l in L if l['step'] == 'after' and l['trigger'].split(':')[1:2] == [end]])
+need(shown == set(SETS), f'stills.json: no mission uses {sorted(set(SETS) - shown)}')
+frames = {f"{s['id']}_{n}" for s in stills for n in range(1, len(s['pictures']) + 1)}
+for s in stills:
+    for n, p in enumerate(s['pictures'], 1):
+        k = f"{s['id']}_{n}"; need(p['name'].strip() and p['camera'].strip() and 20 <= len(p['shows']) <= 330, f'{k}: no name or camera, or what it shows is missing or too long')
+        need(p['lines'] or p.get('hold_s') or p.get('carries_on') and n > 1, f'{k}: no line, and nothing says how long it stays'); need(0 < p.get('hold_s', 1) <= 6, f'{k}: stays too long')
+        need(p.get('dell') in (None, 'hidden', 'hands', 'far', 'back') and (p.get('dell') == 'back') == p.get('each_look', False), f"{k}: a picture of the back of Dell's head is made once for each look")
+        need(p.get('same_view_as', k) in frames, f'{k}: no picture called {p.get("same_view_as")}')
+        if s['id'][1:3] in ('01', '02', '03', '04'): want.add(f'still:{k}'); need(f'still:{k}' in covered, f'asset list: nothing covers still:{k}')
+print(f"{len(stills)} sets of story pictures, {len(frames)} pictures")
 # Words on the screen, and what the game teaches
 words, controls, guide = rows('text.csv'), {c['id']: c for c in rows('controls.csv')}, load('prompts.json')['prompts']
 W = {w['id']: w for w in words}; G = {p['id']: p for p in guide}
@@ -341,28 +368,44 @@ def dig(path):
     for k in path.split('.'): v = v.get(k) if isinstance(v, dict) else None
     return v
 LONGEST = {'goal': 64, 'label': 44, 'button': 28, 'text': 150, 'tick': 100}
-FILL = {'name', 'faction', 'place', 'mission', 'title', 'cost', 'count', 'done', 'total', 'seconds', 'minutes', 'hours', 'number', 'rank', 'floor', 'speed', 'records_found', 'records_total'}
+FILL = {'name', 'faction', 'place', 'mission', 'title', 'cost', 'count', 'done', 'total', 'seconds', 'minutes', 'hours', 'number', 'rank', 'floor', 'speed', 'records_found', 'records_total', 'time'}
 for i, t, most, ok in [(w['id'], w['text'], LONGEST.get(w['kind'], 0), FILL) for w in words] + [(f"prompt {p['id']}", p['text'], 115, FILL | set(controls)) for p in guide]:
     need(0 < len(t) <= most and t == t.strip() and not re.search(r'[*_#<>]', re.sub(r'\{.*?\}', '', t)), f'{i}: empty, too long or an odd character')
     for h in re.findall(r'\{(.*?)\}', t):
         need(dig(h[1:]) is not None if h[0] == '=' else h.startswith('step:') or h in ok, f'{i}: nothing fills {{{h}}}')
 taught = set()
 for f in sorted((H / 'missions').glob('*.json')):
-    m = json.loads(f.read_text(encoding='utf-8')); now = m['id'] in ACT1
+    m = json.loads(f.read_text(encoding='utf-8')); own = {s['id'] for s in [*m['steps'], *m.get('afterwards', []), m.get('after_ride', {'id': ''})]}
     for s in m['steps']:
         for p in s.get('teaches', []):
             taught.add(p); need(p in G and 'when' not in G[p], f"{m['id']} {s['id']}: teaches {p}, which prompts.json lacks or shows at any time")
             for h in re.findall(r'\{step:(\w+)\}', G.get(p, {'text': ''})['text']): need(h in s, f"{m['id']} {s['id']}: the prompt needs {h}")
-        if now and s['type'] not in ('scene', 'event'): need(f"goal.{m['id']}.{s['id']}" in W, f"text.csv: no goal for {m['id']} {s['id']}")
-    if now: need(m['id'] == 'M01' or f"card.{m['id']}" in W, f"text.csv: no card for {m['id']}")
+        if s['type'] not in ('scene', 'event') or 'said' in s: need(f"goal.{m['id']}.{s['id']}" in W, f"text.csv: no goal for {m['id']} {s['id']}")
+    for x in [*m.get('afterwards', []), *([m['after_ride']] if 'after_ride' in m else [])]: need(f"goal.{m['id']}.{x['id']}" in W, f"text.csv: no goal for {m['id']} {x['id']}")
+    need(m['id'] == 'M01' or f"card.{m['id']}" in W, f"text.csv: no card for {m['id']}"); need('bonus' not in m or f"bonus.{m['id']}" in W, f"text.csv: no bonus line for {m['id']}")
+    for w in words:
+        p = w['id'].split('.')
+        if p[0] == 'goal' and p[1] == m['id']: need(p[2] in own, f"{w['id']}: no such step")
+        if p[0] == 'failed' and p[-1] == m['id']: need(p[1] in m['fail_if'], f"{w['id']}: that cannot happen in this mission")
+        if m['id'] in p: need(w['milestone'] == ('1' if m['id'] in ACT1 else '3'), f"{w['id']}: wrong milestone")
+    for s in m['steps']:
+        for j in s.get('jobs', []): need(f'ally.job.{j}' in W, f'text.csv: no ally.job.{j}')
 need(taught == {p['id'] for p in guide if 'when' not in p}, f"prompts.json: never taught: {sorted({p['id'] for p in guide if 'when' not in p} - taught)}")
+HIDDEN = {'nobody': 'Nobody', 'pell': 'Pell', 'hask': 'Hask', 'marguerite': 'Marguerite'}; SHOWN = {**fares['name_hidden_until'], 'marguerite': 'M08'}
+for w in words:
+    if re.fullmatch(r'(goal|card|bonus)\.M\d\d.*', w['id']):
+        for who, n in HIDDEN.items(): need(w['id'].split('.')[1] >= SHOWN[who] or not re.search(rf'\b{n}\b', w['text']), f"{w['id']}: gives away {n} before {SHOWN[who]}")
+need(not re.search('Pell|council', W['card.M12']['text']) and not re.search('Hask', W['card.M15']['text']) and not re.search('Varga|Inspector|police', W['card.M16']['text']), 'text.csv: a card gives away its passenger')
+names = {f['id']: f['name'] for f in fares['fares']}
+for who in fares['kept_back_on_first_ride']:
+    first = W.get(f'name.{who}.first', {}).get('text', ''); need(who in names and first and not set(re.findall(r'\w{4,}', names[who].lower())) & set(re.findall(r'\w{4,}', first.lower())), f'text.csv: no first name for {who}, or it gives them away')
+need('dust' in G['dead_zones']['text'], 'prompts.json: Dr. Sorrel and Tolliver both talk about the dust, so the dead zone prompt must too')
 for t in teach:
-    if t['opens_after'] in ACT1:
         for s in t['steps']: need(s['type'] == 'event' or f"goal.{t['code']}.{s['id']}" in W, f"text.csv: no goal for {t['code']} {s['id']}")
 JT = load('jobs.json')
-reasons = {r.split(':')[0] for x in [*[load(f'missions/{m}.json') for m in ACT1], *JT['types'].values()] for r in x['fail_if']}
+reasons = {r.split(':')[0] for x in [*[json.loads(f.read_text(encoding='utf-8')) for f in (H / 'missions').glob('*.json')], *JT['types'].values()] for r in x['fail_if']}
 for want_id in [f'{a}{r}{b}' for r in reasons for a, b in (('failed.', ''), ('failed.', '.tick'))] + [f'type.{t}' for t in JT['types']] + [f'cargo.{c}' for c in JT['cargo']] + [f"goal.job.{s['id']}" for t in JT['types'].values() for s in t['steps']] \
-        + [f"difficulty.{d}{x}" for d in tune['difficulty'] for x in ('', '.about')] + [f"cab.{c['id']}.special" for c in cabs] + [f"{k}.{f['id']}" for f in fares['fares'] if f['first_mission'] in ACT1 for k in ('quirk', 'assist') if f.get(k)]:
+        + [f"difficulty.{d}{x}" for d in tune['difficulty'] for x in ('', '.about')] + [f"cab.{c['id']}.special" for c in cabs] + [f"{k}.{f['id']}" for f in fares['fares'] for k in ('quirk', 'assist') if f.get(k)] + [f"{k}.{f['id']}" for f in fares['help'] for k in ('quirk', 'favour')]:
     need(want_id in W, f'text.csv: no {want_id}')
 for a in acc:
     c = next(r for r in table('gameplay/cabs-and-garage.md', a['name']) if len(r) > 3 or a['unlock'][:4] != 'rank'); c = c[3:5] if a['unlock'].startswith('rank') else c[1:3]

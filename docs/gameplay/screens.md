@@ -44,11 +44,11 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | Screen | What it does |
 |---|---|
 | **Title** | Continue, new game, load, two players, settings, quit |
-| **Job offer** | World paused. Fare, quirk, pickup, drop-off, route on a small map, pay, expected police interest. Accept, decline, save for later |
-| **Job board** | Six offers, the story mission, sort by pay, faction or layer. Shows the favour you hold, a switch to use it, and which jobs it would not help. Mission 18's card says that it is the last one, and how many records you have found |
+| **Job offer** | World paused. Fare, quirk, bonus once you know it, pickup, drop-off, route on a small map, pay, expected police interest. Accept, decline, save for later |
+| **Job board** | Six offers, the story mission, sort by pay, faction or layer. Shows the favour you hold, a switch to use it, and which jobs it would not help. Small text under mission 18's card says that it is the last one, and how many records you have found |
 | **City map** | Opens the job board too, on its second tab, so you can look at jobs from anywhere. One layer at a time, with a side view of the whole city. Markers, discovered shortcuts, hidden thing counts, garages |
 | **Garage** | Turn the cab around with the right stick. Tabs for cabs, upgrades, accessories, paint, repair. Shows how a change affects stats before you buy |
-| **Results** | Pay broken down line by line, experience, reputation, retry |
+| **Results** | Pay broken down line by line, experience, reputation, the bonus even if you missed it, retry |
 | **Failed** | Why it happened, in Tick's words. Checkpoint, restart, leave |
 | **Case file** | Line 9 Records, to read or hear |
 | **Bulletins** | Important radio news to replay |
@@ -72,11 +72,15 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 
 ## Words on the screen
 
-First draft, not tested. Every menu, button, goal and warning for Act 1 is in `content/text.csv`, apart from place names, titles and achievements, which are with their own data. The default buttons are in `content/controls.csv`.
+First draft, not tested. Every menu, button, goal and warning for all 18 missions is in `content/text.csv`, apart from place names, titles and achievements, which are with their own data. The default buttons are in `content/controls.csv`.
 
 - `{name}` and other words in brackets are filled in by the game. `{=costs.repaint}` is a number from `tuning.json`, so changing the number changes the words.
-- **Each mission step that you play has a goal.** During an event, the goal before it stays.
-- **Lines marked `tick`** appear on the meter when a job fails. They are read, not spoken. The spoken line for that failure still plays.
+- **`milestone`** is `1` for words that Act 1 needs, and `3` for the full story.
+- **Each mission step that you play has a goal.** During an event, the goal before it stays, unless the event has a goal of its own.
+- **A goal says where, never why.** It does not give away a name, a surprise or a hint that a person is about to say. In the last mission it never leans towards either ending.
+- **A bonus is a surprise the first time.** The results screen names it even if you missed it: "Missed: Not a leaf lost". From then on the mission's job card shows it, as a reason to fly it again. If you fail before the results, it stays a surprise.
+- **Four passengers are kept back** until you have finished their mission: Nobody, Pell, Hask and Varga. Their job card uses `name.….first` instead of the name, and "Nana couldn't say" for the quirk and the help. They are listed in `content/fares.json` under `kept_back_on_first_ride`.
+- **Lines marked `tick`** appear on the meter when a job fails. They are read, not spoken. The spoken line for that failure still plays. Missions 13, 14 and 18 have plainer lines of their own, such as `failed.wrecked.tick.M14`.
 - **`name_before`** in `places.json` keeps a name back. Marguerite's flat is "A flat in Noodle Heights" until mission 8.
 
 ## Prompts

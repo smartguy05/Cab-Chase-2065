@@ -9,7 +9,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 1. **You:** the engine test, step 2.0. Everything in the game waits for it.
 2. **You:** mark the screen text and prompts on their review page.
 3. **You:** read Act 1 aloud, one mission at a sitting.
-4. **Cloud:** the picture lists for Acts 3 and 4. The full plan for these and three other items is in [four later items](four-later-items.md).
+4. **You:** mark the story pictures for Acts 3 and 4 on their review page. The plan for these and three other items is in [four later items](four-later-items.md).
 
 ## Milestone 1: Act 1
 
@@ -40,7 +40,8 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ### Put together and test
 
-- [ ] **You now, Codex in step 3.5:** new spots for the eight [hidden things that sound indoors](four-later-items.md#hidden-things-that-sound-indoors). All are in Act 1's layers, and three can be found in Act 1.
+- [x] **You:** agree new spots for the eight [hidden things that sound indoors](four-later-items.md#hidden-things-that-sound-indoors).
+- [ ] **Codex, in step 3.5:** move each of the eight to its agreed spot as its district is built. Three can be found in Act 1. *Done when a cab can hover beside each one and collect it.*
 - [ ] Phase 3, steps 3.1 to 3.5, and phase 4, checks 4.1 to 4.6.
 - [ ] **You:** settle what only playing can: the three points in [Act 1](../story/missions/act-1.md#still-to-decide-by-playing).
 - [ ] **You:** can a new player finish mission 1 with the prompts on, and mission 4 with them off?
@@ -58,8 +59,9 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 
 ### Words and pictures
 
-- [ ] **Cloud, then you:** [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4, eleven sets. Can start now.
-- [ ] **Cloud:** goals, mission cards, failure words, quirks and favours for missions 5 to 18, the other five lessons, races and allies, in `content/text.csv`. Prompts are already written. Tick's failure lines need gentler versions around missions 13 and 14.
+- [ ] **You:** review the [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4. All eleven sets are written.
+- [x] **Cloud:** goals, mission cards, failure words, passengers, favours, the other five lessons, the race and allies, for missions 5 to 18.
+- [x] **You:** review [those words](../gameplay/screens.md#words-on-the-screen). All agreed, with the changes you asked for made.
 - [ ] **You:** read Acts 2, 3 and 4 aloud. Only Roe's offer has been.
 
 ### World

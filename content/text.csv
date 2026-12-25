@@ -1,404 +1,654 @@
-id,screen,kind,text,note
-goal.M01.to_benny,Goals,goal,Fly to Tramway Cross,
-goal.M01.pickup,Goals,goal,Pick up Benny,
-goal.M01.to_market,Goals,goal,Take Benny to Tangle Market. Stay in the lane,
-goal.M01.stall,Goals,goal,Hover while Benny does business,
-goal.M01.hide,Goals,goal,Lose the police,
-goal.M01.to_flat,Goals,goal,Take Benny home,
-goal.M01.dropoff,Goals,goal,Stop outside Benny's flat,
-goal.M02.to_oriel,Goals,goal,Fly up to the party terrace,
-goal.M02.pickup,Goals,goal,Pick up Madame Oriel,
-goal.M02.cover,Goals,goal,Get past the scanner gate,
-goal.M02.tail,Goals,goal,Keep your distance from the patrol,
-goal.M02.to_marguerite,Goals,goal,Take Madame Oriel down to the Middles,
-goal.M02.dropoff,Goals,goal,Stop outside the flat,Do not name Marguerite. Nobody does until mission 8
-goal.M03.pickup,Goals,goal,Pick up the Twins outside the bank,
-goal.M03.quiet,Goals,goal,Take the Twins to Tangle Market. Look bored,
-goal.M03.chase,Goals,goal,Get to a rubbish chute,
-goal.M03.chute,Goals,goal,Down the chute. Mind the compactor,
-goal.M03.hide,Goals,goal,Lose the police,
-goal.M03.to_club,Goals,goal,Take the Twins to the Paper Tiger,
-goal.M03.dropoff,Goals,goal,Stop at the Paper Tiger,
-goal.M04.pickup,Goals,goal,Pick up Big Lull,
-goal.M04.to_hall,Goals,goal,Take Big Lull to the rehearsal hall. Fly smoothly,
-goal.M04.load,Goals,goal,Hover while he loads the machine,
-goal.M04.chase,Goals,goal,Stay ahead of the police,
-goal.M04.hide,Goals,goal,Lose the police,
-goal.M04.to_shelter,Goals,goal,Take the machine to the shelter,
-goal.M04.dropoff,Goals,goal,Stop at the shelter,
-goal.job.to_pickup,Goals,goal,Pick up {name},
-goal.job.pickup,Goals,goal,"Stop, and let them in",
-goal.job.escape,Goals,goal,Lose the police,
-goal.job.drive,Goals,goal,Take {name} to {place},
-goal.job.drive_cargo,Goals,goal,Take it to {place},
-goal.job.stops,Goals,goal,"Make every stop, in any order: {done} of {total}",
-goal.job.load,Goals,goal,Collect the cargo,
-goal.job.deliver,Goals,goal,Hand it over,
-goal.job.dropoff,Goals,goal,"Stop, and let them out",
-goal.job.be_seen,Goals,goal,Be chased for {seconds} more seconds,
-goal.job.to_area,Goals,goal,Go and be noticed,
-goal.L01.pickup,Goals,goal,Pick up Astrid at the bingo hall,
-goal.L01.watch,Goals,goal,Hover by the chute and watch the compactor,
-goal.L01.chute,Goals,goal,Go down when it opens,
-goal.L01.to_club,Goals,goal,Take Astrid to the Paper Tiger,
-goal.L01.dropoff,Goals,goal,Stop at the Paper Tiger,
-card.M02,Mission cards,text,A lady is leaving a party early. Nana has borrowed you a licence.,
-card.M03,Mission cards,text,The Twins want collecting from a bank. Astrid says there's no hurry.,
-card.M04,Mission cards,text,Big Lull has something heavy to move. He says nobody will be hurt.,
-card.end_of_act,Mission cards,text,That's the end of Act 1. The city's still open. Fly as long as you like.,Only while Acts 2 to 4 are not in the game
-flight.checkpoint,In flight,label,Checkpoint,
-flight.saved,In flight,label,Saved,
-flight.watched,In flight,label,Watched,Heat level 1
-flight.pursuit,In flight,label,Pursuit,Heat level 2
-flight.hunted,In flight,label,Hunted,Heat level 3
-flight.locked_down,In flight,label,Locked down,Heat level 4
-flight.everything,In flight,label,Everything,Heat level 5
-flight.searching,In flight,label,They're looking for you,
-flight.hidden,In flight,label,Hidden,
-flight.escaped,In flight,label,Lost them,
-flight.pull_over,In flight,label,Police: pull over,
-flight.checking,In flight,label,Being checked,
-flight.flagged,In flight,label,Flagged,
-flight.made,In flight,label,They know who it is,
-flight.boxed_in,In flight,label,Boxed in,
-flight.no_road_data,In flight,label,No road data,The GPS is on an unofficial route
-flight.gps_off,In flight,label,GPS off,
-flight.off_duty,In flight,label,Off duty,
-flight.on_duty,In flight,label,For hire,
-flight.no_signal,In flight,label,No signal,Radio out of range
-flight.uses_left,In flight,label,{count} left,
-flight.recharging,In flight,label,Recharging,
-flight.not_while_seen,In flight,label,Not while they can see you,Plate flipper
-flight.new_job,In flight,label,New job,
-flight.floor,In flight,label,Floor {floor},
-flight.speed,In flight,label,{speed} km/h,
-flight.countdown,In flight,label,Starting in {seconds},
-flight.found,In flight,label,"Found: {name}, {done} of {total}",
-flight.shortcut,In flight,label,New shortcut: {name},
-flight.rank_up,In flight,label,Driver rank {rank},
-flight.achievement,In flight,label,Achievement: {name},
-flight.record,In flight,label,Line 9 Record: {name},
-flight.booth_open,In flight,label,Respray booth,
-flight.booth_seen,In flight,text,The booth won't open while the police can see you.,
-flight.booth_used,In flight,text,The booth has already seen you once tonight.,Once per job
-title.continue,Title and saves,button,Continue,
-title.new,Title and saves,button,New game,
-title.load,Title and saves,button,Load,
-title.two,Title and saves,button,Two players,
-title.settings,Title and saves,button,Settings,
-title.quit,Title and saves,button,Quit,
-title.press,Title and saves,label,Press any button,
-title.slot,Title and saves,label,Slot {number},
-title.slot_empty,Title and saves,label,Empty,
-title.slot_line,Title and saves,label,"{mission}, {hours} hours played",
-title.overwrite,Title and saves,text,This slot has a game in it. Start again and lose it?,
-title.overwrite_yes,Title and saves,button,Start again,
-title.overwrite_no,Title and saves,button,Keep it,
-title.quit_ask,Title and saves,text,Quit? Your game was saved {minutes} minutes ago.,
-title.flashing,Title and saves,text,"This game has flashing lights, neon and police sirens. You can soften them in Settings.","Shown once, before the title"
-title.saving,Title and saves,text,"When you see the little meter, the game is saving. Please don't switch off.",Shown once
-title.credits,Title and saves,button,Credits,
-new.title,New game,label,Who's driving?,
-new.look,New game,label,Dell's look,
-new.voice,New game,label,Dell's voice,
-new.hear,New game,button,Hear it,
-new.turn,New game,button,Turn around,
-new.fixed,New game,text,You can't change this later in the same game.,
-new.difficulty,New game,label,How hard?,
-new.start,New game,button,Start,
-difficulty.easy,New game,label,Easy ride,
-difficulty.easy.about,New game,text,The police are slower to notice and quicker to give up. You take less damage.,
-difficulty.standard,New game,label,Standard,
-difficulty.standard.about,New game,text,As it was meant to be.,
-difficulty.hard,New game,label,Hard fare,
-difficulty.hard.about,New game,text,The police notice more and search for longer. Crashes hurt.,
-difficulty.note,New game,text,Change it whenever you like. It doesn't affect your pay or achievements.,
-job.title,Jobs,label,Job offer,
-job.board,Jobs,label,Jobs,
-job.story,Jobs,label,Story,
-job.from,Jobs,label,From,
-job.to,Jobs,label,To,
-job.distance,Jobs,label,Distance,
-job.layers,Jobs,label,Layers,
-job.pay,Jobs,label,Pay,
-job.time,Jobs,label,Time to beat,
-job.police,Jobs,label,Police,
-job.police.quiet,Jobs,label,Not looking,
-job.police.some,Jobs,label,Interested,
-job.police.hot,Jobs,label,Already chasing,
-job.quirk,Jobs,label,Watch out for,
-job.assist,Jobs,label,Can help by,
-job.cargo,Jobs,label,Cargo,
-job.accept,Jobs,button,Take it,
-job.decline,Jobs,button,No thanks,
-job.later,Jobs,button,Save for later,
-job.set_course,Jobs,button,Go there,
-job.sort,Jobs,label,Sort by,
-job.sort_pay,Jobs,button,Pay,
-job.sort_faction,Jobs,button,Faction,
-job.sort_layer,Jobs,button,Layer,
-job.empty,Jobs,text,No jobs just now. Fly around for a bit.,
-job.favour,Jobs,label,Favour,
-job.favour_use,Jobs,button,Use it on this job,
-job.favour_no,Jobs,text,It wouldn't help on this one.,
-job.favour_replace,Jobs,text,You already hold a favour from {name}. This job would replace it.,
-job.new,Jobs,label,New,
-type.getaway,Jobs,text,They're already being chased.,
-type.quiet_ride,Jobs,text,You're only paid if the police never find out who it is.,
-type.errands,Jobs,text,"Several stops, in any order.",
-type.package,Jobs,text,No passenger. Get it there in one piece.,
-type.decoy,Jobs,text,"Get chased on purpose, so that somebody else isn't.",
-type.rush,Jobs,text,Against the clock.,
-cargo.fragile,Jobs,text,Breaks easily. Crashes and drops count for more.,
-cargo.heavy,Jobs,text,You climb slowly and turn wide.,
-cargo.trackable,Jobs,text,"Every so often it tells the police where you are, until its battery dies.",
-quirk.benny,Jobs,text,Screams in a hard drop. Police nearby will hear him.,
-quirk.oriel,Jobs,text,Scanner gates notice her jewels twice as well.,
-assist.oriel,Jobs,text,Throws a jewel. One police unit goes after it.,
-quirk.lindqvist_twins,Jobs,text,"Anders shoots back in a chase. It stops the police, and annoys them.",
-assist.lindqvist_twins,Jobs,text,A smoke bomb. Nobody can see through it for a few seconds.,
-quirk.big_lull,Jobs,text,"Very heavy. You climb slowly, turn wide and push hard.",
-assist.big_lull,Jobs,text,"Shoves one police unit away, if it's close.",
-quirk.posy,Jobs,text,No trouble at all. She can only pay half.,
-favour.posy,Jobs,text,The GPS shows you trucks that would hide you at a gate.,
-map.title,City map,label,City map,
-map.side,City map,label,Side view,
-map.layer_closed,City map,label,Not yet,
-map.marker,City map,button,Set a marker,
-map.marker_clear,City map,button,Clear the marker,
-map.start_here,City map,button,Start here,Rank 12
-map.shortcuts,City map,label,Shortcuts,
-map.hidden,City map,label,Hidden things,
-map.garages,City map,label,Garages,
-map.booths,City map,label,Respray booths,
-map.hiding,City map,label,Hiding places,
-map.stops,City map,label,Passenger stops,
-map.you,City map,label,You,
-garage.title,Garage,label,Last Call Cabs,
-garage.cabs,Garage,button,Cabs,
-garage.upgrades,Garage,button,Upgrades,
-garage.accessories,Garage,button,Accessories,
-garage.paint,Garage,button,Paint,
-garage.repair,Garage,button,Repair,
-garage.leave,Garage,button,Fly,
-garage.bulletins,Garage,button,Bulletins,
-garage.case_file,Garage,button,Case file,
-garage.buy,Garage,button,Buy for {cost},
-garage.buy_ask,Garage,text,Buy the {name} for {cost} marks?,
-garage.yes,Garage,button,Buy it,
-garage.no,Garage,button,Not now,
-garage.undo,Garage,button,Undo,
-garage.poor,Garage,text,You need {cost} more marks.,
-garage.owned,Garage,label,Yours,
-garage.drive,Garage,button,Drive this one,
-garage.fitted,Garage,label,Fitted,
-garage.fit,Garage,button,Fit,
-garage.remove,Garage,button,Take off,
-garage.slots,Garage,label,Slots: {done} of {total},
-garage.slot_buy,Garage,button,Add a slot,
-garage.full,Garage,text,No room. Take something off first.,
-garage.two_buttons,Garage,text,You only have two buttons for these. Take one off first.,
-garage.repair_all,Garage,button,Mend it all for {cost},
-garage.repair_free,Garage,text,"You can't afford it, so Ozzie has patched it up to {=costs.free_patch_to_health}% for nothing.",
-garage.repair_skip,Garage,button,Leave it,
-garage.fine,Garage,text,Not a scratch on it.,
-garage.burned,Garage,text,The police know this cab. Any new paint will clear it.,
-garage.not_yet,Garage,text,Not in the game yet.,"Milestone 1 only, for the four cabs with no model"
-garage.need_reputation,Garage,text,Get to know the {faction} better first.,
-garage.need_mission,Garage,text,Finish more of the story first.,
-garage.need_rank,Garage,text,Reach driver rank {rank} first.,
-garage.good,Garage,label,Good,
-garage.catch,Garage,label,Catch,
-stat.speed,Garage,label,Speed,
-stat.acceleration,Garage,label,Acceleration,
-stat.handling,Garage,label,Handling,
-stat.toughness,Garage,label,Toughness,
-stat.low_profile,Garage,label,Low profile,
-stat.low_profile.about,Garage,text,Higher means the police notice you from less far away.,
-upgrade.engine,Garage,label,Engine,
-upgrade.thrusters,Garage,label,Thrusters,
-upgrade.vanes,Garage,label,Steering vanes,
-upgrade.plating,Garage,label,Hull plating,
-upgrade.muffling,Garage,label,Muffling,
-paint.base,Garage,label,Main colour,
-paint.second,Garage,label,Second colour,
-paint.finish,Garage,label,Finish,
-paint.pattern,Garage,label,Pattern,
-paint.sign,Garage,label,Roof sign,
-paint.glow,Garage,label,Underglow,
-paint.horn,Garage,label,Horn,
-paint.ornament,Garage,label,Dashboard,
-paint.seats,Garage,label,Seat covers,
-paint.slogan,Garage,label,Door slogan,
-results.title,Results,label,Meter,
-results.base,Results,label,Fare,
-results.clean,Results,label,Never recognised,
-results.quick,Results,label,Quick,
-results.unscratched,Results,label,Unscratched,
-results.bonus,Results,label,Bonus,
-results.tip,Results,label,Tip,
-results.repairs,Results,label,Repairs,
-results.total,Results,label,Total,
-results.experience,Results,label,Experience,
-results.reputation,Results,label,Reputation,
-results.next,Results,button,Carry on,
-results.retry,Results,button,Fly it again,
-failed.busted,When it goes wrong,label,Caught,
-failed.busted.tick,When it goes wrong,tick,"We have been stopped. They were in front, behind and very polite.",
-failed.wrecked,When it goes wrong,label,Wrecked,
-failed.wrecked.tick,When it goes wrong,tick,The cab is now several things. I have begun a list.,
-failed.bailed_out,When it goes wrong,label,Your passenger got out,
-failed.bailed_out.tick,When it goes wrong,tick,"The passenger has chosen to walk. I have stopped the meter, out of respect.",
-failed.made,When it goes wrong,label,They saw who it was,
-failed.made.tick,When it goes wrong,tick,"It was to be a quiet ride. It was not, and they have a picture.",
-failed.cargo_lost,When it goes wrong,label,You lost the cargo,
-failed.cargo_lost.tick,When it goes wrong,tick,Cargo collected: one. Cargo remaining: a smell.,
-failed.too_late,When it goes wrong,label,Too late,
-failed.too_late.tick,When it goes wrong,tick,"We are late. I have checked with a second clock, and it was worse.",
-failed.chute_missed,When it goes wrong,label,You missed the chute,
-failed.chute_missed.tick,When it goes wrong,tick,That is every chute we were offered. I kept count.,
-failed.checkpoint,When it goes wrong,button,From the checkpoint,
-failed.restart,When it goes wrong,button,From the start,
-failed.leave,When it goes wrong,button,Leave it for now,
-failed.fine,When it goes wrong,label,Fine: {cost},
-failed.bill,When it goes wrong,label,Repairs: {cost},
-pause.title,Pause,label,Paused,
-pause.resume,Pause,button,Carry on,
-pause.map,Pause,button,Map,
-pause.jobs,Pause,button,Jobs,
-pause.restart,Pause,button,Start the job again,
-pause.help,Pause,button,How to fly,
-pause.settings,Pause,button,Settings,
-pause.leave,Pause,button,Leave the job,
-pause.leave_ask,Pause,text,"Leave this job? You won't be paid, and you can take it again later.",
-pause.quit,Pause,button,Save and quit,
-pause.goal,Pause,label,Now,
-pause.controller,Pause,text,"The controller has gone. Plug it back in, or press a key.",
-progress.rank,Progress and case file,label,Driver rank,
-progress.next,Progress and case file,label,{count} to the next rank,
-progress.achievements,Progress and case file,label,Achievements,
-progress.sets,Progress and case file,label,Hidden things,
-progress.factions,Progress and case file,label,Who knows you,
-progress.lessons,Progress and case file,label,Lessons,
-case.title,Progress and case file,label,Line 9 Records,
-case.empty,Progress and case file,text,Nothing yet.,
-case.found,Progress and case file,label,{done} of {total} found,
-bulletins.title,Progress and case file,label,Bulletins,
-bulletins.play,Progress and case file,button,Hear it again,
-bulletins.empty,Progress and case file,text,No news yet.,
-stills.skip,Progress and case file,button,Hold to skip,
-lesson.ready,Progress and case file,text,{name} has something to show you: {title}. It takes about three minutes.,
-lesson.start,Progress and case file,button,Go,
-lesson.done,Progress and case file,label,Lesson learned,
-set.controls,Settings,button,Controls,
-set.picture,Settings,button,Picture,
-set.sound,Settings,button,Sound,
-set.words,Settings,button,Language and subtitles,
-set.comfort,Settings,button,Comfort,
-set.help,Settings,button,Flying help,
-set.gps,Settings,button,GPS,
-set.difficulty,Settings,button,Difficulty,
-set.on,Settings,label,On,
-set.off,Settings,label,Off,
-set.full,Settings,label,Full,
-set.light,Settings,label,Light,
-set.faint,Settings,label,Faint,
-set.reset,Settings,button,Put it all back,
-set.reset_ask,Settings,text,Put every setting on this page back to how it was at first?,
-set.keep_ask,Settings,text,Keep these picture settings? They go back in {seconds} seconds.,
-set.keep,Settings,button,Keep them,
-set.remap,Settings,button,Change buttons,
-set.remap_press,Settings,text,Press the button you want for: {name},
-set.remap_clash,Settings,text,That button already does this: {name}. Swap them?,
-set.remap_swap,Settings,button,Swap,
-set.invert,Settings,label,Turn climb and dive upside down,
-set.toggle,Settings,label,Tap instead of hold,
-set.vibration,Settings,label,Controller rumble,
-set.preset,Settings,label,Overall quality,
-set.resolution,Settings,label,Resolution,
-set.frame_limit,Settings,label,Frame limit,
-set.fullscreen,Settings,label,Full screen,
-set.brightness,Settings,label,Brightness,
-set.display_scale,Settings,label,Size of the display,
-set.display_parts,Settings,label,Choose what is shown,
-set.prompts,Settings,label,Show how to do things,
-set.volume_all,Settings,label,Everything,
-set.volume_voice,Settings,label,Voices,
-set.volume_music,Settings,label,Music,
-set.volume_radio,Settings,label,Radio,
-set.volume_effects,Settings,label,Effects,
-set.volume_gps,Settings,label,GPS voice,
-set.language,Settings,label,Language,
-set.subtitles,Settings,label,Subtitles,
-set.subtitle_names,Settings,label,Show who is speaking,
-set.subtitle_size,Settings,label,Subtitle size,
-set.subtitle_back,Settings,label,Dark strip behind subtitles,
-set.colours,Settings,label,Colour-blind colours,
-set.flashing,Settings,label,Softer flashing lights,
-set.shake,Settings,label,Camera shake,
-set.lean,Settings,label,Camera lean,
-set.view_width,Settings,label,Keep the view one width,
-set.dot,Settings,label,Steady dot in the middle,
-set.self_level,Settings,label,Level out by itself,
-set.wall_glide,Settings,label,Slide along walls,
-set.lane_assist,Settings,label,Hold the lane,
-set.tuck,Settings,label,Tip through narrow gaps,
-set.catch,Settings,label,Steady after a hit,
-set.collision,Settings,label,Crash warning,
-set.gps_voice,Settings,label,Voice,
-set.gps_line,Settings,label,Line in the air,
-set.gps_map,Settings,label,Size of the small map,
-problem.save,Problems,text,The game couldn't save. Is the disk full? Your last save is safe.,
-problem.load,Problems,text,"This save won't open. We've kept it, and gone back to the one before.",
-problem.newer,Problems,text,This save is from a newer version of the game. Update to open it.,
-problem.pack,Problems,text,"{name} was left out, because part of it is broken. The rest is fine.",
-problem.look,Problems,text,"The look you chose isn't here any more, so you have the first one for now.",
-common.back,Problems,button,Back,
-common.ok,Problems,button,OK,
-common.yes,Problems,button,Yes,
-common.no,Problems,button,No,
-common.locked,Problems,label,Locked,
-common.marks,Problems,label,{count} marks,
-accessory.kickstart_coil.good,Accessories,text,Acceleration +2,
-accessory.kickstart_coil.catch,Accessories,text,Speed −1,
-accessory.long_burn_tank.good,Accessories,text,Boost lasts 50% longer (3 s becomes 4.5 s),
-accessory.long_burn_tank.catch,Accessories,text,Refill takes 3 seconds longer,
-accessory.quick_charge_cell.good,Accessories,text,"Boost refills in 6 seconds, not 10",
-accessory.quick_charge_cell.catch,Accessories,text,Boost is 0.5 seconds shorter,
-accessory.grip_fins.good,Accessories,text,Drifts are tighter and keep speed,
-accessory.grip_fins.catch,Accessories,text,Speed −1,
-accessory.shock_cradle.good,Accessories,text,Passengers and cargo feel 50% less shaking,
-accessory.shock_cradle.catch,Accessories,text,Handling −1,
-accessory.scanner_lead.good,Accessories,text,ID from gates and drones −30%,
-accessory.scanner_lead.catch,Accessories,text,Acceleration −1,
-accessory.police_radio.good,Accessories,text,Shows units and roadblocks on the map,
-accessory.police_radio.catch,Accessories,text,Emits a signal: drones find you faster,
-accessory.lift_stabiliser.good,Accessories,text,Dead zones barely affect you,
-accessory.lift_stabiliser.catch,Accessories,text,Boost is 0.5 seconds shorter,
-accessory.plate_flipper.good,Accessories,text,"−40 ID, once per job",
-accessory.plate_flipper.catch,Accessories,text,Only works when unseen,
-accessory.smoke_pot.good,Accessories,text,"Blocks sight behind you for 4 seconds, two uses",
-accessory.smoke_pot.catch,Accessories,text,+10 Heat if witnessed,
-accessory.decoy_sign.good,Accessories,text,"Launches a fake cab for police to chase, one use",
-accessory.decoy_sign.catch,Accessories,text,Your roof light is gone: cab ranks no longer hide you,
-accessory.grapple_line.good,Accessories,text,Swing around a corner or hang from a hauler,
-accessory.grapple_line.catch,Accessories,text,Missing costs you speed,
-accessory.pulse_horn.good,Accessories,text,"Stalls nearby vehicles for 2 seconds, two uses",
-accessory.pulse_horn.catch,Accessories,text,"Stalls civilians too, +15 Heat if witnessed",
-accessory.ejector_cushion.good,Accessories,text,"Bounces you free when boxed in, one use",
-accessory.ejector_cushion.catch,Accessories,text,Costs 15% of the cab's health,
-accessory.ghost_lights.good,Accessories,text,"Drones see an ordinary vehicle for 6 seconds, two uses",
-accessory.ghost_lights.catch,Accessories,text,Ends at once if you boost,
-accessory.wall_clamp.good,Accessories,text,"Park on any wall or the side of a hauler, engine off",
-accessory.wall_clamp.catch,Accessories,text,Takes 2 seconds to let go,
-accessory.echo_map.good,Accessories,text,"Outlines nearby alleys, openings and ledges",
-accessory.echo_map.catch,Accessories,text,Boost refill takes 3 seconds longer,
-accessory.second_wind.good,Accessories,text,"Refills boost instantly, one use",
-accessory.second_wind.catch,Accessories,text,Costs 10% of the cab's health,
-cab.hackney.special,Cabs,text,Cameras add 25% less ID,
-cab.wasp.special,Cabs,text,Fits through slots no other cab can,
-cab.brick.special,Cabs,text,Can smash through light barriers,
-cab.longboat.special,Cabs,text,Not treated as suspicious in the Halo. Carries extra passengers,
-cab.comet.special,Cabs,text,Boost lasts 1 second longer,
-cab.plumbers_special.special,Cabs,text,"Patrols ignore it until Heat 20, and the siren clears traffic",
-cab.niner.special,Cabs,text,Rides tram lines at full speed without counting as leaving a lane,
+id,screen,kind,text,note,milestone
+goal.M01.to_benny,Goals,goal,Fly to Tramway Cross,,1
+goal.M01.pickup,Goals,goal,Pick up Benny,,1
+goal.M01.to_market,Goals,goal,Take Benny to Tangle Market. Stay in the lane,,1
+goal.M01.stall,Goals,goal,Hover while Benny does business,,1
+goal.M01.hide,Goals,goal,Lose the police,,1
+goal.M01.to_flat,Goals,goal,Take Benny home,,1
+goal.M01.dropoff,Goals,goal,Stop outside Benny's flat,,1
+goal.M02.to_oriel,Goals,goal,Fly up to the party terrace,,1
+goal.M02.pickup,Goals,goal,Pick up Madame Oriel,,1
+goal.M02.cover,Goals,goal,Get past the scanner gate,,1
+goal.M02.tail,Goals,goal,Keep your distance from the patrol,,1
+goal.M02.to_marguerite,Goals,goal,Take Madame Oriel down to the Middles,,1
+goal.M02.dropoff,Goals,goal,Stop outside the flat,Do not name Marguerite. Nobody does until mission 8,1
+goal.M03.pickup,Goals,goal,Pick up the Twins outside the bank,,1
+goal.M03.quiet,Goals,goal,Take the Twins to Tangle Market. Look bored,,1
+goal.M03.chase,Goals,goal,Get to a rubbish chute,,1
+goal.M03.chute,Goals,goal,Down the chute. Mind the compactor,,1
+goal.M03.hide,Goals,goal,Lose the police,,1
+goal.M03.to_club,Goals,goal,Take the Twins to the Paper Tiger,,1
+goal.M03.dropoff,Goals,goal,Stop at the Paper Tiger,,1
+goal.M04.pickup,Goals,goal,Pick up Big Lull,,1
+goal.M04.to_hall,Goals,goal,Take Big Lull to the rehearsal hall. Fly smoothly,,1
+goal.M04.load,Goals,goal,Hover while he loads the machine,,1
+goal.M04.chase,Goals,goal,Stay ahead of the police,,1
+goal.M04.hide,Goals,goal,Lose the police,,1
+goal.M04.to_shelter,Goals,goal,Take the machine to the shelter,,1
+goal.M04.dropoff,Goals,goal,Stop at the shelter,,1
+goal.job.to_pickup,Goals,goal,Pick up {name},,1
+goal.job.pickup,Goals,goal,"Stop, and let them in",,1
+goal.job.escape,Goals,goal,Lose the police,,1
+goal.job.drive,Goals,goal,Take {name} to {place},,1
+goal.job.drive_cargo,Goals,goal,Take it to {place},,1
+goal.job.stops,Goals,goal,"Make every stop, in any order: {done} of {total}",,1
+goal.job.load,Goals,goal,Collect the cargo,,1
+goal.job.deliver,Goals,goal,Hand it over,,1
+goal.job.dropoff,Goals,goal,"Stop, and let them out",,1
+goal.job.be_seen,Goals,goal,Be chased for {seconds} more seconds,,1
+goal.job.to_area,Goals,goal,Go and be noticed,,1
+goal.L01.pickup,Goals,goal,Pick up Astrid at the bingo hall,,1
+goal.L01.watch,Goals,goal,Hover by the chute and watch the compactor,,1
+goal.L01.chute,Goals,goal,Go down when it opens,,1
+goal.L01.to_club,Goals,goal,Take Astrid to the Paper Tiger,,1
+goal.L01.dropoff,Goals,goal,Stop at the Paper Tiger,,1
+goal.M05.pickup,Goals,goal,Pick up Sixpence from the toy stall,,3
+goal.M05.to_vault,Goals,goal,Take Sixpence to the Ledger Row vault,,3
+goal.M05.vault,Goals,goal,Hover while Sixpence climbs in,,3
+goal.M05.chase,Goals,goal,Lose the police,,3
+goal.M05.to_cafe,Goals,goal,Take Sixpence to the Corner cafe,,3
+goal.M05.dropoff,Goals,goal,Stop at the Corner cafe,,3
+goal.M06.pickup,Goals,goal,Pick up Father Grin,,3
+goal.M06.check_1,Goals,goal,Stop at the police check,,3
+goal.M06.help_1,Goals,goal,"Hover and start the waiter's cart, if you like",,3
+goal.M06.to_door,Goals,goal,Go to the Ledger Row service door,,3
+goal.M06.stranger,Goals,goal,Hover by the service door,,3
+goal.M06.help_2,Goals,goal,"Hover and let the man climb over, if you like",,3
+goal.M06.check_2,Goals,goal,Get past the police check,,3
+goal.M06.to_ledge,Goals,goal,Take them both to the Billboard ledge,,3
+goal.M06.dropoff,Goals,goal,Stop at the Billboard ledge,,3
+goal.M06.plate_posted,Goals,goal,"Post the plate through the staff door in the Gorge, if you like","Shown on the map after the mission, until mission 16",3
+goal.M07.pickup,Goals,goal,Pick up Dr. Sorrel and her crate,,3
+goal.M07.to_shelter,Goals,goal,Take the crate to the shelter. Gently,,3
+goal.M07.shelter,Goals,goal,Hover while they take half of it in,,3
+goal.M07.down,Goals,goal,Get down to the Sump,,3
+goal.M07.beams,Goals,goal,Follow Old Street. Stay out of the beams,,3
+goal.M07.to_clinic,Goals,goal,Take the crate to the Lowtide clinic,,3
+goal.M07.unload,Goals,goal,"Land, and let them unload",,3
+goal.M07.dropoff,Goals,goal,Stay where you are,,3
+goal.M08.pickup,Goals,goal,Pick up Marguerite,,3
+goal.M08.errands,Goals,goal,"Take Marguerite on her errands, in any order: {done} of {total}",,3
+goal.M08.window,Goals,goal,Keep flying. Nice and steady,Varga is alongside. It must not sound like a chase,3
+goal.M08.hide,Goals,goal,Lose the police,,3
+goal.M08.to_memorial,Goals,goal,Take Marguerite to the Line 9 memorial,,3
+goal.M08.wreath,Goals,goal,Stop at the memorial,,3
+goal.M08.to_flat,Goals,goal,Take Marguerite home,,3
+goal.M08.dropoff,Goals,goal,Stop outside her flat,,3
+goal.M09.pickup,Goals,goal,Pick up Benny,,3
+goal.M09.to_line,Goals,goal,Get to the starting line,,3
+goal.M09.race,Goals,goal,Beat Sergeant Tolliver to the Sunken Station,,3
+goal.M09.hide,Goals,goal,Lose the drones,,3
+goal.M09.to_dock,Goals,goal,Take Benny to the Lowtide dock,,3
+goal.M09.dropoff,Goals,goal,Stop at the dock,,3
+goal.M10.pickup,Goals,goal,Pick up Wren,,3
+goal.M10.practice,Goals,goal,"Fly slowly and gently, so that Wren can work",,3
+goal.M10.to_roof,Goals,goal,Get to Ascendant's roof,,3
+goal.M10.plug_in,Goals,goal,Hover while she plugs in,,3
+goal.M10.work_1,Goals,goal,Stay near the roof. Slow and gentle,,3
+goal.M10.work_2,Goals,goal,Stay near the roof. Slow and gentle,,3
+goal.M10.hide,Goals,goal,Lose the police,,3
+goal.M10.to_door,Goals,goal,Take Wren to the Ledger Row service door,,3
+goal.M10.dropoff,Goals,goal,Stop at the service door,,3
+goal.M11.pickup,Goals,goal,Pick up your passenger,,3
+goal.M11.to_lobby,Goals,goal,Take the banker to Ascendant's front door,,3
+goal.M11.lobby,Goals,goal,Wait outside,,3
+goal.M11.change_1,Goals,goal,Take the teacher to the bank,,3
+goal.M11.to_florist,Goals,goal,Take them to the florist,,3
+goal.M11.florist,Goals,goal,Wait outside the florist's,,3
+goal.M11.to_clinic,Goals,goal,Take them to Dr. Sorrel's clinic,"An event, but the destination changes, so it has a goal",3
+goal.M11.hide,Goals,goal,Lose the police,,3
+goal.M11.change_2,Goals,goal,Take them wherever they say,,3
+goal.M11.to_plaza,Goals,goal,Take them to the noodle plaza,,3
+goal.M11.dropoff,Goals,goal,Stop at the noodle plaza,,3
+goal.M12.pickup,Goals,goal,Pick up the man in the hood,,3
+goal.M12.to_gate,Goals,goal,Get past the scanner gate,,3
+goal.M12.gate_nine,Goals,goal,Get through Gate Nine,,3
+goal.M12.to_house,Goals,goal,Take Pell home to pack,,3
+goal.M12.house,Goals,goal,Stop at the house,,3
+goal.M12.bins,Goals,goal,"Wait round the back, in the staff bay",,3
+goal.M12.to_dome,Goals,goal,Take Pell to the Aviary,,3
+goal.M12.the_bird,Goals,goal,Hover by the Aviary,,3
+goal.M12.hide,Goals,goal,Lose the police,,3
+goal.M12.to_chapel,Goals,goal,Take Pell to the Chapel of Calm,,3
+goal.M12.dropoff,Goals,goal,Stop at the chapel,,3
+goal.M13.slant,Goals,goal,Take as many as will fit,,3
+goal.M13.run_1,Goals,goal,Get them to the shelter,,3
+goal.M13.shelter_1,Goals,goal,Hover while they get out,,3
+goal.M13.to_club,Goals,goal,Get to the Paper Tiger,,3
+goal.M13.club,Goals,goal,Take as many as will fit,,3
+goal.M13.run_2,Goals,goal,Get them to the shelter,,3
+goal.M13.shelter_2,Goals,goal,Hover while they get out,,3
+goal.M13.to_hall,Goals,goal,Get to the rehearsal hall,Never mention the singing here. The player should notice it,3
+goal.M13.hall,Goals,goal,Take as many as will fit,,3
+goal.M13.run_3,Goals,goal,Get them to the shelter,,3
+goal.M13.last_landing,Goals,goal,Hover while they get out,,3
+goal.M13.varga,Goals,goal,Stay where you are,,3
+goal.M13.dropoff,Goals,goal,Stay where you are,,3
+goal.M14.pickup,Goals,goal,Let Nana in,,3
+goal.M14.stairs,Goals,goal,Fly with the painted cabs,,3
+goal.M14.hide,Goals,goal,Lose the police,,3
+goal.M14.to_memorial,Goals,goal,Take Nana to the memorial,,3
+goal.M14.confession,Goals,goal,Stop at the memorial,,3
+goal.M14.to_dock,Goals,goal,Take Nana down to the dock,,3
+goal.M14.dropoff,Goals,goal,Stop at the dock,,3
+goal.M15.to_hideout,Goals,goal,Get to him before they do,,3
+goal.M15.pickup,Goals,goal,Pick up Tobias Hask,,3
+goal.M15.hide,Goals,goal,Lose the drones,,3
+goal.M15.to_slant,Goals,goal,Take Hask to the Refuge in the Slant,,3
+goal.M15.dropoff,Goals,goal,Stop at the Refuge,,3
+goal.M16.pickup,Goals,goal,Pick up Inspector Varga,,3
+goal.M16.hide,Goals,goal,Lose the police. Go a way you've never been,,3
+goal.M16.to_slant,Goals,goal,Take Varga to the Refuge in the Slant,,3
+goal.M16.statement,Goals,goal,Stop at the Refuge,,3
+goal.M16.hide_2,Goals,goal,Lose the police,,3
+goal.M16.to_memorial,Goals,goal,Take Varga to the memorial,,3
+goal.M16.dropoff,Goals,goal,Stop at the memorial,,3
+goal.M17.allies,Goals,goal,Choose three people to ask,,3
+goal.M17.pickup,Goals,goal,Pick up {name},,3
+goal.M17.the_blank,Goals,goal,Take {name} to the Blank,,3
+goal.M17.second,Goals,goal,Pick up {name},,3
+goal.M17.the_vault,Goals,goal,Take {name} to the Ledger Row vault,,3
+goal.M17.third,Goals,goal,Pick up {name},,3
+goal.M17.the_lobby,Goals,goal,Take {name} to Ascendant's front door,,3
+goal.M17.hide,Goals,goal,Lose the police,,3
+goal.M17.the_queue,Goals,goal,Pick up Pell at the visitor cab rank,,3
+goal.M17.gate_nine,Goals,goal,Get through Gate Nine,,3
+goal.M17.dropoff,Goals,goal,Take Pell home,,3
+goal.M18.pickup,Goals,goal,Pick up Hask,,3
+goal.M18.to_door,Goals,goal,Get to the door on Old Street,,3
+goal.M18.the_door,Goals,goal,Hover by the door,,3
+goal.M18.shade,Goals,goal,Go up,,3
+goal.M18.kitchen,Goals,goal,Go up,,3
+goal.M18.lamps,Goals,goal,Follow the lamps to the memorial,,3
+goal.M18.gantry,Goals,goal,Get to the signal gantry,,3
+goal.M18.back_in,Goals,goal,Get back into the shaft,,3
+goal.M18.glassline,Goals,goal,Go up,,3
+goal.M18.top,Goals,goal,Go up,,3
+goal.M18.choice,Goals,goal,"Go to the council hall, or to the terrace","Both named, neither first in importance. Nothing here may lean either way",3
+goal.M18.the_hall,Goals,goal,Take Hask to the council hall,,3
+goal.M18.the_terrace,Goals,goal,Stop at the terrace,,3
+goal.M18.down,Goals,goal,Take Hask back down,,3
+goal.M18.dropoff,Goals,goal,Stop at the memorial,,3
+goal.M18.tram,Goals,goal,The tram flies itself. You have the brakes,The ride after the quiet ending,3
+goal.L02.pickup,Goals,goal,Pick up Sixpence at Tangle Market,,3
+goal.L02.doors,Goals,goal,Fly up close to the freight lift,,3
+goal.L02.ride,Goals,goal,"Get in, and ride down to the Shade",,3
+goal.L02.dropoff,Goals,goal,Stop at the rehearsal hall door,,3
+goal.L03.pickup,Goals,goal,Pick up Dr. Sorrel at her clinic,,3
+goal.L03.to_top,Goals,goal,Get to the top of the Overflow,,3
+goal.L03.water,Goals,goal,"Go down the waterfall, and slow down before the pool",,3
+goal.L03.to_clinic,Goals,goal,Take Dr. Sorrel to the Lowtide clinic,,3
+goal.L03.dropoff,Goals,goal,Stop at the clinic,,3
+goal.L04.pickup,Goals,goal,Pick up Ozzie at the Chapel gate,,3
+goal.L04.edge,Goals,goal,Hover at the top of the Drop,,3
+goal.L04.falling,Goals,goal,"Go down the Drop, all the way",,3
+goal.L04.to_dock,Goals,goal,Take Ozzie to the Lowtide dock,,3
+goal.L04.dropoff,Goals,goal,Stop at the dock,,3
+goal.L05.pickup,Goals,goal,Pick up Father Grin at the chapel,,3
+goal.L05.practice,Goals,goal,"Hover by the ramp, and practise",,3
+goal.L05.gate,Goals,goal,Stop at Gate Nine,,3
+goal.L05.dropoff,Goals,goal,Stop at the staff bay,,3
+goal.L06.pickup,Goals,goal,Pick up Hask at the Lowtide clinic,,3
+goal.L06.to_door,Goals,goal,Get to the door on Old Street,,3
+goal.L06.shaft,Goals,goal,Go all the way up,,3
+goal.L06.dropoff,Goals,goal,Stop at the top,,3
+card.M02,Mission cards,text,A lady is leaving a party early. Nana has borrowed you a licence.,,1
+card.M03,Mission cards,text,The Twins want collecting from a bank. Astrid says there's no hurry.,,1
+card.M04,Mission cards,text,Big Lull has something heavy to move. He says nobody will be hurt.,,1
+card.end_of_act,Mission cards,text,That's the end of Act 1. The city's still open. Fly as long as you like.,Only while Acts 2 to 4 are not in the game,1
+card.M05,Mission cards,text,Your fare's on a toy stall in Tangle Market. It has a price tag on.,,3
+card.M06,Mission cards,text,Father Grin is leaving the Chapel of Calm. The collection's leaving with him.,,3
+card.M07,Mission cards,text,"A crate of medicine for the bottom of the city. Whatever you do, don't shake it.",,3
+card.M08,Mission cards,text,An old lady has three errands to run. Nana says to mind your manners.,,3
+card.M09,Mission cards,text,Benny's taking bets on whether you're real. He'd like you to turn up.,,3
+card.M10,Mission cards,text,Wren needs somebody who can fly slowly. It's harder than it sounds.,,3
+card.M11,Mission cards,text,A fare from the Corner cafe. The name on the form has been crossed out four times.,They offer the police four names if they are caught,3
+card.M12,Mission cards,text,The man in the borrowed hood wants you again. He's going up to the Halo.,He has no name until he gets in,3
+card.M13,Mission cards,text,Blankets for the Slant. There's no fare in it. Nana says go anyway.,,3
+card.M14,Mission cards,text,Nana wants a cab. She's never asked for one before.,,3
+card.M15,Mission cards,text,"Dr. Sorrel has come down to the dock. She needs you, and she's in a hurry.",Does not say who for,3
+card.M16,Mission cards,text,The lamp-radio's ringing at the dock. Nana hasn't answered it yet.,Does not say who is calling,3
+card.M17,Mission cards,text,"There's a big table at the Chapel of Calm, and a chair for you.",,3
+card.M18,Mission cards,text,"Hask's at the dock, with one tomato. He'd like to go up.","card.M18.small goes underneath, in small text",3
+card.M18.small,Mission cards,text,Last mission. Records found: {records_found} of {records_total},Small text under the card. See D95,3
+flight.checkpoint,In flight,label,Checkpoint,,1
+flight.saved,In flight,label,Saved,,1
+flight.watched,In flight,label,Watched,Heat level 1,1
+flight.pursuit,In flight,label,Pursuit,Heat level 2,1
+flight.hunted,In flight,label,Hunted,Heat level 3,1
+flight.locked_down,In flight,label,Locked down,Heat level 4,1
+flight.everything,In flight,label,Everything,Heat level 5,1
+flight.searching,In flight,label,They're looking for you,,1
+flight.hidden,In flight,label,Hidden,,1
+flight.escaped,In flight,label,Lost them,,1
+flight.pull_over,In flight,label,Police: pull over,,1
+flight.checking,In flight,label,Being checked,,1
+flight.flagged,In flight,label,Flagged,,1
+flight.made,In flight,label,They know who it is,,1
+flight.boxed_in,In flight,label,Boxed in,,1
+flight.no_road_data,In flight,label,No road data,The GPS is on an unofficial route,1
+flight.gps_off,In flight,label,GPS off,,1
+flight.off_duty,In flight,label,Off duty,,1
+flight.on_duty,In flight,label,For hire,,1
+flight.no_signal,In flight,label,No signal,Radio out of range,1
+flight.uses_left,In flight,label,{count} left,,1
+flight.recharging,In flight,label,Recharging,,1
+flight.not_while_seen,In flight,label,Not while they can see you,Plate flipper,1
+flight.new_job,In flight,label,New job,,1
+flight.floor,In flight,label,Floor {floor},,1
+flight.speed,In flight,label,{speed} km/h,,1
+flight.countdown,In flight,label,Starting in {seconds},,1
+flight.found,In flight,label,"Found: {name}, {done} of {total}",,1
+flight.shortcut,In flight,label,New shortcut: {name},,1
+flight.rank_up,In flight,label,Driver rank {rank},,1
+flight.achievement,In flight,label,Achievement: {name},,1
+flight.record,In flight,label,Line 9 Record: {name},,1
+flight.booth_open,In flight,label,Respray booth,,1
+flight.booth_seen,In flight,text,The booth won't open while the police can see you.,,1
+flight.booth_used,In flight,text,The booth has already seen you once tonight.,Once per job,1
+flight.shake,In flight,label,Shake,The meter in mission 7,3
+flight.stuck_on,In flight,label,Stuck to the cab: {count},,3
+flight.work,In flight,label,Work done,The bar in mission 10,3
+flight.work_paused,In flight,label,"Slower, and gentler",When that bar has stopped,3
+flight.lap,In flight,label,Round {number} of {total},A round is two laps and a fall,3
+flight.ahead,In flight,label,{seconds} seconds ahead,,3
+flight.behind,In flight,label,{seconds} seconds behind,,3
+flight.race_won,In flight,label,You won,,3
+flight.holds,In flight,label,Can hold for {time},"Mission 13. Beside the place, on the map and the GPS. Minutes and seconds, with a zero: 3:02",3
+flight.foreman_busy,In flight,label,The Foreman is busy,Missions 16 and 18,3
+flight.layer_open,In flight,label,Now open: {name},,3
+title.continue,Title and saves,button,Continue,,1
+title.new,Title and saves,button,New game,,1
+title.load,Title and saves,button,Load,,1
+title.two,Title and saves,button,Two players,,1
+title.settings,Title and saves,button,Settings,,1
+title.quit,Title and saves,button,Quit,,1
+title.press,Title and saves,label,Press any button,,1
+title.slot,Title and saves,label,Slot {number},,1
+title.slot_empty,Title and saves,label,Empty,,1
+title.slot_line,Title and saves,label,"{mission}, {hours} hours played",,1
+title.overwrite,Title and saves,text,This slot has a game in it. Start again and lose it?,,1
+title.overwrite_yes,Title and saves,button,Start again,,1
+title.overwrite_no,Title and saves,button,Keep it,,1
+title.quit_ask,Title and saves,text,Quit? Your game was saved {minutes} minutes ago.,,1
+title.flashing,Title and saves,text,"This game has flashing lights, neon and police sirens. You can soften them in Settings.","Shown once, before the title",1
+title.saving,Title and saves,text,"When you see the little meter, the game is saving. Please don't switch off.",Shown once,1
+title.credits,Title and saves,button,Credits,,1
+ending.other,Title and saves,button,Choose the other way,Only after the credits have ended,3
+ending.other.about,Title and saves,text,"Go back to the top of the shaft, and choose again.",Only after the credits have ended,3
+new.title,New game,label,Who's driving?,,1
+new.look,New game,label,Dell's look,,1
+new.voice,New game,label,Dell's voice,,1
+new.hear,New game,button,Hear it,,1
+new.turn,New game,button,Turn around,,1
+new.fixed,New game,text,You can't change this later in the same game.,,1
+new.difficulty,New game,label,How hard?,,1
+new.start,New game,button,Start,,1
+difficulty.easy,New game,label,Easy ride,,1
+difficulty.easy.about,New game,text,The police are slower to notice and quicker to give up. You take less damage.,,1
+difficulty.standard,New game,label,Standard,,1
+difficulty.standard.about,New game,text,As it was meant to be.,,1
+difficulty.hard,New game,label,Hard fare,,1
+difficulty.hard.about,New game,text,The police notice more and search for longer. Crashes hurt.,,1
+difficulty.note,New game,text,Change it whenever you like. It doesn't affect your pay or achievements.,,1
+job.title,Jobs,label,Job offer,,1
+job.board,Jobs,label,Jobs,,1
+job.story,Jobs,label,Story,,1
+job.from,Jobs,label,From,,1
+job.to,Jobs,label,To,,1
+job.distance,Jobs,label,Distance,,1
+job.layers,Jobs,label,Layers,,1
+job.pay,Jobs,label,Pay,,1
+job.time,Jobs,label,Time to beat,,1
+job.police,Jobs,label,Police,,1
+job.police.quiet,Jobs,label,Not looking,,1
+job.police.some,Jobs,label,Interested,,1
+job.police.hot,Jobs,label,Already chasing,,1
+job.quirk,Jobs,label,Watch out for,,1
+job.assist,Jobs,label,Can help by,,1
+job.cargo,Jobs,label,Cargo,,1
+job.accept,Jobs,button,Take it,,1
+job.decline,Jobs,button,No thanks,,1
+job.later,Jobs,button,Save for later,,1
+job.set_course,Jobs,button,Go there,,1
+job.sort,Jobs,label,Sort by,,1
+job.sort_pay,Jobs,button,Pay,,1
+job.sort_faction,Jobs,button,Faction,,1
+job.sort_layer,Jobs,button,Layer,,1
+job.empty,Jobs,text,No jobs just now. Fly around for a bit.,,1
+job.favour,Jobs,label,Favour,,1
+job.favour_use,Jobs,button,Use it on this job,,1
+job.favour_no,Jobs,text,It wouldn't help on this one.,,1
+job.favour_replace,Jobs,text,You already hold a favour from {name}. This job would replace it.,,1
+job.new,Jobs,label,New,,1
+type.getaway,Jobs,text,They're already being chased.,,1
+type.quiet_ride,Jobs,text,You're only paid if the police never find out who it is.,,1
+type.errands,Jobs,text,"Several stops, in any order.",,1
+type.package,Jobs,text,No passenger. Get it there in one piece.,,1
+type.decoy,Jobs,text,"Get chased on purpose, so that somebody else isn't.",,1
+type.rush,Jobs,text,Against the clock.,,1
+cargo.fragile,Jobs,text,Breaks easily. Crashes and drops count for more.,,1
+cargo.heavy,Jobs,text,You climb slowly and turn wide.,,1
+cargo.trackable,Jobs,text,"Every so often it tells the police where you are, until its battery dies.",,1
+quirk.benny,Jobs,text,Screams in a hard drop. Police nearby will hear him.,,1
+quirk.oriel,Jobs,text,Scanner gates notice her jewels twice as well.,,1
+assist.oriel,Jobs,text,Throws a jewel. One police unit goes after it.,,1
+quirk.lindqvist_twins,Jobs,text,"Anders shoots back in a chase. It stops the police, and annoys them.",,1
+assist.lindqvist_twins,Jobs,text,A smoke bomb. Nobody can see through it for a few seconds.,,1
+quirk.big_lull,Jobs,text,"Very heavy. You climb slowly, turn wide and push hard.",,1
+assist.big_lull,Jobs,text,"Shoves one police unit away, if it's close.",,1
+quirk.posy,Jobs,text,No trouble at all. She can only pay half.,,1
+favour.posy,Jobs,text,The GPS shows you trucks that would hide you at a gate.,,1
+quirk.sixpence,Jobs,text,Magnetic. Loose metal sticks to the cab and slows you. Drift to shake it off.,,3
+assist.sixpence,Jobs,text,"Opens one locked shutter, if it's close.",,3
+quirk.father_grin,Jobs,text,Wants to stop for people in trouble. He'll sulk if you don't.,,3
+assist.father_grin,Jobs,text,Talks you through one police check. Nobody asks who else is aboard.,,3
+quirk.dr_sorrel,Jobs,text,"Her cargo hates being shaken. If the meter fills, it explodes.",,3
+assist.dr_sorrel,Jobs,text,Lets out a cloud that scanners can't see through.,,3
+quirk.marguerite,Jobs,text,"Three stops, in any order. The police take more interest after each one.",,3
+assist.marguerite,Jobs,text,Glares. One police unit backs off.,,3
+quirk.wren,Jobs,text,Can only work while you fly slowly and gently.,,3
+assist.wren,Jobs,text,"Blinds the cameras and gates nearby for a short while, if you hold steady.",,3
+quirk.nobody,Jobs,text,"Changes their mind about where they're going, twice. The police have to start again each time.",,3
+quirk.pell,Jobs,text,"Everybody knows his face. In the Glassline and the Halo, he is noticed twice as fast.",,3
+assist.pell,Jobs,text,Makes a telephone call. One roadblock lifts.,,3
+quirk.hask,Jobs,text,"Above the Shade, the police never quite stop looking for him.",,3
+assist.hask,Jobs,text,"Shows you where the dead zones are, and a way through.",,3
+job.unknown,Jobs,text,Nana couldn't say.,For “Watch out for” and “Can help by”. Until you have finished their mission,3
+name.nobody.first,Jobs,label,Somebody,Until you have finished their mission,3
+name.pell.first,Jobs,label,The man in the borrowed hood,Until you have finished their mission,3
+name.hask.first,Jobs,label,A friend of Dr. Sorrel's,Until you have finished their mission,3
+name.varga.first,Jobs,label,An early caller,Until you have finished their mission,3
+job.no_assist,Jobs,text,"Nothing, in a chase. They mean well.",Benny and Nobody,1
+job.bonus,Jobs,label,Bonus,On the card once the results screen has named it,1
+quirk.hettie,Jobs,text,She'll tell you to eat something. She can only pay half.,,3
+favour.hettie,Jobs,text,One freight lift will be open and waiting for you when you get close.,,3
+quirk.teddy,Jobs,text,He'll notice how you park. He can only pay half.,,3
+favour.teddy,Jobs,text,The GPS shows you roadblocks and police checks before you reach them.,,3
+quirk.colm,Jobs,text,He isn't used to being on the inside. He can only pay half.,,3
+favour.colm,Jobs,text,Street cameras can't see you in the Glassline district where you make your pickup.,,3
+quirk.bram,Jobs,text,He may fall asleep. He can only pay half.,,3
+favour.bram,Jobs,text,Your passenger is much harder to upset.,,3
+quirk.ada,Jobs,text,You'd hardly know she was there. She can only pay half.,,3
+favour.ada,Jobs,text,"You can cross private gardens in the Halo, and nobody will mind.",,3
+map.title,City map,label,City map,,1
+map.side,City map,label,Side view,,1
+map.layer_closed,City map,label,Not yet,,1
+map.marker,City map,button,Set a marker,,1
+map.marker_clear,City map,button,Clear the marker,,1
+map.start_here,City map,button,Start here,Rank 12,1
+map.shortcuts,City map,label,Shortcuts,,1
+map.hidden,City map,label,Hidden things,,1
+map.garages,City map,label,Garages,,1
+map.booths,City map,label,Respray booths,,1
+map.hiding,City map,label,Hiding places,,1
+map.stops,City map,label,Passenger stops,,1
+map.you,City map,label,You,,1
+map.layer_shut,City map,label,Shut for now,"The Halo, between missions 16 and 17",3
+garage.title,Garage,label,Last Call Cabs,,1
+garage.cabs,Garage,button,Cabs,,1
+garage.upgrades,Garage,button,Upgrades,,1
+garage.accessories,Garage,button,Accessories,,1
+garage.paint,Garage,button,Paint,,1
+garage.repair,Garage,button,Repair,,1
+garage.leave,Garage,button,Fly,,1
+garage.bulletins,Garage,button,Bulletins,,1
+garage.case_file,Garage,button,Case file,,1
+garage.buy,Garage,button,Buy for {cost},,1
+garage.buy_ask,Garage,text,Buy the {name} for {cost} marks?,,1
+garage.yes,Garage,button,Buy it,,1
+garage.no,Garage,button,Not now,,1
+garage.undo,Garage,button,Undo,,1
+garage.poor,Garage,text,You need {cost} more marks.,,1
+garage.owned,Garage,label,Yours,,1
+garage.drive,Garage,button,Drive this one,,1
+garage.fitted,Garage,label,Fitted,,1
+garage.fit,Garage,button,Fit,,1
+garage.remove,Garage,button,Take off,,1
+garage.slots,Garage,label,Slots: {done} of {total},,1
+garage.slot_buy,Garage,button,Add a slot,,1
+garage.full,Garage,text,No room. Take something off first.,,1
+garage.two_buttons,Garage,text,You only have two buttons for these. Take one off first.,,1
+garage.repair_all,Garage,button,Mend it all for {cost},,1
+garage.repair_free,Garage,text,"You can't afford it, so Ozzie has patched it up to {=costs.free_patch_to_health}% for nothing.",,1
+garage.repair_skip,Garage,button,Leave it,,1
+garage.fine,Garage,text,Not a scratch on it.,,1
+garage.burned,Garage,text,The police know this cab. Any new paint will clear it.,,1
+garage.not_yet,Garage,text,Not in the game yet.,"Milestone 1 only, for the four cabs with no model",1
+garage.need_reputation,Garage,text,Get to know the {faction} better first.,,1
+garage.need_mission,Garage,text,Finish more of the story first.,,1
+garage.need_rank,Garage,text,Reach driver rank {rank} first.,,1
+garage.good,Garage,label,Good,,1
+garage.catch,Garage,label,Catch,,1
+stat.speed,Garage,label,Speed,,1
+stat.acceleration,Garage,label,Acceleration,,1
+stat.handling,Garage,label,Handling,,1
+stat.toughness,Garage,label,Toughness,,1
+stat.low_profile,Garage,label,Low profile,,1
+stat.low_profile.about,Garage,text,Higher means the police notice you from less far away.,,1
+upgrade.engine,Garage,label,Engine,,1
+upgrade.thrusters,Garage,label,Thrusters,,1
+upgrade.vanes,Garage,label,Steering vanes,,1
+upgrade.plating,Garage,label,Hull plating,,1
+upgrade.muffling,Garage,label,Muffling,,1
+paint.base,Garage,label,Main colour,,1
+paint.second,Garage,label,Second colour,,1
+paint.finish,Garage,label,Finish,,1
+paint.pattern,Garage,label,Pattern,,1
+paint.sign,Garage,label,Roof sign,,1
+paint.glow,Garage,label,Underglow,,1
+paint.horn,Garage,label,Horn,,1
+paint.ornament,Garage,label,Dashboard,,1
+paint.seats,Garage,label,Seat covers,,1
+paint.slogan,Garage,label,Door slogan,,1
+garage.title_dock,Garage,label,"Last Call Cabs, at the dock",From mission 14 until the ending,3
+results.title,Results,label,Meter,,1
+results.base,Results,label,Fare,,1
+results.clean,Results,label,Never recognised,,1
+results.quick,Results,label,Quick,,1
+results.unscratched,Results,label,Unscratched,,1
+results.bonus,Results,label,Bonus,,1
+results.bonus_missed,Results,label,Missed: {title},Names the bonus even when the player did not earn it,1
+results.tip,Results,label,Tip,,1
+results.repairs,Results,label,Repairs,,1
+results.total,Results,label,Total,,1
+results.experience,Results,label,Experience,,1
+results.reputation,Results,label,Reputation,,1
+results.next,Results,button,Carry on,,1
+results.retry,Results,button,Fly it again,,1
+bonus.M01,Results,label,Kept Benny happy,,1
+bonus.M02,Results,label,No crashes,,1
+bonus.M03,Results,label,Caught the falling money,,1
+bonus.M04,Results,label,A smooth ride,,1
+bonus.M05,Results,label,Kept the cutlery,,3
+bonus.M06,Results,label,Helped everybody,,3
+bonus.M07,Results,label,Hardly shook it,,3
+bonus.M08,Results,label,On your best behaviour,,3
+bonus.M09,Results,label,A clean race,,3
+bonus.M10,Results,label,All in one go,,3
+bonus.M11,Results,label,Never found out,,3
+bonus.M12,Results,label,Kept his face out of it,,3
+bonus.M13,Results,label,There in time,,3
+bonus.M14,Results,label,A gentle ride,,3
+bonus.M15,Results,label,Not a leaf lost,,3
+bonus.M16,Results,label,Somewhere new every time,,3
+bonus.M17,Results,label,Let everybody help,,3
+results.no_fare,Results,label,No fare,Missions 13 and 14,3
+failed.busted,When it goes wrong,label,Caught,,1
+failed.busted.tick,When it goes wrong,tick,"We have been stopped. They were in front, behind and very polite.",,1
+failed.wrecked,When it goes wrong,label,Wrecked,,1
+failed.wrecked.tick,When it goes wrong,tick,The cab is now several things. I have begun a list.,,1
+failed.bailed_out,When it goes wrong,label,Your passenger got out,,1
+failed.bailed_out.tick,When it goes wrong,tick,"The passenger has chosen to walk. I have stopped the meter, out of respect.",,1
+failed.made,When it goes wrong,label,They saw who it was,,1
+failed.made.tick,When it goes wrong,tick,"It was to be a quiet ride. It was not, and they have a picture.",,1
+failed.cargo_lost,When it goes wrong,label,You lost the cargo,,1
+failed.cargo_lost.tick,When it goes wrong,tick,Cargo collected: one. Cargo remaining: a smell.,,1
+failed.too_late,When it goes wrong,label,Too late,,1
+failed.too_late.tick,When it goes wrong,tick,"We are late. I have checked with a second clock, and it was worse.",,1
+failed.chute_missed,When it goes wrong,label,You missed the chute,,1
+failed.chute_missed.tick,When it goes wrong,tick,That is every chute we were offered. I kept count.,,1
+failed.checkpoint,When it goes wrong,button,From the checkpoint,,1
+failed.restart,When it goes wrong,button,From the start,,1
+failed.leave,When it goes wrong,button,Leave it for now,,1
+failed.fine,When it goes wrong,label,Fine: {cost},,1
+failed.bill,When it goes wrong,label,Repairs: {cost},,1
+failed.race_lost,When it goes wrong,label,You lost the race,,3
+failed.race_lost.tick,When it goes wrong,tick,We came second. There were two of us.,,3
+failed.exploded,When it goes wrong,label,The crate exploded,,3
+failed.exploded.tick,When it goes wrong,tick,The crate was marked “do not shake”. I can still see part of the label.,,3
+failed.wrecked.tick.M13,When it goes wrong,tick,The cab is down. They know where we are. I have told everyone who can hear me.,"Plain, because of the night it is",3
+failed.busted.tick.M14,When it goes wrong,tick,We have been stopped. I have not charged her for it.,"Plain, because of the night it is",3
+failed.wrecked.tick.M14,When it goes wrong,tick,The cab is down. She is all right. I asked her first.,"Plain, because of the night it is",3
+failed.busted.tick.M18,When it goes wrong,tick,We have been stopped. There is still time. I have checked it.,"Plain, because of the night it is",3
+failed.wrecked.tick.M18,When it goes wrong,tick,The cab is down. He is all right. So is the tomato.,"Plain, because of the night it is",3
+failed.bailed_out.tick.M18,When it goes wrong,tick,He has got out. I do not think he wanted to.,"Plain, because of the night it is",3
+pause.title,Pause,label,Paused,,1
+pause.resume,Pause,button,Carry on,,1
+pause.map,Pause,button,Map,,1
+pause.jobs,Pause,button,Jobs,,1
+pause.restart,Pause,button,Start the job again,,1
+pause.help,Pause,button,How to fly,,1
+pause.settings,Pause,button,Settings,,1
+pause.leave,Pause,button,Leave the job,,1
+pause.leave_ask,Pause,text,"Leave this job? You won't be paid, and you can take it again later.",,1
+pause.quit,Pause,button,Save and quit,,1
+pause.goal,Pause,label,Now,,1
+pause.controller,Pause,text,"The controller has gone. Plug it back in, or press a key.",,1
+progress.rank,Progress and case file,label,Driver rank,,1
+progress.next,Progress and case file,label,{count} to the next rank,,1
+progress.achievements,Progress and case file,label,Achievements,,1
+progress.sets,Progress and case file,label,Hidden things,,1
+progress.factions,Progress and case file,label,Who knows you,,1
+progress.lessons,Progress and case file,label,Lessons,,1
+case.title,Progress and case file,label,Line 9 Records,,1
+case.empty,Progress and case file,text,Nothing yet.,,1
+case.found,Progress and case file,label,{done} of {total} found,,1
+bulletins.title,Progress and case file,label,Bulletins,,1
+bulletins.play,Progress and case file,button,Hear it again,,1
+bulletins.empty,Progress and case file,text,No news yet.,,1
+stills.skip,Progress and case file,button,Hold to skip,,1
+lesson.ready,Progress and case file,text,{name} has something to show you: {title}. It takes about three minutes.,,1
+lesson.start,Progress and case file,button,Go,,1
+lesson.done,Progress and case file,label,Lesson learned,,1
+set.controls,Settings,button,Controls,,1
+set.picture,Settings,button,Picture,,1
+set.sound,Settings,button,Sound,,1
+set.words,Settings,button,Language and subtitles,,1
+set.comfort,Settings,button,Comfort,,1
+set.help,Settings,button,Flying help,,1
+set.gps,Settings,button,GPS,,1
+set.difficulty,Settings,button,Difficulty,,1
+set.on,Settings,label,On,,1
+set.off,Settings,label,Off,,1
+set.full,Settings,label,Full,,1
+set.light,Settings,label,Light,,1
+set.faint,Settings,label,Faint,,1
+set.reset,Settings,button,Put it all back,,1
+set.reset_ask,Settings,text,Put every setting on this page back to how it was at first?,,1
+set.keep_ask,Settings,text,Keep these picture settings? They go back in {seconds} seconds.,,1
+set.keep,Settings,button,Keep them,,1
+set.remap,Settings,button,Change buttons,,1
+set.remap_press,Settings,text,Press the button you want for: {name},,1
+set.remap_clash,Settings,text,That button already does this: {name}. Swap them?,,1
+set.remap_swap,Settings,button,Swap,,1
+set.invert,Settings,label,Turn climb and dive upside down,,1
+set.toggle,Settings,label,Tap instead of hold,,1
+set.vibration,Settings,label,Controller rumble,,1
+set.preset,Settings,label,Overall quality,,1
+set.resolution,Settings,label,Resolution,,1
+set.frame_limit,Settings,label,Frame limit,,1
+set.fullscreen,Settings,label,Full screen,,1
+set.brightness,Settings,label,Brightness,,1
+set.display_scale,Settings,label,Size of the display,,1
+set.display_parts,Settings,label,Choose what is shown,,1
+set.prompts,Settings,label,Show how to do things,,1
+set.volume_all,Settings,label,Everything,,1
+set.volume_voice,Settings,label,Voices,,1
+set.volume_music,Settings,label,Music,,1
+set.volume_radio,Settings,label,Radio,,1
+set.volume_effects,Settings,label,Effects,,1
+set.volume_gps,Settings,label,GPS voice,,1
+set.language,Settings,label,Language,,1
+set.subtitles,Settings,label,Subtitles,,1
+set.subtitle_names,Settings,label,Show who is speaking,,1
+set.subtitle_size,Settings,label,Subtitle size,,1
+set.subtitle_back,Settings,label,Dark strip behind subtitles,,1
+set.colours,Settings,label,Colour-blind colours,,1
+set.flashing,Settings,label,Softer flashing lights,,1
+set.shake,Settings,label,Camera shake,,1
+set.lean,Settings,label,Camera lean,,1
+set.view_width,Settings,label,Keep the view one width,,1
+set.dot,Settings,label,Steady dot in the middle,,1
+set.self_level,Settings,label,Level out by itself,,1
+set.wall_glide,Settings,label,Slide along walls,,1
+set.lane_assist,Settings,label,Hold the lane,,1
+set.tuck,Settings,label,Tip through narrow gaps,,1
+set.catch,Settings,label,Steady after a hit,,1
+set.collision,Settings,label,Crash warning,,1
+set.gps_voice,Settings,label,Voice,,1
+set.gps_line,Settings,label,Line in the air,,1
+set.gps_map,Settings,label,Size of the small map,,1
+problem.save,Problems,text,The game couldn't save. Is the disk full? Your last save is safe.,,1
+problem.load,Problems,text,"This save won't open. We've kept it, and gone back to the one before.",,1
+problem.newer,Problems,text,This save is from a newer version of the game. Update to open it.,,1
+problem.pack,Problems,text,"{name} was left out, because part of it is broken. The rest is fine.",,1
+problem.look,Problems,text,"The look you chose isn't here any more, so you have the first one for now.",,1
+common.back,Problems,button,Back,,1
+common.ok,Problems,button,OK,,1
+common.yes,Problems,button,Yes,,1
+common.no,Problems,button,No,,1
+common.locked,Problems,label,Locked,,1
+common.marks,Problems,label,{count} marks,,1
+accessory.kickstart_coil.good,Accessories,text,Acceleration +2,,1
+accessory.kickstart_coil.catch,Accessories,text,Speed −1,,1
+accessory.long_burn_tank.good,Accessories,text,Boost lasts 50% longer (3 s becomes 4.5 s),,1
+accessory.long_burn_tank.catch,Accessories,text,Refill takes 3 seconds longer,,1
+accessory.quick_charge_cell.good,Accessories,text,"Boost refills in 6 seconds, not 10",,1
+accessory.quick_charge_cell.catch,Accessories,text,Boost is 0.5 seconds shorter,,1
+accessory.grip_fins.good,Accessories,text,Drifts are tighter and keep speed,,1
+accessory.grip_fins.catch,Accessories,text,Speed −1,,1
+accessory.shock_cradle.good,Accessories,text,Passengers and cargo feel 50% less shaking,,1
+accessory.shock_cradle.catch,Accessories,text,Handling −1,,1
+accessory.scanner_lead.good,Accessories,text,ID from gates and drones −30%,,1
+accessory.scanner_lead.catch,Accessories,text,Acceleration −1,,1
+accessory.police_radio.good,Accessories,text,Shows units and roadblocks on the map,,1
+accessory.police_radio.catch,Accessories,text,Emits a signal: drones find you faster,,1
+accessory.lift_stabiliser.good,Accessories,text,Dead zones barely affect you,,1
+accessory.lift_stabiliser.catch,Accessories,text,Boost is 0.5 seconds shorter,,1
+accessory.plate_flipper.good,Accessories,text,"−40 ID, once per job",,1
+accessory.plate_flipper.catch,Accessories,text,Only works when unseen,,1
+accessory.smoke_pot.good,Accessories,text,"Blocks sight behind you for 4 seconds, two uses",,1
+accessory.smoke_pot.catch,Accessories,text,+10 Heat if witnessed,,1
+accessory.decoy_sign.good,Accessories,text,"Launches a fake cab for police to chase, one use",,1
+accessory.decoy_sign.catch,Accessories,text,Your roof light is gone: cab ranks no longer hide you,,1
+accessory.grapple_line.good,Accessories,text,Swing around a corner or hang from a hauler,,1
+accessory.grapple_line.catch,Accessories,text,Missing costs you speed,,1
+accessory.pulse_horn.good,Accessories,text,"Stalls nearby vehicles for 2 seconds, two uses",,1
+accessory.pulse_horn.catch,Accessories,text,"Stalls civilians too, +15 Heat if witnessed",,1
+accessory.ejector_cushion.good,Accessories,text,"Bounces you free when boxed in, one use",,1
+accessory.ejector_cushion.catch,Accessories,text,Costs 15% of the cab's health,,1
+accessory.ghost_lights.good,Accessories,text,"Drones see an ordinary vehicle for 6 seconds, two uses",,1
+accessory.ghost_lights.catch,Accessories,text,Ends at once if you boost,,1
+accessory.wall_clamp.good,Accessories,text,"Park on any wall or the side of a hauler, engine off",,1
+accessory.wall_clamp.catch,Accessories,text,Takes 2 seconds to let go,,1
+accessory.echo_map.good,Accessories,text,"Outlines nearby alleys, openings and ledges",,1
+accessory.echo_map.catch,Accessories,text,Boost refill takes 3 seconds longer,,1
+accessory.second_wind.good,Accessories,text,"Refills boost instantly, one use",,1
+accessory.second_wind.catch,Accessories,text,Costs 10% of the cab's health,,1
+cab.hackney.special,Cabs,text,Cameras add 25% less ID,,1
+cab.wasp.special,Cabs,text,Fits through slots no other cab can,,1
+cab.brick.special,Cabs,text,Can smash through light barriers,,1
+cab.longboat.special,Cabs,text,Not treated as suspicious in the Halo. Carries extra passengers,,1
+cab.comet.special,Cabs,text,Boost lasts 1 second longer,,1
+cab.plumbers_special.special,Cabs,text,"Patrols ignore it until Heat 20, and the siren clears traffic",,1
+cab.niner.special,Cabs,text,Rides tram lines at full speed without counting as leaving a lane,,1
+ally.title,Choosing allies,label,Who will you ask?,,3
+ally.any,Choosing allies,text,"Any of them can do any of it, in their own way.",,3
+ally.job.landmark_glassline_06,Choosing allies,text,"The Blank. Shut the lid's eyes, behind the empty billboard.",,3
+ally.job.ledger_vault,Choosing allies,text,The vault. Bring out the switch that works the bolts.,,3
+ally.job.ascendant_lobby,Choosing allies,text,"The front desk. Keep them busy, for as long as it takes.",,3
+ally.ask,Choosing allies,button,Ask them,,3
+ally.change,Choosing allies,button,Somebody else,,3
+ally.go,Choosing allies,button,Let's go,,3
+ally.count,Choosing allies,label,Chosen: {done} of {total},,3

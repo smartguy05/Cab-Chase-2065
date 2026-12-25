@@ -1,6 +1,7 @@
 {
  "version": 1,
  "note": "A mood multiplier missing from a fare is 1. 0 means no effect. Negative turns a loss into a gain.",
+ "kept_back_on_first_ride": ["nobody", "pell", "hask", "varga"],
  "name_hidden_until": {
   "nobody": "M11",
   "pell": "M12",

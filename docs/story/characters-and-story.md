@@ -126,9 +126,9 @@ They are not a crime faction. They have no boss, and no reputation meter.
 ## How scenes are shown
 
 - **In the cab:** most of the story is conversation while you fly. Passengers are visible in a small mirror view, with simple expressions and gestures.
-- **Illustrated stills** for the big moments between missions: 3 to 6 pictures with slow camera movement, voices and sound. They are posed and rendered in Blender in the game's own style, so no separate artist or image generator is needed.
+- **Illustrated stills** for the big moments between missions: 2 to 6 pictures, and more for the endings, with slow camera movement, voices and sound. They are posed and rendered in Blender in the game's own style, so no separate artist or image generator is needed.
 - **No fully animated scenes** with talking faces.
-- About 25 sets of stills cover the 18 missions, both endings and the memorial.
+- Fourteen sets, sixty pictures. See [story pictures](story-pictures.md).
 - Every scene can be skipped, paused and watched again.
 
 The story is for one player.

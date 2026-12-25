@@ -46,7 +46,7 @@ BLURB = {'Any time': 'These can come up whenever they are first needed.', 'Later
 order = [f'Mission {n} prompts' for n in range(1, 5)] + ['Any time', 'Later prompts']; assert set(order) == set(groups)
 parts += [dict(title=g, blurb=BLURB.get(g, 'In the order they appear, as on a gamepad. The game shows pictures of the buttons.'), items=groups[g]) for g in order]
 screens = {}
-for w in rows('text.csv'): screens.setdefault(w['screen'], []).append(w)
+for w in (w for w in rows('text.csv') if w['milestone'] == '1'): screens.setdefault(w['screen'], []).append(w)
 for scr, ws in screens.items():
     long, small = [w for w in ws if w['kind'] in ('goal', 'text', 'tick')], [w for w in ws if w['kind'] in ('label', 'button')]
     def fact(w):

@@ -166,7 +166,7 @@ Anyone can do any job, and does it their own way. Each rides with their usual qu
 - **Nobody is a wrong choice.** Every job works with every ally. What changes is the ride, the help you get, and what they say.
 - **Hask is not on the list,** because he must stay hidden. Neither is Pell, because he has somewhere to be.
 - **Afterwards you have the day to yourself.** Free flight begins outside Pell's house with the Halo open, and mission 18 waits until you take it. It is the last chance to find [all 20 records](../../gameplay/exploration-and-progress.md#line-9-records) before the council hall, and to use Ada's favour.
-- **Mission 18's card says so:** "Last mission. Records found: 18 of 20." It says no more than that.
+- **Mission 18's card has a voice:** "Hask's at the dock, with one tomato. He'd like to go up." Small text underneath says "Last mission. Records found: 18 of 20", and no more than that.
 - **The ones you do not choose** are not left out. They are in mission 18.
 - **The police checks and the lid** never stop you leaving a district. They stop you going up.
 - **The table always plays.** Ada says "Hello again", because you met her by the bins in mission 12.
