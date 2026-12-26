@@ -1,6 +1,6 @@
 # Milestone 1 asset list
 
-Everything to make for Act 1. First draft: 318 rows, in `content/assets.csv`. The rows marked `started` have a first draft, and nothing is final.
+Everything to make for Act 1. First draft: 318 rows, in `content/assets.csv`. The rows marked `started` have a first draft. The rows marked `done` are approved.
 
 **To use it,** open the asset list page, kept in `review-site/assets/`. It has filters, ticks and notes. After changing the list, run `python3 review-site/assets/build.py` and publish the page again. Notes stay with their rows.
 

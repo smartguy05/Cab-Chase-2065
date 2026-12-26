@@ -1,5 +1,6 @@
 {
- "note": "First review of the version 1 pictures, against content/stills.json, the script and each other. The key is the file name without its _v01.png. verdict is fix (it breaks the story), small, or ask (the developer's choice). Pictures that are not listed match their description. Fixes go in a new _v02 file. The highest version of each picture is the same picture, enlarged. second holds the second review, of the _v02 pictures: new means it is fixed and waits for the developer, small is a detail that can stay.",
+ "approved": "2026-12-26",
+ "note": "First review of the version 1 pictures, against content/stills.json, the script and each other. The key is the file name without its _v01.png. verdict is fix (it breaks the story), small, or ask (the developer's choice). Pictures that are not listed match their description. Fixes go in a new _v02 file. The highest version of each picture is the same picture, enlarged. second holds the second review, of the _v02 pictures: new means it was fixed, small is a detail that can stay. The developer approved every picture on the date in approved, so nothing here is left to do.",
  "whole_set": [
   {
    "id": "size",

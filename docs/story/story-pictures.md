@@ -1,20 +1,20 @@
 # Story pictures
 
-Rules for the still pictures that tell the big moments between flying. Agreed for Acts 3 and 4. Every picture has been made, reviewed twice and enlarged. You said they look good before they were enlarged, so the large ones wait for a last look.
+Rules for the still pictures that tell the big moments between flying. Agreed for Acts 3 and 4. Every picture has been made, reviewed twice, enlarged and approved.
 
 **What each picture shows is in `content/stills.json`,** with how the camera moves and which lines play over it. To review it, use the page kept in `review-site/stills/`. After changing a picture, run `python3 review-site/stills/build.py` and publish the page again.
 
-The first drafts were made ahead of time with Codex image generation, in the [game's own style](../production/art-production-and-steam.md#visual-style), with heavier ink. OpenAI's [terms](https://openai.com/policies/row-terms-of-use/) say you own the output. Read them again before release, and declare the pictures as AI-made on Steam.
+They were made ahead of time with Codex image generation, in the [game's own style](../production/art-production-and-steam.md#visual-style), with heavier ink. OpenAI's [terms](https://openai.com/policies/row-terms-of-use/) say you own the output. Read them again before release, and declare the pictures as AI-made on Steam.
 
 | Folder | What is in it |
 |---|---|
-| `art/stills/` | One file for each picture, as `still_<set>_<number>_v01.png`. The number is its place in the set. Picture 2 of `S01_hired` has one for each look, ending `dell_1` to `dell_4` |
-| `art/cast/` | One sheet for each character, used to keep faces the same. Most faces are a first idea |
-| `art/billboards/` | The three Gleam adverts, and a first draft for each of the other 14 advertisers. Only Gleam has been reviewed |
+| `art/stills/` | One file for each picture, as `still_<set>_<number>_v01.png`. The highest version is the approved one, so use that in the game. The number is its place in the set. Picture 2 of `S01_hired` has one for each look, ending `dell_1` to `dell_4` |
+| `art/cast/` | One sheet for each character, used to keep faces the same. Approved |
+| `art/billboards/` | The three Gleam adverts, and a first draft for each of the other 14 advertisers. Only Gleam has been reviewed and approved |
 
 Words are left out of the pictures, because they are a separate layer. The files are in Git LFS: run `git lfs install` once before cloning, or `git lfs pull` afterwards.
 
-**Reviews:** what I found in each picture is in `review-site/pictures/findings.json`, and on the page made by `python3 review-site/pictures/build.py`, which needs Pillow. Save a corrected picture as `_v02`, and keep the old one until the new one is approved. Every finding is dealt with. The page shows the newest version, which is the large one.
+**Reviews:** what I found in each picture is in `review-site/pictures/findings.json`, and on the page made by `python3 review-site/pictures/build.py`, which needs Pillow. If a picture changes later, save it as the next version, and keep the old one until the new one is approved. Every finding is dealt with. The page shows the newest version, which is the large one.
 
 **Size:** the newest version of each story picture, character sheet and Gleam advert is 2880 × 1920, or 1920 × 2880 for a tall one. Older versions are 1536 × 1024. They were enlarged on your computer with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (model `realesrgan-x4plus`), which sharpens and does not redraw. Backgrounds that are meant to be out of focus were enlarged smoothly instead, because sharpening made them patchy. The program's licence is MIT and the model's is BSD 3-Clause. Both allow use in a game that is sold. If a picture changes, enlarge the new version last.
 
