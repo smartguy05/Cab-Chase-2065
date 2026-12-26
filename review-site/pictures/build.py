@@ -4,7 +4,7 @@ import json, pathlib, re
 from PIL import Image
 H = pathlib.Path(__file__).parent; R = H.parents[1]
 F = json.loads((H / 'findings.json').read_text(encoding='utf-8')); P = F['pictures']
-NAMES = {'new': 'Changed, please check', 'fix': 'Still to do', 'small': 'Small thing', 'ask': 'Your choice', 'good': 'Good'}
+NAMES = {'new': 'Changed, please check', 'fix': 'Still to do', 'small': 'Small thing', 'ask': 'Your choice', 'good': 'Approved' if F.get('approved') else 'Good'}
 sets = json.loads((R / 'content/stills.json').read_text(encoding='utf-8'))['sets']
 import csv
 L = {r['id']: r for f in (R / 'content/script').glob('M*.csv') for r in csv.DictReader(f.open(newline='', encoding='utf-8'))}
@@ -31,6 +31,9 @@ for s in sets:
     parts.append(dict(title=f"Mission {int(s['id'][1:3])}: {s['title']}{end}", blurb=s['place'] + '.', items=items))
 parts.append(dict(title='Character sheets', blurb='Used to keep each face the same.', items=[item(f, CAST.get(k := f.name.split('_')[1], k.capitalize())) for f in newest((R / 'art/cast').glob('*.png'))]))
 parts.append(dict(title='Gleam adverts', blurb='For the Three Smiles, in the Glassline.', items=[item(f, 'Gleam advert ' + f.name.split('_')[2]) for f in newest((R / 'art/billboards').glob('*.png'))]))
+if F.get('approved'):
+    for p in parts:
+        for i in p['items']: i['kind'] = 'good'
 ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)); assert not (set(P) | set(F['best']) | set(F['second'])) - used, (set(P) | set(F['best'])) - used
 assert len(used) == len({f.stem.rsplit('_v', 1)[0] for f in (R / 'art').rglob('*.png')})
 (H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in parts) + '\n]\n', encoding='utf-8')
@@ -40,7 +43,7 @@ def swap(a, b):
     assert a in page, a; page = page.replace(a, b)
 swap('<title>Act 2 mission sheets</title>', '<title>Finished pictures review</title>'); swap('<h1>Act 2 mission sheets</h1>', '<h1>Finished pictures</h1>')
 page = re.sub(r'(claude:search" content=")[^"]*', r'\1Review page for the first drafts of every story picture, character sheet and Gleam advert in the game Cab Chase 2165, with what to fix in each. Filter, search, mark each one good or to change, add notes, and copy the notes as text. Yellow and plum, picture led.', page)
-page = re.sub(r'<p>Missions 5 to 9.*?</p>', '<p>Every picture, with what I found. Short of time? Set “Kind” to “Changed, please check”.</p>', page)
+page = re.sub(r'<p>Missions 5 to 9.*?</p>', '<p>Every picture is approved. This page is a record of them, and of what changed.</p>', page)
 page = re.sub(r'const KIND=\{.*?\};', lambda m: 'const KIND=' + json.dumps(NAMES) + ';', page)
 page = re.sub(r'(<select id="kind"><option value="">Everything</option>).*?</select>', lambda m: m[1] + ''.join(f'<option value="{k}">{v}</option>' for k, v in NAMES.items()) + '</select>', page)
 swap('cab-act2-1', 'cab-pictures-1'); swap('# Act 2 mission sheets notes', '# Finished picture notes'); swap('aria-label="Missions"', 'aria-label="Sets"')

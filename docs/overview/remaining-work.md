@@ -63,7 +63,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **You:** review the [picture lists](four-later-items.md#story-picture-lists) for Acts 3 and 4. All eleven sets agreed.
 - [x] **Cloud:** goals, mission cards, failure words, passengers, favours, the other five lessons, the race and allies, for missions 5 to 18.
 - [x] **You:** review [those words](../gameplay/screens.md#words-on-the-screen). All agreed, with the changes you asked for made.
-- [ ] **You:** mark the [finished pictures](../story/story-pictures.md) on their review page, the changed ones first. Every fix from the first review has been made and checked, and they are now enlarged.
+- [x] **You:** review the [finished pictures](../story/story-pictures.md). All 87 approved, at full size.
 - [x] **Codex:** make any last changes, then enlarge every picture to about 2880 × 1920.
 - [ ] **You:** read Acts 2, 3 and 4 aloud. Only Roe's offer has been.
 

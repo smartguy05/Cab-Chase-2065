@@ -47,10 +47,10 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 @media(max-width:640px){.l .seg button{flex:1 1 auto}}
 .pic{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;object-position:left;border-radius:8px;margin:8px 0 10px}.k-new{background:var(--sign);color:var(--ink)}.k-fix{background:var(--red);color:var(--bg)}.k-good{background:var(--teal);color:var(--bg)}.k-ask{background:var(--ink);color:var(--bg)}
 </style></head><body>
-<header><div><div><h1>Finished pictures</h1><p>Every picture, with what I found. Short of time? Set “Kind” to “Changed, please check”.</p></div>
+<header><div><div><h1>Finished pictures</h1><p>Every picture is approved. This page is a record of them, and of what changed.</p></div>
 <div id="meter"><b id="done">0</b> <span id="of">done</span><div class="bar"><i id="fill"></i></div></div></div></header>
 <main><nav id="nav" aria-label="Sets"></nav>
-<section><div class="tools"><label class="pick">Part of the list<select id="part"></select></label><label>Search everything<input id="find" type="search" autocomplete="off"></label><label>Kind<select id="kind"><option value="">Everything</option><option value="new">Changed, please check</option><option value="fix">Still to do</option><option value="small">Small thing</option><option value="ask">Your choice</option><option value="good">Good</option></select></label><label>Show<select id="show"><option value="">Everything</option><option value="none">Not marked</option><option value="done">Good</option><option value="cut">To change</option><option value="note">With a note</option></select></label></div>
+<section><div class="tools"><label class="pick">Part of the list<select id="part"></select></label><label>Search everything<input id="find" type="search" autocomplete="off"></label><label>Kind<select id="kind"><option value="">Everything</option><option value="new">Changed, please check</option><option value="fix">Still to do</option><option value="small">Small thing</option><option value="ask">Your choice</option><option value="good">Approved</option></select></label><label>Show<select id="show"><option value="">Everything</option><option value="none">Not marked</option><option value="done">Good</option><option value="cut">To change</option><option value="note">With a note</option></select></label></div>
 <div class="opts"><label><input type="checkbox" id="one"> One at a time</label><label><input type="checkbox" id="hide"> Hide things marked good</label></div>
 <div id="list"><p>Loading the list…</p></div></section></main>
 <div id="tray"><span id="status" role="status">Loading your notes…</span><button class="btn go" id="copy">Copy my notes</button></div>
@@ -58,7 +58,7 @@ dialog{width:min(680px,94vw);border:0;border-radius:12px;background:var(--bg);co
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),KEY='cab-pictures-1',PAGE=60;
-const KIND={"new": "Changed, please check", "fix": "Still to do", "small": "Small thing", "ask": "Your choice", "good": "Good"};
+const KIND={"new": "Changed, please check", "fix": "Still to do", "small": "Small thing", "ask": "Your choice", "good": "Approved"};
 let P=[],L={},N={},pend=new Set(),cur='',at='',opt={},more=PAGE,db=null,ready=false,busy=false,timer=0,shown=[];
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');N=o.N||{};pend=new Set(o.pend||[]);cur=o.cur||'';opt=o.opt||{}}catch{}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify({N,pend:[...pend],cur,opt}))}catch{}};
