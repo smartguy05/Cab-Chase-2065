@@ -37,7 +37,12 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You, in step 2.1:** try the [Remap controls screen](../gameplay/screens.md#remap-controls) with the Manba One and with the keyboard. Start the game and press Menu or Esc, as in [try the buttons](../../game/README.md#try-the-buttons). *Done when every action has been moved and works, including with a back button, and you can read it on a small screen.*
 - [ ] **You, in step 2.1:** open the [debug menu](../../game/README.md#debug-menu) with both sticks pressed together, and with F1. Nobody has seen it drawn yet. *Done when you can read it, use it with each device alone, and like the keys that open it.*
 - [x] **You:** decide which way north points in Unreal. It is in the [shared measurements](../production/technical-plan.md#shared-measurements).
-- [ ] **Codex, in step 2.2:** the test in `CommandTests.cpp` still says north is not decided. Make it check the direction too.
+- [x] **Codex, in step 2.2:** the test in `CommandTests.cpp` still says north is not decided. Make it check the direction too.
+- [ ] **You, in step 2.2:** fly the five [flight tests](../gameplay/flight-feel.md#testing-it) in the grey Noodle Heights, as in [flying it](../../game/README.md#flying-it). *Done when all five pass. If number 5 fails, stop and fix it.*
+- [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
+- [ ] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
+- [ ] **Codex, with the settings screen:** the camera's comfort options and rumble, from the [flight doc](../gameplay/flight-feel.md#camera). Neither is built.
+- [ ] **Codex:** the cabs are yellow boxes. Bring in the models from `tools/vehicles/cabs/` before step 2.3, where you compare the three cabs.
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [ ] **Codex:** the pause screen. It should stop the game, open Remap controls from Settings, and show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
 - [ ] **Codex, with the pause screen:** pause when a controller is unplugged or the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say. For now, unplugging only lets go of the buttons.

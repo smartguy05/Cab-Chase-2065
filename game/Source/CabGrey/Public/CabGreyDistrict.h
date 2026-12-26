@@ -1,0 +1,55 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "CabGreyDistrict.generated.h"
+
+class UInstancedStaticMeshComponent;
+
+// One plain box of a grey district, in data measurements: x east, y north, z up, in metres.
+struct FCabGreyBlock
+{
+	FVector Centre = FVector::ZeroVector;
+	FVector Half = FVector::ZeroVector;
+	double Yaw = 0; // Degrees from east towards north
+	FName Kind;     // tower, wall, cover, ledge, landmark or pinch
+};
+
+// A district made by tools/grey_district from the map, to fly in before any real building exists. Step 2.2 to 2.6.
+struct CABGREY_API FCabGreyDistrict
+{
+	FString Id;
+	TArray<FCabGreyBlock> Blocks;
+	FVector Start = FVector::ZeroVector;
+	double StartHeading = 0; // Degrees from east towards north
+
+	// False, with the reason, if the file is missing or not what tools/grey_district makes.
+	static bool Read(const FString& Json, FCabGreyDistrict& Out, FString& OutProblem);
+
+	// The one the game flies in now, beside the game in Grey/. Read once.
+	static const FCabGreyDistrict* Current();
+	static FString Folder();
+
+	// Where each player starts, side by side, so that nobody starts inside somebody else. Metres.
+	FVector StartFor(int32 PlayerIndex) const;
+};
+
+// Puts a grey district in the world as plain boxes that cabs crash into, with a sky to see them by.
+UCLASS()
+class CABGREY_API ACabGreyTowers : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ACabGreyTowers();
+
+	void Build(const FCabGreyDistrict& District);
+	int32 Count() const;
+
+	// The transform of one box in Unreal's measurements. The cube is Unreal's own, 1 metre across.
+	static FTransform Place(const FCabGreyBlock& Block);
+
+private:
+	UPROPERTY()
+	TMap<FName, TObjectPtr<UInstancedStaticMeshComponent>> ByKind;
+};

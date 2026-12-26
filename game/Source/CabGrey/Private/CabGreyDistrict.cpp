@@ -1,0 +1,205 @@
+#include "CabGreyDistrict.h"
+
+#include "CabUnits.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/SkyLight.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Modules/ModuleManager.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+
+IMPLEMENT_MODULE(FDefaultModuleImpl, CabGrey)
+
+DEFINE_LOG_CATEGORY_STATIC(LogCabGrey, Log, All);
+
+namespace
+{
+	const TCHAR* const DistrictFile = TEXT("noodle_heights.json");
+	// Side by side at the start, in metres. Wider than any cab
+	constexpr double StartApartM = 8;
+
+	// The greys of tools/grey_district/model.py, so both look alike
+	float Grey(FName Kind)
+	{
+		static const TMap<FName, float> Greys = { { "tower", .42f }, { "wall", .29f }, { "cover", .24f }, { "ledge", .68f }, { "landmark", .84f }, { "pinch", .19f } };
+		const float* Found = Greys.Find(Kind);
+		return Found ? *Found : .42f;
+	}
+
+	bool Vector(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, FVector& Out)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (!Object->TryGetArrayField(Field, List) || List->Num() != 3) { return false; }
+		for (int32 i = 0; i < 3; ++i)
+		{
+			double Number = 0;
+			if (!(*List)[i]->TryGetNumber(Number) || !FMath::IsFinite(Number)) { return false; }
+			Out[i] = Number;
+		}
+		return true;
+	}
+}
+
+bool FCabGreyDistrict::Read(const FString& Json, FCabGreyDistrict& Out, FString& OutProblem)
+{
+	TSharedPtr<FJsonObject> Root;
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) || !Root)
+	{
+		OutProblem = TEXT("The grey district is not JSON.");
+		return false;
+	}
+	FCabGreyDistrict Made;
+	const TSharedPtr<FJsonObject>* About = nullptr;
+	const TSharedPtr<FJsonObject>* Start = nullptr;
+	const TArray<TSharedPtr<FJsonValue>>* Blocks = nullptr;
+	if (!Root->TryGetObjectField(TEXT("district"), About) || !(*About)->TryGetStringField(TEXT("id"), Made.Id)
+		|| !Root->TryGetObjectField(TEXT("start"), Start) || !Vector(*Start, TEXT("position"), Made.Start) || !(*Start)->TryGetNumberField(TEXT("heading"), Made.StartHeading)
+		|| !Root->TryGetArrayField(TEXT("blocks"), Blocks))
+	{
+		OutProblem = TEXT("The grey district needs district.id, start.position, start.heading and blocks, as tools/grey_district makes them.");
+		return false;
+	}
+	for (int32 i = 0; i < Blocks->Num(); ++i)
+	{
+		const TSharedPtr<FJsonObject>* One = nullptr;
+		FCabGreyBlock Block;
+		FString Kind;
+		if (!(*Blocks)[i]->TryGetObject(One) || !Vector(*One, TEXT("centre"), Block.Centre) || !Vector(*One, TEXT("half"), Block.Half)
+			|| !(*One)->TryGetNumberField(TEXT("yaw"), Block.Yaw) || !(*One)->TryGetStringField(TEXT("kind"), Kind) || Block.Half.GetMin() <= 0)
+		{
+			OutProblem = FString::Printf(TEXT("Block %d of the grey district needs a centre, half sizes over 0, a yaw and a kind."), i);
+			return false;
+		}
+		Block.Kind = FName(*Kind);
+		Made.Blocks.Add(Block);
+	}
+	Out = MoveTemp(Made);
+	return true;
+}
+
+FString FCabGreyDistrict::Folder() { return FPaths::ProjectDir() / TEXT("Grey"); }
+
+const FCabGreyDistrict* FCabGreyDistrict::Current()
+{
+	static TOptional<FCabGreyDistrict> Loaded;
+	static bool bTried = false;
+	if (!bTried)
+	{
+		bTried = true;
+		const FString Path = Folder() / DistrictFile;
+		FString Json, Problem;
+		FCabGreyDistrict District;
+		if (!FFileHelper::LoadFileToString(Json, *Path)) { UE_LOG(LogCabGrey, Error, TEXT("The grey district was not found: %s"), *Path); }
+		else if (!Read(Json, District, Problem)) { UE_LOG(LogCabGrey, Error, TEXT("%s (%s)"), *Problem, *Path); }
+		else
+		{
+			UE_LOG(LogCabGrey, Display, TEXT("The grey district %s is ready: %d blocks"), *District.Id, District.Blocks.Num());
+			Loaded = MoveTemp(District);
+		}
+	}
+	return Loaded.GetPtrOrNull();
+}
+
+FVector FCabGreyDistrict::StartFor(int32 PlayerIndex) const
+{
+	// Players stand in a row to the right of the first, across the way they face
+	const double Right = FMath::DegreesToRadians(StartHeading - 90);
+	return Start + FVector(FMath::Cos(Right), FMath::Sin(Right), 0) * StartApartM * FMath::Max(0, PlayerIndex);
+}
+
+ACabGreyTowers::ACabGreyTowers()
+{
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	RootComponent->SetMobility(EComponentMobility::Static);
+}
+
+FTransform ACabGreyTowers::Place(const FCabGreyBlock& Block)
+{
+	// Turns towards north are the other way round in Unreal, because its Y points south
+	return FTransform(FRotator(0, -Block.Yaw, 0), CabUnits::ToUnreal(Block.Centre), Block.Half * 2);
+}
+
+int32 ACabGreyTowers::Count() const
+{
+	int32 Total = 0;
+	for (const TPair<FName, TObjectPtr<UInstancedStaticMeshComponent>>& One : ByKind) { Total += One.Value->GetInstanceCount(); }
+	return Total;
+}
+
+void ACabGreyTowers::Build(const FCabGreyDistrict& District)
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	if (!Cube)
+	{
+		UE_LOG(LogCabGrey, Error, TEXT("Unreal's cube was not found, so there are no towers. Is /Engine/BasicShapes cooked?"));
+		return;
+	}
+	for (const FCabGreyBlock& Block : District.Blocks)
+	{
+		TObjectPtr<UInstancedStaticMeshComponent>& Boxes = ByKind.FindOrAdd(Block.Kind);
+		if (!Boxes)
+		{
+			Boxes = NewObject<UInstancedStaticMeshComponent>(this, *(TEXT("Grey_") + Block.Kind.ToString()));
+			Boxes->SetMobility(EComponentMobility::Static);
+			Boxes->SetStaticMesh(Cube);
+			Boxes->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+			if (Plain)
+			{
+				UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(Plain, this);
+				const float Shade = Grey(Block.Kind);
+				Paint->SetVectorParameterValue(TEXT("Color"), FLinearColor(Shade, Shade, Shade));
+				Boxes->SetMaterial(0, Paint);
+			}
+			Boxes->SetupAttachment(RootComponent);
+			Boxes->RegisterComponent();
+		}
+		Boxes->AddInstance(Place(Block), true);
+	}
+
+	// Light to see them by: a low sun over the shoulder at the start, a sky and a little haze
+	UWorld* World = GetWorld();
+	if (!World || World->WorldType == EWorldType::Inactive) { return; }
+	FActorSpawnParameters Mine;
+	Mine.Owner = this;
+	if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator(-40, -District.StartHeading + 30, 0), Mine))
+	{
+		Sun->SetMobility(EComponentMobility::Movable);
+		if (UDirectionalLightComponent* Light = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
+		{
+			Light->SetAtmosphereSunLight(true);
+			Light->SetIntensity(8.f);
+		}
+	}
+	if (AActor* Sky = World->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Mine))
+	{
+		USkyAtmosphereComponent* Air = NewObject<USkyAtmosphereComponent>(Sky);
+		Sky->SetRootComponent(Air);
+		Air->RegisterComponent();
+	}
+	if (ASkyLight* Fill = World->SpawnActor<ASkyLight>(FVector::ZeroVector, FRotator::ZeroRotator, Mine))
+	{
+		USkyLightComponent* Light = Fill->GetLightComponent();
+		Light->SetMobility(EComponentMobility::Movable);
+		Light->bRealTimeCapture = true;
+		Light->SetIntensity(1.5f);
+		Light->RecaptureSky();
+	}
+	if (AExponentialHeightFog* Haze = World->SpawnActor<AExponentialHeightFog>(CabUnits::ToUnreal(District.Start - FVector(0, 0, 300)), FRotator::ZeroRotator, Mine))
+	{
+		Haze->GetComponent()->SetFogDensity(0.02f);
+		Haze->GetComponent()->SetFogHeightFalloff(0.002f);
+	}
+	UE_LOG(LogCabGrey, Display, TEXT("Built %d grey blocks"), Count());
+}

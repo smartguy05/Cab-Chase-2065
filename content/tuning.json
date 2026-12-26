@@ -13,7 +13,8 @@
   "turn_deg_s": {
    "base": 50,
    "per_handling": 6,
-   "share_at_top_speed": 0.6
+   "share_at_top_speed": 0.6,
+   "full_below_kmh": 110
   },
   "damage_multiplier": {
    "base": 1.5,
@@ -24,9 +25,13 @@
    "seconds": 3,
    "min_seconds": 1.5,
    "refill_seconds": 10,
-   "near_miss_gives_s": 0.5
+   "near_miss_gives_s": 0.5,
+   "reach_s": 1
   },
   "brake_200_to_0_s": 2.5,
+  "coast_ms2": 3,
+  "reverse_after_s": 0.5,
+  "climb_ease_s": 0.25,
   "climb_ms": 25,
   "boost_climb_ms": 45,
   "dive_ms": 40,
@@ -39,7 +44,8 @@
   "follow_delay_s": 0.33,
   "drift": {
    "turn_multiplier": 1.6,
-   "speed_cost": 0.1
+   "speed_cost": 0.1,
+   "release_push": 0.1
   },
   "dark": {
    "sink_ms": 4,
@@ -57,6 +63,10 @@
    "level_s": 0.6,
    "wall_glide_deg": 20,
    "steady_after_hit_s": 1,
+   "bounce": 0.3,
+   "scrape_speed_loss_per_s": 0.1,
+   "tuck_look_ahead_s": 0.5,
+   "tuck_roll_s": 0.3,
    "collision_warning_s": 1.5,
    "lane_assist": {
     "join_within_m": 6,
@@ -86,7 +96,12 @@
   "roll_share": 0.2,
   "view_deg": 75,
   "boost_view_deg": 90,
-  "drop_back_m": 14
+  "drop_back_m": 14,
+  "tilt_deg": 10,
+  "drop_look_down_deg": 35,
+  "look_deg": 120,
+  "follow_s": 0.15,
+  "probe_m": 0.3
  },
  "damage": {
   "bands": [

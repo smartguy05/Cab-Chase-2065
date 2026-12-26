@@ -1,0 +1,299 @@
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "CabContent.h"
+#include "CabFlightModel.h"
+#include "CabPawn.h"
+
+// Every number here is from docs/gameplay/flight-feel.md, worked out by content/tuning.json and cabs.csv.
+
+namespace
+{
+	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+	constexpr double Kmh = 1 / 3.6;
+	// In the Middles, where the doc says to tune first
+	const FVector Middles(0, 0, 460 * 3.5);
+
+	FCabContentOptions Ours()
+	{
+		FCabContentOptions Options;
+		Options.GameFolder = FCabContent::GameFolder();
+		return Options;
+	}
+
+	bool Numbers(FAutomationTestBase& Test, const TCHAR* Cab, FCabFlightNumbers& Out)
+	{
+		FString Problem;
+		const bool bRead = FCabFlightNumbers::Read(*FCabContent::Load(Ours()), Cab, Out, Problem);
+		Test.TestTrue(FString::Printf(TEXT("The %s can fly. %s"), Cab, *Problem), bRead);
+		return bRead;
+	}
+
+	FCabFlightModel Flying(const FCabFlightNumbers& N, double SpeedMs = 0)
+	{
+		FCabFlightModel Model(N);
+		Model.State.Place = Middles;
+		Model.State.Speed = SpeedMs;
+		return Model;
+	}
+
+	FCabFlightInput Pressing(double Accelerate, double Steer = 0, double Brake = 0)
+	{
+		FCabFlightInput In;
+		In.Accelerate = Accelerate;
+		In.Steer = Steer;
+		In.Brake = Brake;
+		return In;
+	}
+
+	// Seconds until Done, or -1 if it never happens within Most
+	double TimeUntil(FCabFlightModel& Model, const FCabFlightInput& In, TFunction<bool(const FCabFlightState&)> Done, double Most = 60)
+	{
+		for (double T = 0; T < Most; T += Model.Numbers().StepS)
+		{
+			if (Done(Model.State)) { return T; }
+			Model.Run(In, Model.Numbers().StepS);
+		}
+		return -1;
+	}
+
+	// The radius of a steady turn, from how far the heading moves in a second at that speed
+	double TurnRadius(const FCabFlightNumbers& N, double SpeedMs, bool bDrift)
+	{
+		FCabFlightModel Model = Flying(N, SpeedMs);
+		FCabFlightInput In = Pressing(0, 1);
+		In.bDrift = bDrift;
+		Model.Run(In, 1); // Settle into it
+		// Hold the speed, so that only the turning is measured
+		const double Before = Model.State.Travel;
+		Model.State.Speed = SpeedMs;
+		double Turned = 0, Last = Before;
+		for (int32 i = 0; i < 60; ++i)
+		{
+			Model.State.Speed = SpeedMs;
+			Model.Run(In, N.StepS);
+			Turned += FMath::Abs(CabFlight::TurnBetween(Last, Model.State.Travel));
+			Last = Model.State.Travel;
+		}
+		const double Rate = FMath::DegreesToRadians(Turned) / (60 * N.StepS);
+		return SpeedMs / Rate;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightSpeedsTest, "CabChase.CabFlight.Model.SpeedsMatchTheDoc", Flags)
+bool FCabFlightSpeedsTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	if (!Numbers(*this, TEXT("hackney"), N)) { return false; }
+	TestNearlyEqual("Top speed is 260 km/h", N.TopMs / Kmh, 260.0, 0.01);
+	TestNearlyEqual("With boost, 364 km/h", N.BoostTopMs / Kmh, 364.0, 0.01);
+	TestEqual("60 steps a second", FMath::RoundToInt(1 / N.StepS), 60);
+
+	FCabFlightModel Model = Flying(N);
+	const double To100 = TimeUntil(Model, Pressing(1), [](const FCabFlightState& S) { return S.Speed >= 100 * Kmh; });
+	TestNearlyEqual("0 to 100 km/h in 3.0 s", To100, 3.0, 0.05);
+	Model.Run(Pressing(1), 60);
+	TestTrue("Close to top speed after a minute", Model.State.Speed > 0.99 * N.TopMs);
+	TestTrue("Never over it without boost", Model.State.Speed <= N.TopMs + 1e-6);
+
+	FCabFlightModel Braking = Flying(N, 200 * Kmh);
+	const FVector From = Braking.State.Place;
+	const double Stop = TimeUntil(Braking, Pressing(0, 0, 1), [](const FCabFlightState& S) { return S.Speed <= 0; });
+	TestNearlyEqual("Brake, 200 to 0 in 2.5 s", Stop, 2.5, 0.05);
+	TestNearlyEqual("in about 70 m", FVector::Dist2D(From, Braking.State.Place), 70.0, 2.0);
+	Braking.Run(Pressing(0, 0, 1), 10);
+	TestNearlyEqual("Holding the brake at a standstill reverses at 40 km/h", -Braking.State.Speed / Kmh, 40.0, 0.5);
+
+	FCabFlightModel Boosted = Flying(N, N.TopMs);
+	FCabFlightInput Boost = Pressing(1);
+	Boost.bBoost = true;
+	Boosted.Run(Boost, N.StepS);
+	Boost.bBoost = false;
+	Boosted.Run(Boost, 1.5);
+	TestNearlyEqual("Boost reaches 364 km/h", Boosted.State.Speed / Kmh, 364.0, 0.5);
+	TestTrue("and is still going", Boosted.State.bBoosting);
+	Boosted.Run(Boost, 2);
+	TestFalse("It lasts 3 seconds", Boosted.State.bBoosting);
+	Boost.bBoost = true;
+	Boosted.Run(Boost, N.StepS);
+	TestFalse("An empty meter cannot start it", Boosted.State.bBoosting);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightTurnsTest, "CabChase.CabFlight.Model.TurningSizesMatchTheDoc", Flags)
+bool FCabFlightTurnsTest::RunTest(const FString&)
+{
+	// flight-feel.md: turn at 110 km/h, and drifting, in metres
+	const TCHAR* Cabs[] = { TEXT("hackney"), TEXT("wasp"), TEXT("brick"), TEXT("longboat"), TEXT("comet"), TEXT("plumbers_special"), TEXT("niner") };
+	const double Turn[] = { 22, 18, 26, 26, 20, 22, 22 };
+	const double Drift[] = { 14, 11, 16, 16, 13, 14, 14 };
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Cabs); ++i)
+	{
+		FCabFlightNumbers N;
+		if (!Numbers(*this, Cabs[i], N)) { continue; }
+		TestNearlyEqual(FString::Printf(TEXT("%s turns in %.0f m at 110 km/h"), Cabs[i], Turn[i]), TurnRadius(N, 110 * Kmh, false), Turn[i], 1.0);
+		TestNearlyEqual(FString::Printf(TEXT("%s drifts in %.0f m"), Cabs[i], Drift[i]), TurnRadius(N, 110 * Kmh, true), Drift[i], 1.0);
+	}
+	FCabFlightNumbers Hackney;
+	if (Numbers(*this, TEXT("hackney"), Hackney))
+	{
+		TestNearlyEqual("At 260 km/h a Hackney needs about 86 m", TurnRadius(Hackney, Hackney.TopMs, false), 86.0, 2.0);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightWeightTest, "CabChase.CabFlight.Model.TheCabFollowsItsNose", Flags)
+bool FCabFlightWeightTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N, Wasp;
+	if (!Numbers(*this, TEXT("hackney"), N) || !Numbers(*this, TEXT("wasp"), Wasp)) { return false; }
+	FCabFlightModel Model = Flying(N, 110 * Kmh);
+	Model.Run(Pressing(0, 1), 0.2);
+	Model.Run(Pressing(0, 0), N.StepS);
+	const double Gap = CabFlight::TurnBetween(Model.State.Travel, Model.State.Nose);
+	TestTrue("The nose moves first", Gap < -1);
+	// It closes most of the way in about a third of a second, a little slower with the Middles' lift
+	const double Lift = N.Lift(Middles.Z);
+	TestNearlyEqual("Lift in the Middles", Lift, 0.9, 1e-9);
+	Model.Run(Pressing(0, 0), N.FollowDelayS / Lift);
+	const double Left = CabFlight::TurnBetween(Model.State.Travel, Model.State.Nose) / Gap;
+	TestNearlyEqual("and the cab follows a third of a second later", Left, FMath::Exp(-1.0), 0.03);
+	TestTrue("Better handling follows sooner", Wasp.FollowDelayS < N.FollowDelayS);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightHeightTest, "CabChase.CabFlight.Model.ClimbDiveAndDrop", Flags)
+bool FCabFlightHeightTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	if (!Numbers(*this, TEXT("hackney"), N)) { return false; }
+	FCabFlightInput Up;
+	Up.Climb = 1;
+	FCabFlightModel Climbing = Flying(N);
+	Climbing.Run(Up, 2);
+	TestNearlyEqual("Climbs at 25 m/s, times the Middles' lift", Climbing.State.Rise, 25 * 0.9, 0.1);
+	FCabFlightInput Down;
+	Down.Climb = -1;
+	FCabFlightModel Diving = Flying(N);
+	Diving.Run(Down, 2);
+	TestNearlyEqual("Dives at 40 m/s", Diving.State.Rise, -40.0, 0.1);
+
+	FCabFlightInput Drop;
+	Drop.bHardDrop = true;
+	FCabFlightModel Falling = Flying(N, 50);
+	const double Full = TimeUntil(Falling, Drop, [](const FCabFlightState& S) { return S.Rise <= -90 + 1e-6; });
+	TestNearlyEqual("A hard drop reaches 90 m/s in 1.5 s", Full, 1.5, 0.05);
+	Falling.Run(Drop, 1);
+	const double Before = Falling.State.Place.Z;
+	TimeUntil(Falling, FCabFlightInput(), [](const FCabFlightState& S) { return S.Rise >= 0; });
+	TestTrue("and catches itself within about 50 m", Before - Falling.State.Place.Z <= 51);
+	TestTrue("You can steer while falling", Falling.State.Speed > 0);
+
+	FCabFlightInput Dark;
+	Dark.bDark = true;
+	Dark.Accelerate = 1;
+	FCabFlightModel Gliding = Flying(N, 100 * Kmh);
+	Gliding.Run(Dark, 3);
+	TestNearlyEqual("Dark, it sinks at 4 m/s", Gliding.State.Rise, -4.0, 0.05);
+	TestTrue("and glides, with the engine off", Gliding.State.Speed < 100 * Kmh);
+	Gliding.State.Speed = 30 * Kmh;
+	Gliding.LedgeBelow(4);
+	TestTrue("Slow, near a ledge, it settles on it", Gliding.State.bPerched);
+	Gliding.Run(FCabFlightInput(), N.StepS);
+	TestFalse("and leaves it with the lights on", Gliding.State.bPerched);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightCrashTest, "CabChase.CabFlight.Model.GlancingHitsSlide", Flags)
+bool FCabFlightCrashTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	if (!Numbers(*this, TEXT("hackney"), N)) { return false; }
+	// A wall to the north, met at an angle, at 200 km/h
+	auto Into = [&N](double AngleDeg)
+	{
+		FCabFlightModel Model = Flying(N, 200 * Kmh);
+		Model.State.Nose = Model.State.Travel = AngleDeg;
+		const FCabFlightHit Hit = Model.Hit(FVector(0, -1, 0));
+		return TPair<FCabFlightHit, FCabFlightState>(Hit, Model.State);
+	};
+	const auto Glance = Into(15);
+	TestFalse("Under 20 degrees it is not a crash", Glance.Key.bCrash);
+	TestTrue("and it slides along the wall", Glance.Value.Speed > 0.95 * 200 * Kmh && FMath::Abs(Glance.Value.Velocity().Y) < 1e-6);
+	const auto Hard = Into(60);
+	TestTrue("Steeper is a crash", Hard.Key.bCrash);
+	TestNearlyEqual("Only the speed into the wall counts", Hard.Key.IntoKmh, 200 * FMath::Sin(FMath::DegreesToRadians(60.0)), 0.01);
+	TestTrue("and it comes off the wall", Hard.Value.Velocity().Y < 0);
+	TestTrue("The cab steadies itself within a second", Hard.Value.SteadyS > 0 && Hard.Value.SteadyS <= 1);
+	const auto Slow = Into(90);
+	FCabFlightModel Creeping = Flying(N, 20 * Kmh);
+	Creeping.State.Nose = Creeping.State.Travel = 90;
+	TestFalse("Under 30 km/h is not a crash", Creeping.Hit(FVector(0, -1, 0)).bCrash);
+	TestTrue("Head on at 200 is", Slow.Key.bCrash);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightStepsTest, "CabChase.CabFlight.Model.SameAtAnyFrameRate", Flags)
+bool FCabFlightStepsTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	if (!Numbers(*this, TEXT("hackney"), N)) { return false; }
+	// Two seconds of flying, at 30 and at 144 frames a second
+	auto Fly = [&N](double FrameS)
+	{
+		FCabFlightModel Model = Flying(N);
+		double Carry = 0;
+		for (double T = 0; T < 2 - 1e-9; T += FrameS)
+		{
+			const int32 Steps = FCabFlightModel::StepsFor(FrameS, N.StepS, Carry);
+			for (int32 i = 0; i < Steps; ++i) { Model.Run(Pressing(1, 0.5), N.StepS); }
+		}
+		return Model.State;
+	};
+	const FCabFlightState Slow = Fly(1.0 / 30), Fast = Fly(1.0 / 144);
+	TestTrue("The same place", FVector::Dist(Slow.Place, Fast.Place) < 0.5);
+	TestNearlyEqual("The same speed", Slow.Speed, Fast.Speed, 0.2);
+	double Carry = 0;
+	TestTrue("A long pause does not catch up all at once", FCabFlightModel::StepsFor(5, N.StepS, Carry) <= 15);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightRefusesTest, "CabChase.CabFlight.Numbers.MissingOnesAreRefused", Flags)
+bool FCabFlightRefusesTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	FString Problem;
+	TestFalse("A cab that does not exist", FCabFlightNumbers::Read(*FCabContent::Load(Ours()), TEXT("pumpkin"), N, Problem));
+	TestTrue("says which", Problem.Contains(TEXT("pumpkin")));
+	FCabCameraNumbers Camera;
+	TestTrue("The camera's numbers are there", FCabCameraNumbers::Read(*FCabContent::Load(Ours()), Camera, Problem));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightCameraTest, "CabChase.CabFlight.Camera.FollowsAsTheDocSays", Flags)
+bool FCabFlightCameraTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	FCabCameraNumbers C;
+	FString Problem;
+	if (!Numbers(*this, TEXT("hackney"), N) || !FCabCameraNumbers::Read(*FCabContent::Load(Ours()), C, Problem)) { return false; }
+	FCabFlightState Cab;
+	Cab.Nose = 90; // North
+	Cab.Roll = 20;
+	const FCabCameraAim Aim = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false);
+	TestTrue("9 m behind", Aim.Offset.Equals(FVector(0, -9, 2.5), 1e-6));
+	TestNearlyEqual("A fifth of the lean", Aim.Roll, 4.0, 1e-9);
+	TestNearlyEqual("A 75 degree view", Aim.ViewDeg, 75.0, 1e-9);
+	Cab.bBoosting = true;
+	Cab.Speed = N.BoostTopMs;
+	TestNearlyEqual("90 with boost", FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false).ViewDeg, 90.0, 1e-9);
+	Cab.bDropping = true;
+	const FCabCameraAim Drop = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false);
+	TestNearlyEqual("A hard drop pulls back to 14 m", FVector2D(Drop.Offset.X, Drop.Offset.Y).Size(), 14.0, 1e-6);
+	TestTrue("and looks down", Drop.Pitch < 0);
+	TestNearlyEqual("Looking behind", FMath::Abs(CabFlight::TurnBetween(Cab.Nose, FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, true).Yaw)), 180.0, 1e-6);
+	return true;
+}
+
+#endif

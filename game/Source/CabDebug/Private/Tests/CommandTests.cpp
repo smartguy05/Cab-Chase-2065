@@ -57,9 +57,8 @@ bool FCabDebugPawnTest::RunTest(const FString&)
 	if (TestTrue("Two pawns", Mine && Theirs))
 	{
 		TestTrue("Moved", CabDebug::TeleportPawn(Mine, FVector(120, -340.5, 1610), Why));
-		// Which way north points is not decided in the docs, so only its distance counts here.
-		const FVector Place = Mine->GetActorLocation();
-		TestEqual("At that place, in centimetres", FVector(Place.X, FMath::Abs(Place.Y), Place.Z), FVector(12000, 34050, 161000));
+		// D102: north is minus Y in Unreal, so 340.5 m south is plus Y
+		TestEqual("At that place, in centimetres", Mine->GetActorLocation(), FVector(12000, 34050, 161000));
 		TestEqual("The other stays", Theirs->GetActorLocation(), Start + FVector(1000, 0, 0));
 	}
 	GEngine->DestroyWorldContext(World);

@@ -548,7 +548,6 @@ set.reset,Settings,button,Put it all back,,1
 set.reset_ask,Settings,text,Put every setting on this page back to how it was at first?,,1
 set.keep_ask,Settings,text,Keep these picture settings? They go back in {seconds} seconds.,,1
 set.keep,Settings,button,Keep them,,1
-start.empty,Settings,text,{name} to change your buttons,"Only until there is a city to fly in. Shown once for each device, and {name} is its pause button",1
 set.remap,Settings,button,Change buttons,,1
 set.remap_press,Settings,text,Press the button you want for: {name},,1
 set.remap_clash,Settings,text,That button already does this: {name}. Swap them?,,1
@@ -786,6 +785,12 @@ debug.show_packs,Debug menu,label,Packs,,1
 debug.reload,Debug menu,label,Read the data again,,1
 debug.show_layout,Debug menu,label,Buttons now,,1
 debug.show_frame_time,Debug menu,label,Frame time,,1
+debug.set_cab,Debug menu,label,Change the cab,"Keeps its place and speed, for comparing cabs",1
+debug.show_flight,Debug menu,label,How the cab is flying,,1
+debug.reset_crashes,Debug menu,label,Count crashes from now,For the flight tests,1
+debug.go_to_start,Debug menu,label,Back to the start,Of the grey district,1
+debug.value.cab,Debug menu,label,Cab,,1
+debug.crashes,Debug menu,label,Crashes:,,1
 debug.title,Debug menu,label,Debug menu,,1
 debug.player,Debug menu,label,Player,,1
 debug.value.east,Debug menu,label,Metres east,,1

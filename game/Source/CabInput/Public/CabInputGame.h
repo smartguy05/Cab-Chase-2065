@@ -74,12 +74,10 @@ private:
 	TArray<FCabInputEvent> Events;
 	TSharedPtr<FCabRemapScreen> Rules;
 	TSharedPtr<SCabRemapScreen> Drawn;
-	TSharedPtr<SWidget> Hint;
 
 	UCabInputHost* Host() const;
 	int32 PlayerIndex() const;
 	void UseChoices();
-	void ShowHint();
 	bool HasTheMouse() const;
 
 	UFUNCTION()

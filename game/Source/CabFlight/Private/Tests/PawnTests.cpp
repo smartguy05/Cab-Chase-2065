@@ -1,0 +1,85 @@
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "CabPawn.h"
+#include "CabUnits.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+
+namespace
+{
+	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+
+	// A world with one wall, 40 m east of a cab flying east. Metres, in data measurements
+	struct FWallWorld
+	{
+		UWorld* World = nullptr;
+		ACabPawn* Cab = nullptr;
+		const FVector Start = FVector(0, 0, 1610);
+		const double WallM = 40;
+
+		FWallWorld(double SpeedMs, double HeadingDeg)
+		{
+			World = UWorld::CreateWorld(EWorldType::Game, false);
+			GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+			World->InitializeActorsForPlay(FURL());
+			// 2 m thick, 2 km long and 200 m tall, facing west
+			if (AStaticMeshActor* Wall = World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(Start + FVector(WallM + 1, 0, 0)), FRotator::ZeroRotator))
+			{
+				Wall->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+				Wall->SetActorScale3D(FVector(2, 2000, 200));
+			}
+			Cab = World->SpawnActor<ACabPawn>(CabUnits::ToUnreal(Start), FRotator::ZeroRotator);
+			// A world without a game never starts its actors by itself
+			if (Cab && !Cab->HasActorBegunPlay()) { Cab->DispatchBeginPlay(); }
+			if (Cab && Cab->Flight())
+			{
+				Cab->PutAt(Start, HeadingDeg);
+				Cab->Flight()->State.Speed = SpeedMs;
+			}
+		}
+
+		~FWallWorld()
+		{
+			GEngine->DestroyWorldContext(World);
+			World->DestroyWorld(false);
+		}
+
+		void Fly(double Seconds)
+		{
+			AActor* Flying = Cab;
+			for (double T = 0; T < Seconds; T += 1.0 / 60) { Flying->Tick(1.0f / 60); }
+		}
+
+		FVector Where() const { return CabUnits::FromUnreal(Cab->GetActorLocation()); }
+	};
+}
+
+// flight-feel.md, Crashes: a cab never passes through a tower, and only the speed into the wall counts.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPawnWallTest, "CabChase.CabFlight.Cab.StopsAtAWall", Flags)
+bool FCabPawnWallTest::RunTest(const FString&)
+{
+	{
+		FWallWorld Head(200 / 3.6, 0); // Straight at it
+		if (!TestTrue("A cab that can fly", Head.Cab && Head.Cab->Flight())) { return false; }
+		Head.Fly(2);
+		const double FrontM = Head.Where().X + Head.Cab->Flight()->Numbers().SizeM.X / 2;
+		TestTrue("It did not pass through", FrontM <= Head.WallM + 0.05);
+		TestEqual("A crash, counted once", Head.Cab->Crashes(), 1);
+	}
+	{
+		FWallWorld Glance(200 / 3.6, 80); // Almost alongside, so it meets the wall at 10 degrees
+		Glance.Fly(6);
+		const double FrontM = Glance.Where().X + Glance.Cab->Flight()->Numbers().SizeM.Y / 2;
+		TestTrue("It reached the wall", FrontM > Glance.WallM - 1.5);
+		TestEqual("A glancing hit is no crash", Glance.Cab->Crashes(), 0);
+		TestTrue("and the cab slides along the wall", Glance.Where().Y > 200 && FrontM <= Glance.WallM + 1);
+	}
+	return true;
+}
+
+#endif

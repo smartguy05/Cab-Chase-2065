@@ -54,7 +54,7 @@ Lift strength multiplies climbing speed and how quickly a slide is corrected. It
 |---|---|
 | Speed | Top speed = 160 + 20 × Speed |
 | Acceleration | 0 to 100 km/h = 4.5 − 0.3 × Acceleration, in seconds |
-| Handling | Turning rate = 50 + 6 × Handling, in degrees a second. Falls to 60% of that at top speed |
+| Handling | Turning rate = 50 + 6 × Handling, in degrees a second, up to 110 km/h. Above that it falls evenly to 60% at top speed. Better Handling also makes the cab follow its nose sooner: the third of a second is the Hackney's, and it scales with the turning rate |
 | Toughness | Damage taken is multiplied by 1.5 − 0.1 × Toughness |
 
 | Cab | Top speed | With boost | 0 to 100 | Turn at 110 km/h | Drifting | Damage taken | Width × height × length, m |
@@ -182,3 +182,19 @@ The first thing built is one cab in a block of plain grey towers. It passes when
 5. **you keep flying after the test is over.** This is the real one
 
 If it fails number 5, everything else waits.
+
+## Filled in while building step 2.2
+
+The doc left these open, so the game uses first drafts. All are in `content/tuning.json`, and none is tested by playing yet.
+
+- **Speeding up** is strongest from a standstill and fades towards top speed, so 0 to 100 km/h takes exactly the time above. Boost reaches its own top speed within 1 second.
+- **Letting go** of both triggers slows the cab by 3 m/s each second.
+- **Reverse:** hold the brake at a standstill for half a second.
+- **Boost** starts with a press if the meter holds at least 1.5 seconds, and runs until it is empty. It refills in 10 seconds.
+- **Drift:** the 10% of speed goes over about a quarter of a second, and letting go gives it back, as long as that is not above top speed.
+- **Climbing and diving** reach their full speed in about a quarter of a second.
+- **A crash** is a hit that counts as damage: over 20 degrees, and 30 km/h or more into the surface. The cab comes off at 30% of the speed it went in with. A scrape costs 10% of speed a second.
+- **Tuck** looks half a second ahead, and rolls in 0.3 seconds.
+- **The camera** tilts up to 10 degrees towards a climb or dive, and 35 degrees down in a hard drop. The right stick turns it up to 120 degrees. It catches up with the cab in about 0.15 seconds.
+
+Not built yet: lane assist and the collision warning, which need the route network of step 2.4; rumble; the comfort options, which need a settings screen; smog; and passengers.

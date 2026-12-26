@@ -1,0 +1,379 @@
+#include "CabPawn.h"
+
+#include "CabContent.h"
+#include "CabInputGame.h"
+#include "CabUnits.h"
+#include "Camera/CameraComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Notifications/SProgressBar.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogCabFlight, Log, All);
+
+namespace
+{
+	const TCHAR* const FirstCab = TEXT("hackney");
+	// Shown only. First draft, not tested
+	constexpr double MouseLookPerPixel = 1.0 / 300;
+	constexpr double MouseLookBackS = 0.6;
+	constexpr double LookPitchDeg = 30;
+	constexpr float CabYellow[] = { 0.55f, 0.38f, 0.04f };
+
+	FVector Dir(double Degrees) { const double R = FMath::DegreesToRadians(Degrees); return FVector(FMath::Cos(R), FMath::Sin(R), 0); }
+	// Data normals are x east, y north. Unreal's are Y south
+	FVector ToData(const FVector& UnrealWay) { return FVector(UnrealWay.X, -UnrealWay.Y, UnrealWay.Z); }
+	double ToUnrealYaw(double Heading) { return -Heading; }
+}
+
+bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out, FString& OutProblem)
+{
+	TArray<FString> Missing;
+	auto C = [&Content, &Missing](const TCHAR* Name)
+	{
+		const FString Path = FString(TEXT("camera.")) + Name;
+		const TOptional<double> Found = Content.Tuning(Path);
+		if (!Found) { Missing.Add(Path); }
+		return Found.Get(0);
+	};
+	FCabCameraNumbers T;
+	T.BackM = C(TEXT("back_m"));
+	T.UpM = C(TEXT("up_m"));
+	T.RollShare = C(TEXT("roll_share"));
+	T.ViewDeg = C(TEXT("view_deg"));
+	T.BoostViewDeg = C(TEXT("boost_view_deg"));
+	T.DropBackM = C(TEXT("drop_back_m"));
+	T.TiltDeg = C(TEXT("tilt_deg"));
+	T.DropLookDownDeg = C(TEXT("drop_look_down_deg"));
+	T.LookDeg = C(TEXT("look_deg"));
+	T.FollowS = C(TEXT("follow_s"));
+	T.ProbeM = C(TEXT("probe_m"));
+	if (!Missing.IsEmpty())
+	{
+		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
+		return false;
+	}
+	Out = T;
+	return true;
+}
+
+FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, bool bBehind)
+{
+	FCabCameraAim Aim;
+	const bool bDrop = Cab.bDropping || Cab.bCatching;
+	const double Back = bDrop ? Camera.DropBackM : Camera.BackM;
+	Aim.Yaw = Cab.Nose - FMath::Clamp(Look.X, -1.0, 1.0) * Camera.LookDeg + (bBehind ? 180 : 0);
+	// Tilts towards where the cab is going, and looks down past it in a hard drop
+	const double Climbing = FMath::Clamp(Cab.Rise / FMath::Max(1.0, Flight.ClimbMs), -1.0, 1.0);
+	Aim.Pitch = bDrop ? -Camera.DropLookDownDeg : Climbing * Camera.TiltDeg;
+	Aim.Pitch += FMath::Clamp(Look.Y, -1.0, 1.0) * LookPitchDeg;
+	Aim.Roll = Cab.Roll * Camera.RollShare;
+	Aim.Offset = -Dir(Aim.Yaw) * Back + FVector(0, 0, Camera.UpM);
+	if (bDrop) { Aim.Offset.Z += Back * FMath::Sin(FMath::DegreesToRadians(Camera.DropLookDownDeg)); }
+	// Widens past top speed, up to the boost's view at the boost's top speed
+	const double Over = FMath::Clamp((Cab.Speed - Flight.TopMs) / FMath::Max(0.01, Flight.BoostTopMs - Flight.TopMs), 0.0, 1.0);
+	Aim.ViewDeg = FMath::Lerp(Camera.ViewDeg, Camera.BoostViewDeg, Cab.bBoosting ? FMath::Max(Over, 0.5) : Over);
+	return Aim;
+}
+
+ACabPawn::ACabPawn()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.TickGroup = TG_PrePhysics;
+	AutoPossessAI = EAutoPossessAI::Disabled;
+
+	Box = CreateDefaultSubobject<UBoxComponent>(TEXT("Box"));
+	Box->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName);
+	RootComponent = Box;
+	Look = CreateDefaultSubobject<USceneComponent>(TEXT("Look"));
+	Look->SetupAttachment(Box);
+	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
+	Body->SetupAttachment(Look);
+	Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Nose = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Nose"));
+	Nose->SetupAttachment(Look);
+	Nose->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(Box);
+	Camera->SetUsingAbsoluteLocation(true);
+	Camera->SetUsingAbsoluteRotation(true);
+}
+
+void ACabPawn::BeginPlay()
+{
+	Super::BeginPlay();
+	// A stand-in until the cab models are brought in: Unreal's cube at the cab's size, with a lamp at the front
+	if (UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+	{
+		Body->SetStaticMesh(Cube);
+		Nose->SetStaticMesh(Cube);
+		if (UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
+		{
+			UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(Plain, this);
+			Paint->SetVectorParameterValue(TEXT("Color"), FLinearColor(CabYellow[0], CabYellow[1], CabYellow[2]));
+			Body->SetMaterial(0, Paint);
+			UMaterialInstanceDynamic* Lamp = UMaterialInstanceDynamic::Create(Plain, this);
+			Lamp->SetVectorParameterValue(TEXT("Color"), FLinearColor::White);
+			Nose->SetMaterial(0, Lamp);
+		}
+	}
+	FString Problem;
+	if (!FCabCameraNumbers::Read(*FCabContent::Current(), CameraNumbers, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The camera cannot follow: %s"), *Problem); }
+	if (!UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
+}
+
+bool ACabPawn::UseCab(const FString& CabId, FString& OutProblem)
+{
+	FCabFlightNumbers Numbers;
+	if (!FCabFlightNumbers::Read(*FCabContent::Current(), CabId, Numbers, OutProblem)) { return false; }
+	if (Model) { Model->SetNumbers(Numbers); }
+	else
+	{
+		Model = MakeUnique<FCabFlightModel>(Numbers);
+		Model->State.Place = CabUnits::FromUnreal(GetActorLocation());
+		Model->State.Nose = Model->State.Travel = -GetActorRotation().Yaw;
+	}
+	Size();
+	UE_LOG(LogCabFlight, Display, TEXT("Flying the %s"), *CabId);
+	return true;
+}
+
+void ACabPawn::Size()
+{
+	const FVector Half = Model->Numbers().SizeM * CabUnits::CmPerM / 2;
+	const double Tuck = Model->State.Tuck > 0.5 ? 1 : 0;
+	// On its side, the cab is as wide as it is tall
+	Box->SetBoxExtent(Tuck > 0 ? FVector(Half.X, Half.Z, Half.Y) : Half, true);
+	// The cube is 1 metre across
+	Body->SetRelativeScale3D(Model->Numbers().SizeM);
+	Nose->SetRelativeScale3D(FVector(0.1, Model->Numbers().SizeM.Y * 0.6, 0.3));
+	Nose->SetRelativeLocation(FVector(Half.X + 5, 0, 0));
+}
+
+void ACabPawn::PutAt(const FVector& Metres, double Heading)
+{
+	SetActorLocationAndRotation(CabUnits::ToUnreal(Metres), FRotator(0, ToUnrealYaw(Heading), 0), false, nullptr, ETeleportType::TeleportPhysics);
+	if (!Model) { return; }
+	Model->State = FCabFlightState();
+	Model->State.Place = Metres;
+	Model->State.Nose = Model->State.Travel = Heading;
+	Model->State.BoostLeftS = Model->Numbers().BoostSeconds;
+	bAimed = false;
+}
+
+void ACabPawn::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	// The controller reads the buttons first, so each step flies with this frame's
+	if (NewController) { AddTickPrerequisiteActor(NewController); }
+	ShowReadout();
+}
+
+void ACabPawn::EndPlay(const EEndPlayReason::Type Reason)
+{
+	HideReadout();
+	Super::EndPlay(Reason);
+}
+
+FCabFlightInput ACabPawn::ReadInput()
+{
+	FCabFlightInput In;
+	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
+	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
+	if (!Cab) { return In; }
+	In.Steer = Cab->Get("steer").Value.X;
+	In.Climb = Cab->Get("climb").Value.Y;
+	In.Accelerate = Cab->Get("accelerate").Value.X;
+	In.Brake = Cab->Get("brake").Value.X;
+	In.bHardDrop = Cab->Get("hard_drop").bActive;
+	In.bDrift = Cab->Get("drift").bActive;
+	In.bDark = Cab->Get("go_dark").bActive;
+	for (const FCabInputEvent& Event : Player->CabEvents())
+	{
+		if (Event.bStarted && Event.Action == "boost") { bBoostWaiting = true; }
+	}
+	In.bBoost = bBoostWaiting;
+	return In;
+}
+
+void ACabPawn::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!Model) { return; }
+	const FCabFlightInput In = ReadInput();
+	const int32 Steps = FCabFlightModel::StepsFor(DeltaSeconds, Model->Numbers().StepS, Carry);
+	FCabFlightInput Now = In;
+	for (int32 i = 0; i < Steps; ++i)
+	{
+		FlyOneStep(Now);
+		// A press is used by one step only
+		Now.bBoost = bBoostWaiting = false;
+	}
+	CheckTuck();
+	if (In.bDark) { CheckLedge(); }
+	Show(DeltaSeconds);
+}
+
+void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
+{
+	const FVector WantM = Model->Step(Input);
+	SetActorRotation(FRotator(0, ToUnrealYaw(Model->State.Nose), 0));
+	FVector Delta = CabUnits::ToUnreal(WantM);
+	// A hit takes the rest of the step along the surface, so a glancing cab slides instead of stopping
+	for (int32 Try = 0; Try < 3 && !Delta.IsNearlyZero(0.01); ++Try)
+	{
+		FHitResult Hit;
+		AddActorWorldOffset(Delta, true, &Hit);
+		if (!Hit.bBlockingHit) { break; }
+		const FCabFlightHit Result = Model->Hit(ToData(Hit.Normal));
+		if (Result.bCrash)
+		{
+			++CrashCount;
+			UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into the surface"), CrashCount, Result.IntoKmh);
+		}
+		Delta = CabUnits::ToUnreal(Model->State.Velocity() * Model->Numbers().StepS * (1 - Hit.Time));
+	}
+	Model->Moved(CabUnits::FromUnreal(GetActorLocation()));
+}
+
+void ACabPawn::CheckTuck()
+{
+	UWorld* World = GetWorld();
+	const FCabFlightNumbers& N = Model->Numbers();
+	const FVector Half = N.SizeM * CabUnits::CmPerM / 2;
+	const FQuat Facing = GetActorQuat();
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabTuck), false, this);
+	const FVector From = GetActorLocation();
+	const double AheadM = FMath::Max(Half.X * 2 / CabUnits::CmPerM, FMath::Abs(Model->State.Speed) * N.TuckLookAheadS);
+	const FVector To = From + Facing.GetForwardVector() * AheadM * CabUnits::CmPerM * (Model->State.Speed < 0 ? -1 : 1);
+	auto Blocked = [&](const FVector& Extent, const FVector& End)
+	{
+		return World->SweepTestByChannel(From, End, Facing, ECC_Pawn, FCollisionShape::MakeBox(Extent), Params);
+	};
+	const FVector Flat = Half, OnSide(Half.X, Half.Z, Half.Y);
+	const bool bTucked = Model->State.Tuck > 0.5;
+	// Line up with a gap too narrow to fit flat, and the cab rolls onto its side by itself
+	if (!bTucked && Blocked(Flat, To) && !Blocked(OnSide, To)) { Model->WantTuck(true); }
+	else if (bTucked && !Blocked(Flat, To) && !World->OverlapBlockingTestByChannel(From, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params)) { Model->WantTuck(false); }
+	const bool bNow = Model->State.Tuck > 0.5;
+	if (bNow != bTucked) { Size(); }
+}
+
+void ACabPawn::CheckLedge()
+{
+	const FCabFlightNumbers& N = Model->Numbers();
+	const double HalfHeightCm = (Model->State.Tuck > 0.5 ? N.SizeM.Y : N.SizeM.Z) * CabUnits::CmPerM / 2;
+	FHitResult Below;
+	const FVector From = GetActorLocation();
+	const FVector To = From - FVector(0, 0, HalfHeightCm + N.PerchWithinM * CabUnits::CmPerM);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabLedge), false, this);
+	if (GetWorld()->LineTraceSingleByChannel(Below, From, To, ECC_Pawn, Params))
+	{
+		Model->LedgeBelow((Below.Distance - HalfHeightCm) / CabUnits::CmPerM);
+	}
+}
+
+void ACabPawn::Show(float DeltaSeconds)
+{
+	const FCabFlightState& S = Model->State;
+	// Leaning and tucking are shown on the body only, so they never change what the cab bumps into
+	const double TuckRoll = S.Tuck * 90 * (S.Roll < 0 ? -1 : 1);
+	Look->SetRelativeRotation(FRotator(S.Pitch, 0, S.Roll * (1 - S.Tuck) + TuckRoll));
+
+	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
+	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
+	FVector2D LookAt = FVector2D::ZeroVector;
+	bool bBehind = false;
+	if (Cab)
+	{
+		const FVector2D Moved = Cab->Get("look").Value;
+		// A stick is where it points. The mouse adds up, and comes back to the middle when it stops
+		FVector2D& Held = MouseLook;
+		if (Cab->LastDevice() == ECabDevice::Keyboard)
+		{
+			Held = Moved.IsNearlyZero() ? FVector2D(CabFlight::Ease(Held.X, 0, DeltaSeconds, MouseLookBackS), CabFlight::Ease(Held.Y, 0, DeltaSeconds, MouseLookBackS))
+				: FVector2D(FMath::Clamp(Held.X + Moved.X * MouseLookPerPixel, -1.0, 1.0), FMath::Clamp(Held.Y + Moved.Y * MouseLookPerPixel, -1.0, 1.0));
+			LookAt = Held;
+		}
+		else { LookAt = Moved; }
+		bBehind = Cab->Get("look_behind").bActive;
+	}
+
+	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraNumbers, LookAt, bBehind);
+	if (!bAimed || bBehind) { Aimed = Want; bAimed = true; }
+	else
+	{
+		const double F = CameraNumbers.FollowS;
+		Aimed.Offset = FMath::Lerp(Aimed.Offset, Want.Offset, 1 - FMath::Exp(-DeltaSeconds / FMath::Max(0.001, F)));
+		Aimed.Yaw += CabFlight::TurnBetween(Aimed.Yaw, Want.Yaw) * (1 - FMath::Exp(-DeltaSeconds / FMath::Max(0.001, F)));
+		Aimed.Pitch = CabFlight::Ease(Aimed.Pitch, Want.Pitch, DeltaSeconds, F);
+		Aimed.Roll = CabFlight::Ease(Aimed.Roll, Want.Roll, DeltaSeconds, F);
+		Aimed.ViewDeg = CabFlight::Ease(Aimed.ViewDeg, Want.ViewDeg, DeltaSeconds, F * 3);
+	}
+
+	// Never through a wall: the camera stops where a small ball from the cab would
+	const FVector Cab3 = GetActorLocation();
+	FVector Place = Cab3 + CabUnits::ToUnreal(Aimed.Offset);
+	FHitResult Wall;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabCamera), false, this);
+	if (GetWorld()->SweepSingleByChannel(Wall, Cab3, Place, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(CameraNumbers.ProbeM * CabUnits::CmPerM), Params))
+	{
+		Place = Wall.Location;
+	}
+	Camera->SetWorldLocationAndRotation(Place, FRotator(Aimed.Pitch, ToUnrealYaw(Aimed.Yaw), Aimed.Roll));
+	Camera->SetFieldOfView(Aimed.ViewDeg);
+}
+
+// Speed, floor and boost, in the player's own part of the screen. A first draft of the in-flight display.
+void ACabPawn::ShowReadout()
+{
+	const APlayerController* Player = Cast<APlayerController>(GetController());
+	ULocalPlayer* Local = Player ? Player->GetLocalPlayer() : nullptr;
+	if (Readout || !Local || !Local->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
+	const TWeakObjectPtr<ACabPawn> Weak(this);
+	auto Words = [Weak](const TCHAR* Id, const TCHAR* Name, TFunction<int32(const FCabFlightState&)> Value)
+	{
+		return SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 22)).ShadowOffset(FVector2D(2, 2)).Text_Lambda([Weak, Id, Name, Value]
+		{
+			const ACabPawn* Me = Weak.Get();
+			if (!Me || !Me->Model) { return FText::GetEmpty(); }
+			const TSharedRef<const FCabContent> Content = FCabContent::Current();
+			return FText::FromString(Content->Fill(Content->Text(Id).Get(FString()), { { Name, FString::FromInt(Value(Me->Model->State)) } }));
+		});
+	};
+	Readout = SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(32.f)
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.speed"), TEXT("speed"), [](const FCabFlightState& S) { return FMath::RoundToInt(FMath::Abs(S.Kmh())); })]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.floor"), TEXT("floor"), [](const FCabFlightState& S) { return FMath::FloorToInt(S.Place.Z / CabUnits::FloorM); })]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 8.f, 0.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(220.f).HeightOverride(14.f)
+			[
+				SNew(SProgressBar).Percent_Lambda([Weak]
+				{
+					const ACabPawn* Me = Weak.Get();
+					return Me && Me->Model && Me->Model->Numbers().BoostSeconds > 0 ? TOptional<float>(Me->Model->State.BoostLeftS / Me->Model->Numbers().BoostSeconds) : TOptional<float>(0.f);
+				})
+			]
+		]
+	];
+	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Readout.ToSharedRef(), 10);
+	ReadoutFor = Local;
+}
+
+void ACabPawn::HideReadout()
+{
+	ULocalPlayer* Local = ReadoutFor.Get();
+	if (Readout && Local && Local->ViewportClient) { Local->ViewportClient->RemoveViewportWidgetForPlayer(Local, Readout.ToSharedRef()); }
+	Readout.Reset();
+}

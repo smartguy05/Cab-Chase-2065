@@ -1,0 +1,99 @@
+#pragma once
+
+#include "CabFlightModel.h"
+#include "GameFramework/Pawn.h"
+#include "CabPawn.generated.h"
+
+class UBoxComponent;
+class UCameraComponent;
+class UStaticMeshComponent;
+class SWidget;
+class ULocalPlayer;
+
+// What the follow camera does in one frame, worked out without a world. docs/gameplay/flight-feel.md, Camera.
+struct CABFLIGHT_API FCabCameraNumbers
+{
+	double BackM = 0;
+	double UpM = 0;
+	double RollShare = 0;
+	double ViewDeg = 0;
+	double BoostViewDeg = 0;
+	double DropBackM = 0;
+	double TiltDeg = 0;
+	double DropLookDownDeg = 0;
+	double LookDeg = 0;
+	double FollowS = 0;
+	double ProbeM = 0;
+
+	static bool Read(const FCabContent& Content, FCabCameraNumbers& Out, FString& OutProblem);
+};
+
+struct FCabCameraAim
+{
+	FVector Offset = FVector::ZeroVector; // From the cab, in data measurements
+	double Yaw = 0;                       // Degrees from east towards north
+	double Pitch = 0;                     // Up is positive
+	double Roll = 0;
+	double ViewDeg = 0;
+
+	// Where the camera wants to be. Look is the right stick, from -1 to 1 each way.
+	static FCabCameraAim For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, bool bBehind);
+};
+
+// One player's cab. It flies by FCabFlightModel, in steps of the same length, and bumps into whatever blocks it.
+UCLASS()
+class CABFLIGHT_API ACabPawn : public APawn
+{
+	GENERATED_BODY()
+
+public:
+	ACabPawn();
+
+	// False, with the reason, if that cab cannot fly. The cab keeps its place and speed.
+	bool UseCab(const FString& CabId, FString& OutProblem);
+
+	const FCabFlightModel* Flight() const { return Model.Get(); }
+	FCabFlightModel* Flight() { return Model.Get(); }
+	int32 Crashes() const { return CrashCount; }
+	void ResetCrashes() { CrashCount = 0; }
+	// Moves the cab without flying there, as the debug menu does. Metres.
+	void PutAt(const FVector& Metres, double Heading);
+
+protected:
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void PossessedBy(AController* NewController) override;
+
+private:
+	UPROPERTY()
+	TObjectPtr<UBoxComponent> Box;
+	UPROPERTY()
+	TObjectPtr<USceneComponent> Look;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Body;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Nose;
+	UPROPERTY()
+	TObjectPtr<UCameraComponent> Camera;
+
+	TUniquePtr<FCabFlightModel> Model;
+	FCabCameraNumbers CameraNumbers;
+	FCabCameraAim Aimed;
+	bool bAimed = false;
+	double Carry = 0;
+	int32 CrashCount = 0;
+	bool bBoostWaiting = false;
+	TSharedPtr<SWidget> Readout;
+	TWeakObjectPtr<ULocalPlayer> ReadoutFor;
+	FVector2D MouseLook = FVector2D::ZeroVector;
+
+	FCabFlightInput ReadInput();
+	void FlyOneStep(const FCabFlightInput& Input);
+	void CheckTuck();
+	void CheckLedge();
+	void Show(float DeltaSeconds);
+	void Size();
+	void ShowReadout();
+	void HideReadout();
+};

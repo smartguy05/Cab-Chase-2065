@@ -3,6 +3,8 @@
 #include "CabContent.h"
 #include "CabDebugSwitches.h"
 #include "CabInputGame.h"
+#include "CabGreyDistrict.h"
+#include "CabPawn.h"
 #include "CabRemapScreen.h"
 #include "CabUnits.h"
 #include "Engine/Engine.h"
@@ -185,6 +187,7 @@ void UCabDebugHost::Initialize(FSubsystemCollectionBase& Collection)
 	Sources.Frames = [Weak] { return Weak.IsValid() ? Weak->Times.Get() : FCabDebugFrames(); };
 	Registry = MakeShared<FCabDebugRegistry>(Sources);
 	// A new system's commands are added here, with Registry->Add. See game/README.md.
+	AddFlightCommands();
 
 	UGameInstance* Game = GetGameInstance();
 	Game->OnLocalPlayerAddedEvent.AddUObject(this, &UCabDebugHost::Joined);
@@ -211,6 +214,77 @@ void UCabDebugHost::Deinitialize()
 		if (View->OnOverrideInputAxis().IsBoundToObject(this)) { View->OnOverrideInputAxis().Unbind(); }
 	}
 	Super::Deinitialize();
+}
+
+// Step 2.2: which cab flies, and how it is going. The flight tests count crashes and compare cabs.
+void UCabDebugHost::AddFlightCommands()
+{
+	using EOut = ECabDebugOutcome;
+	const TWeakObjectPtr<UCabDebugHost> Weak(this);
+	auto CabOf = [Weak](int32 Player) -> ACabPawn*
+	{
+		const ULocalPlayer* Local = Weak.IsValid() ? Weak->FindPlayer(Player) : nullptr;
+		return Local && Local->PlayerController ? Cast<ACabPawn>(Local->PlayerController->GetPawn()) : nullptr;
+	};
+	auto Word = [](const TCHAR* Id) { return FCabContent::Current()->Text(Id).Get(Id); };
+	auto Add = [this](FName Id, TArray<FCabDebugValueSpec> Values, FCabDebugRun Run)
+	{
+		FCabDebugCommand Command;
+		Command.Id = Id;
+		Command.Word = TEXT("debug.") + Id.ToString();
+		Command.Values = MoveTemp(Values);
+		Command.Run = MoveTemp(Run);
+		FString Why;
+		if (!Registry->Add(Command, Why)) { UE_LOG(LogCabDebug, Error, TEXT("Debug menu: %s: %s"), *Id.ToString(), *Why); }
+	};
+
+	FCabDebugValueSpec Which;
+	Which.Word = TEXT("debug.value.cab");
+	Which.Type = ECabDebugType::Choice;
+	Which.Choices = []
+	{
+		TArray<FString> Ids;
+		for (const FCabCab& One : FCabContent::Current()->Cabs()) { Ids.Add(One.Id); }
+		return Ids;
+	};
+	Add("set_cab", { Which }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		FString Why;
+		if (!Pawn) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		if (!Pawn->UseCab(Values[0].Choice, Why)) { return { EOut::Refused, { CabDebug::OneLine(Why) } }; }
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	Add("show_flight", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		const ACabPawn* Pawn = CabOf(Player);
+		const FCabFlightModel* Flight = Pawn ? Pawn->Flight() : nullptr;
+		if (!Flight) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		const TSharedRef<const FCabContent> Content = FCabContent::Current();
+		const FCabCab* Cab = Content->Cab(Flight->Numbers().Cab);
+		const FCabFlightState& S = Flight->State;
+		return { EOut::Done, {
+			Cab ? CabDebug::OneLine(Cab->Name) : Flight->Numbers().Cab,
+			Content->Fill(Word(TEXT("flight.speed")), { { TEXT("speed"), FString::FromInt(FMath::RoundToInt(FMath::Abs(S.Kmh()))) } }),
+			Content->Fill(Word(TEXT("flight.floor")), { { TEXT("floor"), FString::FromInt(FMath::FloorToInt(S.Place.Z / CabUnits::FloorM)) } }),
+			FString::Printf(TEXT("%s %d"), *Word(TEXT("debug.crashes")), Pawn->Crashes()) } };
+	});
+	Add("go_to_start", {}, [Weak, CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		const FCabGreyDistrict* District = FCabGreyDistrict::Current();
+		const ULocalPlayer* Local = Weak.IsValid() ? Weak->FindPlayer(Player) : nullptr;
+		if (!Pawn || !District || !Local) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Pawn->PutAt(District->StartFor(Local->GetIndexInGameInstance()), District->StartHeading);
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	Add("reset_crashes", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		if (!Pawn) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Pawn->ResetCrashes();
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
 }
 
 ULocalPlayer* UCabDebugHost::FindPlayer(int32 Player) const

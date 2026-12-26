@@ -42,6 +42,7 @@ private:
 	FDelegateHandle Activation;
 
 	ULocalPlayer* FindPlayer(int32 Player) const;
+	void AddFlightCommands();
 	void Joined(ULocalPlayer* Local);
 	void Left(ULocalPlayer* Local);
 	bool OnKey(FInputKeyEventArgs& Args);

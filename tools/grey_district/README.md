@@ -44,4 +44,6 @@ The check prints two kinds of line:
 
 ## For the Unreal step
 
+The game flies in Noodle Heights from a copy of its `blocks.json`, in `game/Grey/`. Copy it again after the map changes.
+
 `blocks.json` lists every block: centre, half sizes and turn (`yaw`), in metres, with x east, y north and z up. Unreal uses centimetres, and north is minus Y. So multiply by 100, then change the sign of y and of the turn. The `.glb` file holds the same blocks for other programs.

@@ -3,7 +3,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "CabGameMode.generated.h"
 
-// Says what a game is made of. Every player gets their own controller.
+// Says what a game is made of. Every player gets their own controller and their own cab, in the grey towers.
 UCLASS()
 class ACabGameMode : public AGameModeBase
 {
@@ -11,4 +11,7 @@ class ACabGameMode : public AGameModeBase
 
 public:
 	ACabGameMode();
+
+	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
+	virtual void RestartPlayer(AController* NewPlayer) override;
 };

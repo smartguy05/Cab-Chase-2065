@@ -25,11 +25,33 @@ tools/package.sh
 Packaged/Linux/CabChase.sh
 ```
 
-The last line opens the game in a window. There is nothing to see behind the menus yet, because the first map is empty. Press Alt+F4 to stop. While other heavy work runs, wait before you start it, because this line does not go through the guard.
+The last line opens the game in a window, with a Hackney in the grey towers of Noodle Heights. Press Alt+F4 to stop. While other heavy work runs, wait before you start it, because this line does not go through the guard.
+
+### Flying it
+
+Step 2.2. The buttons are those of `content/controls.csv`, or your own. The cab is a yellow box with a white lamp at the front, until the models are brought in.
+
+| Do this | Gamepad | Keyboard |
+|---|---|---|
+| Accelerate, brake | Right trigger, left trigger | W, S |
+| Steer, climb and dive | Left stick | A and D, Space and Left Ctrl |
+| Boost, hard drop, drift | A, B, X | Left Shift, F, Q |
+| Go dark | Hold Y | Hold C |
+| Look around, look behind | Right stick, press it | The mouse, R |
+
+Hold the brake at a standstill to reverse. Speed, floor and the boost meter are at the bottom right.
+
+For the [five flight tests](../docs/gameplay/flight-feel.md#testing-it), open the [debug menu](#debug-menu):
+
+- **Change the cab** swaps to the Brick or the Comet where you are, for test 4.
+- **Count crashes from now** at the start of a loop, then **How the cab is flying** at the end, for test 1. A crash is a hit that would do damage. Glancing hits do not count.
+- **Back to the start** puts you where you began, stopped.
+
+How the cab flies is in `Source/CabFlight/`: `FCabFlightModel` is the rules, with no world, so the tests can fly it. `ACabPawn` moves it through the towers.
 
 ### Try the buttons
 
-1. Plug in the gamepad and start the game. The screen is black, with two lines that say what to press, because there is no city yet. Click on the window, then press Menu on the gamepad or Esc on the keyboard. **Remap controls** opens.
+1. Plug in the gamepad and start the game. Click on the window, then press Menu on the gamepad or Esc on the keyboard. **Remap controls** opens.
 2. The first row chooses the gamepad or the keyboard. Move with the D-pad or the arrow keys, and choose with A or Enter.
 3. Choose an action, then press its new button. If something else uses it, the game offers to swap.
 4. Close the screen with B or Esc. **Buttons now,** in the [debug menu](#debug-menu), lists the button of every action. Only pause does something you can see until flying works, in step 2.2. The automatic tests press all the others.
@@ -50,6 +72,9 @@ To go back to the defaults, choose reset at the end of the list.
 | `Source/CabContent/` | Reads the [data files](#data-files) and [packs](#packs) |
 | `Source/CabInput/` | [Buttons](#buttons): what each player presses, and the Remap controls screen |
 | `Source/CabDebug/` | The [debug menu](#debug-menu). Never in a Shipping build |
+| `Source/CabFlight/` | [Flying](#flying-it): the cab, its camera and the speed readout |
+| `Source/CabGrey/` | Puts the grey district in the world, with a sun and a sky |
+| `Grey/noodle_heights.json` | The grey district, made by [`tools/grey_district`](../tools/grey_district/README.md). To make it again: `python3 tools/grey_district/build.py noodle_heights`, then copy `out/noodle_heights/blocks.json` here |
 | `Source/NAME/` | One folder for each other system. Folders that no `Target.cs` file names are not finished |
 
 The first map is Unreal's own empty one, `/Engine/Maps/Entry`.

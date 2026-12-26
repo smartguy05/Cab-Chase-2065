@@ -1,0 +1,159 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+class FCabContent;
+
+// How one cab flies, worked out from its stats in cabs.csv and the flight block of tuning.json.
+// docs/gameplay/flight-feel.md. Metres, seconds and degrees, never km/h.
+struct CABFLIGHT_API FCabFlightNumbers
+{
+	FString Cab;
+	double StepS = 0;            // One step of flight
+	double TopMs = 0;
+	double BoostTopMs = 0;
+	double PushMs2 = 0;          // At a standstill. Less near top speed, so 0 to 100 takes the time in the doc
+	double BoostPushMs2 = 0;     // From top speed to boosted top speed
+	double BrakeMs2 = 0;
+	double CoastMs2 = 0;
+	double ReverseMs = 0;
+	double ReverseAfterS = 0;
+	double TurnDegS = 0;
+	double TurnShareAtTop = 0;
+	double TurnFullBelowMs = 0;
+	double ClimbMs = 0;
+	double BoostClimbMs = 0;
+	double DiveMs = 0;
+	double ClimbEaseS = 0;
+	double DropMs = 0;
+	double DropReachS = 0;
+	double DropCatchM = 0;
+	double FollowDelayS = 0;     // Already shorter or longer for this cab's Handling
+	double DriftTurn = 0;
+	double DriftSpeedCost = 0;
+	double DriftPush = 0;
+	double BoostSeconds = 0;
+	double BoostMinSeconds = 0;
+	double BoostRefillSeconds = 0;
+	double DarkSinkMs = 0;
+	double PerchBelowMs = 0;
+	double PerchWithinM = 0;
+	double LevelS = 0;
+	double WallGlideDeg = 0;
+	double SteadyAfterHitS = 0;
+	double Bounce = 0;
+	double ScrapeLossPerS = 0;
+	double CrashFromKmh = 0;     // Slower hits do no damage, so they do not count as crashes
+	double TuckLookAheadS = 0;
+	double TuckRollS = 0;
+	FVector SizeM = FVector::ZeroVector; // Length, width and height, in the order of Unreal's X, Y and Z
+
+	// Lift for each layer, from the top down, with the lowest floor of each.
+	TArray<TPair<double, double>> LiftFromFloor;
+
+	// False, with the reason, if the cab or one of its numbers is missing.
+	static bool Read(const FCabContent& Content, FStringView CabId, FCabFlightNumbers& Out, FString& OutProblem);
+
+	// 0 to 1 for a height in metres. Strongest at the top of the city.
+	double Lift(double HeightM) const;
+	// Degrees a second at a speed, before drifting.
+	double TurnRate(double SpeedMs) const;
+};
+
+// What the player asks for in one step. Right and up are positive.
+struct FCabFlightInput
+{
+	double Steer = 0;      // -1 to 1
+	double Climb = 0;      // -1 to 1
+	double Accelerate = 0; // 0 to 1
+	double Brake = 0;      // 0 to 1
+	bool bBoost = false;   // Pressed in this step
+	bool bHardDrop = false;
+	bool bDrift = false;
+	bool bDark = false;
+};
+
+// Something that happened in one step, for the camera, sounds and the crash count.
+struct FCabFlightHit
+{
+	bool bCrash = false;     // Hard enough to count. Glancing hits only scrape
+	double IntoKmh = 0;      // Only the part of the speed going into the surface
+	FVector Normal = FVector::UpVector;
+};
+
+// Where a cab is and what it is doing. Data measurements: x east, y north, z up, in metres. Headings are degrees
+// from east towards north, so turning right makes them smaller.
+struct FCabFlightState
+{
+	FVector Place = FVector::ZeroVector;
+	double Nose = 0;      // Where the cab points
+	double Travel = 0;    // Where it is going. It follows the nose a moment later
+	double Speed = 0;     // Along Travel. Below 0 in reverse
+	double Rise = 0;      // Up is positive
+	double BoostLeftS = 0;
+	bool bBoosting = false;
+	bool bDropping = false;
+	bool bCatching = false;
+	double DriftCapMs = -1; // Below 0 when not drifting
+	double DriftEntryMs = 0;
+	double StandstillS = 0; // Holding the brake at a standstill
+	double SteadyS = 0;     // Left of the steadying after a heavy hit
+	double Roll = 0;        // Shown only. Right side down is positive
+	double Pitch = 0;       // Shown only. Nose up is positive
+	double Tuck = 0;        // 0 flat, 1 on its side
+	bool bPerched = false;
+
+	FVector Velocity() const;
+	double Kmh() const { return Speed * 3.6; }
+};
+
+// One cab's flight. It knows nothing of the world: whoever owns it moves the cab, and tells it what it hit.
+// Every step is the same length, so the cab handles the same at any frame rate.
+class CABFLIGHT_API FCabFlightModel
+{
+public:
+	explicit FCabFlightModel(const FCabFlightNumbers& InNumbers);
+
+	const FCabFlightNumbers& Numbers() const { return Tuned; }
+	// Keeps the place and the speed, as when a cab is swapped in the debug menu.
+	void SetNumbers(const FCabFlightNumbers& InNumbers);
+
+	FCabFlightState State;
+
+	// One step. Returns how far the cab wants to move, in metres. Call Moved, then Hit for whatever stopped it.
+	FVector Step(const FCabFlightInput& Input);
+	void Moved(const FVector& NewPlace) { State.Place = NewPlace; }
+	// Normal points out of the surface, in data measurements.
+	FCabFlightHit Hit(const FVector& Normal);
+	// Settles the cab onto a ledge below it while it is dark. Distance is down to the ledge, in metres.
+	void LedgeBelow(double DistanceM);
+	// Rolls the cab onto its side while true, to fit a slot.
+	void WantTuck(bool bTuck);
+
+	// For the flight tests: steps until it has flown for Seconds.
+	void Run(const FCabFlightInput& Input, double Seconds);
+
+	// How many steps to take for a frame, keeping the rest for the next. Never more than a few, so a long pause
+	// does not freeze the game while it catches up.
+	static int32 StepsFor(double FrameS, double StepS, double& Carry);
+
+private:
+	FCabFlightNumbers Tuned;
+	bool bWasDark = false;
+	bool bWantsTuck = false;
+	double CatchMs2 = 0;
+	double Level = 0; // How far self-levelling has gone, 0 to 1
+
+	void Speeds(const FCabFlightInput& Input, double Dt);
+	void Turn(const FCabFlightInput& Input, double Dt, double Lift);
+	void Height(const FCabFlightInput& Input, double Dt, double Lift);
+	void Looks(const FCabFlightInput& Input, double Dt);
+};
+
+namespace CabFlight
+{
+	// The difference from A to B, from -180 to 180.
+	CABFLIGHT_API double TurnBetween(double A, double B);
+	// A step that is the same however long it is, towards Target, with Seconds to get most of the way.
+	CABFLIGHT_API double Ease(double Now, double Target, double Dt, double Seconds);
+}
