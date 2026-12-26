@@ -22,7 +22,7 @@ Numbers on the plan match the route numbers in each table.
 
 ## Mood pictures
 
-One for each district, in `art/mood/`, named `mood_<district>_v01.png`. Made with Codex image generation. First draft, not yet approved.
+One for each district, in `art/mood/`, named `mood_<district>_v01.png`. Made with Codex image generation. All approved.
 
 - **They show how a place feels:** its light, colours, materials and weather.
 - **They do not show where things are.** The map data does that. Where a picture and a sheet disagree, the sheet wins.

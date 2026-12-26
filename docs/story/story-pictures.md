@@ -10,13 +10,13 @@ They were made ahead of time with Codex image generation, in the [game's own sty
 |---|---|
 | `art/stills/` | One file for each picture, as `still_<set>_<number>_v01.png`. The highest version is the approved one, so use that in the game. The number is its place in the set. Picture 2 of `S01_hired` has one for each look, ending `dell_1` to `dell_4` |
 | `art/cast/` | One sheet for each character, used to keep faces the same. Approved |
-| `art/billboards/` | The three Gleam adverts, and one for each of the other 14 advertisers. All approved. Only Gleam is enlarged so far. Four of the seven [easter eggs](../world/city.md) have first drafts |
+| `art/billboards/` | The three Gleam adverts, and one for each of the other 14 advertisers. All approved and enlarged. Four of the seven [easter eggs](../world/city.md) are too. The other three are still to make |
 
 Words are left out of the pictures, because they are a separate layer. The files are in Git LFS: run `git lfs install` once before cloning, or `git lfs pull` afterwards.
 
 **Reviews:** what I found in each picture is in `review-site/pictures/findings.json`, and on the page made by `python3 review-site/pictures/build.py`, which needs Pillow. If a picture changes later, save it as the next version, and keep the old one until the new one is approved. Every finding is dealt with. The page shows the newest version, which is the large one.
 
-**Size:** the newest version of each story picture, character sheet and Gleam advert is 2880 × 1920, or 1920 × 2880 for a tall one. Older versions are 1536 × 1024. They were enlarged on your computer with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (model `realesrgan-x4plus`), which sharpens and does not redraw. Backgrounds that are meant to be out of focus were enlarged smoothly instead, because sharpening made them patchy. The program's licence is MIT and the model's is BSD 3-Clause. Both allow use in a game that is sold. If a picture changes, enlarge the new version last.
+**Size:** the newest version of each story picture, character sheet and approved billboard is 2880 × 1920, or 1920 × 2880 for a tall one. Older versions are 1536 × 1024. They were enlarged on your computer with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (model `realesrgan-x4plus`), which sharpens and does not redraw. Backgrounds that are meant to be out of focus were enlarged smoothly instead, because sharpening made them patchy. Enlarging also shifts plain colours a little, so the billboards, except Gleam, had their approved colours put back afterwards. The program's licence is MIT and the model's is BSD 3-Clause. Both allow use in a game that is sold. If a picture changes, enlarge the new version last.
 
 ## Rules for every picture
 
