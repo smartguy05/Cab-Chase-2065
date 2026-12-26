@@ -45,7 +45,7 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 
 - 1 unit in data files is 1 metre. Code converts if the engine uses something else (Unreal uses centimetres).
 - Position is **x** (east), **y** (north), **z** (up), in metres. Zero is the centre of the city at the original ground. The city runs from −2,500 to 2,500 across, and 0 to 3,500 up.
-- **In Unreal,** X is east, **Y is south**, and Z is up. Unreal's Y points to the right of X, so sending north straight to Y would build a mirror image of the city, with every left turn on the right. First draft, not tested. The engine test did send it straight.
+- **In Unreal,** X is east, **Y is south**, and Z is up. Unreal's Y points to the right of X, so sending north straight to Y would build a mirror image of the city, with every left turn on the right. Decided, but not flown yet. The engine test sent it straight, so do not copy its positions.
 - Floor = z ÷ 3.5, rounded down.
 - The city is divided into blocks of 250 × 250 × 175 m (50 floors), named by position, such as `B_+03_-02_08`.
 
