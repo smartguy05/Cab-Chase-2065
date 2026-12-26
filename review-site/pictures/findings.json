@@ -18,9 +18,9 @@
   {
    "id": "style",
    "name": "More comic book than the game will be",
-   "verdict": "ask",
-   "found": "The visual style says to avoid “thick comic-book cartoon looks”. These have heavy ink lines and flat shadows. They look very good, and they agree with each other.",
-   "fix": "I’d keep them. Pictures between flying can be a little more drawn than the game. Compare one with the first art test before finishing all of them."
+   "verdict": "good",
+   "found": "You chose to keep the heavy ink lines and flat shadows. The visual style now says that the story pictures are an exception, and that the game itself is not.",
+   "fix": ""
   },
   {
    "id": "words",

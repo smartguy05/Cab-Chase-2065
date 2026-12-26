@@ -4,7 +4,7 @@ Rules for the still pictures that tell the big moments between flying. Agreed fo
 
 **What each picture shows is in `content/stills.json`,** with how the camera moves and which lines play over it. To review it, use the page kept in `review-site/stills/`. After changing a picture, run `python3 review-site/stills/build.py` and publish the page again.
 
-The first drafts were made ahead of time with Codex image generation, in the [game's own style](../production/art-production-and-steam.md#visual-style). OpenAI's [terms](https://openai.com/policies/row-terms-of-use/) say you own the output. Read them again before release, and declare the pictures as AI-made on Steam.
+The first drafts were made ahead of time with Codex image generation, in the [game's own style](../production/art-production-and-steam.md#visual-style), with heavier ink. OpenAI's [terms](https://openai.com/policies/row-terms-of-use/) say you own the output. Read them again before release, and declare the pictures as AI-made on Steam.
 
 | Folder | What is in it |
 |---|---|

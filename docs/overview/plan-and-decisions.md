@@ -103,6 +103,7 @@
 | D98 | Where do the eight hidden things that sound indoors go? | To [spots you can hover beside](four-later-items.md#hidden-things-that-sound-indoors). They move when their districts are built |
 | D99 | How much do goals, cards and bonuses tell you? | Goals say where to go, and nothing else. A bonus is [a surprise the first time](../gameplay/screens.md#words-on-the-screen), then the job card shows it. Four passengers are kept back until you have finished their mission |
 | D100 | How are the story pictures and billboards made? | You make them [ahead of time with Codex image generation](../story/story-pictures.md), not in Blender. Models still use Blender. Nothing is generated while the game runs |
+| D101 | May the story pictures look more like a comic book than the game? | Yes. They keep their heavy ink lines and flat shadows, as an [exception to the visual style](../production/art-production-and-steam.md#visual-style). Models and the city follow the style as written |
 
 Also settled:
 

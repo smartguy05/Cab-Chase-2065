@@ -17,6 +17,7 @@
 - The cab, police and hiding places always get the strongest outlines, so they read at speed.
 - Each layer keeps the colours in the [city doc](../world/city.md).
 - Avoid thick comic-book cartoon looks and anything too close to photographs. This sits between them.
+- **One exception:** the [story pictures](../story/story-pictures.md), and the character sheets they are drawn from, keep their heavier comic-book ink. The game itself does not.
 
 **First art test:** one Hackney, one tower and one street corner, lit three ways: Halo, Middles and Shade. Agree on that before making anything else.
 
