@@ -12,7 +12,7 @@ WHO = {'dr_sorrel': 'Dr. Sorrel', 'refuge_lady': 'Old lady', 'pell_child': "Pell
 CAST = {'grin': 'Father Grin', 'lull': 'Big Lull', 'oriel': 'Madame Oriel', 'sorrel': 'Dr. Sorrel', 'marguerite': 'Old Marguerite', 'benny': 'Benny Two-Coats'}
 used = set(); (H / 'img').mkdir(exist_ok=True)
 def picture(f):
-    key = f.name.split('_v')[0]; im = Image.open(f).convert('RGB'); im.thumbnail((1280, 1000)); im.save(H / f'img/{key}.webp', quality=80, method=4); used.add(key); return key, im.size
+    key = f.stem.rsplit('_v', 1)[0]; im = Image.open(f).convert('RGB'); im.thumbnail((1280, 1000)); im.save(H / f'img/{key}.webp', quality=80, method=4); used.add(key); return key, im.size
 def item(f, name, facts='', shows='', lines=()):
     key, (w, h) = picture(f); r = P.get(key, {}); kind = r.get('verdict', 'good')
     text = r['found'] if r else F['best'].get(key, 'Matches what was asked for.')
