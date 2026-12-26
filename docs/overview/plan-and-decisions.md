@@ -30,7 +30,7 @@
 | D25 | How does the cab feel? | Weighty but forgiving. See [flight feel](../gameplay/flight-feel.md) |
 | D26 | How forgiving is it? | Three difficulty levels, and a checkpoint when each mission's chase begins |
 | D27 | Day, night and weather? | Yes. A 48-minute day in free flight, and missions set their own |
-| D28 | How are scenes shown? | In-cab conversation, plus illustrated stills made in Blender |
+| D28 | How are scenes shown? | In-cab conversation, plus illustrated stills. How they are made changed in D100 |
 | D29 | What is the first finish line? | Act 1. See [milestones](#milestones) |
 | D30 | How fast should it run on the Steam Deck and in split screen? | 60 frames a second is the goal, and 30 is acceptable |
 | D31 | Does the Steam Deck have split screen? | No. The option is hidden there |
