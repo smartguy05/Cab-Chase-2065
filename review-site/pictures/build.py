@@ -11,10 +11,14 @@ L = {r['id']: r for f in (R / 'content/script').glob('M*.csv') for r in csv.Dict
 WHO = {'dr_sorrel': 'Dr. Sorrel', 'refuge_lady': 'Old lady', 'pell_child': "Pell's child", 'understory_host': 'Radio Understory', 'tramline_host': 'Tramline host', 'uncle_bao': 'Uncle Bao', 'ad_ascendant': 'Ascendant advert'}
 CAST = {'grin': 'Father Grin', 'lull': 'Big Lull', 'oriel': 'Madame Oriel', 'sorrel': 'Dr. Sorrel', 'marguerite': 'Old Marguerite', 'benny': 'Benny Two-Coats'}
 used = set(); (H / 'img').mkdir(exist_ok=True)
+def newest(files):
+    """The highest version of each picture"""
+    return sorted({f.name.split('_v')[0]: f for f in sorted(files)}.values())
 def picture(f):
     key = f.stem.rsplit('_v', 1)[0]; im = Image.open(f).convert('RGB'); im.thumbnail((1280, 1000)); im.save(H / f'img/{key}.webp', quality=80, method=4); used.add(key); return key, im.size
 def item(f, name, facts='', shows='', lines=()):
-    key, (w, h) = picture(f); r = P.get(key, {}); kind = r.get('verdict', 'good')
+    key, (w, h) = picture(f); r = P.get(key, {}); kind = r.get('verdict', 'good'); v = int(f.stem.split('_v')[-1])
+    if v > 1: facts = (facts + '. ' if facts else '') + f'This is version {v}' + (', made after the finding below' if r else '')
     text = r['found'] if r else F['best'].get(key, 'Matches what was asked for.')
     return dict(id=key.lower().replace('_', '-'), name=name, kind=kind, brief=text, facts=facts, why='', img=f'img/{key}.webp', w=w, h=h, after=('**What I’d change:** ' + r['fix'] + '\n' if r else '') + (f'**What was asked for:** {shows}' if shows else ''),
         table=[['', '']] + [[f"**{WHO.get(L[x]['speaker'], L[x]['speaker'].capitalize())}**", L[x]['text']] for x in lines] if lines else [])
@@ -22,13 +26,13 @@ parts = [dict(title='The whole set', blurb='Four things about all of the picture
 for s in sets:
     end = {'S18_names': ' (broadcast)', 'S18_tram': ' (quiet deal)'}.get(s['id'], ''); items = []
     for n, p in enumerate(s['pictures'], 1):
-        for f in sorted((R / 'art/stills').glob(f"still_{s['id']}_{n}_*v01.png")):
+        for f in newest((R / 'art/stills').glob(f"still_{s['id']}_{n}_*v*.png")):
             look = re.search(r'dell_(\d)', f.name); items.append(item(f, p['name'] + (f', look {look[1]}' if look else ''), f"Picture {n} of {len(s['pictures'])}", p['shows'], p['lines']))
     parts.append(dict(title=f"Mission {int(s['id'][1:3])}: {s['title']}{end}", blurb=s['place'] + '.', items=items))
-parts.append(dict(title='Character sheets', blurb='Used to keep each face the same.', items=[item(f, CAST.get(k := f.name.split('_')[1], k.capitalize())) for f in sorted((R / 'art/cast').glob('*.png'))]))
-parts.append(dict(title='Gleam adverts', blurb='For the Three Smiles, in the Glassline.', items=[item(f, 'Gleam advert ' + f.name.split('_')[2]) for f in sorted((R / 'art/billboards').glob('*.png'))]))
+parts.append(dict(title='Character sheets', blurb='Used to keep each face the same.', items=[item(f, CAST.get(k := f.name.split('_')[1], k.capitalize())) for f in newest((R / 'art/cast').glob('*.png'))]))
+parts.append(dict(title='Gleam adverts', blurb='For the Three Smiles, in the Glassline.', items=[item(f, 'Gleam advert ' + f.name.split('_')[2]) for f in newest((R / 'art/billboards').glob('*.png'))]))
 ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)); assert not (set(P) | set(F['best'])) - used, (set(P) | set(F['best'])) - used
-assert len(used) == len(list((R / 'art').rglob('*.png')))
+assert len(used) == len({f.name.split('_v')[0] for f in (R / 'art').rglob('*.png')})
 (H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in parts) + '\n]\n', encoding='utf-8')
 page = (H.parent / 'missions/index.html').read_text(encoding='utf-8')
 def swap(a, b):
