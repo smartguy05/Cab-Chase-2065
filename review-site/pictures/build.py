@@ -30,9 +30,9 @@ for s in sets:
             look = re.search(r'dell_(\d)', f.name); items.append(item(f, p['name'] + (f', look {look[1]}' if look else ''), f"Picture {n} of {len(s['pictures'])}", p['shows'], p['lines']))
     parts.append(dict(title=f"Mission {int(s['id'][1:3])}: {s['title']}{end}", blurb=s['place'] + '.', items=items))
 parts.append(dict(title='Character sheets', blurb='Used to keep each face the same.', items=[item(f, CAST.get(k := f.name.split('_')[1], k.capitalize())) for f in newest((R / 'art/cast').glob('*.png'))]))
-parts.append(dict(title='Gleam adverts', blurb='For the Three Smiles, in the Glassline.', items=[item(f, 'Gleam advert ' + f.name.split('_')[2]) for f in newest((R / 'art/billboards').glob('*.png'))]))
+parts.append(dict(title='Gleam adverts', blurb='For the Three Smiles, in the Glassline.', items=[item(f, 'Gleam advert ' + f.name.split('_')[2]) for f in newest((R / 'art/billboards').glob('billboard_gleam_*.png'))]))
 ids = [i['id'] for p in parts for i in p['items']]; assert len(ids) == len(set(ids)); assert not (set(P) | set(F['best']) | set(F['second'])) - used, (set(P) | set(F['best'])) - used
-assert len(used) == len({f.stem.rsplit('_v', 1)[0] for f in (R / 'art').rglob('*.png')})
+assert len(used) == len({f.stem.rsplit('_v', 1)[0] for f in (R / 'art').rglob('*.png') if f.parent.name != 'billboards' or '_gleam_' in f.name})
 (H / 'items.json').write_text('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False) for p in parts) + '\n]\n', encoding='utf-8')
 page = (H.parent / 'missions/index.html').read_text(encoding='utf-8')
 def swap(a, b):

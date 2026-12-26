@@ -1,0 +1,14 @@
+{
+  "id": "plumbers_special",
+  "name": "Plumber's Special",
+  "size_m": [
+    2.4,
+    1.9,
+    5.4
+  ],
+  "kind": "cab",
+  "model": "cab_plumbers_special_body_v01.glb",
+  "made_with": "Blender script by Codex",
+  "licence": "Original work",
+  "sources": []
+}

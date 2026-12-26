@@ -47,7 +47,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** every row of the [asset list](../production/milestone-1-assets.md), in its order of work. The rows hold their own state.
 - [ ] **Codex:** bring every other vehicle up to the look of the second revision of the rubbish barge, Plumber's Special, Niner and Quay. You liked those four, after turning down two earlier sets. *Done when you have said yes to each.*
 - [ ] **Codex, then Cloud:** commit those four with a picture of each, then write down what makes them right in the [visual style](../production/art-production-and-steam.md), so every later model starts from it. It becomes part of the art guide.
-- [ ] **Codex:** the three files that `tools/vehicles/freight/README.md` links to and that were never committed: `scale.png`, `freight.jpg` and `launch.mp4`. Or remove the links.
+- [x] **Codex:** the three files that `tools/vehicles/freight/README.md` links to and that were never committed: `scale.png`, `freight.jpg` and `launch.mp4`. Or remove the links.
 - [ ] **You, in the engine:** look at each vehicle from behind at 100 m, in fog. *Done when you can tell what each one is.*
 - [ ] **You:** choose the sign lettering and the reading font, and check their licences.
 

@@ -1,0 +1,14 @@
+{
+  "id": "longboat",
+  "name": "Longboat",
+  "size_m": [
+    2.4,
+    2.0,
+    8.0
+  ],
+  "kind": "cab",
+  "model": "cab_longboat_body_v01.glb",
+  "made_with": "Blender script by Codex",
+  "licence": "Original work",
+  "sources": []
+}

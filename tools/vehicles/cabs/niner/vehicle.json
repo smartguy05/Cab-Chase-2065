@@ -1,0 +1,14 @@
+{
+  "id": "niner",
+  "name": "The Niner",
+  "size_m": [
+    2.6,
+    2.4,
+    6.4
+  ],
+  "kind": "cab",
+  "model": "cab_niner_body_v01.glb",
+  "made_with": "Blender script by Codex",
+  "licence": "Original work",
+  "sources": []
+}

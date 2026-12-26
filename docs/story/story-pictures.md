@@ -10,7 +10,7 @@ The first drafts were made ahead of time with Codex image generation, in the [ga
 |---|---|
 | `art/stills/` | One file for each picture, as `still_<set>_<number>_v01.png`. The number is its place in the set. Picture 2 of `S01_hired` has one for each look, ending `dell_1` to `dell_4` |
 | `art/cast/` | One sheet for each character, used to keep faces the same. Most faces are a first idea |
-| `art/billboards/` | The three Gleam adverts |
+| `art/billboards/` | The three Gleam adverts, and a first draft for each of the other 14 advertisers. Only Gleam has been reviewed |
 
 Words are left out of the pictures, because they are a separate layer. The files are in Git LFS: run `git lfs install` once before cloning, or `git lfs pull` afterwards.
 

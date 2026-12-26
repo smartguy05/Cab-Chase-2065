@@ -8,7 +8,7 @@
 
 The five ships need dedicated freight corridors with clearance for their full turning envelopes. Layer tags describe intended districts. These assets do not add traffic routing or spawn rules. Skiff is ordinary traffic.
 
-Three pictures stay on the computer that made them, until Git LFS is set up: `scale.png` compares the ships with Loop, `freight.jpg` shows all four angles, and `launch.mp4` shows the drones taking off.
+Three pictures are kept in Git LFS: [`scale.png`](scale.png) compares the ships with Loop, [`freight.jpg`](freight.jpg) shows all four angles, and [`launch.mp4`](launch.mp4) shows the drones taking off.
 
 ## Using the assets
 

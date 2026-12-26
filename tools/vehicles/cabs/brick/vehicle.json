@@ -1,0 +1,14 @@
+{
+  "id": "brick",
+  "name": "Brick",
+  "size_m": [
+    2.8,
+    2.5,
+    6.0
+  ],
+  "kind": "cab",
+  "model": "cab_brick_body_v01.glb",
+  "made_with": "Blender script by Codex",
+  "licence": "Original work",
+  "sources": []
+}

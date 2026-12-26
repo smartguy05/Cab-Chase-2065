@@ -1,0 +1,3 @@
+for part in smoke_pot decoy_sign grapple_line pulse_horn ejector_cushion plate_flipper ghost_lights grip_fins long_burn_tank scanner_lead police_radio kickstart_coil quick_charge_cell shock_cradle wall_clamp echo_map second_wind lift_stabiliser;do
+ echo gear/$part
+done

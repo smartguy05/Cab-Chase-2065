@@ -1,0 +1,14 @@
+{
+  "id": "wasp",
+  "name": "Wasp",
+  "size_m": [
+    1.5,
+    1.6,
+    4.4
+  ],
+  "kind": "cab",
+  "model": "cab_wasp_body_v01.glb",
+  "made_with": "Blender script by Codex",
+  "licence": "Original work",
+  "sources": []
+}

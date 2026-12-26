@@ -313,7 +313,7 @@ Cab-Chase-2065/
 ```
 
 - Engine files that are not text, exported models, pictures in `art/` and final audio go in **Git LFS**. Check your GitHub storage limit before the first large upload.
-- Blender originals and raw recordings stay on the hard drive with their own backup.
+- Blender originals and raw recordings stay on the hard drive with their own backup. The first drafts of the seven cabs and their parts, in `tools/vehicles/cabs/`, are the exception: they are in Git LFS with their Blender files.
 - Lock the engine version once the test passes, and use the same one in Ubuntu and Windows.
 - Save working versions often, with a tag for each finished step.
 

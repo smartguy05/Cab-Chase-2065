@@ -1,0 +1,14 @@
+{
+  "id": "comet",
+  "name": "Comet",
+  "size_m": [
+    2.3,
+    1.9,
+    5.0
+  ],
+  "kind": "cab",
+  "model": "cab_comet_body_v01.glb",
+  "made_with": "Blender script by Codex",
+  "licence": "Original work",
+  "sources": []
+}

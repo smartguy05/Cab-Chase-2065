@@ -147,7 +147,7 @@ This is the whole game. For Act 1, see the [milestone 1 asset list](milestone-1-
 
 | Asset | Count | Notes |
 |---|---|---|
-| Player cabs | 7 | Each with damage for six areas, paintable, with roof signs |
+| Player cabs | 7 | Each with damage for six areas, paintable, with roof signs. First drafts of all seven, with damage, gadgets and insides, are in `tools/vehicles/cabs/` |
 | Police units | 5 | Wrench, Snake, Drip, Stopper, Plunger |
 | Named officers' vehicles | 2 | Varga, Tolliver |
 | Traffic vehicles | 12 | Shared parts, many colours. First drafts are in `tools/vehicles/`: three fancy cars in `highline`, five civic vehicles in `civic`, and a delivery drone in `freight` |

@@ -1,0 +1,494 @@
+{
+  "cabin/brick.glb": {
+    "triangles": 14984,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "cabin/comet.glb": {
+    "triangles": 12848,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "cabin/hackney.glb": {
+    "triangles": 14892,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "cabin/longboat.glb": {
+    "triangles": 18980,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "cabin/niner.glb": {
+    "triangles": 16420,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "cabin/plumbers_special.glb": {
+    "triangles": 15352,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "cabin/tick.glb": {
+    "triangles": 9164,
+    "controls": [
+      "Alarm",
+      "Blink",
+      "Disapproval",
+      "Speak"
+    ],
+    "animations": 1,
+    "initial_weights": [
+      0
+    ]
+  },
+  "cabin/wasp.glb": {
+    "triangles": 12940,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "damage/brick.glb": {
+    "triangles": 85224,
+    "controls": [
+      "front_Breach",
+      "front_Dent",
+      "front_Scuff",
+      "left_Breach",
+      "left_Dent",
+      "left_LooseDoor",
+      "left_Scuff",
+      "rear_Breach",
+      "rear_Dent",
+      "rear_Scuff",
+      "right_Breach",
+      "right_Dent",
+      "right_LooseDoor",
+      "right_Scuff",
+      "roof_Breach",
+      "roof_Dent",
+      "roof_Scuff",
+      "underside_Breach",
+      "underside_Dent",
+      "underside_Scuff"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "damage/comet.glb": {
+    "triangles": 75784,
+    "controls": [
+      "front_Breach",
+      "front_Dent",
+      "front_Scuff",
+      "left_Breach",
+      "left_Dent",
+      "left_LooseDoor",
+      "left_Scuff",
+      "rear_Breach",
+      "rear_Dent",
+      "rear_Scuff",
+      "right_Breach",
+      "right_Dent",
+      "right_LooseDoor",
+      "right_Scuff",
+      "roof_Breach",
+      "roof_Dent",
+      "roof_Scuff",
+      "underside_Breach",
+      "underside_Dent",
+      "underside_Scuff"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "damage/hackney.glb": {
+    "triangles": 114264,
+    "controls": [
+      "front_Breach",
+      "front_Dent",
+      "front_Scuff",
+      "left_Breach",
+      "left_Dent",
+      "left_LooseDoor",
+      "left_Scuff",
+      "rear_Breach",
+      "rear_Dent",
+      "rear_Scuff",
+      "right_Breach",
+      "right_Dent",
+      "right_LooseDoor",
+      "right_Scuff",
+      "roof_Breach",
+      "roof_Dent",
+      "roof_Scuff",
+      "underside_Breach",
+      "underside_Dent",
+      "underside_Scuff"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "damage/longboat.glb": {
+    "triangles": 76544,
+    "controls": [
+      "front_Breach",
+      "front_Dent",
+      "front_Scuff",
+      "left_Breach",
+      "left_Dent",
+      "left_LooseDoor",
+      "left_Scuff",
+      "rear_Breach",
+      "rear_Dent",
+      "rear_Scuff",
+      "right_Breach",
+      "right_Dent",
+      "right_LooseDoor",
+      "right_Scuff",
+      "roof_Breach",
+      "roof_Dent",
+      "roof_Scuff",
+      "underside_Breach",
+      "underside_Dent",
+      "underside_Scuff"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "damage/niner.glb": {
+    "triangles": 103712,
+    "controls": [
+      "front_Breach",
+      "front_Dent",
+      "front_Scuff",
+      "left_Breach",
+      "left_Dent",
+      "left_LooseDoor",
+      "left_Scuff",
+      "rear_Breach",
+      "rear_Dent",
+      "rear_Scuff",
+      "right_Breach",
+      "right_Dent",
+      "right_LooseDoor",
+      "right_Scuff",
+      "roof_Breach",
+      "roof_Dent",
+      "roof_Scuff",
+      "underside_Breach",
+      "underside_Dent",
+      "underside_Scuff"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "damage/plumbers_special.glb": {
+    "triangles": 103406,
+    "controls": [
+      "front_Breach",
+      "front_Dent",
+      "front_Scuff",
+      "left_Breach",
+      "left_Dent",
+      "left_LooseDoor",
+      "left_Scuff",
+      "rear_Breach",
+      "rear_Dent",
+      "rear_Scuff",
+      "right_Breach",
+      "right_Dent",
+      "right_LooseDoor",
+      "right_Scuff",
+      "roof_Breach",
+      "roof_Dent",
+      "roof_Scuff",
+      "underside_Breach",
+      "underside_Dent",
+      "underside_Scuff"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "damage/wasp.glb": {
+    "triangles": 60616,
+    "controls": [
+      "front_Breach",
+      "front_Dent",
+      "front_Scuff",
+      "left_Breach",
+      "left_Dent",
+      "left_LooseDoor",
+      "left_Scuff",
+      "rear_Breach",
+      "rear_Dent",
+      "rear_Scuff",
+      "right_Breach",
+      "right_Dent",
+      "right_LooseDoor",
+      "right_Scuff",
+      "roof_Breach",
+      "roof_Dent",
+      "roof_Scuff",
+      "underside_Breach",
+      "underside_Dent",
+      "underside_Scuff"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "gear/decoy_sign.glb": {
+    "triangles": 3616,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/echo_map.glb": {
+    "triangles": 5900,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/ejector_cushion.glb": {
+    "triangles": 3204,
+    "controls": [
+      "Deploy"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "gear/ghost_lights.glb": {
+    "triangles": 1068,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/grapple_line.glb": {
+    "triangles": 14292,
+    "controls": [
+      "Extend60m"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "gear/grip_fins.glb": {
+    "triangles": 1492,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/kickstart_coil.glb": {
+    "triangles": 8196,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/lift_stabiliser.glb": {
+    "triangles": 4376,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/long_burn_tank.glb": {
+    "triangles": 6800,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/plate_flipper.glb": {
+    "triangles": 1688,
+    "controls": [],
+    "animations": 1,
+    "initial_weights": []
+  },
+  "gear/police_radio.glb": {
+    "triangles": 5072,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/pulse_horn.glb": {
+    "triangles": 4828,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/quick_charge_cell.glb": {
+    "triangles": 9632,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/scanner_lead.glb": {
+    "triangles": 4868,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/second_wind.glb": {
+    "triangles": 7568,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/shock_cradle.glb": {
+    "triangles": 10136,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/smoke_pot.glb": {
+    "triangles": 12468,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "gear/wall_clamp.glb": {
+    "triangles": 3092,
+    "controls": [
+      "Fold"
+    ],
+    "animations": 0,
+    "initial_weights": [
+      0
+    ]
+  },
+  "looks/cover_check.glb": {
+    "triangles": 9384,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "looks/cover_sport.glb": {
+    "triangles": 1992,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "looks/cover_velvet.glb": {
+    "triangles": 1992,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "looks/dog.glb": {
+    "triangles": 11380,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "looks/soup.glb": {
+    "triangles": 8668,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "looks/tram.glb": {
+    "triangles": 3028,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/beacon.glb": {
+    "triangles": 3864,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/brick.glb": {
+    "triangles": 560,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/comet.glb": {
+    "triangles": 560,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/crown.glb": {
+    "triangles": 1060,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/deco.glb": {
+    "triangles": 968,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/hackney.glb": {
+    "triangles": 1632,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/longboat.glb": {
+    "triangles": 560,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/niner.glb": {
+    "triangles": 560,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/plumbers_special.glb": {
+    "triangles": 560,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "signs/wasp.glb": {
+    "triangles": 560,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "yard/diadem.glb": {
+    "triangles": 24472,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "yard/lancet.glb": {
+    "triangles": 23424,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  },
+  "yard/vesper.glb": {
+    "triangles": 24852,
+    "controls": [],
+    "animations": 0,
+    "initial_weights": []
+  }
+}
