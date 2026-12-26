@@ -43,6 +43,7 @@ To go back to the defaults, choose reset at the end of the list.
 | Place | Holds |
 |---|---|
 | `Config/` | Unreal's settings. `DefaultGameUserSettings.ini` is what a new player starts with: a 1920 x 1080 window and at most 60 frames a second |
+| `Config/DefaultEngine.ini` | On Linux the game is built for Shader Model 6 and 5. Graphics without mesh shaders, such as Intel UHD 620, use 5, with no Nanite, so the city looks simpler there. Windows is 6 only |
 | `Config/DefaultInput.ini` | Written by the editor when it is missing, then kept |
 | `Source/CabChase/` | The main module. It starts the game and says which parts it is made of, in `CabGameMode` |
 | `Config/DefaultGame.ini` | The game's version, `ProjectVersion`. Packs are compared with it |
