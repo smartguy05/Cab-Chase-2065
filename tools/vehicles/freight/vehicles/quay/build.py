@@ -18,7 +18,8 @@ def design(ship, h):
             b("Port", h.head, (-21.924, i * 0.78, z), (0.07, 0.475, 0.222), 0)
     for i in range(5):
         x = -13.07 + i * 6.67
-        for j in range(3):
+        # Leave both tiers and all three rows empty in the middle bay.
+        for j in range(3) if i != 2 else ():
             y = 2.72 * (j - 1)
             for k in range(2):
                 z = 5.146 + 2.683 * k

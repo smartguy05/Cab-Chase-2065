@@ -1,6 +1,7 @@
 """Civic fleet finishes. Preserve the six traffic slots via glTF vertex colours."""
 
 import bpy
+from wear import prepare, stain
 
 GLAZING = {"Cockpit", "Observation gallery", "Port", "Sliding door"}
 STEEL = {
@@ -52,17 +53,39 @@ def surface(mat):
     return next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs
 
 
+def grain(mat):
+    """Fine pitting on enamel and rolled steel, in metres. No displaced geometry."""
+    tree = mat.node_tree
+    bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    coords.location = (-960, -420)
+    noise = tree.nodes.new("ShaderNodeTexNoise")
+    noise.location = (-730, -420)
+    noise.inputs["Scale"].default_value = 54
+    noise.inputs["Detail"].default_value = 4
+    noise.inputs["Roughness"].default_value = 0.68
+    tree.links.new(coords.outputs["Object"], noise.inputs["Vector"])
+    bump = tree.nodes.new("ShaderNodeBump")
+    bump.location = (-450, -420)
+    bump.inputs["Strength"].default_value = 0.52
+    bump.inputs["Distance"].default_value = 0.0028
+    tree.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+
 def finish(h, accent, palette=None):
     # The same materials serve both levels. Only set up their nodes once.
     if h.far:
         for mat, metal, rough in [
-            (h.paint, 0.045, 0.64),
-            (h.trim, 0.36, 0.57),
+            (h.paint, 0.025, 0.82),
+            (h.trim, 0.20, 0.76),
             (h.glass, 0.11, 0.28),
         ]:
             inputs = surface(mat)
             inputs["Metallic"].default_value = metal
             inputs["Roughness"].default_value = rough
+        grain(h.paint)
+        grain(h.trim)
         surface(h.glass)["Base Color"].default_value = (0.021, 0.045, 0.061, 1)
         for mat, energy in [(h.head, 2.1), (h.tail, 1.65), (h.lift, 1.65)]:
             surface(mat)["Emission Strength"].default_value = energy
@@ -72,13 +95,17 @@ def finish(h, accent, palette=None):
         colour.location = (-550, 300)
         tree.links.new(colour.outputs["Color"], surface(h.trim)["Base Color"])
 
+    paint = tuple(surface(h.paint)["Base Color"].default_value[:3])
     for obj in bpy.context.scene.objects:
         name = obj.name.partition(".")[0]
         mesh = obj.data
         mat = mesh.materials[0]
         if name in GLAZING:
             continue
-        if palette and name in palette:
+        replacement = prepare(mesh, name, h.far, paint)
+        if replacement is not None:
+            color = replacement
+        elif palette and name in palette:
             color = palette[name]
         elif name in STEEL:
             color = (0.26, 0.285, 0.29)
@@ -99,14 +126,17 @@ def finish(h, accent, palette=None):
                 pos = mesh.vertices[mesh.loops[index].vertex_index].co
                 dirt = max(0, 1.35 - pos.z) * 0.25
                 colors.data[index].color = (
-                    *(c * (1 - dirt) + (0.091 if worn else 0) for c in color),
+                    *(
+                        c * (1 - dirt) + (0.091 if worn else 0)
+                        for c in stain(name, pos, color)
+                    ),
                     1,
                 )
 
 
 def preview(scene):
     """Studio approximation of the game's lighting pass, added after export."""
-    scene.world.color = (0.19, 0.22, 0.255)
+    scene.world.color = (0.085, 0.107, 0.14)
     # Keep the studio lights outside long vehicles such as the articulated bus.
     radius = max(
         abs(v.co.x) for o in scene.objects if o.type == "MESH" for v in o.data.vertices
@@ -115,7 +145,13 @@ def preview(scene):
     for obj in scene.objects:
         if obj.type == "LIGHT":
             obj.location *= scale
-            obj.data.energy *= 0.57 * scale**2
+            # Broad skylight, cool fill and a narrow warm edge.
+            if obj.location.x < 0:
+                obj.data.color = (1.0, 0.78, 0.56)
+                obj.data.energy *= 0.88 * scale**2
+            else:
+                obj.data.color = (0.67, 0.82, 1)
+                obj.data.energy *= 0.64 * scale**2
             obj.data.size_y = 3.5
     for mat in bpy.data.materials:
         if mat.name not in {"paint_main", "paint_second", "glass"}:
@@ -129,7 +165,7 @@ def preview(scene):
         ramp = tree.nodes.new("ShaderNodeValToRGB")
         ramp.color_ramp.interpolation = "CONSTANT"
         stops = ramp.color_ramp.elements
-        stops[0].color = (0.51, 0.55, 0.62, 1)
+        stops[0].color = (0.45, 0.49, 0.56, 1)
         stops[1].position = 0.61
         stops.new(0.12).color = (0.79, 0.82, 0.86, 1)
         tree.links.new(dot.outputs["Value"], ramp.inputs[0])

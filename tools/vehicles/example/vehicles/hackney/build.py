@@ -2,10 +2,12 @@
 Metres. The front is +X, up is +Z. About 5.2 long, 2.4 wide, 1.9 high."""
 import bpy, bmesh, math, sys, os
 import numpy as np
+from pathlib import Path
 from mathutils import Vector
 OUT = sys.argv[sys.argv.index('--') + 1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 SC = bpy.context.scene
+bpy.context.preferences.filepaths.save_version = 0
 
 # ---------- materials ----------
 def mat(name, col, metal=0.0, rough=0.5, glow=0.0):
@@ -14,9 +16,9 @@ def mat(name, col, metal=0.0, rough=0.5, glow=0.0):
     b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Metallic'].default_value = metal; b.inputs['Roughness'].default_value = rough
     if glow: b.inputs['Emission Color'].default_value = (*col, 1); b.inputs['Emission Strength'].default_value = glow
     return m
-PAINT = mat('paint_main', (.80, .33, .015), 0, .32); PALE = mat('paint_patch', (.66, .53, .16), 0, .5)
-SKIRT = mat('metal', (.23, .23, .24), .85, .48); CHROME = mat('chrome', (.72, .72, .74), 1, .16)
-GLASS = mat('glass', (.012, .016, .022), .2, .06); BLACK = mat('trim_black', (.012, .012, .012), 0, .6); WHITE = mat('trim_white', (.75, .72, .66), 0, .5)
+PAINT = mat('paint_main', (.80, .33, .015), 0, .79); PALE = mat('paint_patch', (.66, .53, .16), 0, .77)
+SKIRT = mat('metal', (.23, .23, .24), .63, .68); CHROME = mat('chrome', (.72, .72, .74), .8, .38)
+GLASS = mat('glass', (.012, .016, .022), .16, .23); BLACK = mat('trim_black', (.012, .012, .012), 0, .6); WHITE = mat('trim_white', (.75, .72, .66), 0, .5)
 SIGN = mat('glow_sign', (1, .36, .03), 0, .4, 7); HEAD = mat('glow_head', (1, .78, .45), 0, .3, 6); TAIL = mat('glow_tail', (1, .03, .015), 0, .3, 6)
 TEAL = mat('glow_thruster', (.05, .9, .72), 0, .3, 9); PIPE = mat('pipe', (.30, .05, .03), .2, .5)
 
@@ -195,7 +197,7 @@ for s in (1, -1):
     tube('pipe_a', [(.98, s*1.15, .42), (.86, y, .46), (.78, y, .60), (.60, y, .635), (-.30, y, .635), (-.44, y, .635)], .024, SKIRT); tube('pipe_b', [(.92, s*1.15, .36), (.76, y, .42), (.66, y, .545), (.50, y, .57), (-.30, y, .57), (-.44, y, .57)], .020, PIPE)
     box('pipe_box', (-.56, s*1.185, .60), (.26, .09, .17), SKIRT, .02); tube('pipe_c', [(-.68, y, .60), (-.90, y, .60), (-1.02, y, .68), (-1.08, s*1.16, .74)], .022, SKIRT)
     for x in (.35, -.1): box('clip', (x, y, .602), (.035, .06, .14), CHROME, .008)
-    box('hatch', (1.30, s*1.165, .56), (.34, .03, .22), SKIRT, .015)
+    box('hatch', (1.30, s*1.165, .56), (.34, .03, .22), SKIRT, .012)
     for z in (.50, .56, .62): box('vent', (1.30, s*1.182, z), (.24, .012, .022), BLACK, 0)
 
 # ---------- dents, then join ----------
@@ -207,6 +209,74 @@ for o in parts:
             for c, r, dp in DENTS:
                 k = (v.co-c).length / r
                 if k < 1: v.co -= Vector((c.x*.15, c.y, .25)).normalized() * dp * (1-k*k)**2
+
+
+def grain(mat):
+    """Fine pitting on enamel and rolled steel, in metres. No displaced geometry."""
+    tree = mat.node_tree
+    bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    coords.location = (-960, -420)
+    noise = tree.nodes.new("ShaderNodeTexNoise")
+    noise.location = (-730, -420)
+    noise.inputs["Scale"].default_value = 54
+    noise.inputs["Detail"].default_value = 4
+    noise.inputs["Roughness"].default_value = 0.68
+    tree.links.new(coords.outputs["Object"], noise.inputs["Vector"])
+    bump = tree.nodes.new("ShaderNodeBump")
+    bump.location = (-450, -420)
+    bump.inputs["Strength"].default_value = 0.52
+    bump.inputs["Distance"].default_value = 0.0028
+    tree.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+
+# Weather the existing metalwork. Keep the colour in the mesh after export.
+def patina(name, pos, base):
+    x, y, z = pos
+    chip = math.sin(x*173.2 + y*74.9 + z*117.8)*41791 % 1
+    dirt = (0.079, 0.037, 0.012)
+    fade = 0.035 + 0.10*chip
+    if name == 'skirt':
+        fade += max(0, .64-z) * (1 + chip)
+        if abs(z-.44) < .025 and chip > .71:
+            return (.36, .33, .27)
+    elif name.startswith('door'):
+        fade += max(0, .986-z)*3.5
+        # One second-hand door still carries the donor's lighter yellow.
+        if name == 'door_rear' and y > 0:
+            base = (.80, .33, .015)
+    elif name.startswith('wing'):
+        for centre, radius, _ in DENTS:
+            distance = (pos-centre).length/radius
+            if distance < 1.15 and abs(z-centre.z+.08*(x-centre.x)) < .02+.036*chip and chip > .28:
+                return (.25, .20, .14) if chip > .74 else (.17, .059, .022)
+        if abs(y) > 1.10 and z < .987:
+            fade += .28*chip
+    elif name == 'cabin':
+        fade += .32*max(0, 1-abs(x+.12)*4)*max(0, 1-abs(abs(y)-.44)*6)
+    elif name.startswith('pipe'):
+        fade += .19*chip
+    return tuple(c*(1-fade)+d*fade for c,d in zip(base,dirt))
+
+weathered = {PAINT, PALE, SKIRT, PIPE}
+for material in weathered:
+    grain(material)
+    tree = material.node_tree
+    base = tree.nodes.get("Principled BSDF").inputs["Base Color"]
+    material.diffuse_color = base.default_value
+    layer = tree.nodes.new("ShaderNodeVertexColor")
+    layer.layer_name = "Patina"
+    tree.links.new(layer.outputs["Color"], base)
+
+for o in parts:
+    material = o.data.materials[0]
+    if material not in weathered:
+        continue
+    colors = o.data.color_attributes.new(name="Patina", type="BYTE_COLOR", domain="POINT")
+    for v in o.data.vertices:
+        colors.data[v.index].color = (*patina(o.name.partition(".")[0], v.co, material.diffuse_color), 1)
+
 bpy.ops.object.select_all(action='DESELECT')
 for o in parts: o.select_set(True)
 bpy.context.view_layer.objects.active = parts[0]; bpy.ops.object.join(); cab = bpy.context.object; cab.name = 'cab_hackney_body_v01'; cab.data.name = cab.name
@@ -217,12 +287,64 @@ bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'cab_hackney_body_v01.ble
 bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, 'cab_hackney_body_v01.fbx'), use_selection=True, mesh_smooth_type='FACE', axis_forward='X', axis_up='Z', apply_unit_scale=True)
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'cab_hackney_body_v01.glb'), use_selection=True)
 
+sc, out = SC, Path(OUT)
+width, height, length = 2.4, 1.9, 5.2
+quick = os.getenv("DRAFT")
 # ---------- pictures ----------
-w = bpy.data.worlds.new('w'); SC.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.42, .45, .50, 1); bg.inputs[1].default_value = .45
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (.16, .202, .27, 1); bg.inputs[1].default_value = .45
 def light(at, e, size, col=(1, 1, 1)):
-    l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.size = size; l.color = col; o = bpy.data.objects.new('l', l); o.location = at; o.rotation_euler = (Vector((0, 0, .8))-Vector(at)).to_track_quat('-Z', 'Y').to_euler(); SC.collection.objects.link(o)
-light((4, 5, 6), 380, 3); light((-5, 3, 5), 240, 3); light((1, -6, 4), 200, 3, (.8, .9, 1))
-cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); SC.collection.objects.link(cam); SC.camera = cam; cam.data.lens = 50
-SC.render.engine = 'CYCLES'; SC.cycles.device = 'CPU'; SC.cycles.samples = 40; SC.cycles.use_denoising = True; SC.render.threads_mode = 'FIXED'; SC.render.threads = 10; SC.render.resolution_x, SC.render.resolution_y = 1100, 620; SC.view_settings.view_transform = 'Standard'
-for n, p in (('front', (6.3, 5.0, 2.7)), ('back', (-6.9, -4.6, 3.0)), ('side', (0, 8.6, 1.3))):
-    cam.location = p; cam.rotation_euler = (Vector((0, 0, .88))-Vector(p)).to_track_quat('-Z', 'Y').to_euler(); SC.render.filepath = os.path.join(OUT, f'view_{n}.png'); bpy.ops.render.render(write_still=True)
+    l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.size = size; l.color = col; o = bpy.data.objects.new('l', l); o.location = at; o.rotation_euler = (Vector((0, 0, .8))-Vector(at)).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o)
+    return l
+light((4, 5, 6), 380, 3); light((-5, 3, 5), 375, 3, (1,.78,.57)); light((1, -6, 4), 200, 3, (.8, .9, 1))
+# Long reflected strip lights pick out the curvature of the windscreen.
+for sign in (-1,1):
+    strip=light((3*sign,-4*sign,1.55),65,3.8,(.68,.84,1))
+    strip.shape='RECTANGLE'
+    strip.size_y=.19
+cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.lens = 50
+sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 12; sc.cycles.use_denoising = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = 10; sc.render.resolution_x, sc.render.resolution_y = 1100, 620; sc.view_settings.view_transform = 'AgX'
+light((-3,-5,1),105,4,(.62,.77,1))
+sc.render.resolution_percentage=46 if quick else 100
+sc.cycles.samples=3 if quick else 12
+for mat in bpy.data.materials:
+    if mat.name not in {"paint_main", "paint_patch", "pipe", "metal"}:
+        continue
+    tree = mat.node_tree
+    normal = tree.nodes.new("ShaderNodeNewGeometry").outputs["Normal"]
+    dot = tree.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    dot.inputs[1].default_value = (0.26, -0.32, 0.91)
+    tree.links.new(normal, dot.inputs[0])
+    ramp = tree.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    stops = ramp.color_ramp.elements
+    stops[0].color = (0.45, 0.49, 0.56, 1)
+    stops[1].position = 0.61
+    stops.new(0.12).color = (0.79, 0.82, 0.86, 1)
+    tree.links.new(dot.outputs["Value"], ramp.inputs[0])
+    base = mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
+    mix = tree.nodes.new("ShaderNodeMixRGB")
+    mix.blend_type = "MULTIPLY"
+    mix.inputs[0].default_value = 1
+    if base.is_linked:
+        tree.links.new(base.links[0].from_socket, mix.inputs[1])
+    else:
+        mix.inputs[1].default_value = base.default_value
+    tree.links.new(ramp.outputs["Color"], mix.inputs[2])
+    tree.links.new(mix.outputs[0], base)
+sc.render.use_freestyle = True
+sets = sc.view_layers[0].freestyle_settings.linesets
+ink = sets[0] if sets else sets.new("Outline")
+ink.select_crease = False
+ink.linestyle = bpy.data.linestyles.new("Civic ink")
+ink.linestyle.thickness = 1.32
+ink.linestyle.color = (0.009, 0.015, 0.023)
+ink.linestyle.alpha = 0.76
+
+cam.data.type='ORTHO'
+for label,pos in [('front',(7,6,2.6)),('back',(-8,-6,2.9)),('side',(0,10,.65))]:
+    cam.location=Vector(pos)+Vector((0,0,height/2))
+    cam.rotation_euler=(-Vector(pos)).to_track_quat('-Z','Y').to_euler()
+    cam.data.ortho_scale=max(height*2.26,length*1.13 if label=='side' else .88*length+.72*width)
+    sc.render.filepath=str(out/('view_'+label+'.png'))
+    bpy.ops.render.render(write_still=True)

@@ -1,6 +1,6 @@
 # Heavy Freight
 
-- **Quay** moves entire container stacks between freight lifts. Its aft bridge overlooks thirty corrugated boxes in five bays.
+- **Quay** moves entire container stacks between freight lifts. Its aft bridge overlooks twenty-four corrugated boxes. The middle bay stays empty for side-to-side flight. The fittings leave 6.25 m clear across the opening, with 5.3 m above the deck to the top of the cargo and open sky above.
 - **Cistern** transports water between districts in a long insulated cylinder with an external service spine and twin pump manifolds.
 - **Porter** is a short-haul tractor carrying a single detachable cold store slung below a high backbone.
 - **Apiary** is a mobile sorting depot with two launch strips flanking a raised control tower. **Skiff** couriers leave with individual parcels.
