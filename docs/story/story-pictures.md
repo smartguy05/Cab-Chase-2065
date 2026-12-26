@@ -1,6 +1,6 @@
 # Story pictures
 
-Rules for the still pictures that tell the big moments between flying. Agreed for Acts 3 and 4. Every picture has been made and reviewed twice, and none is approved yet.
+Rules for the still pictures that tell the big moments between flying. Agreed for Acts 3 and 4. Every picture has been made, reviewed twice and enlarged. You said they look good before they were enlarged, so the large ones wait for a last look.
 
 **What each picture shows is in `content/stills.json`,** with how the camera moves and which lines play over it. To review it, use the page kept in `review-site/stills/`. After changing a picture, run `python3 review-site/stills/build.py` and publish the page again.
 
@@ -14,7 +14,9 @@ The first drafts were made ahead of time with Codex image generation, in the [ga
 
 Words are left out of the pictures, because they are a separate layer. The files are in Git LFS: run `git lfs install` once before cloning, or `git lfs pull` afterwards.
 
-**Reviews:** what I found in each picture is in `review-site/pictures/findings.json`, and on the page made by `python3 review-site/pictures/build.py`, which needs Pillow. Save a corrected picture as `_v02`, and keep the old one until the new one is approved. Every finding now has a `_v02` or needed no new picture, except enlarging, which comes last. The page shows the newest version.
+**Reviews:** what I found in each picture is in `review-site/pictures/findings.json`, and on the page made by `python3 review-site/pictures/build.py`, which needs Pillow. Save a corrected picture as `_v02`, and keep the old one until the new one is approved. Every finding is dealt with. The page shows the newest version, which is the large one.
+
+**Size:** the newest version of each story picture, character sheet and Gleam advert is 2880 × 1920, or 1920 × 2880 for a tall one. Older versions are 1536 × 1024. They were enlarged on your computer with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (model `realesrgan-x4plus`), which sharpens and does not redraw. Backgrounds that are meant to be out of focus were enlarged smoothly instead, because sharpening made them patchy. The program's licence is MIT and the model's is BSD 3-Clause. Both allow use in a game that is sold. If a picture changes, enlarge the new version last.
 
 ## Rules for every picture
 

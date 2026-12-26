@@ -1,12 +1,12 @@
 {
- "note": "First review of the version 1 pictures, against content/stills.json, the script and each other. The key is the file name without its _v01.png. verdict is fix (it breaks the story), small, or ask (the developer's choice). Pictures that are not listed match their description. Fixes go in a new _v02 file. second holds the second review, of the _v02 pictures: new means it is fixed and waits for the developer, small is a detail that can stay.",
+ "note": "First review of the version 1 pictures, against content/stills.json, the script and each other. The key is the file name without its _v01.png. verdict is fix (it breaks the story), small, or ask (the developer's choice). Pictures that are not listed match their description. Fixes go in a new _v02 file. The highest version of each picture is the same picture, enlarged. second holds the second review, of the _v02 pictures: new means it is fixed and waits for the developer, small is a detail that can stay.",
  "whole_set": [
   {
    "id": "size",
-   "name": "Enlarge them all, last",
-   "verdict": "fix",
-   "found": "Every picture is 1536 × 1024. The game is wide screen, so the top or bottom gets cut to 1536 × 864. That is already smaller than a 1080p screen, before the camera pushes in.",
-   "fix": "Once you have marked a picture good, enlarge it to about 2880 × 1920. Then check faces and hands, because enlarging can change them."
+   "name": "The size of the pictures",
+   "verdict": "new",
+   "found": "Done. The newest version of every picture is 2880 × 1920, or 1920 × 2880 for a tall one. Faces and hands were compared with the smaller version, and none has changed. Backgrounds that are meant to be blurred stay blurred.",
+   "fix": ""
   },
   {
    "id": "benny",
