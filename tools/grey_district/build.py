@@ -1,0 +1,247 @@
+"""Build one flyable district without running the game."""
+import csv
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+from geometry import Box, Grid, clip, legs
+
+HERE = Path(__file__).resolve().parent
+CONTENT = HERE.parents[1] / 'content'
+FLOOR = 3.5
+
+
+def read(name):
+    return json.loads((CONTENT / name).read_text(encoding='utf8'))
+
+
+def position(p):
+    return p['x'], p['y'], p['floor']*FLOOR
+
+
+def load():
+    districts = read('map/districts.json')['districts']
+    net = read('map/routes.json')
+    points = {p['id']: p for p in net['points']}
+    routes = []
+    for e in net['lines']:
+        a,b = points[e['from']],points[e['to']]
+        openings = [p for p in points.values() if p.get('joins') == e['id']]
+        openings.sort(key=lambda p: math.dist(position(p),position(a)))
+        path = [a, *e.get('via', []), b]
+        routes.append(dict(e, path=list(map(position,path)), joins=openings))
+    tuning = read('tuning.json')
+    for way in read('map/freight_ways.json')['ways']:
+        path = [(v['x'],v['y'],way['floor']*FLOOR) for v in way['bends']]
+        g = tuning['giants']
+        routes.append(dict(way, path=path+path[:1], kind='freight', one_way=True,
+                           width_m=g['narrowest_canyon_m'], height_m=g['largest_m'][1]+2*g['clear_m']['above_below']))
+    with (CONTENT/'cabs.csv').open(encoding='utf8') as f:
+        cabs = {c['id']: c for c in csv.DictReader(f)}
+    return ({d['id']:d for d in districts},routes,read('map/places.json')['places'],
+            tuning['flight'], cabs)
+
+
+DATA = load()
+
+
+def handling(layer):
+    f,cabs = DATA[3:]
+    def stat(key, name):
+        return f[key]['base']+f[key]['per_'+name]*float(cabs['hackney'][name])
+    def size(name):
+        return [float(cabs[name][k+'_m']) for k in ('length','width','height')]
+    return dict(top=stat('top_speed_kmh','speed'), turn=stat('turn_deg_s','handling'),
+                share=f['turn_deg_s']['share_at_top_speed'], brake=200/f['brake_200_to_0_s'],
+                accel=100/stat('zero_to_100_s','acceleration'), reverse=f['reverse_kmh'],
+                climb=f['climb_ms']*f['lift'][layer], dive=f['dive_ms'],
+                hackney=size('hackney'), wasp=size('wasp'))
+
+
+def bounds(d):
+    return [(d[k]-d['size_'+k]/2,d[k]+d['size_'+k]/2) for k in 'xy'] + [
+        tuple(z*FLOOR for z in d['floors'])]
+
+
+def section(d, routes, places):
+    limits = bounds(d)
+    selected = []
+    for e in routes:
+        parts = []
+        for leg in legs([e]):
+            w = max(60 if leg.canyon else 0,leg.width)
+            if clip(leg.a,leg.b,limits,(w,w,leg.height)):
+                span = clip(leg.a,leg.b,limits)
+                if span:
+                    parts.append([leg.index,*span])
+        if parts or any(clip(l.a,l.b,limits,(max(l.width,60 if l.canyon else 0),)*2+(l.height,))
+                        for l in legs([e])):
+            selected.append(dict(e, parts=parts))
+    local = [dict(p,z=position(p)[2]) for p in places if p.get('district') == d['id']
+             or all(a-5 <= v <= b+5 for (a,b),v in zip(limits,position(p)))]
+    return selected,local
+
+
+def decorate(places, grid, blocks, bottom, top):
+    for p in places:
+        x,y,z = position(p)
+        if p.get('hiding') == 'ledge':
+            grid.add(Box((x,y,(z+top)/2),(3,5,(top-z)/2+1.4),kind='access'))
+        else:
+            r = 3
+            grid.add(Box((x,y,z),(r,r,1.7),kind='hover'))
+    for p in places:
+        x,y,z = position(p)
+        if p.get('hiding') == 'ledge':
+            # Keep the mapped approach. A crossing may force the deck lower.
+            for drop in range(0,24):
+                deck = z-1.4-drop
+                slab = Box((x,y,deck-.3),(2,4.5,.3),0,'ledge',p['id'])
+                def clear(box):
+                    return not any(b.kind!='access' for b in grid.hits(box))
+                if not clear(slab):
+                    continue
+                for h in (deck-bottom, 25, 10, 4):
+                    base = Box((x,y,deck-.6-h/2),(3,5,h/2),0,'tower',p['id'])
+                    if h>0 and clear(base):
+                        blocks.extend([slab,base])
+                        grid.add(Box((x,y,(deck+top)/2),(3,5,(top-deck)/2),kind='access'))
+                        break
+                else:
+                    continue
+                break
+        if p['kind'] == 'landmark':
+            for r,gap in ((7,0),(4,0),(2,0),(1,0),(4,6),(4,12),(4,26)):
+                for dx,dy,dz in [(0,0,1),(0,0,-1),(1,0,0),(-1,0,0),(0,1,0),(0,-1,0)]:
+                    marker = Box((x+dx*(5+r+gap),y+dy*(5+r+gap),z+dz*(4+2*r+gap)),
+                                 (r,r,2*r),0,'landmark',p['id'])
+                    if not any(grid.hits(marker)):
+                        blocks.append(marker)
+                        grid.add(marker)
+                        break
+                else:
+                    continue
+                break
+
+
+def towers(d, grid, blocks, fill):
+    rng = random.Random(d['id'])
+    (west,east),(south,north),(low,high) = bounds(d)
+    nx,ny = round((east-west)/45),round((north-south)/45)
+    for i in range(nx):
+        for j in range(ny):
+            x,y = west+(i+.5)*(east-west)/nx,south+(j+.5)*(north-south)/ny
+            a,b = rng.uniform(11,20),rng.uniform(11,20)
+            roof = low+(high-low)*rng.uniform(.3,1)
+            for scale in (1,.68,.4):
+                box = Box((x,y,(low+roof)/2),(a*scale,b*scale,(roof-low)/2))
+                if not any(grid.hits(box)) and not any(fill.hits(box)):
+                    blocks.append(box)
+                    break
+
+
+def line_walls(leg, span, grid, blocks, narrowed):
+    e = leg.route
+    if e['kind'] not in ('alley','shaft','lift','tunnel') and not e.get('min_width_m'):
+        return
+    w,h = leg.width/2,leg.height/2
+    def free(box, pinch=False):
+        return not any(not (pinch and b.kind=='clear' and b.source==leg.id and b.segment==leg.index)
+                       for b in grid.hits(box))
+
+    def panels(l,r):
+        for side in (-1,1):
+            for thick,tall in ((3,h+2),(.6,h),(.5,2),(.4,.8),(.3,.45)):
+                wall = leg.box(l,r,thick,tall,w if leg.stack else 0,
+                               side*(w+thick),kind='wall')
+                if free(wall):
+                    blocks.append(wall)
+                    break
+        if leg.stack:
+            # Horizontal steps on the front and back of a sloping chimney.
+            for sign in (-1,1):
+                inset = (leg.run*(r-l)/2 + w + 1 + abs(leg.run/leg.rise)*(h+3))
+                cap = leg.box(l,r,w+2,0,1,forward=sign*inset,kind='wall')
+                if free(cap):
+                    blocks.append(cap)
+        elif e.get('type') in ('through_room','pipe') or e['kind']=='tunnel':
+            for sign in (-1,1):
+                dz = h+1+abs(leg.rise)*(r-l)/2+2.8*abs(leg.rise)/leg.run+3
+                cap = leg.box(l,r,w+1,1-abs(leg.rise)*(r-l)/2,up=sign*dz,kind='cover')
+                if free(cap):
+                    blocks.append(cap)
+
+    if leg.minimum < leg.width and leg.id not in narrowed :
+        for l,r in leg.intervals(*span,10):
+            if (r-l)*leg.length < 5:
+                continue
+            t = leg.minimum/2
+            pair = [leg.box(l,r,(w-t)/2+1,h,w if leg.stack else 0,side=s*((w+t)/2+1),kind='pinch') for s in (-1,1)]
+            if all(free(b,True) for b in pair):
+                blocks.extend(pair)
+                narrowed.add(leg.id)
+                break
+    step = .7 if leg.length < 80 else 2 if leg.length < 120 else 4
+    if e.get('type') in ('through_room','pipe') or e['kind']=='tunnel':
+        step = min(step,1.5*leg.length/max(.01,abs(leg.rise)))
+    for l,r in leg.intervals(*span,step):
+        panels(l,r)
+
+
+def generate(d, routes, places):
+    routes,places = section(d,routes,places)
+    grid,blocks = Grid(),[]
+    for leg in legs(routes):
+        leg.reserve(grid)
+    low,high = bounds(d)[2]
+    decorate(places,grid,blocks,low,high)
+    fill = Grid(blocks)
+    for p in places:
+        if 'across_m' in p:
+            r = p['across_m']/2
+            fill.add(Box(position(p),(r,r,3)))
+    for leg in legs(routes):
+        if leg.canyon:
+            fill.add(leg.box(0,1,30,high-low,30))
+    towers(d,grid,blocks,fill)
+    narrowed = set()
+    for leg in legs(routes):
+        span = clip(leg.a,leg.b,bounds(d))
+        if span:
+            line_walls(leg,span,grid,blocks,narrowed)
+    starts = []
+    for e in routes:
+        if e['parts']:
+            i,t,_ = e['parts'][0]
+            a,b = e['path'][i:i+2]
+            e['start'] = dict(position=next(l for l in legs([e]) if l.index==i).point(t),
+                              heading=math.degrees(math.atan2(b[0]-a[0],b[1]-a[1])))
+            starts.append(e)
+    start = next((e for e in starts if e.get('type') and e['kind']=='alley'),starts[0])
+    return dict(district=d,origin=[d['x'],d['y'],low],floor_m=FLOOR,flight=handling(d['layer']),
+                start=start['start'],routes=routes,places=places,blocks=[b.record() for b in blocks])
+
+
+def build(key):
+    return generate(DATA[0][key],*DATA[1:3])
+
+
+def write(key):
+    import model
+    scene = build(key)
+    out = HERE/'out'/key
+    out.mkdir(parents=True,exist_ok=True)
+    data = json.dumps(scene,separators=(',',':'),allow_nan=False)
+    (out/'blocks.json').write_text(data)
+    path = out/(key+'.glb')
+    path.write_bytes(model.encode(scene))
+    model.verify(path.read_bytes(),scene)
+    html = (HERE/'viewer.html').read_text(encoding='utf8')
+    (out/'fly.html').write_text(html.replace('__SCENE__',data.replace('<',r'\u003c')),encoding='utf8')
+    print(key,len(scene['blocks']),'blocks, GLB verified')
+
+
+if __name__=='__main__':
+    write(sys.argv[1] if len(sys.argv)>1 else 'noodle_heights')

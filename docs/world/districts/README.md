@@ -8,6 +8,8 @@ First draft. Everything here has a real position in `content/map/`, and [the map
 
 Numbers on the plan match the route numbers in each table.
 
+**To fly a district in plain grey,** run `python3 tools/grey_district/build.py noodle_heights` and open the page it makes in a browser. Its own guide, `tools/grey_district/README.md`, says what it can and cannot show.
+
 ## The sheets
 
 | Layer | Districts |
@@ -17,6 +19,15 @@ Numbers on the plan match the route numbers in each table.
 | [The Shade](shade.md) | Pipeworks, Lantern Row, The Slant |
 | [The Sump](sump.md) | Old Street, The Outfall |
 | [The Halo](halo.md) | Crown Terrace, The Aviary |
+
+## Mood pictures
+
+One for each district, in `art/mood/`, named `mood_<district>_v01.png`. Made with Codex image generation. First draft, not yet approved.
+
+- **They show how a place feels:** its light, colours, materials and weather.
+- **They do not show where things are.** The map data does that. Where a picture and a sheet disagree, the sheet wins.
+- **They are for whoever builds the district,** and are not used in the game.
+- **In the two Sump pictures you can see much further than 75 metres,** so that the place can be shown at all. In the game the smog closes in.
 
 ## Rules every district follows
 

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Grey district · Cab Chase 2165</title>
+<style>
+body{margin:0;background:#cdd4da;color:#fff;font:14px system-ui;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+aside,footer{position:absolute;background:#12191eee;padding:12px 16px;border-radius:5px;left:18px}
+aside{top:18px;border-top:3px solid #75e6ce}
+footer{bottom:18px;max-width:85vw;color:#d7e1e6}
+strong{font-size:18px} small{color:#8ae7d2;letter-spacing:.08em}
+select{background:#28353d;color:white;padding:6px;margin-top:9px;border:1px solid #59717b}
+#stats{font:16px monospace;margin:8px 0}
+</style>
+<canvas id="world"></canvas><canvas id="overlay"></canvas>
+<aside><small>2165 / SPACE CHECK · SIMPLIFIED HANDLING</small><br>
+<strong id="title"></strong><div id="stats"></div><div id="nearest"></div>
+<select id="jump" aria-label="Jump to route"><option value="">Jump to a route…</option></select></aside>
+<footer>W / S or RT / LT &nbsp; power / brake · A / D or stick ↔ &nbsp; turn · Space / Left Ctrl or stick ↕ &nbsp; climb / dive<br>
+R restart · M overhead · L route lines · T tuck on side · C change cab size · First person, no final handling</footer>
+<script>
+'use strict';
+const scene=__SCENE__;
+const $=id=>document.getElementById(id), gl=$('world').getContext('webgl'), hud=$('overlay').getContext('2d');
+const {district,flight:f,blocks}=scene, rad=Math.PI/180;
+$('title').textContent=district.name;
+if(!gl){ $('stats').textContent='WebGL unavailable'; throw Error('WebGL unavailable') }
+function shader(type,src){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const program=gl.createProgram();
+gl.attachShader(program,shader(gl.VERTEX_SHADER,`
+attribute vec3 point, colour;
+uniform vec3 eye, rightAxis, forward;
+uniform vec2 scale;
+uniform float overhead;
+varying vec3 tint;
+void main(){
+  vec3 d=point-eye;
+  float depth=dot(d,forward);
+  if(overhead>0.5){
+    gl_Position=vec4(d.xy*scale,-d.z/4000.,1.);
+    tint=colour;
+  }else{
+    gl_Position=vec4(dot(d,rightAxis)*scale.x,d.z*scale.y,depth*1.0001-.2,depth);
+    tint=mix(colour,vec3(.80,.83,.86),smoothstep(50.,850.,depth)*.9);
+  }
+}`));
+gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
+precision mediump float;
+varying vec3 tint;
+void main(){gl_FragColor=vec4(tint,1.);}
+`));
+gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+gl.clearColor(.80,.83,.86,1);
+gl.enable(gl.DEPTH_TEST);
+const loc=name=>gl.getUniformLocation(program,name);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+const add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]);
+const mix=(a,b,t)=>add(a,sub(b,a),t);
+const axes=a=>[[Math.cos(a),Math.sin(a)],[-Math.sin(a),Math.cos(a)]];
+const vertices=[], lines=[], segments=[];
+for(const b of blocks){
+  b.axes=axes(b.yaw*rad);
+  b.radius=Math.hypot(...b.half.slice(0,2))+4;
+  const basis=[...b.axes.map(v=>[...v,0]),[0,0,1]];
+  const grey={wall:.57,tower:.74,landmark:.98,pinch:.43,cover:.48,ledge:.89}[b.kind];
+  for(let i=0;i<3;i++)for(const side of [-1,1]){
+    const light=grey*(.7+side*dot(basis[i],[.19,-.13,.29]));
+    const center=add(b.centre,basis[i],side*b.half[i]);
+    const j=(i+1)%3,k=(i+2)%3;
+    for(const [x,y] of [[-1,-1],[1,-1],[1,1],[1,1],[-1,1],[-1,-1]]){
+      const point=add(add(center,basis[j],x*b.half[j]),basis[k],y*b.half[k]);
+      vertices.push(...point,light,light,light);
+    }
+  }
+}
+const jump=$('jump');
+for(const [id,e] of scene.routes.entries()){
+  if(e.name && e.start)jump.add(new Option(e.name+' · '+e.id,id));
+  const color=e.kind==='lane'?[0,.95,1]:e.kind==='freight'?[.35,.55,1]:
+    e.type==='slot'?[1,.3,.65]:e.kind==='alley'?[1,.65,.12]:[.35,1,.45];
+  for(const [i,u,v] of e.parts){
+    const a=mix(e.path[i],e.path[i+1],u),b=mix(e.path[i],e.path[i+1],v);
+    lines.push(...a,...color,...b,...color);
+    segments.push({a,b,e});
+  }
+}
+function buffer(data){
+  const buf=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  return {buf,count:data.length/6};
+}
+const city=buffer(vertices),paths=buffer(lines);
+function draw({buf,count},mode){
+  gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+  for(const [i,name] of ['point','colour'].entries()){
+    const attr=gl.getAttribLocation(program,name);
+    gl.enableVertexAttribArray(attr);
+    gl.vertexAttribPointer(attr,3,gl.FLOAT,false,24,i*12);
+  }
+  gl.drawArrays(mode,0,count);
+}
+let pos,heading,speed,above=false,show=true,tuck=false,wasp=false,start=scene.start;
+const keys=new Set();
+function reset(){
+  pos=start.position.slice(); heading=start.heading*rad; speed=0;
+}
+reset();
+jump.onchange=()=>{
+  if(jump.value==='')return;
+  const e=scene.routes[+jump.value];
+  start=e.start;tuck=e.type==='slot';wasp=tuck&&e.min_width_m<2.2;
+  reset();jump.value='';jump.blur();
+};
+// Minimum translation axis for two yawed boxes. Reject rotations into walls.
+function contact(p,angle,b){
+  const [l,w,h]=wasp?f.wasp:f.hackney;
+  const half=[l/2,(tuck?h:w)/2],dz=p[2]-b.centre[2];
+  let depth=b.half[2]+(tuck?w:h)/2-Math.abs(dz);
+  if(depth<=0 || Math.abs(p[0]-b.centre[0])>b.radius || Math.abs(p[1]-b.centre[1])>b.radius)return;
+  const cab=axes(Math.PI/2-angle),d=sub(p,b.centre);
+  let normal=[0,0,dz<0?-1:1];
+  for(const n of [...cab,...b.axes]){
+    const distance=dot(n,d);
+    const extent=(basis,size)=>Math.abs(dot(n,basis[0]))*size[0]+Math.abs(dot(n,basis[1]))*size[1];
+    const overlap=extent(cab,half)+extent(b.axes,b.half)-Math.abs(distance);
+    if(overlap<=0)return;
+    if(overlap<depth){depth=overlap;normal=[...n.map(x=>distance<0?-x:x),0]}
+  }
+  return {normal,depth};
+}
+const blocked=(p,a)=>blocks.some(b=>contact(p,a,b));
+onkeydown=e=>{
+  if(e.target===jump)return;
+  if(e.code==='Space')e.preventDefault();
+  keys.add(e.code);if(e.repeat)return;
+  if(e.code==='KeyR')reset();
+  if(e.code==='KeyM')above=!above;
+  if(e.code==='KeyL')show=!show;
+  if(e.code==='KeyT'){tuck=!tuck;if(blocked(pos,heading))tuck=!tuck}
+  if(e.code==='KeyC'){wasp=!wasp;if(blocked(pos,heading))wasp=!wasp}
+};
+onkeyup=e=>keys.delete(e.code);
+onblur=()=>keys.clear();
+function move(dt){
+  let pad;
+  try{pad=Array.from(navigator.getGamepads()).find(p=>p&&p.mapping==='standard')}catch{}
+  const key=k=>+keys.has(k),stick=i=>Math.abs(pad?.axes[i]||0)>.08?pad.axes[i]:0;
+  const power=Math.max(key('KeyW'),pad?.buttons[7]?.value||0);
+  const brake=Math.max(key('KeyS'),pad?.buttons[6]?.value||0);
+  const turn=key('KeyD')-key('KeyA')||stick(0);
+  const climb=key('Space')-key('ControlLeft')||-stick(1);
+  const n=Math.max(1,Math.ceil(dt*300));
+  for(let i=0;i<n;i++){
+    const t=dt/n;
+    speed=Math.min(f.top,Math.max(-f.reverse,speed+t*(power*f.accel-brake*(speed>0?f.brake:f.accel))));
+    const a=heading+turn*rad*f.turn*(1-(1-f.share)*Math.abs(speed)/f.top)*t;
+    if(a!==heading&&!blocked(pos,a))heading=a;
+    const dir=[Math.sin(heading),Math.cos(heading),0];
+    const delta=dir.map(x=>x*speed/3.6*t);
+    delta[2]=climb*(climb>0?f.climb:f.dive)*t;
+    let next=add(pos,delta);
+    for(const b of blocks){
+      const hit=contact(next,heading,b);
+      if(hit){
+        next=add(next,hit.normal,hit.depth+.00001);
+        if(Math.abs(dot(hit.normal,dir))>.92)speed=0;
+      }
+    }
+    if(!blocked(next,heading))pos=next;
+  }
+}
+function render(){
+  const w=innerWidth,h=innerHeight;
+  for(const c of [gl.canvas,hud.canvas])if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  gl.viewport(0,0,w,h);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const right=[Math.cos(heading),-Math.sin(heading),0],forward=[Math.sin(heading),Math.cos(heading),0];
+  const eye=above?scene.origin:pos;
+  const scale=above?.9*Math.min(w/district.size_x,h/district.size_y):h/2/Math.tan(37.5*rad);
+  gl.uniform3fv(loc('eye'),eye);gl.uniform3fv(loc('rightAxis'),right);gl.uniform3fv(loc('forward'),forward);
+  gl.uniform2f(loc('scale'),2*scale/w,2*scale/h);gl.uniform1f(loc('overhead'),+above);
+  draw(city,gl.TRIANGLES);
+  if(above)gl.disable(gl.DEPTH_TEST);
+  if(show)draw(paths,gl.LINES);
+  gl.enable(gl.DEPTH_TEST);
+  hud.clearRect(0,0,w,h);
+  hud.font='bold 13px system-ui';hud.textAlign='center';hud.lineWidth=3;
+  hud.fillStyle='white';hud.strokeStyle='#1b252d';
+  for(const p of scene.places)if(p.kind==='landmark'){
+    const d=sub([p.x,p.y,p.z],eye),z=dot(d,forward);
+    if(!above&&z<1)continue;
+    const x=w/2+scale*(above?d[0]:dot(d,right)/z),y=h/2-scale*(above?d[1]:d[2]/z);
+    hud.strokeText(p.name,x,y);hud.fillText(p.name,x,y);
+  }
+  if(above){
+    hud.fillText('↑ N',w/2,20);
+    hud.save();hud.translate(w/2+scale*(pos[0]-eye[0]),h/2-scale*(pos[1]-eye[1]));
+    hud.rotate(heading);hud.fillStyle='#75ffce';hud.beginPath();hud.moveTo(0,-12);
+    hud.lineTo(7,8);hud.lineTo(0,4);hud.lineTo(-7,8);hud.closePath();hud.stroke();hud.fill();hud.restore();
+  }else{hud.fillRect(w/2-1,h/2-1,3,3)}
+  let best=Infinity,route;
+  for(const {a,b,e} of segments){
+    const v=sub(b,a),t=Math.max(0,Math.min(1,dot(sub(pos,a),v)/dot(v,v)));
+    const distance=Math.hypot(...sub(pos,mix(a,b,t)));
+    if(distance<best){route=e;best=distance}
+  }
+  $('stats').textContent=Math.round(speed)+' km/h · floor '+Math.floor(pos[2]/scene.floor_m)+' · '+
+    (wasp?'Wasp size':'Hackney')+(tuck?' / side':'');
+  $('nearest').textContent=(route.name||route.id)+' · '+route.width_m+' m'+
+    (route.min_width_m?' / min '+route.min_width_m+' m':'');
+}
+let last=performance.now();
+function frame(now){
+  move(Math.min(.05,(now-last)/1000));last=now;render();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</html>

@@ -1,0 +1,47 @@
+# Grey district
+
+Builds a plain grey 3D version of one district from the map data, so you can fly it before any real building is made. Use it to see whether alleys, turns and heights work.
+
+It needs only Python 3. It does not use Unreal or Blender.
+
+## How to run it
+
+```
+python3 tools/grey_district/build.py noodle_heights
+```
+
+Then open `tools/grey_district/out/noodle_heights/fly.html` in a browser. Any of the 13 district ids works. The ids are in `content/map/districts.json`.
+
+| Do this | Keys | Gamepad |
+|---|---|---|
+| Speed up, brake | W, S | Right and left trigger |
+| Turn | A, D | Left stick |
+| Climb, dive | Space, Left Ctrl | Left stick up, down |
+| Fly on your side, for slots | T | |
+| Change between Hackney and Wasp size | C | |
+| Start again, view from above, route lines | R, M, L | |
+
+The list in the corner jumps to the start of any named route.
+
+## Check it
+
+```
+python3 tools/grey_district/check.py
+python3 -m unittest discover -s tools/grey_district/tests
+```
+
+The check prints two kinds of line:
+
+- **BLOCK** means this tool built something wrong, such as a wall in a route.
+- **MAP** is something to look at in the map data, such as a bend that is too tight at 80 km/h. Many are meant to be there: a scanner gate stands in its lane, and a chimney is too steep to fly up at speed. Nothing is changed for you.
+
+## What it does not show
+
+- **The towers are made up.** Routes, places, widths and heights come from the map. Everything between them is only filling.
+- **Alley walls are plain panels,** and some hang in the air. A real building would stand there.
+- **The handling is simple.** Speeds come from `content/`, but the feel is not the game's. Judge the space, not the flying.
+- **Nothing moves:** no traffic, police, trams or closing gaps.
+
+## For the Unreal step
+
+`blocks.json` lists every block: centre, half sizes and turn (`yaw`), in metres, with x east, y north and z up. Unreal uses centimetres, and north is minus Y. So multiply by 100, then change the sign of y and of the turn. The `.glb` file holds the same blocks for other programs.

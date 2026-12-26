@@ -7,5 +7,14 @@
   {"id": "big_drop", "name": "Big Drop Lotto", "slogan": "Somebody has to win. Relax, it isn't you.", "shape": "wide", "style": "Flat casino geometry in red, gold and black"},
   {"id": "madame_static", "name": "Madame Static", "slogan": "I saw you coming. So did the cameras.", "shape": "tall", "style": "Black and white woodcut with one acid green eye"},
   {"id": "clockwork_pets", "name": "Windup and Sons Pets", "slogan": "Loves you until the spring runs out.", "shape": "wide", "style": "Clay stop-motion on bright turquoise"}
+ ],
+ "easter_eggs": [
+  {"id": "letter_c", "name": "Letter C Injury Law", "slogan": "Hit by a letter C? You may be owed money.", "shape": "wide", "style": "Badly lit studio photograph on mustard", "where": "middles"},
+  {"id": "bingo", "name": "Eyes Down Bingo", "slogan": "New caller wanted. Must be good with old ladies.", "shape": "wide", "style": "Cut paper in teal, coral and cream", "where": "middles", "after": "M08"},
+  {"id": "brass_choir", "name": "The Brass Choir", "slogan": "Thursdays. You will enjoy it.", "shape": "tall", "style": "Hammered brass relief on green enamel", "where": "shade"},
+  {"id": "lost_property", "name": "Tramway Lost Property", "slogan": "Found: one trombone. Two owners.", "shape": "tall", "style": "Two-colour screen print, tram green and cream", "where": "middles"},
+  {"id": "tolly", "name": "Tolly's Hair Cream", "slogan": "Always first.", "shape": "tall", "style": "Airbrushed film star poster, chrome and pink", "where": "glassline", "changes": {"after": "M09", "slogan": "Nearly always first."}},
+  {"id": "own_the_road", "name": "Old car advert", "slogan": "Own the road.", "shape": "wide", "style": "Cheerful magazine painting, faded and water-stained", "where": "sump"},
+  {"id": "open_day", "name": "Ascendant open day", "slogan": "Come and watch. There will be sandwiches.", "shape": "wide", "style": "Calm luxury photograph in black, white and cyan", "where": "glassline"}
  ]
 }
