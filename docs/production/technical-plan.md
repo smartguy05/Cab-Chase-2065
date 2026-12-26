@@ -292,11 +292,12 @@ Each save keeps the previous copy in case one is damaged. Older formats are upgr
 Cab-Chase-2065/
   docs/       the spec
   content/    data files, script, map
+  art/        pictures, in Git LFS
   game/       the engine project
   tools/      checking and import scripts
 ```
 
-- Engine files that are not text, exported models and final audio go in **Git LFS**. Check your GitHub storage limit before the first large upload.
+- Engine files that are not text, exported models, pictures in `art/` and final audio go in **Git LFS**. Check your GitHub storage limit before the first large upload.
 - Blender originals and raw recordings stay on the hard drive with their own backup.
 - Lock the engine version once the test passes, and use the same one in Ubuntu and Windows.
 - Save working versions often, with a tag for each finished step.

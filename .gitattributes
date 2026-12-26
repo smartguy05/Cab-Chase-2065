@@ -1,0 +1,2 @@
+# Pictures are large, so they are kept in Git LFS
+art/**/*.png filter=lfs diff=lfs merge=lfs -text
