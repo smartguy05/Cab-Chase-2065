@@ -1,0 +1,377 @@
+{
+ "note": "First review of the version 1 pictures, against content/stills.json, the script and each other. The key is the file name without its _v01.png. verdict is fix (it breaks the story), small, or ask (the developer's choice). Pictures that are not listed match their description. Fixes go in a new _v02 file. second holds the second review, of the _v02 pictures: new means it is fixed and waits for the developer, small is a detail that can stay.",
+ "whole_set": [
+  {
+   "id": "size",
+   "name": "Enlarge them all, last",
+   "verdict": "fix",
+   "found": "Every picture is 1536 × 1024. The game is wide screen, so the top or bottom gets cut to 1536 × 864. That is already smaller than a 1080p screen, before the camera pushes in.",
+   "fix": "Once you have marked a picture good, enlarge it to about 2880 × 1920. Then check faces and hands, because enlarging can change them."
+  },
+  {
+   "id": "benny",
+   "name": "Benny’s face",
+   "verdict": "new",
+   "found": "Fixed. He has a plain nose now, on his sheet and in all four story pictures, and he is still plainly Benny.",
+   "fix": ""
+  },
+  {
+   "id": "style",
+   "name": "More comic book than the game will be",
+   "verdict": "good",
+   "found": "You chose to keep the heavy ink lines and flat shadows. The visual style now says that the story pictures are an exception, and that the game itself is not.",
+   "fix": ""
+  },
+  {
+   "id": "words",
+   "name": "The blank places for words",
+   "verdict": "good",
+   "found": "The stamp, the plaque and the roof sign are blank, as planned. The writing on lists and letters can’t be read. The words go on as a separate layer later.",
+   "fix": ""
+  }
+ ],
+ "pictures": {
+  "still_S17_nine_forty_1": {
+   "verdict": "fix",
+   "found": "The two people are the wrong way round. The child says “That’s you. That’s Bram. He’s the big one.” Here the big one wears Pell’s purple suit, so the saddest joke in the mission is lost. My description never said who was who, and now it does.",
+   "fix": "Make the big one Bram: brown skin, a beard, a blue shirt and a towel on his shoulder. Make the small one Pell, in a purple suit, no taller than Bram’s knee."
+  },
+  "still_S17_nine_forty_2": {
+   "verdict": "fix",
+   "found": "It shows the same drawing, so it has the same mistake. Everything else is right: Pell’s face, the children looking over, and Bram listening at the door.",
+   "fix": "Swap in the corrected drawing. Change nothing else."
+  },
+  "still_S18_names_4": {
+   "verdict": "fix",
+   "found": "The street behind Benny is empty. In the picture before, it is full, and in the next one “nobody has left”. It looks as if everybody went home and came back.",
+   "fix": "Put the crowd back behind him, dark and out of focus. Keep Benny and the lamp exactly as they are."
+  },
+  "still_S18_names_11": {
+   "verdict": "fix",
+   "found": "The pegs on the left are all empty. In this ending the cap stays where it is. It only comes off its peg in the other ending.",
+   "fix": "Hang the old cap on the same peg as in picture 10."
+  },
+  "still_S07_fitting_1": {
+   "verdict": "fix",
+   "found": "Gerald is as big as a pillar and stands on the floor. He is meant to be bolted under a cab and fly with it.",
+   "fix": "Make him about the size of a washing machine, held up to the underside of the cab. Keep the green ring, the dents and Ozzie’s hand on him."
+  },
+  "still_S18_dock_2": {
+   "verdict": "fix",
+   "found": "Gerald has the same problem. He looks taller than Ozzie, and the cab seems to be standing on him.",
+   "fix": "Use the new, smaller Gerald, tucked up under the cab. Keep the shine, the dirty cloth and Ozzie looking at the water."
+  },
+  "still_S14_lowtide_4": {
+   "verdict": "fix",
+   "found": "This is the last picture of Act 3, and it should be the same wall that Nana stood at. That one had hundreds of keys. This is a small board with sixteen hooks.",
+   "fix": "Redo it as part of the big wall, with keys running off every side. Keep the dusty hook and the clean one, where they are in “Fifteen minutes” picture 3. Two gaps among hundreds is also sadder."
+  },
+  "still_S01_hired_3": {
+   "verdict": "small",
+   "found": "The keys hang on a small framed board. Later the same wall has hundreds of keys. Nana herself is perfect.",
+   "fix": "Take away the frame, and let the rows of keys carry on out of the picture."
+  },
+  "still_S09_regulars_3": {
+   "verdict": "small",
+   "found": "The same small board of keys as in “Hired” picture 3.",
+   "fix": "Make the same change to the wall. Nana and the money are right."
+  },
+  "still_S18_names_1": {
+   "verdict": "small",
+   "found": "Posy’s coat is tan here and navy in the very next picture.",
+   "fix": "Make this one navy. Everything else is excellent, above all the empty chair."
+  },
+  "still_S18_names_2": {
+   "verdict": "small",
+   "found": "The woman at the front has silver hair and a green gown, so at a glance she could be Madame Oriel.",
+   "fix": "Give her a different colour of dress. Keep her face and the bags. Nobody looks punished, which is right."
+  },
+  "still_S14_lowtide_3": {
+   "verdict": "small",
+   "found": "The key hangs from her fingers, small and gold. It should be hidden in a tight fist. It is also a different key from the big iron one in “The dock”.",
+   "fix": "Close her hand, so that no key shows. That fixes both."
+  },
+  "still_S18_dock_1": {
+   "verdict": "small",
+   "found": "A beautiful picture, but this is a large old iron key, and all of the keys on Nana’s wall are small modern ones.",
+   "fix": "Keep this key. When the big wall is redone, hang a few old iron keys on it."
+  },
+  "still_S18_tram_3": {
+   "verdict": "small",
+   "found": "This is key 73, but it looks just like the key Nana gave Dell at the dock. Both women are also smiling, which makes the quiet ending feel happier than the other one.",
+   "fix": "Add an old paper tag to the key, and give both of them plain, tired faces."
+  },
+  "still_S18_tram_4": {
+   "verdict": "small",
+   "found": "The tram behind is red and cream. The trams at the depot are green and cream. The same is true of picture 3.",
+   "fix": "Make the trams green in both. The hand and the burning paper are right."
+  },
+  "still_S14_fifteen_minutes_2": {
+   "verdict": "small",
+   "found": "The telephone is on a rusty bench in the garage. One picture earlier it was on Nana’s wooden desk, with a taped-up patch.",
+   "fix": "Use the same telephone on the corner of the wooden desk, with the garage through the doorway."
+  },
+  "still_S14_lowtide_1": {
+   "verdict": "small",
+   "found": "It should be our noodle shop, but nothing says so. It looks like a ship’s kitchen, and a lamp is still on.",
+   "fix": "Add the red noodle curtain and the paper lantern from Nana’s office, both unlit. The boots and the soup are very good."
+  },
+  "still_S15_sorrel_1": {
+   "verdict": "small",
+   "found": "The coins here are big, and silver and gold. Two pictures later they are all small copper ones, in a different jar.",
+   "fix": "Match the jar and coins to picture 3."
+  },
+  "still_S17_table_4": {
+   "verdict": "small",
+   "found": "The chairs behind Pell are empty, so he seems to be alone. Everybody is meant to be at this table.",
+   "fix": "Add a few people behind him, out of focus. Keep his face, his hands and Grin’s tea."
+  },
+  "still_S17_table_3": {
+   "verdict": "small",
+   "found": "This tomato plant has a plain pot. In both endings the pot is cracked and stapled.",
+   "fix": "Use the cracked, stapled pot here too. The staples are a lovely touch. The red tomatoes are fine, because he picks them."
+  },
+  "still_S15_chandelier_1": {
+   "verdict": "small",
+   "found": "The tilted room is right, and hard to do. Only the pot is different from the one in the endings.",
+   "fix": "Use the cracked, stapled pot."
+  },
+  "still_S18_tram_6": {
+   "verdict": "small",
+   "found": "Roe is the richest man in the city, but his computer and bin have tape and patches on them. His bin is also a different one from mission 9.",
+   "fix": "Clean up the computer, and use the plain square bin from “The regulars” picture 4. The way Ada looks at him is right."
+  },
+  "still_S18_names_5": {
+   "verdict": "small",
+   "found": "The lamps are bright again, one picture after they had burnt low.",
+   "fix": "Turn the lamps down to match picture 4. The host, her list and the crowd are excellent."
+  },
+  "still_S18_names_8": {
+   "verdict": "small",
+   "found": "The wall on the left changes shape between pictures 7 and 8, so it will jump when one fades into the other.",
+   "fix": "Make this one from picture 7. Only turn Varga round and take the hat away."
+  },
+  "still_S18_dock_4": {
+   "verdict": "small",
+   "found": "The light far above is only a few dots wide. It may vanish on a Steam Deck.",
+   "fix": "Make it a little bigger and softer. Tick is perfect."
+  },
+  "still_S16_call_2": {
+   "verdict": "ask",
+   "found": "Nana is smiling. The script says she is very still, talking to the woman whose police emptied her office. A dry smile could still suit “I had fourteen.”",
+   "fix": "I’d take the smile away. The pencil is right: it has gone from her hair and into her hand."
+  },
+  "cast_bram": {
+   "verdict": "ask",
+   "found": "He has a toy rabbit in his pocket. The toy that matters in his story is a lost bear, so players could mix them up.",
+   "fix": "I’d leave the pocket empty here, and in “The staff stairs” picture 2."
+  },
+  "cast_benny": {
+   "verdict": "ask",
+   "found": "See “Benny’s face”, in the whole set.",
+   "fix": "Redraw the nose. Keep everything else."
+  },
+  "billboard_gleam_2": {
+   "verdict": "small",
+   "found": "The three smiles should match, so that you have to learn which one has the gold tooth. These two are easy to tell apart by the lips and the moustache. Advert 1 isn’t in the repository.",
+   "fix": "Use the same mouth in all three. Change only the face around it, and add the gold tooth to one."
+  },
+  "billboard_gleam_3": {
+   "verdict": "small",
+   "found": "The same problem as advert 2. The smile itself is funny and slightly worrying, which is right.",
+   "fix": "Use the same mouth as the other two."
+  }
+ },
+ "best": {
+  "still_S15_sorrel_2": "The space between them says everything. One of the best.",
+  "still_S14_fifteen_minutes_3": "The best Nana picture. Make the other walls match this one.",
+  "still_S17_table_5": "Everybody leans in, and nobody has sat back. Just right, and no clock.",
+  "still_S18_names_3": "The hand, the hat and the first lamp. Don’t touch it.",
+  "still_S18_names_6": "Lamps on every step, until they are too small to see. Don’t touch it.",
+  "still_S18_names_7": "Varga’s back tells you nothing, which is the point.",
+  "still_S18_tram_2": "Wren looks straight at us, and nobody else does. Don’t touch it.",
+  "still_S16_hat_2": "Nobody makes room for her, and nobody moves away. Exactly what was asked for.",
+  "still_S09_regulars_4": "Ada and the strips of paper are easy to remember, and nothing points at them.",
+  "still_S14_fifteen_minutes_1": "Nothing hints at who is calling.",
+  "still_S16_call_1": "The lamp-radio is a lovely design. Use it for the model.",
+  "still_S18_tram_1": "Same view, same people, and only Benny is looking down.",
+  "still_S18_tram_7": "It matches the sunny one leaf for leaf.",
+  "still_S18_tram_8": "The cap is just leaving the peg, as asked.",
+  "still_S18_tram_5": "A very shiny plaque that nobody looks at.",
+  "cast_dell": "No face, and the hat is a different colour from Varga’s, so nobody will mix them up.",
+  "cast_sixpence": "The spoon stuck to the chest is the magnet joke, without a word.",
+  "cast_nana": "Exactly Nana."
+ },
+ "second": {
+  "still_S17_nine_forty_1": {
+   "verdict": "new",
+   "found": "Fixed. Bram is the big one, and Pell is down by his knee in a purple suit. Now the line lands.",
+   "fix": ""
+  },
+  "still_S17_nine_forty_2": {
+   "verdict": "new",
+   "found": "Fixed. It is the new drawing, and the toy rabbit has gone. The drawn shirt has a pocket here and none in the close-up, which almost nobody will see.",
+   "fix": ""
+  },
+  "still_S18_names_4": {
+   "verdict": "new",
+   "found": "Fixed. The crowd is back, dark and soft, and they are all still listening. Better than I asked for.",
+   "fix": ""
+  },
+  "still_S18_names_11": {
+   "verdict": "new",
+   "found": "Fixed. The cap is on its peg, and it is easy to miss, which is right.",
+   "fix": ""
+  },
+  "still_S07_fitting_1": {
+   "verdict": "new",
+   "found": "Fixed. Gerald is bolted under the cab, and Ozzie can still reach him.",
+   "fix": ""
+  },
+  "still_S18_dock_2": {
+   "verdict": "new",
+   "found": "Fixed. It is the same Gerald as in mission 7, polished.",
+   "fix": ""
+  },
+  "still_S14_lowtide_4": {
+   "verdict": "new",
+   "found": "Fixed, and much sadder. The clean hook is just where Nana was reaching in “Fifteen minutes” picture 3.",
+   "fix": ""
+  },
+  "still_S01_hired_3": {
+   "verdict": "small",
+   "found": "Fixed. The wall now has hundreds of keys. The dusty hook is high up here and lower down in mission 14.",
+   "fix": "I’d leave it. Only move the hook if this picture is made again for another reason."
+  },
+  "still_S09_regulars_3": {
+   "verdict": "small",
+   "found": "Fixed. It matches “Hired” picture 3, and its dusty hook is high up too.",
+   "fix": "I’d leave it, for the same reason."
+  },
+  "still_S18_names_1": {
+   "verdict": "new",
+   "found": "Fixed. Posy’s coat is navy in both pictures.",
+   "fix": ""
+  },
+  "still_S18_names_2": {
+   "verdict": "new",
+   "found": "Fixed. The woman in front wears pink, so nobody will take her for Madame Oriel.",
+   "fix": ""
+  },
+  "still_S14_lowtide_3": {
+   "verdict": "new",
+   "found": "Fixed. Her hand is shut, and no key shows.",
+   "fix": ""
+  },
+  "still_S18_dock_1": {
+   "verdict": "good",
+   "found": "It needed no new picture. There are now old iron keys like this one on the wall.",
+   "fix": ""
+  },
+  "still_S18_tram_3": {
+   "verdict": "new",
+   "found": "Fixed. The key has an old tag, the tram is green, and neither of them is smiling. The two endings weigh the same again.",
+   "fix": ""
+  },
+  "still_S18_tram_4": {
+   "verdict": "new",
+   "found": "Fixed. The tram is green.",
+   "fix": ""
+  },
+  "still_S14_fifteen_minutes_2": {
+   "verdict": "new",
+   "found": "Fixed. It is Nana’s own telephone, tape and all, on her wooden desk.",
+   "fix": ""
+  },
+  "still_S14_lowtide_1": {
+   "verdict": "new",
+   "found": "Fixed. The red curtain and the paper lantern are there, and both are dark. You know at once whose shop it is.",
+   "fix": ""
+  },
+  "still_S15_sorrel_1": {
+   "verdict": "new",
+   "found": "Fixed. It is the same jar and the same copper coins as in picture 3.",
+   "fix": ""
+  },
+  "still_S17_table_1": {
+   "verdict": "new",
+   "found": "Changed only for Benny’s nose. Everybody else is the same.",
+   "fix": ""
+  },
+  "still_S17_table_5": {
+   "verdict": "new",
+   "found": "Changed only for Benny’s nose. Everybody still leans in.",
+   "fix": ""
+  },
+  "still_S18_tram_1": {
+   "verdict": "new",
+   "found": "Changed only for Benny’s nose. He is still the only one looking down.",
+   "fix": ""
+  },
+  "still_S17_table_4": {
+   "verdict": "new",
+   "found": "Fixed. Pell has four people behind him, soft enough that you still look at his hands.",
+   "fix": ""
+  },
+  "still_S17_table_3": {
+   "verdict": "new",
+   "found": "Fixed. The pot is cracked and stapled.",
+   "fix": ""
+  },
+  "still_S15_chandelier_1": {
+   "verdict": "new",
+   "found": "Fixed. The pot is cracked and stapled, and it is the only thing that changed.",
+   "fix": ""
+  },
+  "still_S18_tram_6": {
+   "verdict": "new",
+   "found": "Fixed. The computer and the bin are clean and plain.",
+   "fix": ""
+  },
+  "still_S18_names_5": {
+   "verdict": "new",
+   "found": "Fixed. The lamps have burnt low.",
+   "fix": ""
+  },
+  "still_S18_names_8": {
+   "verdict": "new",
+   "found": "Fixed. I laid it over picture 7 and they line up. Only Varga turns and the hat goes, apart from a little of the wall that the hat was hiding.",
+   "fix": ""
+  },
+  "still_S18_dock_4": {
+   "verdict": "new",
+   "found": "Fixed. The light is big enough to see on a small screen, and still very far away.",
+   "fix": ""
+  },
+  "still_S16_call_2": {
+   "verdict": "new",
+   "found": "Changed. The smile has gone, and she is listening hard.",
+   "fix": ""
+  },
+  "cast_bram": {
+   "verdict": "new",
+   "found": "Changed. The pocket is empty.",
+   "fix": ""
+  },
+  "cast_benny": {
+   "verdict": "new",
+   "found": "Changed. He has a plain nose. The coats, the watches and the worry are all still there.",
+   "fix": ""
+  },
+  "billboard_gleam_1": {
+   "verdict": "new",
+   "found": "New, and it has the gold tooth. This is the one that is a wall.",
+   "fix": ""
+  },
+  "billboard_gleam_2": {
+   "verdict": "new",
+   "found": "Fixed. The mouth matches the other two, with no gold tooth.",
+   "fix": ""
+  },
+  "billboard_gleam_3": {
+   "verdict": "new",
+   "found": "Fixed. The mouth matches, and the moustache has gone.",
+   "fix": ""
+  }
+ }
+}

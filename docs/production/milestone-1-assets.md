@@ -13,7 +13,7 @@ All of it is made on your computer, except songs, which may come from an online 
 | Effects, made in the engine | 15 | 23 |
 | Sounds | 41 | 179 |
 | Songs and music | 14 | 59 |
-| Voices | 38 | 1350 recordings |
+| Voices | 38 | 1354 recordings |
 
 Counts for the building kits, shop signs, materials and menu icons are guesses until the art test. The rest come from the docs and the game data, or are first ideas.
 

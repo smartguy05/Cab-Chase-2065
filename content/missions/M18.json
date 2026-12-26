@@ -21,6 +21,7 @@
   "weather": "clear"
  },
  "mutes": [
+  "tick_jokes",
   "memorial",
   "high_view"
  ],

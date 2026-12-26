@@ -17,6 +17,7 @@
 - The cab, police and hiding places always get the strongest outlines, so they read at speed.
 - Each layer keeps the colours in the [city doc](../world/city.md).
 - Avoid thick comic-book cartoon looks and anything too close to photographs. This sits between them.
+- **One exception:** the [story pictures](../story/story-pictures.md), and the character sheets they are drawn from, keep their heavier comic-book ink. The game itself does not.
 
 **First art test:** one Hackney, one tower and one street corner, lit three ways: Halo, Middles and Shade. Agree on that before making anything else.
 
@@ -24,7 +25,7 @@ The drawings on the review site are only placeholders and do not follow this sty
 
 ## Who makes what, and where
 
-**All graphics and AI audio are made on your computer, not in the cloud.** The one exception is songs, which may come from an online service ahead of time.
+**All graphics and AI audio are made on your computer, not in the cloud.** There are two exceptions, both made ahead of time: songs may come from an online service, and [story pictures and billboards](../story/story-pictures.md) from Codex image generation.
 
 | Work | Where | Tools |
 |---|---|---|
@@ -33,6 +34,7 @@ The drawings on the review site are only placeholders and do not follow this sty
 | 3D models: cabs, characters, buildings, props | **Your computer** | Blender |
 | Textures, concept art, icons, store art | **Your computer** | Blender and GIMP |
 | Voices | **Your computer** | Kokoro first, then Piper, eSpeak NG and VOICEVOX |
+| Story pictures, billboards | Codex on your computer, ahead of time | See [story pictures](../story/story-pictures.md) |
 | Songs | Online service or your computer, ahead of time | See [making the music](../audio/radio-voice-and-sound.md#making-the-music) |
 | Sound effects | **Your computer** | Free-licence libraries, recordings, FFmpeg |
 | Putting it together and playtesting | **Your computer** | Engine, Manba One controller |

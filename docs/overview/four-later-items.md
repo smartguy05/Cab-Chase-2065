@@ -8,7 +8,7 @@ First draft. Counts marked "about" are guesses until the work is done.
 
 | Order | Item | Start | Must be done before |
 |---|---|---|---|
-| **1** | [Story picture lists](#story-picture-lists) for Acts 3 and 4 | Written. Waiting for your review | The asset lists for Acts 3 and 4 |
+| **1** | [Story picture lists](#story-picture-lists) for Acts 3 and 4 | Written, and agreed | The asset lists for Acts 3 and 4 |
 | **2** | [Hidden things](#hidden-things-that-sound-indoors) that sound indoors | Spots agreed. Place them as each district is built | Step 3.5 of milestone 1, for three of them |
 | **3** | [Places for two-player games](#places-for-two-player-games) | When the Hackney flies well, after step 2.2 | Milestone 2 |
 | **4** | [Asset lists](#asset-lists-for-acts-2-to-4) for Acts 2 to 4 | When Noodle Heights is finished, in step 3.5 | Milestone 3 |
@@ -20,7 +20,7 @@ First draft. Counts marked "about" are guesses until the work is done.
 
 ## Story picture lists
 
-**First draft written, and waiting for your review.** Eleven sets, 49 pictures: two sets in Act 3 and nine in Act 4. They are in `content/stills.json` with the three sets that already existed. The rules are in [story pictures](../story/story-pictures.md).
+**Written, and agreed.** Eleven sets, 49 pictures: two sets in Act 3 and nine in Act 4. They are in `content/stills.json` with the three sets that already existed. The rules are in [story pictures](../story/story-pictures.md).
 
 | Step | Who | Done when |
 |---|---|---|

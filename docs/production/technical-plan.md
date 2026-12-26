@@ -141,7 +141,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 | `police_at` | The units stay at this place |
 | `waits_for_calm` | The step does not start during a chase or a search |
 | `quiet` | Only this mission's own lines play during this step. The radio, music, GPS voice, Tick, the Foreman and everyday lines are all silent |
-| `mutes` | Everyday triggers that stay silent for the whole mission, such as `memorial` |
+| `mutes` | Everyday triggers that stay silent for the whole mission, such as `memorial`. `tick_jokes` is all of Tick's remarks about crashes, damage and near misses: `hit_vehicle`, `hit_property`, `hit_police`, `health:…` and `near_miss` |
 | `landed`, `unloads` | The cab is set down, so it cannot fall. The cargo comes off, and its meter with it |
 | `afterwards` | Something optional to do once the mission is over. The save remembers it, and `event:ID` lines can play from then on |
 | `until` in `afterwards` | From that mission on it can no longer be done, and side job lines that ask about it stop |
@@ -307,11 +307,12 @@ Each save keeps the previous copy in case one is damaged. Older formats are upgr
 Cab-Chase-2065/
   docs/       the spec
   content/    data files, script, map
+  art/        pictures, in Git LFS
   game/       the engine project
   tools/      checking and import scripts
 ```
 
-- Engine files that are not text, exported models and final audio go in **Git LFS**. Check your GitHub storage limit before the first large upload.
+- Engine files that are not text, exported models, pictures in `art/` and final audio go in **Git LFS**. Check your GitHub storage limit before the first large upload.
 - Blender originals and raw recordings stay on the hard drive with their own backup.
 - Lock the engine version once the test passes, and use the same one in Ubuntu and Windows.
 - Save working versions often, with a tag for each finished step.

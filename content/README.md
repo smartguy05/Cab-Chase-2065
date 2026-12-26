@@ -13,8 +13,8 @@ The numbers, words and places the game reads. Made in phase 1. How each file is 
 | `billboards.json` | First draft. Businesses that advertise only on [billboards](../docs/world/city.md). The rest are in `radio.json` |
 | `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | First draft for Act 1, plus the news for Act 2. See the [Act 1 script](../docs/story/act-1-script/README.md) |
 | `dell.json` | First draft. Dell's looks and voices. See [new game](../docs/gameplay/screens.md#starting-a-new-game) |
-| `text.csv`, `prompts.json`, `controls.csv` | First draft, for all 18 missions. See [words on the screen](../docs/gameplay/screens.md#words-on-the-screen) |
-| `stills.json` | First draft. Every [story picture](../docs/story/story-pictures.md), and the lines under it |
+| `text.csv`, `prompts.json`, `controls.csv` | Words and prompts agreed for all 18 missions, not tested in play. Default buttons are a first draft. See [words on the screen](../docs/gameplay/screens.md#words-on-the-screen) |
+| `stills.json` | Agreed for Acts 3 and 4. Every [story picture](../docs/story/story-pictures.md), and the lines under it |
 | `music.json` | First draft. Prompts for every track. `later` means Act 1 does not need it. See [making the music](../docs/audio/radio-voice-and-sound.md#making-the-music) |
 | `assets.csv` | First draft for Act 1. See the [asset list](../docs/production/milestone-1-assets.md) |
 

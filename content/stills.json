@@ -391,7 +391,7 @@
    "pictures": [
     {
      "name": "The drawing",
-     "shows": "A child's drawing in a small hand. There are two people in crayon. One is enormous and smiling. The other is about as tall as his knee.",
+     "shows": "A child's drawing in a small hand. There are two people in crayon. The enormous one, smiling, is Bram, in his blue shirt. The other is Pell, in his purple suit, about as tall as Bram's knee.",
      "camera": "Still",
      "lines": [
       "M17_PELL_CHILD_002"
@@ -496,7 +496,7 @@
     },
     {
      "name": "Row six",
-     "shows": "Much later. The lamps have burnt low. Benny is standing at the wall in both his coats, close beside the edge of a sleeve, and looking at one lamp.",
+     "shows": "Much later. The lamps have burnt low. Benny is standing at the wall in both his coats, close beside the edge of a sleeve, and looking at one lamp. The crowd is still there behind him.",
      "camera": "Very slow push in to the lamp",
      "lines": [
       "M18_DELL_016"
@@ -557,7 +557,7 @@
     },
     {
      "name": "The first tram",
-     "shows": "Morning. The first tram is pulling out of the depot with somebody else at the front. Small in the corner are a hat and a turned-up collar, watching it go.",
+     "shows": "Morning. The first tram is pulling out of the depot with somebody else at the front. Small in the corner are a hat and a turned-up collar, watching it go. If the pegs are in view, the old cap is still on its peg.",
      "camera": "Still, until the tram has gone",
      "lines": [
       "M18_DELL_017"

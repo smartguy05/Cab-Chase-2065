@@ -9,7 +9,7 @@ A flying-cab getaway game for Ubuntu, Steam Deck and Windows. One hobby develope
 - Keep every page in `docs/` under 500 lines, link instead of copying, and run `python3 docs/check_docs.py` before committing.
 - Numbers and text come from `content/`, never hard-coded.
 - Never assume a single player. Split screen and later online play depend on it.
-- Graphics and AI audio are made on the developer's own computer, not in a cloud session. Models use Blender. Songs may come from an online service, but only ahead of time. Nothing is generated while the game runs.
+- Graphics and AI audio are made on the developer's own computer, not in a cloud session. Models use Blender. Songs may come from an online service, and story pictures from Codex image generation, but only ahead of time. Nothing is generated while the game runs.
 - Every character has a unique voice and always keeps it. Use the locked recipes in `docs/audio/voice-casting.md`.
 - Before adding any asset, voice, font or library, check that its licence allows selling the game, and record it.
 

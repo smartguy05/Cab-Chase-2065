@@ -84,7 +84,7 @@ First draft, not tested. The rules for buttons are in [changing the buttons](gam
 
 ## Words on the screen
 
-First draft, not tested. Every menu, button, goal and warning for all 18 missions is in `content/text.csv`, apart from place names, titles and achievements, which are with their own data. The default buttons are in `content/controls.csv`.
+Agreed, not tested in play. Every menu, button, goal and warning for all 18 missions is in `content/text.csv`, apart from place names, titles and achievements, which are with their own data. The default buttons are in `content/controls.csv`.
 
 - `{name}` and other words in brackets are filled in by the game. `{=costs.repaint}` is a number from `tuning.json`, so changing the number changes the words.
 - **Words that begin with `debug.`** are for the debug menu. Players never see it.
@@ -98,7 +98,7 @@ First draft, not tested. Every menu, button, goal and warning for all 18 mission
 
 ## Prompts
 
-First draft, not tested. Nana, Ozzie, Tick and the passengers explain *why*. A prompt only says *how*, in one line, with the player's own buttons in it. All of them are in `content/prompts.json`.
+Agreed, not tested in play. Nana, Ozzie, Tick and the passengers explain *why*. A prompt only says *how*, in one line, with the player's own buttons in it. All of them are in `content/prompts.json`.
 
 - **They come up only when needed,** and only for a player who has not done that thing yet. Each goes as soon as it is done.
 - **One at a time,** half a second after anyone stops speaking, for up to 12 seconds. If it is not done, it comes back once, a minute later, and then no more.

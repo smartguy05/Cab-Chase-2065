@@ -88,8 +88,9 @@ Part of the [Act 1 script](README.md).
 | Dell | hard drop | Come on. Come on. Catch. | Through their teeth |
 | Dell | health: 25 | Hold together. I'll buy you something nice. | To the cab |
 | Dell | escaped | Still got it. | Surprised to have said it aloud |
-| Dell | memorial | I know. I know. I'm only passing. | Very quiet |
+| Dell | memorial, until the end of mission 10 | I know. I know. I'm only passing. | Very quiet |
 | Dell | memorial | Evening, Rosie. | Very quiet |
+| Dell | memorial, after mission 10 | It wasn't us, Rosie. I looked it up. | Very quiet. The first time it has not been an apology |
 | Dell | high view | Can't see the bottom from up here. Suppose that's the idea. | Dry |
 | Dell | shade first | It's not dark, exactly. It's just that nobody's paid for the light. | Dry |
 | Dell | fog | If I can't see them, they can't see me. That's how it works. I'm fairly sure. | Dry |
@@ -150,8 +151,8 @@ Part of the [Act 1 script](README.md).
 | Ozzie | paint | Good colour. Police'll be looking for the other colour. | Approving |
 | Ozzie | new cab | Take her out gently. Then take her out properly. | Reverent |
 | Ozzie | buy: kickstart coil | Kickstart coil. Goes like a slapped cat. Tops out a bit sooner, mind. | Quick |
-| Ozzie | buy: long burn tank | Bigger tank. Longer boost, longer wait. Bit like my sister. | Quick |
-| Ozzie | buy: quick charge cell | Fills up in six seconds. Doesn't hold as much. Little and often. | Quick |
+| Ozzie | buy: long-burn tank | Bigger tank. Longer boost, longer wait. Bit like my sister. | Quick |
+| Ozzie | buy: quick-charge cell | Fills up in six seconds. Doesn't hold as much. Little and often. | Quick |
 | Ozzie | buy: grip fins | Fins. You'll go round corners like you owe them money. Costs you a bit up top. | Quick |
 | Ozzie | buy: shock cradle | Shock cradle. Passengers feel nothing. You'll feel the steering's gone polite. | Quick |
 | Ozzie | buy: scanner lead | Lead lining. Gates get a blurry photo. She's heavier off the line, though. | Quick |
@@ -163,6 +164,10 @@ Part of the [Act 1 script](README.md).
 | Ozzie | buy: grapple line | Grapple! Aim it at something. Something attached to something. | Barely contained. Stress “attached” |
 | Ozzie | buy: pulse horn | One honk, everything stops. Everything. So does the nice family next to them. | Guilty |
 | Ozzie | buy: ejector cushion | Boxed in? Bang. You're out. So's some of your bodywork. | Proud |
+| Ozzie | buy: ghost lights | Ghost lights. Drones think you're somebody's nan. Don't boost. Nans don't boost. | Delighted |
+| Ozzie | buy: wall clamp | Wall clamp. Park on anything. Takes a moment to let go, so don't park on anything cross. | Quick |
+| Ozzie | buy: echo map | Shows you the gaps before you find the bits that aren't. Boost fills slower, mind. | Quick |
+| Ozzie | buy: second wind | All your boost back, once. She pays for it, poor thing. | Fond, patting the cab |
 | Ozzie | tip: wrench | Wrenches don't like corners. Nobody trained them on corners. I asked. | Confiding |
 | Ozzie | tip: snake | Snakes can't turn. I serviced one for a year. It's basically a drawer. | Confiding |
 | Ozzie | tip: drip | Drips see heat. Engine off, count to five, think cold thoughts. | Confiding |
