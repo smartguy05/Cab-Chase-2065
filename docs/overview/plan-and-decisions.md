@@ -102,6 +102,7 @@
 | D97 | How are Dell and the cab shown in story pictures? | Dell by [hands, or far off in a hat and collar](../story/story-pictures.md), so one picture suits every look. The cab only in part, because players fly different ones |
 | D98 | Where do the eight hidden things that sound indoors go? | To [spots you can hover beside](four-later-items.md#hidden-things-that-sound-indoors). They move when their districts are built |
 | D99 | How much do goals, cards and bonuses tell you? | Goals say where to go, and nothing else. A bonus is [a surprise the first time](../gameplay/screens.md#words-on-the-screen), then the job card shows it. Four passengers are kept back until you have finished their mission |
+| D100 | How are the story pictures and billboards made? | You make them [ahead of time with Codex image generation](../story/story-pictures.md), not in Blender. Models still use Blender. Nothing is generated while the game runs |
 
 Also settled:
 

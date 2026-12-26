@@ -14,6 +14,8 @@ The first drafts were made ahead of time with Codex image generation, in the [ga
 
 Words are left out of the pictures, because they are a separate layer. The files are in Git LFS: run `git lfs install` once before cloning, or `git lfs pull` afterwards.
 
+**First review:** what to fix in each picture is in `review-site/pictures/findings.json`, and on the page made by `python3 review-site/pictures/build.py`, which needs Pillow. Save a corrected picture as `_v02`, and keep the old one until the new one is approved.
+
 ## Rules for every picture
 
 - **Dell's face is never shown,** because the player chooses it. Use hands, a sleeve, or a hat and turned-up collar far away.
