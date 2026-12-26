@@ -1,6 +1,6 @@
 # Story pictures
 
-Rules for the still pictures that tell the big moments between flying. Agreed for Acts 3 and 4. Every picture has a first draft, and none is approved yet.
+Rules for the still pictures that tell the big moments between flying. Agreed for Acts 3 and 4. Every picture has been made and reviewed twice, and none is approved yet.
 
 **What each picture shows is in `content/stills.json`,** with how the camera moves and which lines play over it. To review it, use the page kept in `review-site/stills/`. After changing a picture, run `python3 review-site/stills/build.py` and publish the page again.
 
@@ -14,7 +14,7 @@ The first drafts were made ahead of time with Codex image generation, in the [ga
 
 Words are left out of the pictures, because they are a separate layer. The files are in Git LFS: run `git lfs install` once before cloning, or `git lfs pull` afterwards.
 
-**First review:** what to fix in each picture is in `review-site/pictures/findings.json`, and on the page made by `python3 review-site/pictures/build.py`, which needs Pillow. Save a corrected picture as `_v02`, and keep the old one until the new one is approved. Every finding now has a `_v02` or needed no new picture, except enlarging, which comes last. The page shows the newest version.
+**Reviews:** what I found in each picture is in `review-site/pictures/findings.json`, and on the page made by `python3 review-site/pictures/build.py`, which needs Pillow. Save a corrected picture as `_v02`, and keep the old one until the new one is approved. Every finding now has a `_v02` or needed no new picture, except enlarging, which comes last. The page shows the newest version.
 
 ## Rules for every picture
 
