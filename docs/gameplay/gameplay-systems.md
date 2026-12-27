@@ -33,12 +33,14 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 
 ### Flying with the mouse
 
-Agreed on 27 December 2026 (D103). First draft, built but not yet tested in play. **You point, and the cab follows.**
+Agreed on 27 December 2026 (D103). First draft. The developer flew it once and liked it. Steep dives and Space alone came after that flight, and are not tested in play. **You point, and the cab follows.**
 
 - **Moving the mouse** turns the view. The cab turns, climbs or dives until it faces the way you point, then flies straight.
 - **It is no faster than a stick.** The cab turns, climbs and dives at its usual speeds, however fast the mouse moves. The mouse is only more exact.
-- **A small mark** shows where you are pointing. It can be at most 60 degrees to the side and 45 degrees up or down from the cab, so the view never loses the cab.
+- **A small mark** shows where you are pointing. It can be at most 60 degrees to the side, 45 degrees up and 80 degrees down from the cab, so the view never loses the cab.
 - **Pointing up or down needs forward speed.** At a hover, the mouse only turns the cab. Space and Left Ctrl go straight up and down at any speed.
+- **Steep dives:** point more than 45 degrees down and the cab slows its forward speed to match, until it goes almost straight down. It falls no faster than any other dive.
+- **Space alone goes straight up.** Without W, the cab brakes to a stop and only rises. With W, it goes forward and up. This is for keys, with or without the mouse. A gamepad has not changed.
 - **Keys win.** While you hold A, D, Space or Left Ctrl, that key flies the cab and the mark moves with it. Let go, and the cab carries on the way it faces, and level after Space or Left Ctrl, because those lift the cab without tilting it. One key leaves the other direction to the mouse.
 - **Hold right click** to look around without turning. Let go, and the view returns to where you were pointing.
 - **Drift and hard drop** work as they do now. In a hard drop, the mouse only steers left and right, and the cab comes out of it level.

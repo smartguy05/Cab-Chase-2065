@@ -115,6 +115,50 @@ bool FCabPointClimbTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPointDiveTest, "CabChase.CabFlight.Mouse.SteepDivesAndStraightUp", Flags)
+bool FCabPointDiveTest::RunTest(const FString&)
+{
+	for (const bool bBoost : { false, true })
+	{
+		FMouseFlight F;
+		if (!F.Begin(*this, 70)) { return false; }
+		F.Point(0, -500);
+		TestNearlyEqual("The mouse points almost straight down", F.Mouse.Pitch, -80.0, 1e-6);
+		for (double T = 0; T < 4; T += F.N.StepS)
+		{
+			FCabFlightInput In;
+			In.Accelerate = 1;
+			In.bBoost = bBoost && T == 0;
+			F.Mouse.Fly(In, false, false, F.Cab->State, F.N, F.P);
+			F.Cab->Moved(F.Cab->State.Place + F.Cab->Step(In));
+		}
+		const double Angle = FMath::RadiansToDegrees(FMath::Atan2(-F.Cab->State.Rise, F.Cab->State.Speed));
+		TestNearlyEqual("and the cab goes down at that angle, from full speed", Angle, 80.0, 1.0);
+		TestTrue("no faster than a dive", -F.Cab->State.Rise <= F.N.DiveMs + 0.01);
+		F.Mouse.Reset(F.Cab->State);
+		F.Point(0, -45);
+		FCabFlightInput In;
+		F.Mouse.Fly(In, false, false, F.Cab->State, F.N, F.P);
+		TestEqual("An ordinary dive costs no speed", In.MostForwardMs, 0.0);
+	}
+
+	// Space, from 200 km/h. Alone it only rises, and with W it goes forward too
+	for (const bool bAccelerate : { false, true })
+	{
+		FMouseFlight F;
+		if (!F.Begin(*this, 200 / 3.6)) { return false; }
+		FCabFlightInput In;
+		In.Climb = 1;
+		In.bStraightUp = true;
+		In.Accelerate = bAccelerate ? 1 : 0;
+		F.Cab->Run(In, 5);
+		TestTrue("It climbs", F.Cab->State.Rise > 15);
+		if (bAccelerate) { TestTrue("With W it goes on forwards", F.Cab->State.Speed > 200 / 3.6); }
+		else { TestEqual("Alone it goes straight up, and never backwards", F.Cab->State.Speed, 0.0); }
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPointKeysTest, "CabChase.CabFlight.Mouse.KeysAndDropsWin", Flags)
 bool FCabPointKeysTest::RunTest(const FString&)
 {

@@ -198,6 +198,7 @@ FVector FCabFlightModel::Step(const FCabFlightInput& In)
 void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 {
 	double& V = State.Speed;
+	const double Before = V;
 	if (State.bPerched)
 	{
 		V = CabFlight::Ease(V, 0, Dt, PerchStopS);
@@ -253,9 +254,11 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 	else if (Brake <= 0)
 	{
 		// Coasting, and gliding while dark
-		V = V > 0 ? FMath::Max(0.0, V - Tuned.CoastMs2 * Dt) : FMath::Min(0.0, V + Tuned.CoastMs2 * Dt);
+		const double Slows = In.bStraightUp && !In.bDark ? Tuned.BrakeMs2 : Tuned.CoastMs2;
+		V = V > 0 ? FMath::Max(0.0, V - Slows * Dt) : FMath::Min(0.0, V + Slows * Dt);
 	}
 	if (State.DriftCapMs >= 0 && V > State.DriftCapMs) { V = FMath::Max(State.DriftCapMs, V - Tuned.BrakeMs2 * 0.5 * Dt); }
+	if (In.MostForwardMs > 0 && !In.bDark && V > In.MostForwardMs) { V = FMath::Max(In.MostForwardMs, FMath::Min(V, Before - Tuned.BrakeMs2 * Dt)); }
 }
 
 void FCabFlightModel::Turn(const FCabFlightInput& In, double Dt, double Lift)

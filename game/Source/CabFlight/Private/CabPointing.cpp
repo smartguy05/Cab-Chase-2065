@@ -15,9 +15,11 @@ bool FCabPointNumbers::Read(const FCabContent& Content, FCabPointNumbers& Out, F
 	T.DegPerPixel = N(TEXT("flight.mouse.deg_per_pixel"), 10);
 	T.SideDeg = N(TEXT("flight.mouse.side_deg"), 170);
 	T.UpDeg = N(TEXT("flight.mouse.up_deg"), 80); // Straight up has no heading
+	T.DownDeg = N(TEXT("flight.mouse.down_deg"), 85);
 	T.SettleS = N(TEXT("flight.mouse.settle_s"), 5);
 	T.LookSideDeg = N(TEXT("camera.look_deg"), 180);
 	T.LookUpDeg = N(TEXT("flight.mouse.look_up_deg"), 80);
+	if (T.DownDeg < T.UpDeg) { Bad.Add(TEXT("flight.mouse.down_deg (below up_deg)")); }
 	if (!Bad.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing or cannot work: ") + FString::Join(Bad, TEXT(", "));
@@ -51,7 +53,7 @@ FVector2D FCabPointer::Move(FVector2D Pixels, bool bLookAround, const FCabFlight
 	const double NewSide = FMath::Clamp(Side + Turn.X, -Point.SideDeg, Point.SideDeg);
 	Heading = FMath::UnwindDegrees(Cab.Nose + NewSide);
 	// Falling is straight down whatever you point at, so it only steers
-	if (!Cab.bDropping && !Cab.bCatching) { Pitch = FMath::Clamp(Pitch + Turn.Y, -Point.UpDeg, Point.UpDeg); }
+	if (!Cab.bDropping && !Cab.bCatching) { Pitch = FMath::Clamp(Pitch + Turn.Y, -Point.DownDeg, Point.UpDeg); }
 	return FVector2D(NewSide - Side, Pitch - OldPitch);
 }
 
@@ -75,5 +77,12 @@ void FCabPointer::Fly(FCabFlightInput& Input, bool bSteerKey, bool bClimbKey, co
 		const double Rise = FMath::Max(0.0, Cab.Speed) * FMath::Tan(FMath::DegreesToRadians(Pitch));
 		const double Most = Rise < 0 ? Flight.DiveMs : (Cab.bBoosting ? Flight.BoostClimbMs : Flight.ClimbMs) * Flight.Lift(Cab.Place.Z);
 		Input.Climb = FMath::Clamp(Rise / FMath::Max(0.01, Most), -1.0, 1.0);
+		// Diving is no quicker than with a key, so a steep dive needs less speed forward to go down at that angle
+		if (-Pitch > Point.UpDeg)
+		{
+			const double Steep = (-Pitch - Point.UpDeg) / (Point.DownDeg - Point.UpDeg);
+			const double Steepest = Flight.DiveMs / FMath::Tan(FMath::DegreesToRadians(Point.DownDeg));
+			Input.MostForwardMs = FMath::Lerp(Flight.BoostTopMs, Steepest, Steep);
+		}
 	}
 }

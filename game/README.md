@@ -39,7 +39,7 @@ Step 2.2. The buttons are those of `content/controls.csv`, or your own. The cab 
 | Go dark | Hold Y | Hold C |
 | Look around, look behind | Right stick, press it | Hold right click and move the mouse, R |
 
-With the mouse, a small ring shows where you point, and the cab follows. Pointing up or down works only while you move forward. To fly with keys only, or change the mouse speed, press Esc and look near the end of the keyboard list.
+With the mouse, a small ring shows where you point, and the cab follows. Pointing up or down works only while you move forward. Space without W stops the cab and lifts it straight up. To fly with keys only, or change the mouse speed, press Esc and look near the end of the keyboard list.
 
 Hold the brake at a standstill to reverse. Speed, floor and the boost meter are at the bottom right.
 

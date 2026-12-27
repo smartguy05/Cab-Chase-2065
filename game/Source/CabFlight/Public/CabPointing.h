@@ -7,7 +7,8 @@ struct CABFLIGHT_API FCabPointNumbers
 {
 	double DegPerPixel = 0; // At the usual mouse speed
 	double SideDeg = 0;     // How far from the cab's nose you can point
-	double UpDeg = 0;       // How far up or down
+	double UpDeg = 0;       // How far up
+	double DownDeg = 0;     // How far down. Further than up, to dive steeply
 	double SettleS = 0;     // Shorter turns the cab harder over the last few degrees
 	double LookSideDeg = 0; // How far you can look around without turning
 	double LookUpDeg = 0;

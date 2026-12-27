@@ -29,6 +29,7 @@ namespace
 	constexpr double MouseLookPerPixel = 1.0 / 300;
 	constexpr double MouseLookBackS = 0.6;
 	constexpr double LookPitchDeg = 30;
+	constexpr double SteepestViewDeg = 85; // Past straight down the view would be upside down
 	constexpr double MarkAheadM = 300;
 	constexpr double MarkRadius = 9;
 	constexpr int32 MarkSides = 24;
@@ -85,7 +86,7 @@ FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNum
 	Aim.Roll = Cab.Roll * Camera.RollShare;
 	Aim.Offset = -Dir(Aim.Yaw) * Back + FVector(0, 0, Camera.UpM);
 	// Looking behind is always level
-	if (Pointer && !bBehind) { Aim.Swing(FVector2D(0, Pointer->Around.Y + (bDrop ? 0 : Pointer->Pitch))); }
+	if (Pointer && !bBehind) { Aim.Swing(FVector2D(0, FMath::Clamp(Pointer->Around.Y + (bDrop ? 0 : Pointer->Pitch), -SteepestViewDeg, SteepestViewDeg))); }
 	if (bDrop) { Aim.Offset.Z += Back * FMath::Sin(FMath::DegreesToRadians(Camera.DropLookDownDeg)); }
 	// Widens past top speed, up to the boost's view at the boost's top speed
 	const double Over = FMath::Clamp((Cab.Speed - Flight.TopMs) / FMath::Max(0.01, Flight.BoostTopMs - Flight.TopMs), 0.0, 1.0);
@@ -215,6 +216,7 @@ FCabFlightInput ACabPawn::ReadInput()
 	if (!Cab) { return In; }
 	In.Steer = Cab->Get("steer").Value.X;
 	In.Climb = Cab->Get("climb").Value.Y;
+	In.bStraightUp = Cab->LastDevice() == ECabDevice::Keyboard && In.Climb > 0;
 	In.Accelerate = Cab->Get("accelerate").Value.X;
 	In.Brake = Cab->Get("brake").Value.X;
 	In.bHardDrop = Cab->Get("hard_drop").bActive;
