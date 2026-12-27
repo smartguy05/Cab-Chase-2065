@@ -1,0 +1,21 @@
+# Follows a lane out of Noodle Heights with the GPS on, by lane assist alone, then leaves it.
+fly brake=0
+run gps_to passenger_stop_middles_09
+wait 6
+shot lanes_start
+place -560 -480 1610 60
+fly accelerate=0.6
+wait 5
+shot lanes_1
+wait 5
+shot lanes_2
+run show_frame_time
+wait 6
+shot lanes_3
+fly accelerate=0.6 steer=1
+wait 1.2
+fly accelerate=0.6
+wait 5
+shot lanes_off
+run show_flight
+quit

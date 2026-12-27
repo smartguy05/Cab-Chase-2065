@@ -197,6 +197,24 @@ Directs the units, one decision every second:
 - Closed roads are avoided only if the Police radio is fitted or the traffic report has been heard.
 - **Going into the Sump:** routes end at the last official point above it, then switch to the compass.
 
+## Filled in while building step 2.4
+
+First drafts, not tested by playing. The numbers are under `traffic` and `gps` in `content/tuning.json`.
+
+- **How much traffic:** half of what the two-second gaps allow, up to the numbers in the [traffic table](#traffic). Drivers differ by up to 8% in speed.
+- **Which vehicles** fly in each layer is the `mix` block. The Highline cars fill the Halo and Glassline, and the buses, vans and refuse trucks the Middles and Shade. Other cabs are all Hackneys for now.
+- **Keeping right:** each way uses its own half of the lane, a quarter of the width from the middle.
+- **At a junction** every exit is as likely as another. In a dead end they turn back.
+- **Swerving** is only for something that moves. Traffic stops behind a cab that is parked in the lane.
+- **A turn** is a bend of 35 degrees or more. A climb or descent is said if the next line ends at least 3 floors higher or lower.
+- **Setting off backwards** counts as 20 extra seconds, so the GPS turns you round only if every other way is much longer.
+- **Five wrong turns in a row** silence the voice. It speaks again after 20 seconds on the route.
+- **Arriving** is said within 300 m, and arrived within 15 m.
+- **Lane assist with the mouse** holds only a lane that you are already in, once the mouse has rested for half a second. Moving the mouse lets go at once. With a gamepad or keys it also joins by itself.
+- **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 7 in 10 are dead.
+
+Not built yet: streams of lights beyond 800 m, delivery drones, horns and every other sound, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
+
 ## Lines each GPS voice needs
 
 Turn left, turn right, continue, climb to floor, descend to floor, slow down, arriving, arrived, new route, make a U-turn, no road data, no coverage, coverage restored, and off route (6 versions). Distances and floor numbers are recorded as separate pieces: 50, 100, 200, 300, 500 metres, 1 kilometre, and floors in tens.

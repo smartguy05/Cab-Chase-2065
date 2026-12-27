@@ -228,6 +228,9 @@ flight.made,In flight,label,They know who it is,,1
 flight.boxed_in,In flight,label,Boxed in,,1
 flight.no_road_data,In flight,label,No road data,The GPS is on an unofficial route,1
 flight.gps_off,In flight,label,GPS off,,1
+flight.gps_in,In flight,label,In {metres} m: {what},What the GPS voice says before a turn,1
+flight.gps_left,In flight,label,"{metres} m, {time}","How far to go, and the time left as minutes and seconds",1
+flight.gps_far,In flight,label,{metres} m,"Straight there, without a route",1
 flight.off_duty,In flight,label,Off duty,,1
 flight.on_duty,In flight,label,For hire,,1
 flight.no_signal,In flight,label,No signal,Radio out of range,1
@@ -792,6 +795,8 @@ debug.show_flight,Debug menu,label,How the cab is flying,,1
 debug.reset_crashes,Debug menu,label,Count crashes from now,For the flight tests,1
 debug.go_to_start,Debug menu,label,Back to the start,Of the grey district,1
 debug.hurt_cab,Debug menu,label,Damage the cab,,1
+debug.gps_to,Debug menu,label,Set the GPS,,1
+debug.value.place,Debug menu,label,Place,,1
 debug.repair_cab,Debug menu,label,Repair the cab,,1
 debug.value.area,Debug menu,label,Where,,1
 debug.value.percent,Debug menu,label,Percent,,1

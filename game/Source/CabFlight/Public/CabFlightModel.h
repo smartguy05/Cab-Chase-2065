@@ -107,7 +107,7 @@ struct FCabFlightState
 	double Tuck = 0;        // 0 flat, 1 on its side
 	bool bPerched = false;
 
-	FVector Velocity() const;
+	CABFLIGHT_API FVector Velocity() const;
 	double Kmh() const { return Speed * 3.6; }
 };
 
@@ -127,8 +127,10 @@ public:
 	// One step. Returns how far the cab wants to move, in metres. Call Moved, then Hit for whatever stopped it.
 	FVector Step(const FCabFlightInput& Input);
 	void Moved(const FVector& NewPlace) { State.Place = NewPlace; }
-	// Normal points out of the surface, in data measurements.
-	FCabFlightHit Hit(const FVector& Normal);
+	// Normal points out of the surface, in data measurements. Moving is the speed of the surface itself.
+	FCabFlightHit Hit(const FVector& Normal, const FVector& Moving = FVector::ZeroVector);
+	// A near miss gives some boost back.
+	void AddBoost(double Seconds) { State.BoostLeftS = FMath::Min(Tuned.BoostSeconds, State.BoostLeftS + Seconds); }
 	// Settles the cab onto a ledge below it while it is dark. Distance is down to the ledge, in metres.
 	void LedgeBelow(double DistanceM);
 	// Rolls the cab onto its side while true, to fit a slot.

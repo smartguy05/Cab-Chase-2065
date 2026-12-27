@@ -12,6 +12,6 @@ public class CabDebug : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore" });
 		// Nothing may depend on this module, so it knows the others instead. A new system's commands go in CabDebugGame.cpp.
-		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore", "CabContent", "CabFlight", "CabGrey", "CabInput", "Json", "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "ApplicationCore", "CabContent", "CabFlight", "CabGrey", "CabHud", "CabRoutes", "CabTraffic", "CabInput", "Json", "Slate", "SlateCore" });
 	}
 }

@@ -77,8 +77,8 @@ def colours(glb, folder, base):
     return made
 
 
-def bring(glb, folder, name, damaged, base):
-    """One model file as one mesh called name. damaged keeps its damage shapes."""
+def bring(glb, folder, name, damaged, base, solid=False):
+    """One model file as one mesh called name. damaged keeps its damage shapes. solid lets cabs fly between its parts."""
     if ASSETS.does_directory_exist(folder):
         ASSETS.delete_directory(folder)
     pipeline = unreal.InterchangeGenericAssetsPipeline()
@@ -89,7 +89,7 @@ def bring(glb, folder, name, damaged, base):
     mesh.set_editor_property('combine_static_meshes_behavior', unreal.InterchangeCombineStaticMeshesBehavior.ALL)
     mesh.set_editor_property('combine_skeletal_meshes_behavior', unreal.InterchangeCombineSkeletalMeshesBehavior.BY_SKELETON)
     mesh.set_editor_property('import_morph_targets', damaged)
-    mesh.set_editor_property('build_nanite', False)
+    mesh.set_editor_property('build_nanite', not damaged)  # Hundreds of these fly at once
     mesh.set_editor_property('create_physics_asset', False)
     mesh.set_editor_property('collision', False)
     material = pipeline.get_editor_property('material_pipeline')
@@ -122,6 +122,8 @@ def bring(glb, folder, name, damaged, base):
         wanted = sorted(n for m in header(glb)['meshes'] for n in m['extras']['targetNames'])
         if shapes != wanted:
             raise RuntimeError(f'{glb}: damage shapes {shapes} instead of {wanted}')
+    if solid:
+        whole.get_editor_property('body_setup').set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
     ASSETS.save_directory(folder, only_if_is_dirty=False)
     size = whole.get_bounds().box_extent * 2
     unreal.log(f'CabImport: {name} {size.x:.0f} x {size.y:.0f} x {size.z:.0f} cm, {len(changed)} materials')
@@ -142,14 +144,17 @@ def main():
             cab = file[:-4]
             bring(os.path.join(parts, 'damage', file), f'{ROOT}/Cabs/{cab}/Body', f'SK_{cab}', True, base)
             bring(os.path.join(parts, 'signs', file), f'{ROOT}/Cabs/{cab}/Sign', f'SM_{cab}_sign', False, base)
+    # Other people's cabs. One in ten vehicles is a cab
+    if wanted('other_hackney'):
+        bring(os.path.join(VEHICLES, 'cabs', 'hackney', 'cab_hackney_body_v01.glb'), f'{ROOT}/Traffic/other_hackney', 'SM_other_hackney', False, base)
     for pack in ('civic', 'freight', 'highline'):
         for vehicle in sorted(os.listdir(os.path.join(VEHICLES, pack, 'vehicles'))):
             if not wanted(vehicle):
                 continue
             about = os.path.join(VEHICLES, pack, 'vehicles', vehicle)
             with open(os.path.join(about, 'vehicle.json')) as f:
-                model = json.load(f)['model']
-            bring(os.path.join(about, model), f'{ROOT}/Traffic/{vehicle}', f'SM_{vehicle}', False, base)
+                sheet = json.load(f)
+            bring(os.path.join(about, sheet['model']), f'{ROOT}/Traffic/{vehicle}', f'SM_{vehicle}', False, base, sheet['kind'] == 'giant')
     if set(asked) - set(known):
         raise RuntimeError(f'There is no vehicle called {", ".join(sorted(set(asked) - set(known)))}')
     unreal.log('CabImport: all done')

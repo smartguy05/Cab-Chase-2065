@@ -50,6 +50,7 @@ For the [five flight tests](../docs/gameplay/flight-feel.md#testing-it), open th
 - **Change the cab** swaps to the Brick or the Comet where you are, for test 4.
 - **Count crashes from now** at the start of a loop, then **How the cab is flying** at the end, for test 1. A crash is a hit that would do damage. Glancing hits do not count.
 - **Back to the start** puts you where you began, stopped.
+- **Set the GPS** shows the way to any stop, garage or passenger. The pink line is the legal route.
 - **Damage the cab** and **Repair the cab** show what [damage](../docs/gameplay/gameplay-systems.md#visible-damage) looks like in each of the six places.
 
 How the cab flies is in `Source/CabFlight/`: `FCabFlightModel` is the rules, with no world, so the tests can fly it. `FCabPointer` turns the mouse into the same push that a stick gives. `ACabPawn` moves it through the towers.
@@ -76,6 +77,9 @@ To go back to the defaults, choose reset at the end of the list.
 | `Config/DefaultGame.ini` | The game's version, `ProjectVersion`. Packs are compared with it |
 | `Source/CabContent/` | Reads the [data files](#data-files) and [packs](#packs) |
 | `Source/CabDamage/` | How hurt a cab is and where, with no world. `ACabPawn` shows it on the model |
+| `Source/CabRoutes/` | The route network, the GPS and lane assist, with no world |
+| `Source/CabTraffic/` | The traffic rules, and `UCabCity`, which shows traffic, giants and lane lights and which everybody in a game shares |
+| `Source/CabHud/` | What helps one player find the way: `UCabNavigator` on their cab, with the mini-map and the ribbon |
 | `Content/Vehicles/` | The [models](#models-of-vehicles) |
 | `Source/CabInput/` | [Buttons](#buttons): what each player presses, and the Remap controls screen |
 | `Source/CabDebug/` | The [debug menu](#debug-menu). Never in a Shipping build |

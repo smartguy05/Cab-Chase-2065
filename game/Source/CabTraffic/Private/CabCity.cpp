@@ -1,0 +1,39 @@
+#include "CabCity.h"
+
+#include "CabContent.h"
+#include "CabTrafficActors.h"
+#include "Engine/World.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogCabCity, Log, All);
+
+UCabCity* UCabCity::Of(const UObject* Anything)
+{
+	const UWorld* World = Anything ? Anything->GetWorld() : nullptr;
+	return World ? World->GetSubsystem<UCabCity>() : nullptr;
+}
+
+bool UCabCity::Open(FString& OutProblem)
+{
+	if (bOpen) { return true; }
+	if (!FCabRouteNetwork::Read(*FCabContent::Current(), Routes, OutProblem)) { return false; }
+	bOpen = true;
+	Moving = GetWorld()->SpawnActor<ACabTraffic>();
+	Ships = GetWorld()->SpawnActor<ACabGiants>();
+	Markers = GetWorld()->SpawnActor<ACabLaneMarkers>();
+	FString Problem;
+	// The city can be flown in without them, so a problem with one does not stop the rest
+	if (!Moving->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There is no traffic: %s"), *Problem); }
+	if (!Ships->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no giants: %s"), *Problem); }
+	Markers->Build(Routes);
+	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d lane lights"), Routes.Lines().Num(), Ships->Count(), Markers->Count());
+	return true;
+}
+
+void UCabCity::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!bOpen) { return; }
+	ClockS += DeltaSeconds;
+	if (Ships) { Ships->Fly(ClockS); }
+	if (Moving) { Moving->Fly(Routes, DeltaSeconds); }
+}

@@ -1,0 +1,119 @@
+#pragma once
+
+#include "CabRouteNetwork.h"
+
+class FCabContent;
+
+// A kind of vehicle in traffic. Its model is in Content/Vehicles/Traffic, by its ID.
+struct FCabTrafficKind
+{
+	FString Id;
+	FVector SizeM = FVector(5, 2, 2); // Length, width and height
+};
+
+struct CABTRAFFIC_API FCabTrafficNumbers
+{
+	double FullM = 0;
+	double SimpleM = 0;
+	int32 MostFull = 0;
+	int32 MostSimple = 0;
+	double GapS = 0;
+	double SwerveS = 0;
+	double Fill = 0;         // Of what the gaps would allow
+	double SpeedSpread = 0;  // How much drivers differ
+	double HornAgainS = 0;
+	double NearMissAgainS = 0;
+	double NearMissM = 0;
+	double NearMissMs = 0;
+	double StoppedS = 0;     // How long a hit vehicle waits before it may be cleared away
+	TArray<FCabTrafficKind> Kinds;
+	TMap<FString, TArray<TPair<int32, double>>> Mix; // For each layer, kinds and how common each is
+
+	// Size is asked for each kind, because it comes from the model.
+	static bool Read(const FCabContent& Content, bool bSteamDeck, FCabTrafficNumbers& Out, FString& OutProblem);
+};
+
+enum class ECabDriver : uint8
+{
+	Flying,
+	Wobbling, // Just hit
+	Stopped   // With its hazard lights on, until nobody sees it
+};
+
+struct FCabTrafficVehicle
+{
+	int32 Id = 0;
+	int32 Kind = 0;
+	int32 Line = INDEX_NONE;
+	bool bForwards = true;
+	double AlongM = 0;    // From the end it came in by
+	double Pace = 1;      // This driver's share of the speed limit
+	double SpeedMs = 0;
+	int32 Next = INDEX_NONE; // The line it will take
+	bool bNextForwards = true;
+	FVector Place = FVector::ZeroVector;
+	FVector Way = FVector::ForwardVector;
+	double Aside = 0;     // Swerving, to the right
+	ECabDriver Driver = ECabDriver::Flying;
+	double StateS = 0;
+	double HornS = 0;
+	double NearMissS = 0;
+	FVector Thrown = FVector::ZeroVector; // After a hit, in metres a second
+	bool bNear = false;   // Close enough to a player to be solid
+
+	FVector Velocity() const { return Driver == ECabDriver::Flying ? Way * SpeedMs : Thrown; }
+};
+
+// One player's cab, or anything else that traffic should not fly into.
+struct FCabTrafficWatcher
+{
+	FVector Place = FVector::ZeroVector;
+	FVector Velocity = FVector::ZeroVector;
+	FVector Ahead = FVector::ForwardVector;
+	FVector SizeM = FVector(5, 2, 2);
+	bool bPlayer = true; // Traffic exists around players only
+	bool bSiren = false; // Pulled aside for
+};
+
+struct FCabTrafficEvent
+{
+	enum class EKind : uint8 { Horn, NearMiss } Kind = EKind::Horn;
+	int32 Vehicle = 0;
+	int32 Watcher = 0;
+};
+
+// The vehicles that fly along the official lines around the players. docs/gameplay/traffic-police-and-gps.md, Traffic.
+// It knows nothing of the world. The same seed gives the same traffic.
+class CABTRAFFIC_API FCabTrafficModel
+{
+public:
+	FCabTrafficModel(const FCabTrafficNumbers& InNumbers, int32 Seed) : Numbers(InNumbers), Random(Seed) {}
+
+	void Step(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers, double Seconds, TArray<FCabTrafficEvent>& Events);
+
+	const TArray<FCabTrafficVehicle>& Vehicles() const { return All; }
+	const FCabTrafficNumbers& Tuned() const { return Numbers; }
+	const FCabTrafficVehicle* Find(int32 Id) const { return All.FindByPredicate([Id](const FCabTrafficVehicle& One) { return One.Id == Id; }); }
+	// Something hit it. Push is what it gets, in metres a second.
+	void Hit(int32 Id, const FVector& Push);
+	// Puts traffic everywhere around the players at once, except close to them. For the start and after a teleport.
+	void Fill(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers);
+	void Clear() { All.Reset(); }
+	// Puts one vehicle at a spot, as tests and missions do. Its ID.
+	int32 Put(const FCabRouteNetwork& Network, int32 Kind, int32 Line, bool bForwards, double AlongM);
+
+private:
+	FCabTrafficNumbers Numbers;
+	FRandomStream Random;
+	TArray<FCabTrafficVehicle> All;
+	int32 LastId = 0;
+	bool bFilled = false;
+	double SpawnS = 0;
+	int32 WantNow = 0;
+
+	void Spawn(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers, double NearestM, double FurthestM, int32 Most);
+	void ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One);
+	int32 KindFor(const FString& Layer);
+	static double LengthOf(const FCabRouteNetwork& Network, int32 Line) { return Network.Lines()[Line].Path.LengthM(); }
+	static FVector Spot(const FCabRouteNetwork& Network, int32 Line, bool bForwards, double AlongM, FVector& OutWay);
+};

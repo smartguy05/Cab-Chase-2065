@@ -1,0 +1,100 @@
+#pragma once
+
+#include "CabObstacle.h"
+#include "CabTrafficModel.h"
+#include "GameFramework/Actor.h"
+#include "CabTrafficActors.generated.h"
+
+class UBoxComponent;
+class UCabCity;
+class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
+class UStaticMeshComponent;
+
+// Shows the traffic around every player, and makes the nearest vehicles solid.
+UCLASS()
+class CABTRAFFIC_API ACabTraffic : public AActor, public ICabObstacle
+{
+	GENERATED_BODY()
+
+public:
+	ACabTraffic();
+
+	bool Start(FString& OutProblem);
+	void Fly(const FCabRouteNetwork& Network, float DeltaSeconds);
+
+	FCabTrafficModel* Model() { return Vehicles.Get(); }
+	const FCabTrafficModel* Model() const { return Vehicles.Get(); }
+	// Others that traffic makes room for, such as police. Asked for in every frame.
+	TArray<TFunction<void(TArray<FCabTrafficWatcher>&)>> Others;
+
+	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
+	virtual FName KindOf(const UPrimitiveComponent* Part) const override { return "vehicle"; }
+	virtual void WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, bool bCrash) override;
+
+private:
+	TUniquePtr<FCabTrafficModel> Vehicles;
+	// One for each kind, in the order of the kinds
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Shown;
+	TArray<FVector> Middles; // Of each model, in Unreal's measurements
+	UPROPERTY()
+	TArray<TObjectPtr<UBoxComponent>> Boxes;
+	TArray<int32> BoxVehicle; // The vehicle of each box, or 0
+
+	void Show();
+};
+
+// The enormous slow freighters. Where one is depends only on the clock.
+UCLASS()
+class CABTRAFFIC_API ACabGiants : public AActor, public ICabObstacle
+{
+	GENERATED_BODY()
+
+public:
+	ACabGiants();
+
+	bool Start(FString& OutProblem);
+	void Fly(double ClockS);
+
+	int32 Count() const { return Ships.Num(); }
+	// Where one is, and its size, in data measurements. For hiding underneath
+	FVector PlaceOf(int32 Ship) const { return Ships[Ship].Place; }
+	FVector SizeOf(int32 Ship) const { return Ships[Ship].SizeM; }
+
+	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
+	virtual FName KindOf(const UPrimitiveComponent* Part) const override { return "giant"; }
+
+private:
+	struct FShip
+	{
+		int32 Way = 0;
+		double StartM = 0;
+		FVector Middle = FVector::ZeroVector;
+		FVector SizeM = FVector::ZeroVector;
+		FVector Place = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+	};
+	TArray<FCabPath> Ways;
+	TArray<FShip> Ships;
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Hulls;
+	double SpeedMs = 0;
+	double BendM = 0;
+};
+
+// The lights in the air that show where the official lanes are and which way they go.
+UCLASS()
+class CABTRAFFIC_API ACabLaneMarkers : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ACabLaneMarkers();
+	void Build(const FCabRouteNetwork& Network);
+	int32 Count() const;
+
+private:
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Lights;
+};

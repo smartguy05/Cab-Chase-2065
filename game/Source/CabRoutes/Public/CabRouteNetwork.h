@@ -1,0 +1,130 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+class FCabContent;
+
+// A way in metres, as straight pieces from place to place: x east, y north, z up.
+struct CABROUTES_API FCabPath
+{
+	TArray<FVector> Places;
+	TArray<double> Along; // How far along each place is
+
+	void Add(const FVector& Place);
+	double LengthM() const { return Along.Num() ? Along.Last() : 0; }
+	// Where it is after so many metres, and which way it goes there. Stays at the ends beyond them.
+	FVector At(double AlongM, FVector* OutWay = nullptr) const;
+	// The nearest part between two distances along it. Returns how far away that is.
+	double Nearest(const FVector& Place, double& OutAlongM, double FromM = 0, double ToM = UE_DOUBLE_BIG_NUMBER) const;
+};
+
+struct FCabRoutePoint
+{
+	FString Id;
+	FString Name;
+	FString Layer;
+	FString District; // Empty outside every district
+	FVector Place = FVector::ZeroVector;
+	TArray<int32> Lines;
+};
+
+// One line of content/map/routes.json. docs/gameplay/traffic-police-and-gps.md, The route network.
+struct FCabRouteLine
+{
+	FString Id;
+	FString Name;
+	FString Kind;  // lane, ramp, shaft, alley, chute, lift, tunnel, street or tram
+	FString Layer; // Of the point it starts at
+	int32 From = INDEX_NONE;
+	int32 To = INDEX_NONE;
+	bool bOfficial = false;
+	bool bOneWay = false;
+	double SpeedMs = 0; // 0 for no legal speed
+	double WidthM = 0;
+	double HeightM = 0;
+	FCabPath Path;
+	FBox Around = FBox(ForceInit);
+
+	int32 Other(int32 Point) const { return Point == From ? To : From; }
+};
+
+struct FCabLaneSpot
+{
+	int32 Line = INDEX_NONE;
+	double AlongM = 0;
+	double AwayM = UE_DOUBLE_BIG_NUMBER;
+	bool IsSet() const { return Line != INDEX_NONE; }
+};
+
+// The hidden network that traffic flies along, the GPS searches and the police plan with. It belongs to no player.
+// What is open can change during play. Everything else stays as it was read.
+class CABROUTES_API FCabRouteNetwork
+{
+public:
+	// False, with the reason, if the map or one of the numbers is missing.
+	static bool Read(const FCabContent& Content, FCabRouteNetwork& Out, FString& OutProblem);
+
+	const TArray<FCabRoutePoint>& Points() const { return PointList; }
+	const TArray<FCabRouteLine>& Lines() const { return LineList; }
+	int32 FindPoint(FStringView Id) const;
+	int32 FindLine(FStringView Id) const;
+
+	bool IsOpen(int32 Line) const { return Open[Line]; }
+	void SetOpen(int32 Line, bool bOpen) { if (Open.IsValidIndex(Line)) { Open[Line] = bOpen; ++Changes; } }
+	// Goes up whenever something opens or shuts, so that whoever keeps a route knows to look again.
+	int32 Version() const { return Changes; }
+
+	// Only lines within WithinM are looked at. Not set if there is none.
+	FCabLaneSpot Nearest(const FVector& Place, TFunctionRef<bool(int32 Line)> Want, double WithinM = UE_DOUBLE_BIG_NUMBER) const;
+	FCabLaneSpot NearestOfficial(const FVector& Place, double WithinM = UE_DOUBLE_BIG_NUMBER) const;
+	// Halo, glassline, middles, shade or sump.
+	FString LayerAt(double HeightM) const;
+
+private:
+	TArray<FCabRoutePoint> PointList;
+	TArray<FCabRouteLine> LineList;
+	TArray<bool> Open;
+	TArray<TPair<double, FString>> Layers; // The lowest metre of each, from the top down
+	int32 Changes = 0;
+};
+
+// Something to say or show on the way.
+struct FCabTurn
+{
+	double AtM = 0;     // Along the route
+	FName Say;          // turn_left, turn_right, climb_to or descend_to, as in content/script/gps.csv
+	int32 Floor = 0;    // For climb_to and descend_to
+};
+
+struct FCabRouteLeg
+{
+	int32 Line = INDEX_NONE;
+	bool bForwards = true; // From its first point to its second
+	double FromM = 0;      // Along the whole route
+	double ToM = 0;
+};
+
+struct FCabRoute
+{
+	FCabPath Path;
+	TArray<double> SecondsAt; // For each place of Path, at lane speed and with the cost of turns
+	TArray<FCabRouteLeg> Legs;
+	TArray<FCabTurn> Turns;
+
+	bool IsSet() const { return Legs.Num() > 0; }
+	double Seconds() const { return SecondsAt.Num() ? SecondsAt.Last() : 0; }
+	double CABROUTES_API SecondsLeft(double AlongM) const;
+};
+
+// The quickest legal way: official, open lines only, at their speed limits. docs, GPS routes.
+struct CABROUTES_API FCabRouteFinder
+{
+	double TurnCostS = 0;
+	double UTurnCostS = 0;    // For setting off against the way you face
+	double TurnFromDeg = 0;   // A bend sharper than this is a turn
+	double ClimbFromM = 0;    // and a leg that ends this much higher or lower is said
+
+	static bool Read(const FCabContent& Content, FCabRouteFinder& Out, FString& OutProblem);
+	// Heading is in degrees from east towards north. Not set if there is no way.
+	FCabRoute Find(const FCabRouteNetwork& Network, const FVector& From, TOptional<double> Heading, const FVector& To) const;
+};

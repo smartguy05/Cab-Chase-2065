@@ -1,0 +1,147 @@
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "CabContent.h"
+#include "CabLaneAssist.h"
+#include "CabTrafficModel.h"
+
+namespace
+{
+	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+
+	struct FStreet
+	{
+		FCabRouteNetwork Network;
+		FCabTrafficNumbers Numbers;
+		bool bReady = false;
+
+		explicit FStreet(FAutomationTestBase& Test)
+		{
+			FString Why;
+			bReady = FCabRouteNetwork::Read(*FCabContent::Current(), Network, Why) && FCabTrafficNumbers::Read(*FCabContent::Current(), false, Numbers, Why);
+			if (!bReady) { Test.AddError(Why); }
+		}
+		FCabTrafficWatcher Player(const TCHAR* Point) const
+		{
+			FCabTrafficWatcher One;
+			One.Place = Network.Points()[Network.FindPoint(Point)].Place + FVector(0, 0, 30);
+			return One;
+		}
+	};
+}
+
+// traffic-police-and-gps.md, Traffic: around every player, within the numbers, in lanes and apart.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficFlowTest, "CabChase.CabTraffic.Traffic.KeepsToItsLanesAndApart", Flags)
+bool FCabTrafficFlowTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	FCabTrafficModel Model(Street.Numbers, 1);
+	TArray<FCabTrafficEvent> Events;
+	const TArray<FCabTrafficWatcher> Players = { Street.Player(TEXT("noodle_heights_hub")) };
+	int32 Overlaps = 0, Astray = 0, Checked = 0;
+	for (int32 i = 0; i < 60 * 60; ++i)
+	{
+		Model.Step(Street.Network, Players, 1.0 / 60, Events);
+		if (i % 60 != 59) { continue; }
+		for (int32 a = 0; a < Model.Vehicles().Num(); ++a)
+		{
+			const FCabTrafficVehicle& A = Model.Vehicles()[a];
+			++Checked;
+			if (Street.Network.NearestOfficial(A.Place).AwayM > 9) { ++Astray; }
+			for (int32 b = a + 1; b < Model.Vehicles().Num(); ++b)
+			{
+				const FCabTrafficVehicle& B = Model.Vehicles()[b];
+				if (A.Line == B.Line && A.bForwards == B.bForwards && FVector::Dist(A.Place, B.Place) < (Street.Numbers.Kinds[A.Kind].SizeM.X + Street.Numbers.Kinds[B.Kind].SizeM.X) / 2) { ++Overlaps; }
+			}
+		}
+	}
+	AddInfo(FString::Printf(TEXT("%d vehicles at the end, %d checks, %d overlaps, %d astray"), Model.Vehicles().Num(), Checked, Overlaps, Astray));
+	TestTrue("There is traffic", Model.Vehicles().Num() > 40);
+	TestTrue("and not too much", Model.Vehicles().Num() <= Street.Numbers.MostFull + Street.Numbers.MostSimple);
+	TestTrue("Hardly any overlap", Overlaps < Checked / 200);
+	TestTrue("Hardly any leave the lane", Astray < Checked / 100);
+	return true;
+}
+
+// Traffic appears only beyond 800 m once the game has begun, and each player has some.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficFarTest, "CabChase.CabTraffic.Traffic.AppearsFarAwayFromEveryPlayer", Flags)
+bool FCabTrafficFarTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	FCabTrafficModel Model(Street.Numbers, 2);
+	TArray<FCabTrafficEvent> Events;
+	const TArray<FCabTrafficWatcher> Players = { Street.Player(TEXT("noodle_heights_hub")), Street.Player(TEXT("halo_ring_e")) };
+	Model.Step(Street.Network, Players, 1.0 / 60, Events);
+	TSet<int32> Known;
+	int32 Near[2] = {};
+	for (const FCabTrafficVehicle& One : Model.Vehicles())
+	{
+		Known.Add(One.Id);
+		for (int32 p = 0; p < 2; ++p) { Near[p] += FVector::Dist(One.Place, Players[p].Place) < 900; }
+	}
+	TestTrue("Both players have traffic", Near[0] > 10 && Near[1] > 10);
+	for (int32 i = 0; i < 60 * 20; ++i)
+	{
+		Model.Step(Street.Network, Players, 1.0 / 60, Events);
+		for (const FCabTrafficVehicle& One : Model.Vehicles())
+		{
+			if (Known.Contains(One.Id)) { continue; }
+			Known.Add(One.Id);
+			for (const FCabTrafficWatcher& Player : Players)
+			{
+				if (!TestTrue("A new one is far from everybody", FVector::Dist(One.Place, Player.Place) > Street.Numbers.SimpleM - 10)) { return false; }
+			}
+		}
+	}
+	return true;
+}
+
+// It brakes for a cab in the way, sounds its horn when nearly hit, and stops after a hit.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficReactsTest, "CabChase.CabTraffic.Traffic.MindsThePlayer", Flags)
+bool FCabTrafficReactsTest::RunTest(const FString&)
+{
+	FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	Street.Numbers.Fill = 0; // Only the ones put here
+	const int32 Line = Street.Network.FindLine(TEXT("MID_NH_L005"));
+	FVector Way;
+	const FVector Ahead = Street.Network.Lines()[Line].Path.At(300, &Way);
+	TArray<FCabTrafficEvent> Events;
+	{
+		FCabTrafficModel Model(Street.Numbers, 3);
+		FCabTrafficWatcher Parked;
+		Parked.Place = Ahead + CabLane::Right(Way) * CabLane::AsideM(Street.Network.Lines()[Line]);
+		Parked.Ahead = Way;
+		const int32 Id = Model.Put(Street.Network, 0, Line, true, 100);
+		for (int32 i = 0; i < 60 * 15; ++i) { Model.Step(Street.Network, { Parked }, 1.0 / 60, Events); }
+		const FCabTrafficVehicle* One = Model.Find(Id);
+		if (!TestNotNull("It is still there", One)) { return false; }
+		TestTrue("It stopped behind the cab", FVector::Dist(One->Place, Parked.Place) > 5 && FVector::Dist(One->Place, Parked.Place) < 30 && One->SpeedMs < 1);
+	}
+	{
+		FCabTrafficModel Model(Street.Numbers, 4);
+		FCabTrafficWatcher Rude;
+		Rude.Velocity = -Way * 45;
+		const int32 Id = Model.Put(Street.Network, 0, Line, true, 200);
+		Rude.Place = Model.Find(Id)->Place + Way * 90 + CabLane::Right(Way) * 1;
+		Events.Reset();
+		double Most = 0;
+		for (int32 i = 0; i < 70; ++i)
+		{
+			Model.Step(Street.Network, { Rude }, 1.0 / 60, Events);
+			Rude.Place += Rude.Velocity / 60;
+			Most = FMath::Max(Most, FMath::Abs(Model.Find(Id)->Aside));
+		}
+		TestTrue("It sounds its horn", Events.ContainsByPredicate([](const FCabTrafficEvent& One) { return One.Kind == FCabTrafficEvent::EKind::Horn; }));
+		TestTrue("and swerves", Most > 0.8);
+		Model.Hit(Id, Way * -10);
+		for (int32 i = 0; i < 60 * 4; ++i) { Model.Step(Street.Network, { Rude }, 1.0 / 60, Events); }
+		TestTrue("After a hit it stops with its hazard lights on", Model.Find(Id) && Model.Find(Id)->Driver == ECabDriver::Stopped);
+	}
+	return true;
+}
+
+#endif

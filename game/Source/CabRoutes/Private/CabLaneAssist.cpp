@@ -1,0 +1,170 @@
+#include "CabLaneAssist.h"
+
+#include "CabContent.h"
+
+double CabLane::AsideM(const FCabRouteLine& Line) { return Line.bOneWay ? 0 : Line.WidthM / 4; }
+
+FVector CabLane::Right(const FVector& Way) { return FVector(Way.Y, -Way.X, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector(0, -1, 0)); }
+
+bool FCabLaneAssistNumbers::Read(const FCabContent& Content, FCabLaneAssistNumbers& Out, FString& OutProblem)
+{
+	FCabLaneAssistNumbers T;
+	TArray<FString> Missing;
+	auto G = [&](const TCHAR* Name)
+	{
+		const FString Path = FString(TEXT("flight.assists.lane_assist.")) + Name;
+		const TOptional<double> Found = Content.Tuning(Path);
+		if (!Found) { Missing.Add(Path); }
+		return Found.Get(0);
+	};
+	T.JoinWithinM = G(TEXT("join_within_m"));
+	T.JoinWithinDeg = G(TEXT("join_within_deg"));
+	T.EaseInS = G(TEXT("ease_in_s"));
+	T.LeaveStick = G(TEXT("leave_stick"));
+	T.LeaveHoldS = G(TEXT("leave_hold_s"));
+	T.RejoinAfterS = G(TEXT("rejoin_after_s"));
+	if (!Missing.IsEmpty())
+	{
+		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
+		return false;
+	}
+	Out = T;
+	return true;
+}
+
+void FCabLaneAssist::LetGo()
+{
+	if (Line != INDEX_NONE) { WaitS = Numbers.RejoinAfterS; }
+	Line = INDEX_NONE;
+	HeldS = PushedS = 0;
+}
+
+int32 FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Steer, bool& bOutForwards) const
+{
+	const FCabRouteLine& Now = Network.Lines()[Line];
+	const int32 Point = bForwards ? Now.To : Now.From;
+	int32 Best = INDEX_NONE;
+	double BestScore = UE_DOUBLE_BIG_NUMBER;
+	for (const int32 One : Network.Points()[Point].Lines)
+	{
+		const FCabRouteLine& Onto = Network.Lines()[One];
+		const bool bAlong = Onto.From == Point;
+		if (One == Line || !Onto.bOfficial || !Network.IsOpen(One) || (Onto.bOneWay && !bAlong)) { continue; }
+		FVector Way;
+		Onto.Path.At(bAlong ? 0 : Onto.Path.LengthM(), &Way);
+		if (!bAlong) { Way = -Way; }
+		const double Angle = CabFlight::TurnBetween(Cab.Travel, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)));
+		// Straight on, unless the GPS or the player wants another way. A push to the right is a smaller heading
+		double Score = FMath::Abs(Angle + Steer * 90);
+		if (Route && FMath::Abs(Steer) < 0.2)
+		{
+			for (int32 i = 1; i < Route->Legs.Num(); ++i)
+			{
+				if (Route->Legs[i].Line == One && Route->Legs[i - 1].Line == Line && Route->Legs[i].bForwards == bAlong) { Score = -1; }
+			}
+		}
+		if (Score < BestScore)
+		{
+			BestScore = Score;
+			Best = One;
+			bOutForwards = bAlong;
+		}
+	}
+	return Best;
+}
+
+void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, FCabFlightInput& Input)
+{
+	const double Dt = Flight.StepS;
+	WaitS = FMath::Max(0.0, WaitS - Dt);
+	if (Setting == ECabAssist::Off || Input.bBoost || Cab.bBoosting || Input.bDrift || Input.bDark || Input.bHardDrop)
+	{
+		LetGo();
+		return;
+	}
+	const double Push = FMath::Max(FMath::Abs(Input.Steer), FMath::Abs(Input.Climb));
+	auto WayAt = [&](int32 One, double Along) { FVector Way; Network.Lines()[One].Path.At(Along, &Way); return Way; };
+
+	if (Line == INDEX_NONE)
+	{
+		if (WaitS > 0 || Push > Numbers.LeaveStick || Cab.Speed < 5) { return; }
+		const FCabLaneSpot Spot = Network.NearestOfficial(Cab.Place, Numbers.JoinWithinM);
+		if (!Spot.IsSet()) { return; }
+		const FVector Way = WayAt(Spot.Line, Spot.AlongM);
+		const double Angle = CabFlight::TurnBetween(Cab.Travel, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)));
+		const bool bWith = FMath::Abs(Angle) <= Numbers.JoinWithinDeg, bAgainst = FMath::Abs(Angle) >= 180 - Numbers.JoinWithinDeg;
+		if (!bWith && (!bAgainst || Network.Lines()[Spot.Line].bOneWay)) { return; }
+		// On the wrong side of a two-way lane the cab would be pulled across the traffic
+		const FVector Mine = bWith ? Way : -Way;
+		FVector Middle = Network.Lines()[Spot.Line].Path.At(Spot.AlongM);
+		const double Side = FVector::DotProduct(Cab.Place - Middle, CabLane::Right(Mine));
+		if (!Network.Lines()[Spot.Line].bOneWay && Side < -1) { return; }
+		if (Setting == ECabAssist::Light && (FMath::Abs(Side - CabLane::AsideM(Network.Lines()[Spot.Line])) > 1.5 || FMath::Abs(Cab.Place.Z - Middle.Z) > 1.5)) { return; }
+		Line = Spot.Line;
+		bForwards = bWith;
+		HeldS = PushedS = 0;
+	}
+
+	if (Push > Numbers.LeaveStick)
+	{
+		PushedS += Dt;
+		if (PushedS >= Numbers.LeaveHoldS)
+		{
+			LetGo();
+			return;
+		}
+	}
+	else { PushedS = 0; }
+
+	const FCabRouteLine* Now = &Network.Lines()[Line];
+	double Along = 0;
+	Now->Path.Nearest(Cab.Place, Along);
+	double Left = bForwards ? Now->Path.LengthM() - Along : Along;
+	// Looks further ahead when fast, so bends start in time
+	const double Look = FMath::Max(12.0, Cab.Speed * 0.9);
+	FVector Way, Aim;
+	bool bNextForwards = true;
+	const int32 Next = Left < Look ? NextLine(Network, Cab, Route, Input.Steer, bNextForwards) : INDEX_NONE;
+	if (Left < Look && Next != INDEX_NONE)
+	{
+		const FCabRouteLine& Onto = Network.Lines()[Next];
+		const double Into = Look - Left;
+		Aim = Onto.Path.At(bNextForwards ? Into : Onto.Path.LengthM() - Into, &Way);
+		if (!bNextForwards) { Way = -Way; }
+		Aim += CabLane::Right(Way) * CabLane::AsideM(Onto);
+		if (Left < 3)
+		{
+			Line = Next;
+			bForwards = bNextForwards;
+		}
+	}
+	else
+	{
+		if (Left < 3 || !Network.IsOpen(Line))
+		{
+			LetGo();
+			return;
+		}
+		Aim = Now->Path.At(Along + (bForwards ? Look : -Look), &Way);
+		if (!bForwards) { Way = -Way; }
+		Aim += CabLane::Right(Way) * CabLane::AsideM(*Now);
+	}
+
+	HeldS += Dt;
+	const double Hold = Numbers.EaseInS > 0 ? FMath::Clamp(HeldS / Numbers.EaseInS, 0.0, 1.0) : 1;
+	const FVector To = Aim - Cab.Place;
+	// A light push shifts the cab aside. Letting go brings it back
+	const double Turn = CabFlight::TurnBetween(Cab.Nose, FMath::RadiansToDegrees(FMath::Atan2(To.Y, To.X)));
+	if (FMath::Abs(Input.Steer) < 0.05)
+	{
+		// Enough to close the turn within the look ahead, without overshooting
+		const double Rate = FMath::Max(1.0, Flight.TurnRate(Cab.Speed));
+		Input.Steer = FMath::Clamp(-Turn * 3 / Rate, -1.0, 1.0) * Hold;
+	}
+	if (FMath::Abs(Input.Climb) < 0.05 && !Input.bStraightUp)
+	{
+		const double Seconds = FMath::Max(0.5, To.Size() / FMath::Max(5.0, Cab.Speed));
+		const double Rise = To.Z / Seconds;
+		Input.Climb = FMath::Clamp(Rise / (Rise > 0 ? Flight.ClimbMs * Flight.Lift(Cab.Place.Z) : Flight.DiveMs), -1.0, 1.0) * Hold;
+	}
+}

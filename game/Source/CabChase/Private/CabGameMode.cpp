@@ -1,7 +1,9 @@
 #include "CabGameMode.h"
 
+#include "CabCity.h"
 #include "CabGreyDistrict.h"
 #include "CabInputGame.h"
+#include "CabNavigator.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
 #include "Engine/LocalPlayer.h"
@@ -24,6 +26,14 @@ void ACabGameMode::InitGame(const FString& MapName, const FString& Options, FStr
 	}
 }
 
+void ACabGameMode::StartPlay()
+{
+	Super::StartPlay();
+	FString Problem;
+	UCabCity* City = UCabCity::Of(this);
+	if (City && !City->Open(Problem)) { UE_LOG(LogTemp, Error, TEXT("LogCabCity: the city cannot open: %s"), *Problem); }
+}
+
 void ACabGameMode::RestartPlayer(AController* NewPlayer)
 {
 	const FCabGreyDistrict* District = FCabGreyDistrict::Current();
@@ -39,6 +49,11 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 	RestartPlayerAtTransform(NewPlayer, FTransform(Facing, CabUnits::ToUnreal(District->StartFor(Index))));
 	if (ACabPawn* Cab = Cast<ACabPawn>(NewPlayer->GetPawn()))
 	{
+		if (!UCabNavigator::Of(Cab))
+		{
+			UCabNavigator* Navigator = NewObject<UCabNavigator>(Cab, TEXT("Navigator"));
+			Navigator->RegisterComponent();
+		}
 		// A wreck goes back to the garage. Until there is one, that is the start, and the repair is free
 		Cab->OnWreckOver.AddWeakLambda(this, [Index](ACabPawn* Wreck)
 		{

@@ -43,7 +43,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **You, in step 2.2:** fly with the mouse and say how quickly the cab should follow it, and whether the mouse speed is right. *Done when it feels natural.*
 - [ ] **Codex:** the [prompts](../gameplay/screens.md#prompts) that teach the controls. The first flight here showed they are needed: nothing on the screen said how to go down. With the mouse flying, "steer", "climb" and "look around" must name the mouse and right click, where `controls.csv` gives only the keys.
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
-- [ ] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
+- [x] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
+- [ ] **You, in step 2.4:** set the GPS from the [debug menu](../../game/README.md#debug-menu), follow it, then ignore it. *Done when you were rerouted, the traffic feels alive and not in the way, and lane assist helps instead of annoying.*
+- [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, drones, gates, junction signs, lying signs and sounds.
+- [ ] **Codex:** a script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, on this computer and on the Steam Deck. `tools/films/lanes.txt` shows the average, but from the editor.
 - [ ] **Codex, with the settings screen:** the camera's comfort options and rumble, from the [flight doc](../gameplay/flight-feel.md#camera). Neither is built.
 - [x] **Codex:** the cabs are yellow boxes. Bring in the models from `tools/vehicles/cabs/` before step 2.3, where you compare the three cabs.
 - [ ] **You, in step 2.3:** fly the Hackney, Wasp and Brick, and crash each one. *Done when they feel different and the damage is where you hit.*

@@ -2,6 +2,7 @@
 
 #include "CabContent.h"
 #include "CabInputGame.h"
+#include "CabObstacle.h"
 #include "CabUnits.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
@@ -35,6 +36,7 @@ namespace
 	constexpr double LookPitchDeg = 30;
 	constexpr double SteepestViewDeg = 85; // Past straight down the view would be upside down
 	constexpr double WreckSinks = -0.2; // Of a full dive
+	constexpr double MouseRestsS = 0.5;
 	constexpr double BoostGlow = 3;
 	constexpr double BrakeGlow = 3;
 	constexpr double SignFlickersBelow = 75; // gameplay-systems.md, Visible damage
@@ -163,6 +165,7 @@ void ACabPawn::BeginPlay()
 	}
 	FString Problem;
 	if (!FCabCameraNumbers::Read(*FCabContent::Current(), CameraNumbers, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The camera cannot follow: %s"), *Problem); }
+	NearMissGivesS = FCabContent::Current()->Tuning(TEXT("flight.boost.near_miss_gives_s")).Get(0);
 	bCanPoint = FCabPointNumbers::Read(*FCabContent::Current(), PointNumbers, Problem);
 	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly with the mouse: %s"), *Problem); }
 	if (!UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
@@ -235,6 +238,12 @@ ECabArea ACabPawn::AreaOf(const FVector& UnrealNormal) const
 	// On its side, a wall beside the cab meets the roof or the underside
 	if (Model->State.Tuck > 0.5) { Towards = FRotator(0, 0, Model->State.Roll < 0 ? -90 : 90).UnrotateVector(Towards); }
 	return CabDamage::AreaFor(Towards);
+}
+
+void ACabPawn::NearMiss()
+{
+	++NearMissCount;
+	if (Model) { Model->AddBoost(NearMissGivesS); }
 }
 
 void ACabPawn::ShowDamage(float DeltaSeconds)
@@ -333,6 +342,7 @@ void ACabPawn::ReadPointer()
 	if (!bPointing) { return; }
 	bSteerKey = Cab->Get("steer").bActive;
 	bClimbKey = Cab->Get("climb").bActive;
+	MouseIdleS = Cab->MouseMoved().IsNearlyZero() ? MouseIdleS + GetWorld()->GetDeltaSeconds() : 0;
 	const FVector2D Turned = Pointer.Move(Cab->MouseMoved(), Cab->Get("free_look").bActive, Model->State, PointNumbers);
 	// The view goes with the hand at once. Only the cab takes its time
 	if (bAimed && !Cab->Get("look_behind").bActive) { Aimed.Swing(Turned); }
@@ -364,7 +374,28 @@ void ACabPawn::Tick(float DeltaSeconds)
 	FCabFlightInput Now = In;
 	for (int32 i = 0; i < Steps; ++i)
 	{
-		if (bPointing) { Pointer.Fly(Now, bSteerKey, bClimbKey, Model->State, Model->Numbers(), PointNumbers); }
+		if (bPointing)
+		{
+			// While the mouse rests, the assist may hold the cab, and where the player points goes with it
+			FCabFlightInput Rests = Now;
+			const bool bIdle = MouseIdleS > MouseRestsS && !bSteerKey && !bClimbKey;
+			if (Assist && Assist(Model->State, Model->Numbers(), Rests, true, bIdle))
+			{
+				FlyOneStep(Rests);
+				Pointer.Reset(Model->State);
+				Now.bBoost = bBoostWaiting = false;
+				continue;
+			}
+			Pointer.Fly(Now, bSteerKey, bClimbKey, Model->State, Model->Numbers(), PointNumbers);
+		}
+		else if (Assist)
+		{
+			FCabFlightInput Held = Now;
+			Assist(Model->State, Model->Numbers(), Held, false, true);
+			FlyOneStep(Held);
+			Now.bBoost = bBoostWaiting = false;
+			continue;
+		}
 		FlyOneStep(Now);
 		// A press is used by one step only
 		Now.bBoost = bBoostWaiting = false;
@@ -387,14 +418,24 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 		FHitResult Hit;
 		AddActorWorldOffset(Delta, true, &Hit);
 		if (!Hit.bBlockingHit) { break; }
-		const FCabFlightHit Result = Model->Hit(ToData(Hit.Normal));
+		const ICabObstacle* Other = Cast<ICabObstacle>(Hit.GetActor());
+		const FVector Moving = Other ? Other->VelocityOf(Hit.GetComponent()) : FVector::ZeroVector;
+		const FName Kind = Other ? Other->KindOf(Hit.GetComponent()) : FName("building");
+		if (Hit.bStartPenetrating)
+		{
+			// Something moved into the cab. Out again, the shortest way
+			SetActorLocation(GetActorLocation() + Hit.Normal * (Hit.PenetrationDepth + 1), false, nullptr, ETeleportType::TeleportPhysics);
+		}
+		const FCabFlightHit Result = Model->Hit(ToData(Hit.Normal), Moving);
+		if (Other && Result.IntoKmh > 0) { Cast<ICabObstacle>(Hit.GetActor())->WasHit(Hit.GetComponent(), *this, -ToData(Hit.Normal) * Result.IntoKmh / 3.6, Result.bCrash); }
 		if (Result.bCrash)
 		{
 			++CrashCount;
 			const ECabArea Area = AreaOf(Hit.Normal);
 			const double Lost = Hurt->Crash(Result.IntoKmh, Area);
 			if (Lost > 0) { SinceHurtS = 0; }
-			UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into the surface, on the %s. Health %.0f"), CrashCount, Result.IntoKmh, CabDamage::Name(Area), Hurt->Health());
+			UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into a %s, on the %s. Health %.0f"), CrashCount, Result.IntoKmh, *Kind.ToString(), CabDamage::Name(Area), Hurt->Health());
+			OnCrash.Broadcast(this, { Kind, Hit.GetActor(), true, Result.IntoKmh, Lost, Area });
 		}
 		else if (Result.IntoKmh > 0 && !bScraped)
 		{

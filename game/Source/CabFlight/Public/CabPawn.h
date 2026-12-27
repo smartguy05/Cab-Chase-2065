@@ -49,6 +49,18 @@ struct FCabCameraAim
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FCabPawnEvent, ACabPawn*);
 
+// Something the cab flew into.
+struct FCabPawnHit
+{
+	FName Kind;           // building, vehicle, police or giant
+	TWeakObjectPtr<AActor> What;
+	bool bCrash = false;  // Glancing hits only scrape
+	double IntoKmh = 0;
+	double Lost = 0;      // Percent of health
+	ECabArea Area = ECabArea::Front;
+};
+DECLARE_MULTICAST_DELEGATE_TwoParams(FCabPawnHitEvent, ACabPawn*, const FCabPawnHit&);
+
 // One player's cab. It flies by FCabFlightModel, in steps of the same length, and bumps into whatever blocks it.
 UCLASS()
 class CABFLIGHT_API ACabPawn : public APawn
@@ -68,6 +80,15 @@ public:
 	FCabDamageModel* Damage() { return Hurt.Get(); }
 	// A wreck has been looked at long enough. Whoever runs the game puts the cab back.
 	FCabPawnEvent OnWreckOver;
+	// Crashes only, not scrapes.
+	FCabPawnHitEvent OnCrash;
+	// Flew close past something fast. It gives some boost back.
+	void NearMiss();
+	int32 NearMisses() const { return NearMissCount; }
+	// Changes what the player asks for in each step, as lane assist does. bIdle is false while the mouse is moving
+	TFunction<bool(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&, bool bMouse, bool bIdle)> Assist;
+	bool FliesWithMouse() const { return bPointing; }
+	bool IsDark() const { return bDark; }
 	// Seconds since something last hurt it, for the damage outline.
 	double SinceHurt() const { return SinceHurtS; }
 	// False if this cab's model was not found, and Unreal's cube stands in.
@@ -122,6 +143,9 @@ private:
 	bool bAimed = false;
 	double Carry = 0;
 	int32 CrashCount = 0;
+	int32 NearMissCount = 0;
+	double NearMissGivesS = 0;
+	double MouseIdleS = 0;
 	bool bBoostWaiting = false;
 	TSharedPtr<SWidget> Readout;
 	TWeakObjectPtr<ULocalPlayer> ReadoutFor;

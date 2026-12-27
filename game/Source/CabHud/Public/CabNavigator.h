@@ -1,0 +1,67 @@
+#pragma once
+
+#include "CabGuide.h"
+#include "CabLaneAssist.h"
+#include "Components/ActorComponent.h"
+#include "CabNavigator.generated.h"
+
+class ACabPawn;
+class SWidget;
+class UCabCity;
+class UInstancedStaticMeshComponent;
+class ULocalPlayer;
+
+// Where the danger is, as the cab sees it: X ahead, Y to the right, Z up.
+struct FCabWarning
+{
+	FVector Towards = FVector::ZeroVector;
+	double InS = 0;
+};
+
+// Everything that helps one player find the way: their GPS, lane assist, collision warning, mini-map and ribbon.
+// The game mode puts it on each cab.
+UCLASS()
+class CABHUD_API UCabNavigator : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	UCabNavigator();
+	static UCabNavigator* Of(const APawn* Pawn);
+
+	// Null until the city is open.
+	FCabGuide* Guide() { return Way.Get(); }
+	const FCabGuide* Guide() const { return Way.Get(); }
+	FCabLaneAssist* Assist() { return Lane.Get(); }
+	const TOptional<FCabWarning>& Warning() const { return Danger; }
+	// A place of content/map/places.json. False if there is none by that ID.
+	bool GoTo(const FString& PlaceId);
+	// What the voice would say now, as words. Empty most of the time.
+	const FString& Subtitle() const { return Words; }
+	const UCabCity* City() const;
+	const ACabPawn* Cab() const;
+
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+	virtual void TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self) override;
+
+private:
+	TUniquePtr<FCabGuide> Way;
+	TUniquePtr<FCabLaneAssist> Lane;
+	TOptional<FCabWarning> Danger;
+	double WarnAheadS = 0;
+	double GlideDeg = 0;
+	double CrashKmh = 0;
+	FString Words;
+	double WordsS = 0;
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> Ribbon;
+	TSharedPtr<SWidget> Shown;
+	TWeakObjectPtr<ULocalPlayer> ShownFor;
+
+	void Say(const FCabGuideLine& Line);
+	void LookAhead();
+	void DrawRibbon();
+	void ShowScreen();
+	void HideScreen();
+};

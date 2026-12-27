@@ -4,6 +4,7 @@
 #include "CabDebugSwitches.h"
 #include "CabInputGame.h"
 #include "CabGreyDistrict.h"
+#include "CabNavigator.h"
 #include "CabPawn.h"
 #include "CabRemapScreen.h"
 #include "CabUnits.h"
@@ -285,6 +286,25 @@ void UCabDebugHost::AddFlightCommands()
 		const ULocalPlayer* Local = Weak.IsValid() ? Weak->FindPlayer(Player) : nullptr;
 		if (!Pawn || !District || !Local) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
 		Pawn->PutAt(District->StartFor(Local->GetIndexInGameInstance()), District->StartHeading);
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	FCabDebugValueSpec Place;
+	Place.Word = TEXT("debug.value.place");
+	Place.Type = ECabDebugType::Choice;
+	Place.Choices = []
+	{
+		TArray<FString> Ids;
+		for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/places/places")))
+		{
+			const FString Kind = One->Text(TEXT("kind"));
+			if (Kind == TEXT("stop") || Kind == TEXT("garage") || Kind == TEXT("passenger_stop")) { Ids.Add(One->Id); }
+		}
+		return Ids;
+	};
+	Add("gps_to", { Place }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
+	{
+		UCabNavigator* Navigator = UCabNavigator::Of(CabOf(Player));
+		if (!Navigator || !Navigator->GoTo(Values[0].Choice)) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
 	FCabDebugValueSpec Where, HowMuch;

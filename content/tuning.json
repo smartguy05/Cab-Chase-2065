@@ -543,6 +543,42 @@
   "cab_share": {
    "middles": 0.1,
    "other": 0.05
+  },
+  "fill": 0.5,
+  "speed_spread": 0.08,
+  "horn_again_s": 4,
+  "near_miss_again_s": 3,
+  "stopped_s": 20,
+  "mix": {
+   "halo": {
+    "lancet": 3,
+    "diadem": 3,
+    "vesper": 3,
+    "pulse": 1
+   },
+   "glassline": {
+    "lancet": 3,
+    "diadem": 2,
+    "vesper": 3,
+    "loop": 1,
+    "pulse": 2,
+    "gantry": 1
+   },
+   "middles": {
+    "pulse": 4,
+    "loop": 3,
+    "gantry": 2,
+    "baler": 2,
+    "deluge": 1,
+    "vesper": 1,
+    "skiff": 2
+   },
+   "shade": {
+    "baler": 3,
+    "gantry": 3,
+    "pulse": 2,
+    "skiff": 3
+   }
   }
  },
  "gps": {
@@ -553,7 +589,14 @@
   "speak_before_s": [
    8,
    3
-  ]
+  ],
+  "u_turn_cost_s": 20,
+  "turn_from_deg": 35,
+  "climb_from_floors": 3,
+  "quiet_after": 5,
+  "settled_s": 20,
+  "arriving_m": 300,
+  "arrived_m": 15
  },
  "mood": {
   "start": 70,

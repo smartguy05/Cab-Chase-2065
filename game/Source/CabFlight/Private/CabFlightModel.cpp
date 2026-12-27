@@ -319,11 +319,11 @@ void FCabFlightModel::Looks(const FCabFlightInput& In, double Dt)
 	State.Tuck = CabFlight::Ease(State.Tuck, bWantsTuck ? 1.0 : 0.0, Dt, Tuned.TuckRollS / 3);
 }
 
-FCabFlightHit FCabFlightModel::Hit(const FVector& Normal)
+FCabFlightHit FCabFlightModel::Hit(const FVector& Normal, const FVector& Moving)
 {
 	FCabFlightHit Out;
 	Out.Normal = Normal.GetSafeNormal();
-	FVector V = State.Velocity();
+	FVector V = State.Velocity() - Moving;
 	const double Into = -FVector::DotProduct(V, Out.Normal);
 	const double All = V.Size();
 	if (Into <= 0 || All <= 0) { return Out; }
@@ -344,6 +344,7 @@ FCabFlightHit FCabFlightModel::Hit(const FVector& Normal)
 		State.DriftCapMs = -1;
 	}
 
+	V += Moving;
 	State.Rise = V.Z;
 	const FVector Flat(V.X, V.Y, 0);
 	const double FlatSpeed = Flat.Size();
