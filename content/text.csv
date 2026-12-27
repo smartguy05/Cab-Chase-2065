@@ -791,6 +791,11 @@ debug.set_cab,Debug menu,label,Change the cab,"Keeps its place and speed, for co
 debug.show_flight,Debug menu,label,How the cab is flying,,1
 debug.reset_crashes,Debug menu,label,Count crashes from now,For the flight tests,1
 debug.go_to_start,Debug menu,label,Back to the start,Of the grey district,1
+debug.hurt_cab,Debug menu,label,Damage the cab,,1
+debug.repair_cab,Debug menu,label,Repair the cab,,1
+debug.value.area,Debug menu,label,Where,,1
+debug.value.percent,Debug menu,label,Percent,,1
+debug.health,Debug menu,label,Health:,,1
 debug.value.cab,Debug menu,label,Cab,,1
 debug.crashes,Debug menu,label,Crashes:,,1
 debug.title,Debug menu,label,Debug menu,,1

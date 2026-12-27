@@ -82,4 +82,36 @@ bool FCabPawnWallTest::RunTest(const FString&)
 	return true;
 }
 
+// gameplay-systems.md, Visible damage: damage shows where the hit landed, and a wreck stops flying.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPawnDamageTest, "CabChase.CabFlight.Cab.IsHurtWhereItHits", Flags)
+bool FCabPawnDamageTest::RunTest(const FString&)
+{
+	{
+		FWallWorld Head(200 / 3.6, 0);
+		if (!TestTrue("A cab with its damage", Head.Cab && Head.Cab->Damage())) { return false; }
+		TestTrue("The Hackney has its own model", Head.Cab->HasModel());
+		Head.Fly(2);
+		const FCabDamageModel& Hurt = *Head.Cab->Damage();
+		TestTrue("Over 150 km/h costs 20% or more", Hurt.Health() <= 80 && Hurt.Health() > 55);
+		TestEqual("All of it at the front", Hurt.At(ECabArea::Front), 100 - Hurt.Health(), 0.01);
+	}
+	{
+		FWallWorld Glance(200 / 3.6, 80);
+		Glance.Fly(6);
+		const FCabDamageModel& Hurt = *Glance.Cab->Damage();
+		TestTrue("A scrape costs a little", Hurt.Health() < 100 && Hurt.Health() > 90);
+		TestEqual("on the right, where the wall is", Hurt.At(ECabArea::Right), 100 - Hurt.Health(), 0.01);
+	}
+	{
+		FWallWorld Wreck(100 / 3.6, 90);
+		int32 Over = 0;
+		Wreck.Cab->OnWreckOver.AddLambda([&Over](ACabPawn*) { ++Over; });
+		Wreck.Cab->Damage()->Take(100, ECabArea::Roof);
+		Wreck.Fly(5);
+		TestEqual("A wreck is put back once", Over, 1);
+		TestTrue("and does not fly on", FMath::Abs(Wreck.Cab->Flight()->State.Speed) < 1);
+	}
+	return true;
+}
+
 #endif

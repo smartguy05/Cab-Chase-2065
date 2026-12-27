@@ -157,34 +157,59 @@
    {
     "from_health": 90,
     "low_profile": 0,
-    "boost_refill_multiplier": 1
+    "boost_refill_multiplier": 1,
+    "pull_deg_per_s": 0
    },
    {
     "from_health": 75,
     "low_profile": 0,
-    "boost_refill_multiplier": 1
+    "boost_refill_multiplier": 1,
+    "pull_deg_per_s": 0
    },
    {
     "from_health": 50,
     "low_profile": 0,
-    "boost_refill_multiplier": 1
+    "boost_refill_multiplier": 1,
+    "pull_deg_per_s": 0
    },
    {
     "from_health": 25,
     "low_profile": -1,
-    "boost_refill_multiplier": 1
+    "boost_refill_multiplier": 1,
+    "pull_deg_per_s": 0
    },
    {
     "from_health": 10,
     "low_profile": -2,
-    "boost_refill_multiplier": 1
+    "boost_refill_multiplier": 1,
+    "pull_deg_per_s": 2
    },
    {
     "from_health": 1,
     "low_profile": -2,
-    "boost_refill_multiplier": 2
+    "boost_refill_multiplier": 2,
+    "pull_deg_per_s": 2
    }
-  ]
+  ],
+  "shapes": {
+   "scuff": [
+    0,
+    8
+   ],
+   "dent": [
+    5,
+    25
+   ],
+   "loose_door": [
+    15,
+    20
+   ],
+   "breach": [
+    20,
+    45
+   ]
+  },
+  "wrecked_s": 3
  },
  "heat": {
   "witness_m": 300,

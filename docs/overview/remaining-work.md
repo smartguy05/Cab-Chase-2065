@@ -45,7 +45,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
 - [ ] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
 - [ ] **Codex, with the settings screen:** the camera's comfort options and rumble, from the [flight doc](../gameplay/flight-feel.md#camera). Neither is built.
-- [ ] **Codex:** the cabs are yellow boxes. Bring in the models from `tools/vehicles/cabs/` before step 2.3, where you compare the three cabs.
+- [x] **Codex:** the cabs are yellow boxes. Bring in the models from `tools/vehicles/cabs/` before step 2.3, where you compare the three cabs.
+- [ ] **You, in step 2.3:** fly the Hackney, Wasp and Brick, and crash each one. *Done when they feel different and the damage is where you hit.*
+- [ ] **You, in step 2.3:** the camera cuts off the lowest part of the cab now that it has its real shape. Say if it should sit higher or further back.
+- [ ] **Codex, after step 2.3:** smoke, sparks, flames and sounds of damage. The dents, holes, lights and the damage outline are built.
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [ ] **Codex:** the pause screen. It should stop the game, open Remap controls from Settings, and show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
 - [ ] **Codex, with the pause screen:** pause when a controller is unplugged or the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say. For now, unplugging only lets go of the buttons.

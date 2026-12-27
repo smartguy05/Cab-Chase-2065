@@ -11,6 +11,8 @@ The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview
 | `tools/package.sh` | Makes the Linux version in `Packaged/Linux`, replacing the old one. It took 2 minutes and made 1.2 GB |
 | `tools/start_check.sh` | Starts the packaged game once without a window, checks that its first map opens, and closes it |
 | `tools/pack_check.sh` | Starts the packaged game with two sample [packs](#packs) beside it, and checks that the good one changes a number and the broken one is left out. It uses the [switches](#debug-menu) of the debug menu |
+| `tools/film.sh SCRIPT` | Plays a [script](#debug-menu) in the real game and keeps its pictures in `Saved/Shots`. `tools/films/cabs.txt` shows the cabs and their damage |
+| `tools/import_vehicles.sh [NAME...]` | Brings [vehicle models](#models-of-vehicles) into `Content/Vehicles` |
 | `tools/check_read_results.sh` | Checks the counting of test results. Does not start Unreal |
 
 **Every Unreal program goes through one guard,** `limited` in the [engine test's settings](../tools/engine_test/scene/settings.sh). It limits memory and processors, and does not start beside another build. Exit code 3 means too little memory, 4 means something else is running, and 5 means a test was stopped because a build started. Wait and try again. Do not go round it: this computer has crashed under load.
@@ -29,7 +31,7 @@ The last line opens the game in a window, with a Hackney in the grey towers of N
 
 ### Flying it
 
-Step 2.2. The buttons are those of `content/controls.csv`, or your own. The cab is a yellow box with a white lamp at the front, until the models are brought in.
+Step 2.2. The buttons are those of `content/controls.csv`, or your own. The cabs are their own [models](#models-of-vehicles). A cab whose model is missing is a yellow box with a white lamp at the front.
 
 | Do this | Gamepad | Keyboard and mouse |
 |---|---|---|
@@ -48,6 +50,7 @@ For the [five flight tests](../docs/gameplay/flight-feel.md#testing-it), open th
 - **Change the cab** swaps to the Brick or the Comet where you are, for test 4.
 - **Count crashes from now** at the start of a loop, then **How the cab is flying** at the end, for test 1. A crash is a hit that would do damage. Glancing hits do not count.
 - **Back to the start** puts you where you began, stopped.
+- **Damage the cab** and **Repair the cab** show what [damage](../docs/gameplay/gameplay-systems.md#visible-damage) looks like in each of the six places.
 
 How the cab flies is in `Source/CabFlight/`: `FCabFlightModel` is the rules, with no world, so the tests can fly it. `FCabPointer` turns the mouse into the same push that a stick gives. `ACabPawn` moves it through the towers.
 
@@ -72,6 +75,8 @@ To go back to the defaults, choose reset at the end of the list.
 | `Source/CabChase/` | The main module. It starts the game and says which parts it is made of, in `CabGameMode` |
 | `Config/DefaultGame.ini` | The game's version, `ProjectVersion`. Packs are compared with it |
 | `Source/CabContent/` | Reads the [data files](#data-files) and [packs](#packs) |
+| `Source/CabDamage/` | How hurt a cab is and where, with no world. `ACabPawn` shows it on the model |
+| `Content/Vehicles/` | The [models](#models-of-vehicles) |
 | `Source/CabInput/` | [Buttons](#buttons): what each player presses, and the Remap controls screen |
 | `Source/CabDebug/` | The [debug menu](#debug-menu). Never in a Shipping build |
 | `Source/CabFlight/` | [Flying](#flying-it): the cab, its camera and the speed readout |
@@ -171,6 +176,25 @@ The first row chooses which player the commands act on. Left and right change a 
 | `-CabShowPacks` | Every pack, with `on`, `off` or `broken`, and what is wrong with it |
 
 The exit code is 1 if the number was not found or the data could not be read. A broken pack still gives 0, because the game goes on.
+
+`-CabScript=FILE` plays a list of commands for the first player and is meant for `film.sh`. One on each line:
+
+| Line | Does |
+|---|---|
+| `wait 1.5` | Waits that many seconds |
+| `fly accelerate=1 steer=-0.5` | Flies like this until the next `fly`. Also `climb`, `brake`, `boost`, `drop`, `drift` and `dark` |
+| `place X Y Z HEADING` | Puts the cab there, stopped. Metres |
+| `run hurt_cab left 30` | Any command of the menu, with its values |
+| `shot NAME` | Keeps a picture |
+| `quit` | Closes the game |
+
+## Models of vehicles
+
+`Content/Vehicles` is made by `tools/import_vehicles.sh` from the `.glb` files in `tools/vehicles`. Never change it by hand. After a model changes, run the script with its name and commit the result, which goes to Git LFS. All of them take about 10 minutes.
+
+- **Cabs** are in `Cabs/NAME`: a body with the 20 damage shapes, such as `left_Dent`, and the roof sign apart from it.
+- **Everything else** is in `Traffic/NAME`, as one still shape.
+- **One material,** `M_Vehicle`, holds the colour, metal, roughness and glow of every part. Slots that start with `glow_` are lights, and the game dims and brightens them.
 
 ## Adding a module
 

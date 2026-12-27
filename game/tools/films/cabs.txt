@@ -1,0 +1,19 @@
+# Every cab at the start, and what damage does to the Hackney.
+fly brake=0
+wait 8
+shot hackney
+run set_cab wasp
+wait 1.5
+shot wasp
+run set_cab brick
+wait 1.5
+shot brick
+run set_cab comet
+wait 1.5
+shot comet
+run set_cab hackney
+run hurt_cab left 30
+run hurt_cab rear 40
+wait 1.5
+shot hackney_hurt
+quit

@@ -37,4 +37,14 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 	const int32 Index = Player->GetLocalPlayer() ? Player->GetLocalPlayer()->GetIndexInGameInstance() : 0;
 	const FRotator Facing(0, -District->StartHeading, 0); // Unreal's Y points south
 	RestartPlayerAtTransform(NewPlayer, FTransform(Facing, CabUnits::ToUnreal(District->StartFor(Index))));
+	if (ACabPawn* Cab = Cast<ACabPawn>(NewPlayer->GetPawn()))
+	{
+		// A wreck goes back to the garage. Until there is one, that is the start, and the repair is free
+		Cab->OnWreckOver.AddWeakLambda(this, [Index](ACabPawn* Wreck)
+		{
+			const FCabGreyDistrict* Here = FCabGreyDistrict::Current();
+			Wreck->PutAt(Here->StartFor(Index), Here->StartHeading);
+			Wreck->Damage()->RepairTo(100);
+		});
+	}
 }

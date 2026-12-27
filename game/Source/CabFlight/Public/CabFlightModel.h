@@ -73,6 +73,8 @@ struct FCabFlightInput
 	bool bDark = false;
 	bool bStraightUp = false; // Climbing with a key. Without accelerating, the cab stops going forward and only rises
 	double MostForwardMs = 0; // Slows to this for a steep dive. 0 for no limit
+	double PullDegS = 0;         // A badly hurt cab turns this much by itself. Right is positive
+	double BoostRefillTimes = 1; // and its boost takes this many times as long to come back
 };
 
 // Something that happened in one step, for the camera, sounds and the crash count.

@@ -194,8 +194,21 @@ The doc left these open, so the game uses first drafts. All are in `content/tuni
 - **Drift:** the 10% of speed goes over about a quarter of a second, and letting go gives it back, as long as that is not above top speed.
 - **Climbing and diving** reach their full speed in about a quarter of a second.
 - **A crash** is a hit that counts as damage: over 20 degrees, and 30 km/h or more into the surface. The cab comes off at 30% of the speed it went in with. A scrape costs 10% of speed a second.
-- **Tuck** looks half a second ahead, and rolls in 0.3 seconds.
+- **Tuck** looks half a second ahead, and rolls in 0.3 seconds. It needs something on both sides, so a cab beside a single wall stays flat.
 - **The camera** tilts up to 10 degrees towards a climb or dive, and 35 degrees down in a hard drop. The right stick turns it up to 120 degrees. It catches up with the cab in about 0.15 seconds.
 - **With the [mouse](gameplay-systems.md#flying-with-the-mouse)** the camera swings around the cab with your hand, at once, so the cab keeps its place on the screen. It does not tilt by itself, except when you climb with a key.
+
+## Filled in while building step 2.3
+
+First drafts, not tested by playing. The numbers are under `damage` in `content/tuning.json`.
+
+- **Where a hit lands:** on whichever of the six places faces the surface. On its side, a wall next to the cab meets its roof or underside.
+- **How each place looks** depends on the damage it has taken itself: scuffs from the start, dents from 5%, a loose door from 15% and holes from 20%, complete at 45%.
+- **A scrape** costs health only above 30 km/h. Toughness lowers it like any other damage.
+- **Below 25% health** the cab turns by 2 degrees a second towards its worse side, once it is moving.
+- **A wreck** brakes and sinks with its lights out for 3 seconds. It should then be [back at the garage](exploration-and-progress.md). Until there is a garage, it returns to the start of the grey district, repaired for free.
+- **Difficulty** is always standard until the settings screen has a choice.
+
+Smoke, sparks, flames and the sounds of damage are not built. The lights are: thrusters brighten in a boost, tail lights when braking, all go out when you go dark, and a bent roof sign flickers.
 
 Not built yet: lane assist and the collision warning, which need the route network of step 2.4; rumble; the comfort options, which need a settings screen; smog; and passengers.

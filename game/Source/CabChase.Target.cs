@@ -10,6 +10,7 @@ public class CabChaseTarget : TargetRules
 		ExtraModuleNames.Add("CabChase");
 		ExtraModuleNames.Add("CabContent");
 		ExtraModuleNames.Add("CabInput");
+		ExtraModuleNames.Add("CabDamage");
 		ExtraModuleNames.Add("CabFlight");
 		ExtraModuleNames.Add("CabGrey");
 		if (Configuration != UnrealTargetConfiguration.Shipping) { ExtraModuleNames.Add("CabDebug"); }

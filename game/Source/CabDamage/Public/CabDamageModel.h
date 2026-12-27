@@ -1,0 +1,83 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+class FCabContent;
+
+// The six places where a cab can be hurt. docs/gameplay/gameplay-systems.md, Visible damage.
+enum class ECabArea : uint8 { Front, Rear, Left, Right, Roof, Underside, Count };
+
+namespace CabDamage
+{
+	constexpr int32 Areas = (int32)ECabArea::Count;
+	// As in the names of the damage shapes of the models: front, rear, left, right, roof, underside.
+	CABDAMAGE_API const TCHAR* Name(ECabArea Area);
+	// Where something hits, from its direction as the cab sees it: X ahead, Y to the right, Z up.
+	CABDAMAGE_API ECabArea AreaFor(const FVector& TowardsHit);
+}
+
+// What a cab's health does to it, from one row of damage.stages in tuning.json.
+struct FCabDamageStage
+{
+	double FromHealth = 0;
+	int32 LowProfile = 0;
+	double BoostRefillTimes = 1; // The boost takes this many times as long to come back
+	double PullDegS = 0;         // The cab turns this much by itself, towards its worse side
+};
+
+struct CABDAMAGE_API FCabDamageNumbers
+{
+	struct FBand { double FromKmh = 0, ToKmh = 0, FromPercent = 0, ToPercent = 0; };
+	struct FShape { const TCHAR* Name = TEXT(""); double From = 0, Full = 0; bool bSidesOnly = false; };
+
+	TArray<FBand> Bands;
+	double CapPercent = 0;      // The most one crash can do, before Toughness
+	double ScrapePerS = 0;
+	double ScrapeFromKmh = 0;   // Slower than this along a wall does nothing
+	double Taken = 1;           // Toughness and difficulty together
+	double WreckedS = 0;        // How long a wreck is looked at before the cab is put back
+	TArray<FCabDamageStage> Stages; // From the best health down
+	TArray<FShape> Shapes;
+
+	// False, with the reason, if the cab or one of its numbers is missing.
+	static bool Read(const FCabContent& Content, FStringView CabId, FStringView Difficulty, FCabDamageNumbers& Out, FString& OutProblem);
+
+	// What a crash costs before Toughness, from the part of the speed going into the surface.
+	double Percent(double IntoKmh) const;
+};
+
+// How hurt one cab is, and where. It knows nothing of the world.
+class CABDAMAGE_API FCabDamageModel
+{
+public:
+	explicit FCabDamageModel(const FCabDamageNumbers& InNumbers) : Tuned(InNumbers) {}
+
+	const FCabDamageNumbers& Numbers() const { return Tuned; }
+	// Keeps the damage, as when a cab is swapped in the debug menu.
+	void SetNumbers(const FCabDamageNumbers& InNumbers) { Tuned = InNumbers; }
+
+	double Health() const { return HealthNow; } // 0 to 100
+	bool IsWrecked() const { return HealthNow <= 0; }
+	// 90 or more counts as unscratched.
+	bool IsUnscratched() const { return Tuned.Stages.Num() > 0 && HealthNow >= Tuned.Stages[0].FromHealth; }
+	double At(ECabArea Area) const { return Hurt[(int32)Area]; } // Percent of damage that landed there
+	const FCabDamageStage& Stage() const;
+	// Degrees a second that the cab turns by itself. Right is positive.
+	double Pull() const;
+
+	// Both return the percent of health lost.
+	double Crash(double IntoKmh, ECabArea Area);
+	double Scrape(double Seconds, double AlongKmh, ECabArea Area);
+	// Damage that Toughness has nothing to do with, as from a test or an accessory.
+	double Take(double Percent, ECabArea Area);
+	// Back up to this health, everywhere alike. Never makes it worse.
+	void RepairTo(double Health);
+
+	// Every damage shape of the model and how far it is on, from 0 to 1, such as front_Dent.
+	void ForEachShape(TFunctionRef<void(FName Shape, double Weight)> Do) const;
+
+private:
+	FCabDamageNumbers Tuned;
+	double HealthNow = 100;
+	double Hurt[CabDamage::Areas] = {};
+};

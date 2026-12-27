@@ -5,9 +5,11 @@
 #include "CabUnits.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
@@ -25,11 +27,17 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabFlight, Log, All);
 namespace
 {
 	const TCHAR* const FirstCab = TEXT("hackney");
+	// Until the settings screen has a choice
+	const TCHAR* const Difficulty = TEXT("standard");
 	// Shown only. First draft, not tested
 	constexpr double MouseLookPerPixel = 1.0 / 300;
 	constexpr double MouseLookBackS = 0.6;
 	constexpr double LookPitchDeg = 30;
 	constexpr double SteepestViewDeg = 85; // Past straight down the view would be upside down
+	constexpr double WreckSinks = -0.2; // Of a full dive
+	constexpr double BoostGlow = 3;
+	constexpr double BrakeGlow = 3;
+	constexpr double SignFlickersBelow = 75; // gameplay-systems.md, Visible damage
 	constexpr double MarkAheadM = 300;
 	constexpr double MarkRadius = 9;
 	constexpr int32 MarkSides = 24;
@@ -123,6 +131,12 @@ ACabPawn::ACabPawn()
 	Nose = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Nose"));
 	Nose->SetupAttachment(Look);
 	Nose->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Skin = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("Skin"));
+	Skin->SetupAttachment(Look);
+	Skin->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Sign = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Sign"));
+	Sign->SetupAttachment(Skin);
+	Sign->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Box);
 	Camera->SetUsingAbsoluteLocation(true);
@@ -132,7 +146,7 @@ ACabPawn::ACabPawn()
 void ACabPawn::BeginPlay()
 {
 	Super::BeginPlay();
-	// A stand-in until the cab models are brought in: Unreal's cube at the cab's size, with a lamp at the front
+	// A stand-in for a cab without its model: Unreal's cube at the cab's size, with a lamp at the front
 	if (UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
 	{
 		Body->SetStaticMesh(Cube);
@@ -157,7 +171,11 @@ void ACabPawn::BeginPlay()
 bool ACabPawn::UseCab(const FString& CabId, FString& OutProblem)
 {
 	FCabFlightNumbers Numbers;
+	FCabDamageNumbers DamageNumbers;
 	if (!FCabFlightNumbers::Read(*FCabContent::Current(), CabId, Numbers, OutProblem)) { return false; }
+	if (!FCabDamageNumbers::Read(*FCabContent::Current(), CabId, Difficulty, DamageNumbers, OutProblem)) { return false; }
+	if (Hurt) { Hurt->SetNumbers(DamageNumbers); }
+	else { Hurt = MakeUnique<FCabDamageModel>(DamageNumbers); }
 	if (Model) { Model->SetNumbers(Numbers); }
 	else
 	{
@@ -165,9 +183,82 @@ bool ACabPawn::UseCab(const FString& CabId, FString& OutProblem)
 		Model->State.Place = CabUnits::FromUnreal(GetActorLocation());
 		Model->State.Nose = Model->State.Travel = -GetActorRotation().Yaw;
 	}
+	CabNow = CabId;
+	Dress();
 	Size();
-	UE_LOG(LogCabFlight, Display, TEXT("Flying the %s"), *CabId);
+	UE_LOG(LogCabFlight, Display, TEXT("Flying the %s%s"), *CabId, bHasModel ? TEXT("") : TEXT(", without its model"));
 	return true;
+}
+
+// Puts on the model of the cab, from Content/Vehicles, which tools/import_vehicles.sh makes.
+void ACabPawn::Dress()
+{
+	const FString Folder = TEXT("/Game/Vehicles/Cabs/") + CabNow;
+	USkeletalMesh* Whole = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("%s/Body/SK_%s.SK_%s"), *Folder, *CabNow, *CabNow), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UStaticMesh* Fare = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("%s/Sign/SM_%s_sign.SM_%s_sign"), *Folder, *CabNow, *CabNow), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	bHasModel = Whole != nullptr;
+	Skin->EmptyOverrideMaterials();
+	Sign->EmptyOverrideMaterials();
+	Skin->SetSkeletalMeshAsset(Whole);
+	Sign->SetStaticMesh(Fare);
+	Body->SetVisibility(!bHasModel);
+	Nose->SetVisibility(!bHasModel);
+	Glows.Reset();
+	ShownHealth = -1;
+	if (!bHasModel) { return; }
+
+	// The models stand on the ground at their middle. The cab flies by the middle of its box
+	FBox Around = Whole->GetBounds().GetBox();
+	if (Fare) { Around += Fare->GetBoundingBox(); }
+	Skin->SetRelativeLocation(-Around.GetCenter());
+	auto Light = [this](UMeshComponent& Part)
+	{
+		for (const FName Slot : Part.GetMaterialSlotNames())
+		{
+			if (!Slot.ToString().StartsWith(TEXT("glow_"))) { continue; }
+			UMaterialInstanceDynamic* Paint = Part.CreateDynamicMaterialInstance(Part.GetMaterialIndex(Slot));
+			FGlow Glow;
+			if (!Paint || !Paint->GetScalarParameterValue(TEXT("GlowPower"), Glow.Power)) { continue; }
+			Glow.Paint = Paint;
+			Glow.Slot = Slot;
+			Glows.Add(Glow);
+		}
+	};
+	Light(*Skin);
+	Light(*Sign);
+}
+
+// The place on the cab that met a surface, from the way the surface faces.
+ECabArea ACabPawn::AreaOf(const FVector& UnrealNormal) const
+{
+	FVector Towards = GetActorQuat().UnrotateVector(-UnrealNormal);
+	// On its side, a wall beside the cab meets the roof or the underside
+	if (Model->State.Tuck > 0.5) { Towards = FRotator(0, 0, Model->State.Roll < 0 ? -90 : 90).UnrotateVector(Towards); }
+	return CabDamage::AreaFor(Towards);
+}
+
+void ACabPawn::ShowDamage(float DeltaSeconds)
+{
+	SinceHurtS += DeltaSeconds;
+	if (!bHasModel) { return; }
+	if (ShownHealth != Hurt->Health())
+	{
+		ShownHealth = Hurt->Health();
+		Hurt->ForEachShape([this](FName Shape, double Weight) { Skin->SetMorphTarget(Shape, Weight); });
+	}
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (const FGlow& One : Glows)
+	{
+		UMaterialInstanceDynamic* Paint = One.Paint.Get();
+		if (!Paint) { continue; }
+		double Times = 1;
+		if (bDark || Hurt->IsWrecked()) { Times = 0; }
+		else if (One.Slot == "glow_thruster") { Times = Model->State.bBoosting ? BoostGlow : 1; }
+		else if (One.Slot == "glow_tail") { Times = bBraking ? BrakeGlow : 1; }
+		// A bent roof sign flickers
+		else if (One.Slot == "glow_sign" && Hurt->Health() < SignFlickersBelow) { Times = FMath::PerlinNoise1D(Now * 9) > -0.1 ? 1 : 0.1; }
+		Paint->SetScalarParameterValue(TEXT("GlowPower"), One.Power * Times);
+	}
 }
 
 void ACabPawn::Size()
@@ -210,6 +301,7 @@ void ACabPawn::EndPlay(const EEndPlayReason::Type Reason)
 
 FCabFlightInput ACabPawn::ReadInput()
 {
+	if (Script) { return *Script; }
 	FCabFlightInput In;
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
 	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
@@ -236,7 +328,7 @@ void ACabPawn::ReadPointer()
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
 	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
 	const bool bBefore = bPointing;
-	bPointing = bCanPoint && Cab && Cab->MouseFlies();
+	bPointing = bCanPoint && Cab && Cab->MouseFlies() && !Script;
 	if (!bPointing || !bBefore) { Pointer.Reset(Model->State); }
 	if (!bPointing) { return; }
 	bSteerKey = Cab->Get("steer").bActive;
@@ -250,8 +342,24 @@ void ACabPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Model) { return; }
-	const FCabFlightInput In = ReadInput();
+	FCabFlightInput In = ReadInput();
 	ReadPointer();
+	if (Hurt->IsWrecked())
+	{
+		// Nobody flies a wreck. It slows down and sinks
+		In = FCabFlightInput();
+		In.Brake = Model->State.Speed > 0.01 ? 1 : 0;
+		In.Climb = WreckSinks;
+		bPointing = bBoostWaiting = false;
+		const bool bWasOver = WreckedForS >= Hurt->Numbers().WreckedS;
+		WreckedForS += DeltaSeconds;
+		if (!bWasOver && WreckedForS >= Hurt->Numbers().WreckedS) { OnWreckOver.Broadcast(this); }
+	}
+	else { WreckedForS = 0; }
+	bDark = In.bDark;
+	bBraking = In.Brake > 0;
+	In.PullDegS = Hurt->Pull();
+	In.BoostRefillTimes = Hurt->Stage().BoostRefillTimes;
 	const int32 Steps = FCabFlightModel::StepsFor(DeltaSeconds, Model->Numbers().StepS, Carry);
 	FCabFlightInput Now = In;
 	for (int32 i = 0; i < Steps; ++i)
@@ -263,6 +371,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	}
 	CheckTuck();
 	if (In.bDark) { CheckLedge(); }
+	ShowDamage(DeltaSeconds);
 	Show(DeltaSeconds);
 }
 
@@ -271,6 +380,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 	const FVector WantM = Model->Step(Input);
 	SetActorRotation(FRotator(0, ToUnrealYaw(Model->State.Nose), 0));
 	FVector Delta = CabUnits::ToUnreal(WantM);
+	bool bScraped = false;
 	// A hit takes the rest of the step along the surface, so a glancing cab slides instead of stopping
 	for (int32 Try = 0; Try < 3 && !Delta.IsNearlyZero(0.01); ++Try)
 	{
@@ -281,7 +391,15 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 		if (Result.bCrash)
 		{
 			++CrashCount;
-			UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into the surface"), CrashCount, Result.IntoKmh);
+			const ECabArea Area = AreaOf(Hit.Normal);
+			const double Lost = Hurt->Crash(Result.IntoKmh, Area);
+			if (Lost > 0) { SinceHurtS = 0; }
+			UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into the surface, on the %s. Health %.0f"), CrashCount, Result.IntoKmh, CabDamage::Name(Area), Hurt->Health());
+		}
+		else if (Result.IntoKmh > 0 && !bScraped)
+		{
+			bScraped = true; // However many surfaces it touches in one step
+			if (Hurt->Scrape(Model->Numbers().StepS, Model->State.Velocity().Size() * 3.6, AreaOf(Hit.Normal)) > 0) { SinceHurtS = 0; }
 		}
 		Delta = CabUnits::ToUnreal(Model->State.Velocity() * Model->Numbers().StepS * (1 - Hit.Time));
 	}
@@ -305,7 +423,10 @@ void ACabPawn::CheckTuck()
 	const FVector Flat = Half, OnSide(Half.X, Half.Z, Half.Y);
 	const bool bTucked = Model->State.Tuck > 0.5;
 	// Line up with a gap too narrow to fit flat, and the cab rolls onto its side by itself
-	if (!bTucked && Blocked(Flat, To) && !Blocked(OnSide, To)) { Model->WantTuck(true); }
+	// A gap has something on both sides. Beside a single wall the cab stays flat
+	const FVector Aside = Facing.GetRightVector() * FMath::Max(0.0, Half.Y - Half.Z);
+	auto BlockedAside = [&](const FVector& Shift) { return World->SweepTestByChannel(From + Shift, To + Shift, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params); };
+	if (!bTucked && Blocked(Flat, To) && !Blocked(OnSide, To) && BlockedAside(Aside) && BlockedAside(-Aside)) { Model->WantTuck(true); }
 	else if (bTucked && !Blocked(Flat, To) && !World->OverlapBlockingTestByChannel(From, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params)) { Model->WantTuck(false); }
 	const bool bNow = Model->State.Tuck > 0.5;
 	if (bNow != bTucked) { Size(); }
@@ -437,6 +558,52 @@ namespace
 	private:
 		TWeakObjectPtr<const ACabPawn> Cab;
 	};
+
+	// The cab from above, front upwards: a strip for each end and side, and the roof and underside between them.
+	// A place gets brighter and its strip thicker with damage, so that colour is not the only sign.
+	class SCabDamageOutline : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SCabDamageOutline) {}
+		SLATE_END_ARGS()
+
+		void Construct(const FArguments&, const ACabPawn* InCab)
+		{
+			Cab = InCab;
+			SetCanTick(false);
+			ForceVolatile(true);
+		}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(64, 120); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const FCabDamageModel* Hurt = Cab.IsValid() ? Cab->Damage() : nullptr;
+			if (!Hurt || (Hurt->IsUnscratched() && Cab->SinceHurt() > OutlineS)) { return Layer; }
+			const FVector2D All = Geometry.GetLocalSize();
+			const FSlateBrush* White = FCoreStyle::Get().GetBrush("GenericWhiteBox");
+			auto Draw = [&](ECabArea Area, FVector2D At, FVector2D Size, FVector2D Grow)
+			{
+				const double Bad = FMath::Clamp(Hurt->At(Area) / FullAtPercent, 0.0, 1.0);
+				Size += Grow * Bad;
+				At -= Grow * Bad / 2;
+				const FLinearColor Colour = FMath::Lerp(FLinearColor(0.7f, 0.75f, 0.8f, 0.45f), FLinearColor(1.f, 0.12f, 0.03f, 0.95f), Bad);
+				FSlateDrawElement::MakeBox(Out, Layer, Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(At)), White, ESlateDrawEffect::None, Colour);
+			};
+			const double T = 6, G = 3;
+			Draw(ECabArea::Front, { T + G, 0 }, { All.X - 2 * (T + G), T }, { 0, 6 });
+			Draw(ECabArea::Rear, { T + G, All.Y - T }, { All.X - 2 * (T + G), T }, { 0, 6 });
+			Draw(ECabArea::Left, { 0, T + G }, { T, All.Y - 2 * (T + G) }, { 6, 0 });
+			Draw(ECabArea::Right, { All.X - T, T + G }, { T, All.Y - 2 * (T + G) }, { 6, 0 });
+			const double Inner = All.Y - 2 * (T + G) - 2 * G;
+			Draw(ECabArea::Roof, { T + 3 * G, T + 2 * G }, { All.X - 2 * (T + 3 * G), Inner * 0.62 }, { 0, 0 });
+			Draw(ECabArea::Underside, { T + 3 * G, T + 3 * G + Inner * 0.62 }, { All.X - 2 * (T + 3 * G), Inner * 0.38 - G }, { 0, 0 });
+			return Layer;
+		}
+
+	private:
+		static constexpr double OutlineS = 5;       // screens.md
+		static constexpr double FullAtPercent = 45; // Where the last damage shape is fully on
+		TWeakObjectPtr<const ACabPawn> Cab;
+	};
 }
 
 // Speed, floor and boost, in the player's own part of the screen. A first draft of the in-flight display.
@@ -459,6 +626,7 @@ void ACabPawn::ShowReadout()
 	const TSharedRef<SWidget> Numbers = SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(32.f)
 	[
 		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 6.f, 12.f)[SNew(SCabDamageOutline, this)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.speed"), TEXT("speed"), [](const FCabFlightState& S) { return FMath::RoundToInt(FMath::Abs(S.Kmh())); })]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.floor"), TEXT("floor"), [](const FCabFlightState& S) { return FMath::FloorToInt(S.Place.Z / CabUnits::FloorM); })]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 8.f, 0.f, 0.f)

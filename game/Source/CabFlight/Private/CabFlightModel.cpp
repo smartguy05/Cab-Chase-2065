@@ -184,7 +184,7 @@ FVector FCabFlightModel::Step(const FCabFlightInput& In)
 	}
 	else if (Tuned.BoostRefillSeconds > 0)
 	{
-		State.BoostLeftS = FMath::Min(Tuned.BoostSeconds, State.BoostLeftS + Tuned.BoostSeconds / Tuned.BoostRefillSeconds * Dt);
+		State.BoostLeftS = FMath::Min(Tuned.BoostSeconds, State.BoostLeftS + Tuned.BoostSeconds / (Tuned.BoostRefillSeconds * FMath::Max(1.0, In.BoostRefillTimes)) * Dt);
 	}
 
 	Speeds(In, Dt);
@@ -265,7 +265,8 @@ void FCabFlightModel::Turn(const FCabFlightInput& In, double Dt, double Lift)
 {
 	if (State.bPerched) { return; }
 	const double Rate = Tuned.TurnRate(State.Speed) * (State.DriftCapMs >= 0 ? Tuned.DriftTurn : 1);
-	State.Nose = Tidy(State.Nose - In.Steer * Rate * Dt);
+	const double Moving = FMath::Clamp(FMath::Abs(State.Speed) / 20, 0.0, 1.0);
+	State.Nose = Tidy(State.Nose - (In.Steer * Rate + In.PullDegS * Moving) * Dt);
 	// The nose moves first and the cab follows. Weak lift corrects a slide more slowly, and a heavy hit is
 	// steadied within a second whatever the lift
 	double Follow = Tuned.FollowDelayS / FMath::Max(0.05, Lift);

@@ -38,6 +38,8 @@ private:
 	TSharedPtr<FCabDebugRegistry> Registry;
 	FCabDebugFrameTimes Times;
 	double LastFrame = 0;
+	TArray<FString> Lines; // Of -CabScript, not done yet
+	double WaitS = 0;
 	FTSTicker::FDelegateHandle Ticker;
 	FDelegateHandle Activation;
 
@@ -48,6 +50,7 @@ private:
 	bool OnKey(FInputKeyEventArgs& Args);
 	bool OnAxis(FInputKeyEventArgs& Args, float& Delta, float& DeltaTime, int32& Samples);
 	bool EveryFrame(float);
+	void RunScript(double Seconds);
 	void LetGo();
 	void Show(ULocalPlayer& Local, FMine& Mine);
 	void Hide(ULocalPlayer* Local, FMine& Mine);

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabDamageModel.h"
 #include "CabPointing.h"
 #include "GameFramework/Pawn.h"
 #include "CabPawn.generated.h"
@@ -7,6 +8,9 @@
 class UBoxComponent;
 class UCameraComponent;
 class UStaticMeshComponent;
+class USkeletalMeshComponent;
+class UMaterialInstanceDynamic;
+class ACabPawn;
 class SWidget;
 class ULocalPlayer;
 
@@ -43,6 +47,8 @@ struct FCabCameraAim
 	void Swing(FVector2D Degrees);
 };
 
+DECLARE_MULTICAST_DELEGATE_OneParam(FCabPawnEvent, ACabPawn*);
+
 // One player's cab. It flies by FCabFlightModel, in steps of the same length, and bumps into whatever blocks it.
 UCLASS()
 class CABFLIGHT_API ACabPawn : public APawn
@@ -57,6 +63,17 @@ public:
 
 	const FCabFlightModel* Flight() const { return Model.Get(); }
 	FCabFlightModel* Flight() { return Model.Get(); }
+	const FCabDamageModel* Damage() const { return Hurt.Get(); }
+	// For tests, the debug menu and whatever repairs or hurts the cab. Its looks follow in the next frame.
+	FCabDamageModel* Damage() { return Hurt.Get(); }
+	// A wreck has been looked at long enough. Whoever runs the game puts the cab back.
+	FCabPawnEvent OnWreckOver;
+	// Seconds since something last hurt it, for the damage outline.
+	double SinceHurt() const { return SinceHurtS; }
+	// False if this cab's model was not found, and Unreal's cube stands in.
+	bool HasModel() const { return bHasModel; }
+	// Flies by itself like this until it is cleared, for recordings and pictures.
+	TOptional<FCabFlightInput> Script;
 	int32 Crashes() const { return CrashCount; }
 	void ResetCrashes() { CrashCount = 0; }
 	// Moves the cab without flying there, as the debug menu does. Metres.
@@ -79,10 +96,27 @@ private:
 	TObjectPtr<UStaticMeshComponent> Body;
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Nose;
+	// The cab's own model. Its damage shapes are switched on place by place
+	UPROPERTY()
+	TObjectPtr<USkeletalMeshComponent> Skin;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Sign;
 	UPROPERTY()
 	TObjectPtr<UCameraComponent> Camera;
 
+	// Everything on the cab that glows, to brighten or go dark
+	struct FGlow { TWeakObjectPtr<UMaterialInstanceDynamic> Paint; FName Slot; float Power = 1; };
+	TArray<FGlow> Glows;
+
 	TUniquePtr<FCabFlightModel> Model;
+	TUniquePtr<FCabDamageModel> Hurt;
+	FString CabNow;
+	bool bHasModel = false;
+	bool bBraking = false;
+	bool bDark = false;
+	double ShownHealth = -1;
+	double SinceHurtS = 1e6;
+	double WreckedForS = 0;
 	FCabCameraNumbers CameraNumbers;
 	FCabCameraAim Aimed;
 	bool bAimed = false;
@@ -106,6 +140,9 @@ private:
 	void CheckLedge();
 	void Show(float DeltaSeconds);
 	void Size();
+	void Dress();
+	void ShowDamage(float DeltaSeconds);
+	ECabArea AreaOf(const FVector& UnrealNormal) const;
 	void ShowReadout();
 	void HideReadout();
 };

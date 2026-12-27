@@ -14,6 +14,9 @@
 #include "Framework/Application/SlateApplication.h"
 #include "InputKeyEventArgs.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "UnrealClient.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/CoreDelegates.h"
 #include "Modules/ModuleManager.h"
@@ -189,6 +192,12 @@ void UCabDebugHost::Initialize(FSubsystemCollectionBase& Collection)
 	// A new system's commands are added here, with Registry->Add. See game/README.md.
 	AddFlightCommands();
 
+	FString File;
+	if (FParse::Value(FCommandLine::Get(), TEXT("-CabScript="), File))
+	{
+		if (!FFileHelper::LoadFileToStringArray(Lines, *File)) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: there is no script %s"), *File); }
+	}
+
 	UGameInstance* Game = GetGameInstance();
 	Game->OnLocalPlayerAddedEvent.AddUObject(this, &UCabDebugHost::Joined);
 	Game->OnLocalPlayerRemovedEvent.AddUObject(this, &UCabDebugHost::Left);
@@ -278,6 +287,37 @@ void UCabDebugHost::AddFlightCommands()
 		Pawn->PutAt(District->StartFor(Local->GetIndexInGameInstance()), District->StartHeading);
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
+	FCabDebugValueSpec Where, HowMuch;
+	Where.Word = TEXT("debug.value.area");
+	Where.Type = ECabDebugType::Choice;
+	Where.Choices = []
+	{
+		TArray<FString> Names;
+		for (int32 i = 0; i < CabDamage::Areas; ++i) { Names.Add(CabDamage::Name((ECabArea)i)); }
+		return Names;
+	};
+	HowMuch.Word = TEXT("debug.value.percent");
+	HowMuch.Type = ECabDebugType::Number;
+	HowMuch.Max = 100;
+	HowMuch.Start = 10;
+	HowMuch.Step = 5;
+	Add("hurt_cab", { Where, HowMuch }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		if (!Pawn || !Pawn->Damage()) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		for (int32 i = 0; i < CabDamage::Areas; ++i)
+		{
+			if (Values[0].Choice == CabDamage::Name((ECabArea)i)) { Pawn->Damage()->Take(Values[1].Number, (ECabArea)i); }
+		}
+		return { EOut::Done, { FString::Printf(TEXT("%s %.0f%%"), *Word(TEXT("debug.health")), Pawn->Damage()->Health()) } };
+	});
+	Add("repair_cab", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		if (!Pawn || !Pawn->Damage()) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Pawn->Damage()->RepairTo(100);
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
 	Add("reset_crashes", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
 	{
 		ACabPawn* Pawn = CabOf(Player);
@@ -342,10 +382,63 @@ bool UCabDebugHost::OnAxis(FInputKeyEventArgs& Args, float& Delta, float&, int32
 	return false;
 }
 
+// One line of the script after another, as soon as somebody has a cab. The words are in game/README.md.
+void UCabDebugHost::RunScript(double Seconds)
+{
+	ULocalPlayer* Local = GetGameInstance()->GetFirstGamePlayer();
+	ACabPawn* Pawn = Local && Local->PlayerController ? Cast<ACabPawn>(Local->PlayerController->GetPawn()) : nullptr;
+	if (!Pawn || !Pawn->Flight() || Lines.IsEmpty()) { return; }
+	WaitS -= Seconds;
+	while (WaitS <= 0 && !Lines.IsEmpty())
+	{
+		const FString Line = Lines[0].TrimStartAndEnd();
+		Lines.RemoveAt(0);
+		TArray<FString> Words;
+		Line.ParseIntoArrayWS(Words);
+		if (Words.IsEmpty() || Line.StartsWith(TEXT("#"))) { continue; }
+		UE_LOG(LogCabDebug, Display, TEXT("CabDebug: script: %s"), *Line);
+		if (Words[0] == TEXT("wait") && Words.Num() == 2) { WaitS = FCString::Atod(*Words[1]); }
+		else if (Words[0] == TEXT("quit")) { FPlatformMisc::RequestExit(false); }
+		else if (Words[0] == TEXT("shot") && Words.Num() == 2)
+		{
+			FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Shots") / Words[1] + TEXT(".png")), true, false);
+			WaitS = 0.2; // It is taken at the end of a frame
+		}
+		else if (Words[0] == TEXT("place") && Words.Num() == 5) { Pawn->PutAt(FVector(FCString::Atod(*Words[1]), FCString::Atod(*Words[2]), FCString::Atod(*Words[3])), FCString::Atod(*Words[4])); }
+		else if (Words[0] == TEXT("fly"))
+		{
+			FCabFlightInput In;
+			for (int32 i = 1; i < Words.Num(); ++i)
+			{
+				FString Name, Value;
+				if (!Words[i].Split(TEXT("="), &Name, &Value)) { Name = Words[i]; Value = TEXT("1"); }
+				const double Much = FCString::Atod(*Value);
+				if (Name == TEXT("steer")) { In.Steer = Much; }
+				else if (Name == TEXT("climb")) { In.Climb = Much; }
+				else if (Name == TEXT("accelerate")) { In.Accelerate = Much; }
+				else if (Name == TEXT("brake")) { In.Brake = Much; }
+				else if (Name == TEXT("boost")) { In.bBoost = Much > 0; }
+				else if (Name == TEXT("drop")) { In.bHardDrop = Much > 0; }
+				else if (Name == TEXT("drift")) { In.bDrift = Much > 0; }
+				else if (Name == TEXT("dark")) { In.bDark = Much > 0; }
+				else { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: nothing is called %s"), *Name); }
+			}
+			Pawn->Script = In;
+		}
+		else if (Words[0] == TEXT("run") && Words.Num() >= 2)
+		{
+			const FCabDebugResult Said = Registry->Run(FName(*Words[1]), Local->GetPlatformUserId().GetInternalId(), TArray<FString>(Words.GetData() + 2, Words.Num() - 2));
+			for (const FString& One : Said.Lines) { UE_LOG(LogCabDebug, Display, TEXT("CabDebug: %s"), *One); }
+		}
+		else { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: this can't be read")); }
+	}
+}
+
 bool UCabDebugHost::EveryFrame(float)
 {
 	const double Now = FPlatformTime::Seconds();
 	if (LastFrame > 0) { Times.Add(Now - LastFrame); }
+	if (LastFrame > 0) { RunScript(Now - LastFrame); }
 	LastFrame = Now;
 	for (TPair<int32, FMine>& One : Menus)
 	{
