@@ -8,9 +8,9 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 
 | Action | Gamepad | Keyboard and mouse |
 |---|---|---|
-| Steer | Left stick, left and right | A and D |
-| Climb and dive | Left stick, up and down | Space and Left Ctrl |
-| Look around | Right stick | Mouse |
+| Steer | Left stick, left and right | Mouse, or A and D |
+| Climb and dive | Left stick, up and down | Mouse, or Space and Left Ctrl |
+| Look around | Right stick | Hold right click and move the mouse |
 | Accelerate / brake (full brake hovers) | Right / left trigger | W / S |
 | Boost, 3 seconds from a full tank | A | Left Shift |
 | Hard drop, the signature escape move | B | F |
@@ -31,6 +31,21 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 
 **Main test controller: Manba One.** It has four programmable back buttons and Hall effect sticks and triggers. The back buttons are set up on the controller itself, so the game should see them as whichever standard button they copy (to confirm on the real controller). Suggested setup: boost, hard drop, drift and passenger assist, so your thumbs never leave the sticks. The game must never *require* back buttons, because most controllers have none.
 
+### Flying with the mouse
+
+Agreed on 27 December 2026 (D103). First draft, not built or tested. **You point, and the cab follows.**
+
+- **Moving the mouse** turns the view. The cab turns, climbs or dives until it faces the way you point, then flies straight.
+- **It is no faster than a stick.** The cab turns, climbs and dives at its usual speeds, however fast the mouse moves. The mouse is only more exact.
+- **A small mark** shows where you are pointing. It can be at most 60 degrees to the side and 45 degrees up or down from the cab, so the view never loses the cab.
+- **Pointing up or down needs forward speed.** At a hover, the mouse only turns the cab. Space and Left Ctrl go straight up and down at any speed.
+- **Keys win.** While you hold A, D, Space or Left Ctrl, that key flies the cab and the mark moves with it. Let go, and the cab carries on the way it faces.
+- **Hold right click** to look around without turning. Let go, and the view returns to where you were pointing.
+- **Drift and hard drop** work as they do now. In a hard drop, the mouse only steers left and right.
+- **Settings,** for each player: fly with the mouse or with keys only, mouse speed, and up and down swapped. It starts with the mouse. With keys only, the mouse looks around, as it did before.
+- **Gamepads do not change.** Touching one switches to it at once, and moving the mouse switches back.
+- **In split screen** one player at most has the mouse.
+
 ### Changing the buttons
 
 First draft, not tested. The screen is described in [screens](screens.md#remap-controls). Numbers are in `content/tuning.json` under `controls`.
@@ -40,7 +55,7 @@ First draft, not tested. The screen is described in [screens](screens.md#remap-c
 - **With going dark as a toggle on a shared button,** one tap goes dark 0.3 seconds later, because the game must first see that it is not a double tap.
 - **These can be toggles:** accelerate, brake, drift, go dark and look behind. The roof light is a switch already.
 - **A clash swaps everything on the two buttons.** So headlights and go dark stay together, and so do GPS and the roof light.
-- **Esc always pauses,** and cannot be given to anything else, so nobody can lock themselves out. Mouse movement is only for looking around.
+- **Esc always pauses,** and cannot be given to anything else, so nobody can lock themselves out. Mouse movement is only for [flying](#flying-with-the-mouse) and looking around.
 - **Steering** follows the square of the push: two thirds of the way gives 44% of the turn. The dead zone can be set from 0% to 50%.
 - **If an update or a [pack](../production/technical-plan.md#packs-mods-and-extra-content) changes the controls,** everybody keeps the choices that still fit. An action that lost its button gets its default, or a free one. If there are too few, that device goes back to its default buttons.
 - **If a controller is unplugged,** the cab lets go of everything, toggles too.

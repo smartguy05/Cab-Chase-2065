@@ -105,6 +105,7 @@
 | D100 | How are the story pictures and billboards made? | You make them [ahead of time with Codex image generation](../story/story-pictures.md), not in Blender. Models still use Blender. Nothing is generated while the game runs |
 | D101 | May the story pictures look more like a comic book than the game? | Yes. They keep their heavy ink lines and flat shadows, as an [exception to the visual style](../production/art-production-and-steam.md#visual-style). Models and the city follow the style as written |
 | D102 | Which way does north point in Unreal? | Along minus Y, so the city is not built as a mirror image. The data files do not change. See [shared measurements](../production/technical-plan.md#shared-measurements) |
+| D103 | How do you fly without a gamepad? | You [point with the mouse and the cab follows](../gameplay/gameplay-systems.md#flying-with-the-mouse). The keys still work, and keys only is a setting |
 
 Also settled:
 

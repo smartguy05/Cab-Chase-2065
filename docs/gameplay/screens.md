@@ -63,7 +63,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 
 First draft, not tested. The rules for buttons are in [changing the buttons](gameplay-systems.md#changing-the-buttons).
 
-- One list for one device: the device, every action, what can be a toggle, upside-down climbing, the dead zone (gamepad only), reset, back.
+- One list for one device: the device, every action, what can be a toggle, upside-down climbing, the dead zone (gamepad only), [flying with the mouse](gameplay-systems.md#flying-with-the-mouse) and its speed (keyboard only), reset, back.
 - **Moving about always uses the same keys,** whatever has been changed: arrows, Enter and Esc, or D-pad, left stick, A and B, or a mouse.
 - Choose an action, then press the new button. Esc cancels, or B or a click if it is on the other device. When changing pause on a keyboard, Esc is taken as the new button.
 - If the button is taken, the screen names what uses it and offers to swap. If a swap is not possible, it says so.
