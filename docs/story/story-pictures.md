@@ -10,7 +10,7 @@ They were made ahead of time with Codex image generation, in the [game's own sty
 |---|---|
 | `art/stills/` | One file for each picture, as `still_<set>_<number>_v01.png`. The highest version is the approved one, so use that in the game. The number is its place in the set. Picture 2 of `S01_hired` has one for each look, ending `dell_1` to `dell_4` |
 | `art/cast/` | One sheet for each character, used to keep faces the same. Approved |
-| `art/billboards/` | The three Gleam adverts, and one for each of the other 14 advertisers. All approved and enlarged. So are six of the seven [easter eggs](../world/city.md). The old car advert has a second draft, with a car that looks like no real make, and is waiting for approval |
+| `art/billboards/` | The three Gleam adverts, and one for each of the other 14 advertisers. All approved and enlarged, and so are the seven [easter eggs](../world/city.md). The car in the old car advert was redrawn so it looks like no real make: do not use its first version |
 
 Words are left out of the pictures, because they are a separate layer. The files are in Git LFS: run `git lfs install` once before cloning, or `git lfs pull` afterwards.
 
