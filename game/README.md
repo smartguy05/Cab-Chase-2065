@@ -31,13 +31,15 @@ The last line opens the game in a window, with a Hackney in the grey towers of N
 
 Step 2.2. The buttons are those of `content/controls.csv`, or your own. The cab is a yellow box with a white lamp at the front, until the models are brought in.
 
-| Do this | Gamepad | Keyboard |
+| Do this | Gamepad | Keyboard and mouse |
 |---|---|---|
 | Accelerate, brake | Right trigger, left trigger | W, S |
-| Steer, climb and dive | Left stick | A and D, Space and Left Ctrl |
+| Steer, climb and dive | Left stick | Point with the mouse, or A and D, Space and Left Ctrl |
 | Boost, hard drop, drift | A, B, X | Left Shift, F, Q |
 | Go dark | Hold Y | Hold C |
-| Look around, look behind | Right stick, press it | The mouse, R |
+| Look around, look behind | Right stick, press it | Hold right click and move the mouse, R |
+
+With the mouse, a small ring shows where you point, and the cab follows. Pointing up or down works only while you move forward. To fly with keys only, or change the mouse speed, press Esc and look near the end of the keyboard list.
 
 Hold the brake at a standstill to reverse. Speed, floor and the boost meter are at the bottom right.
 
@@ -47,7 +49,7 @@ For the [five flight tests](../docs/gameplay/flight-feel.md#testing-it), open th
 - **Count crashes from now** at the start of a loop, then **How the cab is flying** at the end, for test 1. A crash is a hit that would do damage. Glancing hits do not count.
 - **Back to the start** puts you where you began, stopped.
 
-How the cab flies is in `Source/CabFlight/`: `FCabFlightModel` is the rules, with no world, so the tests can fly it. `ACabPawn` moves it through the towers.
+How the cab flies is in `Source/CabFlight/`: `FCabFlightModel` is the rules, with no world, so the tests can fly it. `FCabPointer` turns the mouse into the same push that a stick gives. `ACabPawn` moves it through the towers.
 
 ### Try the buttons
 

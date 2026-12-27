@@ -9,6 +9,8 @@ struct CABINPUT_API FCabLayout
 	TSet<FName> Toggled;                // Holds changed to "tap instead of hold"
 	bool bInvertClimb = false;
 	float DeadZone = 0.f; // Used on the gamepad only
+	bool bMouseFlies = true; // Used on the keyboard only, and so is the speed. If false, the mouse looks around
+	float MouseSpeed = 1.f;
 
 	bool operator==(const FCabLayout& Other) const;
 
@@ -56,13 +58,15 @@ namespace CabRemap
 // { "version": 1, "players": { "0": {
 //     "gamepad": { "buttons": { "boost": "Gamepad_FaceButton_Bottom", "steer.left": "Gamepad_LeftX-" },
 //                  "toggled": ["go_dark"], "invert_climb": false, "dead_zone": 0.08 },
-//     "keyboard": { "buttons": { "boost": "LeftShift" }, "toggled": [], "invert_climb": false } } } }
+//     "keyboard": { "buttons": { "boost": "LeftShift" }, "toggled": [], "invert_climb": false,
+//                  "mouse_flies": true, "mouse_speed": 1 } } } }
 //
 // An update, or a pack that comes or goes, may change the controls. So this is not damage:
 // - An action the file lacks gets its default, and one the game lacks is left out.
 // - Two actions that may no longer share a button: one keeps it, and the other gets its default, or a free button.
 //   If there are too few buttons, that device of that player gets the default buttons.
-// - A toggle for something that is not held is left out, and a dead zone above the most comes down to it.
+// - A toggle for something that is not held is left out, a dead zone above the most comes down to it, and a mouse speed comes
+//   to the nearest that can be chosen.
 // Anything else that is wrong is damage: every player gets the defaults, and the player is told.
 class CABINPUT_API FCabControlSettings
 {

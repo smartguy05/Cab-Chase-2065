@@ -200,14 +200,51 @@ bool FCabInputAnalogTest::RunTest(const FString&)
 		TestEqual(TEXT("Both keys cancel out"), (float)Keys.Get("steer").Push.X, 0.f);
 	}
 
-	// The mouse is passed on as it is, and stops when it stops.
-	FPlayer Mouse(Controls, Normal);
+	// The mouse is passed on as it is, and stops when it stops. With keys only, it looks around.
+	FCabPlayerControls KeysOnly = Normal;
+	KeysOnly.Keyboard.bMouseFlies = false;
+	FPlayer Mouse(Controls, KeysOnly);
 	Mouse.Input.Raw(EKeys::MouseX, -12.f);
 	Mouse.Input.Raw(EKeys::MouseY, 3.f);
 	Mouse.Wait(0.f);
 	TestTrue(TEXT("Mouse movement"), Mouse.Input.Get("look").Value.Equals(FVector2D(-12., 3.)));
+	TestFalse(TEXT("It does not fly"), Mouse.Input.MouseFlies());
 	Mouse.Wait(0.f);
 	TestTrue(TEXT("A still mouse"), Mouse.Input.Get("look").Value.IsZero());
+	return true;
+}
+
+// gameplay-systems.md, "Flying with the mouse": the settings, and which device flies.
+CAB_INPUT_TEST(FCabInputMouseTest, "Play.TheMouseFliesUntilAGamepadIsTouched")
+bool FCabInputMouseTest::RunTest(const FString&)
+{
+	FCabControls Controls;
+	if (!Load(*this, Controls)) { return false; }
+	FCabPlayerControls Choices = DefaultChoices(Controls);
+	Choices.Keyboard.MouseSpeed = 2.f;
+	Choices.Keyboard.bInvertClimb = true;
+	CabRemap::Apply(Controls, ECabDevice::Keyboard, Choices.Keyboard, { "look", ECabPart::Left }, { EKeys::J }, false);
+	FPlayer Player(Controls, Choices);
+	auto Move = [&Player](float X, float Y)
+	{
+		Player.Input.Raw(EKeys::MouseX, X);
+		Player.Input.Raw(EKeys::MouseY, Y);
+		Player.Wait(0.f);
+	};
+	TestFalse(TEXT("Not before it is used"), Player.Input.MouseFlies());
+	Move(-12.f, 3.f);
+	TestTrue(TEXT("Moving it is enough"), Player.Input.MouseFlies());
+	TestTrue(TEXT("Twice as fast, and up is down, whatever looks around"), Player.Input.MouseMoved().Equals(FVector2D(-24., -6.)));
+	TestTrue(TEXT("It does not look around as well"), Player.Input.Get("look").Value.IsZero());
+	Move(0.f, 0.f);
+	TestTrue(TEXT("It flies on while the mouse is still"), Player.Input.MouseFlies() && Player.Input.MouseMoved().IsZero());
+	Player.Press(EKeys::RightMouseButton, 0.1f);
+	TestEqual(TEXT("Right click looks around while it is held"), Player.Counts({ TEXT("free_look") }), FString(TEXT("1/1")));
+	Player.Input.Raw(EKeys::Gamepad_LeftX, 0.6f);
+	Player.Wait(0.f);
+	TestFalse(TEXT("A gamepad takes over at once"), Player.Input.MouseFlies());
+	Move(5.f, 0.f);
+	TestTrue(TEXT("And the mouse takes it back"), Player.Input.MouseFlies());
 	return true;
 }
 
@@ -219,7 +256,7 @@ bool FCabInputAllAnswerTest::RunTest(const FString&)
 	if (!Load(*this, Controls)) { return false; }
 	for (ECabDevice Device : BothDevices)
 	{
-		for (const FCabSlot& Slot : Controls.Slots())
+		for (const FCabSlot& Slot : Controls.Slots(Device))
 		{
 			const FCabButton New{ Device == ECabDevice::Keyboard ? EKeys::J : Slot.Action == "accessory_1" ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Gamepad_LeftShoulder };
 			const FString What = SlotText(Slot) + TEXT(" on a ") + DeviceName(Device);
@@ -312,7 +349,8 @@ bool FCabInputPromptTest::RunTest(const FString&)
 	{
 		if (Row.Num() < 6 || FString(Row[0]) == TEXT("id")) { continue; }
 		++Rows;
-		TestEqual(Row[0], CabPrompt::Action(Controls, Normal, ECabDevice::Gamepad, Row[0]), FString(Row[2]) + TEXT(" ") + Row[3]);
+		const FString OnGamepad = FString(Row[2]) == TEXT("None") ? FString() : FString(Row[2]) + TEXT(" ") + Row[3];
+		TestEqual(Row[0], CabPrompt::Action(Controls, Normal, ECabDevice::Gamepad, Row[0]), OnGamepad);
 		TestEqual(Row[0], CabPrompt::Action(Controls, Normal, ECabDevice::Keyboard, Row[0]), FString(Row[4]) + TEXT(" ") + Row[5]);
 	}
 	TestEqual(TEXT("Every action"), Rows, Controls.Actions().Num());

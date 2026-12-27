@@ -7,7 +7,7 @@ struct FCabActionState
 {
 	bool bActive = false;
 	// Left and right are X, and up and down are Y. Right and up are positive. Actions without a direction use X, from 0 to 1.
-	// Mouse movement is passed on as it comes, for one Tick.
+	// Mouse movement is passed on as it comes, for one Tick. While the mouse flies the cab, it is not here but in MouseMoved.
 	FVector2D Value = FVector2D::ZeroVector;
 	// The same before steering is shaped, for rules about how far the stick is pushed, such as leaving a lane.
 	FVector2D Push = FVector2D::ZeroVector;
@@ -35,6 +35,10 @@ public:
 	void Tick(float Seconds);
 
 	FCabActionState Get(FName Action) const;
+	// Whether the mouse points the way now: this player chose it, and used the keyboard or mouse last.
+	bool MouseFlies() const { return Choices.Keyboard.bMouseFlies && Last == ECabDevice::Keyboard; }
+	// How far the mouse moved in this Tick, in pixels at this player's speed. Right and up are positive, or down if inverted.
+	FVector2D MouseMoved() const { return Moved; }
 	// Since the last call, in order.
 	TArray<FCabInputEvent> TakeEvents();
 
@@ -68,6 +72,7 @@ private:
 	TMap<FName, FCabActionState> States;
 	TArray<FCabInputEvent> Events;
 	double Eased = 0.; // Steering with keys
+	FVector2D Moved = FVector2D::ZeroVector;
 
 	float Amount(ECabDevice Device, const FCabButton& Button) const;
 	bool Press(FHeld& Held, bool bDown, bool bWasDown, bool bTap, bool bShares, bool bToggle, float Seconds);

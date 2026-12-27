@@ -196,5 +196,6 @@ The doc left these open, so the game uses first drafts. All are in `content/tuni
 - **A crash** is a hit that counts as damage: over 20 degrees, and 30 km/h or more into the surface. The cab comes off at 30% of the speed it went in with. A scrape costs 10% of speed a second.
 - **Tuck** looks half a second ahead, and rolls in 0.3 seconds.
 - **The camera** tilts up to 10 degrees towards a climb or dive, and 35 degrees down in a hard drop. The right stick turns it up to 120 degrees. It catches up with the cab in about 0.15 seconds.
+- **With the [mouse](gameplay-systems.md#flying-with-the-mouse)** the camera swings around the cab with your hand, at once, so the cab keeps its place on the screen. It does not tilt by itself, except when you climb with a key.
 
 Not built yet: lane assist and the collision warning, which need the route network of step 2.4; rumble; the comfort options, which need a settings screen; smog; and passengers.

@@ -18,6 +18,9 @@ namespace
 		return { ECabPart::Whole };
 	}
 
+	// A stick looks around by itself, so a gamepad needs no button for this
+	bool IsForKeyboardOnly(FName Action) { return Action == "free_look"; }
+
 	// Unreal's second report of a push, and the button that it is
 	const TMap<FKey, FCabButton>& SecondNames()
 	{
@@ -160,6 +163,8 @@ bool FCabInputTuning::Read(const FString& TuningJson, FCabInputTuning& Out, FStr
 		{ TEXT("controls"), TEXT("press_at"), T.PressAt }, { TEXT("controls"), TEXT("release_at"), T.ReleaseAt },
 		{ TEXT("controls"), TEXT("dead_zone_most"), T.DeadZoneMost }, { TEXT("controls"), TEXT("dead_zone_step"), T.DeadZoneStep },
 		{ TEXT("controls"), TEXT("steer_power"), T.SteerPower }, { TEXT("controls"), TEXT("mouse_push"), T.MousePush },
+		{ TEXT("controls"), TEXT("mouse_speed"), T.MouseSpeed }, { TEXT("controls"), TEXT("mouse_speed_least"), T.MouseSpeedLeast },
+		{ TEXT("controls"), TEXT("mouse_speed_most"), T.MouseSpeedMost }, { TEXT("controls"), TEXT("mouse_speed_step"), T.MouseSpeedStep },
 	};
 	for (const FNumber& Number : Numbers)
 	{
@@ -180,6 +185,9 @@ bool FCabInputTuning::Read(const FString& TuningJson, FCabInputTuning& Out, FStr
 		{ T.HoldSeconds > 0.f && T.HoldSeconds <= 2.f, TEXT("controls.hold_s must be above 0, and at most 2") },
 		{ T.DoubleTapSeconds > 0.f && T.DoubleTapSeconds <= 2.f, TEXT("controls.double_tap_s must be above 0, and at most 2") },
 		{ T.MousePush <= 1000.f, TEXT("controls.mouse_push must be at most 1000") },
+		{ T.MouseSpeedLeast > 0.f && T.MouseSpeedMost <= 100.f, TEXT("controls.mouse_speed_least must be above 0, and controls.mouse_speed_most at most 100") },
+		{ T.MouseSpeed >= T.MouseSpeedLeast && T.MouseSpeed <= T.MouseSpeedMost, TEXT("controls.mouse_speed must be from mouse_speed_least to mouse_speed_most") },
+		{ T.MouseSpeedStep > 0.f, TEXT("controls.mouse_speed_step must be above 0") },
 		{ T.PressAt <= 1.f, TEXT("controls.press_at must not be above 1") },
 		{ T.ReleaseAt > 0.f && T.ReleaseAt < T.PressAt, TEXT("controls.release_at must be above 0 and below controls.press_at") },
 		{ T.SteerPower > 0.f, TEXT("controls.steer_power must be above 0") },
@@ -240,6 +248,7 @@ bool FCabControls::Read(const FString& ControlsCsv, const TMap<FString, FString>
 		{
 			const FString& How = Device == ECabDevice::Gamepad ? Action.GamepadHow : Action.KeyboardHow;
 			const FString Wanted = Row[Device == ECabDevice::Gamepad ? 3 : 5];
+			if (Device == ECabDevice::Gamepad && IsForKeyboardOnly(Action.Id) && How == TEXT("None") && Wanted.IsEmpty()) { continue; }
 			const TCHAR* Hows[] = { TEXT("Press"), TEXT("Hold"), TEXT("Tap"), TEXT("Push"), TEXT("Move") };
 			if (!Algo::AnyOf(Hows, [&How](const TCHAR* One) { return How == One; })) { return Bad(FString::Printf(TEXT("%s has an unknown way to press, \"%s\""), *Id, *How)); }
 			const TArray<FCabButton> Buttons = Names[(int32)Device].Read(Wanted, How, Action.Parts);
@@ -254,9 +263,9 @@ bool FCabControls::Read(const FString& ControlsCsv, const TMap<FString, FString>
 		Made.ActionList.Add(MoveTemp(Action));
 	}
 	if (!Made.Find("pause")) { return Bad(TEXT("pause is missing, and nobody could reach the menu without it")); }
-	const TArray<FCabSlot> Slots = Made.Slots();
 	for (ECabDevice Device : { ECabDevice::Gamepad, ECabDevice::Keyboard })
 	{
+		const TArray<FCabSlot> Slots = Made.Slots(Device);
 		for (int32 A = 0; A < Slots.Num(); ++A)
 		{
 			for (int32 B = A + 1; B < Slots.Num(); ++B)
@@ -286,6 +295,11 @@ TArray<FCabSlot> FCabControls::Slots() const
 		for (ECabPart Part : Action.Parts) { All.Add({ Action.Id, Part }); }
 	}
 	return All;
+}
+
+TArray<FCabSlot> FCabControls::Slots(ECabDevice Device) const
+{
+	return Slots().FilterByPredicate([&](const FCabSlot& Slot) { return Defaults[(int32)Device].Contains(Slot); });
 }
 
 FCabButton FCabControls::DefaultButton(ECabDevice Device, const FCabSlot& Slot) const

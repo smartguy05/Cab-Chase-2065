@@ -16,6 +16,8 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabFlight, Log, All);
@@ -27,6 +29,9 @@ namespace
 	constexpr double MouseLookPerPixel = 1.0 / 300;
 	constexpr double MouseLookBackS = 0.6;
 	constexpr double LookPitchDeg = 30;
+	constexpr double MarkAheadM = 300;
+	constexpr double MarkRadius = 9;
+	constexpr int32 MarkSides = 24;
 	constexpr float CabYellow[] = { 0.55f, 0.38f, 0.04f };
 
 	FVector Dir(double Degrees) { const double R = FMath::DegreesToRadians(Degrees); return FVector(FMath::Cos(R), FMath::Sin(R), 0); }
@@ -66,23 +71,38 @@ bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out,
 	return true;
 }
 
-FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, bool bBehind)
+FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, bool bBehind, const FCabPointer* Pointer)
 {
 	FCabCameraAim Aim;
 	const bool bDrop = Cab.bDropping || Cab.bCatching;
 	const double Back = bDrop ? Camera.DropBackM : Camera.BackM;
-	Aim.Yaw = Cab.Nose - FMath::Clamp(Look.X, -1.0, 1.0) * Camera.LookDeg + (bBehind ? 180 : 0);
+	Aim.Yaw = (Pointer ? Pointer->Heading + Pointer->Around.X : Cab.Nose) - FMath::Clamp(Look.X, -1.0, 1.0) * Camera.LookDeg + (bBehind ? 180 : 0);
 	// Tilts towards where the cab is going, and looks down past it in a hard drop
 	const double Climbing = FMath::Clamp(Cab.Rise / FMath::Max(1.0, Flight.ClimbMs), -1.0, 1.0);
-	Aim.Pitch = bDrop ? -Camera.DropLookDownDeg : Climbing * Camera.TiltDeg;
+	const double Tilt = !Pointer || Pointer->bClimbsByKey ? Climbing * Camera.TiltDeg : 0;
+	Aim.Pitch = bDrop ? -Camera.DropLookDownDeg : Tilt;
 	Aim.Pitch += FMath::Clamp(Look.Y, -1.0, 1.0) * LookPitchDeg;
 	Aim.Roll = Cab.Roll * Camera.RollShare;
 	Aim.Offset = -Dir(Aim.Yaw) * Back + FVector(0, 0, Camera.UpM);
+	// Looking behind is always level
+	if (Pointer && !bBehind) { Aim.Swing(FVector2D(0, Pointer->Around.Y + (bDrop ? 0 : Pointer->Pitch))); }
 	if (bDrop) { Aim.Offset.Z += Back * FMath::Sin(FMath::DegreesToRadians(Camera.DropLookDownDeg)); }
 	// Widens past top speed, up to the boost's view at the boost's top speed
 	const double Over = FMath::Clamp((Cab.Speed - Flight.TopMs) / FMath::Max(0.01, Flight.BoostTopMs - Flight.TopMs), 0.0, 1.0);
 	Aim.ViewDeg = FMath::Lerp(Camera.ViewDeg, Camera.BoostViewDeg, Cab.bBoosting ? FMath::Max(Over, 0.5) : Over);
 	return Aim;
+}
+
+void FCabCameraAim::Swing(FVector2D Degrees)
+{
+	Yaw += Degrees.X;
+	Offset = Offset.RotateAngleAxis(Degrees.X, FVector::UpVector);
+	// Up and down turns about the camera's own left and right
+	const FVector Ahead = Dir(Yaw);
+	const double Along = FVector::DotProduct(Offset, Ahead), R = FMath::DegreesToRadians(Degrees.Y);
+	Offset += Ahead * (Along * FMath::Cos(R) - Offset.Z * FMath::Sin(R) - Along);
+	Offset.Z = Along * FMath::Sin(R) + Offset.Z * FMath::Cos(R);
+	Pitch += Degrees.Y;
 }
 
 ACabPawn::ACabPawn()
@@ -128,6 +148,8 @@ void ACabPawn::BeginPlay()
 	}
 	FString Problem;
 	if (!FCabCameraNumbers::Read(*FCabContent::Current(), CameraNumbers, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The camera cannot follow: %s"), *Problem); }
+	bCanPoint = FCabPointNumbers::Read(*FCabContent::Current(), PointNumbers, Problem);
+	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly with the mouse: %s"), *Problem); }
 	if (!UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
 }
 
@@ -167,6 +189,7 @@ void ACabPawn::PutAt(const FVector& Metres, double Heading)
 	Model->State.Place = Metres;
 	Model->State.Nose = Model->State.Travel = Heading;
 	Model->State.BoostLeftS = Model->Numbers().BoostSeconds;
+	Pointer.Reset(Model->State);
 	bAimed = false;
 }
 
@@ -205,15 +228,33 @@ FCabFlightInput ACabPawn::ReadInput()
 	return In;
 }
 
+// Where the player points in this frame. Every step then flies towards it.
+void ACabPawn::ReadPointer()
+{
+	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
+	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
+	const bool bBefore = bPointing;
+	bPointing = bCanPoint && Cab && Cab->MouseFlies();
+	if (!bPointing || !bBefore) { Pointer.Reset(Model->State); }
+	if (!bPointing) { return; }
+	bSteerKey = Cab->Get("steer").bActive;
+	bClimbKey = Cab->Get("climb").bActive;
+	const FVector2D Turned = Pointer.Move(Cab->MouseMoved(), Cab->Get("free_look").bActive, Model->State, PointNumbers);
+	// The view goes with the hand at once. Only the cab takes its time
+	if (bAimed && !Cab->Get("look_behind").bActive) { Aimed.Swing(Turned); }
+}
+
 void ACabPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Model) { return; }
 	const FCabFlightInput In = ReadInput();
+	ReadPointer();
 	const int32 Steps = FCabFlightModel::StepsFor(DeltaSeconds, Model->Numbers().StepS, Carry);
 	FCabFlightInput Now = In;
 	for (int32 i = 0; i < Steps; ++i)
 	{
+		if (bPointing) { Pointer.Fly(Now, bSteerKey, bClimbKey, Model->State, Model->Numbers(), PointNumbers); }
 		FlyOneStep(Now);
 		// A press is used by one step only
 		Now.bBoost = bBoostWaiting = false;
@@ -298,7 +339,13 @@ void ACabPawn::Show(float DeltaSeconds)
 		const FVector2D Moved = Cab->Get("look").Value;
 		// A stick is where it points. The mouse adds up, and comes back to the middle when it stops
 		FVector2D& Held = MouseLook;
-		if (Cab->LastDevice() == ECabDevice::Keyboard)
+		if (bPointing)
+		{
+			// Keys can still look around, if this player gave them to it
+			Held = FVector2D::ZeroVector;
+			LookAt = Moved;
+		}
+		else if (Cab->LastDevice() == ECabDevice::Keyboard)
 		{
 			Held = Moved.IsNearlyZero() ? FVector2D(CabFlight::Ease(Held.X, 0, DeltaSeconds, MouseLookBackS), CabFlight::Ease(Held.Y, 0, DeltaSeconds, MouseLookBackS))
 				: FVector2D(FMath::Clamp(Held.X + Moved.X * MouseLookPerPixel, -1.0, 1.0), FMath::Clamp(Held.Y + Moved.Y * MouseLookPerPixel, -1.0, 1.0));
@@ -308,7 +355,7 @@ void ACabPawn::Show(float DeltaSeconds)
 		bBehind = Cab->Get("look_behind").bActive;
 	}
 
-	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraNumbers, LookAt, bBehind);
+	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraNumbers, LookAt, bBehind, bPointing ? &Pointer : nullptr);
 	if (!bAimed || bBehind) { Aimed = Want; bAimed = true; }
 	else
 	{
@@ -333,6 +380,63 @@ void ACabPawn::Show(float DeltaSeconds)
 	Camera->SetFieldOfView(Aimed.ViewDeg);
 }
 
+TOptional<FVector> ACabPawn::PointsAt() const
+{
+	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
+	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
+	if (!bPointing || !Model || !Cab || Player->RemapScreen() || Cab->Get("look_behind").bActive) { return {}; }
+	// In a hard drop only the heading counts, so the mark stays at the height of the view
+	const double Up = FMath::DegreesToRadians(Model->State.bDropping || Model->State.bCatching ? Aimed.Pitch : Pointer.Pitch);
+	const FVector Way = Dir(Pointer.Heading) * FMath::Cos(Up) + FVector(0, 0, FMath::Sin(Up));
+	return GetActorLocation() + CabUnits::ToUnreal(Way * MarkAheadM);
+}
+
+namespace
+{
+	// A small ring where the player points, in their own part of the screen
+	class SCabPointMark : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SCabPointMark) {}
+		SLATE_END_ARGS()
+
+		void Construct(const FArguments&, const ACabPawn* InCab)
+		{
+			Cab = InCab;
+			SetCanTick(false);
+			ForceVolatile(true);
+		}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const ACabPawn* Me = Cab.Get();
+			const APlayerController* Player = Me ? Cast<APlayerController>(Me->GetController()) : nullptr;
+			const TOptional<FVector> Place = Me ? Me->PointsAt() : TOptional<FVector>();
+			FVector2D Pixel;
+			int32 Wide = 0, High = 0;
+			if (Player) { Player->GetViewportSize(Wide, High); }
+			const ULocalPlayer* Local = Player ? Player->GetLocalPlayer() : nullptr;
+			if (!Place || !Local || Wide <= 0 || High <= 0 || !Player->ProjectWorldLocationToScreen(*Place, Pixel, true)) { return Layer; }
+			// GetViewportSize is the whole window, and a player may have only a part of it
+			const FVector2D Part(Wide * Local->Size.X, High * Local->Size.Y);
+			const FVector2D Middle = Pixel / Part * FVector2D(Geometry.GetLocalSize());
+			TArray<FVector2D> Ring;
+			for (int32 i = 0; i <= MarkSides; ++i)
+			{
+				const FVector Way = Dir(360.0 * i / MarkSides);
+				Ring.Add(Middle + FVector2D(Way.X, Way.Y) * MarkRadius);
+			}
+			// Dark behind light, so it can be seen against sky and towers
+			FSlateDrawElement::MakeLines(Out, Layer, Geometry.ToPaintGeometry(), Ring, ESlateDrawEffect::None, FLinearColor(0, 0, 0, 0.6f), true, 5.f);
+			FSlateDrawElement::MakeLines(Out, Layer + 1, Geometry.ToPaintGeometry(), Ring, ESlateDrawEffect::None, FLinearColor::White, true, 2.f);
+			return Layer + 1;
+		}
+
+	private:
+		TWeakObjectPtr<const ACabPawn> Cab;
+	};
+}
+
 // Speed, floor and boost, in the player's own part of the screen. A first draft of the in-flight display.
 void ACabPawn::ShowReadout()
 {
@@ -350,7 +454,7 @@ void ACabPawn::ShowReadout()
 			return FText::FromString(Content->Fill(Content->Text(Id).Get(FString()), { { Name, FString::FromInt(Value(Me->Model->State)) } }));
 		});
 	};
-	Readout = SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(32.f)
+	const TSharedRef<SWidget> Numbers = SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(32.f)
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.speed"), TEXT("speed"), [](const FCabFlightState& S) { return FMath::RoundToInt(FMath::Abs(S.Kmh())); })]
@@ -367,6 +471,9 @@ void ACabPawn::ShowReadout()
 			]
 		]
 	];
+	Readout = SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
+		+ SOverlay::Slot()[SNew(SCabPointMark, this)]
+		+ SOverlay::Slot()[Numbers];
 	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Readout.ToSharedRef(), 10);
 	ReadoutFor = Local;
 }

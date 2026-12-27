@@ -22,6 +22,7 @@ bool FCabInputDefaultsTest::RunTest(const FString&)
 		{ { "look", ECabPart::Right }, { EKeys::Gamepad_RightX, 1 }, { EKeys::MouseX, 1 } },
 		{ { "look", ECabPart::Up }, { EKeys::Gamepad_RightY, 1 }, { EKeys::MouseY, 1 } },
 		{ { "look", ECabPart::Down }, { EKeys::Gamepad_RightY, -1 }, { EKeys::MouseY, -1 } },
+		{ { "free_look" }, {}, { EKeys::RightMouseButton } }, // A gamepad looks around with a stick
 		{ { "accelerate" }, { EKeys::Gamepad_RightTriggerAxis, 1 }, { EKeys::W } },
 		{ { "brake" }, { EKeys::Gamepad_LeftTriggerAxis, 1 }, { EKeys::S } },
 		{ { "boost" }, { EKeys::Gamepad_FaceButton_Bottom }, { EKeys::LeftShift } },
@@ -45,6 +46,7 @@ bool FCabInputDefaultsTest::RunTest(const FString&)
 	for (const FCase& Case : Cases)
 	{
 		TestTrue(SlotText(Case.Slot) + TEXT(" is a slot"), Controls.Slots().Contains(Case.Slot));
+		TestEqual(SlotText(Case.Slot) + TEXT(" needs a gamepad button"), Controls.Slots(ECabDevice::Gamepad).Contains(Case.Slot), Case.Gamepad.IsValid());
 		TestTrue(SlotText(Case.Slot) + TEXT(" on a gamepad"), Controls.DefaultButton(ECabDevice::Gamepad, Case.Slot) == Case.Gamepad);
 		TestTrue(SlotText(Case.Slot) + TEXT(" on a keyboard"), Controls.DefaultButton(ECabDevice::Keyboard, Case.Slot) == Case.Keyboard);
 	}
@@ -61,7 +63,7 @@ bool FCabInputDefaultsTest::RunTest(const FString&)
 	{
 		if (Action.bCanToggle) { CanToggle.Add(Action.Id.ToString()); }
 	}
-	TestEqual(TEXT("Holds"), FString::Join(CanToggle, TEXT(" ")), FString(TEXT("accelerate brake drift go_dark look_behind")));
+	TestEqual(TEXT("Holds"), FString::Join(CanToggle, TEXT(" ")), FString(TEXT("free_look accelerate brake drift go_dark look_behind")));
 	return true;
 }
 
@@ -90,6 +92,7 @@ bool FCabInputBadControlsTest::RunTest(const FString&)
 		{ TEXT("Too few columns"), TEXT("boost,Boost\n"), TEXT("boost") },
 		{ TEXT("No name"), TEXT("boost,,Press,A,Press,Left Shift\n"), TEXT("boost") },
 		{ TEXT("The same action twice"), TEXT("boost,Boost,Press,A,Press,Left Shift\nboost,Boost,Press,A,Press,Left Shift\n"), TEXT("boost") },
+		{ TEXT("An action that a gamepad cannot do without"), TEXT("boost,Boost,None,,Press,Left Shift\n"), TEXT("boost") },
 		{ TEXT("Two presses on one button"), TEXT("boost,Boost,Press,B,Press,Left Shift\n"), TEXT("boost") },
 	};
 	for (const FCase& Case : Cases)
@@ -142,6 +145,7 @@ bool FCabInputTuningTest::RunTest(const FString&)
 		{ TEXT("hold_s"), TEXT("\"hold_s\": 0.3"), TEXT("\"hold_s\": 1000") }, // Nobody could go dark on a gamepad
 		{ TEXT("double_tap_s"), TEXT("\"double_tap_s\": 0.3"), TEXT("\"double_tap_s\": 1000") },
 		{ TEXT("mouse_push"), TEXT("\"mouse_push\": 60"), TEXT("\"mouse_push\": 100000") },
+		{ TEXT("mouse_speed"), TEXT("\"mouse_speed\": 1"), TEXT("\"mouse_speed\": 50") },
 	};
 	for (const auto& Change : TooMuch)
 	{

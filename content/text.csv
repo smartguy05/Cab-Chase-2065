@@ -560,6 +560,8 @@ set.remap_refused,Settings,text,That button can't be used for: {name}. Pick anot
 set.remap_no_swap,Settings,text,"That button already does this: {name}. They can't change places, so pick another one.",,1
 set.dead_zone,Settings,label,Ignore small stick movements,How far a stick moves before the cab answers. The dead zone,1
 set.invert,Settings,label,Turn climb and dive upside down,,1
+set.mouse_flies,Settings,label,Fly with the mouse,"Off: fly with keys only, and the mouse looks around",1
+set.mouse_speed,Settings,label,Mouse speed,,1
 set.toggle,Settings,label,Tap instead of hold,,1
 set.vibration,Settings,label,Controller rumble,,1
 set.preset,Settings,label,Overall quality,,1

@@ -47,6 +47,10 @@ namespace CabInputTest
 		T.DeadZoneStep = 0.01f;
 		T.SteerPower = 2.f;
 		T.MousePush = 60.f;
+		T.MouseSpeed = 1.f;
+		T.MouseSpeedLeast = 0.1f;
+		T.MouseSpeedMost = 3.f;
+		T.MouseSpeedStep = 0.1f;
 		return T;
 	}
 

@@ -1,0 +1,36 @@
+#pragma once
+
+#include "CabFlightModel.h"
+
+// Numbers for flying with the mouse, from flight.mouse in tuning.json.
+struct CABFLIGHT_API FCabPointNumbers
+{
+	double DegPerPixel = 0; // At the usual mouse speed
+	double SideDeg = 0;     // How far from the cab's nose you can point
+	double UpDeg = 0;       // How far up or down
+	double SettleS = 0;     // Shorter turns the cab harder over the last few degrees
+	double LookSideDeg = 0; // How far you can look around without turning
+	double LookUpDeg = 0;
+
+	static bool Read(const FCabContent& Content, FCabPointNumbers& Out, FString& OutProblem);
+};
+
+// Flying with the mouse: the player points, and the cab follows. Turns where one player points into the same stick that a
+// gamepad would push, so the cab is never faster with a mouse. Needs no world.
+// docs/gameplay/gameplay-systems.md, Flying with the mouse.
+struct CABFLIGHT_API FCabPointer
+{
+	double Heading = 0; // Where the player points. Degrees from east towards north
+	double Pitch = 0;   // Up is positive
+	FVector2D Around = FVector2D::ZeroVector; // Looking around without turning, in degrees. Left and up are positive
+	bool bClimbsByKey = false;
+
+	// Points straight ahead and level.
+	void Reset(const FCabFlightState& Cab);
+
+	// The mouse moved this many pixels, right and up positive. Gives how far the view turned, in degrees, left and up positive.
+	FVector2D Move(FVector2D Pixels, bool bLookAround, const FCabFlightState& Cab, const FCabPointNumbers& Point);
+
+	// Fills in the steering and climbing for one step. A key that is held flies the cab instead, and the pointer moves with it.
+	void Fly(FCabFlightInput& Input, bool bSteerKey, bool bClimbKey, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabPointNumbers& Point);
+};

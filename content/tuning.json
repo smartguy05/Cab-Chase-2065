@@ -77,6 +77,13 @@
     "rejoin_after_s": 2
    }
   },
+  "mouse": {
+   "deg_per_pixel": 0.12,
+   "side_deg": 60,
+   "up_deg": 45,
+   "settle_s": 0.2,
+   "look_up_deg": 30
+  },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15
  },
@@ -88,7 +95,11 @@
   "dead_zone_most": 0.5,
   "dead_zone_step": 0.01,
   "steer_power": 2,
-  "mouse_push": 60
+  "mouse_push": 60,
+  "mouse_speed": 1,
+  "mouse_speed_least": 0.1,
+  "mouse_speed_most": 3,
+  "mouse_speed_step": 0.1
  },
  "camera": {
   "back_m": 9,

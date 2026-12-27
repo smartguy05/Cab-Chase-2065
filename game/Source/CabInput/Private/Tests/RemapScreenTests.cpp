@@ -100,8 +100,8 @@ bool FCabInputScreenWalkTest::RunTest(const FString&)
 	FCabRemapScreen Screen(Controls, Settings, 0, ECabDevice::Keyboard);
 	Screen.Click(FindRow(Screen, ECabRemapRow::Button, { "horn" }));
 	TestTrue(TEXT("Mouse: listens"), Screen.State() == EState::Listening);
-	Tap(Screen, EKeys::RightMouseButton);
-	TestTrue(TEXT("Mouse: the horn is on the right button"), Settings.Player(0).Keyboard.Buttons.FindRef({ "horn" }) == FCabButton{ EKeys::RightMouseButton });
+	Tap(Screen, EKeys::MiddleMouseButton);
+	TestTrue(TEXT("Mouse: the horn is on the middle button"), Settings.Player(0).Keyboard.Buttons.FindRef({ "horn" }) == FCabButton{ EKeys::MiddleMouseButton });
 	Screen.Click(FindRow(Screen, ECabRemapRow::Reset));
 	Screen.Click(0);
 	TestTrue(TEXT("Mouse: reset"), Settings.Player(0).Keyboard == FCabLayout::Default(Controls, ECabDevice::Keyboard));
@@ -244,11 +244,27 @@ bool FCabInputScreenRowsTest::RunTest(const FString&)
 			Toggles += Row.Kind == ECabRemapRow::Toggle;
 			if (Row.Kind == ECabRemapRow::Button) { TestEqual(Row.Name, Row.Value, Controls.ButtonName(Controls.DefaultButton(Device, Row.Slot))); }
 		}
-		for (const FCabSlot& Slot : Controls.Slots()) { TestTrue(SlotText(Slot) + TEXT(" can be changed"), FindRow(Screen, ECabRemapRow::Button, Slot) != INDEX_NONE); }
-		TestEqual(TEXT("Every hold can be a toggle"), Toggles, 5);
+		for (const FCabSlot& Slot : Controls.Slots()) { TestEqual(SlotText(Slot) + TEXT(" can be changed if it has a button"), FindRow(Screen, ECabRemapRow::Button, Slot) != INDEX_NONE, Controls.Slots(Device).Contains(Slot)); }
+		TestEqual(TEXT("Every hold can be a toggle"), Toggles, Device == ECabDevice::Gamepad ? 5 : 6);
 		TestTrue(TEXT("Climbing can be inverted, reset and back are there"), FindRow(Screen, ECabRemapRow::Invert) != INDEX_NONE
 			&& FindRow(Screen, ECabRemapRow::Reset) != INDEX_NONE && FindRow(Screen, ECabRemapRow::Back) != INDEX_NONE);
 		TestEqual(TEXT("The dead zone is only for sticks"), FindRow(Screen, ECabRemapRow::DeadZone) != INDEX_NONE, Device == ECabDevice::Gamepad);
+		TestEqual(TEXT("Flying with the mouse is only for the mouse"), FindRow(Screen, ECabRemapRow::MouseFlies) != INDEX_NONE, Device == ECabDevice::Keyboard);
+		if (Device == ECabDevice::Keyboard)
+		{
+			const FCabLayout& Mine = Settings.Player(0).Keyboard;
+			TestTrue(TEXT("It starts with the mouse"), Mine.bMouseFlies);
+			WalkTo(Screen, ECabRemapRow::MouseFlies, {}, EKeys::Up, EKeys::Down);
+			Tap(Screen, EKeys::Enter);
+			TestFalse(TEXT("Keys only"), Mine.bMouseFlies);
+			WalkTo(Screen, ECabRemapRow::MouseSpeed, {}, EKeys::Up, EKeys::Down);
+			Tap(Screen, EKeys::Right);
+			TestEqual(TEXT("One step faster"), Screen.Rows()[Screen.Focus()].Value, FString(TEXT("110%")));
+			for (int32 i = 0; i < 100; ++i) { Tap(Screen, EKeys::Right); }
+			TestEqual(TEXT("The fastest"), Mine.MouseSpeed, Controls.Tuning().MouseSpeedMost);
+			for (int32 i = 0; i < 100; ++i) { Tap(Screen, EKeys::Left); }
+			TestEqual(TEXT("The slowest"), Mine.MouseSpeed, Controls.Tuning().MouseSpeedLeast);
+		}
 		if (Device == ECabDevice::Gamepad)
 		{
 			// Left and right change a number, and stop at its limits.

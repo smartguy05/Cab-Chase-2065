@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CabFlightModel.h"
+#include "CabPointing.h"
 #include "GameFramework/Pawn.h"
 #include "CabPawn.generated.h"
 
@@ -37,7 +37,10 @@ struct FCabCameraAim
 	double ViewDeg = 0;
 
 	// Where the camera wants to be. Look is the right stick, from -1 to 1 each way.
-	static FCabCameraAim For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, bool bBehind);
+	// With a pointer, it looks where the player points instead of ahead, and swings around the cab to keep it in view.
+	static FCabCameraAim For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, bool bBehind, const FCabPointer* Pointer = nullptr);
+	// Swings the camera around the cab at once, as the mouse does. Degrees, left and up positive.
+	void Swing(FVector2D Degrees);
 };
 
 // One player's cab. It flies by FCabFlightModel, in steps of the same length, and bumps into whatever blocks it.
@@ -58,6 +61,8 @@ public:
 	void ResetCrashes() { CrashCount = 0; }
 	// Moves the cab without flying there, as the debug menu does. Metres.
 	void PutAt(const FVector& Metres, double Heading);
+	// Where the player points with the mouse, as a place far ahead in the world. None if nothing should be shown.
+	TOptional<FVector> PointsAt() const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -87,8 +92,15 @@ private:
 	TSharedPtr<SWidget> Readout;
 	TWeakObjectPtr<ULocalPlayer> ReadoutFor;
 	FVector2D MouseLook = FVector2D::ZeroVector;
+	FCabPointNumbers PointNumbers;
+	FCabPointer Pointer;
+	bool bPointing = false;    // Flying with the mouse in this frame
+	bool bCanPoint = false;    // Its numbers were found
+	bool bSteerKey = false;
+	bool bClimbKey = false;
 
 	FCabFlightInput ReadInput();
+	void ReadPointer();
 	void FlyOneStep(const FCabFlightInput& Input);
 	void CheckTuck();
 	void CheckLedge();

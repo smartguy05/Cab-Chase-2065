@@ -22,7 +22,7 @@ bool FCabInputRemapAllTest::RunTest(const FString&)
 			{ EKeys::Gamepad_LeftX, -1 }, { EKeys::Gamepad_LeftX, 1 }, { EKeys::Gamepad_LeftY, -1 }, { EKeys::Gamepad_LeftY, 1 },
 			{ EKeys::Gamepad_RightX, -1 }, { EKeys::Gamepad_RightX, 1 }, { EKeys::Gamepad_RightY, -1 }, { EKeys::Gamepad_RightY, 1 } },
 		{ { EKeys::J }, { EKeys::Enter }, { EKeys::Up }, { EKeys::NumPadZero }, { EKeys::F5 }, { EKeys::RightControl },
-			{ EKeys::LeftMouseButton }, { EKeys::RightMouseButton }, { EKeys::MiddleMouseButton }, { EKeys::ThumbMouseButton }, { EKeys::MouseScrollUp }, { EKeys::MouseScrollDown } },
+			{ EKeys::LeftMouseButton }, { EKeys::MiddleMouseButton }, { EKeys::ThumbMouseButton }, { EKeys::ThumbMouseButton2 }, { EKeys::MouseScrollUp }, { EKeys::MouseScrollDown } },
 	};
 	int32 Tried = 0;
 	for (ECabDevice Device : BothDevices)
@@ -30,7 +30,7 @@ bool FCabInputRemapAllTest::RunTest(const FString&)
 		const FCabLayout Start = FCabLayout::Default(Controls, Device);
 		TestTrue(FString::Printf(TEXT("The defaults are sound on a %s"), DeviceName(Device)), Start.IsSound(Controls, Device));
 		TestEqual(TEXT("The dead zone starts at the number in the tuning"), Start.DeadZone, Controls.Tuning().DeadZone);
-		for (const FCabSlot& Slot : Controls.Slots())
+		for (const FCabSlot& Slot : Controls.Slots(Device))
 		{
 			for (const FCabButton& Button : Targets[(int32)Device])
 			{
@@ -44,7 +44,7 @@ bool FCabInputRemapAllTest::RunTest(const FString&)
 			}
 		}
 	}
-	TestEqual(TEXT("Everything was tried"), Tried, 26 * 24 + 26 * 12);
+	TestEqual(TEXT("Everything was tried"), Tried, 26 * 24 + 27 * 12);
 	return true;
 }
 
@@ -98,6 +98,7 @@ bool FCabInputRefusedTest::RunTest(const FString&)
 	struct FCase { const TCHAR* What; ECabDevice Device; FCabSlot Slot; FCabButton Button; FCabRemapCheck::EAnswer Answer; };
 	const FCase Cases[] = {
 		{ TEXT("Esc belongs to pause"), ECabDevice::Keyboard, { "boost" }, { EKeys::Escape }, FCabRemapCheck::Refused },
+		{ TEXT("Right click cannot change places with mouse movement"), ECabDevice::Keyboard, LookLeft, { EKeys::RightMouseButton }, FCabRemapCheck::Clash },
 		{ TEXT("Mouse movement cannot boost"), ECabDevice::Keyboard, { "boost" }, { EKeys::MouseX, 1 }, FCabRemapCheck::Refused },
 		{ TEXT("A key is not on a gamepad"), ECabDevice::Gamepad, { "boost" }, { EKeys::J }, FCabRemapCheck::Refused },
 		{ TEXT("A gamepad button is not on a keyboard"), ECabDevice::Keyboard, { "boost" }, { EKeys::Gamepad_FaceButton_Left }, FCabRemapCheck::Refused },
@@ -141,6 +142,8 @@ bool FCabInputSettingsTest::RunTest(const FString&)
 	Settings.Player(1).Gamepad.DeadZone = 0.03f;
 	CabRemap::Apply(Controls, ECabDevice::Keyboard, Settings.Player(1).Keyboard, Boost, { EKeys::ThumbMouseButton }, false);
 	Settings.Player(1).Keyboard.Toggled.Add("drift");
+	Settings.Player(1).Keyboard.bMouseFlies = false;
+	Settings.Player(1).Keyboard.MouseSpeed = 0.5f;
 	const FCabPlayerControls Changed = Settings.Player(1);
 	TestFalse(TEXT("The gamepad changed"), Changed.Gamepad == Gamepad);
 	TestFalse(TEXT("The keyboard changed"), Changed.Keyboard == Keyboard);
@@ -202,6 +205,8 @@ bool FCabInputDamagedTest::RunTest(const FString&)
 		{ TEXT("A dead zone below nought"), File(TEXT("0"), TEXT("\"dead_zone\":-0.1")) },
 		{ TEXT("A dead zone too big for any number"), File(TEXT("0"), TEXT("\"dead_zone\":1e999")) },
 		{ TEXT("A toggle that is a number"), File(TEXT("0"), TEXT("\"toggled\":[4]")) },
+		{ TEXT("A mouse that stands still"), File(TEXT("0"), TEXT("\"mouse_speed\":0")) },
+		{ TEXT("Neither on nor off"), File(TEXT("0"), TEXT("\"mouse_flies\":1")) },
 		{ TEXT("The wrong kind of answer"), File(TEXT("0"), TEXT("\"invert_climb\":\"maybe\"")) },
 	};
 	for (const FCase& Case : Cases)

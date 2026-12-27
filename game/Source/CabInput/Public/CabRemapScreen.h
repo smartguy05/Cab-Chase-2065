@@ -3,8 +3,9 @@
 #include "CabLayout.h"
 #include "Widgets/SCompoundWidget.h"
 
-// Rows appear in this order. Toggle, Invert and DeadZone rows are for the device being shown.
-enum class ECabRemapRow : uint8 { Device, Button, Toggle, Invert, DeadZone, Reset, Back };
+// Rows appear in this order. All but the first and last are for the device being shown:
+// the dead zone only for a gamepad, and the mouse only with the keyboard.
+enum class ECabRemapRow : uint8 { Device, Button, Toggle, Invert, DeadZone, MouseFlies, MouseSpeed, Reset, Back };
 
 struct FCabRemapRow
 {

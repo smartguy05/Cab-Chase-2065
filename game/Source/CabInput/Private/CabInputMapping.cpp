@@ -11,6 +11,12 @@ UInputMappingContext* CabInputMapping::Make(UObject* Outer, const FCabPlayerCont
 	{
 		for (const TPair<FCabSlot, FCabButton>& Pair : Choices.For(Device).Buttons) { Keys.Add(Pair.Value.Key); }
 	}
+	// The mouse flies whatever has been given to looking around
+	if (Choices.Keyboard.bMouseFlies)
+	{
+		Keys.Add(EKeys::MouseX);
+		Keys.Add(EKeys::MouseY);
+	}
 	UInputMappingContext* Context = NewObject<UInputMappingContext>(Outer);
 	for (const FKey& Key : Keys)
 	{

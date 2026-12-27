@@ -117,6 +117,8 @@ void FCabPlayerInput::Tick(float Seconds)
 {
 	const FCabInputTuning& Tuning = Controls->Tuning();
 	Seconds = FMath::IsFinite(Seconds) ? FMath::Max(0.f, Seconds) : 0.f;
+	const FCabLayout& WithMouse = Choices.Keyboard;
+	Moved = FVector2D(Reads.FindRef(EKeys::MouseX), Reads.FindRef(EKeys::MouseY) * (WithMouse.bInvertClimb ? -1.f : 1.f)) * WithMouse.MouseSpeed;
 	for (const FCabAction& Action : Controls->Actions())
 	{
 		FVector2D Pushed = FVector2D::ZeroVector, Keys = FVector2D::ZeroVector, Mouse = FVector2D::ZeroVector;
@@ -135,7 +137,7 @@ void FCabPlayerInput::Tick(float Seconds)
 				float Now = Amount(Device, *Button);
 				if (IsMouseMovement(Button->Key))
 				{
-					Mouse += Way * Now;
+					if (!Layout.bMouseFlies) { Mouse += Way * Now * Layout.MouseSpeed; }
 					continue;
 				}
 				// Esc pauses wherever pause has gone, so that the menu can always be reached
@@ -197,6 +199,7 @@ void FCabPlayerInput::ReleaseAll(bool bKeepToggles)
 {
 	Reads.Reset();
 	Eased = 0.;
+	Moved = FVector2D::ZeroVector;
 	for (TMap<FCabSlot, FHeld>& Device : Holds)
 	{
 		for (TPair<FCabSlot, FHeld>& Pair : Device)
@@ -230,6 +233,7 @@ FString CabPrompt::Action(const FCabControls& Controls, const FCabPlayerControls
 	const FCabAction* Found = Controls.Find(Action);
 	if (!Found) { return {}; }
 	const FCabLayout& Layout = Choices.For(Device);
+	if (!Layout.Buttons.Contains({ Action, Found->Parts[0] })) { return {}; } // Not needed on this device
 	const FString Or = TEXT(" ") + Controls.Word(TEXT("controls.or")) + TEXT(" ");
 	auto With = [&Controls](const TCHAR* Row, const FString& Buttons) { return Controls.Word(Row) + TEXT(" ") + Buttons; };
 

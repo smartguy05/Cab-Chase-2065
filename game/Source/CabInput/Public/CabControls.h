@@ -59,6 +59,10 @@ struct CABINPUT_API FCabInputTuning
 	float DeadZoneStep = 0.f;     // controls.dead_zone_step
 	float SteerPower = 0.f;       // controls.steer_power. Shapes the steering
 	float MousePush = 0.f;        // controls.mouse_push. Pixels, before the Remap screen takes it as an answer
+	float MouseSpeed = 0.f;       // controls.mouse_speed. What a new player starts with. 1 is as it comes
+	float MouseSpeedLeast = 0.f;  // controls.mouse_speed_least. The slowest and fastest a player can choose
+	float MouseSpeedMost = 0.f;   // controls.mouse_speed_most
+	float MouseSpeedStep = 0.f;   // controls.mouse_speed_step
 
 	// False if a number is missing, not a number, or cannot work. OutProblem then names it.
 	static bool Read(const FString& TuningJson, FCabInputTuning& Out, FString& OutProblem);
@@ -68,7 +72,7 @@ struct FCabAction
 {
 	FName Id;
 	FString Name;
-	FString GamepadHow; // As written in controls.csv: Press, Hold, Tap, Push or Move
+	FString GamepadHow; // As written in controls.csv: Press, Hold, Tap, Push or Move. None if a gamepad does not need it
 	FString KeyboardHow;
 	TArray<ECabPart> Parts; // In the order Left, Right, Up, Down, or only Whole
 	bool bCanToggle = false; // KeyboardHow is Hold. So not the roof light, which is a switch already
@@ -88,6 +92,8 @@ public:
 
 	// Every slot, in the order of the file.
 	TArray<FCabSlot> Slots() const;
+	// Those that need a button on this device. Looking without turning is only for the mouse.
+	TArray<FCabSlot> Slots(ECabDevice Device) const;
 	FCabButton DefaultButton(ECabDevice Device, const FCabSlot& Slot) const;
 
 	// True only for a tap and a hold that share a button in controls.csv, such as headlights and go dark on a gamepad.

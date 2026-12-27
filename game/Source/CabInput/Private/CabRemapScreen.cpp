@@ -42,13 +42,13 @@ TArray<FCabRemapRow> FCabRemapScreen::Rows() const
 
 	TArray<FCabRemapRow> Made;
 	Made.Add({ ECabRemapRow::Device, {}, Word(TEXT("set.remap_device")), Word(Shown == ECabDevice::Gamepad ? TEXT("set.remap_gamepad") : TEXT("set.remap_keyboard")) });
-	for (const FCabSlot& Slot : Controls->Slots())
+	for (const FCabSlot& Slot : Controls->Slots(Shown))
 	{
 		Made.Add({ ECabRemapRow::Button, Slot, Controls->SlotName(Slot), Controls->ButtonName(Layout.Buttons.FindRef(Slot)) });
 	}
 	for (const FCabAction& Action : Controls->Actions())
 	{
-		if (Action.bCanToggle)
+		if (Action.bCanToggle && Layout.Buttons.Contains({ Action.Id }))
 		{
 			Made.Add({ ECabRemapRow::Toggle, { Action.Id }, WithName(*Controls, TEXT("set.remap_toggle"), Action.Name), OnOrOff(Layout.Toggled.Contains(Action.Id)) });
 		}
@@ -57,6 +57,11 @@ TArray<FCabRemapRow> FCabRemapScreen::Rows() const
 	if (Shown == ECabDevice::Gamepad)
 	{
 		Made.Add({ ECabRemapRow::DeadZone, {}, Word(TEXT("set.dead_zone")), FString::Printf(TEXT("%d%%"), FMath::RoundToInt(Layout.DeadZone * 100.f)) });
+	}
+	else
+	{
+		Made.Add({ ECabRemapRow::MouseFlies, {}, Word(TEXT("set.mouse_flies")), OnOrOff(Layout.bMouseFlies) });
+		Made.Add({ ECabRemapRow::MouseSpeed, {}, Word(TEXT("set.mouse_speed")), FString::Printf(TEXT("%d%%"), FMath::RoundToInt(Layout.MouseSpeed * 100.f)) });
 	}
 	Made.Add({ ECabRemapRow::Reset, {}, Word(TEXT("set.reset")), {} });
 	Made.Add({ ECabRemapRow::Back, {}, Word(TEXT("common.back")), {} });
@@ -262,6 +267,13 @@ void FCabRemapScreen::Step(int32 Index, int32 Way, bool bRepeat)
 		if (Layout.DeadZone != Before) { Changed(); }
 		return;
 	}
+	if (Kind == ECabRemapRow::MouseSpeed)
+	{
+		const float Before = Layout.MouseSpeed;
+		Layout.MouseSpeed = FMath::Clamp((FMath::RoundToInt(Before / Tuning.MouseSpeedStep) + Way) * Tuning.MouseSpeedStep, Tuning.MouseSpeedLeast, Tuning.MouseSpeedMost);
+		if (Layout.MouseSpeed != Before) { Changed(); }
+		return;
+	}
 	if (bRepeat) { return; } // Held down, a switch would flicker
 	if (Kind == ECabRemapRow::Device)
 	{
@@ -276,6 +288,11 @@ void FCabRemapScreen::Step(int32 Index, int32 Way, bool bRepeat)
 	else if (Kind == ECabRemapRow::Invert)
 	{
 		Layout.bInvertClimb = !Layout.bInvertClimb;
+		Changed();
+	}
+	else if (Kind == ECabRemapRow::MouseFlies)
+	{
+		Layout.bMouseFlies = !Layout.bMouseFlies;
 		Changed();
 	}
 }

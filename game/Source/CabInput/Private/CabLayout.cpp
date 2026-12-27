@@ -40,7 +40,7 @@ namespace
 	bool FillGaps(const FCabControls& Controls, ECabDevice Device, FCabLayout& Layout)
 	{
 		TArray<FCabSlot> Missing;
-		for (const FCabSlot& Slot : Controls.Slots())
+		for (const FCabSlot& Slot : Controls.Slots(Device))
 		{
 			const FCabButton Usual = Controls.DefaultButton(Device, Slot);
 			if (Layout.Buttons.Contains(Slot)) { continue; }
@@ -48,7 +48,7 @@ namespace
 			else { Layout.Buttons.Add(Slot, Usual); }
 		}
 		TArray<FCabButton> Spare;
-		for (const FCabSlot& Slot : Controls.Slots()) { Spare.Add(Controls.DefaultButton(Device, Slot)); }
+		for (const FCabSlot& Slot : Controls.Slots(Device)) { Spare.Add(Controls.DefaultButton(Device, Slot)); }
 		for (TCHAR Letter = TEXT('A'); Device == ECabDevice::Keyboard && Letter <= TEXT('Z'); ++Letter) { Spare.Add({ FKey(*FString::Chr(Letter)) }); }
 		for (const FCabSlot& Slot : Missing)
 		{
@@ -69,7 +69,7 @@ namespace
 			const TSharedPtr<FJsonObject>* Given = nullptr;
 			if (!Buttons->TryGetObject(Given)) { return false; }
 			TMap<FCabSlot, FCabButton> Chosen;
-			for (const FCabSlot& Slot : Controls.Slots())
+			for (const FCabSlot& Slot : Controls.Slots(Device))
 			{
 				const TSharedPtr<FJsonValue> Value = (*Given)->TryGetField(SlotField(Slot));
 				if (!Value) { continue; }
@@ -110,6 +110,17 @@ namespace
 			if (!(Out.DeadZone >= 0.f && Out.DeadZone < 1.f)) { return false; }
 			Out.DeadZone = FMath::Min(Out.DeadZone, Controls.Tuning().DeadZoneMost);
 		}
+		if (const TSharedPtr<FJsonValue> Flies = From.TryGetField(TEXT("mouse_flies")))
+		{
+			if (Flies->Type != EJson::Boolean) { return false; }
+			Out.bMouseFlies = Flies->AsBool();
+		}
+		if (const TSharedPtr<FJsonValue> Speed = From.TryGetField(TEXT("mouse_speed")))
+		{
+			Out.MouseSpeed = Speed->Type == EJson::Number ? (float)Speed->AsNumber() : -1.f;
+			if (!FMath::IsFinite(Out.MouseSpeed) || Out.MouseSpeed <= 0.f) { return false; }
+			Out.MouseSpeed = FMath::Clamp(Out.MouseSpeed, Controls.Tuning().MouseSpeedLeast, Controls.Tuning().MouseSpeedMost);
+		}
 		return Out.IsSound(Controls, Device);
 	}
 
@@ -123,6 +134,11 @@ namespace
 		Made->SetArrayField(TEXT("toggled"), Toggled);
 		Made->SetBoolField(TEXT("invert_climb"), Layout.bInvertClimb);
 		if (Device == ECabDevice::Gamepad) { Made->SetNumberField(TEXT("dead_zone"), Layout.DeadZone); }
+		else
+		{
+			Made->SetBoolField(TEXT("mouse_flies"), Layout.bMouseFlies);
+			Made->SetNumberField(TEXT("mouse_speed"), Layout.MouseSpeed);
+		}
 		return Made;
 	}
 
@@ -132,20 +148,21 @@ namespace
 bool FCabLayout::operator==(const FCabLayout& Other) const
 {
 	return Buttons.OrderIndependentCompareEqual(Other.Buttons) && Toggled.Num() == Other.Toggled.Num() && Toggled.Includes(Other.Toggled)
-		&& bInvertClimb == Other.bInvertClimb && DeadZone == Other.DeadZone;
+		&& bInvertClimb == Other.bInvertClimb && DeadZone == Other.DeadZone && bMouseFlies == Other.bMouseFlies && MouseSpeed == Other.MouseSpeed;
 }
 
 FCabLayout FCabLayout::Default(const FCabControls& Controls, ECabDevice Device)
 {
 	FCabLayout Layout;
-	for (const FCabSlot& Slot : Controls.Slots()) { Layout.Buttons.Add(Slot, Controls.DefaultButton(Device, Slot)); }
+	for (const FCabSlot& Slot : Controls.Slots(Device)) { Layout.Buttons.Add(Slot, Controls.DefaultButton(Device, Slot)); }
 	Layout.DeadZone = Controls.Tuning().DeadZone;
+	Layout.MouseSpeed = Controls.Tuning().MouseSpeed;
 	return Layout;
 }
 
 bool FCabLayout::IsSound(const FCabControls& Controls, ECabDevice Device) const
 {
-	const TArray<FCabSlot> Slots = Controls.Slots();
+	const TArray<FCabSlot> Slots = Controls.Slots(Device);
 	return Buttons.Num() == Slots.Num() && Algo::AllOf(Slots, [&](const FCabSlot& Slot)
 	{
 		const FCabButton* Button = Buttons.Find(Slot);
