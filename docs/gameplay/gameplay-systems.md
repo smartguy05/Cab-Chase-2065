@@ -33,7 +33,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 
 ### Flying with the mouse
 
-Agreed on 27 December 2026 (D103). First draft. The developer flew it once and liked it. Steep dives and Space alone came after that flight, and are not tested in play. **You point, and the cab follows.**
+Agreed on 27 December 2026 (D103). The developer flew it on 27 December 2026, steep dives and Space alone too, and liked it. **You point, and the cab follows.**
 
 - **Moving the mouse** turns the view. The cab turns, climbs or dives until it faces the way you point, then flies straight.
 - **It is no faster than a stick.** The cab turns, climbs and dives at its usual speeds, however fast the mouse moves. The mouse is only more exact.

@@ -40,7 +40,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Codex, in step 2.2:** the test in `CommandTests.cpp` still says north is not decided. Make it check the direction too.
 - [ ] **You, in step 2.2:** fly the five [flight tests](../gameplay/flight-feel.md#testing-it) in the grey Noodle Heights, as in [flying it](../../game/README.md#flying-it). *Done when all five pass. If number 5 fails, stop and fix it.*
 - [x] **Codex, in step 2.2:** [flying with the mouse](../gameplay/gameplay-systems.md#flying-with-the-mouse). Change `controls.csv` in the same commit, because the game reads its buttons from there.
-- [ ] **You, in step 2.2:** fly with the mouse and say how quickly the cab should follow it, and whether the mouse speed is right. *Done when it feels natural.*
+- [x] **You, in step 2.2:** fly with the mouse and say how quickly the cab should follow it, and whether the mouse speed is right. *Done when it feels natural.*
 - [ ] **Codex:** the [prompts](../gameplay/screens.md#prompts) that teach the controls. The first flight here showed they are needed: nothing on the screen said how to go down. With the mouse flying, "steer", "climb" and "look around" must name the mouse and right click, where `controls.csv` gives only the keys.
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
 - [ ] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
