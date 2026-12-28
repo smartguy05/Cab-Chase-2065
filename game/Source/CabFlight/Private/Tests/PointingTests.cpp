@@ -218,4 +218,23 @@ bool FCabPointLookTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer on the first try with a gamepad: the view sprang back to the middle with the stick. Now it stays, as with the mouse.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabStickPointsTest, "CabChase.CabFlight.Pointing.TheRightStickStaysWhereYouLeaveIt", Flags)
+bool FCabStickPointsTest::RunTest(const FString&)
+{
+	FMouseFlight Cab;
+	if (!Cab.Begin(*this, 30)) { return false; }
+	const double Before = Cab.Cab->State.Nose, Frame = 1.0 / 60;
+	for (double T = 0; T < 0.25; T += Frame) { Cab.Mouse.Move(Cab.P.Pixels(FVector2D(-1, 0), Frame), false, Cab.Cab->State, Cab.P); }
+	const double Pointed = CabFlight::TurnBetween(Before, Cab.Mouse.Heading);
+	TestTrue("Left moves the mark left", Pointed > 20 && Pointed < 60);
+	Cab.Mouse.Move(Cab.P.Pixels(FVector2D::ZeroVector, Frame), false, Cab.Cab->State, Cab.P);
+	TestEqual("Letting go leaves it there", CabFlight::TurnBetween(Before, Cab.Mouse.Heading), Pointed, 0.001);
+	Cab.Fly(4);
+	TestEqual("and the cab turns to it", CabFlight::TurnBetween(Before, Cab.Cab->State.Nose), Pointed, 2.0);
+	TestTrue("A small push is gentler than its share", Cab.P.Pixels(FVector2D(0.5, 0), 1).X < Cab.P.Pixels(FVector2D(1, 0), 1).X * 0.45);
+	TestTrue("Up is up", Cab.P.Pixels(FVector2D(0, 1), 1).Y > 0);
+	return true;
+}
+
 #endif

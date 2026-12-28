@@ -6,6 +6,7 @@ namespace
 {
 	const FName Steer = "steer";
 	const FName Climb = "climb";
+	const FName Look = "look";
 	const FName Pause = "pause";
 	const ECabDevice Devices[] = { ECabDevice::Gamepad, ECabDevice::Keyboard };
 
@@ -133,7 +134,9 @@ void FCabPlayerInput::Tick(float Seconds)
 				const FCabLayout& Layout = Choices.For(Device);
 				const FCabButton* Button = Layout.Buttons.Find(Slot);
 				if (!Button) { continue; }
-				Way = Direction(Part) * (Action.Id == Climb && Layout.bInvertClimb ? -1. : 1.);
+				// The right stick flies the cab too, so upside down is for both sticks. The mouse has its own, above
+				const bool bFlies = Action.Id == Climb || (Action.Id == Look && Device == ECabDevice::Gamepad);
+				Way = Direction(Part) * (bFlies && Layout.bInvertClimb ? -1. : 1.);
 				float Now = Amount(Device, *Button);
 				if (IsMouseMovement(Button->Key))
 				{

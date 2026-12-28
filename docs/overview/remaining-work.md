@@ -44,8 +44,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** the [prompts](../gameplay/screens.md#prompts) that teach the controls. The first flight here showed they are needed: nothing on the screen said how to go down. With the mouse flying, "steer", "climb" and "look around" must name the mouse and right click, where `controls.csv` gives only the keys.
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
 - [x] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
+- [ ] **You, in step 2.2:** fly with the [gamepad](../gameplay/gameplay-systems.md#flying-with-a-gamepad) again, now that the right stick points. *Done when it feels as natural as the mouse.*
+- [ ] **Codex:** a button for looking around without turning on a gamepad, and real smoke and sound for the explosion.
 - [ ] **You, in step 2.4:** set the GPS from the [debug menu](../../game/README.md#debug-menu), follow it, then ignore it. *Done when you were rerouted, the traffic feels alive and not in the way, and lane assist helps instead of annoying.*
-- [ ] **You, in step 2.5:** set Heat to 45 in the [debug menu](../../game/README.md#debug-menu), then get away. *Done when you can say why they chased you and how you escaped, and the police feel dangerous but fair.*
+- [ ] **You, in step 2.5:** choose Start a chase in the [debug menu](../../game/README.md#debug-menu), then get away. *Done when you can say why they chased you and how you escaped, and the police feel dangerous but fair.*
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
 - [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, drones, gates, junction signs, lying signs and sounds.
 - [ ] **Codex:** a script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, on this computer and on the Steam Deck. `tools/films/lanes.txt` shows the average, but from the editor.

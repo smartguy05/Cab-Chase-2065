@@ -201,6 +201,10 @@ Directs the units, one decision every second:
 
 First drafts, not tested by playing. The numbers are under `traffic` and `gps` in `content/tuning.json`.
 
+- **Until there are jobs,** the GPS is on from the start and leads from one stop, about 700 metres away, to the next. D-pad up or G switches it off and on, and it keeps the destination. Stops ahead of you come first.
+- **You start in a lane,** facing along it, because the first thing the developer saw was a blank tower with the route behind it.
+- **When you are more than 12 metres off the route,** shorter pieces lead from the cab back to it.
+- **What the GPS says** is shown at the top of the screen on a dark plate. Below, it was lost against the cab.
 - **How much traffic:** half of what the two-second gaps allow, up to the numbers in the [traffic table](#traffic). Drivers differ by up to 8% in speed.
 - **Which vehicles** fly in each layer is the `mix` block. The Highline cars fill the Halo and Glassline, and the buses, vans and refuse trucks the Middles and Shade. Other cabs are all Hackneys for now.
 - **Keeping right:** each way uses its own half of the lane, a quarter of the width from the middle.

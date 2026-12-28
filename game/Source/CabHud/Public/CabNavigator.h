@@ -37,6 +37,11 @@ public:
 	const TOptional<FCabWarning>& Warning() const { return Danger; }
 	// A place of content/map/places.json. False if there is none by that ID.
 	bool GoTo(const FString& PlaceId);
+	// Off keeps the destination for when it is on again.
+	void SwitchOff(bool bNow);
+	bool IsOff() const { return bOff; }
+	// Sends the player from one stop nearby to the next, as long as nothing else does.
+	bool bTours = false;
 	// What the voice would say now, as words. Empty most of the time.
 	const FString& Subtitle() const { return Words; }
 	const UCabCity* City() const;
@@ -55,12 +60,18 @@ private:
 	double CrashKmh = 0;
 	FString Words;
 	double WordsS = 0;
+	FString Goal;
+	bool bOff = false;
+	bool bThere = false;
+	double NextStopS = 0;
+	TArray<FString> Toured;
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> Ribbon;
 	TSharedPtr<SWidget> Shown;
 	TWeakObjectPtr<ULocalPlayer> ShownFor;
 
 	void Say(const FCabGuideLine& Line);
+	void NextStop();
 	void LookAhead();
 	void DrawRibbon();
 	void ShowScreen();

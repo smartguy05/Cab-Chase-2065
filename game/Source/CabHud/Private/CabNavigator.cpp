@@ -2,6 +2,7 @@
 
 #include "CabCity.h"
 #include "CabContent.h"
+#include "CabInputGame.h"
 #include "CabNavigatorScreen.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
@@ -23,6 +24,13 @@ namespace
 	constexpr double RibbonFromM = 14;
 	constexpr double RibbonToM = 260;
 	constexpr double BeamM = 60;
+	constexpr double TourM = 700;      // About how far the next stop is
+	constexpr double TourLeastM = 450;
+	constexpr double TourRestS = 5;
+	constexpr int32 TourRemembers = 6;
+	constexpr double BehindCostsM = 800; // A stop straight behind counts as this much too far
+	constexpr double LeadFromM = 12;     // Further than this from the route, a line leads there
+	constexpr double LeadAheadM = 40;
 }
 
 UCabNavigator::UCabNavigator()
@@ -102,7 +110,48 @@ bool UCabNavigator::GoTo(const FString& PlaceId)
 	const TOptional<double> X = Place->Number(TEXT("x")), Y = Place->Number(TEXT("y")), Floor = Place->Number(TEXT("floor"));
 	if (!X || !Y || !Floor) { return false; }
 	Way->GoTo(FVector(*X, *Y, *Floor * CabUnits::FloorM), Place->Text(TEXT("name")));
+	Goal = PlaceId;
+	bThere = false;
+	bOff = false;
+	NextStopS = 0;
+	UE_LOG(LogCabHud, Log, TEXT("GPS: to %s"), *PlaceId);
 	return true;
+}
+
+void UCabNavigator::SwitchOff(bool bNow)
+{
+	if (!Way || bNow == bOff) { return; }
+	UE_LOG(LogCabHud, Log, TEXT("GPS: %s"), bNow ? TEXT("off") : TEXT("on"));
+	if (!bNow && !Goal.IsEmpty()) { GoTo(Goal); }
+	bOff = bNow;
+	if (bOff) { Way->Stop(); }
+	Words.Reset();
+}
+
+void UCabNavigator::NextStop()
+{
+	const FCabFlightState& State = Cab()->Flight()->State;
+	const FString Here = City()->Network().LayerAt(State.Place.Z);
+	FString Best;
+	double BestOff = 1e9;
+	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/places/places")))
+	{
+		const FString Kind = One->Text(TEXT("kind"));
+		if ((Kind != TEXT("stop") && Kind != TEXT("passenger_stop")) || Toured.Contains(One->Id)) { continue; }
+		const TOptional<double> X = One->Number(TEXT("x")), Y = One->Number(TEXT("y")), Floor = One->Number(TEXT("floor"));
+		if (!X || !Y || !Floor) { continue; }
+		const FVector Place(*X, *Y, *Floor * CabUnits::FloorM);
+		const double Away = FVector::Dist(Place, State.Place), Turn = FMath::DegreesToRadians(State.Nose);
+		const double Behind = (1 - FVector2D::DotProduct(FVector2D(Place - State.Place).GetSafeNormal(), FVector2D(FMath::Cos(Turn), FMath::Sin(Turn)))) / 2;
+		const double Off = FMath::Abs(Away - TourM) + Behind * BehindCostsM;
+		if (Away < TourLeastM || Off >= BestOff || City()->Network().LayerAt(Place.Z) != Here) { continue; }
+		Best = One->Id;
+		BestOff = Off;
+	}
+	NextStopS = TourRestS; // Nothing near? Then look again later
+	if (Best.IsEmpty() || !GoTo(Best)) { return; }
+	Toured.Add(Best);
+	if (Toured.Num() > TourRemembers) { Toured.RemoveAt(0); }
 }
 
 void UCabNavigator::Say(const FCabGuideLine& Line)
@@ -157,11 +206,22 @@ void UCabNavigator::DrawRibbon()
 			{
 				FVector Along;
 				const FVector Middle = Route.Path.At(At, &Along);
-				Piece(Middle + CabLane::Right(Along) * 3 - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * 0.55, 0.22, 0.06));
+				Piece(Middle + CabLane::Right(Along) * 3 - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * 0.6, 0.8, 0.08));
 			}
 		}
-		// A thin beam marks the place itself from far away
-		Piece(Way->TargetPlace(), FVector::UpVector, FVector(BeamM, 0.25, 0.25));
+		if (Route.IsSet() && Way->State() == ECabGuideState::OnRoute)
+		{
+			// From the cab to the route, when it is not on it
+			const FVector From = Cab()->Flight()->State.Place - FVector(0, 0, 2.2), To = Route.Path.At(Way->AlongM() + LeadAheadM) - FVector(0, 0, 2.2);
+			double Along = 0;
+			const double Far = FVector::Dist(From, To);
+			if (Route.Path.Nearest(Cab()->Flight()->State.Place, Along) > LeadFromM && Far < RibbonToM)
+			{
+				for (double At = RibbonEveryM; At < Far; At += RibbonEveryM) { Piece(FMath::Lerp(From, To, At / Far), (To - From) / Far, FVector(RibbonEveryM * 0.3, 0.8, 0.08)); }
+			}
+		}
+		// A beam marks the place itself from far away
+		Piece(Way->TargetPlace(), FVector::UpVector, FVector(BeamM, 0.8, 0.8));
 	}
 	const int32 Have = Ribbon->GetInstanceCount();
 	if (Have != Pieces.Num())
@@ -180,6 +240,15 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 	if (!Pawn || !Pawn->Flight() || !Here || !Here->IsOpen() || !Way) { return; }
 	ShowScreen();
 	const FCabFlightState& State = Pawn->Flight()->State;
+	if (const ACabPlayerController* Player = Cast<ACabPlayerController>(Pawn->GetController()))
+	{
+		for (const FCabInputEvent& Event : Player->CabEvents()) { if (Event.bStarted && Event.Action == "gps") { SwitchOff(!bOff); } }
+	}
+	if (bTours && !bOff)
+	{
+		NextStopS -= DeltaSeconds;
+		if (NextStopS <= 0 && (!Way->HasTarget() || bThere)) { NextStop(); }
+	}
 	TArray<FCabGuideLine> Lines;
 	Way->Update(Here->Network(), State.Place, State.Travel, FMath::Abs(State.Speed), DeltaSeconds, Lines);
 	WordsS -= DeltaSeconds;
@@ -188,6 +257,11 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 	{
 		UE_LOG(LogCabHud, Log, TEXT("GPS: %s %d %d"), *One.Say.ToString(), One.Floor, One.Metres);
 		Say(One);
+		if (One.Say == "arrived")
+		{
+			bThere = true;
+			NextStopS = TourRestS;
+		}
 	}
 	LookAhead();
 	DrawRibbon();

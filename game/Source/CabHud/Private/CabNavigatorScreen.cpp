@@ -7,6 +7,7 @@
 #include "CabTrafficActors.h"
 #include "CabUnits.h"
 #include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SLeafWidget.h"
@@ -222,7 +223,13 @@ TSharedRef<SWidget> CabNavigatorScreen::Make(const UCabNavigator* For)
 	};
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
 		+ SOverlay::Slot()[SNew(SCabWarningMark, For)]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 90.f)[Text(20, [](const UCabNavigator& Me, const FCabContent&) { return Me.Subtitle(); })]
+		// Above the cab, never over it, and on a dark plate so that it can be read against the sky
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 70.f, 0.f, 0.f)
+		[
+			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("GenericWhiteBox")).BorderBackgroundColor(Back).Padding(FMargin(20.f, 8.f))
+			.Visibility_Lambda([Weak] { return Weak.IsValid() && !Weak->Subtitle().IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[Text(24, [](const UCabNavigator& Me, const FCabContent&) { return Me.Subtitle(); })]
+		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(32.f)
 		[
 			SNew(SVerticalBox)
@@ -231,6 +238,7 @@ TSharedRef<SWidget> CabNavigatorScreen::Make(const UCabNavigator* For)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Text(16, [](const UCabNavigator& Me, const FCabContent& Content)
 			{
 				const FCabGuide& Guide = *Me.Guide();
+				if (Me.IsOff()) { return Content.Text(TEXT("flight.gps_off")).Get(FString()); }
 				if (!Guide.HasTarget()) { return FString(); }
 				if (Guide.State() == ECabGuideState::NoRoadData) { return Content.Text(TEXT("flight.no_road_data")).Get(FString()); }
 				const bool bRoute = Guide.State() == ECabGuideState::OnRoute && Guide.Route().IsSet();

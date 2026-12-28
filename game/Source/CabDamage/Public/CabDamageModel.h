@@ -36,7 +36,9 @@ struct CABDAMAGE_API FCabDamageNumbers
 	double ScrapePerS = 0;
 	double ScrapeFromKmh = 0;   // Slower than this along a wall does nothing
 	double Taken = 1;           // Toughness and difficulty together
-	double WreckedS = 0;        // How long a wreck is looked at before the cab is put back
+	double WreckedS = 0;        // How long the explosion is looked at before the cab is put back
+	double BackS = 0;           // It comes back where it was this long before
+	double BackRoomM = 0;       // with this much room on every side
 	TArray<FCabDamageStage> Stages; // From the best health down
 	TArray<FShape> Shapes;
 

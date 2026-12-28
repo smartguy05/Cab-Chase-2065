@@ -87,6 +87,12 @@
    "settle_s": 0.2,
    "look_up_deg": 30
   },
+  "stick": {
+   "side_deg_per_s": 150,
+   "up_deg_per_s": 90,
+   "power": 1.6,
+   "takes_over": 0.2
+  },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15,
   "crash": {
@@ -220,7 +226,9 @@
     45
    ]
   },
-  "wrecked_s": 3
+  "wrecked_s": 3,
+  "back_s": 1,
+  "back_room_m": 2
  },
  "heat": {
   "witness_m": 300,

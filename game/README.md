@@ -170,6 +170,8 @@ Only in builds for testing, never in Shipping. Each player has their own, in the
 
 The first row chooses which player the commands act on. Left and right change a value, and go faster if you hold them. The first stick you press still sounds the horn or looks behind. If you give F1 to an action, it still opens the menu.
 
+- **Running one:** Enter or A opens a line that has values. Change them, then press it again. A line without values runs at once.
+- **Start a chase** puts a patrol right behind the cab at 50 Heat.
 - **Commands that say "not built yet"** do nothing. They wait for their system.
 - **To add a command,** write it in `UCabDebugHost::Initialize`, in `Source/CabDebug/Private/CabDebugGame.cpp`, with `Registry->Add`. Use the ID that is already in the list, such as `set_heat`. Its words go in `content/text.csv`, as `debug.set_heat`. Add your module to `CabDebug.Build.cs`, never the other way round, because Shipping builds do not have CabDebug.
 - **Read the data again** does not change the buttons, or the numbers in the `controls` block. They change when the game starts again. Neither does the order of packs.
@@ -191,6 +193,7 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 | `fly accelerate=1 steer=-0.5` | Flies like this until the next `fly`. Also `climb`, `brake`, `boost`, `drop`, `drift` and `dark` |
 | `place X Y Z HEADING` | Puts the cab there, stopped. Metres |
 | `run hurt_cab left 30` | Any command of the menu, with its values |
+| `hold Gamepad_RightX 0.5` | Holds a stick or trigger of the player's own gamepad there, until the next `hold` of it |
 | `shot NAME` | Keeps a picture |
 | `quit` | Closes the game |
 

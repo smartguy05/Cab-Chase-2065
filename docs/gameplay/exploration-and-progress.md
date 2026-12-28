@@ -54,7 +54,7 @@ Switch off the roof light and you are off duty. No fare, no timer, the whole cit
 - Available from the end of mission 1, any time you are not on a job, in every layer you have opened. See [opening the layers](../world/city.md#opening-the-layers).
 - **A story mission never starts by itself.** It waits on the job board until you take it, so there is free flight between every two missions, for as long as you like. No mission may run straight into the next.
 - **Heat works as normal.** Fly badly in view of the police and they chase you. ID is hidden, because there is nobody in the back.
-- Being caught costs a fine. Being wrecked puts you back at the garage with a repair bill.
+- Being caught costs a fine. If the cab is wrecked it explodes, and you are [back where you were](flight-feel.md#filled-in-while-building-step-23) with a repair bill.
 - Set your own markers, and the GPS will guide you to them.
 - Switch the light on to go back to work from wherever you are.
 

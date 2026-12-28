@@ -1,0 +1,15 @@
+# The GPS is on from the start. Then a chase from one line of the debug menu, while the cab flies on.
+place -560 -480 1610 60
+fly accelerate=0.6
+wait 5
+shot chase_1
+run start_chase
+wait 2
+shot chase_2
+run show_police_sight
+wait 5
+shot chase_3
+run show_police_sight
+wait 8
+shot chase_4
+quit

@@ -37,6 +37,8 @@ public:
 	FCabActionState Get(FName Action) const;
 	// Whether the mouse points the way now: this player chose it, and used the keyboard or mouse last.
 	bool MouseFlies() const { return Choices.Keyboard.bMouseFlies && Last == ECabDevice::Keyboard; }
+	// Whether this player flies by pointing: with that mouse, or with the right stick.
+	bool Points() const { return MouseFlies() || Last == ECabDevice::Gamepad; }
 	// How far the mouse moved in this Tick, in pixels at this player's speed. Right and up are positive, or down if inverted.
 	FVector2D MouseMoved() const { return Moved; }
 	// Since the last call, in order.

@@ -75,6 +75,8 @@ bool FCabDamageNumbers::Read(const FCabContent& Content, FStringView CabId, FStr
 	T.ScrapePerS = Number(TEXT("damage.scrape_per_s"));
 	T.ScrapeFromKmh = T.Bands.Num() ? T.Bands[0].ToKmh : 0;
 	T.WreckedS = Number(TEXT("damage.wrecked_s"));
+	T.BackS = Number(TEXT("damage.back_s"));
+	T.BackRoomM = Number(TEXT("damage.back_room_m"));
 	T.Taken = FMath::Max(0.0, Number(TEXT("flight.damage_multiplier.base")) + Number(TEXT("flight.damage_multiplier.per_toughness")) * Cab->Toughness)
 		* Number(FString::Printf(TEXT("difficulty.%s.damage"), *FString(Difficulty)));
 	for (const TSharedPtr<FJsonObject>& One : Objects(TEXT("damage.stages")))

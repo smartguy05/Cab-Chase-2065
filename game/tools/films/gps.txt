@@ -1,0 +1,12 @@
+# From the start of the game, along the way the GPS shows.
+fly accelerate=0.3
+wait 2
+shot gps_1
+wait 3
+shot gps_2
+run hurt_cab front 100
+wait 0.1
+shot gps_3
+wait 0.3
+shot gps_4
+quit

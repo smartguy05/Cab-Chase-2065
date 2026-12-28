@@ -31,6 +31,8 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabDebug, Log, All);
 
+namespace { constexpr double ChaseHeat = 50; } // Level 2, where a chase starts
+
 // ---- Drawing. Plain: the list on the left, and the last answer on the right. It never takes the focus or a click
 
 class SCabDebugScreen : public SCompoundWidget
@@ -78,6 +80,7 @@ private:
 		FString Out = Registry->Word(TEXT("debug.title")) + TEXT("\n") + FString::Join(Registry->Run(TEXT("show_frame_time"), INDEX_NONE, {}).Lines, TEXT("\n")) + TEXT("\n");
 		const TArray<FCabDebugRow> Rows = Menu->Rows();
 		for (int32 i = 0; i < Rows.Num(); ++i) { Out += (i == Menu->Selected() ? TEXT("\n> ") : TEXT("\n    ")) + Rows[i].Text; }
+		Out += TEXT("\n\n") + Registry->Word(TEXT("debug.help"));
 		return Out;
 	}
 	FString Answer() const { return Menu->LastResult() ? FString::Join(Menu->LastResult()->Lines, TEXT("\n")) : FString(); }
@@ -323,6 +326,30 @@ void UCabDebugHost::AddFlightCommands()
 		Wanted->TipOff();
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
+	Add("start_chase", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		UCabWanted* Wanted = UCabWanted::Of(Pawn);
+		UCabLaw* Law = UCabLaw::Of(Pawn);
+		if (!Wanted || !Wanted->Heat() || !Law || !Law->Model()) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Wanted->Heat()->SetHeat(FMath::Max(Wanted->Heat()->Heat(), ChaseHeat));
+		Wanted->TipOff();
+		// A patrol right behind the cab that sees it already. Otherwise the police take their time, and the chase may end before they come
+		const FCabFlightState& State = Pawn->Flight()->State;
+		const double Turn = FMath::DegreesToRadians(State.Nose);
+		const FVector Ahead(FMath::Cos(Turn), FMath::Sin(Turn), 0);
+		for (const double Metres : { 60.0, 40.0, 25.0 })
+		{
+			for (const double Up : { 0.0, 12.0, -12.0 })
+			{
+				const FVector Place = State.Place - Ahead * Metres + FVector(0, 0, Up);
+				if (!Law->Clear(State.Place, Place)) { continue; }
+				Law->Model()->Put(ECabUnit::Wrench, Place, State.Nose, ECabDuty::Chase, (int32)Wanted->GetUniqueID());
+				return { EOut::Done, { Word(TEXT("debug.done")) } };
+			}
+		}
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
 	Add("set_id", { Level }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
 	{
 		UCabWanted* Wanted = UCabWanted::Of(CabOf(Player));
@@ -447,6 +474,14 @@ void UCabDebugHost::RunScript(double Seconds)
 	ACabPawn* Pawn = Local && Local->PlayerController ? Cast<ACabPawn>(Local->PlayerController->GetPawn()) : nullptr;
 	if (!Pawn || !Pawn->Flight() || Lines.IsEmpty()) { return; }
 	WaitS -= Seconds;
+	if (UGameViewportClient* View = Held.Num() ? GetGameInstance()->GetGameViewportClient() : nullptr)
+	{
+		const FInputDeviceId Pad = IPlatformInputDeviceMapper::Get().GetPrimaryInputDeviceForUser(Local->GetPlatformUserId());
+		for (const TPair<FKey, float>& One : Held)
+		{
+			View->InputAxis(FInputKeyEventArgs(View->Viewport, Pad, One.Key, One.Value, (float)Seconds, 1, 0));
+		}
+	}
 	while (WaitS <= 0 && !Lines.IsEmpty())
 	{
 		const FString Line = Lines[0].TrimStartAndEnd();
@@ -482,6 +517,14 @@ void UCabDebugHost::RunScript(double Seconds)
 				else { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: nothing is called %s"), *Name); }
 			}
 			Pawn->Script = In;
+		}
+		else if (Words[0] == TEXT("hold") && Words.Num() == 3)
+		{
+			// As if the player's own gamepad did it, so that the sticks can be tested too
+			Pawn->Script.Reset();
+			const FKey Key(*Words[1]);
+			if (!Key.IsValid() || !Key.IsGamepadKey() || !Key.IsAnalog()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: a gamepad has no stick or trigger called %s"), *Words[1]); }
+			else { Held.Add(Key, FCString::Atof(*Words[2])); }
 		}
 		else if (Words[0] == TEXT("run") && Words.Num() >= 2)
 		{

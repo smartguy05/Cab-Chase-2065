@@ -1,5 +1,6 @@
 #include "CabPawn.h"
 
+#include "CabBlast.h"
 #include "CabContent.h"
 #include "CabInputGame.h"
 #include "CabObstacle.h"
@@ -35,7 +36,9 @@ namespace
 	constexpr double MouseLookBackS = 0.6;
 	constexpr double LookPitchDeg = 30;
 	constexpr double SteepestViewDeg = 85; // Past straight down the view would be upside down
-	constexpr double WreckSinks = -0.2; // Of a full dive
+	constexpr double TrailEveryS = 0.2;
+	constexpr int32 TrailMost = 60;
+	constexpr double WreckViewBackM = 7; // The camera moves back from an explosion
 	constexpr double BoostGlow = 3;
 	constexpr double BrakeGlow = 3;
 	constexpr double SignFlickersBelow = 75; // gameplay-systems.md, Visible damage
@@ -142,6 +145,8 @@ ACabPawn::ACabPawn()
 	Camera->SetupAttachment(Box);
 	Camera->SetUsingAbsoluteLocation(true);
 	Camera->SetUsingAbsoluteRotation(true);
+	Blast = CreateDefaultSubobject<UCabBlast>(TEXT("Blast"));
+	Blast->SetupAttachment(Box);
 }
 
 void ACabPawn::BeginPlay()
@@ -166,7 +171,7 @@ void ACabPawn::BeginPlay()
 	if (!FCabCameraNumbers::Read(*FCabContent::Current(), CameraNumbers, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The camera cannot follow: %s"), *Problem); }
 	NearMissGivesS = FCabContent::Current()->Tuning(TEXT("flight.boost.near_miss_gives_s")).Get(0);
 	bCanPoint = FCabPointNumbers::Read(*FCabContent::Current(), PointNumbers, Problem);
-	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly with the mouse: %s"), *Problem); }
+	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly by pointing: %s"), *Problem); }
 	if (!UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
 }
 
@@ -291,6 +296,65 @@ void ACabPawn::PutAt(const FVector& Metres, double Heading)
 	Model->State.BoostLeftS = Model->Numbers().BoostSeconds;
 	Pointer.Reset(Model->State);
 	bAimed = false;
+	Trail.Reset();
+	TrailS = 0;
+}
+
+// The cab is gone, and its pieces fly. Nothing bumps into it until it is back.
+void ACabPawn::Explode()
+{
+	bExploded = true;
+	UE_LOG(LogCabFlight, Log, TEXT("The cab exploded"));
+	if (Blast) { Blast->Start(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity()); }
+	Look->SetVisibility(false, true);
+	Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Model->State.Speed = Model->State.Rise = 0;
+	Model->State.CrushS = Model->State.Crush = 0;
+	Model->State.bBoosting = Model->State.bDropping = Model->State.bCatching = false;
+}
+
+void ACabPawn::Unexplode()
+{
+	bExploded = false;
+	Look->SetVisibility(true, true);
+	// Only one of the two shows the cab
+	Body->SetVisibility(!bHasModel);
+	Nose->SetVisibility(!bHasModel);
+	Box->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+}
+
+bool ACabPawn::PutBack()
+{
+	if (!Model || !Hurt) { return false; }
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabPutBack), false, this);
+	const FVector Room = (Model->Numbers().SizeM / 2 + FVector(Hurt->Numbers().BackRoomM)) * CabUnits::CmPerM;
+	auto IsFree = [&](const FTrail& One)
+	{
+		return !GetWorld()->OverlapBlockingTestByChannel(CabUnits::ToUnreal(One.Place), FRotator(0, ToUnrealYaw(One.Heading), 0).Quaternion(), ECC_Pawn, FCollisionShape::MakeBox(Room), Params);
+	};
+	// The newest place from before it all went wrong. Something may be in the way there now, so then an older one
+	const FTrail* Best = nullptr;
+	for (int32 i = Trail.Num() - 1; i >= 0 && !Best; --i)
+	{
+		if (Trail.Last().At - Trail[i].At >= Hurt->Numbers().BackS && IsFree(Trail[i])) { Best = &Trail[i]; }
+	}
+	for (int32 i = 0; i < Trail.Num() && !Best; ++i) { if (IsFree(Trail[i])) { Best = &Trail[i]; } }
+	if (!Best) { return false; }
+	const FTrail Where = *Best;
+	PutAt(Where.Place, Where.Heading);
+	Hurt->RepairTo(100);
+	return true;
+}
+
+// Remembers where the cab was, to put it back there after an explosion.
+void ACabPawn::Remember(double Seconds)
+{
+	TrailClockS += Seconds;
+	TrailS -= Seconds;
+	if (TrailS > 0) { return; }
+	TrailS = TrailEveryS;
+	if (Trail.Num() >= TrailMost) { Trail.RemoveAt(0); }
+	Trail.Add({ Model->State.Place, Model->State.Nose, TrailClockS });
 }
 
 void ACabPawn::PossessedBy(AController* NewController)
@@ -331,18 +395,27 @@ FCabFlightInput ACabPawn::ReadInput()
 }
 
 // Where the player points in this frame. Every step then flies towards it.
-void ACabPawn::ReadPointer()
+void ACabPawn::ReadPointer(double Seconds)
 {
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
 	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
 	const bool bBefore = bPointing;
-	bPointing = bCanPoint && Cab && Cab->MouseFlies() && !Script;
+	bPointing = bCanPoint && Cab && Cab->Points() && !Script;
 	if (!bPointing || !bBefore) { Pointer.Reset(Model->State); }
 	if (!bPointing) { return; }
 	bSteerKey = Cab->Get("steer").bActive;
 	bClimbKey = Cab->Get("climb").bActive;
-	bMouseStill = Cab->MouseMoved().IsNearlyZero();
-	const FVector2D Turned = Pointer.Move(Cab->MouseMoved(), Cab->Get("free_look").bActive, Model->State, PointNumbers);
+	FVector2D Moved = Cab->MouseMoved();
+	if (Cab->LastDevice() == ECabDevice::Gamepad)
+	{
+		// The right stick moves the pointer, which stays where it is left. The left stick flies the cab itself, like keys,
+		// but only the way it is clearly pushed: a thumb never goes quite straight
+		bSteerKey = FMath::Abs(Cab->Get("steer").Push.X) > PointNumbers.StickTakesOver;
+		bClimbKey = FMath::Abs(Cab->Get("climb").Push.Y) > PointNumbers.StickTakesOver;
+		Moved += PointNumbers.Pixels(Cab->Get("look").Push, Seconds);
+	}
+	bMouseStill = Moved.IsNearlyZero();
+	const FVector2D Turned = Pointer.Move(Moved, Cab->Get("free_look").bActive, Model->State, PointNumbers);
 	// The view goes with the hand at once. Only the cab takes its time
 	if (bAimed && !Cab->Get("look_behind").bActive) { Aimed.Swing(Turned); }
 }
@@ -352,19 +425,25 @@ void ACabPawn::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!Model) { return; }
 	FCabFlightInput In = ReadInput();
-	ReadPointer();
+	ReadPointer(DeltaSeconds);
 	if (Hurt->IsWrecked())
 	{
-		// Nobody flies a wreck. It slows down and sinks
-		In = FCabFlightInput();
-		In.Brake = Model->State.Speed > 0.01 ? 1 : 0;
-		In.Climb = WreckSinks;
 		bPointing = bBoostWaiting = false;
+		if (!bExploded) { Explode(); }
 		const bool bWasOver = WreckedForS >= Hurt->Numbers().WreckedS;
 		WreckedForS += DeltaSeconds;
 		if (!bWasOver && WreckedForS >= Hurt->Numbers().WreckedS) { OnWreckOver.Broadcast(this); }
+		if (Hurt->IsWrecked())
+		{
+			// The camera stays and draws back a little
+			const double Away = WreckViewBackM * CabUnits::CmPerM * DeltaSeconds * FMath::Exp(-2 * WreckedForS) * 2;
+			Camera->AddWorldOffset(-Camera->GetForwardVector() * Away);
+			return;
+		}
 	}
-	else { WreckedForS = 0; }
+	WreckedForS = 0;
+	if (bExploded) { Unexplode(); }
+	Remember(DeltaSeconds);
 	bDark = In.bDark;
 	bBraking = In.Brake > 0;
 	In.PullDegS = Hurt->Pull();
@@ -509,9 +588,9 @@ void ACabPawn::Show(float DeltaSeconds)
 		FVector2D& Held = MouseLook;
 		if (bPointing)
 		{
-			// Keys can still look around, if this player gave them to it
+			// Keys can still look around, if this player gave them to it. The right stick has moved the pointer already
 			Held = FVector2D::ZeroVector;
-			LookAt = Moved;
+			LookAt = Cab->LastDevice() == ECabDevice::Keyboard ? Moved : FVector2D::ZeroVector;
 		}
 		else if (Cab->LastDevice() == ECabDevice::Keyboard)
 		{

@@ -782,6 +782,8 @@ key.NumPadNine,Buttons,label,Number pad 9,,1
 debug.teleport,Debug menu,label,Teleport,Only in builds for testing,1
 debug.set_heat,Debug menu,label,Set Heat,,1
 debug.set_id,Debug menu,label,Set ID,,1
+debug.start_chase,Debug menu,label,Start a chase,With a patrol right behind you,1
+debug.help,Debug menu,text,"Enter or A opens a line and runs it. If it has values, change them with left and right, then press Enter or A again.",,1
 debug.show_routes,Debug menu,label,Show routes,,1
 debug.show_police_sight,Debug menu,label,Show what police see,,1
 debug.set_time,Debug menu,label,Change the time,,1

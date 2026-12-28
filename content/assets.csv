@@ -26,12 +26,12 @@ accessory_under-parts,"Kickstart coil, quick-charge cell and shock cradle",model
 accessory_wall-clamp,Wall clamp,model,Accessories,2.D,can wait,1,accessory:wall_clamp,Side of the cab. Rank 9,Folding claw,Blender,Own work,to make
 accessory_echo-second,Echo map and second wind,model,Accessories,2.D,can wait,2,accessory:echo_map accessory:second_wind,Ranks 13 and 17,Small box and small bottle. Few people get this far in Act 1,Blender,Own work,to make
 accessory_lift-stabiliser,Lift stabiliser,model,Accessories,2.D,can wait,1,accessory:lift_stabiliser,Needs Lowtide reputation,"Lowtide gives no jobs in Act 1, so this is not needed yet",Blender,Own work,to make
-police_wrench,Wrench patrol skiff,model,Police,2.D,must,1,police:wrench,From Heat level 1. All four missions,"Stubby and square, with a scanner arm. 2.4 × 2 × 5.2 m. Easy to know by its outline",Blender,Own work,to make
-police_snake,Snake interceptor,model,Police,2.D,must,1,police:snake,From Heat level 3. Missions 3 and 4,"Long, low and thin. 2.2 × 1.7 × 6 m",Blender,Own work,to make
-police_drip,Drip drone,model,Police,2.D,must,1,police:drip,From Heat level 3,"Round, one eye, hangs like a drop. 0.8 × 0.5 × 0.8 m",Blender,Own work,to make
-police_damage,Police damage,model,Police,2.D,must,3,,Crashes and rams,One dented version of each,Blender,Own work,to make
+police_wrench,Wrench patrol skiff,model,Police,2.D,must,1,police:wrench,From Heat level 1. All four missions,"Stubby and square, with a scanner arm. 2.4 × 2 × 5.2 m. Easy to know by its outline",Blender,Own work,started
+police_snake,Snake interceptor,model,Police,2.D,must,1,police:snake,From Heat level 3. Missions 3 and 4,"Long, low and thin. 2.2 × 1.7 × 6 m",Blender,Own work,started
+police_drip,Drip drone,model,Police,2.D,must,1,police:drip,From Heat level 3,"Round, one eye, hangs like a drop. 0.8 × 0.5 × 0.8 m",Blender,Own work,started
+police_damage,Police damage,model,Police,2.D,must,3,,Crashes and rams,One dented version of each,Blender,Own work,started
 police_searchlight,Searchlight and beam,model,Police,2.D,must,1,police:searchlight,"All units, at night and in smog","Lamp that turns, with a beam you can see from far away. 20 degrees wide",Blender,Own work,to make
-police_loudhailer,Loudhailer,model,Police,2.D,must,1,,"Mission 4, when Varga speaks",Fitted to one Wrench,Blender,Own work,to make
+police_loudhailer,Loudhailer,model,Police,2.D,must,1,,"Mission 4, when Varga speaks",Fitted to one Wrench,Blender,Own work,started
 police_heavy,Stopper and Plunger,model,Police,2.D,can wait,2,police:stopper police:plunger,Heat levels 4 and 5,Wait for milestone 3,Blender,Own work,to make
 street_camera,Street camera,model,Police,2.D,must,1,kind:camera,27 places,Turns to look. A light shows when it has seen you,Blender,Own work,to make
 street_scanner-gate,Scanner gate,model,Police,2.D,must,1,kind:scanner_gate,13 gates in the three layers,"A frame across a lane, with a sheet of light. Calm, warning and alarm looks",Blender,Own work,to make

@@ -6,6 +6,7 @@
 #include "CabPawn.generated.h"
 
 class UBoxComponent;
+class UCabBlast;
 class UCameraComponent;
 class UStaticMeshComponent;
 class USkeletalMeshComponent;
@@ -78,7 +79,7 @@ public:
 	const FCabDamageModel* Damage() const { return Hurt.Get(); }
 	// For tests, the debug menu and whatever repairs or hurts the cab. Its looks follow in the next frame.
 	FCabDamageModel* Damage() { return Hurt.Get(); }
-	// A wreck has been looked at long enough. Whoever runs the game puts the cab back.
+	// The explosion has been looked at long enough. Whoever runs the game puts the cab back.
 	FCabPawnEvent OnWreckOver;
 	// Crashes only, not scrapes.
 	FCabPawnHitEvent OnCrash;
@@ -88,7 +89,7 @@ public:
 	// Changes what the player asks for in each step, as lane assist does. Pointer is null unless they fly with the mouse.
 	// Gives whether it holds the cab
 	TFunction<bool(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&, FCabPointer* Pointer, bool bMouseStill)> Assist;
-	bool FliesWithMouse() const { return bPointing; }
+	bool FliesByPointing() const { return bPointing; }
 	bool IsDark() const { return bDark; }
 	// Seconds since something last hurt it, for the damage outline.
 	double SinceHurt() const { return SinceHurtS; }
@@ -100,7 +101,9 @@ public:
 	void ResetCrashes() { CrashCount = 0; }
 	// Moves the cab without flying there, as the debug menu does. Metres.
 	void PutAt(const FVector& Metres, double Heading);
-	// Where the player points with the mouse, as a place far ahead in the world. None if nothing should be shown.
+	// Repaired, stopped, and where it was shortly before it exploded. False if something is in the way everywhere.
+	bool PutBack();
+	// Where the player points with the mouse or right stick, as a place far ahead in the world. None if nothing should be shown.
 	TOptional<FVector> PointsAt() const;
 
 protected:
@@ -125,6 +128,8 @@ private:
 	TObjectPtr<UStaticMeshComponent> Sign;
 	UPROPERTY()
 	TObjectPtr<UCameraComponent> Camera;
+	UPROPERTY()
+	TObjectPtr<UCabBlast> Blast;
 
 	// Everything on the cab that glows, to brighten or go dark
 	struct FGlow { TWeakObjectPtr<UMaterialInstanceDynamic> Paint; FName Slot; float Power = 1; };
@@ -139,6 +144,11 @@ private:
 	double ShownHealth = -1;
 	double SinceHurtS = 1e6;
 	double WreckedForS = 0;
+	bool bExploded = false;
+	struct FTrail { FVector Place; double Heading = 0; double At = 0; };
+	TArray<FTrail> Trail; // Where it was in the last seconds, oldest first
+	double TrailS = 0;
+	double TrailClockS = 0;
 	FCabCameraNumbers CameraNumbers;
 	FCabCameraAim Aimed;
 	bool bAimed = false;
@@ -153,13 +163,16 @@ private:
 	FVector2D MouseLook = FVector2D::ZeroVector;
 	FCabPointNumbers PointNumbers;
 	FCabPointer Pointer;
-	bool bPointing = false;    // Flying with the mouse in this frame
+	bool bPointing = false;    // Flying with the mouse or the right stick in this frame
 	bool bCanPoint = false;    // Its numbers were found
 	bool bSteerKey = false;
 	bool bClimbKey = false;
 
 	FCabFlightInput ReadInput();
-	void ReadPointer();
+	void ReadPointer(double Seconds);
+	void Explode();
+	void Unexplode();
+	void Remember(double Seconds);
 	void FlyOneStep(const FCabFlightInput& Input);
 	void CheckTuck();
 	void CheckLedge();

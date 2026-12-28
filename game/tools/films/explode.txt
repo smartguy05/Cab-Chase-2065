@@ -1,0 +1,19 @@
+# The cab explodes in flight and comes back where it was.
+place -560 -480 1610 60
+fly accelerate=0.5
+wait 4
+shot boom_0
+run show_flight
+run hurt_cab front 100
+wait 0.05
+shot boom_1
+wait 0.05
+shot boom_2
+wait 0.2
+shot boom_3
+wait 0.7
+shot boom_4
+wait 2.2
+shot boom_5
+run show_flight
+quit

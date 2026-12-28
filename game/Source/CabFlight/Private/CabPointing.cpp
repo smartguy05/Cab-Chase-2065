@@ -19,6 +19,10 @@ bool FCabPointNumbers::Read(const FCabContent& Content, FCabPointNumbers& Out, F
 	T.SettleS = N(TEXT("flight.mouse.settle_s"), 5);
 	T.LookSideDeg = N(TEXT("camera.look_deg"), 180);
 	T.LookUpDeg = N(TEXT("flight.mouse.look_up_deg"), 80);
+	T.StickSideDegS = N(TEXT("flight.stick.side_deg_per_s"), 720);
+	T.StickUpDegS = N(TEXT("flight.stick.up_deg_per_s"), 720);
+	T.StickPower = N(TEXT("flight.stick.power"), 4);
+	T.StickTakesOver = N(TEXT("flight.stick.takes_over"), 0.9);
 	if (T.DownDeg < T.UpDeg) { Bad.Add(TEXT("flight.mouse.down_deg (below up_deg)")); }
 	if (!Bad.IsEmpty())
 	{
@@ -27,6 +31,12 @@ bool FCabPointNumbers::Read(const FCabContent& Content, FCabPointNumbers& Out, F
 	}
 	Out = T;
 	return true;
+}
+
+FVector2D FCabPointNumbers::Pixels(FVector2D Stick, double Seconds) const
+{
+	auto Shape = [this](double Push) { return FMath::Sign(Push) * FMath::Pow(FMath::Min(1.0, FMath::Abs(Push)), StickPower); };
+	return FVector2D(Shape(Stick.X) * StickSideDegS, Shape(Stick.Y) * StickUpDegS) * Seconds / DegPerPixel;
 }
 
 void FCabPointer::Reset(const FCabFlightState& Cab)

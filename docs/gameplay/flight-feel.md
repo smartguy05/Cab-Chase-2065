@@ -197,7 +197,7 @@ The doc left these open, so the game uses first drafts. All are in `content/tuni
 - **Climbing and diving** reach their full speed in about a quarter of a second.
 - **A crash** is a hit that counts as damage: over 20 degrees, and 30 km/h or more into the surface. The cab crumples first and bounces after, because the developer found a bounce alone too springy: it presses into what it hit for 0.15 seconds, up to 30% shorter in hits of 150 km/h or more, then comes off at 10% of the speed it went in with, 11 km/h at most, and springs back into shape in about a third of a second. The [damage](gameplay-systems.md#visible-damage) stays. Traffic crumples in the same way, keeps 40% of it, and is thrown with 30% of the speed that hit it. Not tested yet. A scrape costs 10% of speed a second.
 - **Tuck** looks half a second ahead, and rolls in 0.3 seconds. It needs something on both sides, so a cab beside a single wall stays flat.
-- **The camera** tilts up to 10 degrees towards a climb or dive, and 35 degrees down in a hard drop. The right stick turns it up to 120 degrees. It catches up with the cab in about 0.15 seconds.
+- **The camera** tilts up to 10 degrees towards a climb or dive, and 35 degrees down in a hard drop. It catches up with the cab in about 0.15 seconds.
 - **With the [mouse](gameplay-systems.md#flying-with-the-mouse)** the camera swings around the cab with your hand, at once, so the cab keeps its place on the screen. It does not tilt by itself, except when you climb with a key.
 
 ## Filled in while building step 2.3
@@ -209,7 +209,7 @@ First drafts, not tested by playing. The numbers are under `damage` in `content/
 - **One crash** is every hit within half a second of the first, and costs as much as the hardest of them. A cab wedged between two walls used to pay for each rattle. Hits on different things in that time are still [offences](systems-reference.md#heat-and-id-details) of their own.
 - **A scrape** costs health only above 30 km/h. Toughness lowers it like any other damage.
 - **Below 25% health** the cab turns by 2 degrees a second towards its worse side, once it is moving.
-- **A wreck** brakes and sinks with its lights out for 3 seconds. It should then be [back at the garage](exploration-and-progress.md). Until there is a garage, it returns to the start of the grey district, repaired for free.
+- **A wreck explodes.** The developer found sinking with its lights out dull. After 3 seconds the cab is back where it was a second before the explosion, stopped and whole. If something is in the way there now, it takes the nearest older place with 2 metres of room, and the start of the district if there is none. The police forget it. The repair is free until there are marks. The fire and pieces are stand-ins, without smoke or sound.
 - **Difficulty** is always standard until the settings screen has a choice.
 
 Smoke, sparks, flames and the sounds of damage are not built. The lights are: thrusters brighten in a boost, tail lights when braking, all go out when you go dark, and a bent roof sign flickers.

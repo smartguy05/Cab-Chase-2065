@@ -111,6 +111,22 @@ bool FCabPawnDamageTest::RunTest(const FString&)
 		TestEqual("A wreck is put back once", Over, 1);
 		TestTrue("and does not fly on", FMath::Abs(Wreck.Cab->Flight()->State.Speed) < 1);
 	}
+	{
+		// The developer: explode, then reappear where you were before it
+		FWallWorld Again(100 / 3.6, 0);
+		Again.Cab->OnWreckOver.AddLambda([this](ACabPawn* Cab) { TestTrue("There is room to come back", Cab->PutBack()); });
+		Again.Fly(1.2);
+		const FVector There = Again.Where();
+		Again.Cab->Damage()->Take(100, ECabArea::Front);
+		Again.Fly(2);
+		TestTrue("It is still gone after 2 seconds", Again.Cab->Damage()->IsWrecked());
+		TestTrue("and has not floated away", FVector::Dist(Again.Where(), There) < 1);
+		Again.Fly(1.5);
+		TestEqual("Whole again", Again.Cab->Damage()->Health(), 100.0);
+		TestTrue("a second before where it exploded", Again.Where().X < There.X - 5 && Again.Where().X > There.X - 40);
+		TestTrue("at the same height", FMath::Abs(Again.Where().Z - There.Z) < 2);
+		TestTrue("and stopped", FMath::Abs(Again.Cab->Flight()->State.Speed) < 1);
+	}
 	return true;
 }
 

@@ -8,9 +8,9 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 
 | Action | Gamepad | Keyboard and mouse |
 |---|---|---|
-| Steer | Left stick, left and right | Mouse, or A and D |
-| Climb and dive | Left stick, up and down | Mouse, or Space and Left Ctrl |
-| Look around | Right stick | Hold right click and move the mouse |
+| Steer | Right stick, or left stick left and right | Mouse, or A and D |
+| Climb and dive | Right stick, or left stick up and down | Mouse, or Space and Left Ctrl |
+| Look around | Not on a gamepad yet | Hold right click and move the mouse |
 | Accelerate / brake (full brake hovers) | Right / left trigger | W / S |
 | Boost, 3 seconds from a full tank | A | Left Shift |
 | Hard drop, the signature escape move | B | F |
@@ -46,8 +46,19 @@ Agreed on 27 December 2026 (D103). The developer flew it on 27 December 2026, st
 - **Drift and hard drop** work as they do now. In a hard drop, the mouse only steers left and right, and the cab comes out of it level.
 - **Settings,** for each player: fly with the mouse or with keys only, mouse speed, and up and down swapped. It starts with the mouse. With keys only, the mouse looks around, as it did before. Mouse speed goes from 10% to 300%. "Upside down" is one switch for the mouse and the keys.
 - **Numbers** are in `content/tuning.json`, under `flight.mouse` and `controls`. The mouse turns the view 0.12 degrees for each pixel. The cab turns fully until about a fifth of a second before it faces your way, then eases in.
-- **Gamepads do not change.** Touching one switches to it at once, and moving the mouse switches back.
+- **Touching a gamepad** switches to it at once, and moving the mouse switches back.
 - **In split screen** one player at most has the mouse.
+
+### Flying with a gamepad
+
+First draft of 28 December 2026, not flown yet. On the first try the right stick only looked around and sprang back, which made a gamepad unusable next to the mouse.
+
+- **The right stick points,** just like the mouse. The mark stays where you leave it when the stick goes back to the middle, and the cab flies there. The same limits hold: 60 degrees to the side, 45 up and 80 down.
+- **The left stick flies the cab itself,** like the keys: left and right to steer, up and down to lift or sink. It takes over once pushed 20% that way, and the mark moves with the cab.
+- **The triggers** accelerate and brake.
+- **Upside down** is one switch for both sticks.
+- **Looking around without turning** has no button left on a gamepad. Pressing the right stick still looks behind.
+- **Numbers** are under `flight.stick` in `content/tuning.json`: at a full push the mark moves 150 degrees a second to the side and 90 up or down, and a half push gives a third of that.
 
 ### Changing the buttons
 

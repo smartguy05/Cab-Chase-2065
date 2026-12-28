@@ -290,6 +290,8 @@ void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
 	const UCabCity* City = UCabCity::Of(this);
 	if (!Pawn || !Pawn->Flight() || !Hunted || !City || !Law()) { return; }
 	ShowScreen();
+	// Nobody catches a cab that has just exploded
+	if (Pawn->Damage() && Pawn->Damage()->IsWrecked()) { return; }
 	DarkS = Pawn->IsDark() ? DarkS + Seconds : 0;
 	if (bCaught)
 	{
