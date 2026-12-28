@@ -1,0 +1,356 @@
+#include "CabWanted.h"
+
+#include "CabCity.h"
+#include "CabContent.h"
+#include "CabLaneAssist.h"
+#include "CabLaw.h"
+#include "CabTrafficActors.h"
+#include "CabUnits.h"
+#include "CabWantedScreen.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogCabWanted, Log, All);
+
+bool FCabWantedNumbers::Read(const FCabContent& Content, FCabWantedNumbers& Out, FString& OutProblem)
+{
+	FCabWantedNumbers T;
+	TArray<FString> Missing;
+	auto G = [&](const TCHAR* Path)
+	{
+		const TOptional<double> Found = Content.Tuning(Path);
+		if (!Found) { Missing.Add(Path); }
+		return Found.Get(0);
+	};
+	T.SpeedingFrom = G(TEXT("heat.noticed.speeding_from_x"));
+	T.OffLaneM = G(TEXT("heat.noticed.off_lane_beyond_m"));
+	T.OffLaneS = G(TEXT("heat.noticed.off_lane_s"));
+	T.AgainstS = G(TEXT("heat.noticed.against_after_s"));
+	T.InLaneMs = G(TEXT("heat.noticed.in_lane_from_kmh")) / 3.6;
+	T.HideM = G(TEXT("escape.places.within_m"));
+	T.HideMs = G(TEXT("escape.places.below_kmh")) / 3.6;
+	T.HaulerM = G(TEXT("escape.places.hauler_below_m"));
+	T.SteamM = G(TEXT("escape.places.steam_m"));
+	T.FoundM = G(TEXT("escape.places.found_m"));
+	T.CrowdM = G(TEXT("escape.crowd.within_m"));
+	T.CrowdMs = G(TEXT("escape.crowd.arrive_below_kmh")) / 3.6;
+	T.CrowdScatterS = G(TEXT("escape.crowd.scatters_for_s"));
+	T.SteamHealthPerS = -G(TEXT("escape.steam_vent.health_per_s"));
+	T.SteamLeast = G(TEXT("escape.steam_vent.min_health"));
+	T.CaughtS = G(TEXT("escape.caught_s"));
+	T.SmogM = G(TEXT("senses.limits_m.smog"));
+	if (!Missing.IsEmpty())
+	{
+		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
+		return false;
+	}
+	Out = T;
+	return true;
+}
+
+void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumbers& Numbers, const FVector& Place, const FVector& Velocity, double Seconds)
+{
+	bSpeeding = bAgainst = bLeft = false;
+	const FCabLaneSpot Spot = Network.NearestOfficial(Place, 120);
+	const double Fast = Velocity.Size();
+	if (!Spot.IsSet())
+	{
+		AgainstS = 0;
+		OffS += Seconds;
+	}
+	else
+	{
+		const FCabRouteLine& Line = Network.Lines()[Spot.Line];
+		FVector Way;
+		const FVector Middle = Line.Path.At(Spot.AlongM, &Way);
+		const double Along = Fast > 0.1 ? FVector::DotProduct(Velocity / Fast, Way) : 0;
+		if (Spot.AwayM <= Line.WidthM / 2)
+		{
+			OffS = 0;
+			bWasIn |= Fast > Numbers.InLaneMs && FMath::Abs(Along) > 0.7;
+			// Only whoever flies along a lane can speed in it or be on its wrong side. Crossing one is nothing
+			bSpeeding = Line.SpeedMs > 0 && FMath::Abs(Along) > 0.7 && Fast > Line.SpeedMs * Numbers.SpeedingFrom;
+			const double Side = FVector::DotProduct(Place - Middle, CabLane::Right(Way));
+			const bool bWrong = Fast > Numbers.InLaneMs && (Line.bOneWay ? Along < -0.7 : (Along > 0.7 && Side < -1) || (Along < -0.7 && Side > 1));
+			AgainstS = bWrong ? AgainstS + Seconds : 0;
+			bAgainst = AgainstS > Numbers.AgainstS;
+			return;
+		}
+		AgainstS = 0;
+		OffS = Spot.AwayM > Line.WidthM / 2 + Numbers.OffLaneM ? OffS + Seconds : 0;
+	}
+	if (bWasIn && OffS > Numbers.OffLaneS)
+	{
+		bLeft = true;
+		bWasIn = false;
+	}
+}
+
+UCabWanted::UCabWanted() { PrimaryComponentTick.bCanEverTick = false; }
+UCabWanted* UCabWanted::Of(const APawn* Pawn) { return Pawn ? Pawn->FindComponentByClass<UCabWanted>() : nullptr; }
+const ACabPawn* UCabWanted::Cab() const { return Cast<ACabPawn>(GetOwner()); }
+UCabLaw* UCabWanted::Law() const { return UCabLaw::Of(this); }
+
+void UCabWanted::BeginPlay()
+{
+	Super::BeginPlay();
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FString Problem;
+	FCabHeatNumbers Heats;
+	// Until a new game can be started, everybody plays on standard
+	if (!FCabHeatNumbers::Read(*Content, TEXT("standard"), Heats, Problem) || !FCabWantedNumbers::Read(*Content, Numbers, Problem) || !FCabPoliceNumbers::Read(*Content, Senses, Problem))
+	{
+		UE_LOG(LogCabWanted, Error, TEXT("The police cannot want this cab: %s"), *Problem);
+		return;
+	}
+	Hunted = MakeUnique<FCabHeat>(Heats);
+	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) { Pawn->OnCrash.AddUObject(this, &UCabWanted::Crashed); }
+}
+
+void UCabWanted::EndPlay(const EEndPlayReason::Type Reason)
+{
+	HideScreen();
+	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) { Pawn->OnCrash.RemoveAll(this); }
+	Super::EndPlay(Reason);
+}
+
+void UCabWanted::Forget()
+{
+	if (Hunted) { Hunted->Clear(); }
+	Used.Reset();
+	bCaught = bHidden = false;
+	CaughtForS = 0;
+	Manners = FCabLaneManners();
+	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) { Pawn->Script.Reset(); }
+}
+
+void UCabWanted::TipOff()
+{
+	if (Law() && Law()->Model() && Cab() && Cab()->Flight()) { Law()->Model()->Tip((int32)GetUniqueID(), Cab()->Flight()->State.Place); }
+}
+
+FCabSuspect UCabWanted::Suspect() const
+{
+	const ACabPawn* Pawn = Cab();
+	const FCabFlightState& State = Pawn->Flight()->State;
+	FCabSuspect Out;
+	Out.Id = (int32)GetUniqueID();
+	Out.Place = State.Place;
+	Out.Velocity = State.Velocity();
+	Out.SizeM = Pawn->Flight()->Numbers().SizeM;
+	const FCabCab* Kind = FCabContent::Current()->Cab(Pawn->Flight()->Numbers().Cab);
+	Out.LowProfile = (Kind ? Kind->LowProfile : 5) + (Pawn->Damage() ? Pawn->Damage()->Stage().LowProfile : 0);
+	Out.bDark = Pawn->IsDark();
+	Out.DarkS = DarkS;
+	Out.bHidden = bHidden;
+	Out.Level = Hunted->Level();
+	Out.Hunt = Hunted->Hunt();
+	Out.bChecked = Hunted->IsAskedToStop();
+	const UCabCity* City = UCabCity::Of(this);
+	if (City && City->Network().LayerAt(State.Place.Z) == TEXT("sump")) { Out.LimitM = Numbers.SmogM; }
+	if (Out.Hunt == ECabHunt::Search && Law())
+	{
+		// Where drones look: near here, and first the kinds this cab has used before
+		TArray<const FCabHidePlace*> Near;
+		for (const FCabHidePlace& One : Law()->Hides()) { if (FVector::Dist(One.Place, State.Place) < 350) { Near.Add(&One); } }
+		Near.Sort([&](const FCabHidePlace& A, const FCabHidePlace& B)
+		{
+			const int32 UsedA = Used.FindRef(A.Kind), UsedB = Used.FindRef(B.Kind);
+			return UsedA != UsedB ? UsedA > UsedB : FVector::DistSquared(A.Place, State.Place) < FVector::DistSquared(B.Place, State.Place);
+		});
+		for (const FCabHidePlace* One : Near) { Out.Hides.Add(One->Place); }
+	}
+	return Out;
+}
+
+// gameplay-systems.md, Escaping and hiding.
+void UCabWanted::LookForHides(double Seconds)
+{
+	const ACabPawn* Pawn = Cab();
+	const FCabFlightState& State = Pawn->Flight()->State;
+	const double Fast = State.Velocity().Size();
+	const bool bStill = Fast < Numbers.HideMs, bDark = Pawn->IsDark();
+	ScatteredS = FMath::Max(0.0, ScatteredS - Seconds);
+	Hide = NAME_None;
+	bool bWorks = false, bCrowd = false;
+	for (const FCabHidePlace& One : Law()->Hides())
+	{
+		const double Away = FVector::Dist(One.Place, State.Place);
+		if (Away > FMath::Max(Numbers.FoundM, Numbers.CrowdM)) { continue; }
+		if (Away < Numbers.FoundM && !Found.Contains(One.Id)) { Found.Add(One.Id); }
+		if (One.Kind == "crowd" && Away < Numbers.CrowdM)
+		{
+			bCrowd = true;
+			if (!bWasInCrowd && Fast > Numbers.CrowdMs) { ScatteredS = Numbers.CrowdScatterS; }
+			Hide = One.Kind;
+			bWorks = bDark && Fast < Numbers.CrowdMs && ScatteredS <= 0;
+		}
+		else if (One.Kind == "steam_vent" && Away < Numbers.SteamM) { Hide = One.Kind; bWorks = bStill; }
+		else if (Away < Numbers.HideM)
+		{
+			if (One.Kind == "cab_rank") { Hide = One.Kind; bWorks = bStill && !Hunted->IsMade(); }
+			else if (One.Kind == "parking_tower" || One.Kind == "smog_bank") { Hide = One.Kind; bWorks = bStill; }
+			else if (One.Kind == "ledge") { Hide = One.Kind; bWorks = bStill && bDark; }
+			// A garage needs reputation, which comes in step 2.8
+		}
+	}
+	bWasInCrowd = bCrowd;
+	if (Hide.IsNone() && bDark && State.bPerched) { Hide = "ledge"; bWorks = true; }
+	const UCabCity* City = UCabCity::Of(this);
+	if (Hide.IsNone() && City && City->Giants())
+	{
+		for (int32 i = 0; i < City->Giants()->Count(); ++i)
+		{
+			const FVector To = State.Place - City->Giants()->PlaceOf(i), Size = City->Giants()->SizeOf(i);
+			const double Below = -To.Z - Size.Z / 2;
+			if (FVector2D(To.X, To.Y).Size() < Size.X * 0.4 && Below > 0 && Below < Numbers.HaulerM) { Hide = "hauler"; bWorks = true; }
+		}
+	}
+	const bool bNow = !Hide.IsNone() && bWorks;
+	if (bNow && (!bHidden || LastHide != Hide) && Hunted->Hunt() == ECabHunt::Search) { ++Used.FindOrAdd(Hide); }
+	bHidden = bNow;
+	LastHide = Hide;
+	if (bHidden && Hide == "steam_vent")
+	{
+		FCabDamageModel* Hurt = Cast<ACabPawn>(GetOwner())->Damage();
+		if (Hurt && Hurt->Health() > Numbers.SteamLeast) { Hurt->Take(FMath::Min(Numbers.SteamHealthPerS * Seconds, Hurt->Health() - Numbers.SteamLeast), ECabArea::Underside); }
+	}
+}
+
+// Cameras and gates. True if a camera saw the cab in this step.
+bool UCabWanted::Watch(double Seconds)
+{
+	const ACabPawn* Pawn = Cab();
+	const FVector Place = Pawn->Flight()->State.Place;
+	const UCabLaw* Police = Law();
+	const FCabSuspect Me = Suspect();
+	bool bCamera = false;
+	double Range = Senses.CameraM * Senses.LowProfileTimes(Me.LowProfile);
+	if (Me.bDark) { Range = FMath::Min(Range, Senses.DarkM); }
+	for (TPair<int32, double>& One : CameraWaitS) { One.Value -= Seconds; }
+	for (int32 i = 0; i < Police->Cameras().Num() && !bHidden; ++i)
+	{
+		const FCabWatchPlace& One = Police->Cameras()[i];
+		const FVector To = Place - One.Place;
+		if (To.Size() > Range) { continue; }
+		const double Turn = FMath::DegreesToRadians(One.Facing);
+		if (FVector::DotProduct(To.GetSafeNormal(), FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0)) < FMath::Cos(FMath::DegreesToRadians(Senses.CameraDeg / 2))) { continue; }
+		if (!Police->Clear(One.Place, Place)) { continue; }
+		bCamera = true;
+		double& Wait = CameraWaitS.FindOrAdd(i);
+		if (Wait <= 0)
+		{
+			Wait = Senses.CameraAgainS;
+			Hunted->AddId(Senses.CameraId);
+		}
+	}
+	const UCabCity* City = UCabCity::Of(this);
+	GateSide.SetNumZeroed(Police->Gates().Num());
+	for (int32 i = 0; i < Police->Gates().Num(); ++i)
+	{
+		const FCabWatchPlace& One = Police->Gates()[i];
+		double& Was = GateSide[i];
+		const FCabRouteLine& Line = City->Network().Lines()[One.Line];
+		if (FVector::Dist(One.Place, Place) > 150) { Was = 0; continue; }
+		FVector Way;
+		Line.Path.At(One.AlongM, &Way);
+		const double Side = FVector::DotProduct(Place - One.Place, Way);
+		const bool bThrough = Was != 0 && Was * Side < 0 && FMath::Abs(Was) < 20 && FMath::Abs(Side) < 20;
+		Was = Side == 0 ? 0.01 : Side;
+		const FVector Aside = Place - One.Place - Way * Side;
+		if (!bThrough || Aside.Size() > Line.WidthM / 2) { continue; }
+		// A truck between the cab and the emitter on the right blocks it
+		if (Police->Clear(One.Place + CabLane::Right(Way) * Line.WidthM / 2, Place))
+		{
+			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
+			Hunted->AddId(Senses.GateId);
+		}
+	}
+	return bCamera;
+}
+
+void UCabWanted::Crashed(ACabPawn* Pawn, const FCabPawnHit& Hit)
+{
+	if (!Hunted) { return; }
+	const uint32 Object = Hit.What.IsValid() ? Hit.What->GetUniqueID() : 1;
+	if (Hit.Kind == "police")
+	{
+		// Only whoever flew into the other is to blame, and a nudge from behind is theirs
+		const ACabPoliceUnits* Them = Cast<ACabPoliceUnits>(Hit.What.Get());
+		if (Them && Hit.Area == ECabArea::Front) { Hunted->Offence("hit_police", 0, Object); }
+	}
+	else if (bSeen) { Hunted->Offence(Hit.Kind == "building" ? "hit_property" : "hit_vehicle", 0, Object); }
+}
+
+void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
+{
+	ACabPawn* Pawn = Cast<ACabPawn>(GetOwner());
+	const UCabCity* City = UCabCity::Of(this);
+	if (!Pawn || !Pawn->Flight() || !Hunted || !City || !Law()) { return; }
+	ShowScreen();
+	DarkS = Pawn->IsDark() ? DarkS + Seconds : 0;
+	if (bCaught)
+	{
+		CaughtForS += Seconds;
+		if (CaughtForS > Numbers.CaughtS)
+		{
+			bCaught = false;
+			OnCaughtOver.Broadcast(Pawn);
+		}
+		return;
+	}
+	LookForHides(Seconds);
+	const FCabFlightState& State = Pawn->Flight()->State;
+	Manners.Step(City->Network(), Numbers, State.Place, State.Velocity(), Seconds);
+	bSeen = Watch(Seconds) || Seen.bSeen;
+	Hunted->AddId(Seen.IdGained);
+	if (bSeen)
+	{
+		if (Manners.bLeft) { Hunted->Offence("leave_lane"); }
+		if (Manners.bSpeeding) { Hunted->Offence("speeding_per_s", Seconds); }
+		if (Manners.bAgainst) { Hunted->Offence("against_traffic_per_s", Seconds); }
+	}
+	FCabHeatStep Step;
+	Step.bSeen = Seen.bSeen;
+	Step.bLawful = !Manners.bSpeeding && !Manners.bAgainst;
+	// The Foreman remembers the kind of place. The second time, hiding no longer hurries the search
+	Step.bHidden = bHidden && Used.FindRef(Hide) < 2;
+	Step.bBoxed = Seen.bBoxed;
+	Step.bPatrolNear = Seen.bPatrolNear;
+	Step.Kmh = State.Velocity().Size() * 3.6;
+	TArray<FName> Events;
+	Hunted->Step(Step, Seconds, Events);
+	for (const FName One : Events)
+	{
+		UE_LOG(LogCabWanted, Log, TEXT("%s: Heat %.0f, ID %.0f"), *One.ToString(), Hunted->Heat(), Hunted->Id());
+		if (One == "caught")
+		{
+			bCaught = true;
+			CaughtForS = 0;
+			FCabFlightInput Stop;
+			Stop.Brake = 0;
+			Pawn->Script = Stop;
+		}
+		OnEvent.Broadcast(this, One);
+	}
+}
+
+void UCabWanted::ShowScreen()
+{
+	const APawn* Pawn = Cast<APawn>(GetOwner());
+	const APlayerController* Player = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
+	ULocalPlayer* Local = Player ? Player->GetLocalPlayer() : nullptr;
+	if (Screen || !Local || !Local->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
+	Screen = CabWantedScreen::Make(this);
+	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Screen.ToSharedRef(), 11);
+	ScreenFor = Local;
+}
+
+void UCabWanted::HideScreen()
+{
+	ULocalPlayer* Local = ScreenFor.Get();
+	if (Screen && Local && Local->ViewportClient) { Local->ViewportClient->RemoveViewportWidgetForPlayer(Local, Screen.ToSharedRef()); }
+	Screen.Reset();
+}

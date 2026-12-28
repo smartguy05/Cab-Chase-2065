@@ -15,6 +15,7 @@ public class CabChaseEditorTarget : TargetRules
 		ExtraModuleNames.Add("CabRoutes");
 		ExtraModuleNames.Add("CabTraffic");
 		ExtraModuleNames.Add("CabHud");
+		ExtraModuleNames.Add("CabPolice");
 		ExtraModuleNames.Add("CabGrey");
 		ExtraModuleNames.Add("CabDebug");
 	}

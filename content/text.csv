@@ -223,6 +223,7 @@ flight.hidden,In flight,label,Hidden,,1
 flight.escaped,In flight,label,Lost them,,1
 flight.pull_over,In flight,label,Police: pull over,,1
 flight.checking,In flight,label,Being checked,,1
+flight.id,In flight,label,ID {number},"Under the wanted poster, 0 to 100",1
 flight.flagged,In flight,label,Flagged,,1
 flight.made,In flight,label,They know who it is,,1
 flight.boxed_in,In flight,label,Boxed in,,1

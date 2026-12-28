@@ -215,6 +215,24 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 
 Not built yet: streams of lights beyond 800 m, delivery drones, horns and every other sound, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
 
+## Filled in while building step 2.5
+
+First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.check`, `escape` and `police` in `content/tuning.json`.
+
+- **Speeding** starts at 1.25 times the limit, and only while you fly along a lane. Crossing one fast is nothing.
+- **Leaving a lane** counts once, after 2 seconds more than 10 m outside it. Coming back resets it.
+- **Against traffic** counts after 1.5 seconds on the wrong side, so you can overtake.
+- **Pull over:** you have 5 seconds to slow below 15 km/h.
+- **Hitting police** counts only if the front of your cab hit them. A nudge from behind is their fault.
+- **Closing in:** police brake as they come near, so a nudge is about 6 m/s and a Snake's pass 14 m/s faster than you.
+- **Hiding places** work within 15 m, below 5 km/h. A steam vent needs 10 m. Under a giant works at any speed, up to 20 m below it. Going dark on any ledge works, listed or not.
+- **Found places** show on your mini-map once you have been within 40 m of them.
+- **A unit that is stuck** for 4 seconds is taken away, once nobody can see it.
+- **On the mini-map** a Wrench is a square, a Snake a triangle and a Drip a small diamond. Red ones are after you, blue ones are not.
+- **When you are caught** you start again at the start after 4 seconds, until jobs can fail in step 2.6.
+
+Not built yet: Stopper and Plunger (milestone 3), Varga and Tolliver, searchlights, headlights and their offence, night and rain, private gardens, faction garages, the smog trail, sirens and voices. Plain shapes stand in for the police models, which are still to be made.
+
 ## Lines each GPS voice needs
 
 Turn left, turn right, continue, climb to floor, descend to floor, slow down, arriving, arrived, new route, make a U-turn, no road data, no coverage, coverage restored, and off route (6 versions). Distances and floor numbers are recorded as separate pieces: 50, 100, 200, 300, 500 metres, 1 kilometre, and floors in tens.

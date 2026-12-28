@@ -1,0 +1,19 @@
+# The police come for a cab that stands still in its lane, box it in and catch it. Then it starts again.
+place -560 -480 1610 60
+fly accelerate=0
+wait 3
+run set_id 30
+run set_heat 65
+wait 12
+run show_police_sight
+shot police_1
+wait 8
+shot police_2
+wait 6
+run show_police_sight
+shot police_3
+wait 6
+shot police_4
+wait 8
+shot police_5
+quit

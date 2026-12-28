@@ -5,7 +5,9 @@
 #include "CabInputGame.h"
 #include "CabNavigator.h"
 #include "CabPawn.h"
+#include "CabLaw.h"
 #include "CabUnits.h"
+#include "CabWanted.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
@@ -32,6 +34,8 @@ void ACabGameMode::StartPlay()
 	FString Problem;
 	UCabCity* City = UCabCity::Of(this);
 	if (City && !City->Open(Problem)) { UE_LOG(LogTemp, Error, TEXT("LogCabCity: the city cannot open: %s"), *Problem); }
+	UCabLaw* Law = UCabLaw::Of(this);
+	if (Law && !Law->Open(Problem)) { UE_LOG(LogTemp, Error, TEXT("LogCabPolice: there are no police: %s"), *Problem); }
 }
 
 void ACabGameMode::RestartPlayer(AController* NewPlayer)
@@ -54,12 +58,25 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 			UCabNavigator* Navigator = NewObject<UCabNavigator>(Cab, TEXT("Navigator"));
 			Navigator->RegisterComponent();
 		}
+		if (!UCabWanted::Of(Cab))
+		{
+			UCabWanted* Wanted = NewObject<UCabWanted>(Cab, TEXT("Wanted"));
+			Wanted->RegisterComponent();
+			// Until there are jobs to fail, whoever is caught starts again with a clean slate
+			Wanted->OnCaughtOver.AddWeakLambda(this, [Index](ACabPawn* Caught)
+			{
+				const FCabGreyDistrict* Here = FCabGreyDistrict::Current();
+				Caught->PutAt(Here->StartFor(Index), Here->StartHeading);
+				UCabWanted::Of(Caught)->Forget();
+			});
+		}
 		// A wreck goes back to the garage. Until there is one, that is the start, and the repair is free
 		Cab->OnWreckOver.AddWeakLambda(this, [Index](ACabPawn* Wreck)
 		{
 			const FCabGreyDistrict* Here = FCabGreyDistrict::Current();
 			Wreck->PutAt(Here->StartFor(Index), Here->StartHeading);
 			Wreck->Damage()->RepairTo(100);
+			if (UCabWanted* Wanted = UCabWanted::Of(Wreck)) { Wanted->Forget(); }
 		});
 	}
 }

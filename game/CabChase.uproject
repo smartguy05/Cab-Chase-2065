@@ -45,6 +45,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "CabPolice",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "CabGrey",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"

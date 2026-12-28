@@ -4,10 +4,12 @@
 #include "CabDebugSwitches.h"
 #include "CabInputGame.h"
 #include "CabGreyDistrict.h"
+#include "CabLaw.h"
 #include "CabNavigator.h"
 #include "CabPawn.h"
 #include "CabRemapScreen.h"
 #include "CabUnits.h"
+#include "CabWanted.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
@@ -306,6 +308,42 @@ void UCabDebugHost::AddFlightCommands()
 		UCabNavigator* Navigator = UCabNavigator::Of(CabOf(Player));
 		if (!Navigator || !Navigator->GoTo(Values[0].Choice)) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	FCabDebugValueSpec Level;
+	Level.Word = TEXT("debug.value.tuning");
+	Level.Type = ECabDebugType::Number;
+	Level.Max = 100;
+	Level.Start = 40;
+	Level.Step = 10;
+	Add("set_heat", { Level }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
+	{
+		UCabWanted* Wanted = UCabWanted::Of(CabOf(Player));
+		if (!Wanted || !Wanted->Heat()) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Wanted->Heat()->SetHeat(Values[0].Number);
+		Wanted->TipOff();
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	Add("set_id", { Level }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
+	{
+		UCabWanted* Wanted = UCabWanted::Of(CabOf(Player));
+		if (!Wanted || !Wanted->Heat()) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Wanted->Heat()->bTracksId = true; // As with a criminal in the back
+		Wanted->Heat()->SetId(Values[0].Number);
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	Add("show_police_sight", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		UCabLaw* Law = UCabLaw::Of(CabOf(Player));
+		if (!Law || !Law->Model()) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Law->bShowSight = !Law->bShowSight;
+		static const TCHAR* const Kinds[] = { TEXT("wrench"), TEXT("snake"), TEXT("drip") };
+		static const TCHAR* const Duties[] = { TEXT("patrol"), TEXT("follow"), TEXT("chase"), TEXT("search"), TEXT("leave"), TEXT("disabled") };
+		TArray<FString> Lines = { Word(TEXT("debug.done")) };
+		for (const FCabPoliceUnit& One : Law->Model()->Units())
+		{
+			Lines.Add(FString::Printf(TEXT("%s %d: %s, %.0f m, %.0f km/h%s"), Kinds[(int32)One.Kind], One.Id, Duties[(int32)One.Duty], FVector::Dist(One.Place, CabOf(Player)->Flight()->State.Place), One.SpeedMs * 3.6, One.bSees ? TEXT(" (*)") : TEXT("")));
+		}
+		return { EOut::Done, Lines };
 	});
 	FCabDebugValueSpec Where, HowMuch;
 	Where.Word = TEXT("debug.value.area");

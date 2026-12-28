@@ -236,7 +236,14 @@
    "heat": 10,
    "every_s": 30
   },
-  "same_object_s": 1
+  "same_object_s": 1,
+  "noticed": {
+   "speeding_from_x": 1.25,
+   "off_lane_beyond_m": 10,
+   "off_lane_s": 2,
+   "against_after_s": 1.5,
+   "in_lane_from_kmh": 30
+  }
  },
  "id": {
   "flagged_at": 50,
@@ -250,7 +257,8 @@
   "check": {
    "wait_s": 8,
    "id": 30,
-   "left_alone_s": 60
+   "left_alone_s": 60,
+   "answer_s": 5
   },
   "respray": -60,
   "burned_start": 25,
@@ -357,7 +365,15 @@
    "within_m": 20,
    "must_be_dark": true,
    "scatters_for_s": 20
-  }
+  },
+  "places": {
+   "within_m": 15,
+   "below_kmh": 5,
+   "hauler_below_m": 20,
+   "steam_m": 10,
+   "found_m": 40
+  },
+  "caught_s": 4
  },
  "police": {
   "patrols_within_1km": {
@@ -438,7 +454,8 @@
      8
     ],
     "recover_s": 3,
-    "min_width_m": 6
+    "min_width_m": 6,
+    "pass_ms": 14
    },
    "drip": {
     "top_kmh": 140,
@@ -499,7 +516,15 @@
    "beyond_m": 200,
    "speed": 0.05
   },
-  "attackers_per_s": 2
+  "attackers_per_s": 2,
+  "nudge": {
+   "every_s": 4,
+   "within_m": 25,
+   "push_ms": 6
+  },
+  "wall_slide_deg": 30,
+  "stuck_s": 4,
+  "speed_up_ms2": 28
  },
  "giants": {
   "speed_kmh": 40,
