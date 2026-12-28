@@ -226,6 +226,7 @@ TSharedRef<SWidget> CabNavigatorScreen::Make(const UCabNavigator* For)
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(32.f)
 		[
 			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Text(16, [](const UCabNavigator& Me, const FCabContent& Content) { return Me.IsInLane() ? Content.Text(TEXT("flight.in_lane")).Get(FString()) : FString(); })]
 			+ SVerticalBox::Slot().AutoHeight()[Text(16, [](const UCabNavigator& Me, const FCabContent&) { return Me.Guide()->TargetName(); })]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Text(16, [](const UCabNavigator& Me, const FCabContent& Content)
 			{

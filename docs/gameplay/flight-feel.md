@@ -92,6 +92,8 @@ First draft, not tested.
 - **Staying in:** let go of the stick and the cab holds the lane by itself, through bends, climbs and dips. No small corrections are needed.
 - **Moving about inside it:** a light push shifts you to one side, to look past traffic. Let go and you drift back to the middle.
 - **Leaving:** push the stick more than halfway for 0.4 seconds, in any direction. On a keyboard, hold the key that long. The lock lets go with a second click and does not grab you again for 2 seconds. Boosting, drifting or going dark also lets go at once.
+- **With the mouse,** it joins in the same way once the cab flies about where you point. Small moves shift you up to 2 m inside the lane, and you drift back when the mouse rests. Pointing more than 15 degrees away from the way the cab faces leaves at once, and the cab goes where you point.
+- **"Holding the lane"** is shown above the small map while it steers, until the lights and the click exist.
 - **Junctions:** it follows your GPS route if you have one, and otherwise goes straight on. Steer towards another exit to take that one instead, which does not count as leaving.
 - **It only steers.** Speed, braking and avoiding traffic are still yours, and the collision warning still works.
 - **It never joins** the wrong way, a closed lane, or an alley, chute or shortcut. The Sump has no lanes, so it does nothing there.

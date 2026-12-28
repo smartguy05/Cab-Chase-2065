@@ -210,7 +210,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **Setting off backwards** counts as 20 extra seconds, so the GPS turns you round only if every other way is much longer.
 - **Five wrong turns in a row** silence the voice. It speaks again after 20 seconds on the route.
 - **Arriving** is said within 300 m, and arrived within 15 m.
-- **Lane assist with the mouse** holds only a lane that you are already in, once the mouse has rested for half a second. Moving the mouse lets go at once. With a gamepad or keys it also joins by itself.
+- **Lane assist with the mouse** first held only a cab that was already in its lane, and any move of the mouse let go. The developer hardly noticed it, so it now works as in [lane assist](flight-feel.md#lane-assist). Not tested yet.
 - **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 7 in 10 are dead.
 
 Not built yet: streams of lights beyond 800 m, delivery drones, horns and every other sound, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.

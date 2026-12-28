@@ -74,7 +74,10 @@
     "ease_in_s": 1,
     "leave_stick": 0.5,
     "leave_hold_s": 0.4,
-    "rejoin_after_s": 2
+    "rejoin_after_s": 2,
+    "mouse_leave_deg": 15,
+    "mouse_return_s": 0.6,
+    "mouse_shift_m": 2
    }
   },
   "mouse": {

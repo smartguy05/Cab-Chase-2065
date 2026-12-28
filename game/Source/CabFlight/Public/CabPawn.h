@@ -85,8 +85,9 @@ public:
 	// Flew close past something fast. It gives some boost back.
 	void NearMiss();
 	int32 NearMisses() const { return NearMissCount; }
-	// Changes what the player asks for in each step, as lane assist does. bIdle is false while the mouse is moving
-	TFunction<bool(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&, bool bMouse, bool bIdle)> Assist;
+	// Changes what the player asks for in each step, as lane assist does. Pointer is null unless they fly with the mouse.
+	// Gives whether it holds the cab
+	TFunction<bool(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&, FCabPointer* Pointer, bool bMouseStill)> Assist;
 	bool FliesWithMouse() const { return bPointing; }
 	bool IsDark() const { return bDark; }
 	// Seconds since something last hurt it, for the damage outline.
@@ -145,7 +146,7 @@ private:
 	int32 CrashCount = 0;
 	int32 NearMissCount = 0;
 	double NearMissGivesS = 0;
-	double MouseIdleS = 0;
+	bool bMouseStill = true;
 	bool bBoostWaiting = false;
 	TSharedPtr<SWidget> Readout;
 	TWeakObjectPtr<ULocalPlayer> ReadoutFor;

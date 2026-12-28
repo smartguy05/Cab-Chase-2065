@@ -34,7 +34,7 @@ void FCabPointer::Reset(const FCabFlightState& Cab)
 	Heading = Cab.Nose;
 	Pitch = 0;
 	Around = FVector2D::ZeroVector;
-	bClimbsByKey = false;
+	bClimbsByKey = bSteersByKey = false;
 }
 
 FVector2D FCabPointer::Move(FVector2D Pixels, bool bLookAround, const FCabFlightState& Cab, const FCabPointNumbers& Point)
@@ -59,6 +59,7 @@ FVector2D FCabPointer::Move(FVector2D Pixels, bool bLookAround, const FCabFlight
 
 void FCabPointer::Fly(FCabFlightInput& Input, bool bSteerKey, bool bClimbKey, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabPointNumbers& Point)
 {
+	bSteersByKey = bSteerKey;
 	if (bSteerKey) { Heading = Cab.Nose; }
 	else
 	{

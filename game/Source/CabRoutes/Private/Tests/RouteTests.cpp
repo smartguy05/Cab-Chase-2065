@@ -202,4 +202,85 @@ bool FCabLaneAssistTest::RunTest(const FString&)
 	return true;
 }
 
+// flight-feel.md, Lane assist: small moves of the mouse stay in the lane, and a clear swing leaves it.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLaneAssistMouseTest, "CabChase.CabRoutes.LaneAssist.HoldsAPointingPlayerUntilTheySwing", Flags)
+bool FCabLaneAssistMouseTest::RunTest(const FString&)
+{
+	const FMap Map(*this);
+	FCabPointNumbers Point;
+	FString Why;
+	if (!Map.bReady || !TestTrue("The mouse has numbers", FCabPointNumbers::Read(*FCabContent::Current(), Point, Why))) { return false; }
+	const FCabRouteLine& Lane = Map.Network.Lines()[Map.Network.FindLine(TEXT("MID_NH_L005"))];
+	FVector Way;
+	const FVector Middle = Lane.Path.At(100, &Way);
+	const double Heading = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+
+	FCabFlightModel Cab(Map.Flight);
+	FCabPointer Mouse;
+	FCabLaneAssist Assist(Map.Assist);
+	auto Start = [&](double AsideM, double Turned)
+	{
+		Cab.State = FCabFlightState();
+		Cab.State.Place = Middle + CabLane::Right(Way) * AsideM;
+		Cab.State.Nose = Cab.State.Travel = Heading + Turned;
+		Cab.State.Speed = 80 / 3.6;
+		Mouse.Reset(Cab.State);
+		Assist = FCabLaneAssist(Map.Assist);
+	};
+	// As ACabPawn does it. The mouse turns the view by so many degrees a second, left and up positive
+	auto Fly = [&](double Seconds, FVector2D DegS = FVector2D::ZeroVector)
+	{
+		for (double T = 0; T < Seconds; T += Map.Flight.StepS)
+		{
+			Mouse.Move(FVector2D(-DegS.X, DegS.Y) * Map.Flight.StepS / Point.DegPerPixel, false, Cab.State, Point);
+			FCabFlightInput In;
+			In.Accelerate = 0.5;
+			Mouse.Fly(In, false, false, Cab.State, Map.Flight, Point);
+			FCabFlightInput Held = In;
+			const bool bHeld = Assist.StepPointed(Map.Network, Cab.State, Map.Flight, nullptr, Mouse, DegS.IsZero(), Held);
+			const double Off = CabFlight::TurnBetween(Cab.State.Nose, Mouse.Heading);
+			Cab.Moved(Cab.State.Place + Cab.Step(bHeld ? Held : In));
+			if (bHeld) { Mouse.Heading = FMath::UnwindDegrees(Cab.State.Nose + Off); }
+		}
+	};
+	auto Aside = [&] { double Along = 0; return Lane.Path.Nearest(Cab.State.Place, Along); };
+	auto Pointed = [&] { return FMath::Abs(CabFlight::TurnBetween(Cab.State.Nose, Mouse.Heading)); };
+
+	Start(6, 12);
+	Fly(5);
+	TestTrue("It joined from the side", Assist.IsHolding());
+	TestEqual("On its own side of the lane", Aside(), CabLane::AsideM(Lane), 1.0);
+
+	Start(CabLane::AsideM(Lane), 0);
+	Fly(1);
+	for (int32 i = 0; i < 4; ++i)
+	{
+		Fly(0.1, FVector2D(i % 2 ? 80 : -80, 30));
+		Fly(0.2);
+	}
+	TestTrue("A restless hand stays in the lane", Assist.IsHolding());
+	Fly(2.5);
+	TestTrue("Still held", Assist.IsHolding());
+	TestTrue("And points ahead again", Pointed() < 1 && FMath::Abs(Mouse.Pitch) < 1);
+	TestEqual("Back in its place", Aside(), CabLane::AsideM(Lane), 1.0);
+
+	Fly(0.2, FVector2D(-150, 0));
+	TestFalse("A clear swing leaves at once", Assist.IsHolding());
+	const double Wanted = Mouse.Heading;
+	Fly(1);
+	TestFalse("It does not grab again at once", Assist.IsHolding());
+	TestEqual("The cab went where the player pointed", CabFlight::TurnBetween(Wanted, Cab.State.Nose), 0.0, 2.0);
+
+	Start(CabLane::AsideM(Lane), 0);
+	Fly(1);
+	Fly(0.25, FVector2D(0, -150));
+	TestFalse("Diving out of it works too", Assist.IsHolding());
+
+	Start(CabLane::AsideM(Lane), 0);
+	Fly(1);
+	Fly(2, FVector2D(12, 0));
+	TestFalse("So does a slow turn that goes on", Assist.IsHolding());
+	return true;
+}
+
 #endif

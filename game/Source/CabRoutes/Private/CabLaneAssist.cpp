@@ -23,6 +23,9 @@ bool FCabLaneAssistNumbers::Read(const FCabContent& Content, FCabLaneAssistNumbe
 	T.LeaveStick = G(TEXT("leave_stick"));
 	T.LeaveHoldS = G(TEXT("leave_hold_s"));
 	T.RejoinAfterS = G(TEXT("rejoin_after_s"));
+	T.MouseLeaveDeg = G(TEXT("mouse_leave_deg"));
+	T.MouseReturnS = G(TEXT("mouse_return_s"));
+	T.MouseShiftM = G(TEXT("mouse_shift_m"));
 	if (!Missing.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
@@ -37,6 +40,28 @@ void FCabLaneAssist::LetGo()
 	if (Line != INDEX_NONE) { WaitS = Numbers.RejoinAfterS; }
 	Line = INDEX_NONE;
 	HeldS = PushedS = 0;
+}
+
+bool FCabLaneAssist::StepPointed(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, FCabPointer& Pointer, bool bMouseStill, FCabFlightInput& Input)
+{
+	// Left and up from the nose
+	FVector2D Off(CabFlight::TurnBetween(Cab.Nose, Pointer.Heading), Pointer.Pitch);
+	const double Most = FMath::Max(1.0, Numbers.MouseLeaveDeg);
+	if (Off.Size() > Most) { LetGo(); }
+	else if (IsHolding())
+	{
+		if (bMouseStill) { Off *= FMath::Exp(-Flight.StepS / FMath::Max(0.01, Numbers.MouseReturnS)); }
+		Pointer.Heading = FMath::UnwindDegrees(Cab.Nose + Off.X);
+		Pointer.Pitch = Off.Y;
+		// A key that is held still pushes, like a stick
+		if (!Pointer.bSteersByKey) { Input.Steer = 0; }
+		if (!Pointer.bClimbsByKey) { Input.Climb = 0; }
+		Shift = FVector2D(-Off.X, Off.Y) / Most;
+	}
+	if (Off.Size() <= Most) { Step(Network, Cab, Flight, Route, Input); }
+	else { WaitS = FMath::Max(0.0, WaitS - Flight.StepS); }
+	Shift = FVector2D::ZeroVector;
+	return IsHolding();
 }
 
 int32 FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Steer, bool& bOutForwards) const
@@ -124,7 +149,7 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 	const double Look = FMath::Max(12.0, Cab.Speed * 0.9);
 	FVector Way, Aim;
 	bool bNextForwards = true;
-	const int32 Next = Left < Look ? NextLine(Network, Cab, Route, Input.Steer, bNextForwards) : INDEX_NONE;
+	const int32 Next = Left < Look ? NextLine(Network, Cab, Route, FMath::Clamp(Input.Steer + Shift.X, -1.0, 1.0), bNextForwards) : INDEX_NONE;
 	if (Left < Look && Next != INDEX_NONE)
 	{
 		const FCabRouteLine& Onto = Network.Lines()[Next];
@@ -149,6 +174,8 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 		if (!bForwards) { Way = -Way; }
 		Aim += CabLane::Right(Way) * CabLane::AsideM(*Now);
 	}
+
+	Aim += (CabLane::Right(Way) * Shift.X + FVector::UpVector * Shift.Y) * Numbers.MouseShiftM;
 
 	HeldS += Dt;
 	const double Hold = Numbers.EaseInS > 0 ? FMath::Clamp(HeldS / Numbers.EaseInS, 0.0, 1.0) : 1;

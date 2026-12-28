@@ -33,6 +33,7 @@ public:
 	FCabGuide* Guide() { return Way.Get(); }
 	const FCabGuide* Guide() const { return Way.Get(); }
 	FCabLaneAssist* Assist() { return Lane.Get(); }
+	bool IsInLane() const { return Lane && Lane->IsHolding(); }
 	const TOptional<FCabWarning>& Warning() const { return Danger; }
 	// A place of content/map/places.json. False if there is none by that ID.
 	bool GoTo(const FString& PlaceId);

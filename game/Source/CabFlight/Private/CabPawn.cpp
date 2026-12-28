@@ -36,7 +36,6 @@ namespace
 	constexpr double LookPitchDeg = 30;
 	constexpr double SteepestViewDeg = 85; // Past straight down the view would be upside down
 	constexpr double WreckSinks = -0.2; // Of a full dive
-	constexpr double MouseRestsS = 0.5;
 	constexpr double BoostGlow = 3;
 	constexpr double BrakeGlow = 3;
 	constexpr double SignFlickersBelow = 75; // gameplay-systems.md, Visible damage
@@ -342,7 +341,7 @@ void ACabPawn::ReadPointer()
 	if (!bPointing) { return; }
 	bSteerKey = Cab->Get("steer").bActive;
 	bClimbKey = Cab->Get("climb").bActive;
-	MouseIdleS = Cab->MouseMoved().IsNearlyZero() ? MouseIdleS + GetWorld()->GetDeltaSeconds() : 0;
+	bMouseStill = Cab->MouseMoved().IsNearlyZero();
 	const FVector2D Turned = Pointer.Move(Cab->MouseMoved(), Cab->Get("free_look").bActive, Model->State, PointNumbers);
 	// The view goes with the hand at once. Only the cab takes its time
 	if (bAimed && !Cab->Get("look_behind").bActive) { Aimed.Swing(Turned); }
@@ -376,22 +375,22 @@ void ACabPawn::Tick(float DeltaSeconds)
 	{
 		if (bPointing)
 		{
-			// While the mouse rests, the assist may hold the cab, and where the player points goes with it
-			FCabFlightInput Rests = Now;
-			const bool bIdle = MouseIdleS > MouseRestsS && !bSteerKey && !bClimbKey;
-			if (Assist && Assist(Model->State, Model->Numbers(), Rests, true, bIdle))
+			Pointer.Fly(Now, bSteerKey, bClimbKey, Model->State, Model->Numbers(), PointNumbers);
+			FCabFlightInput Held = Now;
+			if (Assist && Assist(Model->State, Model->Numbers(), Held, &Pointer, bMouseStill))
 			{
-				FlyOneStep(Rests);
-				Pointer.Reset(Model->State);
+				// The lane turns the cab, and where the player points goes with it
+				const double Off = CabFlight::TurnBetween(Model->State.Nose, Pointer.Heading);
+				FlyOneStep(Held);
+				Pointer.Heading = FMath::UnwindDegrees(Model->State.Nose + Off);
 				Now.bBoost = bBoostWaiting = false;
 				continue;
 			}
-			Pointer.Fly(Now, bSteerKey, bClimbKey, Model->State, Model->Numbers(), PointNumbers);
 		}
 		else if (Assist)
 		{
 			FCabFlightInput Held = Now;
-			Assist(Model->State, Model->Numbers(), Held, false, true);
+			Assist(Model->State, Model->Numbers(), Held, nullptr, true);
 			FlyOneStep(Held);
 			Now.bBoost = bBoostWaiting = false;
 			continue;

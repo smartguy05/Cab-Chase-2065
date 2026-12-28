@@ -56,21 +56,14 @@ void UCabNavigator::BeginPlay()
 	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner()))
 	{
 		const TWeakObjectPtr<UCabNavigator> Weak(this);
-		Pawn->Assist = [Weak](const FCabFlightState& State, const FCabFlightNumbers& Flight, FCabFlightInput& Input, bool bMouse, bool bIdle)
+		Pawn->Assist = [Weak](const FCabFlightState& State, const FCabFlightNumbers& Flight, FCabFlightInput& Input, FCabPointer* Pointer, bool bMouseStill)
 		{
 			UCabNavigator* Me = Weak.Get();
 			const UCabCity* Here = Me ? Me->City() : nullptr;
 			if (!Here || !Here->IsOpen() || !Me->Lane) { return false; }
-			if (bMouse && !bIdle)
-			{
-				Me->Lane->LetGo();
-				return false;
-			}
-			// The mouse says where to go all the time, so it must already be in the lane before the assist may hold it
-			const ECabAssist Chosen = Me->Lane->Setting;
-			if (bMouse && Chosen == ECabAssist::Full) { Me->Lane->Setting = ECabAssist::Light; }
-			Me->Lane->Step(Here->Network(), State, Flight, Me->Way->Route().IsSet() ? &Me->Way->Route() : nullptr, Input);
-			Me->Lane->Setting = Chosen;
+			const FCabRoute* Route = Me->Way->Route().IsSet() ? &Me->Way->Route() : nullptr;
+			if (Pointer) { return Me->Lane->StepPointed(Here->Network(), State, Flight, Route, *Pointer, bMouseStill, Input); }
+			Me->Lane->Step(Here->Network(), State, Flight, Route, Input);
 			return Me->Lane->IsHolding();
 		};
 	}

@@ -25,6 +25,7 @@ struct CABFLIGHT_API FCabPointer
 	double Pitch = 0;   // Up is positive
 	FVector2D Around = FVector2D::ZeroVector; // Looking around without turning, in degrees. Left and up are positive
 	bool bClimbsByKey = false;
+	bool bSteersByKey = false;
 
 	// Points straight ahead and level.
 	void Reset(const FCabFlightState& Cab);

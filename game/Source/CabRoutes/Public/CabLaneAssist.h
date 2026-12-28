@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CabFlightModel.h"
+#include "CabPointing.h"
 #include "CabRouteNetwork.h"
 
 struct FCabLaneAssistNumbers
@@ -11,6 +12,9 @@ struct FCabLaneAssistNumbers
 	double LeaveStick = 0;
 	double LeaveHoldS = 0;
 	double RejoinAfterS = 0;
+	double MouseLeaveDeg = 0;  // Pointing further than this from the cab's nose is leaving
+	double MouseReturnS = 0;   // How soon a smaller move of the mouse is forgotten
+	double MouseShiftM = 0;    // The most that such a move shifts the cab inside its lane
 
 	static CABROUTES_API bool Read(const FCabContent& Content, FCabLaneAssistNumbers& Out, FString& OutProblem);
 };
@@ -28,6 +32,9 @@ public:
 
 	// Changes Input for one step. Route is the way of the GPS, or null.
 	void Step(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, FCabFlightInput& Input);
+	// The same for a player who points with the mouse. Input is what the pointer asks for. Gives whether the cab is held, and
+	// then the caller keeps the pointer as far from the nose as it is now while the cab turns.
+	bool StepPointed(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, FCabPointer& Pointer, bool bMouseStill, FCabFlightInput& Input);
 	void LetGo();
 
 	bool IsHolding() const { return Line != INDEX_NONE; }
@@ -40,6 +47,7 @@ private:
 	double HeldS = 0;
 	double PushedS = 0;
 	double WaitS = 0;
+	FVector2D Shift = FVector2D::ZeroVector; // Inside the lane, for the mouse. Right and up, from -1 to 1
 
 	int32 NextLine(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Steer, bool& bOutForwards) const;
 };
