@@ -412,16 +412,17 @@ void ACabPawn::ReadPointer(double Seconds)
 	if (!bPointing) { return; }
 	bSteerKey = Cab->Get("steer").bActive;
 	bClimbKey = Cab->Get("climb").bActive;
-	FVector2D Moved = Cab->MouseMoved();
+	const FVector2D Moved = Cab->MouseMoved();
+	FVector2D Turned = Pointer.Move(Moved, Cab->Get("free_look").bActive, Model->State, PointNumbers);
+	bMouseStill = Moved.IsNearlyZero();
 	if (Cab->LastDevice() == ECabDevice::Gamepad)
 	{
 		// The right stick moves the pointer, which stays where it is left. The left stick steers the cab itself, like keys,
 		// but only if it is clearly pushed that way: a thumb never goes quite straight
 		bSteerKey = FMath::Abs(Cab->Get("steer").Push.X) > PointNumbers.StickTakesOver;
-		Moved += PointNumbers.Pixels(Cab->Get("look").Push, Seconds);
+		Turned += Pointer.Stick(Cab->Get("look").Push, Seconds, Model->State, Model->Numbers(), PointNumbers);
+		bMouseStill &= Pointer.Push.IsZero();
 	}
-	bMouseStill = Moved.IsNearlyZero();
-	const FVector2D Turned = Pointer.Move(Moved, Cab->Get("free_look").bActive, Model->State, PointNumbers);
 	// The view goes with the hand at once. Only the cab takes its time
 	if (bAimed && !Cab->Get("look_behind").bActive) { Aimed.Swing(Turned); }
 }

@@ -54,11 +54,12 @@ Agreed on 27 December 2026 (D103). The developer flew it on 27 December 2026, st
 Asked for by the developer on 28 December 2026: the left stick goes forward, back, left and right, and the right stick is like the mouse. Not flown yet.
 
 - **The left stick is W, A, S and D.** Up accelerates, by how far you push. Down brakes, and flies backwards after half a second at a standstill. To the sides it steers, and the mark moves with the cab. The first 20% of a push each way does nothing, so that steering does not also brake.
-- **The right stick points,** just like the mouse. The mark stays where you leave it when the stick goes back to the middle, and the cab flies there. The same limits hold: 60 degrees to the side, 45 up and 80 down.
+- **The right stick turns the view, and the cab follows,** like the mouse. Let go, and it keeps the way it has. But a mouse stops with the hand and a stick goes on pushing. When it moved the view as freely as the mouse, the developer could not see where they were going. So it turns the view only as fast as the cab can turn, at most 20 degrees ahead of the nose, and 30 degrees up or 45 down at 40 degrees a second.
+- **It forgives a thumb:** it starts over a tenth of a second, ignores a push that is less than 30% of the other way, and levels itself when left within 5 degrees of level.
 - **The right trigger goes straight up and the left one straight down,** like Space and Left Ctrl. Without the left stick, the cab stops and only rises.
 - **Upside down** is for the right stick only.
 - **Looking around without turning** has no button left on a gamepad. Pressing the right stick still looks behind.
-- **Numbers** are under `flight.stick` in `content/tuning.json`: at a full push the mark moves 150 degrees a second to the side and 90 up or down, and a half push gives a third of that.
+- **Numbers** are under `flight.stick` in `content/tuning.json`. A half push gives a third of the speed.
 
 ### Changing the buttons
 

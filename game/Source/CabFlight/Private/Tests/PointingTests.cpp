@@ -218,22 +218,37 @@ bool FCabPointLookTest::RunTest(const FString&)
 	return true;
 }
 
-// The developer on the first try with a gamepad: the view sprang back to the middle with the stick. Now it stays, as with the mouse.
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabStickPointsTest, "CabChase.CabFlight.Pointing.TheRightStickStaysWhereYouLeaveIt", Flags)
+// The developer, twice: the view sprang back to the middle with the stick, and then it went so far ahead that nobody could see the way.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabStickPointsTest, "CabChase.CabFlight.Pointing.TheRightStickKeepsTheWayInView", Flags)
 bool FCabStickPointsTest::RunTest(const FString&)
 {
 	FMouseFlight Cab;
 	if (!Cab.Begin(*this, 30)) { return false; }
-	const double Before = Cab.Cab->State.Nose, Frame = 1.0 / 60;
-	for (double T = 0; T < 0.25; T += Frame) { Cab.Mouse.Move(Cab.P.Pixels(FVector2D(-1, 0), Frame), false, Cab.Cab->State, Cab.P); }
-	const double Pointed = CabFlight::TurnBetween(Before, Cab.Mouse.Heading);
-	TestTrue("Left moves the mark left", Pointed > 20 && Pointed < 60);
-	Cab.Mouse.Move(Cab.P.Pixels(FVector2D::ZeroVector, Frame), false, Cab.Cab->State, Cab.P);
-	TestEqual("Letting go leaves it there", CabFlight::TurnBetween(Before, Cab.Mouse.Heading), Pointed, 0.001);
-	Cab.Fly(4);
-	TestEqual("and the cab turns to it", CabFlight::TurnBetween(Before, Cab.Cab->State.Nose), Pointed, 2.0);
-	TestTrue("A small push is gentler than its share", Cab.P.Pixels(FVector2D(0.5, 0), 1).X < Cab.P.Pixels(FVector2D(1, 0), 1).X * 0.45);
-	TestTrue("Up is up", Cab.P.Pixels(FVector2D(0, 1), 1).Y > 0);
+	const double Frame = 1.0 / 60;
+	double MostAhead = 0;
+	auto Hold = [&](FVector2D Stick, double Seconds)
+	{
+		for (double T = 0; T < Seconds; T += Frame)
+		{
+			Cab.Mouse.Stick(Stick, Frame, Cab.Cab->State, Cab.N, Cab.P);
+			Cab.Fly(Frame);
+			MostAhead = FMath::Max(MostAhead, FMath::Abs(CabFlight::TurnBetween(Cab.Cab->State.Nose, Cab.Mouse.Heading)));
+		}
+	};
+	const double Before = Cab.Cab->State.Nose;
+	Hold(FVector2D(-1, 0.2), 1);
+	const double Turned = CabFlight::TurnBetween(Before, Cab.Cab->State.Nose);
+	TestTrue("A second to the left turns the cab well round", Turned > 25);
+	TestTrue(FString::Printf(TEXT("and the view stays close to the nose: %.0f degrees"), MostAhead), MostAhead < 25);
+	TestEqual("A crooked thumb does not tip it", Cab.Mouse.Pitch, 0.0, 0.001);
+	Hold(FVector2D::ZeroVector, 2);
+	const double Rest = CabFlight::TurnBetween(Before, Cab.Cab->State.Nose);
+	TestTrue("Letting go does not turn it back", Rest >= Turned - 0.5 && Rest < Turned + 25);
+	TestEqual("and it flies where the view is", CabFlight::TurnBetween(Cab.Cab->State.Nose, Cab.Mouse.Heading), 0.0, 1.0);
+	Hold(FVector2D(0, 1), 5);
+	TestEqual("Up goes only so far", Cab.Mouse.Pitch, Cab.P.StickUpDeg, 0.001);
+	Hold(FVector2D::ZeroVector, 1);
+	TestEqual("and stays there", Cab.Mouse.Pitch, Cab.P.StickUpDeg, 0.001);
 	return true;
 }
 

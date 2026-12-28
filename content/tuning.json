@@ -88,10 +88,15 @@
    "look_up_deg": 30
   },
   "stick": {
-   "side_deg_per_s": 150,
-   "up_deg_per_s": 90,
    "power": 1.6,
-   "takes_over": 0.2
+   "takes_over": 0.2,
+   "straight": 0.3,
+   "ease_s": 0.1,
+   "lead_deg": 20,
+   "up_deg_per_s": 40,
+   "up_deg": 30,
+   "down_deg": 45,
+   "level_within_deg": 5
   },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15,
