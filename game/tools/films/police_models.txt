@@ -1,0 +1,24 @@
+# Each police unit up close: from behind, from the front, and dented.
+place -560 -480 1610 60
+fly accelerate=0
+wait 2
+police wrench 9 -3 0
+police snake 12 3 10
+wait 0.1
+shot models_1
+wait 0.3
+place -560 -480 1660 60
+wait 1
+police wrench 9 -3 150
+police snake 12 3 150
+wait 0.1
+shot models_2
+wait 0.3
+place -560 -480 1710 60
+wait 1
+police wrench 9 -3 150 hit
+police snake 12 3 150 hit
+police drip 5 0 180
+wait 0.1
+shot models_3
+quit

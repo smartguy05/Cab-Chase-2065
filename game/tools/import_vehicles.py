@@ -1,8 +1,10 @@
 """Brings the vehicle models of tools/vehicles into Unreal. Run by import_vehicles.sh, inside Unreal's editor.
 
 Cabs come as a body whose damage can be switched on place by place, and their roof sign. Every other vehicle is one
-still shape. All use one material, M_Vehicle, with the colours of the model file.
+still shape. All use one material, M_Vehicle, with the colours and the surface picture of the model file. Models that
+share a picture share it here too.
 """
+import hashlib
 import json
 import os
 import struct
@@ -24,11 +26,41 @@ def header(path):
         return json.loads(f.read(struct.unpack('<I', data[12:16])[0]))
 
 
+def surface(glb, look):
+    """The picture that the paint of a material is multiplied by, or None. Kept once, however many models carry it."""
+    if 'baseColorTexture' not in look:
+        return None
+    whole = header(glb)
+    image = whole['images'][whole['textures'][look['baseColorTexture']['index']]['source']]
+    view = whole['bufferViews'][image['bufferView']]
+    with open(glb, 'rb') as f:
+        f.seek(12)
+        f.seek(20 + struct.unpack('<I', f.read(4))[0] + 8 + view.get('byteOffset', 0))
+        data = f.read(view['byteLength'])
+    name = f'T_surface_{hashlib.md5(data).hexdigest()[:8]}'
+    folder = f'{ROOT}/Surfaces'
+    if not ASSETS.does_asset_exist(f'{folder}/{name}'):
+        file = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), f'{name}.png')
+        with open(file, 'wb') as f:
+            f.write(data)
+        task = unreal.AssetImportTask()
+        for key, value in dict(filename=file, destination_path=folder, destination_name=name, automated=True, replace_existing=True, save=True).items():
+            task.set_editor_property(key, value)
+        TOOLS.import_asset_tasks([task])
+        os.remove(file)
+    found = ASSETS.load_asset(f'{folder}/{name}')
+    if not isinstance(found, unreal.Texture2D):
+        raise RuntimeError(f'{glb}: its surface picture did not come in')
+    return found
+
+
 def parent():
     path = f'{ROOT}/M_Vehicle'
     if ASSETS.does_asset_exist(path):
-        ASSETS.delete_asset(path)
-    material = TOOLS.create_asset('M_Vehicle', ROOT, unreal.Material, unreal.MaterialFactoryNew())
+        material = ASSETS.load_asset(path)  # Changed in place, because every vehicle that is already here uses it
+        EDIT.delete_all_material_expressions(material)
+    else:
+        material = TOOLS.create_asset('M_Vehicle', ROOT, unreal.Material, unreal.MaterialFactoryNew())
     for usage in (unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH, unreal.MaterialUsage.MATUSAGE_MORPH_TARGETS, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, unreal.MaterialUsage.MATUSAGE_NANITE):
         EDIT.set_base_material_usage(material, usage)
     material.set_editor_property('two_sided', True)
@@ -43,8 +75,13 @@ def parent():
     both = add(unreal.MaterialExpressionMultiply, 100)
     EDIT.connect_material_expressions(colour, '', both, 'A')
     EDIT.connect_material_expressions(worn, '', both, 'B')
-    EDIT.connect_material_property(both, '', unreal.MaterialProperty.MP_BASE_COLOR)
-    for name, y, prop, value in (('Metal', 300, unreal.MaterialProperty.MP_METALLIC, 0.0), ('Rough', 400, unreal.MaterialProperty.MP_ROUGHNESS, 0.5)):
+    picture = add(unreal.MaterialExpressionTextureSampleParameter2D, -200, parameter_name='Surface', texture=ASSETS.load_asset('/Engine/EngineResources/WhiteSquareTexture'))
+    painted = add(unreal.MaterialExpressionMultiply, 0)
+    EDIT.connect_material_expressions(both, '', painted, 'A')
+    EDIT.connect_material_expressions(picture, 'RGB', painted, 'B')
+    EDIT.connect_material_property(painted, '', unreal.MaterialProperty.MP_BASE_COLOR)
+    for name, y, prop, value in (('Metal', 300, unreal.MaterialProperty.MP_METALLIC, 0.0), ('Rough', 400, unreal.MaterialProperty.MP_ROUGHNESS, 0.5),
+                                 ('Specular', 800, unreal.MaterialProperty.MP_SPECULAR, 0.5)):
         EDIT.connect_material_property(add(unreal.MaterialExpressionScalarParameter, y, parameter_name=name, default_value=value), '', prop)
     glow = add(unreal.MaterialExpressionVectorParameter, 500, parameter_name='Glow', default_value=unreal.LinearColor(0, 0, 0, 1))
     power = add(unreal.MaterialExpressionScalarParameter, 700, parameter_name='GlowPower', default_value=1.0)
@@ -66,8 +103,14 @@ def colours(glb, folder, base):
         EDIT.set_material_instance_parent(instance, base)
         r, g, b, _ = look.get('baseColorFactor', [1, 1, 1, 1])
         EDIT.set_material_instance_vector_parameter_value(instance, 'Colour', unreal.LinearColor(r, g, b, 1))
+        picture = surface(glb, look)
+        if picture:
+            EDIT.set_material_instance_texture_parameter_value(instance, 'Surface', picture)
         EDIT.set_material_instance_scalar_parameter_value(instance, 'Metal', look.get('metallicFactor', 1))
         EDIT.set_material_instance_scalar_parameter_value(instance, 'Rough', look.get('roughnessFactor', 1))
+        # A model file counts from 0 to 1 where Unreal counts to 0.5. Too much, and the sky turns dark paint grey
+        dull = one.get('extensions', {}).get('KHR_materials_specular', {}).get('specularFactor', 1)
+        EDIT.set_material_instance_scalar_parameter_value(instance, 'Specular', dull / 2)
         r, g, b = one.get('emissiveFactor', [0, 0, 0])
         EDIT.set_material_instance_vector_parameter_value(instance, 'Glow', unreal.LinearColor(r, g, b, 1))
         strength = one.get('extensions', {}).get('KHR_materials_emissive_strength', {}).get('emissiveStrength', 1)
@@ -137,7 +180,9 @@ def main():
         known.append(name)
         return not asked or name in asked
     there = f'{ROOT}/M_Vehicle'
-    base = ASSETS.load_asset(there) if asked and ASSETS.does_asset_exist(there) else parent()
+    base = ASSETS.load_asset(there) if ASSETS.does_asset_exist(there) else None
+    if not asked or not base or 'Specular' not in [str(n) for n in EDIT.get_scalar_parameter_names(base)]:
+        base = parent()
     parts = os.path.join(VEHICLES, 'cabs', 'cab_parts')
     for file in sorted(os.listdir(os.path.join(parts, 'damage'))):
         if file.endswith('.glb') and wanted(file[:-4]):
@@ -155,6 +200,11 @@ def main():
             with open(os.path.join(about, 'vehicle.json')) as f:
                 sheet = json.load(f)
             bring(os.path.join(about, sheet['model']), f'{ROOT}/Traffic/{vehicle}', f'SM_{vehicle}', False, base, sheet['kind'] == 'giant')
+    # Varga's Wrench and Tolliver's Snake wait until they fly
+    for unit in ('wrench', 'snake', 'drip'):
+        for name in (unit, f'{unit}_damaged'):
+            if wanted(name):
+                bring(os.path.join(VEHICLES, 'police', 'vehicles', name, f'{name}.glb'), f'{ROOT}/Police/{name}', f'SM_{name}', False, base)
     if set(asked) - set(known):
         raise RuntimeError(f'There is no vehicle called {", ".join(sorted(set(asked) - set(known)))}')
     unreal.log('CabImport: all done')

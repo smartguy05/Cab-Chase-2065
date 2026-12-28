@@ -194,12 +194,15 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 | `place X Y Z HEADING` | Puts the cab there, stopped. Metres |
 | `run hurt_cab left 30` | Any command of the menu, with its values |
 | `hold Gamepad_RightX 0.5` | Holds a stick or trigger of the player's own gamepad there, until the next `hold` of it |
+| `police snake 12 3 150 hit` | Puts a police unit 12 m ahead and 3 m to the right, turned by 150 degrees, after a hard hit. The last two can be left out |
 | `shot NAME` | Keeps a picture |
 | `quit` | Closes the game |
 
 ## Models of vehicles
 
 `Content/Vehicles` is made by `tools/import_vehicles.sh` from the `.glb` files in `tools/vehicles`. Never change it by hand. After a model changes, run the script with its name and commit the result, which goes to Git LFS. All of them take about 10 minutes.
+
+Police are in `Content/Vehicles/Police`, whole and dented. `tools/films/police_models.txt` shows them up close. A model may carry one surface picture, which its paint is multiplied by. Models that carry the same one share it, in `Content/Vehicles/Surfaces`.
 
 - **Cabs** are in `Cabs/NAME`: a body with the 20 damage shapes, such as `left_Dent`, and the roof sign apart from it.
 - **Everything else** is in `Traffic/NAME`, as one still shape.

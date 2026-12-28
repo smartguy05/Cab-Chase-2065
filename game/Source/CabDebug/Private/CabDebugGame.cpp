@@ -526,6 +526,21 @@ void UCabDebugHost::RunScript(double Seconds)
 			if (!Key.IsValid() || !Key.IsGamepadKey() || !Key.IsAnalog()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: a gamepad has no stick or trigger called %s"), *Words[1]); }
 			else { Held.Add(Key, FCString::Atof(*Words[2])); }
 		}
+		else if (Words[0] == TEXT("police") && Words.Num() >= 4)
+		{
+			// To look at a unit: so far ahead and to the right of the cab, turned by so much, and perhaps after a hard hit
+			UCabLaw* Law = UCabLaw::Of(Pawn);
+			UCabWanted* Wanted = UCabWanted::Of(Pawn);
+			const TArray<FString> Kinds = { TEXT("wrench"), TEXT("snake"), TEXT("drip") };
+			const int32 Kind = Kinds.IndexOfByKey(Words[1]);
+			if (!Law || !Law->Model() || !Wanted || Kind == INDEX_NONE) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: there are no police called %s"), *Words[1]); continue; }
+			const FCabFlightState& State = Pawn->Flight()->State;
+			const double Turn = FMath::DegreesToRadians(State.Nose), Far = FCString::Atod(*Words[2]), Right = FCString::Atod(*Words[3]);
+			const FVector Place = State.Place + FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0) * Far + FVector(FMath::Sin(Turn), -FMath::Cos(Turn), 0) * Right + FVector(0, 0, 1);
+			const double Across = Words.Num() > 4 ? FCString::Atod(*Words[4]) : 0;
+			const int32 Id = Law->Model()->Put((ECabUnit)Kind, Place, State.Nose + Across, ECabDuty::Chase, (int32)Wanted->GetUniqueID());
+			if (Words.Num() > 5 && Words[5] == TEXT("hit")) { Law->Model()->Hit(Id, FVector(1000, 0, 0)); }
+		}
 		else if (Words[0] == TEXT("run") && Words.Num() >= 2)
 		{
 			const FCabDebugResult Said = Registry->Run(FName(*Words[1]), Local->GetPlatformUserId().GetInternalId(), TArray<FString>(Words.GetData() + 2, Words.Num() - 2));

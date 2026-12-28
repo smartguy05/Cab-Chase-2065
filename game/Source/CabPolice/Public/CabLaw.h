@@ -8,10 +8,10 @@
 
 class UBoxComponent;
 class UCabWanted;
-class UMaterialInstanceDynamic;
+class UStaticMesh;
 class UStaticMeshComponent;
 
-// Shows the police units and makes them solid. Plain shapes stand in until their models are made.
+// Shows the police units and makes them solid. Their models are in Content/Vehicles/Police.
 UCLASS()
 class CABPOLICE_API ACabPoliceUnits : public AActor, public ICabObstacle
 {
@@ -20,6 +20,8 @@ class CABPOLICE_API ACabPoliceUnits : public AActor, public ICabObstacle
 public:
 	ACabPoliceUnits();
 	void Show(const FCabPoliceModel& Model, double ClockS);
+	// Null if it was never brought in. The dented one shows from the first hard hit.
+	static UStaticMesh* ModelOf(ECabUnit Kind, bool bDented);
 
 	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
 	virtual FName KindOf(const UPrimitiveComponent* Part) const override { return "police"; }
@@ -30,7 +32,8 @@ private:
 	{
 		int32 Unit = 0;
 		TWeakObjectPtr<UBoxComponent> Solid;
-		TWeakObjectPtr<UMaterialInstanceDynamic> Red, Blue;
+		TWeakObjectPtr<UStaticMeshComponent> Look, Red, Blue;
+		bool bDented = false;
 		FVector Velocity = FVector::ZeroVector;
 	};
 	TArray<FBody> Bodies;

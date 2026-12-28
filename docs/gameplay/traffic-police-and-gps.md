@@ -235,7 +235,7 @@ First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.c
 - **On the mini-map** a Wrench is a square, a Snake a triangle and a Drip a small diamond. Red ones are after you, blue ones are not.
 - **When you are caught** you start again at the start after 4 seconds, until jobs can fail in step 2.6.
 
-Not built yet: Stopper and Plunger (milestone 3), Varga and Tolliver, searchlights, headlights and their offence, night and rain, private gardens, faction garages, the smog trail, sirens and voices. Plain shapes stand in for the police models, which are still to be made.
+Not built yet: Stopper and Plunger (milestone 3), Varga and Tolliver, searchlights, headlights and their offence, night and rain, private gardens, faction garages, the smog trail, sirens and voices. The Wrench, Snake and Drip have their models since 28 December 2026. A unit shows its dented model from the first hard hit.
 
 ## Lines each GPS voice needs
 

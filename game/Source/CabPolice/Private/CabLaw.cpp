@@ -27,6 +27,14 @@ namespace
 
 ACabPoliceUnits::ACabPoliceUnits() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root")); }
 
+UStaticMesh* ACabPoliceUnits::ModelOf(ECabUnit Kind, bool bDented)
+{
+	const TCHAR* Names[] = { TEXT("wrench"), TEXT("snake"), TEXT("drip") };
+	if (!ensure((int32)Kind < (int32)UE_ARRAY_COUNT(Names))) { return nullptr; }
+	const FString Name = FString(Names[(int32)Kind]) + (bDented ? TEXT("_damaged") : TEXT(""));
+	return LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Vehicles/Police/%s/SM_%s.SM_%s"), *Name, *Name, *Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+}
+
 ACabPoliceUnits::FBody ACabPoliceUnits::Build(const FCabPoliceUnit& Unit, const FCabUnitKind& Kind)
 {
 	FBody Out;
@@ -41,46 +49,57 @@ ACabPoliceUnits::FBody ACabPoliceUnits::Build(const FCabPoliceUnit& Unit, const 
 	Box->RegisterComponent();
 	Out.Solid = Box;
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
-	auto Part = [&](const TCHAR* Shape, const FVector& At, const FVector& Of, const FLinearColor& Colour, const FLinearColor& Glow) -> UMaterialInstanceDynamic*
+	auto Light = [&](const TCHAR* Shape, const FVector& At, const FVector& Of, const FLinearColor& Colour) -> UStaticMeshComponent*
 	{
 		UStaticMeshComponent* One = NewObject<UStaticMeshComponent>(this);
 		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Engine/BasicShapes/%s.%s"), Shape, Shape)));
 		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		One->SetCanEverAffectNavigation(false);
+		One->SetCastShadow(false);
 		One->SetupAttachment(Box);
 		One->SetRelativeLocation(At * Size);
 		One->SetRelativeScale3D(Of * Kind.SizeM);
+		One->SetVisibility(false);
 		One->RegisterComponent();
-		if (!Paint) { return nullptr; }
-		UMaterialInstanceDynamic* Look = UMaterialInstanceDynamic::Create(Paint, this);
-		Look->SetVectorParameterValue(TEXT("Colour"), Colour);
-		Look->SetVectorParameterValue(TEXT("Glow"), Glow);
-		Look->SetScalarParameterValue(TEXT("GlowPower"), 0.f);
-		One->SetMaterial(0, Look);
-		return Look;
+		if (Paint)
+		{
+			UMaterialInstanceDynamic* Shine = UMaterialInstanceDynamic::Create(Paint, this);
+			Shine->SetVectorParameterValue(TEXT("Colour"), Colour);
+			Shine->SetVectorParameterValue(TEXT("Glow"), Colour);
+			Shine->SetScalarParameterValue(TEXT("GlowPower"), 35.f);
+			One->SetMaterial(0, Shine);
+		}
+		return One;
 	};
-	const FLinearColor Navy(0.01f, 0.03f, 0.12f), White(0.8f, 0.82f, 0.85f), Red(1.f, 0.02f, 0.02f), Blue(0.02f, 0.1f, 1.f);
-	if (Unit.Kind == ECabUnit::Drip) // Round, with one eye
+	UStaticMeshComponent* Look = NewObject<UStaticMeshComponent>(this);
+	Look->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Look->SetCanEverAffectNavigation(false);
+	Look->SetupAttachment(Box);
+	Look->RegisterComponent();
+	Out.Look = Look;
+	if (UStaticMesh* Model = ModelOf(Unit.Kind, false))
 	{
-		Part(TEXT("Sphere"), FVector::ZeroVector, FVector::OneVector, Navy, FLinearColor::Black);
-		Out.Red = Part(TEXT("Sphere"), FVector(0.4, 0, 0), FVector(0.4), Red, Red);
-		Out.Blue = Part(TEXT("Cylinder"), FVector(0, 0, 0.5), FVector(0.3, 0.3, 0.3), Blue, Blue);
+		Look->SetStaticMesh(Model);
+		Look->SetRelativeLocation(-Model->GetBoundingBox().GetCenter());
 	}
-	else if (Unit.Kind == ECabUnit::Snake) // Long, low and thin
+	else { UE_LOG(LogCabPolice, Warning, TEXT("The model of %s was not found, so only its lights show"), *Kind.Id); }
+
+	// The model's roof lights share their colours with its tail lights and thrusters. These cover them while they flash
+	const FLinearColor Red(1.f, 0.02f, 0.02f), Blue(0.02f, 0.1f, 1.f);
+	if (Unit.Kind == ECabUnit::Drip) // One round lamp, in both colours by turns
 	{
-		Part(TEXT("Cube"), FVector(0, 0, -0.15), FVector(1, 0.7, 0.6), Navy, FLinearColor::Black);
-		Part(TEXT("Cube"), FVector(-0.2, 0, 0.2), FVector(0.45, 0.5, 0.35), White, FLinearColor::Black);
-		Part(TEXT("Cube"), FVector(-0.35, 0, 0), FVector(0.2, 1, 0.12), White, FLinearColor::Black);
-		Out.Red = Part(TEXT("Cube"), FVector(-0.2, -0.13, 0.42), FVector(0.05, 0.22, 0.14), Red, Red);
-		Out.Blue = Part(TEXT("Cube"), FVector(-0.2, 0.13, 0.42), FVector(0.05, 0.22, 0.14), Blue, Blue);
+		Out.Red = Light(TEXT("Sphere"), FVector(0, 0, 0.44), FVector(0.52, 0.52, 0.17), Red);
+		Out.Blue = Light(TEXT("Sphere"), FVector(0, 0, 0.44), FVector(0.52, 0.52, 0.17), Blue);
 	}
-	else // Stubby and square, with a scanner arm
+	else if (Unit.Kind == ECabUnit::Snake)
 	{
-		Part(TEXT("Cube"), FVector(0, 0, -0.18), FVector(1, 1, 0.55), Navy, FLinearColor::Black);
-		Part(TEXT("Cube"), FVector(-0.05, 0, 0.2), FVector(0.6, 0.85, 0.35), White, FLinearColor::Black);
-		Part(TEXT("Cylinder"), FVector(0.3, 0.3, 0.35), FVector(0.06, 0.1, 0.3), White, FLinearColor::Black);
-		Out.Red = Part(TEXT("Cube"), FVector(-0.05, -0.22, 0.43), FVector(0.1, 0.4, 0.14), Red, Red);
-		Out.Blue = Part(TEXT("Cube"), FVector(-0.05, 0.22, 0.43), FVector(0.1, 0.4, 0.14), Blue, Blue);
+		Out.Red = Light(TEXT("Cube"), FVector(-0.165, -0.118, 0.388), FVector(0.036, 0.222, 0.055), Red);
+		Out.Blue = Light(TEXT("Cube"), FVector(-0.165, 0.118, 0.388), FVector(0.036, 0.222, 0.055), Blue);
+	}
+	else
+	{
+		Out.Red = Light(TEXT("Cube"), FVector(0.094, -0.196, 0.4635), FVector(0.062, 0.31, 0.077), Red);
+		Out.Blue = Light(TEXT("Cube"), FVector(0.094, 0.196, 0.4635), FVector(0.062, 0.31, 0.077), Blue);
 	}
 	return Out;
 }
@@ -112,9 +131,14 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		// Lights turn only when somebody is wanted. A disabled one goes out
 		const bool bOn = Unit.Duty == ECabDuty::Chase || Unit.Duty == ECabDuty::Search;
 		const bool bFirst = FMath::Fmod(ClockS + Unit.Id * 0.13, 0.5) < 0.25;
-		const float Low = Unit.Duty == ECabDuty::Disabled ? 0.f : 0.5f;
-		if (Body->Red.IsValid()) { Body->Red->SetScalarParameterValue(TEXT("GlowPower"), bOn && bFirst ? 30.f : Low); }
-		if (Body->Blue.IsValid()) { Body->Blue->SetScalarParameterValue(TEXT("GlowPower"), bOn && !bFirst ? 40.f : Low); }
+		if (UStaticMeshComponent* Red = Body->Red.Get()) { Red->SetVisibility(bOn && bFirst); }
+		if (UStaticMeshComponent* Blue = Body->Blue.Get()) { Blue->SetVisibility(bOn && !bFirst); }
+		if (Unit.Hits > 0 && !Body->bDented)
+		{
+			Body->bDented = true;
+			UStaticMesh* Dented = ModelOf(Unit.Kind, true);
+			if (Dented && Body->Look.IsValid()) { Body->Look->SetStaticMesh(Dented); }
+		}
 	}
 }
 

@@ -4,8 +4,10 @@
 
 #include "CabContent.h"
 #include "CabLaneAssist.h"
+#include "CabLaw.h"
 #include "CabPoliceModel.h"
 #include "CabWanted.h"
+#include "Engine/StaticMesh.h"
 
 namespace
 {
@@ -188,6 +190,25 @@ bool FCabMannersTest::RunTest(const FString&)
 	int32 Left = 0;
 	for (int32 i = 0; i < 50; ++i) { One.Step(S.Network, N, Middle + FVector(0, 0, 70), Lawful, 0.1); Left += One.bLeft; }
 	TestEqual("Leaving is one offence", Left, 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceModelsTest, "CabChase.CabPolice.Police.HaveModelsOfTheirSize", Flags)
+bool FCabPoliceModelsTest::RunTest(const FString&)
+{
+	FPoliceScene Scene(*this);
+	if (!Scene.bReady) { return false; }
+	for (int32 i = 0; i < (int32)ECabUnit::Count; ++i)
+	{
+		const FCabUnitKind& Kind = Scene.Numbers.Kinds[i];
+		for (const bool bDented : { false, true })
+		{
+			const UStaticMesh* Model = ACabPoliceUnits::ModelOf((ECabUnit)i, bDented);
+			if (!TestNotNull(Kind.Id + (bDented ? TEXT(", dented") : TEXT(", whole")), Model)) { continue; }
+			// Length, width and height. What it hits is a box of the size in the tuning
+			TestTrue(Kind.Id + TEXT(" is as big as what it hits"), (Model->GetBoundingBox().GetSize() / 100 - Kind.SizeM).GetAbsMax() < 0.1);
+		}
+	}
 	return true;
 }
 
