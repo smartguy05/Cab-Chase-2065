@@ -1,10 +1,10 @@
 id,name,gamepad_how,gamepad,keyboard_how,keyboard
 steer,Steer,Push,Left stick left or right,Press,A or D
-climb,Climb and dive,Push,Left stick up or down,Press,Space or Left Ctrl
+climb,Climb and dive,Press,Right trigger or Left trigger,Press,Space or Left Ctrl
 look,Look around,Move,Right stick,Move,The mouse
 free_look,Look without turning,None,,Hold,Right click
-accelerate,Accelerate,Hold,Right trigger,Hold,W
-brake,Brake and hover,Hold,Left trigger,Hold,S
+accelerate,Accelerate,Push,Left stick up,Hold,W
+brake,Brake and hover,Push,Left stick down,Hold,S
 boost,Boost,Press,A,Press,Left Shift
 hard_drop,Hard drop,Press,B,Press,F
 drift,Drift,Hold,X,Hold,Q

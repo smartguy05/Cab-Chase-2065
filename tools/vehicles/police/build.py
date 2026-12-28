@@ -10,19 +10,22 @@ from mathutils import Matrix
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "civic"))
 from civic import Workshop
-from finish import finish, preview
+from finish import finish
 from highline import OUT, build
+
+sys.path.insert(0, str(HERE))
+from service import panel_samples, preview, service_finish
 
 unit = OUT.name
 base = unit.split("_")[0]
 damaged = unit.endswith("_damaged")
-navy = (0.017, 0.045, 0.133)
-white = (0.84, 0.89, 0.91)
+navy = (0.026, 0.048, 0.078)
+white = (0.55, 0.56, 0.53)
 silver = (0.31, 0.39, 0.46)
 stripe = {
-    "wrench_varga": (0.99, 0.46, 0.055),
-    "snake_tolliver": (0.98, 0.064, 0.014),
-}.get(unit, (0.055, 0.42, 0.94))
+    "wrench_varga": (0.69, 0.32, 0.064),
+    "snake_tolliver": (0.64, 0.07, 0.023),
+}.get(unit, (0.055, 0.23, 0.44))
 
 
 def optic(h, x, y, z, radius, lamp):
@@ -390,13 +393,143 @@ def drip(h):
         )
 
 
+def fittings(h):
+    """Seals, catches and replaceable sections at service access points."""
+    if h.far:
+        return
+    shop = Workshop(h)
+    b = shop.block
+    g, t = h.glass, h.trim
+    if base == "wrench":
+        h.band("Cockpit", "Gasket", g, [(0.83, 4.94, 5), (1.695, 4.92, 5)], 0.014)
+        for x in (-1.72, -0.44, 1.39):
+            for z in (0.87, 1.096):
+                b("Rivet", g, (x, 1.154, z), (0.039, 0.018, 0.039), 0.007, True)
+        for x in (-1.39, 0.19):
+            for z in (0.897, 1.085):
+                b("Hinge", g, (x, 1.157, z), (0.112, 0.046, 0.058), 0.009, True)
+                b("Pin", t, (x, 1.182, z), (0.03, 0.027, 0.083), 0.008, True)
+        for z in (0.58, 0.954):
+            b("Bumper pad", g, (2.597, 0.56, z), (0.04, 0.114, 0.24), 0.016, True)
+        for x in (1.915, 2.19):
+            b(
+                "Catch",
+                g,
+                (x, 0.385, 1.177 if x < 2 else 1.13),
+                (0.089, 0.078, 0.067),
+                0.01,
+                True,
+            )
+        shop.bar("Wiper arm", g, (1.68, 0.714, 1.206), (1.50, 0.448, 1.42), 0.039, True)
+        shop.bar(
+            "Wiper blade", g, (1.505, 0.71, 1.412), (1.505, 0.071, 1.412), 0.035, True
+        )
+        b("Recess", g, (-2.52, 0, 0.934), (0.025, 0.48, 0.095), 0.01)
+        for i in range(5):
+            b(
+                "Lens divider",
+                g,
+                (0.49, 0.2 + i * 0.132, 1.927),
+                (0.315, 0.012, 0.144),
+                0.005,
+                True,
+            )
+    elif base == "snake":
+        h.band(
+            "Cockpit", "Gasket", g, [(-0.29, -0.13, 5), (-0.247, -0.13, 5)], 0.013, 7
+        )
+        h.band("Cockpit", "Gasket", g, [(-0.279, 4.89, 5), (1.355, 4.83, 5)], 0.011)
+        for x in (-1.48, 0.156, 1.53):
+            h.band(
+                "Blade",
+                "Joint",
+                g,
+                [(x, -2.5, 3.71), (x + 0.021, -2.5, 3.71)],
+                0.019,
+                7,
+            )
+        for x in (-1.36, -0.11, 1.42):
+            h.band("Blade", "Latch", t, [(x, 0.9, 1.49), (x + 0.085, 0.9, 1.49)], 0.019)
+        for i in range(3):
+            b("Intake", g, (2.992, 0, 0.475 + i * 0.043), (0.027, 0.391, 0.019), 0.005)
+        for i in range(4):
+            b(
+                "Lens divider",
+                g,
+                (-0.987, 0.104 + i * 0.105, 1.51),
+                (0.206, 0.012, 0.09),
+                0.003,
+                True,
+            )
+    else:
+        from math import cos, sin, tau
+
+        for i in range(12):
+            a = (i + 0.5) * tau / 12
+            rot = Matrix.Rotation(a, 3, "Z")
+            b(
+                "Cooling slot",
+                g,
+                (0.377 * cos(a), 0.377 * sin(a), 0.39),
+                (0.02, 0.087, 0.018),
+                0.004,
+                rotation=rot,
+            )
+            b(
+                "Screw",
+                g,
+                (0.381 * cos(a), 0.381 * sin(a), 0.394),
+                (0.02, 0.015, 0.022),
+                0.003,
+                rotation=rot,
+            )
+        for i in range(8):
+            a = i * tau / 8
+            b(
+                "Rivet",
+                t,
+                (0.362, 0.132 * cos(a), 0.235 + 0.132 * sin(a)),
+                (0.026, 0.013, 0.013),
+                0.003,
+            )
+        h.form(
+            "Objective",
+            g,
+            [
+                (0.385, 0, 0.235, 0.072, 0.072),
+                (0.396, 0, 0.235, 0.062, 0.062),
+                (0.403, 0, 0.235, 0.025, 0.025),
+            ],
+            power=1,
+        )
+        h.form(
+            "Reflection",
+            h.head,
+            [(0.393, 0.031, 0.261, 0.011, 0.011), (0.401, 0.031, 0.261, 0.008, 0.008)],
+            power=1,
+            detail=True,
+        )
+
+
 def design(h):
     {"wrench": wrench, "snake": snake, "drip": drip}[base](h)
+    fittings(h)
+    panel_samples(h)
     finish(
         h,
         white,
-        {"Flash": stripe, "Collar": silver, "Guard": silver, "Window post": navy},
+        {
+            "Flash": stripe,
+            "Collar": silver,
+            "Guard": silver,
+            "Window post": navy,
+            "Gasket": (0.011, 0.014, 0.018),
+            "Latch": silver,
+            "Rivet": (0.13, 0.145, 0.15),
+            "Objective": (0.004, 0.017, 0.021),
+        },
     )
+    service_finish(h, base)
     if damaged:
         # Crush the starboard bow in a shared field so trim follows the panels.
         length = {"wrench": 5.2, "snake": 6, "drip": 0.8}[base]

@@ -134,8 +134,8 @@ void FCabPlayerInput::Tick(float Seconds)
 				const FCabLayout& Layout = Choices.For(Device);
 				const FCabButton* Button = Layout.Buttons.Find(Slot);
 				if (!Button) { continue; }
-				// The right stick flies the cab too, so upside down is for both sticks. The mouse has its own, above
-				const bool bFlies = Action.Id == Climb || (Action.Id == Look && Device == ECabDevice::Gamepad);
+				// On a gamepad, upside down is for the stick that points, not for the triggers. The mouse has its own, above
+				const bool bFlies = Action.Id == (Device == ECabDevice::Gamepad ? Look : Climb);
 				Way = Direction(Part) * (bFlies && Layout.bInvertClimb ? -1. : 1.);
 				float Now = Amount(Device, *Button);
 				if (IsMouseMovement(Button->Key))

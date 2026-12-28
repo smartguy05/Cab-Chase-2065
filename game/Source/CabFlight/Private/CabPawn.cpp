@@ -380,9 +380,16 @@ FCabFlightInput ACabPawn::ReadInput()
 	if (!Cab) { return In; }
 	In.Steer = Cab->Get("steer").Value.X;
 	In.Climb = Cab->Get("climb").Value.Y;
-	In.bStraightUp = Cab->LastDevice() == ECabDevice::Keyboard && In.Climb > 0;
+	In.bStraightUp = In.Climb > 0;
 	In.Accelerate = Cab->Get("accelerate").Value.X;
 	In.Brake = Cab->Get("brake").Value.X;
+	if (Cab->LastDevice() == ECabDevice::Gamepad && bCanPoint)
+	{
+		// One stick goes forward, back and to the sides. Pushed to one side, it must not creep forward or brake
+		auto Clearly = [this](double Push) { return FMath::Max(0.0, Push - PointNumbers.StickTakesOver) / (1 - PointNumbers.StickTakesOver); };
+		In.Accelerate = Clearly(In.Accelerate);
+		In.Brake = Clearly(In.Brake);
+	}
 	In.bHardDrop = Cab->Get("hard_drop").bActive;
 	In.bDrift = Cab->Get("drift").bActive;
 	In.bDark = Cab->Get("go_dark").bActive;
@@ -408,10 +415,9 @@ void ACabPawn::ReadPointer(double Seconds)
 	FVector2D Moved = Cab->MouseMoved();
 	if (Cab->LastDevice() == ECabDevice::Gamepad)
 	{
-		// The right stick moves the pointer, which stays where it is left. The left stick flies the cab itself, like keys,
-		// but only the way it is clearly pushed: a thumb never goes quite straight
+		// The right stick moves the pointer, which stays where it is left. The left stick steers the cab itself, like keys,
+		// but only if it is clearly pushed that way: a thumb never goes quite straight
 		bSteerKey = FMath::Abs(Cab->Get("steer").Push.X) > PointNumbers.StickTakesOver;
-		bClimbKey = FMath::Abs(Cab->Get("climb").Push.Y) > PointNumbers.StickTakesOver;
 		Moved += PointNumbers.Pixels(Cab->Get("look").Push, Seconds);
 	}
 	bMouseStill = Moved.IsNearlyZero();

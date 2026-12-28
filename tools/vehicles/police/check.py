@@ -40,7 +40,8 @@ def check():
             for mesh in gltf["meshes"]:
                 for prim in mesh["primitives"]:
                     if (
-                        gltf["materials"][prim["material"]]["name"] == "paint_second"
+                        gltf["materials"][prim["material"]]["name"]
+                        in {"paint_main", "paint_second"}
                         and "COLOR_0" not in prim["attributes"]
                     ):
                         errors.append(f"{path.name} missing vertex paint")

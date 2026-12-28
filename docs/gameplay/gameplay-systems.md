@@ -8,10 +8,10 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 
 | Action | Gamepad | Keyboard and mouse |
 |---|---|---|
-| Steer | Right stick, or left stick left and right | Mouse, or A and D |
-| Climb and dive | Right stick, or left stick up and down | Mouse, or Space and Left Ctrl |
+| Steer | Right stick, or left stick to the sides | Mouse, or A and D |
+| Climb and dive | Right stick, or right and left trigger | Mouse, or Space and Left Ctrl |
 | Look around | Not on a gamepad yet | Hold right click and move the mouse |
-| Accelerate / brake (full brake hovers) | Right / left trigger | W / S |
+| Accelerate / brake (full brake hovers) | Left stick up / down | W / S |
 | Boost, 3 seconds from a full tank | A | Left Shift |
 | Hard drop, the signature escape move | B | F |
 | Drift around tight corners | X | Q |
@@ -40,7 +40,7 @@ Agreed on 27 December 2026 (D103). The developer flew it on 27 December 2026, st
 - **A small mark** shows where you are pointing. It can be at most 60 degrees to the side, 45 degrees up and 80 degrees down from the cab, so the view never loses the cab.
 - **Pointing up or down needs forward speed.** At a hover, the mouse only turns the cab. Space and Left Ctrl go straight up and down at any speed.
 - **Steep dives:** point more than 45 degrees down and the cab slows its forward speed to match, until it goes almost straight down. It falls no faster than any other dive.
-- **Space alone goes straight up.** Without W, the cab brakes to a stop and only rises. With W, it goes forward and up. This is for keys, with or without the mouse. A gamepad has not changed.
+- **Space alone goes straight up.** Without W, the cab brakes to a stop and only rises. With W, it goes forward and up. The right trigger does the same.
 - **Keys win.** While you hold A, D, Space or Left Ctrl, that key flies the cab and the mark moves with it. Let go, and the cab carries on the way it faces, and level after Space or Left Ctrl, because those lift the cab without tilting it. One key leaves the other direction to the mouse.
 - **Hold right click** to look around without turning. Let go, and the view returns to where you were pointing.
 - **Drift and hard drop** work as they do now. In a hard drop, the mouse only steers left and right, and the cab comes out of it level.
@@ -51,12 +51,12 @@ Agreed on 27 December 2026 (D103). The developer flew it on 27 December 2026, st
 
 ### Flying with a gamepad
 
-First draft of 28 December 2026, not flown yet. On the first try the right stick only looked around and sprang back, which made a gamepad unusable next to the mouse.
+Asked for by the developer on 28 December 2026: the left stick goes forward, back, left and right, and the right stick is like the mouse. Not flown yet.
 
+- **The left stick is W, A, S and D.** Up accelerates, by how far you push. Down brakes, and flies backwards after half a second at a standstill. To the sides it steers, and the mark moves with the cab. The first 20% of a push each way does nothing, so that steering does not also brake.
 - **The right stick points,** just like the mouse. The mark stays where you leave it when the stick goes back to the middle, and the cab flies there. The same limits hold: 60 degrees to the side, 45 up and 80 down.
-- **The left stick flies the cab itself,** like the keys: left and right to steer, up and down to lift or sink. It takes over once pushed 20% that way, and the mark moves with the cab.
-- **The triggers** accelerate and brake.
-- **Upside down** is one switch for both sticks.
+- **The right trigger goes straight up and the left one straight down,** like Space and Left Ctrl. Without the left stick, the cab stops and only rises.
+- **Upside down** is for the right stick only.
 - **Looking around without turning** has no button left on a gamepad. Pressing the right stick still looks behind.
 - **Numbers** are under `flight.stick` in `content/tuning.json`: at a full push the mark moves 150 degrees a second to the side and 90 up or down, and a half push gives a third of that.
 

@@ -110,14 +110,16 @@ bool FCabInputChoicesTest::RunTest(const FString&)
 	FPlayer First(Controls, DefaultChoices(Controls)), Second(Controls, Changed);
 	for (FPlayer* Player : { &First, &Second })
 	{
-		Player->Input.Raw(EKeys::Gamepad_LeftY, 1.f);
+		Player->Input.Raw(EKeys::Gamepad_RightY, 1.f);
+		Player->Input.Raw(EKeys::Gamepad_RightTriggerAxis, 1.f);
 		Player->Press(EKeys::Gamepad_FaceButton_Left, 0.5f);
 		Player->Press(EKeys::Gamepad_LeftShoulder, 0.1f);
 	}
 	TestEqual(TEXT("First: drift is held, and the shoulder uses accessory 1"), First.Counts({ TEXT("drift"), TEXT("boost"), TEXT("accessory_1") }), FString(TEXT("1/1 0/0 1/1")));
 	TestEqual(TEXT("Second: drift stays on, and the shoulder boosts"), Second.Counts({ TEXT("drift"), TEXT("boost"), TEXT("accessory_1") }), FString(TEXT("1/0 1/1 0/0")));
-	TestEqual(TEXT("First: up climbs"), (float)First.Input.Get("climb").Value.Y, 1.f);
-	TestEqual(TEXT("Second: up dives"), (float)Second.Input.Get("climb").Value.Y, -1.f);
+	TestEqual(TEXT("First: up points up"), (float)First.Input.Get("look").Value.Y, 1.f);
+	TestEqual(TEXT("Second: up points down"), (float)Second.Input.Get("look").Value.Y, -1.f);
+	TestEqual(TEXT("Second: the trigger still goes up"), (float)Second.Input.Get("climb").Value.Y, 1.f);
 	Second.Press(EKeys::Gamepad_FaceButton_Left, 0.1f);
 	TestFalse(TEXT("Second: a second press ends the drift"), Second.Input.Get("drift").bActive);
 
@@ -130,7 +132,8 @@ bool FCabInputChoicesTest::RunTest(const FString&)
 	Second.Wait(0.1f);
 	TestFalse(TEXT("Second: but not without a controller"), Second.Input.Get("drift").bActive);
 
-	Second.Input.Raw(EKeys::Gamepad_LeftY, 0.f);
+	Second.Input.Raw(EKeys::Gamepad_RightY, 0.f);
+	Second.Input.Raw(EKeys::Gamepad_RightTriggerAxis, 0.f);
 	Second.Input.Raw(EKeys::Q, 1.f);
 	Second.Input.Raw(EKeys::SpaceBar, 1.f);
 	Second.Wait(1.f);
@@ -161,8 +164,8 @@ bool FCabInputAnalogTest::RunTest(const FString&)
 		{ TEXT("A smaller dead zone, as chosen"), Small, EKeys::Gamepad_LeftX, 0.05f, TEXT("steer"), 0.01f, 0.05f },
 		{ TEXT("A stick that reads too much"), Normal, EKeys::Gamepad_LeftX, 7.f, TEXT("steer"), 1.f, 1.f },
 		{ TEXT("A stick that reads nonsense"), Normal, EKeys::Gamepad_LeftX, NotANumber, TEXT("steer"), 0.f, 0.f },
-		{ TEXT("Half a trigger is half power"), Normal, EKeys::Gamepad_RightTriggerAxis, 0.5f, TEXT("accelerate"), 0.5f, 0.5f },
-		{ TEXT("Triggers have no dead zone"), Normal, EKeys::Gamepad_RightTriggerAxis, 0.05f, TEXT("accelerate"), 0.05f, 0.05f },
+		{ TEXT("Half a trigger is half power"), Normal, EKeys::Gamepad_RightTriggerAxis, 0.5f, TEXT("climb"), 0.5f, 0.5f },
+		{ TEXT("Triggers have no dead zone"), Normal, EKeys::Gamepad_RightTriggerAxis, 0.05f, TEXT("climb"), 0.05f, 0.05f },
 		{ TEXT("W is full power at once"), Normal, EKeys::W, 1.f, TEXT("accelerate"), 1.f, 1.f },
 	};
 	for (const FCase& Case : Cases)
@@ -170,7 +173,8 @@ bool FCabInputAnalogTest::RunTest(const FString&)
 		FPlayer Player(Controls, Case.Choices);
 		Player.Input.Raw(Case.Key, Case.Raw);
 		Player.Wait(0.f);
-		const float Push = Player.Input.Get(Case.Action).Push.X;
+		const FVector2D Both = Player.Input.Get(Case.Action).Push;
+		const float Push = Both.X + Both.Y; // One of them is always 0 here
 		TestTrue(FString::Printf(TEXT("%s: %f"), Case.What, Push), FMath::IsFinite(Push) && Push >= Case.Least - 0.0005f && Push <= Case.Most + 0.0005f);
 	}
 
@@ -283,7 +287,7 @@ bool FCabInputPressTest::RunTest(const FString&)
 	FCabControls Controls;
 	if (!Load(*this, Controls)) { return false; }
 	FCabPlayerControls Choices = DefaultChoices(Controls);
-	CabRemap::Apply(Controls, ECabDevice::Gamepad, Choices.Gamepad, { "boost" }, { EKeys::Gamepad_RightTriggerAxis, 1 }, true); // Accelerate is now on A
+	CabRemap::Apply(Controls, ECabDevice::Gamepad, Choices.Gamepad, { "boost" }, { EKeys::Gamepad_RightTriggerAxis, 1 }, true); // Climbing is now on A
 	CabRemap::Apply(Controls, ECabDevice::Gamepad, Choices.Gamepad, { "horn" }, { EKeys::Gamepad_RightX, -1 }, true); // Look left is now a click
 	CabRemap::Apply(Controls, ECabDevice::Keyboard, Choices.Keyboard, { "pause" }, { EKeys::P }, false);
 
@@ -302,13 +306,13 @@ bool FCabInputPressTest::RunTest(const FString&)
 	Player.Input.Raw(EKeys::Gamepad_FaceButton_Bottom, 1.f);
 	Player.Wait(0.1f);
 	TestEqual(TEXT("A stick direction sounds the horn"), Player.Counts({ TEXT("horn") }), FString(TEXT("1/0")));
-	TestEqual(TEXT("A button gives full power"), (float)Player.Input.Get("accelerate").Value.X, 1.f);
+	TestEqual(TEXT("A button gives full power"), (float)Player.Input.Get("climb").Value.Y, 1.f);
 
 	// build-guide.md, 4.5: unplugging the controller.
 	Player.Input.ReleaseAll();
 	Player.Count();
-	TestEqual(TEXT("Everything held ends, once"), Player.Counts({ TEXT("horn"), TEXT("accelerate") }), FString(TEXT("1/1 1/1")));
-	TestEqual(TEXT("No power is left"), (float)Player.Input.Get("accelerate").Value.X, 0.f);
+	TestEqual(TEXT("Everything held ends, once"), Player.Counts({ TEXT("horn"), TEXT("climb") }), FString(TEXT("1/1 1/1")));
+	TestEqual(TEXT("No power is left"), (float)Player.Input.Get("climb").Value.Y, 0.f);
 
 	// The same when buttons are changed while something is held.
 	Player.Input.Raw(EKeys::Q, 1.f);
@@ -366,7 +370,8 @@ bool FCabInputPromptTest::RunTest(const FString&)
 		{ TEXT("steer"), ECabDevice::Gamepad, TEXT("Press D-pad left or right") },
 		{ TEXT("radio"), ECabDevice::Gamepad, TEXT("Push Left stick left or right") },
 		{ TEXT("boost"), ECabDevice::Gamepad, TEXT("Press Left trigger") },
-		{ TEXT("brake"), ECabDevice::Gamepad, TEXT("Hold A") },
+		{ TEXT("climb"), ECabDevice::Gamepad, TEXT("Press Right trigger or A") },
+		{ TEXT("accelerate"), ECabDevice::Gamepad, TEXT("Push Left stick up") },
 		{ TEXT("climb"), ECabDevice::Keyboard, TEXT("Press J or Left Ctrl") },
 		{ TEXT("drift"), ECabDevice::Gamepad, TEXT("Tap X") },
 		{ TEXT("go_dark"), ECabDevice::Gamepad, TEXT("Tap Y") },

@@ -43,7 +43,7 @@ bool FCabInputScreenWalkTest::RunTest(const FString&)
 	struct FCase { const TCHAR* What; ECabDevice Shown; FKey UpKey, DownKey, Accept, Back; FCabSlot Slot; FKey NewKey; FCabButton NewButton; const TCHAR* ClashName; FCabSlot Other; };
 	const FCase Cases[] = {
 		{ TEXT("D-pad"), ECabDevice::Gamepad, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right,
-			{ "boost" }, EKeys::Gamepad_LeftTrigger, { EKeys::Gamepad_LeftTriggerAxis, 1 }, TEXT("Brake and hover"), { "brake" } },
+			{ "boost" }, EKeys::Gamepad_LeftTrigger, { EKeys::Gamepad_LeftTriggerAxis, 1 }, TEXT("Climb and dive"), { "climb", ECabPart::Down } },
 		{ TEXT("Left stick"), ECabDevice::Gamepad, EKeys::Gamepad_LeftStick_Up, EKeys::Gamepad_LeftStick_Down, EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right,
 			{ "boost" }, EKeys::Gamepad_RightStick_Up, { EKeys::Gamepad_RightY, 1 }, TEXT("Look around"), { "look", ECabPart::Up } },
 		{ TEXT("Keyboard"), ECabDevice::Keyboard, EKeys::Up, EKeys::Down, EKeys::Enter, EKeys::Escape,

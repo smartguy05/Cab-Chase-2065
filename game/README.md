@@ -35,8 +35,8 @@ Step 2.2. The buttons are those of `content/controls.csv`, or your own. The cabs
 
 | Do this | Gamepad | Keyboard and mouse |
 |---|---|---|
-| Accelerate, brake | Right trigger, left trigger | W, S |
-| Steer, climb and dive | Left stick | Point with the mouse, or A and D, Space and Left Ctrl |
+| Accelerate, brake and reverse | Left stick up, down | W, S |
+| Steer, climb and dive | Point with the right stick, or left stick to the sides, right and left trigger to go up and down | Point with the mouse, or A and D, Space and Left Ctrl |
 | Boost, hard drop, drift | A, B, X | Left Shift, F, Q |
 | Go dark | Hold Y | Hold C |
 | Look around, look behind | Right stick, press it | Hold right click and move the mouse, R |

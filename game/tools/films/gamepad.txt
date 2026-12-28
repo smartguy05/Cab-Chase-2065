@@ -1,6 +1,6 @@
-# The sticks of a gamepad: aim with the right one, let go, then steer and climb with the left one.
+# The sticks of a gamepad: aim with the right one, let go, then steer, brake and reverse with the left one, and go up with a trigger.
 place -560 -480 1610 60
-hold Gamepad_RightTriggerAxis 0.4
+hold Gamepad_LeftY 0.6
 wait 2
 shot pad_1
 hold Gamepad_RightX -1
@@ -20,11 +20,11 @@ hold Gamepad_LeftX 1
 wait 1
 shot pad_5
 hold Gamepad_LeftX 0
-hold Gamepad_RightTriggerAxis 0
-hold Gamepad_LeftTriggerAxis 1
+hold Gamepad_LeftY -1
 wait 2
 run show_flight
-hold Gamepad_LeftY 1
+hold Gamepad_LeftY 0
+hold Gamepad_RightTriggerAxis 1
 wait 1.5
 shot pad_6
 run show_flight
