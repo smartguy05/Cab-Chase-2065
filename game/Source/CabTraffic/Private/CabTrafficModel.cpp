@@ -42,6 +42,13 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	T.HornAgainS = G(TEXT("traffic.horn_again_s"));
 	T.NearMissAgainS = G(TEXT("traffic.near_miss_again_s"));
 	T.StoppedS = G(TEXT("traffic.stopped_s"));
+	T.HitShare = G(TEXT("traffic.hit.share"));
+	T.HitFadePerS = G(TEXT("traffic.hit.fade_per_s"));
+	T.HitKeeps = G(TEXT("traffic.hit.keeps"));
+	T.CrushS = G(TEXT("flight.crash.crush_s"));
+	T.CrushDeep = G(TEXT("flight.crash.crush_deep"));
+	T.CrushFullMs = G(TEXT("flight.crash.crush_full_kmh")) / 3.6;
+	T.SpringBackS = G(TEXT("flight.crash.spring_back_s"));
 	T.NearMissM = G(TEXT("damage.near_miss.within_m"));
 	T.NearMissMs = G(TEXT("damage.near_miss.above_kmh")) / 3.6;
 	const double CabsInMiddles = G(TEXT("traffic.cab_share.middles")), CabsElsewhere = G(TEXT("traffic.cab_share.other"));
@@ -193,11 +200,21 @@ void FCabTrafficModel::Fill(const FCabRouteNetwork& Network, const TArray<FCabTr
 	Spawn(Network, Watchers, 60, Numbers.SimpleM, Numbers.MostSimple + Numbers.MostFull);
 }
 
+double FCabTrafficModel::CrumpledNow(const FCabTrafficVehicle& V) const
+{
+	if (V.Driver != ECabDriver::Wobbling) { return V.DentDeep * Numbers.HitKeeps; }
+	if (V.StateS < Numbers.CrushS) { return V.DentDeep * V.StateS / Numbers.CrushS; }
+	return V.DentDeep * FMath::Lerp(Numbers.HitKeeps, 1.0, FMath::Exp(-(V.StateS - Numbers.CrushS) / FMath::Max(0.01, Numbers.SpringBackS)));
+}
+
 void FCabTrafficModel::Hit(int32 Id, const FVector& Push)
 {
 	FCabTrafficVehicle* One = All.FindByPredicate([Id](const FCabTrafficVehicle& V) { return V.Id == Id; });
 	if (!One) { return; }
-	One->Thrown = (One->Driver == ECabDriver::Flying ? One->Way * One->SpeedMs * 0.4 : One->Thrown) + Push;
+	One->Thrown = (One->Driver == ECabDriver::Flying ? One->Way * One->SpeedMs * 0.4 : One->Thrown) + Push * Numbers.HitShare;
+	const double Kept = CrumpledNow(*One), Fresh = Numbers.CrushDeep * FMath::Clamp(Push.Size() / FMath::Max(1.0, Numbers.CrushFullMs), 0.0, 1.0);
+	if (Fresh > Kept) { One->Dent = -Push.GetSafeNormal(); }
+	One->DentDeep = FMath::Max(Fresh, Kept);
 	One->Driver = ECabDriver::Wobbling;
 	One->StateS = 0;
 	One->SpeedMs = 0;
@@ -281,7 +298,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 
 		if (V.Driver != ECabDriver::Flying)
 		{
-			V.Thrown *= FMath::Exp(-Seconds * 1.2);
+			V.Thrown *= FMath::Exp(-Seconds * Numbers.HitFadePerS);
 			V.Place += V.Thrown * Seconds;
 			if (V.Driver == ECabDriver::Wobbling && V.StateS > WobbleS)
 			{

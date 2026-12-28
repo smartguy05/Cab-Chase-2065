@@ -63,7 +63,6 @@
    "level_s": 0.6,
    "wall_glide_deg": 20,
    "steady_after_hit_s": 1,
-   "bounce": 0.3,
    "scrape_speed_loss_per_s": 0.1,
    "tuck_look_ahead_s": 0.5,
    "tuck_roll_s": 0.3,
@@ -89,7 +88,15 @@
    "look_up_deg": 30
   },
   "stick_dead_zone": 0.08,
-  "keyboard_ease_s": 0.15
+  "keyboard_ease_s": 0.15,
+  "crash": {
+   "crush_s": 0.15,
+   "bounce": 0.1,
+   "bounce_most_ms": 3,
+   "crush_deep": 0.3,
+   "crush_full_kmh": 150,
+   "spring_back_s": 0.35
+  }
  },
  "controls": {
   "hold_s": 0.3,
@@ -607,6 +614,11 @@
     "pulse": 2,
     "skiff": 3
    }
+  },
+  "hit": {
+   "share": 0.3,
+   "fade_per_s": 1.8,
+   "keeps": 0.4
   }
  },
  "gps": {

@@ -106,10 +106,19 @@ void ACabTraffic::Show()
 	for (const FCabTrafficVehicle& One : All)
 	{
 		FQuat Turn = Facing(One.Way);
-		if (One.Driver == ECabDriver::Wobbling) { Turn *= FRotator(FMath::Sin(One.StateS * 9) * 8, FMath::Sin(One.StateS * 6) * 10, FMath::Sin(One.StateS * 11) * 14).Quaternion(); }
+		if (One.Driver == ECabDriver::Wobbling)
+		{
+			// Less and less, after it has crumpled
+			const double Much = FMath::Exp(-One.StateS * 1.5);
+			Turn *= FRotator(FMath::Sin(One.StateS * 7) * 6 * Much, FMath::Sin(One.StateS * 5) * 8 * Much, FMath::Sin(One.StateS * 8) * 10 * Much).Quaternion();
+		}
 		const FVector Place = CabUnits::ToUnreal(One.Place);
 		const bool bModel = Shown[One.Kind]->GetStaticMesh() != Cube();
-		Where[One.Kind].Add(FTransform(Turn, Place - Turn.RotateVector(Middles[One.Kind]), bModel ? FVector::OneVector : Vehicles->Tuned().Kinds[One.Kind].SizeM));
+		const FVector SizeM = Vehicles->Tuned().Kinds[One.Kind].SizeM, Into = Turn.UnrotateVector(FVector(One.Dent.X, -One.Dent.Y, One.Dent.Z));
+		const double Deep = Vehicles->CrumpledNow(One);
+		const FVector Shape = CabFlight::Crumpled(Into, Deep);
+		const FVector Shift = Into * Deep * FVector::DotProduct(Into.GetAbs(), SizeM * CabUnits::CmPerM / 2) - Middles[One.Kind] * Shape;
+		Where[One.Kind].Add(FTransform(Turn, Place + Turn.RotateVector(Shift), bModel ? Shape : SizeM * Shape));
 		if (One.bNear && Boxes.IsValidIndex(Box))
 		{
 			UBoxComponent& Solid = *Boxes[Box];
@@ -149,7 +158,7 @@ FVector ACabTraffic::VelocityOf(const UPrimitiveComponent* Part) const
 void ACabTraffic::WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, bool bCrash)
 {
 	const int32 Box = Boxes.IndexOfByPredicate([Part](const TObjectPtr<UBoxComponent>& One) { return One == Part; });
-	if (Box != INDEX_NONE && Vehicles && bCrash) { Vehicles->Hit(BoxVehicle[Box], Push * 0.5); }
+	if (Box != INDEX_NONE && Vehicles && bCrash) { Vehicles->Hit(BoxVehicle[Box], Push); }
 }
 
 // ---- Giants

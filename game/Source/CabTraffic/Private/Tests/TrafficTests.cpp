@@ -137,9 +137,14 @@ bool FCabTrafficReactsTest::RunTest(const FString&)
 		}
 		TestTrue("It sounds its horn", Events.ContainsByPredicate([](const FCabTrafficEvent& One) { return One.Kind == FCabTrafficEvent::EKind::Horn; }));
 		TestTrue("and swerves", Most > 0.8);
-		Model.Hit(Id, Way * -10);
+		Model.Hit(Id, Way * -30);
+		TestTrue("A hit does not throw it far", Model.Find(Id)->Thrown.Size() < 25);
+		for (int32 i = 0; i < 9; ++i) { Model.Step(Street.Network, { Rude }, 1.0 / 60, Events); }
+		const double Crumpled = Model.Find(Id) ? Model.CrumpledNow(*Model.Find(Id)) : 0;
+		TestTrue("It crumples", Crumpled > 0.1);
 		for (int32 i = 0; i < 60 * 4; ++i) { Model.Step(Street.Network, { Rude }, 1.0 / 60, Events); }
 		TestTrue("After a hit it stops with its hazard lights on", Model.Find(Id) && Model.Find(Id)->Driver == ECabDriver::Stopped);
+		TestTrue("and stays a little crumpled", Model.Find(Id) && Model.CrumpledNow(*Model.Find(Id)) > 0.02 && Model.CrumpledNow(*Model.Find(Id)) < Crumpled);
 	}
 	return true;
 }

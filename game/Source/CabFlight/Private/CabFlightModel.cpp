@@ -30,6 +30,12 @@ namespace
 
 double CabFlight::TurnBetween(double A, double B) { return FMath::UnwindDegrees(B - A); }
 
+FVector CabFlight::Crumpled(const FVector& Into, double Deep)
+{
+	const FVector Share = Into * Into;
+	return FVector::OneVector - Share * Deep + (FVector::OneVector - Share) * Deep * 0.25;
+}
+
 double CabFlight::Ease(double Now, double Target, double Dt, double Seconds)
 {
 	return Seconds <= 0 ? Target : Now + (Target - Now) * (1 - FMath::Exp(-Dt / Seconds));
@@ -91,7 +97,12 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	T.LevelS = F(TEXT("assists.level_s"));
 	T.WallGlideDeg = F(TEXT("assists.wall_glide_deg"));
 	T.SteadyAfterHitS = F(TEXT("assists.steady_after_hit_s"));
-	T.Bounce = F(TEXT("assists.bounce"));
+	T.Bounce = F(TEXT("crash.bounce"));
+	T.BounceMostMs = F(TEXT("crash.bounce_most_ms"));
+	T.CrushS = F(TEXT("crash.crush_s"));
+	T.CrushDeep = F(TEXT("crash.crush_deep"));
+	T.CrushFullKmh = F(TEXT("crash.crush_full_kmh"));
+	T.SpringBackS = F(TEXT("crash.spring_back_s"));
 	T.ScrapeLossPerS = F(TEXT("assists.scrape_speed_loss_per_s"));
 	T.TuckLookAheadS = F(TEXT("assists.tuck_look_ahead_s"));
 	T.TuckRollS = F(TEXT("assists.tuck_roll_s"));
@@ -192,6 +203,17 @@ FVector FCabFlightModel::Step(const FCabFlightInput& In)
 	Height(In, Dt, Lift);
 	Looks(In, Dt);
 	State.SteadyS = FMath::Max(0.0, State.SteadyS - Dt);
+	if (State.CrushS > 0)
+	{
+		// Pressed against what it hit, however hard the player still pushes
+		State.CrushS -= Dt;
+		State.Crush = FMath::Max(State.Crush, State.CrushMost * FMath::Clamp(1 - State.CrushS / FMath::Max(Tuned.CrushS, Dt), 0.0, 1.0));
+		FVector V = State.Velocity() - State.CrushMoving;
+		V += FMath::Max(0.0, -FVector::DotProduct(V, State.CrushOut)) * State.CrushOut;
+		if (State.CrushS <= 0) { V += State.ReboundMs * State.CrushOut; }
+		Go(V + State.CrushMoving);
+	}
+	else { State.Crush = CabFlight::Ease(State.Crush, 0, Dt, Tuned.SpringBackS); }
 	return State.Velocity() * Dt;
 }
 
@@ -338,28 +360,38 @@ FCabFlightHit FCabFlightModel::Hit(const FVector& Normal, const FVector& Moving)
 	}
 	else
 	{
-		V += (1 + Tuned.Bounce) * Into * Out.Normal;
+		// It crumples first, which takes the speed. The little that is left throws it off afterwards, in Step
+		V += Into * Out.Normal;
+		State.CrushS = FMath::Max(Tuned.CrushS, Tuned.StepS);
+		State.CrushOut = Out.Normal;
+		State.CrushMoving = Moving;
+		State.ReboundMs = FMath::Min(Tuned.Bounce * Into, Tuned.BounceMostMs);
+		State.CrushMost = Tuned.CrushDeep * FMath::Clamp(Out.IntoKmh / FMath::Max(1.0, Tuned.CrushFullKmh), 0.0, 1.0);
 		Out.bCrash = true;
 		State.SteadyS = Tuned.SteadyAfterHitS;
 		State.DriftCapMs = -1;
 	}
 
-	V += Moving;
+	Go(V + Moving);
+	if (Out.Normal.Z > 0.7) { State.bCatching = false; }
+	return Out;
+}
+
+void FCabFlightModel::Go(const FVector& V)
+{
 	State.Rise = V.Z;
 	const FVector Flat(V.X, V.Y, 0);
 	const double FlatSpeed = Flat.Size();
 	if (FlatSpeed < 0.01)
 	{
 		State.Speed = 0;
-		return Out;
+		return;
 	}
 	const double Going = FMath::RadiansToDegrees(FMath::Atan2(Flat.Y, Flat.X));
 	// Thrown backwards is reversing along the nose, so the cab does not spin round to face the way it bounced
 	const bool bForwards = FMath::Abs(CabFlight::TurnBetween(State.Nose, Going)) <= 90;
 	State.Travel = Tidy(bForwards ? Going : Going + 180);
 	State.Speed = bForwards ? FlatSpeed : -FlatSpeed;
-	if (Out.Normal.Z > 0.7) { State.bCatching = false; }
-	return Out;
 }
 
 void FCabFlightModel::LedgeBelow(double DistanceM)

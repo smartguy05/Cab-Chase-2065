@@ -25,6 +25,13 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	double NearMissAgainS = 0;
 	double NearMissM = 0;
 	double NearMissMs = 0;
+	double HitShare = 0;     // Of the speed that hits a vehicle, how much throws it
+	double HitFadePerS = 0;
+	double HitKeeps = 0;     // How much of the crumpling stays
+	double CrushS = 0;       // As for the player's cab
+	double CrushDeep = 0;
+	double CrushFullMs = 0;
+	double SpringBackS = 0;
 	double StoppedS = 0;     // How long a hit vehicle waits before it may be cleared away
 	TArray<FCabTrafficKind> Kinds;
 	TMap<FString, TArray<TPair<int32, double>>> Mix; // For each layer, kinds and how common each is
@@ -59,6 +66,8 @@ struct FCabTrafficVehicle
 	double HornS = 0;
 	double NearMissS = 0;
 	FVector Thrown = FVector::ZeroVector; // After a hit, in metres a second
+	FVector Dent = FVector::ForwardVector; // Towards what hit it
+	double DentDeep = 0;  // Shown only. How much it crumples at most
 	bool bNear = false;   // Close enough to a player to be solid
 
 	FVector Velocity() const { return Driver == ECabDriver::Flying ? Way * SpeedMs : Thrown; }
@@ -95,6 +104,8 @@ public:
 	const FCabTrafficNumbers& Tuned() const { return Numbers; }
 	const FCabTrafficVehicle* Find(int32 Id) const { return All.FindByPredicate([Id](const FCabTrafficVehicle& One) { return One.Id == Id; }); }
 	// Something hit it. Push is what it gets, in metres a second.
+	// How much of its length has gone, for the picture.
+	double CrumpledNow(const FCabTrafficVehicle& V) const;
 	void Hit(int32 Id, const FVector& Push);
 	// Puts traffic everywhere around the players at once, except close to them. For the start and after a teleport.
 	void Fill(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers);

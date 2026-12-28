@@ -41,7 +41,12 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double LevelS = 0;
 	double WallGlideDeg = 0;
 	double SteadyAfterHitS = 0;
-	double Bounce = 0;
+	double Bounce = 0;           // Of the speed into the surface, once the cab has crumpled
+	double BounceMostMs = 0;
+	double CrushS = 0;           // How long the cab presses into what it hit
+	double CrushDeep = 0;        // Shown only: how much shorter it gets, in the hardest hit
+	double CrushFullKmh = 0;
+	double SpringBackS = 0;
 	double ScrapeLossPerS = 0;
 	double CrashFromKmh = 0;     // Slower hits do no damage, so they do not count as crashes
 	double TuckLookAheadS = 0;
@@ -102,6 +107,12 @@ struct FCabFlightState
 	double DriftEntryMs = 0;
 	double StandstillS = 0; // Holding the brake at a standstill
 	double SteadyS = 0;     // Left of the steadying after a heavy hit
+	double CrushS = 0;      // Left of pressing into what it hit
+	FVector CrushOut = FVector::UpVector; // Out of that surface
+	FVector CrushMoving = FVector::ZeroVector;
+	double ReboundMs = 0;   // What it comes off with afterwards
+	double CrushMost = 0;
+	double Crush = 0;       // Shown only. How much of its length has gone
 	double Roll = 0;        // Shown only. Right side down is positive
 	double Pitch = 0;       // Shown only. Nose up is positive
 	double Tuck = 0;        // 0 flat, 1 on its side
@@ -150,6 +161,7 @@ private:
 	double CatchMs2 = 0;
 	double Level = 0; // How far self-levelling has gone, 0 to 1
 
+	void Go(const FVector& Velocity);
 	void Speeds(const FCabFlightInput& Input, double Dt);
 	void Turn(const FCabFlightInput& Input, double Dt, double Lift);
 	void Height(const FCabFlightInput& Input, double Dt, double Lift);
@@ -161,5 +173,7 @@ namespace CabFlight
 	// The difference from A to B, from -180 to 180.
 	CABFLIGHT_API double TurnBetween(double A, double B);
 	// A step that is the same however long it is, towards Target, with Seconds to get most of the way.
+	// How a crumpled body is stretched, along its own axes. Into is towards what it hit, and the sides bulge a little.
+	CABFLIGHT_API FVector Crumpled(const FVector& Into, double Deep);
 	CABFLIGHT_API double Ease(double Now, double Target, double Dt, double Seconds);
 }

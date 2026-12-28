@@ -211,11 +211,12 @@ bool FCabFlightCrashTest::RunTest(const FString&)
 	FCabFlightNumbers N;
 	if (!Numbers(*this, TEXT("hackney"), N)) { return false; }
 	// A wall to the north, met at an angle, at 200 km/h
-	auto Into = [&N](double AngleDeg)
+	auto Into = [&N](double AngleDeg, double AfterS = 0)
 	{
 		FCabFlightModel Model = Flying(N, 200 * Kmh);
 		Model.State.Nose = Model.State.Travel = AngleDeg;
 		const FCabFlightHit Hit = Model.Hit(FVector(0, -1, 0));
+		if (AfterS > 0) { Model.Run(Pressing(1, 0), AfterS); }
 		return TPair<FCabFlightHit, FCabFlightState>(Hit, Model.State);
 	};
 	const auto Glance = Into(15);
@@ -224,7 +225,11 @@ bool FCabFlightCrashTest::RunTest(const FString&)
 	const auto Hard = Into(60);
 	TestTrue("Steeper is a crash", Hard.Key.bCrash);
 	TestNearlyEqual("Only the speed into the wall counts", Hard.Key.IntoKmh, 200 * FMath::Sin(FMath::DegreesToRadians(60.0)), 0.01);
-	TestTrue("and it comes off the wall", Hard.Value.Velocity().Y < 0);
+	TestTrue("The wall takes all of it at once", FMath::Abs(Hard.Value.Velocity().Y) < 1e-6);
+	const FCabFlightState Crushed = Into(90, N.CrushS * 0.8).Value, Off = Into(90, N.CrushS + N.StepS).Value;
+	TestTrue("It crumples first, and pushing on does not help", Crushed.Crush > 0.1 && FMath::Abs(Crushed.Velocity().Y) < 1e-6);
+	TestTrue("then comes off the wall, but only a little", Off.Velocity().Y < -0.5 && Off.Velocity().Y > -N.BounceMostMs - 0.01);
+	TestTrue("and springs back into shape", Into(90, 2).Value.Crush < 0.02);
 	TestTrue("The cab steadies itself within a second", Hard.Value.SteadyS > 0 && Hard.Value.SteadyS <= 1);
 	const auto Slow = Into(90);
 	FCabFlightModel Creeping = Flying(N, 20 * Kmh);

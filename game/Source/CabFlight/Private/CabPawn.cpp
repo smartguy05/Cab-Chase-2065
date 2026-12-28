@@ -492,6 +492,10 @@ void ACabPawn::Show(float DeltaSeconds)
 	// Leaning and tucking are shown on the body only, so they never change what the cab bumps into
 	const double TuckRoll = S.Tuck * 90 * (S.Roll < 0 ? -1 : 1);
 	Look->SetRelativeRotation(FRotator(S.Pitch, 0, S.Roll * (1 - S.Tuck) + TuckRoll));
+	// So is crumpling. The side that hit stays against what it hit
+	const FVector Into = GetActorQuat().UnrotateVector(-ToData(S.CrushOut));
+	Look->SetRelativeScale3D(CabFlight::Crumpled(Into, S.Crush));
+	Look->SetRelativeLocation(Into * S.Crush * FVector::DotProduct(Into.GetAbs(), Model->Numbers().SizeM * CabUnits::CmPerM / 2));
 
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
 	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
