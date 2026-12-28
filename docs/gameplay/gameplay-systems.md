@@ -51,13 +51,13 @@ Agreed on 27 December 2026 (D103). The developer flew it on 27 December 2026, st
 
 ### Flying with a gamepad
 
-Asked for by the developer on 28 December 2026: the left stick goes forward, back, left and right, and the right stick is like the mouse. Not flown yet.
+Asked for by the developer on 28 December 2026: the left stick goes forward, back, left and right, and the right stick is like the mouse. They flew it the same day, and called it much better once the view stayed behind the cab.
 
 - **The left stick is W, A, S and D.** Up accelerates, by how far you push. Down brakes, and flies backwards after half a second at a standstill. To the sides it steers, and the mark moves with the cab. The first 20% of a push each way does nothing, so that steering does not also brake.
 - **The right stick turns the view, and the cab follows,** like the mouse. Let go, and it keeps the way it has. But a mouse stops with the hand and a stick goes on pushing. When it moved the view as freely as the mouse, the developer could not see where they were going. So it turns the view only as fast as the cab can turn, at most 20 degrees ahead of the nose, and 30 degrees up or 45 down at 40 degrees a second.
 - **It forgives a thumb:** it starts over a tenth of a second, ignores a push that is less than 30% of the other way, and levels itself when left within 5 degrees of level.
 - **The right trigger goes straight up and the left one straight down,** like Space and Left Ctrl. Without the left stick, the cab stops and only rises.
-- **Upside down** is for the right stick only.
+- **Up and down are swapped on the right stick,** as the developer asked after flying it: push it up to point down, and pull it back to point up. Each player can swap it back on the Remap screen. New players start with `controls.gamepad_upside_down`. The triggers, the left stick and the mouse are not swapped.
 - **Looking around without turning** has no button left on a gamepad. Pressing the right stick still looks behind.
 - **Numbers** are under `flight.stick` in `content/tuning.json`. A half push gives a third of the speed.
 

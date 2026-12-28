@@ -136,7 +136,8 @@ void FCabPlayerInput::Tick(float Seconds)
 				if (!Button) { continue; }
 				// On a gamepad, upside down is for the stick that points, not for the triggers. The mouse has its own, above
 				const bool bFlies = Action.Id == (Device == ECabDevice::Gamepad ? Look : Climb);
-				Way = Direction(Part) * (bFlies && Layout.bInvertClimb ? -1. : 1.);
+				Way = Direction(Part);
+				if (bFlies && Layout.bInvertClimb) { Way.Y = -Way.Y; } // Never left and right
 				float Now = Amount(Device, *Button);
 				if (IsMouseMovement(Button->Key))
 				{

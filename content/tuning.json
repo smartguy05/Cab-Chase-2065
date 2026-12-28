@@ -121,7 +121,8 @@
   "mouse_speed": 1,
   "mouse_speed_least": 0.1,
   "mouse_speed_most": 3,
-  "mouse_speed_step": 0.1
+  "mouse_speed_step": 0.1,
+  "gamepad_upside_down": true
  },
  "camera": {
   "back_m": 9,

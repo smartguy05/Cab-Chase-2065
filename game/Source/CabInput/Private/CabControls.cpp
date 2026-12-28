@@ -177,6 +177,14 @@ bool FCabInputTuning::Read(const FString& TuningJson, FCabInputTuning& Out, FStr
 			return false;
 		}
 	}
+	const TSharedPtr<FJsonObject>* Choices = nullptr;
+	const TSharedPtr<FJsonValue> UpsideDown = All->TryGetObjectField(TEXT("controls"), Choices) ? (*Choices)->TryGetField(TEXT("gamepad_upside_down")) : nullptr;
+	if (!UpsideDown || UpsideDown->Type != EJson::Boolean)
+	{
+		OutProblem = TEXT("tuning.json: controls.gamepad_upside_down is missing, or is not true or false");
+		return false;
+	}
+	T.bGamepadUpsideDown = UpsideDown->AsBool();
 	struct FRule { bool bGood; const TCHAR* Problem; };
 	const FRule Rules[] = {
 		{ T.DeadZoneMost < 1.f, TEXT("controls.dead_zone_most must be below 1") },

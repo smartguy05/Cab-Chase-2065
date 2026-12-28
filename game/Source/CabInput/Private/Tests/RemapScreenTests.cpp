@@ -280,7 +280,7 @@ bool FCabInputScreenRowsTest::RunTest(const FString&)
 			Tap(Screen, EKeys::Enter);
 			WalkTo(Screen, ECabRemapRow::Invert, {}, EKeys::Up, EKeys::Down);
 			Tap(Screen, EKeys::Enter);
-			TestTrue(TEXT("Toggle and invert switch on"), Settings.Player(0).Gamepad.Toggled.Contains("go_dark") && Settings.Player(0).Gamepad.bInvertClimb);
+			TestTrue(TEXT("Toggle switches on, and upside down off"), Settings.Player(0).Gamepad.Toggled.Contains("go_dark") && !Settings.Player(0).Gamepad.bInvertClimb);
 			TestTrue(TEXT("For this device only"), Settings.Player(0).Keyboard == FCabLayout::Default(Controls, ECabDevice::Keyboard));
 			WalkTo(Screen, ECabRemapRow::Device, {}, EKeys::Up, EKeys::Down);
 			Tap(Screen, EKeys::Right);

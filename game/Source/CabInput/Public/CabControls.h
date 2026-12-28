@@ -63,6 +63,7 @@ struct CABINPUT_API FCabInputTuning
 	float MouseSpeedLeast = 0.f;  // controls.mouse_speed_least. The slowest and fastest a player can choose
 	float MouseSpeedMost = 0.f;   // controls.mouse_speed_most
 	float MouseSpeedStep = 0.f;   // controls.mouse_speed_step
+	bool bGamepadUpsideDown = false; // controls.gamepad_upside_down. What a new player starts with
 
 	// False if a number is missing, not a number, or cannot work. OutProblem then names it.
 	static bool Read(const FString& TuningJson, FCabInputTuning& Out, FString& OutProblem);

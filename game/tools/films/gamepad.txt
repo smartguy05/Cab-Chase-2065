@@ -10,7 +10,7 @@ hold Gamepad_RightX 0
 wait 1.5
 shot pad_3
 run show_flight
-hold Gamepad_RightY 1
+hold Gamepad_RightY -1
 wait 0.6
 hold Gamepad_RightY 0
 wait 1.5

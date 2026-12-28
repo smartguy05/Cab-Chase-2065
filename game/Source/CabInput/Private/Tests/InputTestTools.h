@@ -51,6 +51,7 @@ namespace CabInputTest
 		T.MouseSpeedLeast = 0.1f;
 		T.MouseSpeedMost = 3.f;
 		T.MouseSpeedStep = 0.1f;
+		T.bGamepadUpsideDown = true;
 		return T;
 	}
 

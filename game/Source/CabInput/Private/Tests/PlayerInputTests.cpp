@@ -104,7 +104,7 @@ bool FCabInputChoicesTest::RunTest(const FString&)
 	if (!Load(*this, Controls)) { return false; }
 	FCabPlayerControls Changed = DefaultChoices(Controls);
 	Changed.Gamepad.Toggled.Add("drift");
-	Changed.Gamepad.bInvertClimb = true;
+	Changed.Gamepad.bInvertClimb = false;
 	CabRemap::Apply(Controls, ECabDevice::Gamepad, Changed.Gamepad, { "boost" }, { EKeys::Gamepad_LeftShoulder }, true);
 
 	FPlayer First(Controls, DefaultChoices(Controls)), Second(Controls, Changed);
@@ -117,9 +117,10 @@ bool FCabInputChoicesTest::RunTest(const FString&)
 	}
 	TestEqual(TEXT("First: drift is held, and the shoulder uses accessory 1"), First.Counts({ TEXT("drift"), TEXT("boost"), TEXT("accessory_1") }), FString(TEXT("1/1 0/0 1/1")));
 	TestEqual(TEXT("Second: drift stays on, and the shoulder boosts"), Second.Counts({ TEXT("drift"), TEXT("boost"), TEXT("accessory_1") }), FString(TEXT("1/0 1/1 0/0")));
-	TestEqual(TEXT("First: up points up"), (float)First.Input.Get("look").Value.Y, 1.f);
-	TestEqual(TEXT("Second: up points down"), (float)Second.Input.Get("look").Value.Y, -1.f);
-	TestEqual(TEXT("Second: the trigger still goes up"), (float)Second.Input.Get("climb").Value.Y, 1.f);
+	TestEqual(TEXT("First: up points down, as it starts"), (float)First.Input.Get("look").Value.Y, -1.f);
+	TestEqual(TEXT("Second: up points up"), (float)Second.Input.Get("look").Value.Y, 1.f);
+	TestEqual(TEXT("First: the trigger still goes up"), (float)First.Input.Get("climb").Value.Y, 1.f);
+	TestEqual(TEXT("Second: and so does this one"), (float)Second.Input.Get("climb").Value.Y, 1.f);
 	Second.Press(EKeys::Gamepad_FaceButton_Left, 0.1f);
 	TestFalse(TEXT("Second: a second press ends the drift"), Second.Input.Get("drift").bActive);
 
@@ -271,7 +272,8 @@ bool FCabInputAllAnswerTest::RunTest(const FString&)
 			Player.Wait(0.5f);
 			Player.Input.Raw(New.Key, 1.f);
 			Player.Wait(0.5f);
-			const FVector2D Push = Player.Input.Get(Slot.Action).Push;
+			FVector2D Push = Player.Input.Get(Slot.Action).Push;
+			if (Device == ECabDevice::Gamepad && Slot.Action == "look") { Push.Y = -Push.Y; } // It starts upside down, but not left and right
 			TestTrue(What + TEXT(" answers"), Player.Starts.FindRef(Slot.Action) > 0);
 			const bool bRightWay = Slot.Part == ECabPart::Left ? Push.X < 0 : Slot.Part == ECabPart::Right ? Push.X > 0 : Slot.Part == ECabPart::Up ? Push.Y > 0 : Slot.Part == ECabPart::Down ? Push.Y < 0 : true;
 			TestTrue(What + TEXT(" goes the right way"), bRightWay);

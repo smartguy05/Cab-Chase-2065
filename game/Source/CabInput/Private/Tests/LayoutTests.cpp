@@ -30,6 +30,7 @@ bool FCabInputRemapAllTest::RunTest(const FString&)
 		const FCabLayout Start = FCabLayout::Default(Controls, Device);
 		TestTrue(FString::Printf(TEXT("The defaults are sound on a %s"), DeviceName(Device)), Start.IsSound(Controls, Device));
 		TestEqual(TEXT("The dead zone starts at the number in the tuning"), Start.DeadZone, Controls.Tuning().DeadZone);
+		TestEqual(TEXT("Only a gamepad starts upside down"), Start.bInvertClimb, Device == ECabDevice::Gamepad);
 		for (const FCabSlot& Slot : Controls.Slots(Device))
 		{
 			for (const FCabButton& Button : Targets[(int32)Device])
@@ -138,7 +139,7 @@ bool FCabInputSettingsTest::RunTest(const FString&)
 	FCabControlSettings Settings(Controls);
 	TestTrue(TEXT("A new player has the defaults"), Settings.Player(1).Gamepad == Gamepad && Settings.Player(1).Keyboard == Keyboard);
 	CabRemap::Apply(Controls, ECabDevice::Gamepad, Settings.Player(1).Gamepad, Boost, { EKeys::Gamepad_LeftTriggerAxis, 1 }, true);
-	Settings.Player(1).Gamepad.bInvertClimb = true;
+	Settings.Player(1).Gamepad.bInvertClimb = false;
 	Settings.Player(1).Gamepad.DeadZone = 0.03f;
 	CabRemap::Apply(Controls, ECabDevice::Keyboard, Settings.Player(1).Keyboard, Boost, { EKeys::ThumbMouseButton }, false);
 	Settings.Player(1).Keyboard.Toggled.Add("drift");
@@ -212,7 +213,7 @@ bool FCabInputDamagedTest::RunTest(const FString&)
 	for (const FCase& Case : Cases)
 	{
 		FCabControlSettings Settings(Controls);
-		Settings.Player(1).Gamepad.bInvertClimb = true;
+		Settings.Player(1).Gamepad.bInvertClimb = false;
 		FString Message;
 		TestFalse(FString(Case.What) + TEXT(" is damage"), Settings.FromText(Case.Text, Message));
 		TestEqual(FString(Case.What) + TEXT(": the player is told"), Message, Controls.Word(TEXT("problem.controls")));
@@ -265,7 +266,7 @@ bool FCabInputNewRulesTest::RunTest(const FString&)
 	{
 		FCabPlayerControls& Mine = Before.Player(Player);
 		Mine.Gamepad.DeadZone = 0.3f;
-		Mine.Gamepad.bInvertClimb = true;
+		Mine.Gamepad.bInvertClimb = false;
 		Mine.Keyboard.Toggled = { "drift", "brake" };
 	}
 	const FCabSlot Boost{ "boost" }, Horn{ "horn" };
@@ -283,7 +284,7 @@ bool FCabInputNewRulesTest::RunTest(const FString&)
 			&& Mine.Gamepad.Buttons.FindRef({ "headlights" }) == FCabButton{ EKeys::Gamepad_FaceButton_Top });
 		TestEqual(TEXT("The dead zone goes down to the new limit"), Mine.Gamepad.DeadZone, 0.1f);
 		TestTrue(TEXT("Only the toggle that still applies stays"), Mine.Keyboard.Toggled.Num() == 1 && Mine.Keyboard.Toggled.Contains("brake"));
-		TestTrue(TEXT("The rest is kept"), Mine.Gamepad.bInvertClimb);
+		TestTrue(TEXT("The rest is kept"), !Mine.Gamepad.bInvertClimb);
 	}
 	TestTrue(TEXT("So are the second player's own buttons"), After.Player(1).Gamepad.Buttons.FindRef(Boost) == LeftShoulder
 		&& After.Player(1).Keyboard.Buttons.FindRef(Horn) == J);
@@ -294,7 +295,7 @@ bool FCabInputNewRulesTest::RunTest(const FString&)
 	FCabControlSettings Full(Old);
 	TestTrue(TEXT("Too few buttons is not damage"), Full.FromText(Text.Replace(*Split, TEXT("\"go_dark\": \"Gamepad_FaceButton_Bottom\"")).Replace(TEXT("\"boost\""), TEXT("\"old_boost\"")), Message));
 	TestTrue(TEXT("The gamepad has the default buttons"), Full.Player(0).Gamepad.Buttons.OrderIndependentCompareEqual(FCabLayout::Default(Old, ECabDevice::Gamepad).Buttons));
-	TestTrue(TEXT("The other choices are kept"), Full.Player(0).Gamepad.bInvertClimb && Full.Player(1).Keyboard.Buttons.FindRef(Horn) == J);
+	TestTrue(TEXT("The other choices are kept"), !Full.Player(0).Gamepad.bInvertClimb && Full.Player(1).Keyboard.Buttons.FindRef(Horn) == J);
 	return true;
 }
 

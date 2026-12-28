@@ -145,6 +145,7 @@ bool FCabInputTuningTest::RunTest(const FString&)
 		{ TEXT("hold_s"), TEXT("\"hold_s\": 0.3"), TEXT("\"hold_s\": 1000") }, // Nobody could go dark on a gamepad
 		{ TEXT("double_tap_s"), TEXT("\"double_tap_s\": 0.3"), TEXT("\"double_tap_s\": 1000") },
 		{ TEXT("mouse_push"), TEXT("\"mouse_push\": 60"), TEXT("\"mouse_push\": 100000") },
+		{ TEXT("gamepad_upside_down"), TEXT("\"gamepad_upside_down\": true"), TEXT("\"gamepad_upside_down\": 1") },
 		{ TEXT("mouse_speed"), TEXT("\"mouse_speed\": 1"), TEXT("\"mouse_speed\": 50") },
 	};
 	for (const auto& Change : TooMuch)

@@ -155,6 +155,7 @@ FCabLayout FCabLayout::Default(const FCabControls& Controls, ECabDevice Device)
 {
 	FCabLayout Layout;
 	for (const FCabSlot& Slot : Controls.Slots(Device)) { Layout.Buttons.Add(Slot, Controls.DefaultButton(Device, Slot)); }
+	Layout.bInvertClimb = Device == ECabDevice::Gamepad && Controls.Tuning().bGamepadUpsideDown;
 	Layout.DeadZone = Controls.Tuning().DeadZone;
 	Layout.MouseSpeed = Controls.Tuning().MouseSpeed;
 	return Layout;
