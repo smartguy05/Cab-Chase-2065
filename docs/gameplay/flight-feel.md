@@ -69,7 +69,7 @@ Lift strength multiplies climbing speed and how quickly a slide is corrected. It
 
 Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86 metres, which is why nobody takes an alley flat out.
 
-**Against the police:** a Wrench reaches 240 km/h, so a Hackney can slowly pull away. A Snake reaches 320 km/h but turns only as well as a Brick, so you beat it with corners. Without upgrades, only a Comet outruns one in a straight line.
+**Against the police:** a Wrench reaches 240 km/h, and 330 in a short boost of its own, so a Hackney can pull away but not for long. A Snake reaches 320 km/h but turns only as well as a Brick, so you beat it with corners. Without upgrades, only a Comet outruns one in a straight line.
 
 ## Help from the cab
 
@@ -189,7 +189,7 @@ If it fails number 5, everything else waits.
 
 The doc left these open, so the game uses first drafts. All are in `content/tuning.json`, and none is tested by playing yet.
 
-- **Speeding up** is strongest from a standstill and fades towards top speed, so 0 to 100 km/h takes exactly the time above. Boost reaches its own top speed within 1 second.
+- **Speeding up** is strongest from a standstill and fades towards top speed, so 0 to 100 km/h takes exactly the time above. Boost reaches its own top speed within 1 second. When it ends, the cab is back at its normal top speed in 2 seconds. It used to coast there in ten, so one boost ran into the next.
 - **Letting go** of both triggers slows the cab by 3 m/s each second.
 - **Reverse:** hold the brake at a standstill for half a second.
 - **Boost** starts with a press if the meter holds at least 1.5 seconds, and runs until it is empty. It refills in 10 seconds.

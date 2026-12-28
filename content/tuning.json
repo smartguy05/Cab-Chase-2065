@@ -26,7 +26,8 @@
    "min_seconds": 1.5,
    "refill_seconds": 10,
    "near_miss_gives_s": 0.5,
-   "reach_s": 1
+   "reach_s": 1,
+   "fade_s": 2
   },
   "brake_200_to_0_s": 2.5,
   "coast_ms2": 3,
@@ -410,11 +411,11 @@
    "sump": 0
   },
   "arrival_s": {
-   "halo": 8,
-   "glassline": 12,
-   "middles": 20,
-   "shade": 35,
-   "sump": 60
+   "halo": 5,
+   "glassline": 7,
+   "middles": 10,
+   "shade": 18,
+   "sump": 35
   },
   "max_units": [
    {
@@ -464,7 +465,11 @@
     ],
     "hits_to_disable": 3,
     "follow_m": 40,
-    "follow_s": 20
+    "follow_s": 20,
+    "boost_kmh": 330,
+    "boost_from_m": 60,
+    "boost_s": 4,
+    "boost_refill_s": 6
    },
    "snake": {
     "top_kmh": 320,
@@ -534,7 +539,8 @@
   },
   "foreman": {
    "decide_every_s": 1,
-   "share_after_s": 1
+   "share_after_s": 1,
+   "guess_s": 3
   },
   "disable_hit_kmh": 80,
   "no_spawn_within_m": 250,
@@ -550,7 +556,16 @@
   },
   "wall_slide_deg": 30,
   "stuck_s": 4,
-  "speed_up_ms2": 28
+  "speed_up_ms2": 28,
+  "join_ahead_m": {
+   "wrench": 300,
+   "snake": 300
+  },
+  "look_ahead_s": {
+   "wrench": 1.1,
+   "snake": 0.6,
+   "drip": 1
+  }
  },
  "giants": {
   "speed_kmh": 40,

@@ -91,6 +91,14 @@ bool FCabPoliceNumbers::Read(const FCabContent& Content, FCabPoliceNumbers& Out,
 	T.CatchUp = G(TEXT("police.catch_up.speed"));
 	T.AttackersPerS = FMath::RoundToInt(G(TEXT("police.attackers_per_s")));
 	T.ShareAfterS = G(TEXT("police.foreman.share_after_s"));
+	for (int32 i = 0; i < (int32)ECabUnit::Count; ++i) { T.LookAheadS[i] = G(FString(TEXT("police.look_ahead_s.")) + Names[i]); }
+	T.GuessS = G(TEXT("police.foreman.guess_s"));
+	T.JoinAheadM[0] = G(TEXT("police.join_ahead_m.wrench"));
+	T.JoinAheadM[1] = G(TEXT("police.join_ahead_m.snake"));
+	T.BoostMs = G(TEXT("police.units.wrench.boost_kmh")) / 3.6;
+	T.BoostFromM = G(TEXT("police.units.wrench.boost_from_m"));
+	T.BoostS = G(TEXT("police.units.wrench.boost_s"));
+	T.BoostRefillS = G(TEXT("police.units.wrench.boost_refill_s"));
 	T.DecideEveryS = G(TEXT("police.foreman.decide_every_s"));
 	T.NudgeEveryS = G(TEXT("police.nudge.every_s"));
 	T.NudgeM = G(TEXT("police.nudge.within_m"));
@@ -129,6 +137,8 @@ int32 FCabPoliceModel::Put(ECabUnit Kind, const FVector& Place, double Heading, 
 	One.Place = Place;
 	const double Turn = FMath::DegreesToRadians(Heading);
 	One.Way = FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0);
+	// Already flying. From a standstill, the cab was gone before it had begun
+	One.SpeedMs = Numbers.Kinds[(int32)Kind].TopMs * (Duty == ECabDuty::Patrol ? 0.4 : 0.8);
 	One.AttackS = Random.FRandRange(1, 3);
 	One.PlanS = Random.FRandRange(0, 0.2);
 	return One.Id;
@@ -286,8 +296,9 @@ void FCabPoliceModel::Decide(const FCabRouteNetwork& Network, const FCabPoliceWo
 			if (Knows.ArriveS[k] < Numbers.ArrivalS.FindRef(Layer)) { continue; }
 			FVector Place;
 			double Heading = 0;
-			// A Snake joins from the side or ahead
-			const FVector Around = Kind == ECabUnit::Snake ? Knows.LastSeen + Knows.LastVelocity.GetSafeNormal() * 300 : Knows.LastSeen;
+			// They join from the side or ahead, so that flying straight on is no way out
+			const double Ahead = Kind == ECabUnit::Drip ? 0 : Numbers.JoinAheadM[k];
+			const FVector Around = Knows.LastSeen + Knows.LastVelocity.GetSafeNormal() * Ahead;
 			if (SpawnPlace(Network, World, Suspects, Around, Kind == ECabUnit::Drip ? 100 : Numbers.NoSpawnM, 650, Place, Heading))
 			{
 				Put(Kind, Place, Heading, Now, One.Id);
@@ -350,11 +361,22 @@ FVector FCabPoliceModel::Aim(FCabPoliceUnit& Unit, const FCabRouteNetwork& Netwo
 
 	FKnown& Knows = Known.FindOrAdd(Suspect->Id);
 	// What one unit sees, all know a second later
-	const bool bKnows = Unit.bSees || Knows.SeenS < Numbers.ShareAfterS + 0.5;
+	const bool bKnows = Unit.bSees || Knows.SeenS < Numbers.GuessS;
 	const FVector Target = bKnows ? Suspect->Place : Knows.LastSeen;
 	const FVector Moving = bKnows ? Suspect->Velocity : FVector::ZeroVector;
 	const double Away = FVector::Dist(Unit.Place, Target);
 	OutSpeedMs = Kind.TopMs * (Away > Numbers.CatchUpM ? 1 + Numbers.CatchUp : 1);
+	if (Unit.Kind == ECabUnit::Wrench)
+	{
+		// It has a boost too, and fills it up again before the next one
+		if (Unit.Duty == ECabDuty::Chase && Unit.BoostedS >= 0 && Away > Numbers.BoostFromM && FVector::DotProduct(Unit.Way, (Target - Unit.Place).GetSafeNormal()) > 0.7)
+		{
+			Unit.BoostedS += Seconds;
+			OutSpeedMs = FMath::Max(OutSpeedMs, Numbers.BoostMs);
+			if (Unit.BoostedS >= Numbers.BoostS) { Unit.BoostedS = -Numbers.BoostRefillS; }
+		}
+		else { Unit.BoostedS = Unit.BoostedS < 0 ? FMath::Min(0.0, Unit.BoostedS + Seconds) : FMath::Max(0.0, Unit.BoostedS - Seconds * Numbers.BoostS / FMath::Max(0.1, Numbers.BoostRefillS)); }
+	}
 
 	// Follows the way the cab took, which is always wide enough for somebody
 	auto Trail = [&]() -> TOptional<FVector>
@@ -510,7 +532,34 @@ FVector FCabPoliceModel::Aim(FCabPoliceUnit& Unit, const FCabRouteNetwork& Netwo
 void FCabPoliceModel::Fly(FCabPoliceUnit& Unit, const FCabPoliceWorld& World, const FVector& To, double WantMs, double Seconds)
 {
 	const FCabUnitKind& Kind = Numbers.Kinds[(int32)Unit.Kind];
-	const FVector Want = (To - Unit.Place).GetSafeNormal();
+	FVector Half = Kind.SizeM / 2;
+	if (Kind.NarrowestM > 0) { Half.Y = FMath::Max(Half.Y, Kind.NarrowestM / 2); }
+	FVector Want = (To - Unit.Place).GetSafeNormal();
+	const double LookM = FMath::Max(12.0, Unit.SpeedMs * Numbers.LookAheadS[(int32)Unit.Kind]);
+	auto Free = [&](const FVector& Way, double Metres)
+	{
+		FVector Normal;
+		return World.Sweep(Unit.Place, Unit.Place + Way * Metres, Half + FVector(0, 0.5, 0.3), FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)), Normal) * Metres;
+	};
+	// Seeing a cab past a corner is not fitting past it. If the way there is blocked, the nearest way that is open
+	const double ToM = FMath::Min(LookM, FVector::Dist(To, Unit.Place));
+	if (!Want.IsZero() && ToM > 6 && Free(Want, ToM) < ToM * 0.98)
+	{
+		const FVector Right = FVector::CrossProduct(FVector::UpVector, Want).GetSafeNormal(UE_SMALL_NUMBER, FVector::RightVector);
+		double Best = -1e9;
+		FVector Around = Want;
+		for (const FVector2D& Off : { FVector2D(12, 0), FVector2D(-12, 0), FVector2D(28, 0), FVector2D(-28, 0), FVector2D(50, 0), FVector2D(-50, 0), FVector2D(80, 0), FVector2D(-80, 0), FVector2D(0, 25), FVector2D(0, -25), FVector2D(0, 55), FVector2D(0, -55) })
+		{
+			const FVector Way = Want.RotateAngleAxis(Off.X, FVector::UpVector).RotateAngleAxis(Off.Y, Right).GetSafeNormal();
+			// Open space counts most, then how little it leads away, and how little it has to turn
+			const double Score = Free(Way, LookM) / LookM * 100 - Off.Size() * 0.6 + FVector::DotProduct(Way, Unit.Way) * 15;
+			if (Score > Best) { Best = Score; Around = Way; }
+		}
+		Want = Around;
+	}
+	// It brakes for a wall that it is still heading for
+	const double Open = Free(Unit.Way, LookM * 1.3);
+	if (Open < LookM * 1.29) { WantMs = FMath::Min(WantMs, FMath::Sqrt(2 * Numbers.SpeedUpMs2 * 1.5 * FMath::Max(0.0, Open - 3)) + 6); }
 	if (!Want.IsZero())
 	{
 		// It slows down for a corner that it could not fly otherwise. The Snake does not, and that is its weakness
@@ -521,8 +570,6 @@ void FCabPoliceModel::Fly(FCabPoliceUnit& Unit, const FCabPoliceWorld& World, co
 	const double Change = Numbers.SpeedUpMs2 * Seconds;
 	Unit.SpeedMs = FMath::Clamp(WantMs, Unit.SpeedMs - Change * 1.5, Unit.SpeedMs + Change);
 
-	FVector Half = Kind.SizeM / 2;
-	if (Kind.NarrowestM > 0) { Half.Y = FMath::Max(Half.Y, Kind.NarrowestM / 2); }
 	FVector Step = Unit.Way * Unit.SpeedMs * Seconds;
 	const FVector Start = Unit.Place;
 	for (int32 Bounce = 0; Bounce < 2 && !Step.IsNearlyZero(1e-4); ++Bounce)
@@ -580,7 +627,7 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 			Knows.LastVelocity = One.Velocity;
 		}
 		// The trail goes on for a little after they lose it, as far as anybody could guess
-		if ((One.bSeen || Knows.SeenS < Numbers.ShareAfterS) && (Knows.Trail.IsEmpty() || FVector::Dist(Knows.Trail.Last(), One.Place) > TrailEveryM))
+		if ((One.bSeen || Knows.SeenS < FMath::Max(Numbers.ShareAfterS, Numbers.GuessS - 0.5)) && (Knows.Trail.IsEmpty() || FVector::Dist(Knows.Trail.Last(), One.Place) > TrailEveryM))
 		{
 			// A jump, as from the debug menu or a new start, is no trail
 			if (Knows.Trail.Num() && FVector::Dist(Knows.Trail.Last(), One.Place) > 300) { Knows.TrailFrom += Knows.Trail.Num(); Knows.Trail.Reset(); }

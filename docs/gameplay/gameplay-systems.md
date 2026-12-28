@@ -77,7 +77,7 @@ First draft, not tested. The screen is described in [screens](screens.md#remap-c
 - **If the file of choices is damaged,** everybody goes back to the defaults and the game says so.
 - **Only buttons that every gamepad has can be chosen,** and keys with a name in `content/text.csv`. Letters that only some countries' keyboards have, such as ö, cannot be used yet.
 
-**Boost** refills in 10 seconds. Near misses refill it faster, which rewards risky flying.
+**Boost** lasts 3 seconds and refills in 10. Its bar is at the bottom right: orange while it burns, grey with "Recharging" while there is too little for another, blue when there is enough. Near misses refill it faster, which rewards risky flying.
 
 **Lanes** are visible streams of traffic at set heights, marked by [floating lights, arrows and signs](traffic-police-and-gps.md#lane-markers). Staying in one at lane speed counts as lawful driving. Leaving one is what gets noticed.
 

@@ -242,6 +242,7 @@ flight.not_while_seen,In flight,label,Not while they can see you,Plate flipper,1
 flight.new_job,In flight,label,New job,,1
 flight.floor,In flight,label,Floor {floor},,1
 flight.speed,In flight,label,{speed} km/h,,1
+flight.boost,In flight,label,Boost,"Beside its bar. While there is too little to start one, it says flight.recharging",1
 flight.countdown,In flight,label,Starting in {seconds},,1
 flight.found,In flight,label,"Found: {name}, {done} of {total}",,1
 flight.shortcut,In flight,label,New shortcut: {name},,1

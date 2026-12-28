@@ -68,6 +68,7 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	T.BoostTopMs = T.TopMs * (1 + F(TEXT("boost.speed_bonus")));
 	const double ZeroTo100 = F(TEXT("zero_to_100_s.base")) + F(TEXT("zero_to_100_s.per_acceleration")) * Cab->Acceleration;
 	const double BoostReach = F(TEXT("boost.reach_s"));
+	const double BoostFade = F(TEXT("boost.fade_s"));
 	T.BrakeMs2 = KmhAt200 / KmhPerMs / FMath::Max(0.01, F(TEXT("brake_200_to_0_s")));
 	T.CoastMs2 = F(TEXT("coast_ms2"));
 	T.ReverseMs = F(TEXT("reverse_kmh")) / KmhPerMs;
@@ -141,6 +142,7 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	const double At100 = KmhAt100 / KmhPerMs;
 	T.PushMs2 = T.TopMs * std::atanh(At100 / T.TopMs) / ZeroTo100;
 	T.BoostPushMs2 = (T.BoostTopMs - T.TopMs) / BoostReach;
+	T.BoostFadeMs2 = (T.BoostTopMs - T.TopMs) / FMath::Max(0.1, BoostFade);
 	Out = T;
 	return true;
 }
@@ -270,13 +272,14 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 		}
 		else
 		{
-			V = FMath::Max(Cap, V - Tuned.CoastMs2 * Dt);
+			// A boost is over when it is over. Coasting down from it took ten seconds, longer than the next one needs
+			V = FMath::Max(Cap, V - FMath::Max(Tuned.CoastMs2, Tuned.BoostFadeMs2) * Dt);
 		}
 	}
 	else if (Brake <= 0)
 	{
 		// Coasting, and gliding while dark
-		const double Slows = In.bStraightUp && !In.bDark ? Tuned.BrakeMs2 : Tuned.CoastMs2;
+		const double Slows = In.bStraightUp && !In.bDark ? Tuned.BrakeMs2 : V > Tuned.TopMs ? FMath::Max(Tuned.CoastMs2, Tuned.BoostFadeMs2) : Tuned.CoastMs2;
 		V = V > 0 ? FMath::Max(0.0, V - Slows * Dt) : FMath::Min(0.0, V + Slows * Dt);
 	}
 	if (State.DriftCapMs >= 0 && V > State.DriftCapMs) { V = FMath::Max(State.DriftCapMs, V - Tuned.BrakeMs2 * 0.5 * Dt); }

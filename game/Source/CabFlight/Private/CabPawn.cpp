@@ -1,5 +1,7 @@
 #include "CabPawn.h"
 
+#include "Brushes/SlateColorBrush.h"
+
 #include "CabBlast.h"
 #include "CabContent.h"
 #include "CabInputGame.h"
@@ -762,6 +764,10 @@ void ACabPawn::ShowReadout()
 			return FText::FromString(Content->Fill(Content->Text(Id).Get(FString()), { { Name, FString::FromInt(Value(Me->Model->State)) } }));
 		});
 	};
+	// White underneath. Unreal's own bar is blue, and would mix with our colours
+	static const FProgressBarStyle BarStyle = FProgressBarStyle()
+		.SetBackgroundImage(FSlateColorBrush(FLinearColor(0.f, 0.f, 0.f, 0.6f)))
+		.SetFillImage(FSlateColorBrush(FLinearColor::White));
 	const TSharedRef<SWidget> Numbers = SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(32.f)
 	[
 		SNew(SVerticalBox)
@@ -770,13 +776,35 @@ void ACabPawn::ShowReadout()
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.floor"), TEXT("floor"), [](const FCabFlightState& S) { return FMath::FloorToInt(S.Place.Z / CabUnits::FloorM); })]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 8.f, 0.f, 0.f)
 		[
-			SNew(SBox).WidthOverride(220.f).HeightOverride(14.f)
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
 			[
-				SNew(SProgressBar).Percent_Lambda([Weak]
+				SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ShadowOffset(FVector2D(1, 1)).Text_Lambda([Weak]
 				{
-					const ACabPawn* Me = Weak.Get();
-					return Me && Me->Model && Me->Model->Numbers().BoostSeconds > 0 ? TOptional<float>(Me->Model->State.BoostLeftS / Me->Model->Numbers().BoostSeconds) : TOptional<float>(0.f);
+					// Said in words too, so that colour is not the only sign
+					const FCabFlightModel* Flight = Weak.IsValid() ? Weak->Model.Get() : nullptr;
+					const bool bWaits = Flight && !Flight->State.bBoosting && Flight->State.BoostLeftS < Flight->Numbers().BoostMinSeconds;
+					return FText::FromString(FCabContent::Current()->Text(bWaits ? TEXT("flight.recharging") : TEXT("flight.boost")).Get(FString()));
 				})
+			]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				SNew(SBox).WidthOverride(240.f).HeightOverride(20.f)
+				[
+					SNew(SProgressBar).Style(&BarStyle).Percent_Lambda([Weak]
+					{
+						const ACabPawn* Me = Weak.Get();
+						return Me && Me->Model && Me->Model->Numbers().BoostSeconds > 0 ? TOptional<float>(Me->Model->State.BoostLeftS / Me->Model->Numbers().BoostSeconds) : TOptional<float>(0.f);
+					})
+					.FillColorAndOpacity_Lambda([Weak]() -> FSlateColor
+					{
+						// Orange while it burns, grey while there is too little to start one, blue when there is enough
+						const FCabFlightModel* Flight = Weak.IsValid() ? Weak->Model.Get() : nullptr;
+						if (!Flight) { return FLinearColor::Gray; }
+						if (Flight->State.bBoosting) { return FLinearColor(1.f, 0.35f, 0.02f); }
+						return Flight->State.BoostLeftS < Flight->Numbers().BoostMinSeconds ? FLinearColor(0.35f, 0.38f, 0.42f) : FLinearColor(0.05f, 0.5f, 1.f);
+					})
+				]
 			]
 		]
 	];

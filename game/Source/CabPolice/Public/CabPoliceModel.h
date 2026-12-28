@@ -34,6 +34,10 @@ struct CABPOLICE_API FCabPoliceNumbers
 	double DisableMs = 0;
 	double NoSpawnM = 0, CatchUpM = 0, CatchUp = 0;
 	int32 AttackersPerS = 0;
+	double BoostMs = 0, BoostFromM = 0, BoostS = 0, BoostRefillS = 0; // A Wrench's boost, for a cab that pulls away
+	double LookAheadS[3] = {}; // How far ahead each kind looks for walls. The Snake looks least, so corners beat it
+	double GuessS = 0;       // For this long after losing sight, they guess right where it went
+	double JoinAheadM[2] = {}; // Wrench and Snake: how far ahead of the cab new ones come from
 	double ShareAfterS = 0;
 	double DecideEveryS = 1;
 	double NudgeEveryS = 0, NudgeM = 0, NudgeMs = 0;
@@ -108,6 +112,7 @@ struct FCabPoliceUnit
 	double RecoverS = 0;
 	double StuckS = 0;
 	double HitAgainS = 0;
+	double BoostedS = 0;  // Of a Wrench's boost, used up
 	double Side = 1;      // Which side of the cab it likes
 	bool bPassing = false;
 

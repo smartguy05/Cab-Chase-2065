@@ -118,6 +118,9 @@ bool FCabFlightSpeedsTest::RunTest(const FString&)
 	Boost.bBoost = true;
 	Boosted.Run(Boost, N.StepS);
 	TestFalse("An empty meter cannot start it", Boosted.State.bBoosting);
+	Boost.bBoost = false;
+	Boosted.Run(Boost, 2);
+	TestNearlyEqual("and soon it is back at its own top speed", Boosted.State.Speed / Kmh, 260.0, 0.5);
 	return true;
 }
 

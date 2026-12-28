@@ -1,0 +1,14 @@
+# The boost bar: full, burning, recharging and ready again.
+place -560 -480 1610 60
+hold Gamepad_LeftY 0.5
+wait 0.5
+shot boost_1
+press Gamepad_FaceButton_Bottom
+wait 1.5
+shot boost_2
+hold Gamepad_LeftY -1
+wait 2.8
+shot boost_3
+wait 4
+shot boost_4
+quit

@@ -115,7 +115,9 @@ First draft, not tested. Holograms floating in the air show where the lanes are 
 
 | Halo | Glassline | Middles | Shade | Sump |
 |---|---|---|---|---|
-| 8 | 12 | 20 | 35 | 60 |
+| 5 | 7 | 10 | 18 | 35 |
+
+First drafts were about twice as long. The developer got away with one boost before anybody came.
 
 In the Sump, only drones come below level 5. Missions can replace any of these numbers.
 
@@ -136,7 +138,7 @@ A "hit" is a crash into something solid at over 80 km/h, or a passenger's assist
 **Wrench**
 1. *Patrol:* follows lanes, watches.
 2. *Follow* (level 1): stays 40 m behind for up to 20 seconds, then leaves if you behave.
-3. *Chase:* aims for where you will be in 1 second. Tries to get alongside, scan and nudge.
+3. *Chase:* aims for where you will be in 1 second. Tries to get alongside, scan and nudge. If you are more than 60 m ahead it boosts to 330 km/h for up to 4 seconds, then needs 6 to refill. New ones come from ahead or the side.
 4. *Box:* if another unit is within 50 m, one goes ahead and one stays behind.
 5. *Lost:* goes to where it last saw you, then searches outwards.
 
@@ -177,16 +179,18 @@ First draft, not tested. All police units except the Stopper carry one.
 Directs the units, one decision every second:
 
 - Shares sightings: what one unit sees, all know after 1 second.
+- Knows where you went for 3 seconds after the last unit loses sight of you. After that they only have the place.
 - Guesses your route by comparing your direction with nearby lines. Shortcuts you have used in this chase are more likely guesses.
 - Remembers each *kind* of hiding place you use in a job. The second time, drones go there first, and hiding no longer speeds up the search timer.
 
 ## Playing fair
 
 - Units never appear within 250 m or in view.
-- Units further than 200 m away may fly up to 5% faster to catch up. None ever cheats beyond that.
+- Units further than 200 m away may fly up to 5% faster to catch up. None ever cheats beyond that. A Wrench's boost is no cheat: it runs out and refills like yours.
 - At least one escape route is always open in every direction the police can chase you.
 - No more than two units attack in the same second.
-- Police obey the same collisions as you, and crash if you lead them into things.
+- Police obey the same collisions as you, and crash if you lead them into things. They look ahead, steer round walls and brake for corners. The Snake looks ahead the least.
+- **A boost buys a gap, not an escape.** Corners and hiding places finish the job. A test flies 16 escapes through the real blocks: boosting alone may work in half of them at most, and boosting and then hiding must work in some.
 
 ## GPS routes
 

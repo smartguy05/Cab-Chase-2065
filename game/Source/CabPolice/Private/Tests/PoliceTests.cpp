@@ -3,6 +3,9 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CabContent.h"
+#include "CabFlightModel.h"
+#include "CabGreyDistrict.h"
+#include "CabHeat.h"
 #include "CabLaneAssist.h"
 #include "CabLaw.h"
 #include "CabPoliceModel.h"
@@ -114,7 +117,7 @@ bool FCabPoliceChaseTest::RunTest(const FString&)
 			if (Gap < 0.5 && FVector::DotProduct(One.Way, Us[0].Place - One.Place) > 0) { Hardest = FMath::Max(Hardest, One.SpeedMs); }
 			if (i > 0 && !Known.Contains(One.Id)) { bFair &= FVector::Dist(One.Place, Us[0].Place) > S.Numbers.NoSpawnM - 15; }
 			Known.Add(One.Id);
-			TestTrue("Nobody flies faster than 5% above its best", One.SpeedMs <= S.Numbers.Kinds[(int32)One.Kind].TopMs * 1.051);
+			TestTrue("Nobody flies faster than 5% above its best, or a Wrench than its boost", One.SpeedMs <= FMath::Max(S.Numbers.Kinds[(int32)One.Kind].TopMs * 1.051, One.Kind == ECabUnit::Wrench ? S.Numbers.BoostMs + 0.01 : 0.0));
 		}
 	}
 	AddInfo(FString::Printf(TEXT("%d wrenches, %d snakes, %d drips, boxed in for %.1f s, touched at %.1f m/s"), Most[0], Most[1], Most[2], BoxedS, Hardest));
@@ -208,6 +211,133 @@ bool FCabPoliceModelsTest::RunTest(const FString&)
 			// Length, width and height. What it hits is a box of the size in the tuning
 			TestTrue(Kind.Id + TEXT(" is as big as what it hits"), (Model->GetBoundingBox().GetSize() / 100 - Kind.SizeM).GetAbsMax() < 0.1);
 		}
+	}
+	return true;
+}
+
+// The developer pressed boost once and was rid of them. So the real blocks, one patrol 60 m behind, and a driver who only
+// keeps to the lanes and boosts whenever they can. That alone must not be an escape. Boosting and then hiding must be.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceBoostTest, "CabChase.CabPolice.Police.ABoostAloneIsNoEscape", Flags)
+bool FCabPoliceBoostTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	const FCabGreyDistrict* District = FCabGreyDistrict::Current();
+	FCabHeatNumbers HeatNumbers;
+	FCabFlightNumbers Cab;
+	FString Why;
+	if (!S.bReady || !TestNotNull("The blocks", District) || !FCabHeatNumbers::Read(*FCabContent::Current(), TEXT("standard"), HeatNumbers, Why) || !FCabFlightNumbers::Read(*FCabContent::Current(), TEXT("hackney"), Cab, Why)) { AddError(Why); return false; }
+	auto Meets = [&](const FVector& From, const FVector& To, const FVector& Half, FVector& Normal)
+	{
+		double First = 1;
+		const FVector Middle = (From + To) / 2;
+		const double Reach = FVector::Dist(From, To) / 2 + Half.X;
+		for (const FCabGreyBlock& One : District->Blocks)
+		{
+			if (FVector::Dist2D(One.Centre, Middle) > Reach + One.Half.Size2D() || FMath::Abs(One.Centre.Z - Middle.Z) > Reach + One.Half.Z) { continue; }
+			const FQuat Turn(FVector::UpVector, FMath::DegreesToRadians(One.Yaw));
+			const FVector A = Turn.UnrotateVector(From - One.Centre), B = Turn.UnrotateVector(To - One.Centre);
+			FVector At, Side;
+			float Share = 1;
+			if (FMath::LineExtentBoxIntersection(FBox(-One.Half, One.Half), A, B, Half, At, Side, Share) && Share < First) { First = Share; Normal = Turn.RotateVector(Side); }
+		}
+		return First;
+	};
+	S.World.Clear = [&](const FVector& From, const FVector& To) { FVector Side; return Meets(From, To, FVector::ZeroVector, Side) >= 1; };
+	S.World.Sweep = [&](const FVector& From, const FVector& To, const FVector& Half, double, FVector& Normal)
+	{
+		const double Share = Meets(From, To, FVector(Half.Y, Half.Y, Half.Z), Normal);
+		return Share >= 1 ? 1.0 : FMath::Max(0.0, Share - 0.01);
+	};
+	FBox City(ForceInit);
+	for (const FCabGreyBlock& One : District->Blocks) { City += One.Centre; }
+	const FVector HalfCab(Cab.SizeM.Y, Cab.SizeM.Y, Cab.SizeM.Z);
+	constexpr int32 Tries = 16;
+	for (const bool bHides : { false, true })
+	{
+		int32 Escaped = 0, Caught = 0, Lost = 0;
+		double SeenShare = 0;
+		FString Each;
+		for (int32 w = 0; w < Tries; ++w)
+		{
+			S.Model = MakeUnique<FCabPoliceModel>(S.Numbers, S.Finder, 5 + w);
+			TArray<FCabSuspect> Us = { S.Cab() };
+			Us[0].Place = District->Start;
+			FCabHeat Heat(HeatNumbers);
+			Heat.SetHeat(50);
+			double Nose = District->StartHeading, Speed = Cab.TopMs * 0.7, Boost = Cab.BoostSeconds, Climb = 0, Seen = 0, FirstLost = 60, HidS = 0, WantNose = Nose, WantClimb = 0;
+			FRandomStream Luck(100 + w);
+			S.Model->Put(ECabUnit::Wrench, Us[0].Place - FVector(FMath::Cos(FMath::DegreesToRadians(Nose)), FMath::Sin(FMath::DegreesToRadians(Nose)), 0) * 60, Nose, ECabDuty::Chase, 1);
+			bool bBoosts = true, bOut = false, bHiding = false;
+			double T = 0;
+			for (int32 i = 0; T < 60 && !bOut; ++i, T += 1.0 / 30)
+			{
+				// Four times a second, the way that is open the furthest and leads away from the police
+				if (i % 8 == 0)
+				{
+					double Best = -1e9;
+					for (int32 Side = -120; Side <= 120; Side += 15)
+					{
+						for (const double Up : { -0.3, 0.0, 0.3 })
+						{
+							const double Turn = FMath::DegreesToRadians(Nose + Side);
+							const FVector Way = FVector(FMath::Cos(Turn), FMath::Sin(Turn), Up).GetSafeNormal();
+							FVector Normal;
+							const double Open = Meets(Us[0].Place, Us[0].Place + Way * 300, HalfCab, Normal) * 300;
+							double Score = FMath::Min(Open, 250.0) - FMath::Abs(Side) * 0.6 + Luck.FRandRange(0, 60);
+							for (const FCabPoliceUnit& One : S.Model->Units()) { Score -= FMath::Max(0.0, FVector::DotProduct(Way, (One.Place - Us[0].Place).GetSafeNormal())) * FMath::Max(0.0, 200 - FVector::Dist(One.Place, Us[0].Place)); }
+							if (!City.IsInside(Us[0].Place + Way * 150)) { Score -= 200; }
+							if (Score > Best) { Best = Score; WantNose = Nose + Side; WantClimb = Up; }
+						}
+					}
+				}
+				if (bBoosts && (Boost -= 1.0 / 30) <= 0) { bBoosts = false; }
+				if (!bBoosts && (Boost = FMath::Min(Cab.BoostSeconds, Boost + Cab.BoostSeconds / Cab.BoostRefillSeconds / 30)) >= Cab.BoostMinSeconds && HidS == 0) { bBoosts = true; }
+				// The one who hides stops in a gap, engine off, 2 seconds after nobody sees it, and stays there until found
+				bHiding = bHides && (HidS > 2 || (bHiding && HidS > 0));
+				const double Want = bHiding ? 0 : bBoosts ? Cab.BoostTopMs : Cab.TopMs;
+				Speed = Speed > Want ? FMath::Max(Want, Speed - (bHiding ? Cab.BrakeMs2 : Cab.BoostFadeMs2) / 30) : FMath::Min(Want, Speed + 1);
+				const double Rate = Cab.TurnRate(Speed) / 30;
+				Nose += FMath::Clamp(CabFlight::TurnBetween(Nose, WantNose), -Rate, Rate);
+				Climb += FMath::Clamp(WantClimb - Climb, -0.03, 0.03);
+				const double Turn = FMath::DegreesToRadians(Nose);
+				const FVector Move = FVector(FMath::Cos(Turn), FMath::Sin(Turn), Climb).GetSafeNormal() * Speed;
+				FVector Normal;
+				const double Share = Meets(Us[0].Place, Us[0].Place + Move / 30, HalfCab, Normal);
+				Us[0].Place += Move / 30 * FMath::Max(0.0, Share - 0.05);
+				if (Share < 1)
+				{
+					// A crash: slower, and along the wall
+					Us[0].Place += Normal * 0.3;
+					Speed *= 0.5;
+					const FVector Slide = FVector::VectorPlaneProject(Move, Normal) + Normal * 3;
+					Nose = FMath::RadiansToDegrees(FMath::Atan2(Slide.Y, Slide.X));
+				}
+				Us[0].Velocity = Move * Share;
+				Us[0].bDark = Us[0].bHidden = bHiding && Speed < 5;
+				Us[0].DarkS = Us[0].bDark ? Us[0].DarkS + 1.0 / 30 : 0;
+				Us[0].Level = Heat.Level();
+				Us[0].Hunt = Heat.Hunt();
+				S.Model->Step(S.Network, S.World, Us, 1.0 / 30);
+				HidS = Us[0].bSeen ? 0 : HidS + 1.0 / 30;
+				Seen += Us[0].bSeen / 30.0;
+				FCabHeatStep Step;
+				Step.bSeen = Us[0].bSeen;
+				Step.bHidden = Us[0].bHidden;
+				Step.bBoxed = Us[0].bBoxed;
+				Step.Kmh = Speed * 3.6;
+				TArray<FName> Events;
+				Heat.Step(Step, 1.0 / 30, Events);
+				if (Events.Contains("search")) { FirstLost = FMath::Min(FirstLost, T); }
+				if (Events.Contains("caught")) { ++Caught; bOut = true; }
+				if (Events.Contains("escaped")) { ++Escaped; bOut = true; }
+			}
+			Lost += FirstLost < 60;
+			SeenShare += Seen / T / Tries;
+			Each += FString::Printf(TEXT(" %.0f/%.0f"), FirstLost, T);
+		}
+		UE_LOG(LogTemp, Display, TEXT("%s: %d ways, %d lost, %d escaped, %d caught, seen %.0f%% of the time. Lost/over:%s"), bHides ? TEXT("Boosts, then hides") : TEXT("Only boosts"), Tries, Lost, Escaped, Caught, SeenShare * 100, *Each);
+		if (bHides) { TestTrue("Boosting and then hiding can work", Escaped >= 3); }
+		else { TestTrue("Boosting alone mostly does not", Escaped <= Tries / 2); }
 	}
 	return true;
 }

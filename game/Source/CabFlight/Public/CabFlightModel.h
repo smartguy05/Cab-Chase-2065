@@ -16,6 +16,7 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double BoostPushMs2 = 0;     // From top speed to boosted top speed
 	double BrakeMs2 = 0;
 	double CoastMs2 = 0;
+	double BoostFadeMs2 = 0;     // Back to top speed after a boost
 	double ReverseMs = 0;
 	double ReverseAfterS = 0;
 	double TurnDegS = 0;
