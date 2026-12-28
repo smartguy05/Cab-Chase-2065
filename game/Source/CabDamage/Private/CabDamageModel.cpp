@@ -71,6 +71,7 @@ bool FCabDamageNumbers::Read(const FCabContent& Content, FStringView CabId, FStr
 		T.Bands.Add(Band);
 	}
 	T.CapPercent = Number(TEXT("damage.cap"));
+	T.SameCrashS = Number(TEXT("damage.same_crash_s"));
 	T.ScrapePerS = Number(TEXT("damage.scrape_per_s"));
 	T.ScrapeFromKmh = T.Bands.Num() ? T.Bands[0].ToKmh : 0;
 	T.WreckedS = Number(TEXT("damage.wrecked_s"));
@@ -131,7 +132,18 @@ double FCabDamageModel::Pull() const
 	return At(ECabArea::Left) > At(ECabArea::Right) ? -Stage().PullDegS : Stage().PullDegS;
 }
 
-double FCabDamageModel::Crash(double IntoKmh, ECabArea Area) { return Take(Tuned.Percent(IntoKmh) * Tuned.Taken, Area); }
+double FCabDamageModel::Crash(double IntoKmh, ECabArea Area)
+{
+	// The time runs from the first hit, so a cab that stays wedged does not get the rest for nothing
+	if (!IsCrashing())
+	{
+		CrashLeftS = Tuned.SameCrashS;
+		CrashCost = 0;
+	}
+	const double More = FMath::Max(0.0, Tuned.Percent(IntoKmh) - CrashCost);
+	CrashCost += More;
+	return Take(More * Tuned.Taken, Area);
+}
 
 double FCabDamageModel::Scrape(double Seconds, double AlongKmh, ECabArea Area)
 {

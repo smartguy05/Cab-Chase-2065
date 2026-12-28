@@ -51,6 +51,28 @@ bool FCabDamageToughnessTest::RunTest(const FString&)
 	return true;
 }
 
+// flight-feel.md: hits within half a second are one crash, at the price of the hardest. The hits are from a cab wedged in a gap.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDamageSameCrashTest, "CabChase.CabDamage.Crash.IsPaidOnceWhileWedged", Flags)
+bool FCabDamageSameCrashTest::RunTest(const FString&)
+{
+	const FCabDamageNumbers N = NumbersOf(*this, TEXT("hackney"));
+	FCabDamageModel Model(N);
+	ECabArea Side = ECabArea::Left;
+	for (const double Kmh : { 46.0, 46.0, 42.0, 37.0, 34.0, 30.0 })
+	{
+		Model.Crash(Kmh, Side);
+		Side = Side == ECabArea::Left ? ECabArea::Right : ECabArea::Left;
+		Model.Pass(1.0 / 60);
+	}
+	TestEqual("Six rattles cost one crash", Model.Health(), 100 - N.Percent(46) * N.Taken, 0.001);
+	Model.Crash(150, ECabArea::Front);
+	TestEqual("A harder hit in the same crash makes up the difference", Model.Health(), 100 - N.Percent(150) * N.Taken, 0.001);
+	Model.Pass(N.SameCrashS);
+	TestFalse("Then the crash is over", Model.IsCrashing());
+	TestEqual("and the next one is paid in full", Model.Crash(46, ECabArea::Left), N.Percent(46) * N.Taken, 0.001);
+	return true;
+}
+
 // gameplay-systems.md, Visible damage: damage shows where the hit landed.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDamageAreaTest, "CabChase.CabDamage.Area.IsWhereTheHitLanded", Flags)
 bool FCabDamageAreaTest::RunTest(const FString&)

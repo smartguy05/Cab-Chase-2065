@@ -408,6 +408,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 {
 	const FVector WantM = Model->Step(Input);
+	Hurt->Pass(Model->Numbers().StepS);
 	SetActorRotation(FRotator(0, ToUnrealYaw(Model->State.Nose), 0));
 	FVector Delta = CabUnits::ToUnreal(WantM);
 	bool bScraped = false;
@@ -429,7 +430,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 		if (Other && Result.IntoKmh > 0) { Cast<ICabObstacle>(Hit.GetActor())->WasHit(Hit.GetComponent(), *this, -ToData(Hit.Normal) * Result.IntoKmh / 3.6, Result.bCrash); }
 		if (Result.bCrash)
 		{
-			++CrashCount;
+			if (!Hurt->IsCrashing()) { ++CrashCount; }
 			const ECabArea Area = AreaOf(Hit.Normal);
 			const double Lost = Hurt->Crash(Result.IntoKmh, Area);
 			if (Lost > 0) { SinceHurtS = 0; }

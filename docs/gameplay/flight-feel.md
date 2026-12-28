@@ -206,6 +206,7 @@ First drafts, not tested by playing. The numbers are under `damage` in `content/
 
 - **Where a hit lands:** on whichever of the six places faces the surface. On its side, a wall next to the cab meets its roof or underside.
 - **How each place looks** depends on the damage it has taken itself: scuffs from the start, dents from 5%, a loose door from 15% and holes from 20%, complete at 45%.
+- **One crash** is every hit within half a second of the first, and costs as much as the hardest of them. A cab wedged between two walls used to pay for each rattle. Hits on different things in that time are still [offences](systems-reference.md#heat-and-id-details) of their own.
 - **A scrape** costs health only above 30 km/h. Toughness lowers it like any other damage.
 - **Below 25% health** the cab turns by 2 degrees a second towards its worse side, once it is moving.
 - **A wreck** brakes and sinks with its lights out for 3 seconds. It should then be [back at the garage](exploration-and-progress.md). Until there is a garage, it returns to the start of the grey district, repaired for free.

@@ -32,6 +32,7 @@ struct CABDAMAGE_API FCabDamageNumbers
 
 	TArray<FBand> Bands;
 	double CapPercent = 0;      // The most one crash can do, before Toughness
+	double SameCrashS = 0;      // Hits this soon after the first are part of the same crash
 	double ScrapePerS = 0;
 	double ScrapeFromKmh = 0;   // Slower than this along a wall does nothing
 	double Taken = 1;           // Toughness and difficulty together
@@ -65,7 +66,12 @@ public:
 	// Degrees a second that the cab turns by itself. Right is positive.
 	double Pull() const;
 
-	// Both return the percent of health lost.
+	// Time goes by, so that the next hit can be a new crash.
+	void Pass(double Seconds) { CrashLeftS = FMath::Max(0.0, CrashLeftS - Seconds); }
+	// A crash is still going on, so another hit is part of it.
+	bool IsCrashing() const { return CrashLeftS > 0; }
+
+	// Both return the percent of health lost. A crash costs as much as its hardest hit, however many it has.
 	double Crash(double IntoKmh, ECabArea Area);
 	double Scrape(double Seconds, double AlongKmh, ECabArea Area);
 	// Damage that Toughness has nothing to do with, as from a test or an accessory.
@@ -79,5 +85,7 @@ public:
 private:
 	FCabDamageNumbers Tuned;
 	double HealthNow = 100;
+	double CrashLeftS = 0;
+	double CrashCost = 0; // Of the crash that is going on, before Toughness
 	double Hurt[CabDamage::Areas] = {};
 };
