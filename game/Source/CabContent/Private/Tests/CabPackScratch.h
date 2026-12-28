@@ -185,7 +185,7 @@ namespace CabContentTest
 			}
 		}
 		Scratch.Pack(TEXT("good"));
-		Scratch.Write(TEXT("good"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 11}}"));
+		Scratch.Write(TEXT("good"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 13}}"));
 
 		const TSharedRef<const FCabContent> Content = Scratch.Load();
 		Test.TestTrue(TEXT("The game is ready"), Content->IsReady());
@@ -194,7 +194,7 @@ namespace CabContentTest
 			IsOff(Test, *Content, Case.Pack, Case.Problem, Case.File, Case.Id, FString::Printf(TEXT("The %s pack"), Case.Pack));
 		}
 		IsOn(Test, *Content, TEXT("good"));
-		Same(Test, TEXT("The good pack's number"), Content->Tuning(TEXT("camera.back_m")), 11);
+		Same(Test, TEXT("The good pack's number"), Content->Tuning(TEXT("camera.back_m")), 13);
 		Test.TestEqual(TEXT("Only the good pack changed something"), Content->Overrides().Num(), 1);
 	}
 }

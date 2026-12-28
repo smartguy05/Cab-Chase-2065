@@ -148,11 +148,11 @@ Impact speed counts only the part of your speed going *into* the wall, so a glan
 
 ## Camera
 
-- Sits 9 metres behind and 2.5 metres above the cab.
+- Sits 11 metres behind and 3 metres above the cab. It was 9 and 2.5 until the developer asked for a little more room.
 - Follows only a fifth of the cab's lean, so the horizon stays calm.
 - Widens with speed: a 75 degree view normally, 90 with boost.
-- Tilts towards where you are going when you climb or dive.
-- In a hard drop it pulls back to 14 metres and looks down past the cab.
+- Tilts towards where you are going when you climb or dive. In a climb it also moves under the cab, so the whole cab stays on the screen.
+- In a hard drop it pulls back to 17 metres and looks down past the cab.
 - Pulls in close in alleys, and never passes through walls.
 - **Comfort options:** fixed view width, no shake, less tilt, and a steady dot in the centre of the screen.
 

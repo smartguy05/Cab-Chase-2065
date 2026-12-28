@@ -71,6 +71,7 @@ bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out,
 	T.BoostViewDeg = C(TEXT("boost_view_deg"));
 	T.DropBackM = C(TEXT("drop_back_m"));
 	T.TiltDeg = C(TEXT("tilt_deg"));
+	T.ClimbLiftDeg = C(TEXT("climb_lift_deg"));
 	T.DropLookDownDeg = C(TEXT("drop_look_down_deg"));
 	T.LookDeg = C(TEXT("look_deg"));
 	T.FollowS = C(TEXT("follow_s"));
@@ -93,12 +94,19 @@ FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNum
 	// Tilts towards where the cab is going, and looks down past it in a hard drop
 	const double Climbing = FMath::Clamp(Cab.Rise / FMath::Max(1.0, Flight.ClimbMs), -1.0, 1.0);
 	const double Tilt = !Pointer || Pointer->bClimbsByKey ? Climbing * Camera.TiltDeg : 0;
-	Aim.Pitch = bDrop ? -Camera.DropLookDownDeg : Tilt;
+	Aim.Pitch = bDrop ? -Camera.DropLookDownDeg : FMath::Min(Tilt, 0.0);
 	Aim.Pitch += FMath::Clamp(Look.Y, -1.0, 1.0) * LookPitchDeg;
 	Aim.Roll = Cab.Roll * Camera.RollShare;
 	Aim.Offset = -Dir(Aim.Yaw) * Back + FVector(0, 0, Camera.UpM);
 	// Looking behind is always level
 	if (Pointer && !bBehind) { Aim.Swing(FVector2D(0, FMath::Clamp(Pointer->Around.Y + (bDrop ? 0 : Pointer->Pitch), -SteepestViewDeg, SteepestViewDeg))); }
+	// In a climb it goes under the cab instead of only looking up, so that all of the cab stays on the screen
+	if (!bDrop && Climbing > 0)
+	{
+		const double Lift = Climbing * Camera.ClimbLiftDeg;
+		Aim.Swing(FVector2D(0, FMath::Max(Tilt, 0.0) + Lift));
+		Aim.Pitch -= Lift;
+	}
 	if (bDrop) { Aim.Offset.Z += Back * FMath::Sin(FMath::DegreesToRadians(Camera.DropLookDownDeg)); }
 	// Widens past top speed, up to the boost's view at the boost's top speed
 	const double Over = FMath::Clamp((Cab.Speed - Flight.TopMs) / FMath::Max(0.01, Flight.BoostTopMs - Flight.TopMs), 0.0, 1.0);

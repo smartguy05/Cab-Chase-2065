@@ -833,3 +833,4 @@ debug.reload_failed,Debug menu,text,"The game's own data is broken, so the old d
 debug.frame_average,Debug menu,label,Average,,1
 debug.frame_worst,Debug menu,label,Worst,,1
 debug.no_frames,Debug menu,label,No frames yet,,1
+debug.chase_hint,Debug menu,label,View or F2: start a chase,"Only in builds for testing. View is the small button left of the middle",1

@@ -1,0 +1,17 @@
+# All of the cab stays on the screen when it goes straight up, also with the view pointed up. Then a chase from one button.
+place -560 -480 1610 60
+wait 0.5
+shot climb_1
+hold Gamepad_RightTriggerAxis 1
+wait 1.5
+shot climb_2
+hold Gamepad_RightY -1
+wait 1
+shot climb_3
+hold Gamepad_RightY 0
+hold Gamepad_RightTriggerAxis 0
+place -560 -480 1610 60
+press Gamepad_Special_Left
+wait 1.5
+shot climb_4
+quit

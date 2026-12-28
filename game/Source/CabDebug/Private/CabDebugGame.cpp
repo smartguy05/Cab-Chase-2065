@@ -216,7 +216,11 @@ void UCabDebugHost::Initialize(FSubsystemCollectionBase& Collection)
 
 void UCabDebugHost::Deinitialize()
 {
-	for (TPair<int32, FMine>& One : Menus) { Hide(FindPlayer(One.Key), One.Value); }
+	for (TPair<int32, FMine>& One : Menus)
+	{
+		Hide(FindPlayer(One.Key), One.Value);
+		HideHint(FindPlayer(One.Key), One.Value);
+	}
 	Menus.Reset();
 	UGameInstance* Game = GetGameInstance();
 	Game->OnLocalPlayerAddedEvent.RemoveAll(this);
@@ -436,7 +440,7 @@ void UCabDebugHost::Joined(ULocalPlayer* Local)
 void UCabDebugHost::Left(ULocalPlayer* Local)
 {
 	const int32 Player = Local->GetPlatformUserId().GetInternalId();
-	if (FMine* Mine = Menus.Find(Player)) { Hide(Local, *Mine); }
+	if (FMine* Mine = Menus.Find(Player)) { Hide(Local, *Mine); HideHint(Local, *Mine); }
 	Menus.Remove(Player);
 }
 
@@ -446,6 +450,11 @@ bool UCabDebugHost::OnKey(FInputKeyEventArgs& Args)
 	const int32 Player = Local ? Local->GetPlatformUserId().GetInternalId() : INDEX_NONE;
 	if (!Menus.Contains(Player)) { return false; }
 	const TSharedRef<FCabDebugMenu> Menu = Menus[Player].Menu.ToSharedRef();
+	if (Args.Event == IE_Pressed && CabDebug::IsChaseKey(Args.Key) && !Menu->IsOpen())
+	{
+		const FCabDebugResult Said = Registry->Run(TEXT("start_chase"), Player, {});
+		UE_LOG(LogCabDebug, Display, TEXT("Chase button, player %d: %s"), Player, *FString::Join(Said.Lines, TEXT(" ")));
+	}
 	const bool bTaken = Menu->HandleKey(Player, Args.Key, Args.Event);
 	// A command may have made somebody leave
 	FMine* Mine = Menus.Find(Player);
@@ -474,9 +483,10 @@ void UCabDebugHost::RunScript(double Seconds)
 	ACabPawn* Pawn = Local && Local->PlayerController ? Cast<ACabPawn>(Local->PlayerController->GetPawn()) : nullptr;
 	if (!Pawn || !Pawn->Flight() || Lines.IsEmpty()) { return; }
 	WaitS -= Seconds;
-	if (UGameViewportClient* View = Held.Num() ? GetGameInstance()->GetGameViewportClient() : nullptr)
+	UGameViewportClient* View = GetGameInstance()->GetGameViewportClient();
+	const FInputDeviceId Pad = IPlatformInputDeviceMapper::Get().GetPrimaryInputDeviceForUser(Local->GetPlatformUserId());
+	if (View)
 	{
-		const FInputDeviceId Pad = IPlatformInputDeviceMapper::Get().GetPrimaryInputDeviceForUser(Local->GetPlatformUserId());
 		for (const TPair<FKey, float>& One : Held)
 		{
 			View->InputAxis(FInputKeyEventArgs(View->Viewport, Pad, One.Key, One.Value, (float)Seconds, 1, 0));
@@ -526,6 +536,13 @@ void UCabDebugHost::RunScript(double Seconds)
 			if (!Key.IsValid() || !Key.IsGamepadKey() || !Key.IsAnalog()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: a gamepad has no stick or trigger called %s"), *Words[1]); }
 			else { Held.Add(Key, FCString::Atof(*Words[2])); }
 		}
+		else if (Words[0] == TEXT("press") && Words.Num() == 2)
+		{
+			// A button of the player's own gamepad, down and up again
+			const FKey Key(*Words[1]);
+			if (!View || !Key.IsValid() || !Key.IsGamepadKey()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: a gamepad has no button called %s"), *Words[1]); }
+			else { for (const EInputEvent Event : { IE_Pressed, IE_Released }) { View->InputKey(FInputKeyEventArgs(View->Viewport, Pad, Key, Event, Event == IE_Pressed ? 1.f : 0.f, false, 0)); } }
+		}
 		else if (Words[0] == TEXT("police") && Words.Num() >= 4)
 		{
 			// To look at a unit: so far ahead and to the right of the cab, turned by so much, and perhaps after a hard hit
@@ -562,6 +579,7 @@ bool UCabDebugHost::EveryFrame(float)
 		const ULocalPlayer* Local = FindPlayer(One.Key);
 		const ACabPlayerController* Controller = Local ? Cast<ACabPlayerController>(Local->PlayerController) : nullptr;
 		if (Controller && Controller->RemapScreen()) { One.Value.Menu->LetGo(); }
+		if (Local && !One.Value.Hint) { ShowHint(*FindPlayer(One.Key), One.Value); }
 	}
 	return true;
 }
@@ -580,10 +598,36 @@ void UCabDebugHost::Show(ULocalPlayer& Local, FMine& Mine)
 	Local.ViewportClient->AddViewportWidgetForPlayer(&Local, Mine.Drawn.ToSharedRef(), 200);
 }
 
+void UCabDebugHost::ShowHint(ULocalPlayer& Local, FMine& Mine)
+{
+	if (!Local.ViewportClient || !FSlateApplication::IsInitialized()) { return; }
+	const TWeakObjectPtr<ULocalPlayer> Who(&Local);
+	Mine.Hint = SNew(SVerticalBox).Visibility(EVisibility::HitTestInvisible)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(24.f)
+		[
+			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ShadowOffset(FVector2D(1, 1)).ColorAndOpacity(FLinearColor::White)
+			.Text_Lambda([Who]
+			{
+				// Only while nobody is after this player
+				const APlayerController* Player = Who.IsValid() ? Who->PlayerController : nullptr;
+				const UCabWanted* Wanted = Player ? UCabWanted::Of(Player->GetPawn()) : nullptr;
+				if (!Wanted || !Wanted->Heat() || Wanted->Heat()->IsHunted()) { return FText::GetEmpty(); }
+				return FText::FromString(FCabContent::Current()->Text(TEXT("debug.chase_hint")).Get(FString()));
+			})
+		];
+	Local.ViewportClient->AddViewportWidgetForPlayer(&Local, Mine.Hint.ToSharedRef(), 12);
+}
+
 void UCabDebugHost::Hide(ULocalPlayer* Local, FMine& Mine)
 {
 	if (Mine.Drawn && Local && Local->ViewportClient) { Local->ViewportClient->RemoveViewportWidgetForPlayer(Local, Mine.Drawn.ToSharedRef()); }
 	Mine.Drawn.Reset();
+}
+
+void UCabDebugHost::HideHint(ULocalPlayer* Local, FMine& Mine)
+{
+	if (Mine.Hint && Local && Local->ViewportClient) { Local->ViewportClient->RemoveViewportWidgetForPlayer(Local, Mine.Hint.ToSharedRef()); }
+	Mine.Hint.Reset();
 }
 
 // ---- The switches for scripts

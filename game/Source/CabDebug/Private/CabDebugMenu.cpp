@@ -22,6 +22,11 @@ FCabDebugKeys CabDebug::GamepadKeys()
 		EKeys::Gamepad_DPad_Right, EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right };
 }
 
+bool CabDebug::IsChaseKey(const FKey& Key)
+{
+	return Key == EKeys::Gamepad_Special_Left || Key == EKeys::F2;
+}
+
 FCabDebugKeys CabDebug::KeyboardKeys()
 {
 	return { { EKeys::F1 }, EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right, EKeys::Enter, EKeys::Escape };

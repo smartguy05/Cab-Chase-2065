@@ -171,7 +171,7 @@ Only in builds for testing, never in Shipping. Each player has their own, in the
 The first row chooses which player the commands act on. Left and right change a value, and go faster if you hold them. The first stick you press still sounds the horn or looks behind. If you give F1 to an action, it still opens the menu.
 
 - **Running one:** Enter or A opens a line that has values. Change them, then press it again. A line without values runs at once.
-- **Start a chase** puts a patrol right behind the cab at 50 Heat.
+- **Start a chase** puts a patrol right behind the cab at 50 Heat. The View button or F2 does it without the menu, and the screen says so while nobody chases you. View goes back to the city map when there is one.
 - **Commands that say "not built yet"** do nothing. They wait for their system.
 - **To add a command,** write it in `UCabDebugHost::Initialize`, in `Source/CabDebug/Private/CabDebugGame.cpp`, with `Registry->Add`. Use the ID that is already in the list, such as `set_heat`. Its words go in `content/text.csv`, as `debug.set_heat`. Add your module to `CabDebug.Build.cs`, never the other way round, because Shipping builds do not have CabDebug.
 - **Read the data again** does not change the buttons, or the numbers in the `controls` block. They change when the game starts again. Neither does the order of packs.
@@ -194,6 +194,7 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 | `place X Y Z HEADING` | Puts the cab there, stopped. Metres |
 | `run hurt_cab left 30` | Any command of the menu, with its values |
 | `hold Gamepad_RightX 0.5` | Holds a stick or trigger of the player's own gamepad there, until the next `hold` of it |
+| `press Gamepad_Special_Left` | Presses a button of the player's own gamepad once |
 | `police snake 12 3 150 hit` | Puts a police unit 12 m ahead and 3 m to the right, turned by 150 degrees, after a hard hit. The last two can be left out |
 | `shot NAME` | Keeps a picture |
 | `quit` | Closes the game |

@@ -287,15 +287,37 @@ bool FCabFlightCameraTest::RunTest(const FString&)
 	Cab.Nose = 90; // North
 	Cab.Roll = 20;
 	const FCabCameraAim Aim = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false);
-	TestTrue("9 m behind", Aim.Offset.Equals(FVector(0, -9, 2.5), 1e-6));
+	TestTrue("11 m behind", Aim.Offset.Equals(FVector(0, -11, 3), 1e-6));
 	TestNearlyEqual("A fifth of the lean", Aim.Roll, 4.0, 1e-9);
 	TestNearlyEqual("A 75 degree view", Aim.ViewDeg, 75.0, 1e-9);
+	// Straight up with a trigger or key, and with the view already pointed up: every corner of the cab stays on a 16:9 screen
+	for (const double Pointed : { 0.0, 30.0 })
+	{
+		FCabFlightState Up;
+		Up.Nose = 90;
+		Up.Rise = N.ClimbMs;
+		FCabPointer Pointer;
+		Pointer.Heading = 90;
+		Pointer.Pitch = Pointed;
+		Pointer.bClimbsByKey = true;
+		const FCabCameraAim View = FCabCameraAim::For(Up, N, C, FVector2D::ZeroVector, false, &Pointer);
+		const double Half = FMath::RadiansToDegrees(FMath::Atan(FMath::Tan(FMath::DegreesToRadians(View.ViewDeg / 2)) * 9 / 16));
+		for (const double Along : { -0.5, 0.5 })
+		{
+			for (const double High : { -0.5, 0.5 })
+			{
+				const FVector To = FVector(0, Along * N.SizeM.X, High * N.SizeM.Z) - View.Offset;
+				const double Off = FMath::RadiansToDegrees(FMath::Atan2(To.Z, To.Y)) - View.Pitch;
+				TestTrue(FString::Printf(TEXT("On the screen, pointing %.0f up: %.1f of %.1f degrees"), Pointed, Off, Half), FMath::Abs(Off) < Half);
+			}
+		}
+	}
 	Cab.bBoosting = true;
 	Cab.Speed = N.BoostTopMs;
 	TestNearlyEqual("90 with boost", FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false).ViewDeg, 90.0, 1e-9);
 	Cab.bDropping = true;
 	const FCabCameraAim Drop = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false);
-	TestNearlyEqual("A hard drop pulls back to 14 m", FVector2D(Drop.Offset.X, Drop.Offset.Y).Size(), 14.0, 1e-6);
+	TestNearlyEqual("A hard drop pulls back to 17 m", FVector2D(Drop.Offset.X, Drop.Offset.Y).Size(), 17.0, 1e-6);
 	TestTrue("and looks down", Drop.Pitch < 0);
 	TestNearlyEqual("Looking behind", FMath::Abs(CabFlight::TurnBetween(Cab.Nose, FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, true).Yaw)), 180.0, 1e-6);
 	return true;

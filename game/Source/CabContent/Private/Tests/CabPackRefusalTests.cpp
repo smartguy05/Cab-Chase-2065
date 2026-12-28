@@ -54,7 +54,7 @@ bool FCabPackFileTest::RunTest(const FString&)
 	}
 	CabContentTest::IsOn(*this, *Content, TEXT("twin"));
 	CabContentTest::IsOff(*this, *Content, TEXT("twin_copy"), EProblem::SamePackId, TEXT("pack.json"), TEXT("twin"), TEXT("Twin"));
-	CabContentTest::Same(*this, TEXT("None of them changed anything"), Content->Tuning(TEXT("camera.back_m")), 9);
+	CabContentTest::Same(*this, TEXT("None of them changed anything"), Content->Tuning(TEXT("camera.back_m")), 11);
 	return true;
 }
 

@@ -125,17 +125,18 @@
   "gamepad_upside_down": true
  },
  "camera": {
-  "back_m": 9,
-  "up_m": 2.5,
+  "back_m": 11,
+  "up_m": 3,
   "roll_share": 0.2,
   "view_deg": 75,
   "boost_view_deg": 90,
-  "drop_back_m": 14,
+  "drop_back_m": 17,
   "tilt_deg": 10,
   "drop_look_down_deg": 35,
   "look_deg": 120,
   "follow_s": 0.15,
-  "probe_m": 0.3
+  "probe_m": 0.3,
+  "climb_lift_deg": 6
  },
  "damage": {
   "bands": [

@@ -189,7 +189,7 @@ bool FCabTuningPackTest::RunTest(const FString&)
 {
 	FCabPackScratch Scratch(TEXT("SetBy"));
 	Scratch.Pack(TEXT("one"));
-	Scratch.Write(TEXT("one"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 11, \"one:extra\": 3}}"));
+	Scratch.Write(TEXT("one"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 13, \"one:extra\": 3}}"));
 	Scratch.Pack(TEXT("two"));
 	Scratch.Write(TEXT("two"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 12}}"));
 	Scratch.Options.OffFolders = {TEXT("three")};
@@ -305,7 +305,7 @@ bool FCabPackIgnoredTest::RunTest(const FString&)
 {
 	FCabPackScratch Scratch(TEXT("Ignored"));
 	Scratch.Pack(TEXT("odd"));
-	Scratch.Write(TEXT("odd"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 11}}"));
+	Scratch.Write(TEXT("odd"), TEXT("tuning.json"), TEXT("{\"camera\": {\"back_m\": 13}}"));
 	// The last three look like data, but the game has no such files: not in this place, spelling or letter size
 	TArray<FString> Others = {TEXT("run.sh"), TEXT("vehicles/car/vehicle.json"), TEXT("vehicles/car/build.py"),
 		TEXT("assets.csv"), TEXT("tunning.json"), TEXT("Cabs.csv")};
@@ -315,7 +315,7 @@ bool FCabPackIgnoredTest::RunTest(const FString&)
 	}
 	const TSharedRef<const FCabContent> Content = Scratch.Load();
 	CabContentTest::IsOn(*this, *Content, TEXT("odd"));
-	CabContentTest::Same(*this, TEXT("Its good file works"), Content->Tuning(TEXT("camera.back_m")), 11);
+	CabContentTest::Same(*this, TEXT("Its good file works"), Content->Tuning(TEXT("camera.back_m")), 13);
 	if (const FCabPackReport* Pack = CabContentTest::Report(*this, *Content, TEXT("odd")))
 	{
 		TArray<FString> Got = Pack->Ignored;

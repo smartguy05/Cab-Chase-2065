@@ -25,6 +25,7 @@ struct CABFLIGHT_API FCabCameraNumbers
 	double BoostViewDeg = 0;
 	double DropBackM = 0;
 	double TiltDeg = 0;
+	double ClimbLiftDeg = 0; // How much higher on the screen the cab sits in a full climb
 	double DropLookDownDeg = 0;
 	double LookDeg = 0;
 	double FollowS = 0;

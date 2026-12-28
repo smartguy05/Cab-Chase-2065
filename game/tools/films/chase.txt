@@ -3,7 +3,7 @@ place -560 -480 1610 60
 fly accelerate=0.6
 wait 5
 shot chase_1
-run start_chase
+press Gamepad_Special_Left
 wait 2
 shot chase_2
 run show_police_sight

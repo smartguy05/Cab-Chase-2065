@@ -6,6 +6,7 @@
 #include "CabDebugGame.generated.h"
 
 class SCabDebugScreen;
+class SWidget;
 class ULocalPlayer;
 struct FInputKeyEventArgs;
 
@@ -33,6 +34,7 @@ private:
 	{
 		TSharedPtr<FCabDebugMenu> Menu;
 		TSharedPtr<SCabDebugScreen> Drawn;
+		TSharedPtr<SWidget> Hint; // Which button starts a chase
 	};
 	TMap<int32, FMine> Menus;
 	TSharedPtr<FCabDebugRegistry> Registry;
@@ -55,4 +57,6 @@ private:
 	void LetGo();
 	void Show(ULocalPlayer& Local, FMine& Mine);
 	void Hide(ULocalPlayer* Local, FMine& Mine);
+	void HideHint(ULocalPlayer* Local, FMine& Mine);
+	void ShowHint(ULocalPlayer& Local, FMine& Mine);
 };
