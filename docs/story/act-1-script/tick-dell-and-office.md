@@ -164,6 +164,7 @@ Part of the [Act 1 script](README.md).
 | Ozzie | buy: grapple line | Grapple! Aim it at something. Something attached to something. | Barely contained. Stress “attached” |
 | Ozzie | buy: pulse horn | One honk, everything stops. Everything. So does the nice family next to them. | Guilty |
 | Ozzie | buy: ejector cushion | Boxed in? Bang. You're out. So's some of your bodywork. | Proud |
+| Ozzie | buy: bug zapper | Bug zapper. Came out of a noodle bar. Drones hate it. They do see you do it. | Proud |
 | Ozzie | buy: ghost lights | Ghost lights. Drones think you're somebody's nan. Don't boost. Nans don't boost. | Delighted |
 | Ozzie | buy: wall clamp | Wall clamp. Park on anything. Takes a moment to let go, so don't park on anything cross. | Quick |
 | Ozzie | buy: echo map | Shows you the gaps before you find the bits that aren't. Boost fills slower, mind. | Quick |

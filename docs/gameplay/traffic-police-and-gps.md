@@ -44,6 +44,18 @@ In split screen, each player gets half.
 - Appears and disappears only out of view or beyond 800 m.
 - One vehicle in ten in the Middles is another cab, and one in twenty elsewhere above the Sump.
 
+### Ramps
+
+The developer asked for these: flying cars do not turn on the spot, so roads do not either.
+
+- **Where roads meet, a curve joins each pair of them,** 60 m wide where the buildings leave room and tighter where they do not. Traffic, the GPS and lane assist all follow the same curves, and lights mark both edges.
+- **No curve for a turn sharper than 110°.** Traffic takes such a turn only when there is no other exit, at 25 km/h. The GPS counts it as 25 seconds lost.
+- **Traffic slows down for a curve** as much as its width needs.
+- **Cutting a corner along its curve is not leaving the lane,** so the police do not mind.
+- **Between two levels** there are [five spirals](../world/city-map.md#official-ways-between-layers), with violet lights that all work. Traffic uses them too.
+
+The numbers are `ramps` in `content/tuning.json`.
+
 ### Your horn
 
 First draft. The developer asked for an effect on 29 December 2026.
@@ -65,6 +77,7 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 | **Within 800 m of you** | Hundreds | 3 at most. 2 on the Steam Deck |
 
 - **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide [routes on the map](../world/city-map.md#freight-ways), at least 40 m above the lanes of the Glassline, Middles and Shade: round the ring road, and inwards along main canyons at least 60 m wide. In the Middles they fly 87 m above, to clear the tram wires.
+- **Freight locks, not built yet.** The developer's idea: giants are too big for a ramp, so they change level as ships do in a canal. They stop in a lock, rise or sink straight up or down, and fly on along the freight way of the next level. Where the locks are, how long it takes and what happens to a cab inside one is still to be agreed.
 - **They never swerve or stop,** not for you, and not for sirens. A deep horn sounds when you are 5 seconds from hitting one.
 - **Hitting one is like hitting a building.** It does not notice.
 - **Delivery drones** stream off the depots to nearby windows and back, 12 around each one. They dodge you, and hitting one only scratches the cab.
@@ -159,9 +172,10 @@ A "hit" is a crash into something solid at over 80 km/h, or a passenger's assist
 4. Will not enter spaces under 6 m wide.
 
 **Drip**
-1. Used mostly during searches. Each takes a hiding place or side route near where you were last seen.
+1. Used mostly during searches. Each takes a hiding place or side route near where you were last *seen*, not near where you are.
 2. Checks each for 4 seconds, then moves on.
 3. On finding you, it follows and calls the others, who need their arrival time to reach you.
+4. A [bug zapper](cabs-and-garage.md#accessories) switches it off for 8 seconds: it hangs there, dark and blind.
 
 **Stopper**
 1. Placed at least 400 m ahead on your likely route, and visible from 200 m.
@@ -225,7 +239,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **How much traffic:** half of what the two-second gaps allow, up to the numbers in the [traffic table](#traffic). Drivers differ by up to 8% in speed.
 - **Which vehicles** fly in each layer is the `mix` block. The Highline cars fill the Halo and Glassline, and the buses, vans and refuse trucks the Middles and Shade. Other cabs are all Hackneys for now.
 - **Keeping right:** each way uses its own half of the lane, a quarter of the width from the middle.
-- **At a junction** every exit is as likely as another. In a dead end they turn back.
+- **At a junction** every exit that has a [curve](#ramps) is as likely as another. In a dead end they turn back.
 - **Swerving** is only for something that moves. Traffic stops behind a cab that is parked in the lane.
 - **A turn** is a bend of 35 degrees or more. A climb or descent is said if the next line ends at least 3 floors higher or lower.
 - **Setting off backwards** counts as 20 extra seconds, so the GPS turns you round only if every other way is much longer.

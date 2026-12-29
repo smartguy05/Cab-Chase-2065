@@ -146,6 +146,12 @@
    "when": "second_chase"
   },
   {
+   "id": "bug_zapper",
+   "text": "{accessory_1} to switch off the drones around you.",
+   "done": "Uses it",
+   "when": "first_drone_near"
+  },
+  {
    "id": "boxed_in",
    "text": "You're boxed in. Get out before the ring fills!",
    "done": "Breaks free",

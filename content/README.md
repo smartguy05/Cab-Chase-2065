@@ -64,6 +64,9 @@ python3 content/map/check_map.py
 | `stall_seconds` | For this long |
 | `break_box` | Throws you clear when boxed in |
 | `health` | Added to health. Never takes the cab below 1% |
+| `stun_drones_m` | Police drones this close switch off |
+| `stun_drones_seconds` | for this long |
+| `lit_seconds` | Everybody can see you for this long, even with your engine off |
 | `fool_drones_seconds` | Drones see an ordinary vehicle |
 | `ends_on_boost` | Stops if you boost |
 | `clamp` | Holds the cab to a wall or hauler, engine off |

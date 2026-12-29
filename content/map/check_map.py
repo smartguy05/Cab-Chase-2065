@@ -30,8 +30,21 @@ for a in D:
             need(abs(a['x'] - b['x']) >= (a['size_x'] + b['size_x']) / 2 or abs(a['y'] - b['y']) >= (a['size_y'] + b['size_y']) / 2, f"{a['id']} overlaps {b['id']}")
 
 OPENS = {'middles': 1, 'glassline': 2, 'shade': 3, 'sump': 7, 'halo': 12}  # the mission that opens each layer
+def spiral(a, b, length, towards_deg, straight_m, turns, left):
+    """Out along a straight, round and round, and back along another, climbing evenly. The length sets how wide it is.
+    The game does the same in CabRouteNetwork.cpp."""
+    flat, side, out = math.sqrt(length ** 2 - (b[2] - a[2]) ** 2), 1 if left else -1, math.radians(towards_deg)
+    r = 80
+    for _ in range(60): r = (flat - 2 * straight_m) / (2 * math.pi * turns + math.pi + 2 * math.atan(r / straight_m))
+    whole = 2 * math.pi * turns + math.pi + 2 * math.atan(r / straight_m)
+    n = max(1, math.ceil(whole / math.radians(3.5)))
+    x, y = a[0] + straight_m * math.cos(out) - side * r * math.sin(out), a[1] + straight_m * math.sin(out) + side * r * math.cos(out)
+    way = lambda i: out + side * whole * i / n
+    bends = [(x + side * r * math.sin(way(i)), y - side * r * math.cos(way(i)), a[2] + (b[2] - a[2]) * (straight_m + r * whole * i / n) / flat) for i in range(n + 1)]
+    return [a] + bends + [b]
 def path(e):
     """Every bend of a line, from end to end."""
+    if 'spiral' in e: return spiral(pos(PT[e['from']]), pos(PT[e['to']]), e['length_m'], **e['spiral'])
     return [pos(PT[e['from']])] + [pos(v) for v in e.get('via', [])] + [pos(PT[e['to']])]
 OPENINGS = collections.defaultdict(list)  # places partway along a lane where an alley begins
 for p in PT.values():
@@ -83,6 +96,18 @@ def route(g, a, b):
             if j not in best: n += 1; heapq.heappush(q, (t + w, n, j, m + length, used + [by]))
     return end
 
+def fine(e, step=12):
+    p = path(e)
+    return [tuple(s + (t - s) * i / n for s, t in zip(a, b)) for a, b in zip(p, p[1:]) for n in [max(1, int(math.dist(a, b) / step))] for i in range(n)]
+for e in net['lines']:
+    if e['kind'] != 'ramp': continue
+    need('spiral' in e, f"{e['id']} needs a spiral")
+    way, ends = fine(e), (pos(PT[e['from']]), pos(PT[e['to']]))
+    need(abs(sum(math.dist(a, b) for a, b in zip(way, way[1:] + [ends[1]])) - e['length_m']) < 5, f"{e['id']} has another length than its spiral")
+    for f in net['lines']:
+        if f is e or min(math.dist(pos(PT[f[i]])[:2], ends[0][:2]) for i in ('from', 'to')) > 2500: continue
+        meets = {e['from'], e['to']} & {f['from'], f['to']}
+        need(all(math.dist(a, b) >= 25 for b in fine(f) if math.dist(b[:2], ends[0][:2]) < 400 for a in way if not meets or min(math.dist(a, x) for x in ends) > 100), f"{e['id']} is too close to {f['id']}")
 for e in net['lines']:
     need(e['from'] in PT and e['to'] in PT, f"{e['id']} has a missing end")
     a, b = PT[e['from']], PT[e['to']]

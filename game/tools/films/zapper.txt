@@ -1,0 +1,15 @@
+# A police drone, and the bug zapper that switches it off.
+wait 3
+police drip 25 -4 180
+police drip 40 8 180
+wait 0.4
+shot zap_1
+down Gamepad_DPad_Left
+wait 0.6
+shot zap_2
+up Gamepad_DPad_Left
+wait 0.7
+shot zap_3
+wait 6
+shot zap_4
+quit

@@ -115,6 +115,7 @@ struct FCabPoliceUnit
 	double BoostedS = 0;  // Of a Wrench's boost, used up
 	double Side = 1;      // Which side of the cab it likes
 	bool bPassing = false;
+	double StunS = 0;     // Of a drone: it hangs there and sees nothing for this long
 
 	FVector Velocity() const { return Way * SpeedMs; }
 	double Heading() const { return FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)); }
@@ -133,6 +134,10 @@ public:
 	const FCabPoliceUnit* Find(int32 Id) const { return All.FindByPredicate([Id](const FCabPoliceUnit& One) { return One.Id == Id; }); }
 	// A cab or a wall hit it this hard. It is disabled after enough of them.
 	void Hit(int32 Id, const FVector& Push);
+	// Switches off the drones around a place for a while. How many there were.
+	int32 Stun(const FVector& Place, double ReachM, double Seconds);
+	// Where the police think this cab is. Nothing if they never saw it.
+	TOptional<FVector> LastSeen(int32 Suspect) const;
 	int32 Put(ECabUnit Kind, const FVector& Place, double Heading, ECabDuty Duty = ECabDuty::Patrol, int32 Suspect = 0);
 	// Somebody told them where a cab is, so they search there.
 	void Tip(int32 Suspect, const FVector& Place);

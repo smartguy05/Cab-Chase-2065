@@ -3,6 +3,8 @@
 #include "CabContent.h"
 #include "CabWanted.h"
 #include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
@@ -152,7 +154,29 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 		else if (Heat.Hunt() == ECabHunt::Search) { Id = TEXT("flight.searching"); }
 		return Id ? Content.Text(Id).Get(FString()) : FString();
 	};
+	// Its name and button when ready, and a bar that fills when not. Brighter when there is a drone to zap
+	const TSharedRef<SWidget> Zapper = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+		[
+			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ShadowOffset(FVector2D(1, 1))
+			.ColorAndOpacity_Lambda([Weak]() -> FSlateColor { return !Weak.IsValid() || Weak->ZapperShare() < 1 ? FLinearColor(0.6f, 0.65f, 0.7f) : Weak->IsDroneNear() ? FLinearColor(0.4f, 1.f, 1.f) : FLinearColor::White; })
+			.Text_Lambda([Weak]
+			{
+				const FCabItem* Item = Weak.IsValid() && Weak->ZapperShare() >= 0 ? FCabContent::Current()->Find(TEXT("accessories"), TEXT("bug_zapper")) : nullptr;
+				return Item ? FText::FromString(Item->Text(TEXT("name"))) : FText::GetEmpty();
+			})
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 4.f, 0.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(150.f).HeightOverride(8.f)
+			[
+				SNew(SProgressBar).Visibility_Lambda([Weak] { return Weak.IsValid() && Weak->ZapperShare() >= 0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; })
+				.Percent_Lambda([Weak] { return TOptional<float>(Weak.IsValid() ? Weak->ZapperShare() : 0); })
+				.FillColorAndOpacity_Lambda([Weak]() -> FSlateColor { return Weak.IsValid() && Weak->ZapperShare() >= 1 ? FLinearColor(0.2f, 0.9f, 1.f) : FLinearColor(0.35f, 0.38f, 0.42f); })
+			]
+		];
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 430.f, 32.f)[Zapper]
 		+ SOverlay::Slot()[SNew(SCabBoxedRing, For)]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 90.f, 0.f, 0.f)[Text(26, State)]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(32.f)

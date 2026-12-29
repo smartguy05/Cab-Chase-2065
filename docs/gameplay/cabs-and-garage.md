@@ -83,6 +83,7 @@ Rules:
 | **Decoy sign** | Launches a fake cab for police to chase, one use | Your roof light is gone: cab ranks no longer hide you | 2,200 |
 | **Grapple line** | Swing around a corner or hang from a hauler | Missing costs you speed | 2,500 |
 | **Pulse horn** | Stalls nearby vehicles for 2 seconds, two uses | Stalls civilians too, +15 Heat if witnessed | 2,800 |
+| **Bug zapper** | Switches off police drones nearby for 8 seconds, ready again after 25 | The flash gives you away for 3 seconds | 1,500 |
 | **Ejector cushion** | Bounces you free when boxed in, one use | Costs 15% of the cab's health | 3,000 |
 
 ### Rank rewards

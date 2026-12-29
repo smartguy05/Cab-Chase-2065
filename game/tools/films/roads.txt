@@ -1,0 +1,17 @@
+# Ramps where roads meet, a way up to the next level, and the vehicles close by.
+wait 3
+shot roads_1
+place -1150 -940 1500 -90
+wait 3
+shot roads_2
+place -1010 -1180 1300 150
+wait 3
+shot roads_3
+place -600 -500 1625 40
+wait 5
+shot roads_4
+wait 3
+shot roads_5
+wait 3
+shot roads_6
+quit

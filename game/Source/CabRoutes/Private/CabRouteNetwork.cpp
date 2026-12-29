@@ -1,6 +1,7 @@
 #include "CabRouteNetwork.h"
 
 #include "Algo/Reverse.h"
+#include "CabLaneAssist.h"
 #include "CabContent.h"
 #include "CabFlightModel.h"
 #include "CabUnits.h"
@@ -14,6 +15,32 @@ namespace
 		double X = 0, Y = 0, Floor = 0;
 		if (!Fields || !Fields->TryGetNumberField(TEXT("x"), X) || !Fields->TryGetNumberField(TEXT("y"), Y) || !Fields->TryGetNumberField(TEXT("floor"), Floor)) { return false; }
 		Out = FVector(X, Y, Floor * CabUnits::FloorM);
+		return true;
+	}
+
+	// How roads climb from one level to another: out along a straight, round and round, and back along another.
+	// The length sets how wide it is. content/map/check_map.py does the same.
+	bool AddSpiral(const FJsonObject& About, const FVector& From, const FVector& To, double LengthM, FCabPath& Out)
+	{
+		double Towards = 0, Straight = 0, Turns = 0;
+		bool bLeft = false;
+		const double Flat = FMath::Sqrt(FMath::Max(0.0, FMath::Square(LengthM) - FMath::Square(To.Z - From.Z)));
+		if (!About.TryGetNumberField(TEXT("towards_deg"), Towards) || !About.TryGetNumberField(TEXT("straight_m"), Straight) || !About.TryGetNumberField(TEXT("turns"), Turns)
+			|| !About.TryGetBoolField(TEXT("left"), bLeft) || Straight <= 0 || Flat <= Straight * 2) { return false; }
+		double Radius = 80, Whole = 0;
+		for (int32 i = 0; i < 60; ++i)
+		{
+			Whole = UE_DOUBLE_TWO_PI * Turns + UE_DOUBLE_PI + 2 * FMath::Atan(Radius / Straight);
+			Radius = (Flat - 2 * Straight) / Whole;
+		}
+		const double Way = FMath::DegreesToRadians(Towards), Side = bLeft ? 1 : -1;
+		const FVector2D Middle(From.X + Straight * FMath::Cos(Way) - Side * Radius * FMath::Sin(Way), From.Y + Straight * FMath::Sin(Way) + Side * Radius * FMath::Cos(Way));
+		const int32 Pieces = FMath::Max(1, FMath::CeilToInt(FMath::RadiansToDegrees(Whole) / 3.5)); // Too fine to feel a bend
+		for (int32 i = 0; i <= Pieces; ++i)
+		{
+			const double Now = Way + Side * Whole * i / Pieces;
+			Out.Add(FVector(Middle.X + Side * Radius * FMath::Sin(Now), Middle.Y - Side * Radius * FMath::Cos(Now), FMath::Lerp(From.Z, To.Z, (Straight + Radius * Whole * i / Pieces) / Flat)));
+		}
 		return true;
 	}
 }
@@ -66,6 +93,13 @@ double FCabPath::Nearest(const FVector& Place, double& OutAlongM, double FromM, 
 bool FCabRouteNetwork::Read(const FCabContent& Content, FCabRouteNetwork& Out, FString& OutProblem)
 {
 	FCabRouteNetwork Made;
+	const TOptional<double> Radius = Content.Tuning(TEXT("ramps.radius_m")), Loose = Content.Tuning(TEXT("ramps.loose_m")), Sharp = Content.Tuning(TEXT("ramps.sharp_deg"));
+	if (!Radius || !Loose || !Sharp)
+	{
+		OutProblem = TEXT("The numbers of the ramps are missing.");
+		return false;
+	}
+	Made.RampNumbers = { *Radius, *Loose, *Sharp };
 	TMap<FString, int32> ById;
 	for (const FCabItem* Item : Content.All(TEXT("map/routes/points")))
 	{
@@ -104,6 +138,12 @@ bool FCabRouteNetwork::Read(const FCabContent& Content, FCabRouteNetwork& Out, F
 		Line.HeightM = Item->Number(TEXT("height_m")).Get(0);
 		Line.Layer = Made.PointList[*From].Layer;
 		Line.Path.Add(Made.PointList[*From].Place);
+		const TSharedPtr<FJsonObject>* Spiral = nullptr;
+		if (Item->Fields->TryGetObjectField(TEXT("spiral"), Spiral) && !AddSpiral(**Spiral, Made.PointList[*From].Place, Made.PointList[*To].Place, Item->Number(TEXT("length_m")).Get(0), Line.Path))
+		{
+			OutProblem = FString::Printf(TEXT("The spiral of the route line %s needs towards_deg, straight_m, turns and left, and must fit in its length."), *Item->Id);
+			return false;
+		}
 		const TArray<TSharedPtr<FJsonValue>>* Via = nullptr;
 		if (Item->Fields->TryGetArrayField(TEXT("via"), Via))
 		{
@@ -192,6 +232,7 @@ bool FCabRouteFinder::Read(const FCabContent& Content, FCabRouteFinder& Out, FSt
 		return Found.Get(0);
 	};
 	T.TurnCostS = G(TEXT("turn_cost_s"));
+	T.SharpCostS = G(TEXT("sharp_cost_s"));
 	T.UTurnCostS = G(TEXT("u_turn_cost_s"));
 	T.TurnFromDeg = G(TEXT("turn_from_deg"));
 	T.JoinWithinM = G(TEXT("join_within_m"));
@@ -290,7 +331,11 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 	{
 		const TArray<FVector> Air = CabFindAirWay(From, To, Clear);
 		for (const FVector& One : Air) { Go(One, OffLaneMs); }
-		if (Out.IsSet() && Out.Path.LengthM() < StraightWithinM * 2) { return Out; }
+		if (Out.IsSet() && Out.Path.LengthM() < StraightWithinM * 2)
+		{
+			CabLane::Round(Out, Network.RampTuning(), Clear);
+			return Out;
+		}
 		Out = FCabRoute();
 		Seconds = 0;
 	}
@@ -385,7 +430,8 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 			if (Next == Now.Value / 2) { continue; }
 			const int32 State = Next * 2 + (Onto.From == Point ? 0 : 1);
 			if (!Allowed(State)) { continue; }
-			const double Turn = FMath::Abs(Bend(WayOut(Now.Value), WayInto(State))) >= TurnFromDeg ? TurnCostS : 0;
+			const bool bSharp = Network.BendDeg({ Now.Value / 2, Now.Value % 2 == 0 }, { Next, State % 2 == 0 }) > Network.RampTuning().SharpDeg;
+			const double Turn = bSharp ? SharpCostS : FMath::Abs(Bend(WayOut(Now.Value), WayInto(State))) >= TurnFromDeg ? TurnCostS : 0;
 			const double Base = Here.Seconds + Turn;
 			if (Next == End.Line)
 			{
@@ -457,5 +503,6 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 	// From the lane to the place itself. If nothing leads there, the route ends at the lane
 	if (Clear) { for (const FVector& One : CabFindAirWay(Lines[End.Line].Path.At(End.AlongM), To, Clear)) { Go(One, OffLaneMs); } }
 	else { Go(To, Lines[End.Line].SpeedMs); }
+	CabLane::Round(Out, Network.RampTuning(), Clear);
 	return Out;
 }

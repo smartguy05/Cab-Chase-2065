@@ -44,12 +44,23 @@ private:
 	FCabLaneAssistNumbers Numbers;
 	int32 Line = INDEX_NONE;
 	bool bForwards = true;
+	FCabLaneWay Last, Next; // Before and after this line, for the ramps between them
 	double HeldS = 0;
 	double PushedS = 0;
 	double WaitS = 0;
 	FVector2D Shift = FVector2D::ZeroVector; // Inside the lane, for the mouse. Right and up, from -1 to 1
 
-	int32 NextLine(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Steer, bool& bOutForwards) const;
+	FCabLaneWay NextLine(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Steer) const;
+};
+
+// A vehicle's way from the line before, over this one, to the next, with the ramps between them and on its own side.
+struct CABROUTES_API FCabLaneTrip
+{
+	FCabLaneWay Last, Now, Next;
+
+	// Metres are counted along the lines themselves, as if there were no ramp. Further than this line is on the next.
+	FVector At(const FCabRouteNetwork& Network, double AlongM, FVector& OutWay) const;
+	double AlongOf(const FCabRouteNetwork& Network, const FVector& Place) const;
 };
 
 namespace CabLane
@@ -58,4 +69,6 @@ namespace CabLane
 	CABROUTES_API double AsideM(const FCabRouteLine& Line);
 	// To the right of a way, level.
 	CABROUTES_API FVector Right(const FVector& Way);
+	// Makes every corner of a route a ramp.
+	void Round(FCabRoute& Route, const FCabRampNumbers& Numbers, const FCabAirTest& Clear);
 }

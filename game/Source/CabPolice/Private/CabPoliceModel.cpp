@@ -167,6 +167,26 @@ void FCabPoliceModel::Hit(int32 Id, const FVector& Push)
 	}
 }
 
+int32 FCabPoliceModel::Stun(const FVector& Place, double ReachM, double Seconds)
+{
+	int32 Count = 0;
+	for (FCabPoliceUnit& One : All)
+	{
+		if (One.Kind != ECabUnit::Drip || One.Duty == ECabDuty::Disabled || FVector::Dist(One.Place, Place) > ReachM) { continue; }
+		One.StunS = Seconds;
+		One.bSees = false;
+		One.Path = FCabPath();
+		++Count;
+	}
+	return Count;
+}
+
+TOptional<FVector> FCabPoliceModel::LastSeen(int32 Suspect) const
+{
+	const FKnown* Knows = Known.Find(Suspect);
+	return Knows && !Knows->LastSeen.IsZero() ? TOptional<FVector>(Knows->LastSeen) : TOptional<FVector>();
+}
+
 // systems-reference.md, Being seen: add up what changes the range, apply it once, then the limits, then the line of sight.
 bool FCabPoliceModel::Sees(const FCabPoliceUnit& Unit, const FCabSuspect& Suspect, const FCabPoliceWorld& World) const
 {
@@ -607,7 +627,7 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 		{
 			if (Unit.Duty == ECabDuty::Disabled) { continue; }
 			const double Away = FVector::Dist(Unit.Place, One.Place);
-			if (Away > 500 || !Sees(Unit, One, World))
+			if (Away > 500 || Unit.StunS > 0 || !Sees(Unit, One, World))
 			{
 				if (Unit.Suspect == One.Id) { Unit.bSees = false; }
 				continue;
@@ -652,6 +672,16 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 			Unit.SpeedMs = FMath::Max(0.0, Unit.SpeedMs - 10 * Seconds);
 			FVector Normal;
 			const FVector To = Unit.Place + (Unit.Way * Unit.SpeedMs - FVector(0, 0, FMath::Max(0.0, 6 - Unit.DutyS))) * Seconds;
+			Unit.Place += (To - Unit.Place) * World.Sweep(Unit.Place, To, Numbers.Kinds[(int32)Unit.Kind].SizeM / 2, Unit.Heading(), Normal);
+			continue;
+		}
+		if (Unit.StunS > 0)
+		{
+			// Hangs there, sinking a little, until it starts again
+			Unit.StunS = FMath::Max(0.0, Unit.StunS - Seconds);
+			Unit.SpeedMs = FMath::Max(0.0, Unit.SpeedMs - 40 * Seconds);
+			FVector Normal;
+			const FVector To = Unit.Place + (Unit.Way * Unit.SpeedMs - FVector(0, 0, 1)) * Seconds;
 			Unit.Place += (To - Unit.Place) * World.Sweep(Unit.Place, To, Numbers.Kinds[(int32)Unit.Kind].SizeM / 2, Unit.Heading(), Normal);
 			continue;
 		}

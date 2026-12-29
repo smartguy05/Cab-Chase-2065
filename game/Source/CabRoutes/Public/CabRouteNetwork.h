@@ -56,6 +56,42 @@ struct FCabLaneSpot
 	bool IsSet() const { return Line != INDEX_NONE; }
 };
 
+// Whether a cab can fly straight from one place to the other without meeting a building. Metres.
+using FCabAirTest = TFunction<bool(const FVector& From, const FVector& To)>;
+
+// How roads join. docs/gameplay/traffic-police-and-gps.md, Ramps.
+struct FCabRampNumbers
+{
+	double RadiusM = 0;  // As wide as this, where the buildings leave room
+	double LooseM = 0;   // It may always leave the lanes by this much
+	double SharpDeg = 0; // No ramp for a turn sharper than this
+};
+
+// A bend from one straight way into another: a part of a circle that touches both.
+struct CABROUTES_API FCabRamp
+{
+	FVector Corner = FVector::ZeroVector;
+	FVector In = FVector::ForwardVector;
+	FVector Side = FVector::RightVector; // Towards where it turns
+	double AngleRad = 0;
+	double RadiusM = 0;
+	double CutM = 0; // It begins this far before the corner, and ends as far after it
+
+	bool IsSet() const { return RadiusM > 0; }
+	double LengthM() const { return RadiusM * AngleRad; }
+	FVector At(double Share, FVector* OutWay = nullptr) const;
+	double Nearest(const FVector& Place, double& OutShare) const;
+	static FCabRamp Make(const FVector& Corner, const FVector& In, const FVector& Out, double MostCutM, const FCabRampNumbers& Numbers, const FCabAirTest& Clear);
+};
+
+// A line, and which way along it.
+struct FCabLaneWay
+{
+	int32 Line = INDEX_NONE;
+	bool bForwards = true;
+	bool IsSet() const { return Line != INDEX_NONE; }
+};
+
 // The hidden network that traffic flies along, the GPS searches and the police plan with. It belongs to no player.
 // What is open can change during play. Everything else stays as it was read.
 class CABROUTES_API FCabRouteNetwork
@@ -77,6 +113,14 @@ public:
 	// Only lines within WithinM are looked at. Not set if there is none.
 	FCabLaneSpot Nearest(const FVector& Place, TFunctionRef<bool(int32 Line)> Want, double WithinM = UE_DOUBLE_BIG_NUMBER) const;
 	FCabLaneSpot NearestOfficial(const FVector& Place, double WithinM = UE_DOUBLE_BIG_NUMBER) const;
+	const FCabRampNumbers& RampTuning() const { return RampNumbers; }
+	// Lets the ramps look at the buildings. Without it they stay about inside the lanes.
+	void SetAir(FCabAirTest Clear) { Air = MoveTemp(Clear); Ramps.Reset(); }
+	// From the end of one line into another. Not set if they go straight on, or if the turn is too sharp.
+	const FCabRamp& Ramp(const FCabLaneWay& A, const FCabLaneWay& B) const;
+	double BendDeg(const FCabLaneWay& A, const FCabLaneWay& B) const;
+	// How far away the nearest official ramp is, of the junctions within WithinM.
+	double NearestRamp(const FVector& Place, double WithinM, FVector* OutWay = nullptr) const;
 	// Halo, glassline, middles, shade or sump.
 	FString LayerAt(double HeightM) const;
 
@@ -86,6 +130,9 @@ private:
 	TArray<bool> Open;
 	TArray<TPair<double, FString>> Layers; // The lowest metre of each, from the top down
 	int32 Changes = 0;
+	FCabRampNumbers RampNumbers;
+	FCabAirTest Air;
+	mutable TMap<int64, FCabRamp> Ramps; // Worked out when somebody asks
 };
 
 // Something to say or show on the way.
@@ -116,9 +163,6 @@ struct FCabRoute
 	double CABROUTES_API SecondsLeft(double AlongM) const;
 };
 
-// Whether a cab can fly straight from one place to the other without meeting a building. Metres.
-using FCabAirTest = TFunction<bool(const FVector& From, const FVector& To)>;
-
 // A way through the air between buildings, for the parts of a trip that have no lane. Its first place is From and its last is To.
 // Empty if none is found.
 CABROUTES_API TArray<FVector> CabFindAirWay(const FVector& From, const FVector& To, const FCabAirTest& Clear);
@@ -127,6 +171,7 @@ CABROUTES_API TArray<FVector> CabFindAirWay(const FVector& From, const FVector& 
 struct CABROUTES_API FCabRouteFinder
 {
 	double TurnCostS = 0;
+	double SharpCostS = 0;    // For a turn too sharp for a ramp
 	double UTurnCostS = 0;    // For setting off against the way you face
 	double TurnFromDeg = 0;   // A bend sharper than this is a turn
 	double JoinWithinM = 0;   // Any lane this much further than the nearest one can be the first

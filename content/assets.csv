@@ -18,6 +18,7 @@ accessory_grapple-line,Grapple line,model,Accessories,2.D,must,1,accessory:grapp
 accessory_pulse-horn,Pulse horn,model,Accessories,2.D,must,1,accessory:pulse_horn,Front bumper,Much too large a horn,Blender,Own work,to make
 accessory_ejector-cushion,Ejector cushion,model,Accessories,2.D,must,1,accessory:ejector_cushion,Round the sides,Bags that burst out all round the cab,Blender,Own work,to make
 accessory_plate-flipper,Plate flipper,model,Accessories,2.D,must,1,accessory:plate_flipper,Number plate,Two plates on a spindle,Blender,Own work,to make
+accessory_bug-zapper,Bug zapper,model,Accessories,2.D,must,1,accessory:bug_zapper,Roof edge,"A blue insect lamp from a kitchen, much too large",Blender,Own work,to make
 accessory_ghost-lights,Ghost lights,model,Accessories,2.D,must,1,accessory:ghost_lights,Roof edges. Rank 4,Lamps that copy an ordinary vehicle's lights,Blender,Own work,to make
 accessory_grip-fins,Grip fins,model,Accessories,2.D,must,1,accessory:grip_fins,Rear corners,Small fins that bite in a drift,Blender,Own work,to make
 accessory_long-burn-tank,Long-burn tank,model,Accessories,2.D,must,1,accessory:long_burn_tank,Rear,"An extra tank, strapped on",Blender,Own work,to make
@@ -234,7 +235,7 @@ effect_wet-lens,Lens glow and outline,effect,Effects,2.A,must,2,,Whole picture,T
 voice_nana,Nana Quill,voice,Voices,3.4,must,76,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
 voice_dell,Dell Marrow,voice,Voices,3.4,must,108,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_tick,Tick,voice,Voices,3.4,must,103,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
-voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,37,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,38,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Police radio, then a loudhailer. Four lines, and one of them matters most. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make

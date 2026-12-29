@@ -12,6 +12,8 @@ class UStaticMesh;
 class UStaticMeshComponent;
 
 // Shows the police units and makes them solid. Their models are in Content/Vehicles/Police.
+class UInstancedStaticMeshComponent;
+
 UCLASS()
 class CABPOLICE_API ACabPoliceUnits : public AActor, public ICabObstacle
 {
@@ -20,6 +22,8 @@ class CABPOLICE_API ACabPoliceUnits : public AActor, public ICabObstacle
 public:
 	ACabPoliceUnits();
 	void Show(const FCabPoliceModel& Model, double ClockS);
+	// A ring of light that spreads from a place, for the bug zapper.
+	void Flash(const FVector& Place, double ReachM, double ClockS);
 	// Null if it was never brought in. The dented one shows from the first hard hit.
 	static UStaticMesh* ModelOf(ECabUnit Kind, bool bDented);
 
@@ -38,6 +42,10 @@ private:
 	};
 	TArray<FBody> Bodies;
 	int32 Made = 0;
+	struct FRing { FVector Place = FVector::ZeroVector; double ReachM = 0, FromS = 0; };
+	TArray<FRing> Rings;
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> Sparks;
 
 	FBody Build(const FCabPoliceUnit& Unit, const FCabUnitKind& Kind);
 	const FBody* BodyOf(const UPrimitiveComponent* Part) const;
@@ -72,6 +80,8 @@ public:
 	bool Open(FString& OutProblem);
 	FCabPoliceModel* Model() { return Units.Get(); }
 	const FCabPoliceModel* Model() const { return Units.Get(); }
+	// Switches off the drones around a place, and shows it. How many.
+	int32 Zap(const FVector& Place, double ReachM, double Seconds);
 	const TArray<FCabWatchPlace>& Cameras() const { return CameraList; }
 	const TArray<FCabWatchPlace>& Gates() const { return GateList; }
 	const TArray<FCabHidePlace>& Hides() const { return HideList; }

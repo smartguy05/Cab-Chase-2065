@@ -2,6 +2,7 @@
 
 #include "CabContent.h"
 #include "CabTrafficActors.h"
+#include "CabUnits.h"
 #include "Engine/World.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabCity, Log, All);
@@ -17,6 +18,12 @@ bool UCabCity::Open(FString& OutProblem)
 	if (bOpen) { return true; }
 	if (!FCabRouteNetwork::Read(*FCabContent::Current(), Routes, OutProblem)) { return false; }
 	bOpen = true;
+	const double ClearM = FCabContent::Current()->Tuning(TEXT("gps.clear_m")).Get(0);
+	Routes.SetAir([Weak = TWeakObjectPtr<const UWorld>(GetWorld()), ClearM](const FVector& From, const FVector& To)
+	{
+		// Buildings only. Whatever moves will be somewhere else by then
+		return !Weak.IsValid() || !Weak->SweepTestByObjectType(CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), FQuat::Identity, ECC_WorldStatic, FCollisionShape::MakeSphere(ClearM * CabUnits::CmPerM));
+	});
 	Moving = GetWorld()->SpawnActor<ACabTraffic>();
 	Ships = GetWorld()->SpawnActor<ACabGiants>();
 	Markers = GetWorld()->SpawnActor<ACabLaneMarkers>();

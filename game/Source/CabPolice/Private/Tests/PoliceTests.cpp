@@ -342,4 +342,38 @@ bool FCabPoliceBoostTest::RunTest(const FString&)
 	return true;
 }
 
+// cabs-and-garage.md, Bug zapper: drones near by hang still and see nothing, then start again. Cars do not mind.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceZapTest, "CabChase.CabPolice.Police.TheZapperStopsDronesOnly", Flags)
+bool FCabPoliceZapTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	FCabZapperNumbers Zaps;
+	FString Why;
+	if (!S.bReady || !TestTrue("It has numbers", FCabZapperNumbers::Read(*FCabContent::Current(), Zaps, Why))) { return false; }
+	TArray<FCabSuspect> Us = { S.Cab() };
+	Us[0].Place += FVector(0, 0, 200);
+	Us[0].Level = 3;
+	Us[0].Hunt = ECabHunt::Pursuit;
+	const int32 Drone = S.Model->Put(ECabUnit::Drip, Us[0].Place - FVector(40, 0, 0), 0, ECabDuty::Chase, 1);
+	S.Model->Step(S.Network, S.World, Us, 0.03);
+	TestTrue("It sees the cab", Us[0].bSeen);
+	TestEqual("Too far away", S.Model->Stun(Us[0].Place + FVector(0, 300, 0), Zaps.ReachM, Zaps.StunS), 0);
+	TestEqual("One drone", S.Model->Stun(Us[0].Place, Zaps.ReachM, Zaps.StunS), 1);
+	const FVector Was = S.Model->Find(Drone)->Place;
+	double Blind = 0;
+	for (double T = 0; T < Zaps.StunS - 0.5; T += 0.03)
+	{
+		S.Model->Step(S.Network, S.World, Us, 0.03);
+		Blind += S.Model->Find(Drone)->bSees ? 0 : 0.03;
+	}
+	TestTrue("It saw nothing all that time", Blind > Zaps.StunS - 0.6);
+	TestTrue("and hung about where it was", FVector::Dist(S.Model->Find(Drone)->Place, Was) < 25);
+	for (double T = 0; T < 1; T += 0.03) { S.Model->Step(S.Network, S.World, Us, 0.03); }
+	TestTrue("Then it is back", S.Model->Find(Drone)->bSees);
+	FCabPoliceModel Cars(S.Numbers, S.Finder, 1);
+	Cars.Put(ECabUnit::Wrench, Us[0].Place - FVector(40, 0, 0), 0, ECabDuty::Chase, 1);
+	TestEqual("A police car does not mind", Cars.Stun(Us[0].Place, Zaps.ReachM, Zaps.StunS), 0);
+	return true;
+}
+
 #endif

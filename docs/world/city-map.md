@@ -56,7 +56,7 @@ Positions are metres east and north of the Drop. Heights are floors.
 | **Cooper's Ramp** | Shade to Middles | North-east | 2.3 km |
 | **Low Ramp** | Shade to Middles | South-west | 2.3 km |
 
-Ramps are long spirals. Nothing official goes into the Sump.
+Ramps are long spirals: out along a straight, two to four times round, and back. `spiral` in `routes.json` says which way each one goes, and its length sets how wide it is. The checker keeps them at least 25 m from everything else. Nothing official goes into the Sump.
 
 ## Shortcuts between layers
 

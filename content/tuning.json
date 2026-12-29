@@ -620,33 +620,57 @@
   "stopped_s": 20,
   "mix": {
    "halo": {
-    "lancet": 3,
-    "diadem": 3,
-    "vesper": 3,
+    "regent": 4,
+    "regent_claret": 4,
+    "lancet": 1,
+    "diadem": 1,
+    "vesper": 1,
     "pulse": 1
    },
    "glassline": {
-    "lancet": 3,
-    "diadem": 2,
-    "vesper": 3,
-    "loop": 1,
-    "pulse": 2,
-    "gantry": 1
+    "regent": 3,
+    "regent_claret": 3,
+    "hearth": 3,
+    "hearth_tour": 2,
+    "pip": 3,
+    "kettle": 2,
+    "span": 1,
+    "span_billboard": 1,
+    "span_cash": 1,
+    "span_servers": 1,
+    "lancet": 1,
+    "diadem": 1,
+    "vesper": 1,
+    "pulse": 1,
+    "loop": 1
    },
    "middles": {
-    "pulse": 4,
-    "loop": 3,
-    "gantry": 2,
-    "baler": 2,
+    "hearth": 5,
+    "hearth_tour": 3,
+    "pip": 6,
+    "kettle": 4,
+    "skip": 4,
+    "trestle": 4,
+    "span": 1,
+    "span_coils": 1,
+    "span_flour": 1,
+    "span_melons": 1,
+    "pulse": 1,
+    "loop": 1,
+    "gantry": 1,
+    "baler": 1,
     "deluge": 1,
-    "vesper": 1,
-    "skiff": 2
+    "skiff": 1
    },
    "shade": {
-    "baler": 3,
-    "gantry": 3,
-    "pulse": 2,
-    "skiff": 3
+    "pip_moss": 6,
+    "kettle_shade": 4,
+    "skip_shade": 4,
+    "trestle_shade": 4,
+    "baler": 1,
+    "gantry": 1,
+    "pulse": 1,
+    "skiff": 1
    }
   },
   "hit": {
@@ -662,7 +686,16 @@
    "hurry": 1.25,
    "slow": 0.6,
    "answers": 0.35
-  }
+  },
+  "turn_ms2": 8,
+  "sharp_kmh": 25,
+  "cabs": [
+   "other_hackney",
+   "dart",
+   "dart_jade",
+   "porterfield",
+   "porterfield_ochre"
+  ]
  },
  "gps": {
   "turn_cost_s": 3,
@@ -684,7 +717,8 @@
   "off_lane_kmh": 50,
   "straight_within_m": 200,
   "clear_m": 5,
-  "no_road_s": 1
+  "no_road_s": 1,
+  "sharp_cost_s": 25
  },
  "mood": {
   "start": 70,
@@ -1060,5 +1094,10 @@
   "speed_kmh": 45,
   "brake_ms2": 1.5,
   "own_brake_at_platform_end": true
+ },
+ "ramps": {
+  "radius_m": 60,
+  "loose_m": 6,
+  "sharp_deg": 110
  }
 }

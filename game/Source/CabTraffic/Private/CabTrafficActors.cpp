@@ -56,6 +56,7 @@ bool ACabTraffic::Start(FString& OutProblem)
 		}
 		else { UE_LOG(LogCabTraffic, Warning, TEXT("The model of %s was not found, so it is a box"), *Kind.Id); }
 		Many->SetStaticMesh(Mesh ? Mesh : Cube());
+		Many->SetHasPerInstancePrevTransforms(true); // Or the picture smears whatever moves
 		Many->RegisterComponent();
 		Shown.Add(Many);
 		Middles.Add(Middle);
@@ -104,8 +105,11 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 void ACabTraffic::Show()
 {
 	const TArray<FCabTrafficVehicle>& All = Vehicles->Vehicles();
-	TArray<TArray<FTransform>> Where;
+	TArray<TArray<FTransform>> Where, Were;
 	Where.SetNum(Shown.Num());
+	Were.SetNum(Shown.Num());
+	TMap<int32, FTransform> Now;
+	Now.Reserve(All.Num());
 	int32 Box = 0;
 	for (const FCabTrafficVehicle& One : All)
 	{
@@ -122,7 +126,11 @@ void ACabTraffic::Show()
 		const double Deep = Vehicles->CrumpledNow(One);
 		const FVector Shape = CabFlight::Crumpled(Into, Deep);
 		const FVector Shift = Into * Deep * FVector::DotProduct(Into.GetAbs(), SizeM * CabUnits::CmPerM / 2) - Middles[One.Kind] * Shape;
-		Where[One.Kind].Add(FTransform(Turn, Place + Turn.RotateVector(Shift), bModel ? Shape : SizeM * Shape));
+		const FTransform Here(Turn, Place + Turn.RotateVector(Shift), bModel ? Shape : SizeM * Shape);
+		const FTransform* Was = Before.Find(One.Id);
+		Where[One.Kind].Add(Here);
+		Were[One.Kind].Add(Was ? *Was : Here);
+		Now.Add(One.Id, Here);
 		if (One.bNear && Boxes.IsValidIndex(Box))
 		{
 			UBoxComponent& Solid = *Boxes[Box];
@@ -148,8 +156,9 @@ void ACabTraffic::Show()
 			Many.RemoveInstances(Extra);
 		}
 		else if (Have < Need) { Many.AddInstances(TArray<FTransform>(Where[Kind].GetData() + Have, Need - Have), false, true); }
-		if (Need) { Many.BatchUpdateInstancesTransforms(0, Where[Kind], true, true, false); }
+		if (Need) { Many.BatchUpdateInstancesTransforms(0, Where[Kind], Were[Kind], true, false, false); }
 	}
+	Before = MoveTemp(Now);
 }
 
 FVector ACabTraffic::VelocityOf(const UPrimitiveComponent* Part) const
@@ -261,6 +270,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const double EdgeM = Content->Tuning(TEXT("lane_markers.edge_every_m")).Get(0), ArrowM = Content->Tuning(TEXT("lane_markers.arrow_every_m")).Get(0);
+	constexpr double RampM = 8; // Between the lights of a ramp
 	const double FadeM = Content->Tuning(TEXT("lane_markers.fade_in_m")).Get(0);
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
 	if (EdgeM <= 0 || ArrowM <= 0 || FadeM <= 0 || !Paint)
@@ -274,18 +284,21 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 		{ TEXT("halo"), FLinearColor(1.f, 0.93f, 0.75f), 1.2f, 1 },
 		{ TEXT("glassline"), FLinearColor(0.25f, 0.85f, 1.f), 2.5f, 1 },
 		{ TEXT("middles"), FLinearColor(1.f, 0.55f, 0.1f), 3.f, 0.9 },
-		{ TEXT("shade"), FLinearColor(0.3f, 1.f, 0.45f), 1.5f, 0.3 } };
+		{ TEXT("shade"), FLinearColor(0.3f, 1.f, 0.45f), 1.5f, 0.3 },
+		// The ways between two levels look the same everywhere, and all their lights work
+		{ TEXT("climb"), FLinearColor(0.75f, 0.35f, 1.f), 3.f, 1 } };
 	FRandomStream Random(2165);
 	for (const FLook& Look : Looks)
 	{
 		TArray<FTransform> Bars;
+		auto Bar = [&](const FVector& Middle, const FVector& Way, const FVector& SizeM) { Bars.Add(FTransform(Facing(Way), CabUnits::ToUnreal(Middle), SizeM)); };
+		const bool bClimbs = FCString::Strcmp(Look.Layer, TEXT("climb")) == 0;
 		for (int32 i = 0; i < Network.Lines().Num(); ++i)
 		{
 			const FCabRouteLine& Line = Network.Lines()[i];
-			if (!Line.bOfficial || Line.Layer != Look.Layer) { continue; }
+			if (!Line.bOfficial || (Line.Kind == TEXT("ramp") ? !bClimbs : Line.Layer != Look.Layer)) { continue; }
 			const double Length = Line.Path.LengthM();
-			auto Bar = [&](const FVector& Middle, const FVector& Way, const FVector& SizeM) { Bars.Add(FTransform(Facing(Way), CabUnits::ToUnreal(Middle), SizeM)); };
-			for (double Along = EdgeM; Along < Length - EdgeM / 2; Along += EdgeM)
+			for (double Along = EdgeM; Along < Length - EdgeM / 2; Along += bClimbs ? RampM : EdgeM) // Closer together where it winds
 			{
 				FVector Way;
 				const FVector Middle = Line.Path.At(Along, &Way);
@@ -309,6 +322,32 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 					if (Random.FRand() >= Look.Working) { continue; }
 					// A chevron lying flat below the lane, its tip where the traffic goes
 					for (const double Side : { -1.0, 1.0 }) { Bar(Middle + Right * Side * 0.7, (Way - Right * Side).GetSafeNormal(), FVector(2.2, 0.18, 0.1)); }
+				}
+			}
+		}
+		// The ramps where roads meet, with a light on each side
+		for (int32 p = 0; p < Network.Points().Num(); ++p)
+		{
+			const TArray<int32>& Meet = Network.Points()[p].Lines;
+			for (const int32 a : Meet)
+			{
+				for (const int32 b : Meet)
+				{
+					const FCabRouteLine& A = Network.Lines()[a];
+					const FCabRouteLine& B = Network.Lines()[b];
+					if (a >= b || !A.bOfficial || !B.bOfficial || (A.Kind == TEXT("ramp") || B.Kind == TEXT("ramp") ? !bClimbs : A.Layer != Look.Layer)) { continue; }
+					const FCabRamp& Ramp = Network.Ramp({ a, A.To == p }, { b, B.From == p });
+					if (!Ramp.IsSet() || Ramp.LengthM() < RampM * 2) { continue; }
+					const int32 Pieces = FMath::RoundToInt(Ramp.LengthM() / RampM);
+					for (int32 i = 0; i <= Pieces; ++i)
+					{
+						FVector Way;
+						const FVector Middle = Ramp.At(double(i) / Pieces, &Way);
+						for (const double Side : { -0.5, 0.5 })
+						{
+							if (Random.FRand() < Look.Working) { Bar(Middle + CabLane::Right(Way) * A.WidthM * Side - FVector(0, 0, A.HeightM / 2), Way, FVector(4, 0.16, 0.12)); }
+						}
+					}
 				}
 			}
 		}

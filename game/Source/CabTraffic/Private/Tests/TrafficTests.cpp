@@ -187,4 +187,58 @@ bool FCabTrafficHonkTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer: "There should not be sharp turns, the vehicles don't work that way."
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficBendTest, "CabChase.CabTraffic.Traffic.TakesBendsAsCurves", Flags)
+bool FCabTrafficBendTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	FCabTrafficModel Model(Street.Numbers, 4);
+	TArray<FCabTrafficEvent> Events;
+	const TArray<FCabTrafficWatcher> Players = { Street.Player(TEXT("noodle_heights_hub")) };
+	TMap<int32, FCabTrafficVehicle> Before;
+	int32 Frames = 0, Snaps = 0, Jumps = 0;
+	double Hardest = 0;
+	for (int32 i = 0; i < 60 * 60; ++i)
+	{
+		Model.Step(Street.Network, Players, 1.0 / 60, Events);
+		TMap<int32, FCabTrafficVehicle> Now;
+		for (const FCabTrafficVehicle& One : Model.Vehicles())
+		{
+			Now.Add(One.Id, One);
+			const FCabTrafficVehicle* Was = Before.Find(One.Id);
+			if (!Was) { continue; }
+			++Frames;
+			const double Deg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(Was->Way, One.Way), -1.0, 1.0)));
+			Snaps += Deg > 2.5;
+			Jumps += FVector::Dist(Was->Place, One.Place) > One.SpeedMs / 60 * 1.6 + 0.2;
+			if (Deg <= 3) { Hardest = FMath::Max(Hardest, FMath::DegreesToRadians(Deg) * 60 * One.SpeedMs); }
+		}
+		Before = MoveTemp(Now);
+	}
+	UE_LOG(LogTemp, Display, TEXT("%d frames of vehicles, %d snap round, %d jump, hardest turn %.0f m/s2"), Frames, Snaps, Jumps, Hardest);
+	TestTrue("None snaps round", Snaps < Frames / 20000);
+	TestTrue("None jumps", Jumps < Frames / 20000);
+
+	// Up a whole spiral
+	FCabTrafficModel Alone(Street.Numbers, 4);
+	const int32 Climb = Street.Network.FindLine(TEXT("SHA_XX_L029"));
+	const int32 Id = Alone.Put(Street.Network, 0, Climb, true, 40);
+	FCabTrafficWatcher Near;
+	Near.Place = Street.Network.Points()[Street.Network.Lines()[Climb].From].Place + FVector(0, 0, 60);
+	double Highest = 0, Astray = 0;
+	for (int32 i = 0; i < 40 * 60; ++i)
+	{
+		Alone.Step(Street.Network, { Near }, 1.0 / 60, Events);
+		const FCabTrafficVehicle* One = Alone.Find(Id);
+		if (!One) { break; }
+		double Along = 0;
+		Highest = FMath::Max(Highest, One->Place.Z);
+		if (One->Line == Climb) { Astray = FMath::Max(Astray, Street.Network.Lines()[Climb].Path.Nearest(One->Place, Along)); }
+	}
+	TestTrue("Traffic climbs from level to level", Highest > Near.Place.Z + 100);
+	TestTrue("in its lane", Astray < 9);
+	return true;
+}
+
 #endif

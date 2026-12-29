@@ -39,6 +39,7 @@ void FCabLaneAssist::LetGo()
 {
 	if (Line != INDEX_NONE) { WaitS = Numbers.RejoinAfterS; }
 	Line = INDEX_NONE;
+	Last = Next = FCabLaneWay();
 	HeldS = PushedS = 0;
 }
 
@@ -64,11 +65,11 @@ bool FCabLaneAssist::StepPointed(const FCabRouteNetwork& Network, const FCabFlig
 	return IsHolding();
 }
 
-int32 FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Steer, bool& bOutForwards) const
+FCabLaneWay FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Steer) const
 {
 	const FCabRouteLine& Now = Network.Lines()[Line];
 	const int32 Point = bForwards ? Now.To : Now.From;
-	int32 Best = INDEX_NONE;
+	FCabLaneWay Best;
 	double BestScore = UE_DOUBLE_BIG_NUMBER;
 	for (const int32 One : Network.Points()[Point].Lines)
 	{
@@ -81,6 +82,7 @@ int32 FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCabFlight
 		const double Angle = CabFlight::TurnBetween(Cab.Travel, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)));
 		// Straight on, unless the GPS or the player wants another way. A push to the right is a smaller heading
 		double Score = FMath::Abs(Angle + Steer * 90);
+		if (Network.BendDeg({ Line, bForwards }, { One, bAlong }) > Network.RampTuning().SharpDeg) { Score += 360; } // Only if there is nothing else
 		if (Route && FMath::Abs(Steer) < 0.2)
 		{
 			for (int32 i = 1; i < Route->Legs.Num(); ++i)
@@ -91,8 +93,7 @@ int32 FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCabFlight
 		if (Score < BestScore)
 		{
 			BestScore = Score;
-			Best = One;
-			bOutForwards = bAlong;
+			Best = { One, bAlong };
 		}
 	}
 	return Best;
@@ -127,6 +128,7 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 		if (Setting == ECabAssist::Light && (FMath::Abs(Side - CabLane::AsideM(Network.Lines()[Spot.Line])) > 1.5 || FMath::Abs(Cab.Place.Z - Middle.Z) > 1.5)) { return; }
 		Line = Spot.Line;
 		bForwards = bWith;
+		Last = Next = FCabLaneWay();
 		HeldS = PushedS = 0;
 	}
 
@@ -141,39 +143,33 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 	}
 	else { PushedS = 0; }
 
-	const FCabRouteLine* Now = &Network.Lines()[Line];
-	double Along = 0;
-	Now->Path.Nearest(Cab.Place, Along);
-	double Left = bForwards ? Now->Path.LengthM() - Along : Along;
+	if (!Network.IsOpen(Line))
+	{
+		LetGo();
+		return;
+	}
+	auto Trip = [&] { return FCabLaneTrip{ Last, { Line, bForwards }, Next }; };
+	double Along = Trip().AlongOf(Network, Cab.Place), Left = Network.Lines()[Line].Path.LengthM() - Along;
 	// Looks further ahead when fast, so bends start in time
 	const double Look = FMath::Max(12.0, Cab.Speed * 0.9);
-	FVector Way, Aim;
-	bool bNextForwards = true;
-	const int32 Next = Left < Look ? NextLine(Network, Cab, Route, FMath::Clamp(Input.Steer + Shift.X, -1.0, 1.0), bNextForwards) : INDEX_NONE;
-	if (Left < Look && Next != INDEX_NONE)
+	const FCabRamp& Ramp = Network.Ramp({ Line, bForwards }, Next);
+	// Once on a ramp it stays there. Before that, the player may still want another one
+	if (Left < Look + Network.RampTuning().RadiusM * 2 && !(Ramp.IsSet() && Left < Ramp.CutM)) { Next = NextLine(Network, Cab, Route, FMath::Clamp(Input.Steer + Shift.X, -1.0, 1.0)); }
+	if (Left < (Network.Ramp({ Line, bForwards }, Next).IsSet() ? 0.5 : 3.0))
 	{
-		const FCabRouteLine& Onto = Network.Lines()[Next];
-		const double Into = Look - Left;
-		Aim = Onto.Path.At(bNextForwards ? Into : Onto.Path.LengthM() - Into, &Way);
-		if (!bNextForwards) { Way = -Way; }
-		Aim += CabLane::Right(Way) * CabLane::AsideM(Onto);
-		if (Left < 3)
-		{
-			Line = Next;
-			bForwards = bNextForwards;
-		}
-	}
-	else
-	{
-		if (Left < 3 || !Network.IsOpen(Line))
+		if (!Next.IsSet())
 		{
 			LetGo();
 			return;
 		}
-		Aim = Now->Path.At(Along + (bForwards ? Look : -Look), &Way);
-		if (!bForwards) { Way = -Way; }
-		Aim += CabLane::Right(Way) * CabLane::AsideM(*Now);
+		Last = { Line, bForwards };
+		Line = Next.Line;
+		bForwards = Next.bForwards;
+		Next = FCabLaneWay();
+		Along = Trip().AlongOf(Network, Cab.Place);
 	}
+	FVector Way;
+	FVector Aim = Trip().At(Network, Along + Look, Way);
 
 	Aim += (CabLane::Right(Way) * Shift.X + FVector::UpVector * Shift.Y) * Numbers.MouseShiftM;
 

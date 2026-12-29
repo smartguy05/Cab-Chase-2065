@@ -8,6 +8,7 @@ namespace
 	constexpr double BrakeMs2 = 9;
 	constexpr double PushMs2 = 5;
 	constexpr double WobbleS = 2;
+	constexpr double SwingDegS = 100;
 	constexpr double SwerveM = 2.6;
 	constexpr double PullAsideM = 2;
 	constexpr double SpawnEveryS = 0.25;
@@ -42,6 +43,8 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	T.HornAgainS = G(TEXT("traffic.horn_again_s"));
 	T.NearMissAgainS = G(TEXT("traffic.near_miss_again_s"));
 	T.StoppedS = G(TEXT("traffic.stopped_s"));
+	T.TurnMs2 = G(TEXT("traffic.turn_ms2"));
+	T.SharpMs = G(TEXT("traffic.sharp_kmh")) / 3.6;
 	T.HonkReachM = G(TEXT("traffic.honk.reach_m"));
 	T.HonkBesideM = G(TEXT("traffic.honk.beside_m"));
 	T.HonkForS = G(TEXT("traffic.honk.for_s"));
@@ -65,7 +68,12 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	if (!Mix || !Mix->TryGetObject(Layers)) { Missing.Add(TEXT("traffic.mix")); }
 	else
 	{
-		T.Kinds.Add({ TEXT("other_hackney") });
+		// Other people's cabs. The first kind is one of them
+		TArray<int32> CabKinds;
+		const TSharedPtr<FJsonValue> Cabs1 = Content.Value(TEXT("tuning"), TEXT("traffic.cabs"));
+		const TArray<TSharedPtr<FJsonValue>>* CabIds = nullptr;
+		if (Cabs1 && Cabs1->TryGetArray(CabIds)) { for (const TSharedPtr<FJsonValue>& One : *CabIds) { CabKinds.Add(T.Kinds.Add({ One->AsString() })); } }
+		if (CabKinds.IsEmpty()) { Missing.Add(TEXT("traffic.cabs")); }
 		for (const auto& Layer : (*Layers)->Values)
 		{
 			TArray<TPair<int32, double>>& List = T.Mix.Add(FString(Layer.Key));
@@ -81,7 +89,7 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 				All += One.Value->AsNumber();
 			}
 			const double Cabs = FString(Layer.Key) == TEXT("middles") ? CabsInMiddles : CabsElsewhere;
-			List.Emplace(0, All * Cabs / FMath::Max(0.01, 1 - Cabs));
+			for (const int32 One : CabKinds) { List.Emplace(One, All * Cabs / FMath::Max(0.01, 1 - Cabs) / CabKinds.Num()); }
 		}
 	}
 	if (!Missing.IsEmpty())
@@ -122,12 +130,17 @@ void FCabTrafficModel::ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVe
 	const int32 Point = One.bForwards ? Line.To : Line.From;
 	One.Next = INDEX_NONE;
 	int32 Seen = 0;
+	double Sharpest = UE_DOUBLE_BIG_NUMBER;
 	for (const int32 Try : Network.Points()[Point].Lines)
 	{
 		const FCabRouteLine& Onto = Network.Lines()[Try];
 		const bool bAlong = Onto.From == Point;
 		if (Try == One.Line || !Onto.bOfficial || !Network.IsOpen(Try) || Onto.SpeedMs <= 0 || (Onto.bOneWay && !bAlong)) { continue; }
-		// Every exit is as likely as another
+		// Every exit with a ramp is as likely as another. Without any, the least sharp
+		const double Bend = FMath::Max(Network.RampTuning().SharpDeg, Network.BendDeg({ One.Line, One.bForwards }, { Try, bAlong }));
+		if (Bend > Sharpest) { continue; }
+		if (Bend < Sharpest) { Seen = 0; }
+		Sharpest = Bend;
 		if (Random.RandRange(0, Seen++) == 0)
 		{
 			One.Next = Try;
@@ -340,6 +353,19 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			V.HonkedS = Numbers.HonkForS;
 		}
 		double Want = Line.SpeedMs * V.Pace * (V.HonkedS > 0 ? V.HonkPace : 1);
+		// Slowly enough for the next bend, and for the one it is in
+		const double ToEnd = Line.Path.LengthM() - V.AlongM;
+		const FCabRamp& Ahead1 = Network.Ramp({ V.Line, V.bForwards }, { V.Next, V.bNextForwards });
+		const FCabRamp& Behind1 = Network.Ramp(V.Last, { V.Line, V.bForwards });
+		auto Dares = [&](const FCabRamp& Ramp) { return FMath::Sqrt(Numbers.TurnMs2 * Ramp.RadiusM); };
+		auto Before = [&](double Ms, double Metres) { return FMath::Sqrt(Ms * Ms + BrakeMs2 * FMath::Max(0.0, Metres)); };
+		if (Ahead1.IsSet()) { Want = FMath::Min(Want, Before(Dares(Ahead1), ToEnd - Ahead1.CutM)); }
+		else if (V.Next == V.Line || (V.Next != INDEX_NONE && Network.BendDeg({ V.Line, V.bForwards }, { V.Next, V.bNextForwards }) > 20)) { Want = FMath::Min(Want, Before(Numbers.SharpMs, ToEnd - 10)); }
+		if (Behind1.IsSet() && V.AlongM < Behind1.CutM) { Want = FMath::Min(Want, Dares(Behind1)); }
+		else if (V.Last.IsSet() && !Behind1.IsSet() && V.AlongM < 16 && Network.BendDeg(V.Last, { V.Line, V.bForwards }) > 20) { Want = FMath::Min(Want, Numbers.SharpMs); }
+		// A ramp is shorter than the corner that it cuts off
+		const FCabRamp* Under = Ahead1.IsSet() && ToEnd < Ahead1.CutM ? &Ahead1 : Behind1.IsSet() && V.AlongM < Behind1.CutM ? &Behind1 : nullptr;
+		const double Counts = Under ? 2 * Under->CutM / Under->LengthM() : 1;
 		// Two seconds behind whoever is ahead, and never into it
 		if (Room[i] < UE_DOUBLE_BIG_NUMBER)
 		{
@@ -391,7 +417,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			}
 		}
 		V.SpeedMs = V.SpeedMs < Want ? FMath::Min(Want, V.SpeedMs + PushMs2 * Seconds) : FMath::Max(Want, V.SpeedMs - BrakeMs2 * Seconds);
-		V.AlongM += V.SpeedMs * Seconds;
+		V.AlongM += V.SpeedMs * Seconds * Counts;
 		V.Aside += (AsideWant - V.Aside) * (1 - FMath::Exp(-Seconds * 3));
 
 		const double Length = Line.Path.LengthM();
@@ -406,20 +432,27 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			else
 			{
 				V.AlongM -= Length;
+				V.Last = { V.Line, V.bForwards };
 				V.Line = V.Next;
 				V.bForwards = V.bNextForwards;
 				ChooseNext(Network, V);
 			}
 		}
-		// It flies at a spot a little ahead, which rounds the corners off
+		// It flies at a spot a little ahead
 		FVector AimWay, HereWay;
 		const double Ahead = FMath::Max(6.0, V.SpeedMs * 0.5);
-		const double Rest = LengthOf(Network, V.Line) - V.AlongM;
-		FVector Aim = Ahead <= Rest || V.Next == INDEX_NONE ? Spot(Network, V.Line, V.bForwards, V.AlongM + FMath::Min(Ahead, Rest), AimWay) : Spot(Network, V.Next, V.bNextForwards, Ahead - Rest, AimWay);
+		const FCabLaneTrip Trip = V.Trip();
+		FVector Aim = Trip.At(Network, V.AlongM + Ahead, AimWay);
 		Aim += CabLane::Right(AimWay) * V.Aside;
-		const FVector Here = Spot(Network, V.Line, V.bForwards, V.AlongM, HereWay);
+		const FVector Here = Trip.At(Network, V.AlongM, HereWay);
 		const FVector To = Aim - V.Place;
-		if (To.Size() > 1) { V.Way = FMath::Lerp(V.Way, To.GetSafeNormal(), 1 - FMath::Exp(-Seconds * 4)).GetSafeNormal(UE_SMALL_NUMBER, AimWay); }
+		if (To.Size() > 1)
+		{
+			// Nothing this heavy swings round at once
+			const FVector Want1 = FMath::Lerp(V.Way, To.GetSafeNormal(), 1 - FMath::Exp(-Seconds * 4)).GetSafeNormal(UE_SMALL_NUMBER, AimWay);
+			const double Turn = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(V.Way, Want1), -1.0, 1.0)));
+			V.Way = Turn > SwingDegS * Seconds ? FMath::Lerp(V.Way, Want1, SwingDegS * Seconds / Turn).GetSafeNormal(UE_SMALL_NUMBER, AimWay) : Want1;
+		}
 		V.Place += To.GetSafeNormal() * V.SpeedMs * Seconds;
 		// Cutting corners gets ahead of the count along the line, so the two are kept together
 		const double Slip = FVector::DotProduct(V.Place - Here, HereWay);

@@ -39,6 +39,24 @@ private:
 	bool bWasIn = false;
 };
 
+// The bug zapper, from accessories.csv.
+struct CABPOLICE_API FCabZapperNumbers
+{
+	double ReachM = 0;
+	double StunS = 0;
+	double LitS = 0;      // The flash gives the cab away for this long, even with its engine off
+	double RechargeS = 0;
+	double Other = 0;     // Whatever else the file says
+	bool IsSet() const { return RechargeS > 0; }
+	static bool Read(const FCabContent& Content, FCabZapperNumbers& Out, FString& OutProblem);
+};
+
+struct FCabZapper
+{
+	double WaitS = 0; // Until it is ready again
+	double LitS = 0;
+};
+
 // One player's trouble with the police: Heat, ID, hiding and being caught. The game mode puts it on each cab.
 UCLASS()
 class CABPOLICE_API UCabWanted : public UActorComponent
@@ -69,6 +87,12 @@ public:
 	bool IsHidden() const { return bHidden; }
 	bool HasFound(const FString& HideId) const { return Found.Contains(HideId); }
 
+	// From 0 to 1, when it can be used again. Below 0 without one.
+	double ZapperShare() const { return Zaps.IsSet() ? 1 - Zapper.WaitS / Zaps.RechargeS : -1; }
+	bool HasZapped() const { return bEverZapped; }
+	// Close enough to zap.
+	bool IsDroneNear() const;
+
 	// For UCabLaw, before and after the police move.
 	FCabSuspect Suspect() const;
 	void Told(const FCabSuspect& Seen, double Seconds);
@@ -81,6 +105,9 @@ private:
 	FCabWantedNumbers Numbers;
 	FCabPoliceNumbers Senses;
 	FCabLaneManners Manners;
+	FCabZapperNumbers Zaps;
+	FCabZapper Zapper;
+	bool bEverZapped = false;
 	bool bSeen = false;
 	bool bHidden = false;
 	bool bCaught = false;
@@ -100,6 +127,7 @@ private:
 	UCabLaw* Law() const;
 	void LookForHides(double Seconds);
 	bool Watch(double Seconds);
+	void UseZapper(double Seconds);
 	void Crashed(ACabPawn* Pawn, const FCabPawnHit& Hit);
 	void ShowScreen();
 	void HideScreen();

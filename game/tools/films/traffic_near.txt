@@ -1,0 +1,20 @@
+# Traffic passing close by.
+fly accelerate=0
+wait 1
+wait 1.1
+shot near_1
+wait 1.1
+shot near_2
+wait 1.1
+shot near_3
+wait 1.1
+shot near_4
+wait 1.1
+shot near_5
+wait 1.1
+shot near_6
+wait 1.1
+shot near_7
+wait 1.1
+shot near_8
+quit

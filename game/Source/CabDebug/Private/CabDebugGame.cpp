@@ -620,7 +620,8 @@ void UCabDebugHost::ShowHint(ULocalPlayer& Local, FMine& Mine)
 					UCabInputHost* Host = Mine && Mine->Cab() && Mine->GetGameInstance() ? Mine->GetGameInstance()->GetSubsystem<UCabInputHost>() : nullptr;
 					if (!Host || !Host->IsReady()) { return FText::GetEmpty(); }
 					*bLooked |= Mine->Cab()->Get("look_behind").bActive;
-					const FCabItem* Prompt = *bLooked ? nullptr : FCabContent::Current()->Find(TEXT("prompts/prompts"), TEXT("look_behind"));
+					const FCabItem* Prompt = Wanted->IsDroneNear() && !Wanted->HasZapped() ? FCabContent::Current()->Find(TEXT("prompts/prompts"), TEXT("bug_zapper"))
+						: *bLooked ? nullptr : FCabContent::Current()->Find(TEXT("prompts/prompts"), TEXT("look_behind"));
 					return Prompt ? FText::FromString(CabPrompt::Fill(Prompt->Text(TEXT("text")), Host->Controls(), Host->Choices().Player(Who->GetIndexInGameInstance()), Mine->Cab()->LastDevice())) : FText::GetEmpty();
 				}
 				return FText::FromString(FCabContent::Current()->Text(TEXT("debug.chase_hint")).Get(FString()));

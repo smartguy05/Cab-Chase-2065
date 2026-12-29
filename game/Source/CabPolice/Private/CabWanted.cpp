@@ -4,6 +4,8 @@
 #include "CabContent.h"
 #include "CabLaneAssist.h"
 #include "CabLaw.h"
+#include "CabInputGame.h"
+#include "CabPlayerInput.h"
 #include "CabTrafficActors.h"
 #include "CabUnits.h"
 #include "CabWantedScreen.h"
@@ -79,7 +81,9 @@ void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumb
 			return;
 		}
 		AgainstS = 0;
-		OffS = Spot.AwayM > Line.WidthM / 2 + Numbers.OffLaneM ? OffS + Seconds : 0;
+		// Cutting a corner on its ramp is not leaving the road
+		const double Off = FMath::Min(Spot.AwayM, Network.NearestRamp(Place, Network.RampTuning().RadiusM * 2.5));
+		OffS = Off > Line.WidthM / 2 + Numbers.OffLaneM ? OffS + Seconds : 0;
 	}
 	if (bWasIn && OffS > Numbers.OffLaneS)
 	{
@@ -106,6 +110,7 @@ void UCabWanted::BeginPlay()
 		return;
 	}
 	Hunted = MakeUnique<FCabHeat>(Heats);
+	if (!FCabZapperNumbers::Read(*Content, Zaps, Problem)) { UE_LOG(LogCabWanted, Error, TEXT("There is no bug zapper: %s"), *Problem); }
 	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) { Pawn->OnCrash.AddUObject(this, &UCabWanted::Crashed); }
 }
 
@@ -121,6 +126,7 @@ void UCabWanted::Forget()
 	if (Hunted) { Hunted->Clear(); }
 	Used.Reset();
 	bCaught = bHidden = false;
+	Zapper = FCabZapper();
 	CaughtForS = 0;
 	Manners = FCabLaneManners();
 	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) { Pawn->Script.Reset(); }
@@ -142,7 +148,7 @@ FCabSuspect UCabWanted::Suspect() const
 	Out.SizeM = Pawn->Flight()->Numbers().SizeM;
 	const FCabCab* Kind = FCabContent::Current()->Cab(Pawn->Flight()->Numbers().Cab);
 	Out.LowProfile = (Kind ? Kind->LowProfile : 5) + (Pawn->Damage() ? Pawn->Damage()->Stage().LowProfile : 0);
-	Out.bDark = Pawn->IsDark();
+	Out.bDark = Pawn->IsDark() && Zapper.LitS <= 0; // The flash can be seen from far away
 	Out.DarkS = DarkS;
 	Out.bHidden = bHidden;
 	Out.Level = Hunted->Level();
@@ -152,17 +158,68 @@ FCabSuspect UCabWanted::Suspect() const
 	if (City && City->Network().LayerAt(State.Place.Z) == TEXT("sump")) { Out.LimitM = Numbers.SmogM; }
 	if (Out.Hunt == ECabHunt::Search && Law())
 	{
-		// Where drones look: near here, and first the kinds this cab has used before
+		// Where drones look: near where the cab was last seen, not where it is, and first the kinds it has used before
+		const FVector Lost = Law()->Model() ? Law()->Model()->LastSeen(Out.Id).Get(State.Place) : State.Place;
 		TArray<const FCabHidePlace*> Near;
-		for (const FCabHidePlace& One : Law()->Hides()) { if (FVector::Dist(One.Place, State.Place) < 350) { Near.Add(&One); } }
+		for (const FCabHidePlace& One : Law()->Hides()) { if (FVector::Dist(One.Place, Lost) < 350) { Near.Add(&One); } }
 		Near.Sort([&](const FCabHidePlace& A, const FCabHidePlace& B)
 		{
 			const int32 UsedA = Used.FindRef(A.Kind), UsedB = Used.FindRef(B.Kind);
-			return UsedA != UsedB ? UsedA > UsedB : FVector::DistSquared(A.Place, State.Place) < FVector::DistSquared(B.Place, State.Place);
+			return UsedA != UsedB ? UsedA > UsedB : FVector::DistSquared(A.Place, Lost) < FVector::DistSquared(B.Place, Lost);
 		});
 		for (const FCabHidePlace* One : Near) { Out.Hides.Add(One->Place); }
 	}
 	return Out;
+}
+
+bool FCabZapperNumbers::Read(const FCabContent& Content, FCabZapperNumbers& Out, FString& OutProblem)
+{
+	const FCabItem* Item = Content.Find(TEXT("accessories"), TEXT("bug_zapper"));
+	FCabZapperNumbers Made;
+	if (Item)
+	{
+		Made.RechargeS = Item->Number(TEXT("recharge_seconds")).Get(0);
+		TArray<FString> Effects;
+		Item->Text(TEXT("effects")).ParseIntoArray(Effects, TEXT(";"));
+		for (const FString& One : Effects)
+		{
+			FString Name, Value;
+			if (!One.TrimStartAndEnd().Split(TEXT(":"), &Name, &Value)) { continue; }
+			(Name == TEXT("stun_drones_m") ? Made.ReachM : Name == TEXT("stun_drones_seconds") ? Made.StunS : Name == TEXT("lit_seconds") ? Made.LitS : Made.Other) = FCString::Atod(*Value);
+		}
+	}
+	if (Made.RechargeS <= 0 || Made.ReachM <= 0 || Made.StunS <= 0)
+	{
+		OutProblem = TEXT("The accessory bug_zapper needs recharge_seconds, stun_drones_m and stun_drones_seconds.");
+		return false;
+	}
+	Out = Made;
+	return true;
+}
+
+// cabs-and-garage.md, Accessories: the bug zapper. Every cab has one until the garage can fit them, in step 2.8.
+void UCabWanted::UseZapper(double Seconds)
+{
+	Zapper.WaitS = FMath::Max(0.0, Zapper.WaitS - Seconds);
+	Zapper.LitS = FMath::Max(0.0, Zapper.LitS - Seconds);
+	const ACabPawn* Pawn = Cab();
+	const ACabPlayerController* Player = Cast<ACabPlayerController>(Pawn->GetController());
+	if (!Zaps.IsSet() || !Player || Zapper.WaitS > 0 || !Player->CabEvents().ContainsByPredicate([](const FCabInputEvent& Event) { return Event.bStarted && Event.Action == "accessory_1"; })) { return; }
+	Zapper.WaitS = Zaps.RechargeS;
+	Zapper.LitS = Zaps.LitS;
+	bEverZapped = true;
+	const int32 Count = Law()->Zap(Pawn->Flight()->State.Place, Zaps.ReachM, Zaps.StunS);
+	UE_LOG(LogCabWanted, Log, TEXT("Bug zapper: %d drones"), Count);
+}
+
+bool UCabWanted::IsDroneNear() const
+{
+	const FCabPoliceModel* Model = Law() ? Law()->Model() : nullptr;
+	const ACabPawn* Pawn = Cab();
+	return Model && Zaps.IsSet() && Pawn && Pawn->Flight() && Model->Units().ContainsByPredicate([&](const FCabPoliceUnit& One)
+	{
+		return One.Kind == ECabUnit::Drip && One.Duty != ECabDuty::Disabled && One.StunS <= 0 && FVector::Dist(One.Place, Pawn->Flight()->State.Place) < Zaps.ReachM;
+	});
 }
 
 // gameplay-systems.md, Escaping and hiding.
@@ -293,6 +350,7 @@ void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
 	// Nobody catches a cab that has just exploded
 	if (Pawn->Damage() && Pawn->Damage()->IsWrecked()) { return; }
 	DarkS = Pawn->IsDark() ? DarkS + Seconds : 0;
+	UseZapper(Seconds);
 	if (bCaught)
 	{
 		CaughtForS += Seconds;

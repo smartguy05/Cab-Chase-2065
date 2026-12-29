@@ -18,7 +18,7 @@ for n, items in (('cab', cabs), ('accessory', acc), ('achievement', ach), ('fare
     ids = [i['id'] for i in items]
     need(len(ids) == len(set(ids)), f'duplicate {n} IDs')
     for i in ids: need(re.fullmatch('[a-z0-9_]+', i), f'{n} ID {i!r} should be lower case letters, digits and _')
-need((len(cabs), len(acc), len(ach), len(fares['fares']), len(fares['help']), len(fares['ordinary_passengers'])) == (7, 18, 30, 14, 6, 9), 'the number of items is not what the docs say')
+need((len(cabs), len(acc), len(ach), len(fares['fares']), len(fares['help']), len(fares['ordinary_passengers'])) == (7, 19, 30, 14, 6, 9), 'the number of items is not what the docs say')
 
 fac, missions = tune['reputation']['factions'], tune['pay']['missions']
 def unlock(i):

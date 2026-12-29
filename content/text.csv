@@ -646,6 +646,8 @@ accessory.pulse_horn.good,Accessories,text,"Stalls nearby vehicles for 2 seconds
 accessory.pulse_horn.catch,Accessories,text,"Stalls civilians too, +15 Heat if witnessed",,1
 accessory.ejector_cushion.good,Accessories,text,"Bounces you free when boxed in, one use",,1
 accessory.ejector_cushion.catch,Accessories,text,Costs 15% of the cab's health,,1
+accessory.bug_zapper.good,Accessories,text,"Switches off police drones nearby for 8 seconds, ready again after 25",,1
+accessory.bug_zapper.catch,Accessories,text,The flash gives you away for 3 seconds,,1
 accessory.ghost_lights.good,Accessories,text,"Drones see an ordinary vehicle for 6 seconds, two uses",,1
 accessory.ghost_lights.catch,Accessories,text,Ends at once if you boost,,1
 accessory.wall_clamp.good,Accessories,text,"Park on any wall or the side of a hauler, engine off",,1

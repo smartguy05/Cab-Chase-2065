@@ -8,6 +8,7 @@
 #include "CabUnits.h"
 #include "CabWanted.h"
 #include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/StaticMesh.h"
@@ -107,6 +108,25 @@ ACabPoliceUnits::FBody ACabPoliceUnits::Build(const FCabPoliceUnit& Unit, const 
 
 void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 {
+	constexpr double RingS = 0.6;
+	constexpr int32 RingPieces = 40;
+	Rings.RemoveAll([&](const FRing& One) { return ClockS - One.FromS > RingS; });
+	if (Sparks)
+	{
+		TArray<FTransform> All;
+		for (const FRing& One : Rings)
+		{
+			const double Share = (ClockS - One.FromS) / RingS, Out = One.ReachM * FMath::Sqrt(Share), Thick = 0.35 * (1 - Share);
+			for (int32 i = 0; i < RingPieces; ++i)
+			{
+				const double Turn = UE_DOUBLE_TWO_PI * i / RingPieces;
+				const FVector Side(FMath::Cos(Turn), FMath::Sin(Turn), 0);
+				All.Add(FTransform(Facing(Side), CabUnits::ToUnreal(One.Place + Side * Out), FVector(Thick, FMath::Max(0.5, Out * 0.1), Thick)));
+			}
+		}
+		Sparks->ClearInstances();
+		if (All.Num()) { Sparks->AddInstances(All, false, true); }
+	}
 	for (int32 i = Bodies.Num() - 1; i >= 0; --i)
 	{
 		if (Model.Find(Bodies[i].Unit)) { continue; }
@@ -128,9 +148,10 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		Body->Velocity = Unit.Duty == ECabDuty::Disabled ? FVector::ZeroVector : Unit.Velocity();
 		FQuat Turn = Facing(Unit.Way);
 		if (Unit.Duty == ECabDuty::Disabled) { Turn *= FRotator(-15, 0, 25).Quaternion(); }
+		else if (Unit.StunS > 0) { Turn *= FRotator(FMath::Sin(ClockS * 9 + Unit.Id) * 12, 0, 20 + FMath::Sin(ClockS * 13) * 6).Quaternion(); }
 		Box->SetWorldLocationAndRotation(CabUnits::ToUnreal(Unit.Place), Turn, false, nullptr, ETeleportType::TeleportPhysics);
 		// Lights turn only when somebody is wanted. A disabled one goes out
-		const bool bOn = Unit.Duty == ECabDuty::Chase || Unit.Duty == ECabDuty::Search;
+		const bool bOn = (Unit.Duty == ECabDuty::Chase || Unit.Duty == ECabDuty::Search) && Unit.StunS <= 0;
 		const bool bFirst = FMath::Fmod(ClockS + Unit.Id * 0.13, 0.5) < 0.25;
 		if (UStaticMeshComponent* Red = Body->Red.Get()) { Red->SetVisibility(bOn && bFirst); }
 		if (UStaticMeshComponent* Blue = Body->Blue.Get()) { Blue->SetVisibility(bOn && !bFirst); }
@@ -141,6 +162,30 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 			if (Dented && Body->Look.IsValid()) { Body->Look->SetStaticMesh(Dented); }
 		}
 	}
+}
+
+void ACabPoliceUnits::Flash(const FVector& Place, double ReachM, double ClockS)
+{
+	if (!Sparks)
+	{
+		Sparks = NewObject<UInstancedStaticMeshComponent>(this);
+		Sparks->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		Sparks->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Sparks->SetCanEverAffectNavigation(false);
+		Sparks->SetCastShadow(false);
+		Sparks->SetupAttachment(RootComponent);
+		Sparks->RegisterComponent();
+		if (UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle")))
+		{
+			UMaterialInstanceDynamic* Shine = UMaterialInstanceDynamic::Create(Paint, this);
+			const FLinearColor Colour(0.2f, 0.8f, 1.f);
+			Shine->SetVectorParameterValue(TEXT("Colour"), Colour);
+			Shine->SetVectorParameterValue(TEXT("Glow"), Colour);
+			Shine->SetScalarParameterValue(TEXT("GlowPower"), 35.f);
+			Sparks->SetMaterial(0, Shine);
+		}
+	}
+	Rings.Add({ Place, ReachM, ClockS });
 }
 
 const ACabPoliceUnits::FBody* ACabPoliceUnits::BodyOf(const UPrimitiveComponent* Part) const
@@ -260,6 +305,12 @@ bool UCabLaw::Open(FString& OutProblem)
 	});
 	UE_LOG(LogCabPolice, Display, TEXT("The police are ready: %d cameras, %d gates, %d hiding places"), CameraList.Num(), GateList.Num(), HideList.Num());
 	return true;
+}
+
+int32 UCabLaw::Zap(const FVector& Place, double ReachM, double Seconds)
+{
+	if (Shown) { Shown->Flash(Place, ReachM, ClockS); }
+	return Units ? Units->Stun(Place, ReachM, Seconds) : 0;
 }
 
 void UCabLaw::Tick(float DeltaSeconds)

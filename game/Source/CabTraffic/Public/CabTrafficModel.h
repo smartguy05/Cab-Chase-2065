@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabLaneAssist.h"
 #include "CabRouteNetwork.h"
 
 class FCabContent;
@@ -39,6 +40,8 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	double HonkHurry = 1;    // Those ahead going the same way speed up by this
 	double HonkSlow = 1;     // and the others slow down
 	double HonkAnswers = 0;  // The share who sound theirs too
+	double TurnMs2 = 0;      // How hard it dares to turn
+	double SharpMs = 0;      // Where there is no ramp
 	double StoppedS = 0;     // How long a hit vehicle waits before it may be cleared away
 	TArray<FCabTrafficKind> Kinds;
 	TMap<FString, TArray<TPair<int32, double>>> Mix; // For each layer, kinds and how common each is
@@ -65,6 +68,7 @@ struct FCabTrafficVehicle
 	double SpeedMs = 0;
 	int32 Next = INDEX_NONE; // The line it will take
 	bool bNextForwards = true;
+	FCabLaneWay Last;        // and the one it came from
 	FVector Place = FVector::ZeroVector;
 	FVector Way = FVector::ForwardVector;
 	double Aside = 0;     // Swerving, to the right
@@ -80,6 +84,7 @@ struct FCabTrafficVehicle
 	double DentDeep = 0;  // Shown only. How much it crumples at most
 	bool bNear = false;   // Close enough to a player to be solid
 
+	FCabLaneTrip Trip() const { return { Last, { Line, bForwards }, { Next, bNextForwards } }; }
 	FVector Velocity() const { return Driver == ECabDriver::Flying ? Way * SpeedMs : Thrown; }
 };
 

@@ -287,4 +287,88 @@ bool FCabLaneAssistMouseTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer: "There should not be sharp turns, the vehicles don't work that way." Every bend is a curve now.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabRampTest, "CabChase.CabRoutes.Ramps.NoRouteHasACorner", Flags)
+bool FCabRampTest::RunTest(const FString&)
+{
+	const FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	const FCabRampNumbers& Tuned = Map.Network.RampTuning();
+	const FCabRamp Wide = FCabRamp::Make(FVector::ZeroVector, FVector(1, 0, 0), FVector(0, 1, 0), 500, Tuned, [](const FVector&, const FVector&) { return true; });
+	FVector Way;
+	TestTrue("It begins on the one road", Wide.At(0, &Way).Equals(FVector(-Wide.CutM, 0, 0), 0.01) && Way.Equals(FVector(1, 0, 0), 0.001));
+	TestTrue("and ends on the other", Wide.At(1, &Way).Equals(FVector(0, Wide.CutM, 0), 0.01) && Way.Equals(FVector(0, 1, 0), 0.001));
+	TestEqual("As wide as it should be", Wide.RadiusM, Tuned.RadiusM, 0.01);
+	TestTrue("Without a look at the buildings it stays about in the lane", FCabRamp::Make(FVector::ZeroVector, FVector(1, 0, 0), FVector(0, 1, 0), 500, Tuned, nullptr).At(0.5).Size() <= Tuned.LooseM + 0.01);
+
+	int32 Corners = 0, Bends = 0, Sharp = 0, Trips = 0;
+	const FVector From = Map.Point(TEXT("noodle_heights_hub"));
+	for (const FCabRoutePoint& One : Map.Network.Points())
+	{
+		if (One.Place.Equals(From, 1) || !One.Lines.ContainsByPredicate([&](int32 Line) { return Map.Network.Lines()[Line].bOfficial; })) { continue; }
+		const FCabRoute Route = Map.Finder.Find(Map.Network, From, {}, One.Place);
+		++Trips;
+		for (int32 i = 2; i < Route.Path.Places.Num(); ++i)
+		{
+			const FVector A = (Route.Path.Places[i - 1] - Route.Path.Places[i - 2]).GetSafeNormal(), B = (Route.Path.Places[i] - Route.Path.Places[i - 1]).GetSafeNormal();
+			const double Deg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1.0, 1.0)));
+			++Bends;
+			Corners += Deg > 13 && Deg <= Tuned.SharpDeg;
+			Sharp += Deg > Tuned.SharpDeg;
+		}
+		TestTrue("There is a time for every place", Route.SecondsAt.Num() == Route.Path.Places.Num());
+		for (int32 i = 1; i < Route.SecondsAt.Num(); ++i) { if (Route.SecondsAt[i] < Route.SecondsAt[i - 1] - 1e-6) { AddError(TEXT("Time runs backwards")); break; } }
+	}
+	UE_LOG(LogTemp, Display, TEXT("%d trips, %d small bends, %d corners, %d too sharp for a ramp"), Trips, Bends, Corners, Sharp);
+	TestEqual("No corners", Corners, 0);
+	TestTrue("Hardly any that are too sharp", Sharp <= Trips / 10);
+	return true;
+}
+
+// city-map.md, Official ways between layers: long spirals that climb evenly, and that lane assist can follow.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabClimbTest, "CabChase.CabRoutes.Ramps.SpiralsJoinTheLevels", Flags)
+bool FCabClimbTest::RunTest(const FString&)
+{
+	const FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	int32 Climbs = 0;
+	for (const FCabRouteLine& Line : Map.Network.Lines())
+	{
+		if (Line.Kind != TEXT("ramp")) { continue; }
+		++Climbs;
+		const double Up = Map.Network.Points()[Line.To].Place.Z - Map.Network.Points()[Line.From].Place.Z;
+		TestTrue(Line.Id + TEXT(" is much longer than it is high"), Line.Path.LengthM() > Up * 2);
+		for (double Along = 10; Along < Line.Path.LengthM(); Along += 50)
+		{
+			FVector Way;
+			Line.Path.At(Along, &Way);
+			if (FMath::Abs(Way.Z) > 0.45 || Way.Z < 0.1) { AddError(Line.Id + TEXT(" does not climb evenly")); break; }
+		}
+	}
+	TestEqual("Five of them", Climbs, 5);
+
+	const FCabRouteLine& Low = Map.Network.Lines()[Map.Network.FindLine(TEXT("SHA_XX_L029"))];
+	FVector Way;
+	const FVector Start = Low.Path.At(30, &Way);
+	FCabFlightModel Cab(Map.Flight);
+	Cab.State.Place = Start + CabLane::Right(Way) * CabLane::AsideM(Low);
+	Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+	Cab.State.Speed = 60 / 3.6;
+	FCabLaneAssist Assist(Map.Assist);
+	double Furthest = 0;
+	for (double T = 0; T < 40; T += Map.Flight.StepS)
+	{
+		FCabFlightInput In;
+		In.Accelerate = Cab.State.Speed < 100 / 3.6 ? 0.5 : 0; // As fast as the traffic there
+		Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
+		Cab.Moved(Cab.State.Place + Cab.Step(In));
+		double Along = 0;
+		if (T > 4) { Furthest = FMath::Max(Furthest, Low.Path.Nearest(Cab.State.Place, Along)); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("In 40 seconds the cab climbed %.0f m on the spiral, at most %.1f m from its middle, at %.0f km/h"), Cab.State.Place.Z - Start.Z, Furthest, Cab.State.Kmh());
+	TestTrue("It climbs", Cab.State.Place.Z - Start.Z > 200);
+	TestTrue("in its lane", Furthest < Low.WidthM);
+	return true;
+}
+
 #endif

@@ -40,6 +40,7 @@ private:
 	TArray<FVector> Middles; // Of each model, in Unreal's measurements
 	UPROPERTY()
 	TArray<TObjectPtr<UBoxComponent>> Boxes;
+	TMap<int32, FTransform> Before; // Where each vehicle was shown in the last frame
 	TArray<int32> BoxVehicle; // The vehicle of each box, or 0
 
 	void Show();
