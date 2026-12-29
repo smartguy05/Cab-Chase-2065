@@ -235,7 +235,7 @@ you made, its size and triangles, and what you are still unhappy with.
 |---|---|---|
 | Noodle van | Middles | A steaming chimney and a fold-down counter |
 | Delivery scooter | Middles, Shade | A box twice as big as its rider |
-| Rival cab | Middles | Newer and shinier than yours, and somehow sadder |
+| [Lost Call](../gameplay/gameplay-systems.md#the-rival-cab-company) cab | Middles | Almost your cab, in slightly the wrong yellow |
 | Office shuttle | Glassline | A smooth glass loaf, one of hundreds |
 | Private pod | Halo | A pale pebble with no visible door |
 | Scrap hauler | Shade, Sump | A cage of junk held together with chains |

@@ -258,12 +258,14 @@ With the roof light on, ordinary people wave you down from balconies, platforms 
 
 ### The rival cab company
 
-**An idea from the developer on 29 December 2026. Not built, and not all decided.**
+**Lost Call Cabs.** An idea from the developer on 29 December 2026. Not built, and not all decided.
 
 What was asked for:
 
 - A second cab company that also takes the shady fares. It is the less well known and less popular one.
 - Its drivers sometimes turn combative when both cabs want the same fare.
+- Its name is annoyingly close to Last Call Cabs, because it rides on the better company's coattails. One letter is different, so its roof sign and its radio calls fool people for a second.
+- You keep running into the same few drivers, who have names and grudges.
 - When you go to pick up a random fare, there is a small chance that one of them is there. That can lead to a competition, a fight or something like it.
 
 **Suggested, to be agreed before it is built:**
@@ -279,7 +281,18 @@ What was asked for:
 | **Losing** | You lose that fare and nothing else. Another one is never far away |
 | **Police** | Ramming in view of the police raises Heat for whoever did it, so a fight can turn into a chase for either of you |
 
-**Still open:** its name, colours and slogan, who runs it, two or three drivers you meet again, and whether it has any part in the story.
+**Its look, a first draft:** a cheap copy of the Hackney. The yellow is a little too green, the squares of the checkered stripe are too big, and the roof sign says LOST CALL in nearly the same letters. The slogan is "You called. Probably." A passenger sometimes gets into the wrong one by mistake.
+
+**The people, a first draft:**
+
+| Who | What they are like | What they usually do | The grudge |
+|---|---|---|---|
+| **Dale Morrow** | Driver. Tells anyone who asks for Dell Marrow that they have the right cab, more or less | Race | Has been getting your parking fines for years |
+| **Penny Under** | Driver. Asks what you charge, then says one mark less | Bidding | You once made her pay full price for something, and she brings it up |
+| **Biscuit** | Driver. Enormous, softly spoken and sorry about all of this | Fight | You dented the cab. It was already dented |
+| **Granny Quince** | Runs the company by radio, and is nobody's granny | Shouts at the other three | Applied for Nana's job once |
+
+**Still open:** whether the company has any part in the story, and voices for the four, who each need [one of their own](../audio/voice-casting.md).
 
 ## Failing
 
