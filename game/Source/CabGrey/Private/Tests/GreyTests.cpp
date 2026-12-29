@@ -37,7 +37,9 @@ bool FCabGreyFileTest::RunTest(const FString&)
 	if (!TestNotNull("game/Grey/noodle_heights.json reads", District)) { return false; }
 	TestEqual("It is Noodle Heights", District->Id, FString(TEXT("noodle_heights")));
 	TestTrue("It has towers", District->Blocks.Num() > 1000);
-	TestEqual("and its three landmarks", District->Models.Num(), 3);
+	TestEqual("and its three landmarks, the garage and its office", District->Models.Num(), 5);
+	const FCabGreyModel* Garage = District->Models.FindByPredicate([](const FCabGreyModel& One) { return One.Id == "last_call_garage"; });
+	TestTrue("The garage has walls of its own", Garage && Garage->bSolid && Garage->Solids.Num() > 5);
 	return true;
 }
 

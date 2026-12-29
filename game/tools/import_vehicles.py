@@ -94,12 +94,12 @@ def light_sheet():
     return material
 
 
-def surface(glb, look):
+def surface(glb, look, which='baseColorTexture'):
     """The picture that the paint of a material is multiplied by, or None. Kept once, however many models carry it."""
-    if 'baseColorTexture' not in look:
+    if which not in look:
         return None
     whole = header(glb)
-    image = whole['images'][whole['textures'][look['baseColorTexture']['index']]['source']]
+    image = whole['images'][whole['textures'][look[which]['index']]['source']]
     view = whole['bufferViews'][image['bufferView']]
     with open(glb, 'rb') as f:
         f.seek(12)
@@ -108,7 +108,7 @@ def surface(glb, look):
     name = f'T_surface_{hashlib.md5(data).hexdigest()[:8]}'
     folder = f'{ROOT}/Surfaces'
     if not ASSETS.does_asset_exist(f'{folder}/{name}'):
-        file = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), f'{name}.png')
+        file = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), name + ('.jpg' if data[:2] == b'\xff\xd8' else '.png'))  # Unreal keeps a JPEG packed, if it is called one
         with open(file, 'wb') as f:
             f.write(data)
         task = unreal.AssetImportTask()
@@ -116,19 +116,27 @@ def surface(glb, look):
             task.set_editor_property(key, value)
         TOOLS.import_asset_tasks([task])
         os.remove(file)
+        if which != 'baseColorTexture':
+            made = ASSETS.load_asset(f'{folder}/{name}')
+            made.set_editor_property('srgb', False)
+            bumps = which == 'normalTexture'
+            made.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP if bumps else unreal.TextureCompressionSettings.TC_MASKS)
+            made.set_editor_property('flip_green_channel', bumps)  # A model file counts up where Unreal counts down
+            ASSETS.save_loaded_asset(made)
     found = ASSETS.load_asset(f'{folder}/{name}')
     if not isinstance(found, unreal.Texture2D):
         raise RuntimeError(f'{glb}: its surface picture did not come in')
     return found
 
 
-def parent():
-    path = f'{ROOT}/M_Vehicle'
+def parent(name='M_Vehicle', bumps=None, wear=None):
+    """The material of everything. With bumps and wear, two pictures to begin with, it is the one for places with such maps."""
+    path = f'{ROOT}/{name}'
     if ASSETS.does_asset_exist(path):
         material = ASSETS.load_asset(path)  # Changed in place, because every vehicle that is already here uses it
         EDIT.delete_all_material_expressions(material)
     else:
-        material = TOOLS.create_asset('M_Vehicle', ROOT, unreal.Material, unreal.MaterialFactoryNew())
+        material = TOOLS.create_asset(name, ROOT, unreal.Material, unreal.MaterialFactoryNew())
     for usage in (unreal.MaterialUsage.MATUSAGE_SKELETAL_MESH, unreal.MaterialUsage.MATUSAGE_MORPH_TARGETS, unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, unreal.MaterialUsage.MATUSAGE_NANITE):
         EDIT.set_base_material_usage(material, usage)
     material.set_editor_property('two_sided', True)
@@ -150,7 +158,18 @@ def parent():
     EDIT.connect_material_property(painted, '', unreal.MaterialProperty.MP_BASE_COLOR)
     for name, y, prop, value in (('Metal', 300, unreal.MaterialProperty.MP_METALLIC, 0.0), ('Rough', 400, unreal.MaterialProperty.MP_ROUGHNESS, 0.5),
                                  ('Specular', 800, unreal.MaterialProperty.MP_SPECULAR, 0.5)):
-        EDIT.connect_material_property(add(unreal.MaterialExpressionScalarParameter, y, parameter_name=name, default_value=value), '', prop)
+        plain = add(unreal.MaterialExpressionScalarParameter, y, parameter_name=name, default_value=value)
+        if wear and name != 'Specular':
+            both = add(unreal.MaterialExpressionMultiply, y + 50)
+            if name == 'Metal':
+                worn = add(unreal.MaterialExpressionTextureSampleParameter2D, 1000, parameter_name='Wear', texture=wear, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+            EDIT.connect_material_expressions(plain, '', both, 'A')
+            EDIT.connect_material_expressions(worn, 'B' if name == 'Metal' else 'G', both, 'B')
+            plain = both
+        EDIT.connect_material_property(plain, '', prop)
+    if bumps:
+        shape = add(unreal.MaterialExpressionTextureSampleParameter2D, 1200, parameter_name='Bumps', texture=bumps, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+        EDIT.connect_material_property(shape, 'RGB', unreal.MaterialProperty.MP_NORMAL)
     glow = add(unreal.MaterialExpressionVectorParameter, 500, parameter_name='Glow', default_value=unreal.LinearColor(0, 0, 0, 1))
     power = add(unreal.MaterialExpressionScalarParameter, 700, parameter_name='GlowPower', default_value=1.0)
     lit = add(unreal.MaterialExpressionMultiply, 600)
@@ -168,7 +187,14 @@ def colours(glb, folder, base):
         name = one['name']
         look = one.get('pbrMetallicRoughness', {})
         instance = TOOLS.create_asset('MI_' + re.sub(r'\W', '_', name), folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        EDIT.set_material_instance_parent(instance, base)
+        wear, bumps = surface(glb, look, 'metallicRoughnessTexture'), surface(glb, one, 'normalTexture')
+        if wear and bumps:
+            there = f'{ROOT}/M_Place'
+            EDIT.set_material_instance_parent(instance, ASSETS.load_asset(there) if ASSETS.does_asset_exist(there) else parent('M_Place', bumps, wear))
+            EDIT.set_material_instance_texture_parameter_value(instance, 'Wear', wear)
+            EDIT.set_material_instance_texture_parameter_value(instance, 'Bumps', bumps)
+        else:
+            EDIT.set_material_instance_parent(instance, base)
         r, g, b, _ = look.get('baseColorFactor', [1, 1, 1, 1])
         EDIT.set_material_instance_vector_parameter_value(instance, 'Colour', unreal.LinearColor(r, g, b, 1))
         picture = surface(glb, look)
@@ -215,6 +241,10 @@ def bring(glb, folder, name, damaged, base, solid=False, nanite=True):
     TOOLS.import_asset_tasks([task])
     kind = unreal.SkeletalMesh if damaged else unreal.StaticMesh
     found = [a for a in (ASSETS.load_asset(p) for p in ASSETS.list_assets(folder)) if isinstance(a, kind)]
+    # surface() brings in each picture once, for every model that carries it. These copies are used by nothing
+    for path in ASSETS.list_assets(folder):
+        if isinstance(ASSETS.load_asset(path), unreal.Texture):
+            ASSETS.delete_asset(path)
     if len(found) != 1:
         raise RuntimeError(f'{glb} gave {len(found)} meshes instead of 1')
     looks = colours(glb, folder, base)
@@ -301,6 +331,10 @@ def main():
     for name in ('ladle', 'last_call', 'stacks'):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', 'middles', 'landmarks', f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, True)
+    # The garage: its walls are plain boxes from solids.json, so the model itself is only to look at
+    for name in ('garage', 'office'):
+        if wanted(f'last_call_{name}'):
+            bring(os.path.join(REPO, 'tools', 'middles', 'last_call', f'{name}.glb'), f'/Game/Places/last_call_{name}', f'SM_last_call_{name}', False, base)
     if set(asked) - set(known):
         raise RuntimeError(f'There is no vehicle called {", ".join(sorted(set(asked) - set(known)))}')
     unreal.log('CabImport: all done')

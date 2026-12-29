@@ -205,7 +205,7 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 
 The outlines in the damage picture are in `Outlines/cabs.json`. Run `python3 tools/cab_outlines/build.py` from the repository after changing a cab's shape. In a film, `knock KMH` throws the traffic near the cab to its right, as in `tools/films/ramming.txt`.
 
-Police are in `Content/Vehicles/Police`, whole and dented. `tools/films/police_models.txt` shows them up close. Cameras and scanner gates are there too, and `tools/films/watchers.txt` shows them. A model may carry one surface picture, which its paint is multiplied by. Models that carry the same one share it, in `Content/Vehicles/Surfaces`.
+Police are in `Content/Vehicles/Police`, whole and dented. `tools/films/police_models.txt` shows them up close. Cameras and scanner gates are there too, and `tools/films/watchers.txt` shows them. The Last Call garage is in `Content/Places`, from `tools/middles/last_call`, and `tools/films/garage.txt` flies into it. Models with their own bumps and wear use the material `M_Place`. A model may carry one surface picture, which its paint is multiplied by. Models that carry the same one share it, in `Content/Vehicles/Surfaces`.
 
 - **Cabs** are in `Cabs/NAME`: a body with the 20 damage shapes, such as `left_Dent`, and the roof sign apart from it.
 - **Everything else** is in `Traffic/NAME`, as one still shape.

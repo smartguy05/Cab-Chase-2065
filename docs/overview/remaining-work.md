@@ -53,6 +53,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Freight locks](../gameplay/traffic-police-and-gps.md#freight-locks), where giants change level, as stand-ins made of lights.
 - [ ] **Codex:** a real model for the freight locks: the frame, the doors at each level and the cradle.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
+- [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
+- [ ] **All district building:** give most buildings those garages, drop-offs and transit access, at several heights.
+- [x] The Last Call garage stands in Noodle Heights as a real model that you can fly into. Its screen comes with step 2.8.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
 - [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, drones, gates, junction signs, lying signs and sounds.
 - [ ] **Codex:** a script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, on this computer and on the Steam Deck. `tools/films/lanes.txt` shows the average, but from the editor.

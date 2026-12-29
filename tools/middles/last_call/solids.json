@@ -1,0 +1,135 @@
+{
+ "note": "What a cab bumps into in the garage, in metres of its model: x to the right, y to the back, z up from the floor. The open front is 9.8 m wide and 4.2 m high.",
+ "solids": [
+  {
+   "what": "floor",
+   "low": [
+    -7.2,
+    -8.7,
+    -0.5
+   ],
+   "high": [
+    7.2,
+    6.8,
+    0
+   ]
+  },
+  {
+   "what": "in front of the shop",
+   "low": [
+    -7,
+    -10.3,
+    -0.3
+   ],
+   "high": [
+    -3,
+    -8.7,
+    0
+   ]
+  },
+  {
+   "what": "noodle shop",
+   "low": [
+    -7.2,
+    -8.4,
+    0
+   ],
+   "high": [
+    -2.9,
+    -4.9,
+    5.6
+   ]
+  },
+  {
+   "what": "west windows",
+   "low": [
+    -7.2,
+    -4.9,
+    0
+   ],
+   "high": [
+    -6.95,
+    6.5,
+    5.4
+   ]
+  },
+  {
+   "what": "east wall",
+   "low": [
+    6.9,
+    -6.6,
+    0
+   ],
+   "high": [
+    7.2,
+    6.5,
+    5.4
+   ]
+  },
+  {
+   "what": "rear wall",
+   "low": [
+    -7.2,
+    6.5,
+    0
+   ],
+   "high": [
+    7.2,
+    6.8,
+    5.4
+   ]
+  },
+  {
+   "what": "workbenches",
+   "low": [
+    -2.2,
+    5.4,
+    0
+   ],
+   "high": [
+    6.3,
+    6.5,
+    1.1
+   ]
+  },
+  {
+   "what": "door head",
+   "low": [
+    -2.9,
+    -6.8,
+    4.2
+   ],
+   "high": [
+    7.2,
+    -6.1,
+    5.4
+   ]
+  },
+  {
+   "what": "roof",
+   "low": [
+    -7.2,
+    -6.8,
+    5.1
+   ],
+   "high": [
+    7.2,
+    6.8,
+    5.6
+   ]
+  },
+  {
+   "what": "office",
+   "low": [
+    -7.5,
+    6.8,
+    -0.3
+   ],
+   "high": [
+    -2.2,
+    11.6,
+    5.4
+   ]
+  }
+ ]
+}

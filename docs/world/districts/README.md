@@ -72,6 +72,21 @@ And these are for whoever builds them:
 - **Some older hidden things sound as if they are indoors:** the ticket office drawer, behind the Golden Door, the security desk, Varga's old desk, the Test control room, the Scheduling office, the Accounts chair and the Safety office. Each moves to a window, a ledge or a yard when its district is built, and not before. The agreed spots are in the [plan](../../overview/four-later-items.md#hidden-things-that-sound-indoors).
 - **Everyday city between districts** has streets passing through, but no landmarks yet.
 
+## Garages, drop-offs and transit in buildings
+
+The developer asked for this on 29 December 2026. It is a rule for the real buildings, and none of it is built yet.
+
+- **Most buildings have parking garages, drop-off places and a way onto public transit.**
+- **They are at several heights, in different sections of the building.** A tower is hundreds of floors tall, so one entrance at one level would make no sense.
+- **They can be hiding places or pickup places.**
+
+Suggestions, not agreed yet:
+
+- A parking garage is open to the front and wide enough to turn round in, like the [Last Call garage](middles.md). It hides you as a [parking tower](../../gameplay/gameplay-systems.md#escaping-and-hiding) does. One with a second way out is worth more, and is marked.
+- A drop-off is a ledge with lights, a sign and a waiting place, just off the lane. Passengers wait there and are brought there.
+- Transit access is a tram platform where a line passes, and elsewhere a lift lobby with a sign to the nearest stop. People there make a crowd to pick up from.
+- Not every one is on the map. Only those that the game uses for hiding or for fares need a place in `content/map/places.json`.
+
 ## Room for the roads
 
 When a district is built for real, keep the space [round each junction](../city-map.md#road-heights-at-junctions) clear: 24 m above and below the roads within 90 m of it. Every direction flies at its own height there.

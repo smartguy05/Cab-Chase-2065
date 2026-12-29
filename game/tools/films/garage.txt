@@ -1,0 +1,28 @@
+# The Last Call garage: the front, flying in, inside, and the shop.
+wait 4
+run set_cab hackney
+place -621.9 -516.3 1597.3 229
+wait 1.2
+shot garage_1
+place -643.1 -543.1 1593.3 225
+wait 1.2
+shot garage_2
+hold Gamepad_LeftY 0.4
+wait 4.6
+shot garage_3
+hold Gamepad_LeftY 0
+wait 3
+shot garage_4
+place -660.8 -562.2 1592.7 225
+wait 1.2
+shot garage_5
+place -660.8 -562.2 1592.7 405
+wait 1.2
+shot garage_6
+place -641.0 -550.9 1593.8 225
+wait 1.2
+shot garage_7
+place -617.7 -577.1 1605.3 165
+wait 1.2
+shot garage_8
+quit

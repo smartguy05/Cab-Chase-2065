@@ -142,6 +142,44 @@ def stand_model(p, grid, blocks, low, models):
     return False
 
 
+def stand_home(p, grid, blocks, low, models):
+    """Puts a place that cabs fly into so that its door is in front of the map's place and faces the hub, on a tower."""
+    x,y,z = position(p)
+    hub = next(q for q in read('map/routes.json')['points'] if q['id']==p['district']+'_hub')
+    want = math.degrees(math.atan2(hub['y']-y,hub['x']-x))+90
+    a0,a1 = p['low_m'],p['high_m']
+    half = [(b-a)/2 for a,b in zip(a0,a1)]
+    mid = [(b+a)/2 for a,b in zip(a0,a1)]
+    solids = json.loads((HERE.parents[1]/'tools'/'middles'/p['id']/'solids.json').read_text(encoding='utf8'))['solids']
+    for _,away,turn in sorted((abs(turn)/10+away-6,away,turn) for away in range(6,17,2) for turn in range(-180,180,10)):
+        yaw = round(want+turn,1)
+        a = math.radians(yaw)
+        def at(mx,my,mz):
+            """A point of the model in the city."""
+            mx,my,mz = mx-p['door_m'][0],my-p['door_m'][1]+away,mz-p['door_m'][2]
+            return (x+mx*math.cos(a)-my*math.sin(a),y+mx*math.sin(a)+my*math.cos(a),z+mz)
+        body = Box(at(*mid),half,yaw,'model',p['id'])
+        if any(grid.hits(body)):
+            continue
+        floor = at(0,0,-.55)[2]
+        for deep in (floor-low,60,25,10):
+            c = at(0,3.5,0)
+            base = Box((c[0],c[1],floor-deep/2),(7,7.9,deep/2),yaw,'tower',p['id'])
+            if not any(grid.hits(base)):
+                break
+        else:
+            continue
+        for box in (body,base):
+            grid.add(box)
+        blocks.append(base)
+        spot = [round(v,3) for v in at(0,0,0)]
+        for k,name in enumerate(p['models']):
+            models.append({'id':name,'source':p['id'],'position':spot,'yaw':yaw,'solids':solids if k==0 else []})
+        print(p['id'],'stands',away,'m behind its place, turned',turn,'from the hub, on a tower of',round(deep),'m')
+        return
+    raise SystemExit(f"There is no room for {p['id']}")
+
+
 def decorate(places, grid, blocks, bottom, top):
     models = []
     for p in places:
@@ -151,6 +189,9 @@ def decorate(places, grid, blocks, bottom, top):
         else:
             r = 3
             grid.add(Box((x,y,z),(r,r,1.7),kind='hover'))
+    for p in places:
+        if p.get('models'):
+            stand_home(p,grid,blocks,bottom,models)
     for p in places:
         x,y,z = position(p)
         if p.get('hiding') == 'ledge':

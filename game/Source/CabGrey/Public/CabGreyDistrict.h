@@ -18,11 +18,18 @@ struct FCabGreyBlock
 };
 
 // A real model that stands in the grey district, such as a landmark. Metres.
+struct FCabGreySolid
+{
+	FVector Low = FVector::ZeroVector, High = FVector::ZeroVector; // x to the right, y to the back, z up, from the model
+};
+
 struct FCabGreyModel
 {
 	FName Id; // Its mesh is /Game/Places/<Id>/SM_<Id>
 	FVector Place = FVector::ZeroVector;
 	double Yaw = 0; // Degrees from east towards north
+	TArray<FCabGreySolid> Solids; // What cabs bump into. If there are none, the model itself
+	bool bSolid = true;           // False for what stands inside the solids of another
 };
 
 // A district made by tools/grey_district from the map, to fly in before any real building exists. Step 2.2 to 2.6.

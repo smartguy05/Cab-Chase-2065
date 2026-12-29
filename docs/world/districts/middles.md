@@ -14,6 +14,8 @@ Orange lamps, wet tiles, washing and steam. Somebody is always cooking.
 | **Last Call roof sign** | 462 | Reads LAST ALL. The C fell off years ago and hit somebody |
 | **The Steam Stacks** | 500 | Twelve kitchen chimneys in a row. Visible from the far side of the layer |
 
+**Last Call Cabs** is at floor 455, beside a noodle shop and open towards the middle junction. You can fly in and turn round.
+
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|
 | 1 | **The Laundry Line** | Laundry run | 6 m | Washing across every gap. Police lose sight of you, and you arrive wearing a sheet |

@@ -9,7 +9,11 @@
    "district": "noodle_heights",
    "x": -650,
    "y": -550,
-   "floor": 455
+   "floor": 455,
+   "models": ["last_call_garage", "last_call_office"],
+   "low_m": [-7.8, -10.4, -2.4],
+   "high_m": [7.8, 11.7, 5.9],
+   "door_m": [2, -10.3, 1.2]
   },
   {
    "id": "noodle_plaza",

@@ -101,6 +101,22 @@ bool FCabGreyDistrict::Read(const FString& Json, FCabGreyDistrict& Out, FString&
 				return false;
 			}
 			Model.Id = FName(*Id);
+			const TArray<TSharedPtr<FJsonValue>>* Solids = nullptr;
+			if ((*One)->TryGetArrayField(TEXT("solids"), Solids))
+			{
+				for (const TSharedPtr<FJsonValue>& Part : *Solids)
+				{
+					const TSharedPtr<FJsonObject>* Box = nullptr;
+					FCabGreySolid Solid;
+					if (!Part->TryGetObject(Box) || !Vector(*Box, TEXT("low"), Solid.Low) || !Vector(*Box, TEXT("high"), Solid.High) || (Solid.High - Solid.Low).GetMin() <= 0)
+					{
+						OutProblem = FString::Printf(TEXT("Each solid of %s needs low and high, and high must be more."), *Id);
+						return false;
+					}
+					Model.Solids.Add(Solid);
+				}
+				Model.bSolid = Solids->Num() > 0;
+			}
 			Made.Models.Add(Model);
 		}
 	}
@@ -213,12 +229,29 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 		UStaticMeshComponent* Model = NewObject<UStaticMeshComponent>(this, *(TEXT("Model_") + Name));
 		Model->SetMobility(EComponentMobility::Static);
 		Model->SetStaticMesh(Mesh);
-		Model->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+		const bool bItself = One.bSolid && One.Solids.IsEmpty();
+		Model->SetCollisionProfileName(bItself ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
 		// Cabs fly between its parts. Whoever looks for a way, such as the GPS, sees a plain box, which is much quicker
-		Model->SetCollisionObjectType(ECC_WorldDynamic);
+		if (bItself) { Model->SetCollisionObjectType(ECC_WorldDynamic); }
 		Model->SetRelativeLocationAndRotation(CabUnits::ToUnreal(One.Place), FRotator(0, -One.Yaw, 0));
 		Model->SetupAttachment(RootComponent);
 		Model->RegisterComponent();
+		// Plain walls, so that a door stays open for cabs and for whoever looks for a way
+		for (const FCabGreySolid& Solid : One.Solids)
+		{
+			UBoxComponent* Wall = NewObject<UBoxComponent>(this);
+			Wall->SetMobility(EComponentMobility::Static);
+			Wall->SetBoxExtent((Solid.High - Solid.Low) / 2 * CabUnits::CmPerM);
+			Wall->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+			Wall->SetRelativeTransform(FTransform(CabUnits::ToUnreal((Solid.High + Solid.Low) / 2)) * Model->GetRelativeTransform());
+			Wall->SetupAttachment(RootComponent);
+			Wall->RegisterComponent();
+		}
+		if (!bItself)
+		{
+			Standing.Add(Model);
+			continue;
+		}
 		const FBox Around = Mesh->GetBoundingBox();
 		UBoxComponent* Whole = NewObject<UBoxComponent>(this, *(TEXT("Whole_") + Name));
 		Whole->SetMobility(EComponentMobility::Static);

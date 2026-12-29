@@ -100,7 +100,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Freight ways:** `bends` is a closed loop, flown in the order written, at `floor`. `ships` is how many giants share the loop, evenly spaced, and `order` is which ones, repeated until all are placed. Round each bend with the `turn_radius_m` in `tuning.json`. A giant's place depends only on the game clock, so every player sees the same one.
 
-**Places with a real model:** `model`, `size_m` and `middle_m`. See the [grey district](../../tools/grey_district/README.md#real-models).
+**Places with a real model:** `model`, `size_m` and `middle_m`. A place that cabs fly into has `models`, `low_m`, `high_m` and `door_m` instead. See the [grey district](../../tools/grey_district/README.md#real-models).
 
 **Freight locks:** `locks` lists where the ships of a way go straight up or down. Each stands on the straight after bend number `after_bend`, counted from 1, and leads `to_floor`. The last one must lead back to the way's own `floor`.
 

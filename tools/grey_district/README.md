@@ -46,6 +46,8 @@ The check prints two kinds of line:
 
 A landmark with a finished model stands in the grey district as itself. In `content/map/places.json`, `model` is its name, `size_m` its size, and `middle_m` where its middle is from its own origin. The tool finds the nearest free spot to its place on the map, turns it towards the district's hub and puts a grey roof under it. `models` in `blocks.json` says where it ended up.
 
+A place that cabs fly into, such as the garage, has `models` with one or more names. `low_m` and `high_m` are its corners and `door_m` the middle of its open side, all from its own origin. The tool puts it on a tower behind its place, with the door towards the place and the hub. What cabs bump into is `solids.json` beside the model, in `tools/middles/ID/`, because a plain copy of the model could close the door.
+
 To add one, bring the model in with `game/tools/import_vehicles.sh NAME`, and list it with the others in `import_vehicles.py`. Cabs fly between its parts. The GPS and the lanes see a plain box.
 
 ## For the Unreal step
