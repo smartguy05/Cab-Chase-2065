@@ -78,7 +78,7 @@ struct FCabFlightInput
 	double Climb = 0;      // -1 to 1
 	double Accelerate = 0; // 0 to 1
 	double Brake = 0;      // 0 to 1
-	bool bBoost = false;   // Pressed in this step
+	bool bBoost = false;   // Held
 	bool bHardDrop = false;
 	double Tilt = 0;       // Below 0 rolls onto the left side, above 0 onto the right, for as long as it is held
 	bool bDrift = false;
@@ -110,6 +110,7 @@ struct FCabFlightState
 	double Rise = 0;      // Up is positive
 	double BoostLeftS = 0;
 	bool bBoosting = false;
+	bool bBoostHeld = false; // In the step before
 	bool bDropping = false;
 	bool bCatching = false;
 	double DriftCapMs = -1; // Below 0 when not drifting

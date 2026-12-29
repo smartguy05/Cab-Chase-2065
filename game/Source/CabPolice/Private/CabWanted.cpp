@@ -316,7 +316,9 @@ bool UCabWanted::Watch(double Seconds)
 		const double Side = FVector::DotProduct(Place - One.Place, Way);
 		const bool bThrough = Was != 0 && Was * Side < 0 && FMath::Abs(Was) < 20 && FMath::Abs(Side) < 20;
 		Was = Side == 0 ? 0.01 : Side;
-		const FVector Aside = Place - One.Place - Way * Side;
+		FVector Aside = Place - One.Place - Way * Side;
+		// The gate reaches as high and as low as its two ways are there
+		Aside.Z -= Line.RiseM(Line.bOneWay || FVector::DotProduct(Aside, CabLane::Right(Way)) >= 0, One.AlongM);
 		if (!bThrough || Aside.Size() > Line.WidthM / 2) { continue; }
 		// A truck between the cab and the emitter on the right blocks it
 		if (Police->Clear(One.Place + CabLane::Right(Way) * Line.WidthM / 2, Place))

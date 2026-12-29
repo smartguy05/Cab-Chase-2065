@@ -2,6 +2,7 @@
 
 #include "CabContent.h"
 #include "CabFlightModel.h"
+#include "CabLaneAssist.h"
 
 namespace
 {
@@ -217,7 +218,7 @@ bool FCabPoliceModel::SpawnPlace(const FCabRouteNetwork& Network, const FCabPoli
 	{
 		const FCabRouteLine& Line = Network.Lines()[Near[Random.RandHelper(Near.Num())]];
 		FVector Way;
-		const FVector Place = Line.Path.At(Random.FRand() * Line.Path.LengthM(), &Way);
+		const FVector Place = CabLane::Spot(Line, true, Random.FRand() * Line.Path.LengthM(), &Way);
 		const double Away = FVector::Dist(Place, Around);
 		if (Away < FromM || Away > ToM) { continue; }
 		bool bFair = true;

@@ -61,7 +61,7 @@ bool FCabNavigatorWayTest::RunTest(const FString&)
 		{
 			// The stop itself is on a ledge
 			const FVector End = i == Path.Num() - 1 ? Path[i] - (Path[i] - Path[i - 1]).GetClampedToMaxSize(19) : Path[i];
-			if (!Thin(Path[i - 1], End)) { ++Through; break; }
+			if (!Thin(Path[i - 1], End)) { ++Through; UE_LOG(LogTemp, Display, TEXT("THROUGH %d of %d, legs %.0f to %.0f: %s to %s"), i, Path.Num(), Route.Legs.Num() ? Route.Legs[0].FromM : -1, Route.Legs.Num() ? Route.Legs.Last().ToM - Route.Path.Along[i] : -1, *Path[i - 1].ToCompactString(), *End.ToCompactString()); break; }
 		}
 		// Somewhere behind the cab is reached by turning round, and that is right
 		if (FMath::Abs(FMath::FindDeltaAngleDegrees(Heading, FMath::RadiansToDegrees(FMath::Atan2(To.Y - From.Y, To.X - From.X)))) > 90) { continue; }

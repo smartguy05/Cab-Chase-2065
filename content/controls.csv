@@ -5,7 +5,7 @@ look,Look around,Move,Right stick,Move,The mouse
 free_look,Look without turning,None,,Hold,Right click
 accelerate,Accelerate,Push,Left stick up,Hold,W
 brake,Brake and hover,Push,Left stick down,Hold,S
-boost,Boost,Press,A,Press,Left Shift
+boost,Boost,Hold,A,Hold,Left Shift
 hard_drop,Hard drop,Press,B,Press,F
 tilt,Tilt the cab,Hold,Left shoulder or Right shoulder,Hold,V or B
 drift,Drift,Hold,X,Hold,Q

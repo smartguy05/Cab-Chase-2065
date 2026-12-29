@@ -160,7 +160,7 @@ This is the whole game. For Act 1, see the [milestone 1 asset list](milestone-1-
 | Hidden things | 5 | Dogs, cats, signs, boosters, and one evidence case for the Line 9 Records |
 | Accessories | 18 | Small visible parts on the cab where possible |
 
-Reusable building kits are what make a city this size possible for one person.
+Reusable building kits are what make a city this size possible for one person. Before placing any of them, read how much space to keep clear [round a junction](../world/city-map.md#road-heights-at-junctions): roads pass over and under each other there.
 
 ## Steam
 

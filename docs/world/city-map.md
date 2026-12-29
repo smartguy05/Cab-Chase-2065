@@ -10,7 +10,8 @@ Where everything is. First draft: positions are real and checked by a script, bu
 |---|---|
 | `content/map/districts.json` | Layers, and the size and place of 13 districts |
 | `content/map/routes.json` | 214 points joined by 328 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
-| `content/map/freight_ways.json` | Three loops for [giants](#freight-ways) |
+| `content/map/roads.py` | Works out the [road heights](#road-heights-at-junctions) |
+| `content/map/freight_ways.json` | Four loops for [giants](#freight-ways), one with locks |
 | `content/map/places.json` | 365 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops, private gardens and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
@@ -58,6 +59,29 @@ Positions are metres east and north of the Drop. Heights are floors.
 
 Ramps are long spirals: out along a straight, two to four times round, and back. `spiral` in `routes.json` says which way each one goes, and its length sets how wide it is. The checker keeps them at least 25 m from everything else. Nothing official goes into the Sump.
 
+## Road heights at junctions
+
+**This is a rule for building the real city, not only for the grey one.** The developer decided it on 29 December 2026: there are no traffic lights, so two roads never cross on the level.
+
+- **Every direction has its own height at a junction.** The two directions of one road differ too, or a left turn would cut through whoever comes the other way.
+- **Heights are steps of 6 m,** at most 18 m above or below the floor on the map. Vehicles that pass over each other have at least 5.5 m between their middles.
+- **A road keeps that height for 90 m from the junction,** and is back at the map's floor 200 m away. A road shorter than 400 m keeps one height for each direction all the way.
+- **Straight on stays about level.** The curves between the roads climb or sink.
+- **Some turns are closed to traffic,** where no height was free: 57 in the whole city, never straight on. They have no lights. A player may still take them, and the GPS uses one only when it saves time.
+
+**Leave this much room in every district:**
+
+| Where | Keep clear |
+|---|---|
+| Within 90 m of a junction | 24 m above and 24 m below the floor on the map, over the whole width of each road |
+| From 90 to 200 m away | The same, narrowing to the usual 8 m high lane |
+| Inside each corner | A curve with a radius of 60 to 80 m. With less room it gets tighter and steeper |
+| Signs, bridges, cables, washing lines, balconies | Never in that space. Hang them above or below it |
+
+A place that already stands near a junction, such as the Last Call roof sign, was kept clear when the heights were chosen.
+
+**Where it is:** `rise_m` in `content/map/routes.json` gives the metres up or down for each direction (`with` the line and `against` it) at its first and its last point. `closed_turns` lists the turns. Never change them by hand. After moving a road, a junction or a place near one, run `python3 content/map/roads.py`, then the checker, which fails if anything meets. Then [build the grey district again](../../tools/grey_district/README.md#for-the-unreal-step).
+
 ## Shortcuts between layers
 
 | Shortcut | How many | Notes |
@@ -73,18 +97,20 @@ Six tram lines meet at Tramway Cross: 2, 3, 4, 6, 7 and 8. A broken stub of Line
 
 ## Freight ways
 
-First draft, not tested. Three closed loops for [giants](../gameplay/traffic-police-and-gps.md#giants), one in each layer that has them. They are the wide blue lines on the map. The GPS never uses them, so journey times and pay are the same as before.
+First draft. Three closed loops for [giants](../gameplay/traffic-police-and-gps.md#giants), one in each layer that has them, and a fourth that joins the layers. They are the wide blue lines on the map. The GPS never uses them, so journey times and pay are the same as before.
 
 | Freight way | Layer | Floor | Length | Once round | One passes every | On the Steam Deck |
 |---|---|---|---|---|---|---|
 | **High Freight** | Glassline | 712 | 13.6 km | 20:27 | 2:16 | 4:05 |
 | **Market Freight** | Middles | 485 | 12.6 km | 18:53 | 3:46 | 3:46 |
 | **Low Freight** | Shade | 252 | 11.3 km | 16:58 | 1:53 | 3:23 |
+| **Lock Freight** | Shade to Glassline | 252 to 712 | 5.2 km | 10:12 | 5:06 | 10:12 |
 
 - **Most of each loop is the ring road.** Then it turns inwards along main canyons. High Freight passes Ledger Row and Ascendant Plaza, Market Freight passes Tangle Market, and Low Freight passes Pipeworks.
 - **One way only,** so two giants never meet. From above, High Freight and Low Freight go clockwise, and Market Freight goes the other way.
 - **They stay clear** of the Drop by 300 m, ramps by 150 m, chutes by 100 m and freight lifts by 40 m. Lanes, alleys, trams and places are checked too.
-- **How many there are** is set so that no spot in the city can have more than 3 within 800 m, or 2 on the Steam Deck. That includes spots between two layers.
+- **How many there are** is set so that no spot in the city can have more than 3 within 800 m, or 2 on the Steam Deck. Near the locks it is 5, or 3 on the Steam Deck. That includes spots between two layers.
+- **Lock Freight** is the loop with the [freight locks](../gameplay/traffic-police-and-gps.md#freight-locks), beside the ring road in the south-west. Its ships keep to it, and do not change over to the other three.
 - **When building a canyon,** keep a clear space 60 m wide along the loop, with nothing hanging across it.
 
 ## Does every mission work?

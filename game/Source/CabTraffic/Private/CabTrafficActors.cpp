@@ -181,27 +181,14 @@ ACabGiants::ACabGiants() { RootComponent = CreateDefaultSubobject<USceneComponen
 bool ACabGiants::Start(FString& OutProblem)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	const TOptional<double> Kmh = Content->Tuning(TEXT("giants.speed_kmh")), Bend = Content->Tuning(TEXT("giants.turn_radius_m"));
-	if (!Kmh || !Bend)
-	{
-		OutProblem = TEXT("giants.speed_kmh or giants.turn_radius_m is missing.");
-		return false;
-	}
-	SpeedMs = *Kmh / 3.6;
-	BendM = *Bend;
 	for (const FCabItem* Item : Content->All(TEXT("map/freight_ways/ways")))
 	{
-		const TArray<TSharedPtr<FJsonValue>>* Bends = nullptr;
 		const TArray<TSharedPtr<FJsonValue>>* Order = nullptr;
 		const TSharedPtr<FJsonObject>* Many = nullptr;
 		double Count = 0;
-		if (!Item->Fields->TryGetArrayField(TEXT("bends"), Bends) || !Item->Fields->TryGetArrayField(TEXT("order"), Order) || Order->IsEmpty()
-			|| !Item->Fields->TryGetObjectField(TEXT("ships"), Many) || !(*Many)->TryGetNumberField(TEXT("desktop"), Count)) { continue; }
-		const double Z = Item->Number(TEXT("floor")).Get(0) * CabUnits::FloorM;
-		FCabPath Way;
-		for (const TSharedPtr<FJsonValue>& One : *Bends) { Way.Add(FVector(One->AsObject()->GetNumberField(TEXT("x")), One->AsObject()->GetNumberField(TEXT("y")), Z)); }
-		if (Way.Places.Num() < 3) { continue; }
-		Way.Add(FVector(Way.Places[0]));
+		if (!Item->Fields->TryGetArrayField(TEXT("order"), Order) || Order->IsEmpty() || !Item->Fields->TryGetObjectField(TEXT("ships"), Many) || !(*Many)->TryGetNumberField(TEXT("desktop"), Count)) { continue; }
+		FCabFreightWay Way;
+		if (!FCabFreightWay::Read(*Content, *Item, Way, OutProblem)) { return false; }
 		const int32 Index = Ways.Add(Way);
 		for (int32 i = 0; i < FMath::RoundToInt(Count); ++i)
 		{
@@ -221,12 +208,13 @@ bool ACabGiants::Start(FString& OutProblem)
 			Hulls.Add(Hull);
 			FShip Ship;
 			Ship.Way = Index;
-			Ship.StartM = Way.LengthM() * i / Count;
+			Ship.StartS = Way.PeriodS() * i / Count;
 			Ship.Middle = Mesh->GetBoundingBox().GetCenter();
 			Ship.SizeM = Mesh->GetBoundingBox().GetSize() / CabUnits::CmPerM;
 			Ships.Add(Ship);
 		}
 	}
+	BuildLocks();
 	Fly(0);
 	return true;
 }
@@ -236,16 +224,84 @@ void ACabGiants::Fly(double ClockS)
 	for (int32 i = 0; i < Ships.Num(); ++i)
 	{
 		FShip& Ship = Ships[i];
-		const FCabPath& Way = Ways[Ship.Way];
-		auto At = [&](double M) { const double L = Way.LengthM(); return Way.At(FMath::Fmod(FMath::Fmod(M, L) + L, L)); };
-		const double Now = Ship.StartM + ClockS * SpeedMs;
-		// Rounded bends: the middle of a piece of the way as long as the turn is wide
-		const FVector Behind = At(Now - BendM), Ahead = At(Now + BendM);
-		Ship.Place = (Behind + At(Now) * 2 + Ahead) / 4;
-		const FVector To = (Ahead - Behind).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
-		Ship.Velocity = To * SpeedMs;
+		FVector To;
+		int32 Lock = INDEX_NONE;
+		Ship.Place = Ways[Ship.Way].At(Ship.StartS + ClockS, To, Ship.Velocity, Lock);
 		const FQuat Turn = Facing(To);
+		if (UInstancedStaticMeshComponent* Ring = Rings.IsValidIndex(i) ? Rings[i].Get() : nullptr)
+		{
+			Ring->SetVisibility(Lock != INDEX_NONE);
+			if (Lock != INDEX_NONE) { Ring->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place - FVector(0, 0, Ship.SizeM.Z / 2 + 1)), Turn, false, nullptr, ETeleportType::TeleportPhysics); }
+		}
 		Hulls[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place) - Turn.RotateVector(Ship.Middle), Turn, false, nullptr, ETeleportType::TeleportPhysics);
+	}
+}
+
+UInstancedStaticMeshComponent* ACabGiants::Lamps(const TCHAR* Name, const FLinearColor& Colour)
+{
+	UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, Name);
+	NoTouch(*Many);
+	Many->SetStaticMesh(Cube());
+	Many->SetCastShadow(false);
+	if (UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle")))
+	{
+		UMaterialInstanceDynamic* Lamp = UMaterialInstanceDynamic::Create(Paint, this);
+		Lamp->SetVectorParameterValue(TEXT("Colour"), FLinearColor::Black);
+		Lamp->SetVectorParameterValue(TEXT("Glow"), Colour);
+		Lamp->SetScalarParameterValue(TEXT("GlowPower"), 4);
+		Many->SetMaterial(0, Lamp);
+	}
+	Many->SetupAttachment(RootComponent);
+	Many->RegisterComponent();
+	return Many;
+}
+
+// A stand-in: four rows of lights up each shaft, a frame every so often, and a wide double one where ships come in and go out
+void ACabGiants::BuildLocks()
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const TOptional<double> LongM = Content->Tuning(TEXT("giants.locks.frame_m.long")), WideM = Content->Tuning(TEXT("giants.locks.frame_m.wide"));
+	constexpr double PostEveryM = 20, FrameEveryM = 100, DoorM = 14;
+	const double L = LongM.Get(68) / 2, W = WideM.Get(28) / 2;
+	TArray<FTransform> Bars;
+	auto Frame = [&](const FVector& Middle, const FVector& Way, double Thick)
+	{
+		const FVector Right(Way.Y, -Way.X, 0);
+		for (const double Side : { -1.0, 1.0 })
+		{
+			Bars.Add(FTransform(Facing(Way), CabUnits::ToUnreal(Middle + Right * Side * W), FVector(2 * L, Thick, Thick)));
+			Bars.Add(FTransform(Facing(Way), CabUnits::ToUnreal(Middle + Way * Side * L), FVector(Thick, 2 * W, Thick)));
+		}
+	};
+	for (const FCabFreightWay& Way : Ways)
+	{
+		for (const FCabLock& Lock : Way.Locks())
+		{
+			const FVector Right(Lock.Way.Y, -Lock.Way.X, 0), Foot(Lock.Place.X, Lock.Place.Y, 0);
+			const double Low = FMath::Min(Lock.FromZ, Lock.ToZ), High = FMath::Max(Lock.FromZ, Lock.ToZ);
+			for (const double Z : { Low, High }) { for (const double Up : { -DoorM, DoorM }) { Frame(Foot + FVector(0, 0, Z + Up), Lock.Way, 0.9); } }
+			for (double Z = Low + FrameEveryM; Z < High - FrameEveryM / 2; Z += FrameEveryM) { Frame(Foot + FVector(0, 0, Z), Lock.Way, 0.35); }
+			for (double Z = Low - DoorM; Z <= High + DoorM; Z += PostEveryM)
+			{
+				for (const double A : { -1.0, 1.0 }) { for (const double B : { -1.0, 1.0 }) { Bars.Add(FTransform(Facing(Lock.Way), CabUnits::ToUnreal(Foot + Lock.Way * A * L + Right * B * W + FVector(0, 0, Z)), FVector(0.4, 0.4, 8))); } }
+			}
+		}
+	}
+	Rings.SetNum(Ships.Num());
+	if (Bars.IsEmpty()) { return; }
+	LockLights = Lamps(TEXT("LockLights"), FLinearColor(1.f, 0.45f, 0.05f));
+	LockLights->AddInstances(Bars, false, true);
+	for (int32 i = 0; i < Ships.Num(); ++i)
+	{
+		if (Ways[Ships[i].Way].Locks().IsEmpty()) { continue; }
+		Rings[i] = Lamps(*FString::Printf(TEXT("LockRing_%d"), i), FLinearColor(0.2f, 1.f, 0.5f));
+		TArray<FTransform> Sides;
+		for (const double Side : { -1.0, 1.0 })
+		{
+			Sides.Add(FTransform(FQuat::Identity, FVector(0, Side * (W - 1) * CabUnits::CmPerM, 0), FVector(2 * L - 2, 0.6, 0.6)));
+			Sides.Add(FTransform(FQuat::Identity, FVector(Side * (L - 1) * CabUnits::CmPerM, 0, 0), FVector(0.6, 2 * W - 2, 0.6)));
+		}
+		Rings[i]->AddInstances(Sides, false, false);
 	}
 }
 
@@ -300,25 +356,25 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 			const double Length = Line.Path.LengthM();
 			for (double Along = EdgeM; Along < Length - EdgeM / 2; Along += bClimbs ? RampM : EdgeM) // Closer together where it winds
 			{
-				FVector Way;
-				const FVector Middle = Line.Path.At(Along, &Way);
-				const FVector Right = CabLane::Right(Way);
-				for (const double Side : { -0.5, 0.5 })
+				// Each way has its own outer edge. What keeps them apart is drawn for each once their heights differ
+				double Other = UE_DOUBLE_BIG_NUMBER;
+				for (int32 Back = 0; Back < (Line.bOneWay ? 1 : 2); ++Back)
 				{
-					if (Random.FRand() < Look.Working) { Bar(Middle + Right * Line.WidthM * Side - FVector(0, 0, Line.HeightM / 2), Way, FVector(3, 0.12, 0.12)); }
+					FVector Way;
+					const FVector Middle = CabLane::Spot(Line, Back == 0, Back ? Length - Along : Along, &Way) - FVector(0, 0, Line.HeightM / 2), Right = CabLane::Right(Way);
+					const double Half = Line.bOneWay ? Line.WidthM / 2 : Line.WidthM / 4;
+					if (Random.FRand() < Look.Working) { Bar(Middle + Right * Half, Way, FVector(3, 0.12, 0.12)); }
+					if (Line.bOneWay && Random.FRand() < Look.Working) { Bar(Middle - Right * Half, Way, FVector(3, 0.12, 0.12)); }
+					if (!Line.bOneWay && FMath::Abs(Middle.Z - Other) > 0.5 && Random.FRand() < Look.Working) { Bar(Middle - Right * Half, Way, FVector(1.2, 0.08, 0.08)); }
+					Other = Middle.Z;
 				}
-				// What keeps the two ways apart
-				if (!Line.bOneWay && Random.FRand() < Look.Working) { Bar(Middle - FVector(0, 0, Line.HeightM / 2), Way, FVector(1.2, 0.08, 0.08)); }
 			}
 			for (double Along = ArrowM; Along < Length - ArrowM / 2; Along += ArrowM)
 			{
 				for (int32 Back = 0; Back < (Line.bOneWay ? 1 : 2); ++Back)
 				{
 					FVector Way;
-					FVector Middle = Line.Path.At(Along, &Way);
-					if (Back) { Way = -Way; }
-					const FVector Right = CabLane::Right(Way);
-					Middle += Right * CabLane::AsideM(Line) - FVector(0, 0, Line.HeightM / 2);
+					const FVector Middle = CabLane::Spot(Line, Back == 0, Back ? Length - Along : Along, &Way) - FVector(0, 0, Line.HeightM / 2), Right = CabLane::Right(Way);
 					if (Random.FRand() >= Look.Working) { continue; }
 					// A chevron lying flat below the lane, its tip where the traffic goes
 					for (const double Side : { -1.0, 1.0 }) { Bar(Middle + Right * Side * 0.7, (Way - Right * Side).GetSafeNormal(), FVector(2.2, 0.18, 0.1)); }
@@ -335,9 +391,10 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 				{
 					const FCabRouteLine& A = Network.Lines()[a];
 					const FCabRouteLine& B = Network.Lines()[b];
-					if (a >= b || !A.bOfficial || !B.bOfficial || (A.Kind == TEXT("ramp") || B.Kind == TEXT("ramp") ? !bClimbs : A.Layer != Look.Layer)) { continue; }
+					if (a == b || !A.bOfficial || !B.bOfficial || (A.Kind == TEXT("ramp") || B.Kind == TEXT("ramp") ? !bClimbs : A.Layer != Look.Layer)) { continue; }
 					const FCabRamp& Ramp = Network.Ramp({ a, A.To == p }, { b, B.From == p });
-					if (!Ramp.IsSet() || Ramp.LengthM() < RampM * 2) { continue; }
+					// A turn that is closed to traffic has no lights
+					if (!Ramp.IsSet() || Ramp.LengthM() < RampM * 2 || Network.IsHard({ a, A.To == p }, { b, B.From == p })) { continue; }
 					const int32 Pieces = FMath::RoundToInt(Ramp.LengthM() / RampM);
 					for (int32 i = 0; i <= Pieces; ++i)
 					{
@@ -345,7 +402,8 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 						const FVector Middle = Ramp.At(double(i) / Pieces, &Way);
 						for (const double Side : { -0.5, 0.5 })
 						{
-							if (Random.FRand() < Look.Working) { Bar(Middle + CabLane::Right(Way) * A.WidthM * Side - FVector(0, 0, A.HeightM / 2), Way, FVector(4, 0.16, 0.12)); }
+							// Along the side of the road that this turn is for
+							if (Random.FRand() < Look.Working) { Bar(Middle + CabLane::Right(Way) * (CabLane::AsideM(A) + A.WidthM / 2 * Side) - FVector(0, 0, A.HeightM / 2), Way, FVector(4, 0.16, 0.12)); }
 						}
 					}
 				}

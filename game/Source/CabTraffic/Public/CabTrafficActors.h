@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabFreightWay.h"
 #include "CabObstacle.h"
 #include "CabTrafficModel.h"
 #include "GameFramework/Actor.h"
@@ -70,18 +71,23 @@ private:
 	struct FShip
 	{
 		int32 Way = 0;
-		double StartM = 0;
+		double StartS = 0;
 		FVector Middle = FVector::ZeroVector;
 		FVector SizeM = FVector::ZeroVector;
 		FVector Place = FVector::ZeroVector;
 		FVector Velocity = FVector::ZeroVector;
 	};
-	TArray<FCabPath> Ways;
+	TArray<FCabFreightWay> Ways;
 	TArray<FShip> Ships;
+	// The lights of the locks, and the ring of lights that goes up and down with each ship
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> LockLights;
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Rings; // For each ship, or null
+	void BuildLocks();
+	UInstancedStaticMeshComponent* Lamps(const TCHAR* Name, const FLinearColor& Colour);
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> Hulls;
-	double SpeedMs = 0;
-	double BendM = 0;
 };
 
 // The lights in the air that show where the official lanes are and which way they go.

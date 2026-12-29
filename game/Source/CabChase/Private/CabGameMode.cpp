@@ -27,7 +27,9 @@ namespace
 		// A lane with two directions is taken whichever way has more of it ahead
 		const bool bForward = Line.bOneWay || Along < Length / 2;
 		FVector Way;
-		const FVector Place = Line.Path.At(FMath::Clamp(Along - (bForward ? 1 : -1) * Index * 15.0, 0.0, Length), &Way);
+		const double Mine = FMath::Clamp(Along - (bForward ? 1 : -1) * Index * 15.0, 0.0, Length);
+		FVector Place = Line.Path.At(Mine, &Way);
+		Place.Z += Line.RiseM(bForward, Mine);
 		if (!bForward) { Way = -Way; }
 		Cab.PutAt(Place + CabLane::Right(Way) * RightM, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)));
 	}

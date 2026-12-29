@@ -1,6 +1,6 @@
 {
 "version": 1,
-"note": "Closed loops for giants. Ships fly from bend to bend in the order written, and from the last back to the first.",
+"note": "Closed loops for giants. Ships fly from bend to bend in the order written, and from the last back to the first. At `locks` they stop and go straight up or down to `to_floor`. A lock stands on the straight piece after bend number `after_bend`, counted from 1.",
 "ways": [
  {"id": "freight_glassline", "name": "High Freight", "layer": "glassline", "floor": 712, "ships": {"desktop": 9, "steam_deck": 5}, "order": ["apiary", "porter"],
   "bends": [
@@ -52,6 +52,21 @@
    {"x": -1344, "y": 1344},
    {"x": 0, "y": 1900},
    {"x": 1344, "y": 1344}
-  ]}
+  ]},
+ {"id": "freight_locks", "name": "Lock Freight", "layer": "shade", "floor": 252, "ships": {"desktop": 2, "steam_deck": 1}, "order": ["cistern", "quay"],
+  "bends": [
+   {"x": -2050, "y": -623},
+   {"x": -1728, "y": -1267},
+   {"x": -1648, "y": -1294},
+   {"x": -1576, "y": -1258},
+   {"x": -1550, "y": -1177},
+   {"x": -1872, "y": -533},
+   {"x": -1952, "y": -506},
+   {"x": -2024, "y": -542}],
+  "locks": [
+   {"name": "Low Lock", "x": -1965, "y": -793, "to_floor": 485, "after_bend": 1},
+   {"name": "High Lock", "x": -1813, "y": -1097, "to_floor": 712, "after_bend": 1},
+   {"name": "High Lock", "x": -1635, "y": -1007, "to_floor": 485, "after_bend": 5},
+   {"name": "Low Lock", "x": -1787, "y": -703, "to_floor": 252, "after_bend": 5}]}
 ]
 }

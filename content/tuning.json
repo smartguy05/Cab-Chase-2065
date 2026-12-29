@@ -23,7 +23,7 @@
   "boost": {
    "speed_bonus": 0.4,
    "seconds": 3,
-   "min_seconds": 1.5,
+   "min_seconds": 0.5,
    "refill_seconds": 10,
    "near_miss_gives_s": 0.5,
    "reach_s": 1,
@@ -593,7 +593,20 @@
    14,
    16,
    56
-  ]
+  ],
+  "locks": {
+   "slow_ms2": 0.6,
+   "wait_s": 8,
+   "rise_s": 75,
+   "most_within_800_m": {
+    "desktop": 5,
+    "steam_deck": 3
+   },
+   "frame_m": {
+    "long": 68,
+    "wide": 28
+   }
+  }
  },
  "traffic": {
   "full_m": 150,
@@ -1098,6 +1111,9 @@
  "ramps": {
   "radius_m": 60,
   "loose_m": 6,
-  "sharp_deg": 110
+  "gentle_m": 80,
+  "sharp_deg": 110,
+  "rise_hold_m": 90,
+  "rise_ease_m": 200
  }
 }

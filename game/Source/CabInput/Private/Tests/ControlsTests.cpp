@@ -67,7 +67,7 @@ bool FCabInputDefaultsTest::RunTest(const FString&)
 	{
 		if (Action.bCanToggle) { CanToggle.Add(Action.Id.ToString()); }
 	}
-	TestEqual(TEXT("Holds"), FString::Join(CanToggle, TEXT(" ")), FString(TEXT("free_look accelerate brake drift go_dark look_behind")));
+	TestEqual(TEXT("Holds"), FString::Join(CanToggle, TEXT(" ")), FString(TEXT("free_look accelerate brake boost drift go_dark look_behind")));
 	return true;
 }
 
@@ -77,7 +77,7 @@ bool FCabInputBadControlsTest::RunTest(const FString&)
 {
 	const FString Good = Content(TEXT("controls.csv")).Replace(TEXT("\r\n"), TEXT("\n"));
 	const TMap<FString, FString> AllWords = Words();
-	const FString BoostRow = TEXT("boost,Boost,Press,A,Press,Left Shift\n");
+	const FString BoostRow = TEXT("boost,Boost,Hold,A,Hold,Left Shift\n");
 	if (!TestTrue(TEXT("The row used here is still in the file"), Good.Contains(BoostRow))) { return false; }
 
 	FCabControls Kept;
@@ -89,15 +89,15 @@ bool FCabInputBadControlsTest::RunTest(const FString&)
 
 	struct FCase { const TCHAR* What; const TCHAR* Row; const TCHAR* Names; };
 	const FCase Cases[] = {
-		{ TEXT("An unknown button"), TEXT("boost,Boost,Press,Banana,Press,Left Shift\n"), TEXT("boost") },
-		{ TEXT("A keyboard key for the gamepad"), TEXT("boost,Boost,Press,Left Shift,Press,Left Shift\n"), TEXT("boost") },
-		{ TEXT("No button"), TEXT("boost,Boost,Press,,Press,Left Shift\n"), TEXT("boost") },
+		{ TEXT("An unknown button"), TEXT("boost,Boost,Hold,Banana,Hold,Left Shift\n"), TEXT("boost") },
+		{ TEXT("A keyboard key for the gamepad"), TEXT("boost,Boost,Hold,Left Shift,Hold,Left Shift\n"), TEXT("boost") },
+		{ TEXT("No button"), TEXT("boost,Boost,Hold,,Hold,Left Shift\n"), TEXT("boost") },
 		{ TEXT("An unknown way to press"), TEXT("boost,Boost,Lick,A,Press,Left Shift\n"), TEXT("boost") },
 		{ TEXT("Too few columns"), TEXT("boost,Boost\n"), TEXT("boost") },
 		{ TEXT("No name"), TEXT("boost,,Press,A,Press,Left Shift\n"), TEXT("boost") },
-		{ TEXT("The same action twice"), TEXT("boost,Boost,Press,A,Press,Left Shift\nboost,Boost,Press,A,Press,Left Shift\n"), TEXT("boost") },
+		{ TEXT("The same action twice"), TEXT("boost,Boost,Hold,A,Hold,Left Shift\nboost,Boost,Hold,A,Hold,Left Shift\n"), TEXT("boost") },
 		{ TEXT("An action that a gamepad cannot do without"), TEXT("boost,Boost,None,,Press,Left Shift\n"), TEXT("boost") },
-		{ TEXT("Two presses on one button"), TEXT("boost,Boost,Press,B,Press,Left Shift\n"), TEXT("boost") },
+		{ TEXT("Two presses on one button"), TEXT("boost,Boost,Hold,B,Hold,Left Shift\n"), TEXT("boost") },
 	};
 	for (const FCase& Case : Cases)
 	{

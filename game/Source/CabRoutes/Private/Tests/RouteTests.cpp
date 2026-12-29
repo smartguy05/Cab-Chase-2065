@@ -188,7 +188,8 @@ bool FCabLaneAssistTest::RunTest(const FString&)
 	Fly(8, 0);
 	TestTrue("It joined", Assist.IsHolding());
 	double Along = 0;
-	const double Away = Lane.Path.Nearest(Cab.State.Place, Along);
+	Lane.Path.Nearest(Cab.State.Place, Along);
+	const double Away = FVector::Dist2D(Cab.State.Place, Lane.Path.At(Along)); // Its height changes near a junction
 	TestEqual("On its own side of the lane", Away, CabLane::AsideM(Lane), 1.0);
 	TestTrue("Going the right way", FMath::Abs(CabFlight::TurnBetween(Cab.State.Travel, Heading)) < 5);
 	Fly(0.3, 1);
@@ -216,7 +217,7 @@ bool FCabLaneAssistMouseTest::RunTest(const FString&)
 	if (!Map.bReady || !TestTrue("The mouse has numbers", FCabPointNumbers::Read(*FCabContent::Current(), Point, Why))) { return false; }
 	const FCabRouteLine& Lane = Map.Network.Lines()[Map.Network.FindLine(TEXT("MID_NH_L005"))];
 	FVector Way;
-	const FVector Middle = Lane.Path.At(100, &Way);
+	const FVector Middle = Lane.Path.At(300, &Way); // Level here, away from the junctions
 	const double Heading = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
 
 	FCabFlightModel Cab(Map.Flight);
@@ -247,7 +248,7 @@ bool FCabLaneAssistMouseTest::RunTest(const FString&)
 			if (bHeld) { Mouse.Heading = FMath::UnwindDegrees(Cab.State.Nose + Off); }
 		}
 	};
-	auto Aside = [&] { double Along = 0; return Lane.Path.Nearest(Cab.State.Place, Along); };
+	auto Aside = [&] { double Along = 0; Lane.Path.Nearest(Cab.State.Place, Along); return FVector::Dist2D(Cab.State.Place, Lane.Path.At(Along)); };
 	auto Pointed = [&] { return FMath::Abs(CabFlight::TurnBetween(Cab.State.Nose, Mouse.Heading)); };
 
 	Start(6, 12);
@@ -291,17 +292,18 @@ bool FCabLaneAssistMouseTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabRampTest, "CabChase.CabRoutes.Ramps.NoRouteHasACorner", Flags)
 bool FCabRampTest::RunTest(const FString&)
 {
-	const FMap Map(*this);
+	FMap Map(*this);
 	if (!Map.bReady) { return false; }
 	const FCabRampNumbers& Tuned = Map.Network.RampTuning();
 	const FCabRamp Wide = FCabRamp::Make(FVector::ZeroVector, FVector(1, 0, 0), FVector(0, 1, 0), 500, Tuned, [](const FVector&, const FVector&) { return true; });
 	FVector Way;
 	TestTrue("It begins on the one road", Wide.At(0, &Way).Equals(FVector(-Wide.CutM, 0, 0), 0.01) && Way.Equals(FVector(1, 0, 0), 0.001));
 	TestTrue("and ends on the other", Wide.At(1, &Way).Equals(FVector(0, Wide.CutM, 0), 0.01) && Way.Equals(FVector(0, 1, 0), 0.001));
-	TestEqual("As wide as it should be", Wide.RadiusM, Tuned.RadiusM, 0.01);
+	TestEqual("As wide as it should be", Wide.RadiusM, FMath::Max(Tuned.RadiusM, Tuned.GentleM), 0.01);
 	TestTrue("Without a look at the buildings it stays about in the lane", FCabRamp::Make(FVector::ZeroVector, FVector(1, 0, 0), FVector(0, 1, 0), 500, Tuned, nullptr).At(0.5).Size() <= Tuned.LooseM + 0.01);
 
 	int32 Corners = 0, Bends = 0, Sharp = 0, Trips = 0;
+	Map.Network.SetAir([](const FVector&, const FVector&) { return true; });
 	const FVector From = Map.Point(TEXT("noodle_heights_hub"));
 	for (const FCabRoutePoint& One : Map.Network.Points())
 	{
@@ -313,9 +315,19 @@ bool FCabRampTest::RunTest(const FString&)
 			const FVector A = (Route.Path.Places[i - 1] - Route.Path.Places[i - 2]).GetSafeNormal(), B = (Route.Path.Places[i] - Route.Path.Places[i - 1]).GetSafeNormal();
 			const double Deg = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(A, B), -1.0, 1.0)));
 			++Bends;
-			Corners += Deg > 13 && Deg <= Tuned.SharpDeg;
-			Sharp += Deg > Tuned.SharpDeg;
+			if (Deg <= 20) { continue; } // Climbing gently counts too
+			// At a turn too sharp for a ramp, for want of any other way
+			bool bHard = Deg > Tuned.SharpDeg;
+			for (int32 k = 1; k < Route.Legs.Num(); ++k)
+			{
+				const FCabRouteLeg& Before = Route.Legs[k - 1];
+				const FCabRouteLeg& Then = Route.Legs[k];
+				bHard |= FMath::Abs(Route.Path.Along[i - 1] - Then.FromM) < 40 && Map.Network.BendDeg({ Before.Line, Before.bForwards }, { Then.Line, Then.bForwards }) > Tuned.SharpDeg;
+			}
+			Corners += !bHard;
+			if (!bHard) { UE_LOG(LogTemp, Display, TEXT("CORNER to %s: %.0f deg at %s, %s, %s"), *One.Id, Deg, *Route.Path.Places[i - 2].ToCompactString(), *Route.Path.Places[i - 1].ToCompactString(), *Route.Path.Places[i].ToCompactString()); }
 		}
+		for (int32 k = 1; k < Route.Legs.Num(); ++k) { if (FMath::Min(Route.Legs[k - 1].ToM - Route.Legs[k - 1].FromM, Route.Legs[k].ToM - Route.Legs[k].FromM) < 1) { continue; } Sharp += Map.Network.BendDeg({ Route.Legs[k - 1].Line, Route.Legs[k - 1].bForwards }, { Route.Legs[k].Line, Route.Legs[k].bForwards }) > Tuned.SharpDeg; }
 		TestTrue("There is a time for every place", Route.SecondsAt.Num() == Route.Path.Places.Num());
 		for (int32 i = 1; i < Route.SecondsAt.Num(); ++i) { if (Route.SecondsAt[i] < Route.SecondsAt[i - 1] - 1e-6) { AddError(TEXT("Time runs backwards")); break; } }
 	}
@@ -349,9 +361,9 @@ bool FCabClimbTest::RunTest(const FString&)
 
 	const FCabRouteLine& Low = Map.Network.Lines()[Map.Network.FindLine(TEXT("SHA_XX_L029"))];
 	FVector Way;
-	const FVector Start = Low.Path.At(30, &Way);
+	const FVector Start = CabLane::Spot(Low, true, 30, &Way);
 	FCabFlightModel Cab(Map.Flight);
-	Cab.State.Place = Start + CabLane::Right(Way) * CabLane::AsideM(Low);
+	Cab.State.Place = Start;
 	Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
 	Cab.State.Speed = 60 / 3.6;
 	FCabLaneAssist Assist(Map.Assist);
@@ -363,11 +375,71 @@ bool FCabClimbTest::RunTest(const FString&)
 		Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
 		Cab.Moved(Cab.State.Place + Cab.Step(In));
 		double Along = 0;
-		if (T > 4) { Furthest = FMath::Max(Furthest, Low.Path.Nearest(Cab.State.Place, Along)); }
+		Low.Path.Nearest(Cab.State.Place, Along);
+		if (T > 4) { Furthest = FMath::Max(Furthest, FVector::Dist(Cab.State.Place, Low.Path.At(Along) + FVector(0, 0, Low.RiseM(true, Along)))); }
 	}
 	UE_LOG(LogTemp, Display, TEXT("In 40 seconds the cab climbed %.0f m on the spiral, at most %.1f m from its middle, at %.0f km/h"), Cab.State.Place.Z - Start.Z, Furthest, Cab.State.Kmh());
 	TestTrue("It climbs", Cab.State.Place.Z - Start.Z > 200);
 	TestTrue("in its lane", Furthest < Low.WidthM);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabNoCrossingsTest, "CabChase.CabRoutes.Junctions.NothingCrossesOnTheLevel", Flags)
+bool FCabNoCrossingsTest::RunTest(const FString&)
+{
+	FCabRouteNetwork Network;
+	FString Problem;
+	if (!TestTrue("The map is read", FCabRouteNetwork::Read(*FCabContent::Current(), Network, Problem))) { AddError(Problem); return false; }
+	Network.SetAir([](const FVector&, const FVector&) { return true; });
+	constexpr double ReachM = 90, StepM = 3, BesideM = 4.5, AboveM = 4;
+	int32 Pairs = 0, Meet = 0, Jumps = 0;
+	double Steepest = 0;
+	for (int32 p = 0; p < Network.Points().Num(); ++p)
+	{
+		struct FMove { FCabLaneWay A, B; TArray<FVector> Places; };
+		TArray<FMove> Moves;
+		for (const int32 a : Network.Points()[p].Lines)
+		{
+			for (const int32 b : Network.Points()[p].Lines)
+			{
+				const FCabRouteLine& A = Network.Lines()[a];
+				const FCabRouteLine& B = Network.Lines()[b];
+				if (a == b || !A.bOfficial || !B.bOfficial) { continue; }
+				FMove Move{ { a, A.To == p }, { b, B.From == p } };
+				if (Network.IsHard(Move.A, Move.B)) { continue; }
+				const FCabLaneTrip Trip{ FCabLaneWay(), Move.A, Move.B };
+				FVector Way;
+				for (double M = -ReachM; M <= ReachM; M += StepM)
+				{
+					Move.Places.Add(Trip.At(Network, A.Path.LengthM() + M, Way));
+					Steepest = FMath::Max(Steepest, FMath::Abs(Way.Z));
+					if (Move.Places.Num() > 1 && FVector::Dist(Move.Places.Last(), Move.Places.Last(1)) > StepM * 2.5 && ++Jumps < 8)
+					{
+						UE_LOG(LogTemp, Display, TEXT("MEET %s: %s to %s jumps %.1f m, %.0f m past it"), *Network.Points()[p].Id, *A.Id, *B.Id, FVector::Dist(Move.Places.Last(), Move.Places.Last(1)), M);
+					}
+				}
+				Moves.Add(Move);
+			}
+		}
+		for (int32 i = 0; i < Moves.Num(); ++i)
+		{
+			for (int32 k = 0; k < i; ++k)
+			{
+				if (Moves[i].A.Line == Moves[k].A.Line || Moves[i].B.Line == Moves[k].B.Line) { continue; } // These part or merge
+				++Pairs;
+				bool bMeet = false;
+				for (const FVector& One : Moves[i].Places) { for (const FVector& Two : Moves[k].Places) { bMeet |= FMath::Abs(One.Z - Two.Z) < AboveM && FVector::DistSquared2D(One, Two) < BesideM * BesideM; } }
+				if (bMeet && ++Meet <= 8)
+				{
+					UE_LOG(LogTemp, Display, TEXT("MEET %s: %s to %s meets %s to %s"), *Network.Points()[p].Id, *Network.Lines()[Moves[i].A.Line].Id, *Network.Lines()[Moves[i].B.Line].Id, *Network.Lines()[Moves[k].A.Line].Id, *Network.Lines()[Moves[k].B.Line].Id);
+				}
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("%d pairs of ways, %d meet, %d jumps, steepest %.2f"), Pairs, Meet, Jumps, Steepest);
+	TestTrue("There is something to look at", Pairs > 1000);
+	TestEqual("No two ways over a junction meet", Meet, 0);
+	TestEqual("and no way jumps", Jumps, 0);
 	return true;
 }
 

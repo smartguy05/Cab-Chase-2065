@@ -1,0 +1,17 @@
+# A junction where every direction has its own height, and the freight locks.
+place -330 0 1650 0
+wait 5
+shot junctions_1
+place -200 -40 1640 25
+wait 4
+shot junctions_2
+place -470 -400 1650 -142
+wait 4
+shot junctions_3
+place -2300 -1000 1720 20
+wait 3
+shot locks_1
+place -1900 -1250 2510 70
+wait 3
+shot locks_2
+quit

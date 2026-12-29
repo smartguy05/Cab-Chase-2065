@@ -69,6 +69,9 @@ namespace CabLane
 	CABROUTES_API double AsideM(const FCabRouteLine& Line);
 	// To the right of a way, level.
 	CABROUTES_API FVector Right(const FVector& Way);
-	// Makes every corner of a route a ramp.
-	void Round(FCabRoute& Route, const FCabRampNumbers& Numbers, const FCabAirTest& Clear);
+	// The place of a vehicle on its own side and at the height of its way, after so many metres of it.
+	CABROUTES_API FVector Spot(const FCabRouteLine& Line, bool bForwards, double AlongM, FVector* OutWay = nullptr);
+	inline int64 TurnKey(const FCabLaneWay& A, const FCabLaneWay& B) { return (int64(A.Line * 2 + A.bForwards) << 32) | (B.Line * 2 + B.bForwards); }
+	// Makes every corner of a route a ramp, and lifts it to the heights of its ways.
+	void Round(FCabRoute& Route, const FCabRouteNetwork& Network, const FCabAirTest& Clear);
 }

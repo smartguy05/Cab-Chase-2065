@@ -1,6 +1,8 @@
 """Checks the city map and redraws the diagrams in docs/world/. Run: python3 content/map/check_map.py
 Standard library only. Exits with an error if anything is wrong."""
 import collections, json, math, heapq, pathlib, sys
+import freight, roads
+from map_shapes import path_of, pos
 H = pathlib.Path(__file__).parent
 load = lambda n: json.loads((H / n).read_text())
 city, net, places, trips = load('districts.json'), load('routes.json'), load('places.json')['places'], load('mission_trips.json')['missions']
@@ -10,7 +12,6 @@ PL = {p['id']: p for p in places}
 bad = []
 def need(ok, msg):
     if not ok: bad.append(msg)
-pos = lambda p: (p['x'], p['y'], p['floor'] * 3.5)
 # metres a second on routes that have no speed limit: (down or level, up)
 FREE = {'shaft': (90, 25), 'chute': (40, 0), 'lift': (12, 12), 'alley': (22, 22), 'tunnel': (25, 25), 'street': (41, 25), 'tram': (19, 19)}
 
@@ -30,22 +31,7 @@ for a in D:
             need(abs(a['x'] - b['x']) >= (a['size_x'] + b['size_x']) / 2 or abs(a['y'] - b['y']) >= (a['size_y'] + b['size_y']) / 2, f"{a['id']} overlaps {b['id']}")
 
 OPENS = {'middles': 1, 'glassline': 2, 'shade': 3, 'sump': 7, 'halo': 12}  # the mission that opens each layer
-def spiral(a, b, length, towards_deg, straight_m, turns, left):
-    """Out along a straight, round and round, and back along another, climbing evenly. The length sets how wide it is.
-    The game does the same in CabRouteNetwork.cpp."""
-    flat, side, out = math.sqrt(length ** 2 - (b[2] - a[2]) ** 2), 1 if left else -1, math.radians(towards_deg)
-    r = 80
-    for _ in range(60): r = (flat - 2 * straight_m) / (2 * math.pi * turns + math.pi + 2 * math.atan(r / straight_m))
-    whole = 2 * math.pi * turns + math.pi + 2 * math.atan(r / straight_m)
-    n = max(1, math.ceil(whole / math.radians(3.5)))
-    x, y = a[0] + straight_m * math.cos(out) - side * r * math.sin(out), a[1] + straight_m * math.sin(out) + side * r * math.cos(out)
-    way = lambda i: out + side * whole * i / n
-    bends = [(x + side * r * math.sin(way(i)), y - side * r * math.cos(way(i)), a[2] + (b[2] - a[2]) * (straight_m + r * whole * i / n) / flat) for i in range(n + 1)]
-    return [a] + bends + [b]
-def path(e):
-    """Every bend of a line, from end to end."""
-    if 'spiral' in e: return spiral(pos(PT[e['from']]), pos(PT[e['to']]), e['length_m'], **e['spiral'])
-    return [pos(PT[e['from']])] + [pos(v) for v in e.get('via', [])] + [pos(PT[e['to']])]
+path = path_of(net)
 OPENINGS = collections.defaultdict(list)  # places partway along a lane where an alley begins
 for p in PT.values():
     if 'joins' in p: OPENINGS[p['joins']].append(p)
@@ -116,6 +102,15 @@ for e in net['lines']:
         need(abs(a['floor'] - b['floor']) * 3.5 <= e['length_m'] * .5, f"{e['id']} is too steep")
     need(e['length_m'] >= math.dist(pos(a), pos(b)) - 1, f"{e['id']} is shorter than a straight line")
     for w in e.get('watched_by', []): need(w in PL, f"{e['id']} is watched by something missing")
+# Every way through a junction has its own height, so that nothing crosses on the level
+closed = {(t['at'], t['from'], t['to']) for t in net['closed_turns']}; shut_ = 0
+for name, A in roads.arms(net, path).items():
+    moves, met = roads.meetings(A); L = [roads.levels(e, begins) for e, _, _, begins, _ in A]
+    shut = {m for m in moves if (name, A[m[0]][0]['id'], A[m[1]][0]['id']) in closed}; shut_ += len(shut)
+    for m, n in roads.too_close(L, met, shut): need(False, f"{name}: from {A[m[0]][0]['id']} to {A[m[1]][0]['id']} meets from {A[n[0]][0]['id']} to {A[n[1]][0]['id']}. Run roads.py")
+    for i in range(len(A)): need(any(m[0] == i and m not in shut for m in moves) or not any(m[0] == i for m in moves), f"{name}: no way on from {A[i][0]['id']}")
+need(shut_ == len(closed), 'a closed turn is not a turn. Run roads.py')
+RISE = {e['id']: max(abs(v) for w in e['rise_m'].values() for v in w) if e['official'] else 0 for e in net['lines']}
 off = graph(True)
 seen, todo = set(), ['noodle_heights_hub']
 while todo:
@@ -209,19 +204,40 @@ def walk(P, step):
         n = max(1, round(math.dist(a, b) / step))
         for k in range(n): yield tuple(i + (j - i) * k / n for i, j in zip(a, b))
     yield P[-1]
-def loop(w): B = [(b['x'], b['y'], w['floor'] * 3.5) for b in w['bends']]; return B + B[:1]
+def loop(w):
+    """The whole way with its shafts, back to where it begins."""
+    z, out = w['floor'] * 3.5, []
+    for i, b in enumerate(w['bends'], 1):
+        out.append((b['x'], b['y'], z))
+        for l in w.get('locks', []):
+            if l['after_bend'] == i: out.append((l['x'], l['y'], z)); z = l['to_floor'] * 3.5; out.append((l['x'], l['y'], z))
+    return out + out[:1]
 MODELS = {}
 for f in (H.parents[1] / 'tools/vehicles').glob('*/vehicles/*/vehicle.json'):
     v = json.loads(f.read_text(encoding='utf-8'))
     if v['kind'] == 'giant': MODELS[v['id']] = v
 crowd = {k: collections.defaultdict(int) for k in G['most_within_800_m']}
 for w in WAYS:
-    P = loop(w); z = w['floor'] * 3.5; line = list(walk(P, 10)); L = w['length_m'] = sum(math.dist(a, b) for a, b in zip(P, P[1:]))
-    need(LAY[w['layer']]['floors'][0] <= w['floor'] <= LAY[w['layer']]['floors'][1], f"{w['id']} is outside its layer")
-    need(z - LAY[w['layer']]['main_lane_floor'] * 3.5 >= G['above_lanes_m'], f"{w['id']} is too low over the lanes")
+    P = loop(w); line = list(walk(P, 10)); locks = w.get('locks', [])
+    if locks:
+        F = freight.Way(w, G); need(F.closes, f"{w['id']} does not come back to its own floor")
+        for l, (s, *_), b, c in ((l, a, w['bends'][l['after_bend'] - 1], w['bends'][l['after_bend'] % len(w['bends'])]) for l, a in zip(locks, F.locks)):
+            need(math.dist((l['x'], l['y']), F.on(s)) < 2 and off_line((l['x'], l['y']), (b['x'], b['y']), (c['x'], c['y'])) < 2, f"{w['id']}: {l['name']} is not on its way")
+            need(min(math.dist((l['x'], l['y']), (q['x'], q['y'])) for q in (b, c)) > G['turn_radius_m'], f"{w['id']}: {l['name']} is in a bend")
+        # Never two ships in one lock, nor close together
+        for n in w['ships'].values():
+            for t in range(0, int(F.period), 2):
+                at = [F.at(t + F.period * k / n) for k in range(n)]
+                need(all(math.dist(a[0], b[0]) > 120 and (a[1] is None or a[1] != b[1]) for i, a in enumerate(at) for b in at[:i]), f"{w['id']}: two ships are close together after {t} s")
+        for v in WAYS:
+            if v is not w: need(all(math.dist(p, q) >= 80 for p in line for q in walk(loop(v), 20) if abs(p[2] - q[2]) < TALL + CLEAR['above_below']), f"{w['id']} is too close to {v['id']}")
+    L = L = w['length_m'] = sum(math.dist(a, b) for a, b in zip(P, P[1:]))
+    need(locks or LAY[w['layer']]['floors'][0] <= w['floor'] <= LAY[w['layer']]['floors'][1], f"{w['id']} is outside its layer")
+    need(locks or w['floor'] * 3.5 - LAY[w['layer']]['main_lane_floor'] * 3.5 >= G['above_lanes_m'], f"{w['id']} is too low over the lanes")
     for v in w['order']:
         need(v in MODELS and w['layer'] in MODELS[v]['layers'], f"{w['id']}: {v} is not a giant for this layer")
         if v in MODELS: need(all(a <= b for a, b in zip(MODELS[v]['size_m'], G['largest_m'])), f'{v} is larger than giants may be')
+    P = [p for p, q in zip(P, P[1:]) if p[:2] != q[:2] and p[:2] not in {(l['x'], l['y']) for l in locks}]; P.append(P[0])
     for a, b, c in zip(P[-2:-1] + P, P, P[1:]):
         turn = abs((math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]) + math.pi) % (2 * math.pi) - math.pi)
         need(math.degrees(turn) <= 75, f"{w['id']} turns too sharply at {b[:2]}: {math.degrees(turn):.0f} degrees")
@@ -229,27 +245,28 @@ for w in WAYS:
     need(min(math.hypot(x, y) for x, y, _ in line) >= CLEAR['drop'], f"{w['id']} is too close to the Drop")
     for e in net['lines']:
         room = CLEAR.get(e['kind'], WIDE / 2 + e['width_m'] / 2 + CLEAR['sideways'])
-        near = [math.dist(p[:2], q[:2]) for p in walk(path(e), 10) if abs(p[2] - z) < TALL / 2 + e['height_m'] / 2 + CLEAR['above_below'] for q in line]
+        near = [math.dist(p[:2], q[:2]) for p in walk(path(e), 10) for q in line if abs(p[2] - q[2]) < TALL / 2 + e['height_m'] / 2 + RISE[e['id']] + CLEAR['above_below']]
         need(not near or min(near) >= room, f"{w['id']} passes {min(near, default=0):.0f} m from {e['id']} ({e.get('name', e['kind'])})")
     for p in places:
-        if abs(p['floor'] * 3.5 - z) < 30:
-            d = min(math.dist(pos(p)[:2], q[:2]) for q in line); need(d >= 60, f"{w['id']} passes {d:.0f} m from {p['id']} ({p['name']})")
+        d = min((math.dist(pos(p)[:2], q[:2]) for q in line if abs(p['floor'] * 3.5 - q[2]) < 30), default=99); need(d >= 60, f"{w['id']} passes {d:.0f} m from {p['id']} ({p['name']})")
 # The most giants that could ever be within 800 m of one spot. Loops take different times, so each is counted at its worst.
 spots = {(x + i, y + j) for w in WAYS for x, y, _ in walk(loop(w), 200) for i in (-300, 0, 300) for j in (-300, 0, 300)}
-heights = sorted(w['floor'] * 3.5 for w in WAYS); heights += [(a + b) / 2 for a, b in zip(heights, heights[1:])]
+heights = sorted({w['floor'] * 3.5 for w in WAYS}); heights += [(a + b) / 2 for a, b in zip(heights, heights[1:])]
 for w in WAYS:
-    P = list(walk(loop(w), 25))[:-1]
+    F = freight.Way(w, G); P = [F.at(F.period * i / 480)[0] for i in range(480)]
     for kind, n in w['ships'].items():
         when_ = [[P[int((k + t / 16) * len(P) / n) % len(P)] for k in range(n)] for t in range(16)]
         for s in spots:
             for h in heights:
-                if abs(h - w['floor'] * 3.5) < 800: crowd[kind][s, h] += max(sum(math.dist((*s, h), q) <= 800 for q in ships) for ships in when_)
-for kind, c in crowd.items(): need(max(c.values()) <= G['most_within_800_m'][kind], f'{max(c.values())} giants can be within 800 m at once on {kind}, at {max(c, key=c.get)}')
+                if w.get('locks') or abs(h - w['floor'] * 3.5) < 800: crowd[kind][s, h] += max(sum(math.dist((*s, h), q) <= 800 for q in ships) for ships in when_)
+LOCK_AT = [(l['x'], l['y']) for w in WAYS for l in w.get('locks', [])]
+most = lambda kind, at: (G['locks'] if any(math.dist(at[0], l) <= 1600 for l in LOCK_AT) else G)['most_within_800_m'][kind]
+for kind, c in crowd.items(): need(all(n <= most(kind, at) for at, n in c.items()), f'{max(c.values())} giants can be within 800 m at once on {kind}, at {max(c, key=c.get)}')
 
 print(f"{len(D)} districts, {len(PT)} points, {len(net['lines'])} lines, {len(places)} places, {len(hide)} hiding places, {len(finds)} of {sum(TOTAL.values())} hidden things")
 print('\n| Freight way | Floor | Length | Once round | One passes every |\n|---|---|---|---|---|')
 mins = lambda s: f'{int(s // 60)}:{int(s % 60):02d}'
-for w in WAYS: T_ = w['length_m'] / (G['speed_kmh'] / 3.6); print(f"| {w['name']} | {w['floor']} | {w['length_m'] / 1000:.1f} km | {mins(T_)} | {mins(T_ / w['ships']['desktop'])}, or {mins(T_ / w['ships']['steam_deck'])} on the Steam Deck |")
+for w in WAYS: T_ = freight.Way(w, G).period; print(f"| {w['name']} | {w['floor']} | {w['length_m'] / 1000:.1f} km | {mins(T_)} | {mins(T_ / w['ships']['desktop'])}, or {mins(T_ / w['ships']['steam_deck'])} on the Steam Deck |")
 print('\n| Mission | Journey | Official route | Quickest with shortcuts |\n|---|---|---|---|')
 fmt = lambda r: f"{r[1] / 1000:.1f} km, {int(r[0] // 60)}:{int(r[0] % 60):02d}"
 AT = {**PT, **PL}  # a mission can stop at a junction as well as at a place

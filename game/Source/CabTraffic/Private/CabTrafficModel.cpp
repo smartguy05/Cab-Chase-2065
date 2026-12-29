@@ -11,6 +11,7 @@ namespace
 	constexpr double SwingDegS = 100;
 	constexpr double SwerveM = 2.6;
 	constexpr double PullAsideM = 2;
+	constexpr double MergeM = 120; // This far before two ways become one, vehicles look at each other
 	constexpr double SpawnEveryS = 0.25;
 	constexpr double KeepBeyondM = 120; // Past the simple distance, so that nothing appears and disappears at one edge
 
@@ -103,10 +104,7 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 
 FVector FCabTrafficModel::Spot(const FCabRouteNetwork& Network, int32 Line, bool bForwards, double AlongM, FVector& OutWay)
 {
-	const FCabRouteLine& L = Network.Lines()[Line];
-	const FVector Place = L.Path.At(bForwards ? AlongM : L.Path.LengthM() - AlongM, &OutWay);
-	if (!bForwards) { OutWay = -OutWay; }
-	return Place + CabLane::Right(OutWay) * CabLane::AsideM(L);
+	return CabLane::Spot(Network.Lines()[Line], bForwards, AlongM, &OutWay);
 }
 
 int32 FCabTrafficModel::KindFor(const FString& Layer)
@@ -137,7 +135,8 @@ void FCabTrafficModel::ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVe
 		const bool bAlong = Onto.From == Point;
 		if (Try == One.Line || !Onto.bOfficial || !Network.IsOpen(Try) || Onto.SpeedMs <= 0 || (Onto.bOneWay && !bAlong)) { continue; }
 		// Every exit with a ramp is as likely as another. Without any, the least sharp
-		const double Bend = FMath::Max(Network.RampTuning().SharpDeg, Network.BendDeg({ One.Line, One.bForwards }, { Try, bAlong }));
+		const FCabLaneWay Mine{ One.Line, One.bForwards }, Its{ Try, bAlong };
+		const double Bend = Network.IsHard(Mine, Its) ? FMath::Max(Network.RampTuning().SharpDeg + 1, Network.BendDeg(Mine, Its)) : Network.RampTuning().SharpDeg;
 		if (Bend > Sharpest) { continue; }
 		if (Bend < Sharpest) { Seen = 0; }
 		Sharpest = Bend;
@@ -271,6 +270,13 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 	TMap<int32, TArray<int32>> Queue;
 	for (int32 i = 0; i < All.Num(); ++i) { Queue.FindOrAdd(All[i].Line * 2 + (All[i].bForwards ? 0 : 1)).Add(i); }
 	for (TPair<int32, TArray<int32>>& One : Queue) { One.Value.Sort([this](int32 A, int32 B) { return All[A].AlongM < All[B].AlongM; }); }
+	// Those first in line, by where they go next, so that they let each other in
+	TMap<int32, TArray<int32>> Merging;
+	for (const TPair<int32, TArray<int32>>& One : Queue)
+	{
+		const FCabTrafficVehicle& V = All[One.Value.Last()];
+		if (V.Next != INDEX_NONE && V.Driver == ECabDriver::Flying) { Merging.FindOrAdd(V.Next * 2 + (V.bNextForwards ? 0 : 1)).Add(One.Value.Last()); }
+	}
 	TArray<double> Room;
 	TArray<double> AheadMs;
 	Room.Init(UE_DOUBLE_BIG_NUMBER, All.Num());
@@ -299,10 +305,24 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 					}
 				}
 			}
+			auto Follow = [&](int32 Whom, double Metres)
+			{
+				const double Its = Metres - (Numbers.Kinds[V.Kind].SizeM.X + Numbers.Kinds[All[Whom].Kind].SizeM.X) / 2;
+				if (Its >= Room[Me]) { return; }
+				Room[Me] = Its;
+				AheadMs[Me] = All[Whom].Velocity().Size();
+			};
 			// One that was knocked out of the lane is in nobody's way
-			if (Other == INDEX_NONE || FVector::Dist(All[Other].Place, V.Place) > Between + 12) { continue; }
-			Room[Me] = Between - (Numbers.Kinds[V.Kind].SizeM.X + Numbers.Kinds[All[Other].Kind].SizeM.X) / 2;
-			AheadMs[Me] = All[Other].Velocity().Size();
+			if (Other != INDEX_NONE && FVector::Dist(All[Other].Place, V.Place) <= Between + 12) { Follow(Other, Between); }
+			// Where two ways become one, whoever is nearer goes first
+			const double ToEnd = LengthOf(Network, V.Line) - V.AlongM;
+			const TArray<int32>* Same = k + 1 == One.Value.Num() && ToEnd < MergeM && V.Next != INDEX_NONE ? Merging.Find(V.Next * 2 + (V.bNextForwards ? 0 : 1)) : nullptr;
+			for (int32 w = 0; Same && w < Same->Num(); ++w)
+			{
+				const int32 Its = (*Same)[w];
+				const double Ahead = ToEnd - (LengthOf(Network, All[Its].Line) - All[Its].AlongM);
+				if (Its != Me && (Ahead > 0 || (Ahead == 0 && Its < Me))) { Follow(Its, Ahead); }
+			}
 		}
 	}
 

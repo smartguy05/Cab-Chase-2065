@@ -380,7 +380,7 @@ bool FCabInputPromptTest::RunTest(const FString&)
 	const FCase Cases[] = {
 		{ TEXT("steer"), ECabDevice::Gamepad, TEXT("Press D-pad left or right") },
 		{ TEXT("radio"), ECabDevice::Gamepad, TEXT("Push Left stick left or right") },
-		{ TEXT("boost"), ECabDevice::Gamepad, TEXT("Press Left trigger") },
+		{ TEXT("boost"), ECabDevice::Gamepad, TEXT("Hold Left trigger") },
 		{ TEXT("climb"), ECabDevice::Gamepad, TEXT("Press Right trigger or A") },
 		{ TEXT("accelerate"), ECabDevice::Gamepad, TEXT("Push Left stick up") },
 		{ TEXT("climb"), ECabDevice::Keyboard, TEXT("Press J or Left Ctrl") },
@@ -393,7 +393,7 @@ bool FCabInputPromptTest::RunTest(const FString&)
 
 	TestEqual(TEXT("Only the actions are filled in"),
 		CabPrompt::Fill(TEXT("{boost}, {boost}. {name} {=escape.unseen_s} {step:beyond_m} {"), Controls, Normal, ECabDevice::Gamepad),
-		FString(TEXT("Press A, Press A. {name} {=escape.unseen_s} {step:beyond_m} {")));
+		FString(TEXT("Hold A, Hold A. {name} {=escape.unseen_s} {step:beyond_m} {")));
 
 	// The device used last. A worn stick that drifts must not flicker the pictures.
 	FPlayer Player(Controls, Normal);

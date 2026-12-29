@@ -108,19 +108,25 @@ bool FCabFlightSpeedsTest::RunTest(const FString&)
 	FCabFlightModel Boosted = Flying(N, N.TopMs);
 	FCabFlightInput Boost = Pressing(1);
 	Boost.bBoost = true;
-	Boosted.Run(Boost, N.StepS);
-	Boost.bBoost = false;
 	Boosted.Run(Boost, 1.5);
 	TestNearlyEqual("Boost reaches 364 km/h", Boosted.State.Speed / Kmh, 364.0, 0.5);
 	TestTrue("and is still going", Boosted.State.bBoosting);
 	Boosted.Run(Boost, 2);
 	TestFalse("It lasts 3 seconds", Boosted.State.bBoosting);
-	Boost.bBoost = true;
-	Boosted.Run(Boost, N.StepS);
-	TestFalse("An empty meter cannot start it", Boosted.State.bBoosting);
-	Boost.bBoost = false;
 	Boosted.Run(Boost, 2);
+	TestFalse("Still holding the button does not start it again", Boosted.State.bBoosting);
 	TestNearlyEqual("and soon it is back at its own top speed", Boosted.State.Speed / Kmh, 260.0, 0.5);
+
+	FCabFlightModel Short = Flying(N, N.TopMs);
+	Boost.bBoost = true;
+	Short.Run(Boost, 1);
+	Boost.bBoost = false;
+	Short.Run(Boost, N.StepS);
+	TestFalse("Letting go ends it", Short.State.bBoosting);
+	TestNearlyEqual("and keeps the rest", Short.State.BoostLeftS, 2.0, 0.05);
+	Boost.bBoost = true;
+	Short.Run(Boost, N.StepS);
+	TestTrue("for the next press", Short.State.bBoosting);
 	return true;
 }
 

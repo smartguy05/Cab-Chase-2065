@@ -4,6 +4,7 @@
 
 #include "CabContent.h"
 #include "CabLaneAssist.h"
+#include "CabFreightWay.h"
 #include "CabTrafficModel.h"
 
 namespace
@@ -49,7 +50,7 @@ bool FCabTrafficFlowTest::RunTest(const FString&)
 		{
 			const FCabTrafficVehicle& A = Model.Vehicles()[a];
 			++Checked;
-			if (Street.Network.NearestOfficial(A.Place).AwayM > 9) { ++Astray; }
+			if (FMath::Min(Street.Network.NearestOfficial(A.Place).AwayM, Street.Network.NearestRamp(A.Place, 150)) > 9) { ++Astray; }
 			for (int32 b = a + 1; b < Model.Vehicles().Num(); ++b)
 			{
 				const FCabTrafficVehicle& B = Model.Vehicles()[b];
@@ -234,10 +235,50 @@ bool FCabTrafficBendTest::RunTest(const FString&)
 		if (!One) { break; }
 		double Along = 0;
 		Highest = FMath::Max(Highest, One->Place.Z);
-		if (One->Line == Climb) { Astray = FMath::Max(Astray, Street.Network.Lines()[Climb].Path.Nearest(One->Place, Along)); }
+		if (One->Line == Climb)
+		{
+			const FCabRouteLine& Line = Street.Network.Lines()[Climb];
+			Line.Path.Nearest(One->Place, Along);
+			Astray = FMath::Max(Astray, FVector::Dist(One->Place, Line.Path.At(Along) + FVector(0, 0, Line.RiseM(true, Along))));
+		}
 	}
 	TestTrue("Traffic climbs from level to level", Highest > Near.Place.Z + 100);
 	TestTrue("in its lane", Astray < 9);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLocksTest, "CabChase.CabTraffic.Giants.LocksLiftShipsStraightUp", Flags)
+bool FCabLocksTest::RunTest(const FString&)
+{
+	int32 Locks = 0;
+	for (const FCabItem* Item : FCabContent::Current()->All(TEXT("map/freight_ways/ways")))
+	{
+		FCabFreightWay Way;
+		FString Problem;
+		if (!TestTrue("The way is read", FCabFreightWay::Read(*FCabContent::Current(), *Item, Way, Problem))) { AddError(Problem); return false; }
+		Locks += Way.Locks().Num();
+		constexpr double Dt = 0.25;
+		FVector Facing, Velocity, Before = FVector::ZeroVector;
+		int32 Lock = INDEX_NONE;
+		TSet<int32> Used;
+		double Apart = 0, Aside = 0;
+		for (double T = 0; T <= Way.PeriodS() + 1; T += Dt)
+		{
+			const FVector Place = Way.At(T, Facing, Velocity, Lock);
+			if (T > 0) { Apart = FMath::Max(Apart, FVector::Dist(Place - Before, Velocity * Dt)); }
+			if (Lock != INDEX_NONE)
+			{
+				Used.Add(Lock);
+				Aside = FMath::Max(Aside, FVector::Dist2D(Place, Way.Locks()[Lock].Place));
+			}
+			Before = Place;
+		}
+		// A rounded bend is a little shorter
+		TestTrue(Item->Id + TEXT(": moves about as fast as it says, without a jump"), Apart < 1.5);
+		TestTrue(TEXT("and straight up and down in its locks"), Aside < 0.1);
+		TestEqual(TEXT("It uses all of them"), Used.Num(), Way.Locks().Num());
+	}
+	TestEqual("Two locks with two chambers each", Locks, 4);
 	return true;
 }
 

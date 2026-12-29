@@ -48,9 +48,11 @@ In split screen, each player gets half.
 
 The developer asked for these: flying cars do not turn on the spot, so roads do not either.
 
-- **Where roads meet, a curve joins each pair of them,** 60 m wide where the buildings leave room and tighter where they do not. Traffic, the GPS and lane assist all follow the same curves, and lights mark both edges.
+- **Roads never cross on the level,** because there are no traffic lights. Every direction has [its own height at a junction](../world/city-map.md#road-heights-at-junctions).
+- **Where roads meet, a curve joins each pair of them,** 60 to 80 m wide where the buildings leave room and tighter where they do not, climbing or sinking to the height of the other road. Traffic, the GPS and lane assist all follow the same curves, and lights mark both edges.
 - **No curve for a turn sharper than 110°.** Traffic takes such a turn only when there is no other exit, at 25 km/h. The GPS counts it as 25 seconds lost.
 - **Traffic slows down for a curve** as much as its width needs.
+- **Where two ways become one,** whoever is nearer goes first, and the other falls in behind.
 - **Cutting a corner along its curve is not leaving the lane,** so the police do not mind.
 - **Between two levels** there are [five spirals](../world/city-map.md#official-ways-between-layers), with violet lights that all work. Traffic uses them too.
 
@@ -74,11 +76,11 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 | **Length** | Up to 14 m | 28 to 56 m |
 | **Width and height** | Up to 3.5 × 4 m | 7–14 × 6–16 m |
 | **Speed** | The lane's limit | 40 km/h |
-| **Within 800 m of you** | Hundreds | 3 at most. 2 on the Steam Deck |
+| **Within 800 m of you** | Hundreds | 3 at most, 5 near the locks. 2 and 3 on the Steam Deck |
 
 - **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide [routes on the map](../world/city-map.md#freight-ways), at least 40 m above the lanes of the Glassline, Middles and Shade: round the ring road, and inwards along main canyons at least 60 m wide. In the Middles they fly 87 m above, to clear the tram wires.
-- **Freight locks, not built yet.** The developer's idea: giants are too big for a ramp, so they change level as ships do in a canal. They stop in a lock, rise or sink straight up or down, and fly on along the freight way of the next level. Where the locks are, how long it takes and what happens to a cab inside one is still to be agreed.
-- **They never swerve or stop,** not for you, and not for sirens. A deep horn sounds when you are 5 seconds from hitting one.
+- **Freight locks** take them from one level to another. See [below](#freight-locks).
+- **They never swerve, and stop only in a lock,** not for you, and not for sirens. A deep horn sounds when you are 5 seconds from hitting one.
 - **Hitting one is like hitting a building.** It does not notice.
 - **Delivery drones** stream off the depots to nearby windows and back, 12 around each one. They dodge you, and hitting one only scratches the cab.
 - **You see them coming.** Rows of slow red lights show through fog long before the shape does.
@@ -86,6 +88,18 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 - **A moving wall.** They block sight, searchlights and scanners, so putting one between you and the police is a real escape.
 - **Gaps between the cargo** are wide enough to fly through on some of them, for those who dare.
 - **In split screen** both players see the same giants.
+
+### Freight locks
+
+First draft. The developer's idea: giants are too big for a ramp, so they change level as ships do in a canal.
+
+- **Two locks** beside the ring road, south-west of Noodle Heights: Low Lock between the Shade and the Middles, and High Lock between the Middles and the Glassline.
+- **Two shafts each,** one for ships going up and one for ships going down, marked by tall frames of amber lights.
+- **A ship slows down, stops for 8 seconds, rises or sinks about 800 m in 75 seconds, waits 8 seconds more, and flies on.** A ring of green lights goes with it.
+- **Nothing shuts you in.** You can fly into the frame, beside or under the ship, and ride along. The usual rules for hiding under a giant count there too.
+- **Two ships share the loop,** one on the Steam Deck, and never two in one shaft.
+
+The numbers are `giants.locks` in `content/tuning.json`, and the places are on the [map](../world/city-map.md#freight-ways). Still to come: solid frames, a warning horn, and a real model.
 
 ## Lane markers
 
@@ -239,7 +253,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **How much traffic:** half of what the two-second gaps allow, up to the numbers in the [traffic table](#traffic). Drivers differ by up to 8% in speed.
 - **Which vehicles** fly in each layer is the `mix` block. The Highline cars fill the Halo and Glassline, and the buses, vans and refuse trucks the Middles and Shade. Other cabs are all Hackneys for now.
 - **Keeping right:** each way uses its own half of the lane, a quarter of the width from the middle.
-- **At a junction** every exit that has a [curve](#ramps) is as likely as another. In a dead end they turn back.
+- **At a junction** every exit that has a [curve](#ramps) and is not closed is as likely as another. In a dead end they turn back.
 - **Swerving** is only for something that moves. Traffic stops behind a cab that is parked in the lane.
 - **A turn** is a bend of 35 degrees or more. A climb or descent is said if the next line ends at least 3 floors higher or lower.
 - **Setting off backwards** counts as 20 extra seconds, so the GPS turns you round only if every other way is much longer.

@@ -100,6 +100,10 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Freight ways:** `bends` is a closed loop, flown in the order written, at `floor`. `ships` is how many giants share the loop, evenly spaced, and `order` is which ones, repeated until all are placed. Round each bend with the `turn_radius_m` in `tuning.json`. A giant's place depends only on the game clock, so every player sees the same one.
 
+**Freight locks:** `locks` lists where the ships of a way go straight up or down. Each stands on the straight after bend number `after_bend`, counted from 1, and leads `to_floor`. The last one must lead back to the way's own `floor`.
+
+**Road heights:** `rise_m` and `closed_turns` are written by `content/map/roads.py`. See [road heights at junctions](../world/city-map.md#road-heights-at-junctions).
+
 **Alleys:** `via` lists the bends between the two ends. `min_width_m` is the narrowest point, `type` is the kind of alley, `cycle_s` is how long a closing gap stays open and shut, and `dead_end` marks a way that stops. A point with `joins` is an opening partway along that lane. Openings are not junctions, so traffic and GPS ignore them.
 
 **Hidden things:** `set` names the set. Records have a `group`, boosters a `station`, and gaps a `gap` describing the challenge. A hiding place of kind `hauler` moves along its `line`.

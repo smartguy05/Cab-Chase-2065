@@ -44,7 +44,15 @@ struct FCabRouteLine
 	double HeightM = 0;
 	FCabPath Path;
 	FBox Around = FBox(ForceInit);
+	// Each way has its own height at each junction, so that roads never cross on the level. First forwards, then back; each at From, then at To
+	double Rises[2][2] = { { 0, 0 }, { 0, 0 } };
+	double HoldM = 0; // It keeps that height for so far from the junction,
+	double EaseM = 0; // and is back at its own height this far away
+	bool bShort = false; // Too short for that
 
+	// How much higher than the middle of the line one of its ways is there. AlongM is counted from From.
+	CABROUTES_API double RiseM(bool bForwards, double AlongM) const;
+	bool HasRise() const { return Rises[0][0] != 0 || Rises[0][1] != 0 || Rises[1][0] != 0 || Rises[1][1] != 0; }
 	int32 Other(int32 Point) const { return Point == From ? To : From; }
 };
 
@@ -65,7 +73,13 @@ struct FCabRampNumbers
 	double RadiusM = 0;  // As wide as this, where the buildings leave room
 	double LooseM = 0;   // It may always leave the lanes by this much
 	double SharpDeg = 0; // No ramp for a turn sharper than this
+	double HoldM = 0;    // See FCabRouteLine
+	double EaseM = 0;
+	double GentleM = 0;  // A slight bend begins this far before the corner, so that it can climb gently
 };
+
+// How high a ramp begins and ends over the middles of its two lines, if it cuts off so much of them.
+using FCabRampRise = TFunction<TPair<double, double>(double CutM)>;
 
 // A bend from one straight way into another: a part of a circle that touches both.
 struct CABROUTES_API FCabRamp
@@ -76,12 +90,14 @@ struct CABROUTES_API FCabRamp
 	double AngleRad = 0;
 	double RadiusM = 0;
 	double CutM = 0; // It begins this far before the corner, and ends as far after it
+	double RiseIn = 0;
+	double RiseOut = 0;
 
 	bool IsSet() const { return RadiusM > 0; }
 	double LengthM() const { return RadiusM * AngleRad; }
 	FVector At(double Share, FVector* OutWay = nullptr) const;
 	double Nearest(const FVector& Place, double& OutShare) const;
-	static FCabRamp Make(const FVector& Corner, const FVector& In, const FVector& Out, double MostCutM, const FCabRampNumbers& Numbers, const FCabAirTest& Clear);
+	static FCabRamp Make(const FVector& Corner, const FVector& In, const FVector& Out, double MostCutM, const FCabRampNumbers& Numbers, const FCabAirTest& Clear, const FCabRampRise& Rise = nullptr);
 };
 
 // A line, and which way along it.
@@ -111,14 +127,17 @@ public:
 	int32 Version() const { return Changes; }
 
 	// Only lines within WithinM are looked at. Not set if there is none.
-	FCabLaneSpot Nearest(const FVector& Place, TFunctionRef<bool(int32 Line)> Want, double WithinM = UE_DOUBLE_BIG_NUMBER) const;
-	FCabLaneSpot NearestOfficial(const FVector& Place, double WithinM = UE_DOUBLE_BIG_NUMBER) const;
+	FCabLaneSpot Nearest(const FVector& Place, TFunctionRef<bool(int32 Line)> Want, double WithinM = UE_DOUBLE_BIG_NUMBER, bool bFlat = false) const;
+	// From the way on that side of the line, at its own height. Or with bFlat, from the middle of the line.
+	FCabLaneSpot NearestOfficial(const FVector& Place, double WithinM = UE_DOUBLE_BIG_NUMBER, bool bFlat = false) const;
 	const FCabRampNumbers& RampTuning() const { return RampNumbers; }
 	// Lets the ramps look at the buildings. Without it they stay about inside the lanes.
 	void SetAir(FCabAirTest Clear) { Air = MoveTemp(Clear); Ramps.Reset(); }
 	// From the end of one line into another. Not set if they go straight on, or if the turn is too sharp.
 	const FCabRamp& Ramp(const FCabLaneWay& A, const FCabLaneWay& B) const;
 	double BendDeg(const FCabLaneWay& A, const FCabLaneWay& B) const;
+	// Too sharp for a ramp, or closed to traffic because it would meet others there. Only for whoever has no other way.
+	bool IsHard(const FCabLaneWay& A, const FCabLaneWay& B) const;
 	// How far away the nearest official ramp is, of the junctions within WithinM.
 	double NearestRamp(const FVector& Place, double WithinM, FVector* OutWay = nullptr) const;
 	// Halo, glassline, middles, shade or sump.
@@ -132,6 +151,7 @@ private:
 	int32 Changes = 0;
 	FCabRampNumbers RampNumbers;
 	FCabAirTest Air;
+	TSet<int64> Closed; // Turns from one way into another
 	mutable TMap<int64, FCabRamp> Ramps; // Worked out when somebody asks
 };
 
@@ -149,6 +169,7 @@ struct FCabRouteLeg
 	bool bForwards = true; // From its first point to its second
 	double FromM = 0;      // Along the whole route
 	double ToM = 0;
+	double StartM = 0;     // Where on the line it begins, counted the way it is flown
 };
 
 struct FCabRoute

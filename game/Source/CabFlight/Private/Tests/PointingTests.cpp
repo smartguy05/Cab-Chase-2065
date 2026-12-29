@@ -128,7 +128,7 @@ bool FCabPointDiveTest::RunTest(const FString&)
 		{
 			FCabFlightInput In;
 			In.Accelerate = 1;
-			In.bBoost = bBoost && T == 0;
+			In.bBoost = bBoost;
 			F.Mouse.Fly(In, false, false, F.Cab->State, F.N, F.P);
 			F.Cab->Moved(F.Cab->State.Place + F.Cab->Step(In));
 		}

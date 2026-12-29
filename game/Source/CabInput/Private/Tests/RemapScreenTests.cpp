@@ -245,7 +245,7 @@ bool FCabInputScreenRowsTest::RunTest(const FString&)
 			if (Row.Kind == ECabRemapRow::Button) { TestEqual(Row.Name, Row.Value, Controls.ButtonName(Controls.DefaultButton(Device, Row.Slot))); }
 		}
 		for (const FCabSlot& Slot : Controls.Slots()) { TestEqual(SlotText(Slot) + TEXT(" can be changed if it has a button"), FindRow(Screen, ECabRemapRow::Button, Slot) != INDEX_NONE, Controls.Slots(Device).Contains(Slot)); }
-		TestEqual(TEXT("Every hold can be a toggle"), Toggles, Device == ECabDevice::Gamepad ? 5 : 6);
+		TestEqual(TEXT("Every hold can be a toggle"), Toggles, Device == ECabDevice::Gamepad ? 6 : 7);
 		TestTrue(TEXT("Climbing can be inverted, reset and back are there"), FindRow(Screen, ECabRemapRow::Invert) != INDEX_NONE
 			&& FindRow(Screen, ECabRemapRow::Reset) != INDEX_NONE && FindRow(Screen, ECabRemapRow::Back) != INDEX_NONE);
 		TestEqual(TEXT("The dead zone is only for sticks"), FindRow(Screen, ECabRemapRow::DeadZone) != INDEX_NONE, Device == ECabDevice::Gamepad);

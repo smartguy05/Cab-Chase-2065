@@ -21,6 +21,33 @@ def position(p):
     return p['x'], p['y'], p['floor']*FLOOR
 
 
+def lifted(e, path):
+    """The air that each way of a lane needs where it flies higher or lower than the lane itself, near a junction."""
+    r,out = read('tuning.json')['ramps'],[]
+    if len(path) != 2 or not any(v for way in e.get('rise_m',{}).values() for v in way):
+        return out
+    a,b = path
+    length = math.dist(a,b)
+    hold,ease = min(r['rise_hold_m'],.3*length),r['rise_ease_m']
+    short = length < 2*ease
+    def smooth(m, m0, m1):
+        u = max(0,min(1,(m-m0)/(m1-m0)))
+        return u*u*(3-2*u)
+    for name in ('with','against'):
+        ends = e['rise_m'][name]
+        for near,(m0,m1) in zip(ends,((0,length),(0,0)) if short else ((0,ease),(length-ease,length))):
+            if m1 == m0 or not (near or short):
+                continue
+            def place(m):
+                rise = (ends[0]+(ends[1]-ends[0])*smooth(m,hold,length-hold) if short
+                        else ends[0]*(1-smooth(m,hold,ease))+ends[1]*(1-smooth(length-m,hold,ease)))
+                return tuple(a[i]+(b[i]-a[i])*m/length+(0 if i<2 else rise) for i in range(3))
+            steps = [m0+(m1-m0)*k/8 for k in range(9)]
+            out.append(dict(e,id=f"{e['id']}:{name}:{'from' if m0==0 else 'to'}",kind='air',path=list(map(place,steps)),
+                            joins=[]))
+    return out
+
+
 def load():
     districts = read('map/districts.json')['districts']
     net = read('map/routes.json')
@@ -32,6 +59,7 @@ def load():
         openings.sort(key=lambda p: math.dist(position(p),position(a)))
         path = [a, *e.get('via', []), b]
         routes.append(dict(e, path=list(map(position,path)), joins=openings))
+        routes += lifted(e, routes[-1]['path'])
     tuning = read('tuning.json')
     for way in read('map/freight_ways.json')['ways']:
         path = [(v['x'],v['y'],way['floor']*FLOOR) for v in way['bends']]

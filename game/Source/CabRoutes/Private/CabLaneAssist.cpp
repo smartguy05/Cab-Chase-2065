@@ -4,6 +4,23 @@
 
 double CabLane::AsideM(const FCabRouteLine& Line) { return Line.bOneWay ? 0 : Line.WidthM / 4; }
 
+FVector CabLane::Spot(const FCabRouteLine& Line, bool bForwards, double AlongM, FVector* OutWay)
+{
+	const double On = bForwards ? AlongM : Line.Path.LengthM() - AlongM;
+	FVector Way;
+	FVector Place = Line.Path.At(On, &Way);
+	if (!bForwards) { Way = -Way; }
+	Place += Right(Way) * AsideM(Line);
+	if (Line.HasRise())
+	{
+		const double Rise = Line.RiseM(bForwards, On);
+		Place.Z += Rise;
+		Way = (Way + FVector(0, 0, Line.RiseM(bForwards, On + (bForwards ? 1 : -1)) - Rise)).GetSafeNormal();
+	}
+	if (OutWay) { *OutWay = Way; }
+	return Place;
+}
+
 FVector CabLane::Right(const FVector& Way) { return FVector(Way.Y, -Way.X, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector(0, -1, 0)); }
 
 bool FCabLaneAssistNumbers::Read(const FCabContent& Content, FCabLaneAssistNumbers& Out, FString& OutProblem)
@@ -82,7 +99,7 @@ FCabLaneWay FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCab
 		const double Angle = CabFlight::TurnBetween(Cab.Travel, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)));
 		// Straight on, unless the GPS or the player wants another way. A push to the right is a smaller heading
 		double Score = FMath::Abs(Angle + Steer * 90);
-		if (Network.BendDeg({ Line, bForwards }, { One, bAlong }) > Network.RampTuning().SharpDeg) { Score += 360; } // Only if there is nothing else
+		if (Network.IsHard({ Line, bForwards }, { One, bAlong })) { Score += 360; } // Only if there is nothing else
 		if (Route && FMath::Abs(Steer) < 0.2)
 		{
 			for (int32 i = 1; i < Route->Legs.Num(); ++i)
@@ -125,7 +142,7 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 		FVector Middle = Network.Lines()[Spot.Line].Path.At(Spot.AlongM);
 		const double Side = FVector::DotProduct(Cab.Place - Middle, CabLane::Right(Mine));
 		if (!Network.Lines()[Spot.Line].bOneWay && Side < -1) { return; }
-		if (Setting == ECabAssist::Light && (FMath::Abs(Side - CabLane::AsideM(Network.Lines()[Spot.Line])) > 1.5 || FMath::Abs(Cab.Place.Z - Middle.Z) > 1.5)) { return; }
+		if (Setting == ECabAssist::Light && (FMath::Abs(Side - CabLane::AsideM(Network.Lines()[Spot.Line])) > 1.5 || FMath::Abs(Cab.Place.Z - Middle.Z - Network.Lines()[Spot.Line].RiseM(bWith, Spot.AlongM)) > 1.5)) { return; }
 		Line = Spot.Line;
 		bForwards = bWith;
 		Last = Next = FCabLaneWay();

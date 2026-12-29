@@ -175,6 +175,8 @@ bool FCabMannersTest::RunTest(const FString&)
 	const FCabRouteLine& Line = S.Network.Lines()[S.Network.FindLine(TEXT("MID_NH_L005"))];
 	FVector Way;
 	const FVector Middle = Line.Path.At(100, &Way), Right = CabLane::Right(Way);
+	// Each side of the road has its own height there
+	const FVector Mine = Middle + Right * 4 + FVector(0, 0, Line.RiseM(true, 100)), Theirs = Middle - Right * 4 + FVector(0, 0, Line.RiseM(false, 100));
 	auto After = [&](const FVector& Place, const FVector& Velocity, double Seconds)
 	{
 		FCabLaneManners One;
@@ -182,14 +184,14 @@ bool FCabMannersTest::RunTest(const FString&)
 		return One;
 	};
 	const FVector Lawful = Way * Line.SpeedMs;
-	TestFalse("At the limit", After(Middle + Right * 4, Lawful, 3).bSpeeding);
-	TestTrue("Half as fast again", After(Middle + Right * 4, Lawful * 1.5, 1).bSpeeding);
-	TestFalse("Fast, but only across the lane", After(Middle, Right * Line.SpeedMs * 1.5, 1).bSpeeding);
-	TestFalse("On the right side", After(Middle + Right * 4, Lawful, 3).bAgainst);
-	TestTrue("On the wrong side", After(Middle - Right * 4, Lawful, 3).bAgainst);
-	TestFalse("Overtaking for a second", After(Middle - Right * 4, Lawful, 1).bAgainst);
+	TestFalse("At the limit", After(Mine, Lawful, 3).bSpeeding);
+	TestTrue("Half as fast again", After(Mine, Lawful * 1.5, 1).bSpeeding);
+	TestFalse("Fast, but only across the lane", After(Mine, Right * Line.SpeedMs * 1.5, 1).bSpeeding);
+	TestFalse("On the right side", After(Mine, Lawful, 3).bAgainst);
+	TestTrue("On the wrong side", After(Theirs, Lawful, 3).bAgainst);
+	TestFalse("Overtaking for a second", After(Theirs, Lawful, 1).bAgainst);
 	FCabLaneManners One;
-	One.Step(S.Network, N, Middle, Lawful, 0.1);
+	One.Step(S.Network, N, Mine, Lawful, 0.1);
 	int32 Left = 0;
 	for (int32 i = 0; i < 50; ++i) { One.Step(S.Network, N, Middle + FVector(0, 0, 70), Lawful, 0.1); Left += One.bLeft; }
 	TestEqual("Leaving is one offence", Left, 1);

@@ -88,18 +88,28 @@ double FCabPath::Nearest(const FVector& Place, double& OutAlongM, double FromM, 
 	return Best;
 }
 
+double FCabRouteLine::RiseM(bool bForwards, double AlongM) const
+{
+	const double* Ends = Rises[bForwards ? 0 : 1];
+	// A short one goes from one height straight to the other
+	if (bShort) { return FMath::Lerp(Ends[0], Ends[1], FMath::SmoothStep(HoldM, Path.LengthM() - HoldM, AlongM)); }
+	auto Share = [this](double FromEndM) { return EaseM > HoldM ? 1 - FMath::SmoothStep(HoldM, EaseM, FromEndM) : 0; };
+	return Ends[0] * Share(FMath::Max(0.0, AlongM)) + Ends[1] * Share(FMath::Max(0.0, Path.LengthM() - AlongM));
+}
+
 // ---- The network
 
 bool FCabRouteNetwork::Read(const FCabContent& Content, FCabRouteNetwork& Out, FString& OutProblem)
 {
 	FCabRouteNetwork Made;
-	const TOptional<double> Radius = Content.Tuning(TEXT("ramps.radius_m")), Loose = Content.Tuning(TEXT("ramps.loose_m")), Sharp = Content.Tuning(TEXT("ramps.sharp_deg"));
-	if (!Radius || !Loose || !Sharp)
+	const TOptional<double> Radius = Content.Tuning(TEXT("ramps.radius_m")), Loose = Content.Tuning(TEXT("ramps.loose_m")), Sharp = Content.Tuning(TEXT("ramps.sharp_deg")),
+		Hold = Content.Tuning(TEXT("ramps.rise_hold_m")), Ease = Content.Tuning(TEXT("ramps.rise_ease_m")), Gentle = Content.Tuning(TEXT("ramps.gentle_m"));
+	if (!Radius || !Loose || !Sharp || !Hold || !Ease || !Gentle)
 	{
 		OutProblem = TEXT("The numbers of the ramps are missing.");
 		return false;
 	}
-	Made.RampNumbers = { *Radius, *Loose, *Sharp };
+	Made.RampNumbers = { *Radius, *Loose, *Sharp, *Hold, *Ease, *Gentle };
 	TMap<FString, int32> ById;
 	for (const FCabItem* Item : Content.All(TEXT("map/routes/points")))
 	{
@@ -160,10 +170,38 @@ bool FCabRouteNetwork::Read(const FCabContent& Content, FCabRouteNetwork& Out, F
 			return false;
 		}
 		Line.Around = FBox(Line.Path.Places);
+		Line.HoldM = FMath::Min(*Hold, Line.Path.LengthM() * 0.3);
+		Line.EaseM = *Ease;
+		Line.bShort = Line.Path.LengthM() < *Ease * 2;
+		const TSharedPtr<FJsonObject>* Rise = nullptr;
+		if (Item->Fields->TryGetObjectField(TEXT("rise_m"), Rise))
+		{
+			for (int32 Back = 0; Back < 2; ++Back)
+			{
+				const TArray<TSharedPtr<FJsonValue>>* Ends = nullptr;
+				if (!(*Rise)->TryGetArrayField(Back ? TEXT("against") : TEXT("with"), Ends) || Ends->Num() != 2 || !(*Ends)[0]->TryGetNumber(Line.Rises[Back][0]) || !(*Ends)[1]->TryGetNumber(Line.Rises[Back][1]))
+				{
+					OutProblem = FString::Printf(TEXT("rise_m of the route line %s needs with and against, two numbers each."), *Item->Id);
+					return false;
+				}
+			}
+			Line.Around = Line.Around.ExpandBy(FVector(0, 0, FMath::Max(FMath::Max(FMath::Abs(Line.Rises[0][0]), FMath::Abs(Line.Rises[0][1])), FMath::Max(FMath::Abs(Line.Rises[1][0]), FMath::Abs(Line.Rises[1][1])))));
+		}
 		const int32 Index = Made.LineList.Add(Line);
 		Made.Open.Add(bOpen);
 		Made.PointList[*From].Lines.Add(Index);
 		Made.PointList[*To].Lines.Add(Index);
+	}
+	for (const FCabItem* Item : Content.All(TEXT("map/routes/closed_turns")))
+	{
+		const int32* At = ById.Find(Item->Text(TEXT("at")));
+		const int32 A = Made.FindLine(Item->Text(TEXT("from"))), B = Made.FindLine(Item->Text(TEXT("to")));
+		if (!At || A == INDEX_NONE || B == INDEX_NONE)
+		{
+			OutProblem = TEXT("A closed turn of the map has an unknown point or line.");
+			return false;
+		}
+		Made.Closed.Add(CabLane::TurnKey({ A, Made.LineList[A].To == *At }, { B, Made.LineList[B].From == *At }));
 	}
 	for (const FCabItem* Layer : Content.All(TEXT("map/districts/layers")))
 	{
@@ -186,7 +224,7 @@ bool FCabRouteNetwork::Read(const FCabContent& Content, FCabRouteNetwork& Out, F
 int32 FCabRouteNetwork::FindPoint(FStringView Id) const { return PointList.IndexOfByPredicate([Id](const FCabRoutePoint& One) { return Id.Equals(One.Id, ESearchCase::CaseSensitive); }); }
 int32 FCabRouteNetwork::FindLine(FStringView Id) const { return LineList.IndexOfByPredicate([Id](const FCabRouteLine& One) { return Id.Equals(One.Id, ESearchCase::CaseSensitive); }); }
 
-FCabLaneSpot FCabRouteNetwork::Nearest(const FVector& Place, TFunctionRef<bool(int32)> Want, double WithinM) const
+FCabLaneSpot FCabRouteNetwork::Nearest(const FVector& Place, TFunctionRef<bool(int32)> Want, double WithinM, bool bFlat) const
 {
 	FCabLaneSpot Best;
 	Best.AwayM = WithinM;
@@ -194,15 +232,22 @@ FCabLaneSpot FCabRouteNetwork::Nearest(const FVector& Place, TFunctionRef<bool(i
 	{
 		if (LineList[i].Around.ComputeSquaredDistanceToPoint(Place) > FMath::Square(FMath::Min(Best.AwayM, 1e9)) || !Want(i)) { continue; }
 		double Along = 0;
-		const double Away = LineList[i].Path.Nearest(Place, Along);
+		double Away = LineList[i].Path.Nearest(Place, Along);
+		if (!bFlat && LineList[i].HasRise())
+		{
+			// As far as from the way on this side, wherever that is
+			FVector Way;
+			const FVector Middle = LineList[i].Path.At(Along, &Way);
+			Away = FVector::Dist(Place, Middle + FVector(0, 0, LineList[i].RiseM(LineList[i].bOneWay || FVector::DotProduct(Place - Middle, CabLane::Right(Way)) >= 0, Along)));
+		}
 		if (Away <= Best.AwayM) { Best = { i, Along, Away }; }
 	}
 	return Best;
 }
 
-FCabLaneSpot FCabRouteNetwork::NearestOfficial(const FVector& Place, double WithinM) const
+FCabLaneSpot FCabRouteNetwork::NearestOfficial(const FVector& Place, double WithinM, bool bFlat) const
 {
-	return Nearest(Place, [this](int32 Line) { return LineList[Line].bOfficial && Open[Line]; }, WithinM);
+	return Nearest(Place, [this](int32 Line) { return LineList[Line].bOfficial && Open[Line]; }, WithinM, bFlat);
 }
 
 FString FCabRouteNetwork::LayerAt(double HeightM) const
@@ -333,13 +378,13 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 		for (const FVector& One : Air) { Go(One, OffLaneMs); }
 		if (Out.IsSet() && Out.Path.LengthM() < StraightWithinM * 2)
 		{
-			CabLane::Round(Out, Network.RampTuning(), Clear);
+			CabLane::Round(Out, Network, Clear);
 			return Out;
 		}
 		Out = FCabRoute();
 		Seconds = 0;
 	}
-	const FCabLaneSpot Start = Network.NearestOfficial(From), End = Network.NearestOfficial(To);
+	const FCabLaneSpot Start = Network.NearestOfficial(From, UE_DOUBLE_BIG_NUMBER, true), End = Network.NearestOfficial(To, UE_DOUBLE_BIG_NUMBER, true);
 	if (!Start.IsSet() || !End.IsSet()) { return Out; }
 	const TArray<FCabRouteLine>& Lines = Network.Lines();
 
@@ -430,8 +475,10 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 			if (Next == Now.Value / 2) { continue; }
 			const int32 State = Next * 2 + (Onto.From == Point ? 0 : 1);
 			if (!Allowed(State)) { continue; }
-			const bool bSharp = Network.BendDeg({ Now.Value / 2, Now.Value % 2 == 0 }, { Next, State % 2 == 0 }) > Network.RampTuning().SharpDeg;
-			const double Turn = bSharp ? SharpCostS : FMath::Abs(Bend(WayOut(Now.Value), WayInto(State))) >= TurnFromDeg ? TurnCostS : 0;
+			const FCabLaneWay Mine{ Now.Value / 2, Now.Value % 2 == 0 }, Its{ Next, State % 2 == 0 };
+			// A turn that is closed to traffic has a curve all the same, but others are better
+			const bool bSharp = Network.BendDeg(Mine, Its) > Network.RampTuning().SharpDeg, bClosed = !bSharp && Network.IsHard(Mine, Its);
+			const double Turn = bSharp ? SharpCostS : bClosed ? TurnCostS * 2 : FMath::Abs(Bend(WayOut(Now.Value), WayInto(State))) >= TurnFromDeg ? TurnCostS : 0;
 			const double Base = Here.Seconds + Turn;
 			if (Next == End.Line)
 			{
@@ -498,11 +545,11 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 			if (Along[k] > FMath::Min(A, B) && Along[k] < FMath::Max(A, B)) { Go(Line.Path.Places[k], Line.SpeedMs); }
 		}
 		Go(Final, Line.SpeedMs);
-		Out.Legs.Add({ States[i] / 2, !bBack, LegFrom, Out.Path.LengthM() });
+		Out.Legs.Add({ States[i] / 2, !bBack, LegFrom, Out.Path.LengthM(), bBack ? Line.Path.LengthM() - A : A });
 	}
 	// From the lane to the place itself. If nothing leads there, the route ends at the lane
 	if (Clear) { for (const FVector& One : CabFindAirWay(Lines[End.Line].Path.At(End.AlongM), To, Clear)) { Go(One, OffLaneMs); } }
 	else { Go(To, Lines[End.Line].SpeedMs); }
-	CabLane::Round(Out, Network.RampTuning(), Clear);
+	CabLane::Round(Out, Network, Clear);
 	return Out;
 }

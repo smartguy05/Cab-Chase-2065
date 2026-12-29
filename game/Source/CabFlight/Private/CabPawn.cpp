@@ -412,7 +412,7 @@ FCabFlightInput ACabPawn::ReadInput()
 	{
 		if (Event.bStarted && Event.Action == "boost") { bBoostWaiting = true; }
 	}
-	In.bBoost = bBoostWaiting;
+	In.bBoost = bBoostWaiting || Cab->Get("boost").bActive; // Even a tap between two frames counts
 	return In;
 }
 
@@ -486,7 +486,6 @@ void ACabPawn::Tick(float DeltaSeconds)
 				const double Off = CabFlight::TurnBetween(Model->State.Nose, Pointer.Heading);
 				FlyOneStep(Held);
 				Pointer.Heading = FMath::UnwindDegrees(Model->State.Nose + Off);
-				Now.bBoost = bBoostWaiting = false;
 				continue;
 			}
 		}
@@ -495,13 +494,11 @@ void ACabPawn::Tick(float DeltaSeconds)
 			FCabFlightInput Held = Now;
 			Assist(Model->State, Model->Numbers(), Held, nullptr, true);
 			FlyOneStep(Held);
-			Now.bBoost = bBoostWaiting = false;
 			continue;
 		}
 		FlyOneStep(Now);
-		// A press is used by one step only
-		Now.bBoost = bBoostWaiting = false;
 	}
+	if (Steps > 0) { bBoostWaiting = false; }
 	CheckTuck();
 	if (In.bDark) { CheckLedge(); }
 	ShowDamage(DeltaSeconds);

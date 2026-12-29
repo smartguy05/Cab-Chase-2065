@@ -203,8 +203,10 @@ FVector FCabFlightModel::Step(const FCabFlightInput& In)
 	bWasDark = In.bDark;
 	if (State.bPerched && !In.bDark) { State.bPerched = false; }
 
-	// Boost: a press starts it if there is enough, and it runs until the meter is empty
-	if (In.bBoost && !State.bBoosting && !In.bDark && State.BoostLeftS >= Tuned.BoostMinSeconds) { State.bBoosting = true; }
+	// Boost: it burns while the button is held, and what is left stays in the meter. An empty one needs a new press
+	if (In.bBoost && !State.bBoostHeld && !In.bDark && State.BoostLeftS >= Tuned.BoostMinSeconds) { State.bBoosting = true; }
+	if (!In.bBoost) { State.bBoosting = false; }
+	State.bBoostHeld = In.bBoost;
 	if (State.bBoosting)
 	{
 		State.BoostLeftS -= Dt;
