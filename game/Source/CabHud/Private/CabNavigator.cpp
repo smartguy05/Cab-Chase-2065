@@ -29,8 +29,7 @@ namespace
 	constexpr double TourRestS = 5;
 	constexpr int32 TourRemembers = 6;
 	constexpr double BehindCostsM = 800; // A stop straight behind counts as this much too far
-	constexpr double LeadFromM = 12;     // Further than this from the route, a line leads there
-	constexpr double LeadAheadM = 40;
+	constexpr double BeamPerM = 1 / 150.0; // Thicker from far away, so that it can still be seen
 }
 
 UCabNavigator::UCabNavigator()
@@ -42,6 +41,20 @@ UCabNavigator::UCabNavigator()
 UCabNavigator* UCabNavigator::Of(const APawn* Pawn) { return Pawn ? Pawn->FindComponentByClass<UCabNavigator>() : nullptr; }
 const UCabCity* UCabNavigator::City() const { return UCabCity::Of(this); }
 const ACabPawn* UCabNavigator::Cab() const { return Cast<ACabPawn>(GetOwner()); }
+
+FCabAirTest UCabNavigator::ClearAir(const AActor* Who, double ClearM)
+{
+	return [Weak = TWeakObjectPtr<const AActor>(Who), ClearM](const FVector& From, const FVector& To)
+	{
+		const UWorld* World = Weak.IsValid() ? Weak->GetWorld() : nullptr;
+		if (!World) { return true; }
+		// Buildings only. Whatever moves will be somewhere else by then
+		const FCollisionShape Ball = FCollisionShape::MakeSphere(ClearM * CabUnits::CmPerM);
+		const FCollisionQueryParams Params(SCENE_QUERY_STAT(CabAirWay), false, Weak.Get());
+		return From.Equals(To) ? !World->OverlapAnyTestByObjectType(CabUnits::ToUnreal(From), FQuat::Identity, ECC_WorldStatic, Ball, Params)
+			: !World->SweepTestByObjectType(CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), FQuat::Identity, ECC_WorldStatic, Ball, Params);
+	};
+}
 
 void UCabNavigator::BeginPlay()
 {
@@ -57,6 +70,8 @@ void UCabNavigator::BeginPlay()
 		return;
 	}
 	Way = MakeUnique<FCabGuide>(Finder, Numbers);
+	const double ClearM = Content->Tuning(TEXT("gps.clear_m")).Get(0);
+	Way->Clear = ClearAir(GetOwner(), ClearM);
 	Lane = MakeUnique<FCabLaneAssist>(Assist);
 	WarnAheadS = Content->Tuning(TEXT("flight.assists.collision_warning_s")).Get(0);
 	GlideDeg = Content->Tuning(TEXT("flight.assists.wall_glide_deg")).Get(0);
@@ -114,6 +129,9 @@ bool UCabNavigator::GoTo(const FString& PlaceId)
 	bThere = false;
 	bOff = false;
 	NextStopS = 0;
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	Words = Content->Fill(Content->Text(TEXT("flight.gps_to")).Get(FString()), { { TEXT("place"), Way->TargetName() } });
+	WordsS = SubtitleS;
 	UE_LOG(LogCabHud, Log, TEXT("GPS: to %s"), *PlaceId);
 	return true;
 }
@@ -209,19 +227,9 @@ void UCabNavigator::DrawRibbon()
 				Piece(Middle + CabLane::Right(Along) * 3 - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * 0.6, 0.8, 0.08));
 			}
 		}
-		if (Route.IsSet() && Way->State() == ECabGuideState::OnRoute)
-		{
-			// From the cab to the route, when it is not on it
-			const FVector From = Cab()->Flight()->State.Place - FVector(0, 0, 2.2), To = Route.Path.At(Way->AlongM() + LeadAheadM) - FVector(0, 0, 2.2);
-			double Along = 0;
-			const double Far = FVector::Dist(From, To);
-			if (Route.Path.Nearest(Cab()->Flight()->State.Place, Along) > LeadFromM && Far < RibbonToM)
-			{
-				for (double At = RibbonEveryM; At < Far; At += RibbonEveryM) { Piece(FMath::Lerp(From, To, At / Far), (To - From) / Far, FVector(RibbonEveryM * 0.3, 0.8, 0.08)); }
-			}
-		}
 		// A beam marks the place itself from far away
-		Piece(Way->TargetPlace(), FVector::UpVector, FVector(BeamM, 0.8, 0.8));
+		const double Thick = FMath::Max(0.8, FVector::Dist(Way->TargetPlace(), Cab()->Flight()->State.Place) * BeamPerM);
+		Piece(Way->TargetPlace(), FVector::UpVector, FVector(BeamM, Thick, Thick));
 	}
 	const int32 Have = Ribbon->GetInstanceCount();
 	if (Have != Pieces.Num())

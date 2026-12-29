@@ -39,6 +39,8 @@ class CABROUTES_API FCabGuide
 public:
 	FCabGuide(const FCabRouteFinder& InFinder, const FCabGuideNumbers& InNumbers) : Finder(InFinder), Numbers(InNumbers) {}
 
+	FCabAirTest Clear; // Set by whoever knows the buildings
+
 	void GoTo(const FVector& Place, const FString& InName);
 	void Stop();
 
@@ -76,5 +78,6 @@ private:
 	bool bArriving = false;
 	bool bArrived = false;
 
+	bool IsOnLanes() const { return Way.Legs.Num() && Along >= Way.Legs[0].FromM && Along <= Way.Legs.Last().ToM; }
 	void Plan(const FCabRouteNetwork& Network, const FVector& Place, double Heading);
 };

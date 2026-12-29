@@ -194,6 +194,9 @@ bool FCabRouteFinder::Read(const FCabContent& Content, FCabRouteFinder& Out, FSt
 	T.TurnCostS = G(TEXT("turn_cost_s"));
 	T.UTurnCostS = G(TEXT("u_turn_cost_s"));
 	T.TurnFromDeg = G(TEXT("turn_from_deg"));
+	T.JoinWithinM = G(TEXT("join_within_m"));
+	T.OffLaneMs = FMath::Max(1.0, G(TEXT("off_lane_kmh")) / 3.6);
+	T.StraightWithinM = G(TEXT("straight_within_m"));
 	T.ClimbFromM = G(TEXT("climb_from_floors")) * CabUnits::FloorM;
 	if (!Missing.IsEmpty())
 	{
@@ -204,9 +207,93 @@ bool FCabRouteFinder::Read(const FCabContent& Content, FCabRouteFinder& Out, FSt
 	return true;
 }
 
-FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& From, TOptional<double> Heading, const FVector& To) const
+TArray<FVector> CabFindAirWay(const FVector& From, const FVector& To, const FCabAirTest& Clear)
+{
+	if (!Clear || Clear(From, To)) { return { From, To }; }
+	constexpr double CellM = 12, CloseM = 18, UpCosts = 1.5; // Streets first, then up or down
+	constexpr int32 MostSteps = 2500;
+	struct FNode { double Cost = UE_DOUBLE_BIG_NUMBER; FIntVector Before; bool bDone = false; };
+	TMap<FIntVector, FNode> Nodes;
+	TMap<FIntVector, bool> Free;
+	auto At = [&From](const FIntVector& C) { return From + FVector(C.X, C.Y, C.Z) * CellM; };
+	auto IsFree = [&](const FIntVector& C)
+	{
+		if (const bool* Known = Free.Find(C)) { return *Known; }
+		return Free.Add(C, C == FIntVector::ZeroValue || Clear(At(C), At(C)));
+	};
+	using FEntry = TPair<double, FIntVector>;
+	auto Sooner = [](const FEntry& A, const FEntry& B) { return A.Key < B.Key; };
+	TArray<FEntry> Open;
+	Nodes.Add(FIntVector::ZeroValue).Cost = 0;
+	Open.HeapPush({ 0, FIntVector::ZeroValue }, Sooner);
+	TOptional<FIntVector> End;
+	for (int32 Step = 0; Step < MostSteps && Open.Num() && !End; ++Step)
+	{
+		FEntry Now;
+		Open.HeapPop(Now, Sooner);
+		FNode& Here = Nodes[Now.Value];
+		if (Here.bDone) { continue; }
+		Here.bDone = true;
+		const double Cost = Here.Cost;
+		// Places to stop are on ledges, where nothing is quite clear, so the last few metres are not tested
+		if (FVector::Dist(At(Now.Value), To) <= CloseM) { End = Now.Value; break; }
+		for (int32 X = -1; X <= 1; ++X)
+		{
+			for (int32 Y = -1; Y <= 1; ++Y)
+			{
+				for (int32 Z = -1; Z <= 1; ++Z)
+				{
+					const FIntVector Next = Now.Value + FIntVector(X, Y, Z);
+					if ((!X && !Y && !Z) || !IsFree(Next)) { continue; }
+					const double Whole = Cost + FVector(X, Y, Z * UpCosts).Size() * CellM;
+					FNode& There = Nodes.FindOrAdd(Next);
+					if (There.bDone || Whole >= There.Cost || !Clear(At(Now.Value), At(Next))) { continue; }
+					There.Cost = Whole;
+					There.Before = Now.Value;
+					Open.HeapPush({ Whole + FVector::Dist(At(Next), To) * 1.3, Next }, Sooner);
+				}
+			}
+		}
+	}
+	if (!End) { return {}; }
+	TArray<FVector> Steps = { To };
+	for (FIntVector C = *End; C != FIntVector::ZeroValue; C = Nodes[C].Before) { Steps.Add(At(C)); }
+	Steps.Add(From);
+	Algo::Reverse(Steps);
+	// Leave out every corner that is not needed
+	TArray<FVector> Out = { Steps[0] };
+	for (int32 i = 0; i < Steps.Num() - 1;)
+	{
+		int32 Next = Steps.Num() - 1;
+		while (Next > i + 1 && !Clear(Steps[i], Steps[Next])) { --Next; }
+		Out.Add(Steps[Next]);
+		i = Next;
+	}
+	return Out;
+}
+
+FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& From, TOptional<double> Heading, const FVector& To, const FCabAirTest& Clear) const
 {
 	FCabRoute Out;
+	double Seconds = 0;
+	auto Go = [&](const FVector& Place, double SpeedMs)
+	{
+		const double Before = Out.Path.LengthM();
+		const int32 Count = Out.Path.Places.Num();
+		Out.Path.Add(Place);
+		if (Out.Path.Places.Num() == Count) { return; }
+		Seconds += SpeedMs > 0 ? (Out.Path.LengthM() - Before) / SpeedMs : 0;
+		Out.SecondsAt.Add(Seconds);
+	};
+	// Close by, a lane would only be a detour
+	if (Clear && FVector::Dist(From, To) < StraightWithinM)
+	{
+		const TArray<FVector> Air = CabFindAirWay(From, To, Clear);
+		for (const FVector& One : Air) { Go(One, OffLaneMs); }
+		if (Out.IsSet() && Out.Path.LengthM() < StraightWithinM * 2) { return Out; }
+		Out = FCabRoute();
+		Seconds = 0;
+	}
 	const FCabLaneSpot Start = Network.NearestOfficial(From), End = Network.NearestOfficial(To);
 	if (!Start.IsSet() || !End.IsSet()) { return Out; }
 	const TArray<FCabRouteLine>& Lines = Network.Lines();
@@ -223,35 +310,65 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 	using FEntry = TPair<double, int32>;
 	auto Sooner = [](const FEntry& A, const FEntry& B) { return A.Key < B.Key; };
 	TArray<FEntry> Open;
-	const double StartLength = Lines[Start.Line].Path.LengthM();
 	// Seconds are counted to the end of the line, so the first line costs only its rest
-	double FirstCost[2];
-	for (int32 Back = 0; Back < 2; ++Back)
-	{
-		const int32 State = Start.Line * 2 + Back;
-		FVector Way;
-		Lines[Start.Line].Path.At(Start.AlongM, &Way);
-		const double Facing = Heading ? FMath::Abs(CabFlight::TurnBetween(*Heading, HeadingOf(Back ? -Way : Way))) : 0;
-		FirstCost[Back] = Facing > 90 ? UTurnCostS : 0;
-		if (!Allowed(State)) { continue; }
-		Best[State].Seconds = FirstCost[Back] + (Back ? Start.AlongM : StartLength - Start.AlongM) / Lines[Start.Line].SpeedMs;
-		Open.HeapPush({ Best[State].Seconds, State }, Sooner);
-	}
-
-	// Straight there, if both are on the same line
 	double Quickest = UE_DOUBLE_BIG_NUMBER;
-	int32 Last = INDEX_NONE;
-	bool bDirect = false;
-	if (Start.Line == End.Line)
+	int32 Last = INDEX_NONE, LastBefore = INDEX_NONE;
+	double LastJoinM = 0;
+	TMap<int32, double> JoinM; // Where each first line is joined
+	auto StartOn = [&](const FCabLaneSpot& Spot)
 	{
-		const int32 State = Start.Line * 2 + (End.AlongM < Start.AlongM ? 1 : 0);
-		if (Allowed(State))
+		const FCabRouteLine& Line = Lines[Spot.Line];
+		const double Length = Line.Path.LengthM();
+		for (int32 Back = 0; Back < 2; ++Back)
 		{
-			Quickest = FirstCost[State % 2] + FMath::Abs(End.AlongM - Start.AlongM) / Lines[Start.Line].SpeedMs;
-			Last = State;
-			bDirect = true;
+			const int32 State = Spot.Line * 2 + Back;
+			if (!Allowed(State)) { continue; }
+			FVector Way;
+			Line.Path.At(Spot.AlongM, &Way);
+			if (Back) { Way = -Way; }
+			const double Facing = Heading ? FMath::Abs(CabFlight::TurnBetween(*Heading, HeadingOf(Way))) : 0;
+			// A lane to the side is joined further on, not square
+			const bool bBeside = Clear && Spot.AwayM > Line.WidthM;
+			const double Shift = bBeside ? FMath::Min(Spot.AwayM, Back ? Spot.AlongM : Length - Spot.AlongM) : 0;
+			double Join = Spot.AlongM + (Back ? -Shift : Shift);
+			auto Reach = [&](double At)
+			{
+				double Cost = Facing > 90 ? UTurnCostS : 0;
+				if (!bBeside) { return Cost; }
+				const FVector There = Line.Path.At(At) - From;
+				if (Heading && There.Size2D() > Line.WidthM && FMath::Abs(CabFlight::TurnBetween(*Heading, HeadingOf(There))) > 90) { Cost = UTurnCostS; }
+				return Cost + There.Size() / OffLaneMs;
+			};
+			// Straight there, if the place is on this line and further on
+			if (Spot.Line == End.Line && (Back ? End.AlongM <= Spot.AlongM : End.AlongM >= Spot.AlongM))
+			{
+				const double At = Back ? FMath::Max(Join, End.AlongM) : FMath::Min(Join, End.AlongM);
+				const double There = Reach(At) + FMath::Abs(End.AlongM - At) / Line.SpeedMs;
+				if (There < Quickest)
+				{
+					Quickest = There;
+					Last = State;
+					LastJoinM = At;
+				}
+			}
+			const double Whole = Reach(Join) + (Back ? Join : Length - Join) / Line.SpeedMs;
+			JoinM.Add(State, Join);
+			Best[State].Seconds = Whole;
+			Open.HeapPush({ Whole, State }, Sooner);
+		}
+	};
+	StartOn(Start);
+	if (Clear)
+	{
+		for (int32 i = 0; i < Lines.Num(); ++i)
+		{
+			if (i == Start.Line || Lines[i].Around.ComputeSquaredDistanceToPoint(From) > FMath::Square(Start.AwayM + JoinWithinM) || !Lines[i].bOfficial || !Network.IsOpen(i)) { continue; }
+			FCabLaneSpot Spot{ i, 0, 0 };
+			Spot.AwayM = Lines[i].Path.Nearest(From, Spot.AlongM);
+			if (Spot.AwayM <= Start.AwayM + JoinWithinM) { StartOn(Spot); }
 		}
 	}
+
 	while (Open.Num())
 	{
 		FEntry Now;
@@ -278,15 +395,14 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 				{
 					Quickest = There;
 					Last = State;
-					bDirect = false;
-					Best[State].Before = Now.Value;
+					LastBefore = Now.Value; // Apart, because this line may also be the first
 				}
 			}
 			const double Whole = Base + Onto.Path.LengthM() / Onto.SpeedMs;
 			if (!Best[State].bDone && Whole < Best[State].Seconds)
 			{
 				Best[State].Seconds = Whole;
-				if (Next != End.Line || Last != State) { Best[State].Before = Now.Value; }
+				Best[State].Before = Now.Value;
 				Open.HeapPush({ Whole, State }, Sooner);
 			}
 		}
@@ -294,29 +410,25 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 	if (Last == INDEX_NONE) { return Out; }
 
 	TArray<int32> States = { Last };
-	if (!bDirect)
+	for (int32 S = LastBefore; S != INDEX_NONE && States.Num() <= Best.Num(); S = Best[S].Before) { States.Add(S); }
+	Algo::Reverse(States);
+	const double FirstM = States.Num() == 1 ? LastJoinM : JoinM.FindRef(States[0]);
+	if (Clear)
 	{
-		// The start line may be flown again later, so stop at the first state that has nothing before it
-		for (int32 S = Best[Last].Before; S != INDEX_NONE && States.Num() <= Best.Num(); S = Best[S].Before) { States.Add(S); }
-		Algo::Reverse(States);
+		// From the cab to its lane. If nothing leads there, the route starts at the lane
+		const FCabRouteLine& Line = Lines[States[0] / 2];
+		if (FVector::Dist(From, Line.Path.At(FirstM)) > Line.WidthM)
+		{
+			for (const FVector& One : CabFindAirWay(From, Line.Path.At(FirstM), Clear)) { Go(One, OffLaneMs); }
+		}
 	}
 
-	double Seconds = 0;
-	auto Go = [&](const FVector& Place, double SpeedMs)
-	{
-		const double Before = Out.Path.LengthM();
-		const int32 Count = Out.Path.Places.Num();
-		Out.Path.Add(Place);
-		if (Out.Path.Places.Num() == Count) { return; }
-		Seconds += SpeedMs > 0 ? (Out.Path.LengthM() - Before) / SpeedMs : 0;
-		Out.SecondsAt.Add(Seconds);
-	};
 	for (int32 i = 0; i < States.Num(); ++i)
 	{
 		const FCabRouteLine& Line = Lines[States[i] / 2];
 		const bool bBack = States[i] % 2 != 0;
 		double A = bBack ? Line.Path.LengthM() : 0, B = Line.Path.LengthM() - A;
-		if (i == 0) { A = Start.AlongM; }
+		if (i == 0) { A = FirstM; }
 		if (i == States.Num() - 1) { B = End.AlongM; }
 		if (i > 0)
 		{
@@ -342,8 +454,8 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 		Go(Final, Line.SpeedMs);
 		Out.Legs.Add({ States[i] / 2, !bBack, LegFrom, Out.Path.LengthM() });
 	}
-	// The last few metres, from the lane to the place itself
-	Go(To, Lines[End.Line].SpeedMs);
-	if (Out.Path.Places.Num() < 2) { return FCabRoute(); }
+	// From the lane to the place itself. If nothing leads there, the route ends at the lane
+	if (Clear) { for (const FVector& One : CabFindAirWay(Lines[End.Line].Path.At(End.AlongM), To, Clear)) { Go(One, OffLaneMs); } }
+	else { Go(To, Lines[End.Line].SpeedMs); }
 	return Out;
 }

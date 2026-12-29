@@ -53,6 +53,7 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double TuckLookAheadS = 0;
 	double TuckRollS = 0;
 	double TiltDegS = 0;     // How fast the player's own tilt goes
+	double TiltTurn = 1;     // How much quicker it turns towards the side it is banked to
 	FVector SizeM = FVector::ZeroVector; // Length, width and height, in the order of Unreal's X, Y and Z
 
 	// Lift for each layer, from the top down, with the lowest floor of each.
@@ -65,6 +66,9 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double Lift(double HeightM) const;
 	// Degrees a second at a speed, before drifting.
 	double TurnRate(double SpeedMs) const;
+	// The same for this cab as it is now, with its drift and its bank. Right is above 0.
+	double TurnRate(const struct FCabFlightState& State, double Steer) const;
+	double BankTurn(const FCabFlightState& State, double Steer) const;
 };
 
 // What the player asks for in one step. Right and up are positive.

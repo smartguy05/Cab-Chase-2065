@@ -27,6 +27,8 @@ class CABHUD_API UCabNavigator : public UActorComponent
 
 public:
 	UCabNavigator();
+	// Whether there is room between two places for a ball of this radius, looking at buildings only.
+	static FCabAirTest ClearAir(const AActor* Who, double ClearM);
 	static UCabNavigator* Of(const APawn* Pawn);
 
 	// Null until the city is open.

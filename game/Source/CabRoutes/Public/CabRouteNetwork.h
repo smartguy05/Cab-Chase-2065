@@ -111,10 +111,17 @@ struct FCabRoute
 	TArray<FCabRouteLeg> Legs;
 	TArray<FCabTurn> Turns;
 
-	bool IsSet() const { return Legs.Num() > 0; }
+	bool IsSet() const { return Path.Places.Num() > 1; } // Legs is empty if it goes straight there, without a lane
 	double Seconds() const { return SecondsAt.Num() ? SecondsAt.Last() : 0; }
 	double CABROUTES_API SecondsLeft(double AlongM) const;
 };
+
+// Whether a cab can fly straight from one place to the other without meeting a building. Metres.
+using FCabAirTest = TFunction<bool(const FVector& From, const FVector& To)>;
+
+// A way through the air between buildings, for the parts of a trip that have no lane. Its first place is From and its last is To.
+// Empty if none is found.
+CABROUTES_API TArray<FVector> CabFindAirWay(const FVector& From, const FVector& To, const FCabAirTest& Clear);
 
 // The quickest legal way: official, open lines only, at their speed limits. docs, GPS routes.
 struct CABROUTES_API FCabRouteFinder
@@ -122,9 +129,12 @@ struct CABROUTES_API FCabRouteFinder
 	double TurnCostS = 0;
 	double UTurnCostS = 0;    // For setting off against the way you face
 	double TurnFromDeg = 0;   // A bend sharper than this is a turn
+	double JoinWithinM = 0;   // Any lane this much further than the nearest one can be the first
+	double OffLaneMs = 0;     // How fast you get along between buildings
+	double StraightWithinM = 0; // A place this close is reached without a lane
 	double ClimbFromM = 0;    // and a leg that ends this much higher or lower is said
 
 	static bool Read(const FCabContent& Content, FCabRouteFinder& Out, FString& OutProblem);
-	// Heading is in degrees from east towards north. Not set if there is no way.
-	FCabRoute Find(const FCabRouteNetwork& Network, const FVector& From, TOptional<double> Heading, const FVector& To) const;
+	// Heading is in degrees from east towards north. With Clear, it starts on a lane ahead and goes round buildings to and from the lanes. Not set if there is no way.
+	FCabRoute Find(const FCabRouteNetwork& Network, const FVector& From, TOptional<double> Heading, const FVector& To, const FCabAirTest& Clear = nullptr) const;
 };

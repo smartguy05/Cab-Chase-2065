@@ -1,0 +1,14 @@
+# The way from between the towers to a stop, where no lane is near. Then the same after flying on, and a banked turn.
+wait 1
+shot gps_way_1
+fly accelerate=0.5
+wait 6
+shot gps_way_2
+place -430 -380 1625 200
+fly accelerate=0
+wait 5
+shot gps_way_3
+fly accelerate=0.4 steer=1 tilt=1
+wait 1.2
+shot gps_way_4
+quit

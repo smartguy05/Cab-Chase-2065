@@ -80,7 +80,7 @@ FVector2D FCabPointer::Stick(FVector2D Held, double Seconds, const FCabFlightSta
 	double NewSide = Side;
 	if (Push.X != 0)
 	{
-		const double Rate = Flight.TurnRate(Cab.Speed) * (Cab.DriftCapMs >= 0 ? Flight.DriftTurn : 1);
+		const double Rate = Flight.TurnRate(Cab, Push.X);
 		// What a mouse pointed further away is not pulled back
 		const double Most = FMath::Max(Point.StickLeadDeg, FMath::Abs(Side));
 		NewSide = FMath::Clamp(Side - Push.X * Rate * Seconds, -Most, Most);
@@ -103,7 +103,7 @@ void FCabPointer::Fly(FCabFlightInput& Input, bool bSteerKey, bool bClimbKey, co
 		const double Side = FMath::Clamp(CabFlight::TurnBetween(Cab.Nose, Heading), -Point.SideDeg, Point.SideDeg);
 		Heading = FMath::UnwindDegrees(Cab.Nose + Side);
 		// Full turn until it is nearly there, then gently, so that it stops where you point and does not swing past
-		const double Rate = Flight.TurnRate(Cab.Speed) * (Cab.DriftCapMs >= 0 ? Flight.DriftTurn : 1);
+		const double Rate = Flight.TurnRate(Cab, -Side);
 		Input.Steer = FMath::Clamp(-Side / FMath::Max(0.01, Rate * FMath::Max(Point.SettleS, Flight.StepS)), -1.0, 1.0);
 	}
 

@@ -79,7 +79,8 @@
     "mouse_return_s": 0.6,
     "mouse_shift_m": 2
    },
-   "tilt_deg_s": 220
+   "tilt_deg_s": 220,
+   "tilt_turn": 1.8
   },
   "mouse": {
    "deg_per_pixel": 0.12,
@@ -658,7 +659,7 @@
   "turn_cost_s": 3,
   "off_route_m": 25,
   "off_route_s": 3,
-  "no_road_m": 60,
+  "no_road_m": 400,
   "speak_before_s": [
    8,
    3
@@ -669,7 +670,11 @@
   "quiet_after": 5,
   "settled_s": 20,
   "arriving_m": 300,
-  "arrived_m": 15
+  "arrived_m": 15,
+  "join_within_m": 150,
+  "off_lane_kmh": 50,
+  "straight_within_m": 200,
+  "clear_m": 5
  },
  "mood": {
   "start": 70,

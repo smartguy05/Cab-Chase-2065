@@ -50,7 +50,7 @@ void FCabGuide::Stop()
 
 void FCabGuide::Plan(const FCabRouteNetwork& Network, const FVector& Place, double Heading)
 {
-	Way = Finder.Find(Network, Place, Heading, *Target);
+	Way = Finder.Find(Network, Place, Heading, *Target, Clear);
 	NetworkVersion = Network.Version();
 	Along = AwayS = 0;
 	Said = 0;
@@ -87,7 +87,10 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 	const FCabLaneSpot Hidden = Network.Nearest(Place, [&](int32 One) { return !Network.Lines()[One].bOfficial; }, Road.AwayM);
 	const bool bInside = Hidden.IsSet() && Hidden.AwayM < Network.Lines()[Hidden.Line].WidthM && Road.AwayM > (Road.IsSet() ? Network.Lines()[Road.Line].WidthM / 2 : 0);
 	const bool bNear = FVector::Dist(Place, *Target) < Numbers.NoRoadM;
-	if ((bInside || Road.AwayM > Numbers.NoRoadM) && !bNear)
+	// The way itself may lead between buildings, where a lane is far away
+	double OnWayM = 0;
+	const bool bOnWay = Now == ECabGuideState::OnRoute && Way.IsSet() && Way.Path.Nearest(Place, OnWayM, Along - 50, Along + 150) <= Numbers.OffRouteM;
+	if ((bInside || Road.AwayM > Numbers.NoRoadM) && !bNear && !bOnWay)
 	{
 		Now = ECabGuideState::NoRoadData;
 		if (Before != Now && Before != ECabGuideState::Off) { Lines.Add({ "no_road_data" }); }
@@ -108,9 +111,10 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 	// Only the part just behind and ahead counts, so a route that crosses itself is not cut short
 	double Near = 0;
 	const double Away = Way.Path.Nearest(Place, Near, Along - 50, Along + FMath::Max(150.0, SpeedMs * 4));
+	// What is behind the cab is gone, even if it flies beside the route, and does not come back
+	if (Away <= Numbers.OffRouteM * 2) { Along = FMath::Max(Along, Near); }
 	if (Away <= Numbers.OffRouteM)
 	{
-		Along = Near;
 		AwayS = 0;
 		OnS += Seconds;
 		if (OnS >= Numbers.SettledS) { InARow = 0; }
@@ -119,14 +123,19 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 	{
 		OnS = 0;
 		AwayS += Seconds;
-		if (AwayS >= Numbers.OffRouteS && !bNear)
+		if (AwayS >= Numbers.OffRouteS)
 		{
-			++InARow;
-			if (!IsQuiet()) { Lines.Add({ "off_route" }); }
+			// Between buildings there are many ways, so another one is no mistake
+			const bool bLeft = IsOnLanes() && !bNear;
+			if (bLeft)
+			{
+				++InARow;
+				if (!IsQuiet()) { Lines.Add({ "off_route" }); }
+			}
 			Plan(Network, Place, Heading);
 			// A way that starts behind the cab is the only one left
 			FVector First;
-			if (Way.IsSet() && !IsQuiet())
+			if (bLeft && Way.Legs.Num() && Way.Legs[0].FromM < 1 && !IsQuiet())
 			{
 				Way.Path.At(1, &First);
 				const FVector Ahead(FMath::Cos(FMath::DegreesToRadians(Heading)), FMath::Sin(FMath::DegreesToRadians(Heading)), 0);

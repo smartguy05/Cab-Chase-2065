@@ -108,6 +108,7 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	T.TuckLookAheadS = F(TEXT("assists.tuck_look_ahead_s"));
 	T.TuckRollS = F(TEXT("assists.tuck_roll_s"));
 	T.TiltDegS = F(TEXT("assists.tilt_deg_s"));
+	T.TiltTurn = F(TEXT("assists.tilt_turn"));
 	// The first band of damage does none
 	const TArray<TSharedPtr<FJsonValue>>* Bands = nullptr;
 	const TSharedPtr<FJsonObject>* First = nullptr;
@@ -164,6 +165,16 @@ double FCabFlightNumbers::TurnRate(double SpeedMs) const
 	if (Over <= 0) { return TurnDegS; }
 	const double Share = FMath::Clamp(Over / FMath::Max(0.01, TopMs - TurnFullBelowMs), 0.0, 1.0);
 	return TurnDegS * FMath::Lerp(1.0, TurnShareAtTop, Share);
+}
+
+double FCabFlightNumbers::BankTurn(const FCabFlightState& State, double Steer) const
+{
+	return Steer * State.TuckSide > 0 ? FMath::Lerp(1.0, TiltTurn, FMath::Clamp(State.Tuck, 0.0, 1.0)) : 1;
+}
+
+double FCabFlightNumbers::TurnRate(const FCabFlightState& State, double Steer) const
+{
+	return TurnRate(State.Speed) * (State.DriftCapMs >= 0 ? DriftTurn : 1) * BankTurn(State, Steer);
 }
 
 FVector FCabFlightState::Velocity() const
@@ -290,12 +301,12 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 void FCabFlightModel::Turn(const FCabFlightInput& In, double Dt, double Lift)
 {
 	if (State.bPerched) { return; }
-	const double Rate = Tuned.TurnRate(State.Speed) * (State.DriftCapMs >= 0 ? Tuned.DriftTurn : 1);
+	const double Rate = Tuned.TurnRate(State, In.Steer);
 	const double Moving = FMath::Clamp(FMath::Abs(State.Speed) / 20, 0.0, 1.0);
 	State.Nose = Tidy(State.Nose - (In.Steer * Rate + In.PullDegS * Moving) * Dt);
 	// The nose moves first and the cab follows. Weak lift corrects a slide more slowly, and a heavy hit is
 	// steadied within a second whatever the lift
-	double Follow = Tuned.FollowDelayS / FMath::Max(0.05, Lift);
+	double Follow = Tuned.FollowDelayS / FMath::Max(0.05, Lift) / Tuned.BankTurn(State, In.Steer);
 	if (State.SteadyS > 0) { Follow = FMath::Min(Follow, Tuned.SteadyAfterHitS / 3); }
 	State.Travel = Tidy(State.Travel + CabFlight::TurnBetween(State.Travel, State.Nose) * (1 - FMath::Exp(-Dt / FMath::Max(0.001, Follow))));
 }

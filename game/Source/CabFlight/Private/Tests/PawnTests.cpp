@@ -2,6 +2,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "CabContent.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
 #include "Components/StaticMeshComponent.h"
@@ -188,6 +189,39 @@ bool FCabPawnTiltTest::RunTest(const FString&)
 		TestTrue("In the slot", Slot.Where().Y > 40);
 		TestTrue("It stays on its side", Slot.Cab->Flight()->State.Tuck > 0.9);
 		TestEqual("unhurt", Slot.Cab->Damage()->Health(), 100.0);
+	}
+	return true;
+}
+
+// The developer: banking with the shoulder buttons turns the cab faster and tighter.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabBankTest, "CabChase.CabFlight.Cab.BankingTurnsTighter", Flags)
+bool FCabBankTest::RunTest(const FString&)
+{
+	FCabFlightNumbers Numbers;
+	FString Why;
+	if (!TestTrue("Numbers", FCabFlightNumbers::Read(*FCabContent::Current(), TEXT("hackney"), Numbers, Why))) { return false; }
+	auto Turned = [&](double Steer, double Tilt)
+	{
+		FCabFlightModel Cab(Numbers);
+		Cab.State.Speed = 150 / 3.6;
+		FCabFlightInput In;
+		In.Accelerate = 0.5;
+		In.Tilt = Tilt;
+		double Sum = 0;
+		for (double T = 0; T < 2; T += Numbers.StepS)
+		{
+			const double Before = Cab.State.Travel;
+			In.Steer = T < 0.5 ? 0 : Steer; // Banked first
+			Cab.Moved(Cab.State.Place + Cab.Step(In));
+			Sum += CabFlight::TurnBetween(Before, Cab.State.Travel);
+		}
+		return FMath::Abs(Sum);
+	};
+	for (const double Side : { -1.0, 1.0 })
+	{
+		TestTrue("Banked into the turn it turns much further", Turned(Side, Side) > Turned(Side, 0) * 1.6);
+		TestEqual("Banked away from it, nothing changes", Turned(Side, -Side), Turned(Side, 0), 1.0);
+		TestTrue("Banking alone does not turn", Turned(0, Side) < 0.1);
 	}
 	return true;
 }

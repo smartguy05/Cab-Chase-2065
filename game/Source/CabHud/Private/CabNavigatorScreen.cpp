@@ -113,7 +113,7 @@ namespace
 				if (!One.bOfficial || !Network.IsOpen(i) || One.Around.ComputeSquaredDistanceToPoint(FVector(State.Place.X, State.Place.Y, FMath::Clamp(State.Place.Z, One.Around.Min.Z, One.Around.Max.Z))) > MapM * MapM * 2) { continue; }
 				DrawPath(One.Path, 0, LaneColour, 2.f, Layer + 1, true);
 			}
-			if (Guide->Route().IsSet()) { DrawPath(Guide->Route().Path, Guide->AlongM(), RouteColour, 4.f, Layer + 2, false); }
+			if (Guide->Route().IsSet() && Guide->State() == ECabGuideState::OnRoute) { DrawPath(Guide->Route().Path, Guide->AlongM(), RouteColour, 4.f, Layer + 2, false); }
 
 			// Traffic at your height is a square. Above it is a line on top, below it a line underneath
 			if (const ACabTraffic* Traffic = City->Traffic())
