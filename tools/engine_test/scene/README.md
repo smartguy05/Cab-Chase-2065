@@ -34,7 +34,7 @@ The vehicle models come from `tools/vehicles` in this repository: the Hackney in
 
 This builds the project, then makes 80 tower pieces, their simple versions, the cars, the adverts, the building detail and the materials in `Content/Generated`. It took about 4 minutes and used about 900 MB. Unreal also keeps its own prepared copies in its shared cache. The same settings always make the same set. The last lines show a content number that you can compare.
 
-The script limits memory to 18 GB and processors to 8 threads, and refuses to start with less than 20 GB of memory available. **It also refuses while somebody else's build is running, and stops a test if one starts.** A virtual machine may stay on, and counts as a build only while it works hard. Do not go round that: on 2026-12-22 the computer crashed once and lost its graphics card once during this work. `settings.sh` has these numbers.
+The script limits memory to 18 GB and processors to 8 threads, and refuses to start with less than 20 GB of memory available. With `CAB_AVOID_BUILDS=on` it also refuses while somebody else's build is running, and stops a test if one starts. The developer paused that on 29 December 2026. A virtual machine may stay on, and counts as a build only while it works hard. Do not go round that: on 2026-12-22 the computer crashed once and lost its graphics card once during this work. `settings.sh` has these numbers.
 
 On Windows, from a command prompt, with `UNREAL` and `SCENE` as full paths:
 
@@ -116,7 +116,7 @@ tools/engine_test/scene/run_capped.sh look 62 20 -CabTest=busy -Quality=medium -
 - **It draws at 1920 x 1080 without showing a window.** For a smaller picture, add `-ResX=` and `-ResY=`. Do not add `-Seconds=` or `-ExecCmds=`, because yours would replace the script's own, and the frame limit with it.
 - **Frame limits:** 62 for busy, 56 for the drop and 45 for split. On a Radeon RX 6600 XT they kept the middle reading at 59 to 66% use on medium. Single readings still reach 80 to 90%.
 - **It notes how busy the card is every 3 seconds**, in `NAME.use`, and the game's log in `NAME.log`. Both go to `Saved/Capped`, or to the folder in `CAB_OUT`. With a limit of 45 the readings can all fall at the same point of a frame, and then show about 0% while the game runs normally. `GPUTime` in the recording is better.
-- **It uses the same limits as the other scripts**, so it refuses beside a build and stops if one starts (exit code 4 or 5).
+- **It uses the same limits as the other scripts**, and with `CAB_AVOID_BUILDS=on` it refuses beside a build and stops if one starts (exit code 4 or 5).
 - **It stops with exit code 9 if the kernel's log shows a problem with the card** since the computer started. It looks before and after the run. Run nothing more, and restart the computer.
 
 To try it without packaging, run `UnrealEditor` with the full path of `CabEngineTest.uproject`, `-game` and the same options. That is good for checking that it works, but not for judging speed. The first run is slow, because Unreal prepares the shaders and textures.

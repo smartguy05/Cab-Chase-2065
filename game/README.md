@@ -15,7 +15,7 @@ The Unreal project of Cab Chase 2165, begun in [build step 2.1](../docs/overview
 | `tools/import_vehicles.sh [NAME...]` | Brings [vehicle models](#models-of-vehicles) into `Content/Vehicles` |
 | `tools/check_read_results.sh` | Checks the counting of test results. Does not start Unreal |
 
-**Every Unreal program goes through one guard,** `limited` in the [engine test's settings](../tools/engine_test/scene/settings.sh). It limits memory and processors, and does not start beside another build. Exit code 3 means too little memory, 4 means something else is running, and 5 means a test was stopped because a build started. Wait and try again. Do not go round it: this computer has crashed under load.
+**Every Unreal program goes through one guard,** `limited` in the [engine test's settings](../tools/engine_test/scene/settings.sh). It limits memory and processors, and lets other programs go first. Exit code 3 means too little memory, and 4 means another Unreal program of ours is running. It can also keep away from the builds of others, but the developer paused that on 29 December 2026. `CAB_AVOID_BUILDS=on` brings it back: then 4 can also mean a build, and 5 means a test was stopped because one started. Wait and try again. Do not go round it: this computer has crashed under load.
 
 ## Build it and start it
 

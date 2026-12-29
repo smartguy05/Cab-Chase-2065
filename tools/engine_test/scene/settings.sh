@@ -6,6 +6,8 @@ UNREAL="${UNREAL:-$HOME/UnrealEngine-5.9}"
 CAB_MEMORY="${CAB_MEMORY:-18G}"      # The most memory Unreal may use
 CAB_CPU="${CAB_CPU:-800%}"           # 100% is one processor thread
 CAB_NEED_GB="${CAB_NEED_GB:-20}"     # Free memory needed before starting
+# Whether Unreal keeps away from the builds of others. The developer paused this on 2026-12-29. on brings it back
+CAB_AVOID_BUILDS="${CAB_AVOID_BUILDS:-off}"
 CAB_VM_BUSY="${CAB_VM_BUSY:-250}"    # A virtual machine using this much processor counts as a build
 
 if [ ! -d "$UNREAL/Engine" ]; then
@@ -28,6 +30,7 @@ vm_use() {
 # card once while Unreal shared it with such work. A virtual machine that is only on does no harm.
 others_building() {
 	local pid name use
+	[ "$CAB_AVOID_BUILDS" = on ] || return 0
 	{
 		while read -r pid name; do
 			grep -qs 'ue-scene-' "/proc/$pid/cgroup" || echo "$name"
@@ -37,7 +40,8 @@ others_building() {
 	} | sort -u | paste -sd ' ' -
 }
 
-# Runs one Unreal program under limits, so that it cannot take over the computer. It does not start
+# Runs one Unreal program under limits, so that it cannot take over the computer. Others go first when
+# the processor is busy. With CAB_AVOID_BUILDS on, it also does not start
 # beside somebody else's build. If one starts later, tests and games are stopped with exit code 5.
 # Our own builds go on, because they are not tests.
 limited() {
@@ -62,8 +66,8 @@ limited() {
 		return 3
 	fi
 	mark="$(mktemp)"
-	case "$name" in
-	build | package | generate) ;;
+	case "$CAB_AVOID_BUILDS-$name" in
+	off-* | *-build | *-package | *-generate) ;;
 	*)
 		(
 			while sleep 3; do
