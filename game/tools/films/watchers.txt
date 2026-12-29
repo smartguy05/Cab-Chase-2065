@@ -1,0 +1,31 @@
+# A scanner gate that a cab flies through, and a street camera that sees one.
+wait 4
+run set_cab hackney
+place 223 526 1610 -120
+wait 0.3
+shot watch_1
+hold Gamepad_LeftY 0.9
+wait 2.6
+shot watch_2
+wait 1
+shot watch_3
+wait 0.7
+shot watch_4
+wait 0.7
+shot watch_5
+wait 0.8
+down Gamepad_RightThumbstick
+wait 0.4
+shot watch_6
+up Gamepad_RightThumbstick
+hold Gamepad_LeftY 0
+place -660 -455 1622 -8
+wait 1.5
+shot watch_7
+place -622 -468 1626 -5
+wait 1
+shot watch_8
+place -590 -440 1631 -100
+wait 5
+shot watch_9
+quit

@@ -329,7 +329,16 @@
   "camera": {
    "m": 80,
    "deg": 90,
-   "repeat_s": 10
+   "repeat_s": 10,
+   "look": {
+    "times_size": 3,
+    "sweep_deg": 35,
+    "sweep_s": 9
+   }
+  },
+  "gate_look": {
+   "warn_m": 120,
+   "alarm_s": 3
   },
   "range_changes": {
    "night_below_halo": -0.15,

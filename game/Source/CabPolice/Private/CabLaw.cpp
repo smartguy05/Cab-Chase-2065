@@ -6,6 +6,7 @@
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
 #include "CabUnits.h"
+#include "CabWatchers.h"
 #include "CabWanted.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -20,6 +21,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabPolice, Log, All);
 
 namespace
 {
+	constexpr double GateFromEndM = 100;
 	FQuat Facing(const FVector& Way) { return FRotationMatrix::MakeFromXZ(FVector(Way.X, -Way.Y, Way.Z), FVector::UpVector).ToQuat(); }
 	FVector ToData(const FVector& Unreal) { return FVector(Unreal.X, -Unreal.Y, Unreal.Z); }
 }
@@ -226,6 +228,7 @@ bool UCabLaw::Clear(const FVector& From, const FVector& To) const
 {
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabSight), false);
 	Params.AddIgnoredActor(Shown);
+	Params.AddIgnoredActor(Watchers); // Or no gate could see out of its own frame
 	for (TActorIterator<ACabPawn> It(GetWorld()); It; ++It) { Params.AddIgnoredActor(*It); }
 	return !GetWorld()->LineTraceTestByChannel(CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), ECC_Pawn, Params);
 }
@@ -253,7 +256,14 @@ bool UCabLaw::Open(FString& OutProblem)
 		{
 			FCabWatchPlace Gate{ Place, 0, City->Network().FindLine(One->Text(TEXT("line"))) };
 			if (Gate.Line == INDEX_NONE) { UE_LOG(LogCabPolice, Warning, TEXT("The gate %s is on no line"), *One->Id); continue; }
-			City->Network().Lines()[Gate.Line].Path.Nearest(Place, Gate.AlongM);
+			// Not in the curves at the ends of a road, where cabs would pass beside it
+			const FCabPath& Path = City->Network().Lines()[Gate.Line].Path;
+			Path.Nearest(Place, Gate.AlongM);
+			if (Gate.AlongM < GateFromEndM || Gate.AlongM > Path.LengthM() - GateFromEndM)
+			{
+				Gate.AlongM = FMath::Clamp(Gate.AlongM, GateFromEndM, FMath::Max(GateFromEndM, Path.LengthM() - GateFromEndM));
+				Gate.Place = Path.At(Gate.AlongM);
+			}
 			GateList.Add(Gate);
 		}
 	}
@@ -270,6 +280,8 @@ bool UCabLaw::Open(FString& OutProblem)
 		return FMath::Max(0.0, Hit.Time - 1.0 / FMath::Max(1.0, FVector::Dist(Hit.TraceStart, Hit.TraceEnd)));
 	};
 	Shown = GetWorld()->SpawnActor<ACabPoliceUnits>();
+	Watchers = GetWorld()->SpawnActor<ACabWatchers>();
+	Watchers->Build(City->Network(), CameraList, GateList);
 	Units = MakeUnique<FCabPoliceModel>(Numbers, Finder, FMath::Rand());
 
 	const TWeakObjectPtr<UCabLaw> Weak(this);
@@ -362,6 +374,7 @@ void UCabLaw::Tick(float DeltaSeconds)
 		Theirs[s]->Told(Suspects[s], Seconds);
 	}
 	if (Shown) { Shown->Show(*Units, ClockS); }
+	if (Watchers) { Watchers->Show(CameraList, GateList, ClockS); }
 #if ENABLE_DRAW_DEBUG
 	if (bShowSight)
 	{

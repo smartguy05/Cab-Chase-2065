@@ -281,7 +281,7 @@ bool UCabWanted::Watch(double Seconds)
 {
 	const ACabPawn* Pawn = Cab();
 	const FVector Place = Pawn->Flight()->State.Place;
-	const UCabLaw* Police = Law();
+	UCabLaw* Police = Law();
 	const FCabSuspect Me = Suspect();
 	bool bCamera = false;
 	double Range = Senses.CameraM * Senses.LowProfileTimes(Me.LowProfile);
@@ -296,6 +296,7 @@ bool UCabWanted::Watch(double Seconds)
 		if (FVector::DotProduct(To.GetSafeNormal(), FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0)) < FMath::Cos(FMath::DegreesToRadians(Senses.CameraDeg / 2))) { continue; }
 		if (!Police->Clear(One.Place, Place)) { continue; }
 		bCamera = true;
+		Police->CameraSaw(i, Place);
 		double& Wait = CameraWaitS.FindOrAdd(i);
 		if (Wait <= 0)
 		{
@@ -324,6 +325,7 @@ bool UCabWanted::Watch(double Seconds)
 		if (Police->Clear(One.Place + CabLane::Right(Way) * Line.WidthM / 2, Place))
 		{
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
+			Police->GateScanned(i);
 			Hunted->AddId(Senses.GateId);
 		}
 	}

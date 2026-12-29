@@ -59,6 +59,8 @@ struct FCabWatchPlace
 	double Facing = 0; // Cameras only
 	int32 Line = INDEX_NONE; // Gates only
 	double AlongM = 0;
+	double SawS = -1e9; // When it last saw or scanned somebody, by the clock of the police
+	FVector SawAt = FVector::ZeroVector;
 };
 
 struct FCabHidePlace
@@ -83,6 +85,9 @@ public:
 	const FCabPoliceModel* Model() const { return Units.Get(); }
 	// Switches off the drones around a place, and shows it. How many.
 	int32 Zap(const FVector& Place, double ReachM, double Seconds);
+	// Only for the look of them. What it does to a player is in UCabWanted.
+	void CameraSaw(int32 Camera, const FVector& Place) { CameraList[Camera].SawS = ClockS; CameraList[Camera].SawAt = Place; }
+	void GateScanned(int32 Gate) { GateList[Gate].SawS = ClockS; }
 	const TArray<FCabWatchPlace>& Cameras() const { return CameraList; }
 	const TArray<FCabWatchPlace>& Gates() const { return GateList; }
 	const TArray<FCabHidePlace>& Hides() const { return HideList; }
@@ -98,6 +103,8 @@ private:
 	TUniquePtr<FCabPoliceModel> Units;
 	UPROPERTY()
 	TObjectPtr<ACabPoliceUnits> Shown;
+	UPROPERTY()
+	TObjectPtr<class ACabWatchers> Watchers;
 	TArray<FCabWatchPlace> CameraList, GateList;
 	TArray<FCabHidePlace> HideList;
 	FCabPoliceWorld World;

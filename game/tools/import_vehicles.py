@@ -28,6 +28,72 @@ def header(path):
         return json.loads(f.read(struct.unpack('<I', data[12:16])[0]))
 
 
+def only(glb, nodes, name):
+    """A copy of a model file with only these of its nodes, each straight ahead, for parts that turn or change in the game."""
+    with open(glb, 'rb') as f:
+        data = f.read()
+    size = struct.unpack('<I', data[12:16])[0]
+    whole = json.loads(data[20:20 + size])
+    whole.pop('animations', None)
+    old = whole['nodes']
+    kept = [n for n in old if n['name'] in nodes]
+    if len(kept) != len(nodes):
+        raise RuntimeError(f'{glb} has {[n["name"] for n in old]}, and not all of {nodes}')
+    for node in kept:
+        node.pop('rotation', None)
+        node['children'] = [kept.index(old[c]) for c in node.get('children', []) if old[c] in kept]
+        if not node['children']:
+            del node['children']
+    below = {c for n in kept for c in n.get('children', [])}
+    whole['nodes'] = kept
+    whole['scenes'][whole.get('scene', 0)]['nodes'] = [i for i in range(len(kept)) if i not in below]
+    # Whatever is left out must not come in by itself
+    meshes = sorted({n['mesh'] for n in kept if 'mesh' in n})
+    looks = sorted({p['material'] for m in meshes for p in whole['meshes'][m]['primitives']})
+    for node in kept:
+        if 'mesh' in node:
+            node['mesh'] = meshes.index(node['mesh'])
+    whole['meshes'] = [whole['meshes'][m] for m in meshes]
+    whole['materials'] = [whole['materials'][m] for m in looks]
+    for mesh in whole['meshes']:
+        for part in mesh['primitives']:
+            part['material'] = looks.index(part['material'])
+    text = json.dumps(whole).encode()
+    text += b' ' * (-len(text) % 4)
+    rest = data[20 + size:]
+    path = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), f'{name}.glb')
+    with open(path, 'wb') as f:
+        f.write(struct.pack('<4sII', b'glTF', 2, 20 + len(text) + len(rest)) + struct.pack('<I4s', len(text), b'JSON') + text + rest)
+    return path
+
+
+def light_sheet():
+    """The material of light that one can see and fly through."""
+    path = f'{ROOT}/M_LightSheet'
+    if ASSETS.does_asset_exist(path):
+        return ASSETS.load_asset(path)
+    material = TOOLS.create_asset('M_LightSheet', ROOT, unreal.Material, unreal.MaterialFactoryNew())
+    material.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+    material.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    material.set_editor_property('two_sided', True)
+    glow = EDIT.create_material_expression(material, unreal.MaterialExpressionVectorParameter, -600, 0)
+    glow.set_editor_property('parameter_name', 'Glow')
+    power = EDIT.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -600, 200)
+    power.set_editor_property('parameter_name', 'GlowPower')
+    power.set_editor_property('default_value', 1.0)
+    lit = EDIT.create_material_expression(material, unreal.MaterialExpressionMultiply, -300, 100)
+    EDIT.connect_material_expressions(glow, '', lit, 'A')
+    EDIT.connect_material_expressions(power, '', lit, 'B')
+    EDIT.connect_material_property(lit, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    thick = EDIT.create_material_expression(material, unreal.MaterialExpressionScalarParameter, -600, 400)
+    thick.set_editor_property('parameter_name', 'Thick')
+    thick.set_editor_property('default_value', 0.3)
+    EDIT.connect_material_property(thick, '', unreal.MaterialProperty.MP_OPACITY)
+    EDIT.recompile_material(material)
+    ASSETS.save_loaded_asset(material)
+    return material
+
+
 def surface(glb, look):
     """The picture that the paint of a material is multiplied by, or None. Kept once, however many models carry it."""
     if 'baseColorTexture' not in look:
@@ -117,12 +183,14 @@ def colours(glb, folder, base):
         EDIT.set_material_instance_vector_parameter_value(instance, 'Glow', unreal.LinearColor(r, g, b, 1))
         strength = one.get('extensions', {}).get('KHR_materials_emissive_strength', {}).get('emissiveStrength', 1)
         EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength)
+        if one.get('alphaMode') == 'BLEND':
+            EDIT.set_material_instance_scalar_parameter_value(instance, 'Thick', 0.18)  # The road behind it must stay easy to see
         ASSETS.save_loaded_asset(instance)
         made[re.sub(r'\W', '_', name)] = instance
     return made
 
 
-def bring(glb, folder, name, damaged, base, solid=False):
+def bring(glb, folder, name, damaged, base, solid=False, nanite=True):
     """One model file as one mesh called name. damaged keeps its damage shapes. solid lets cabs fly between its parts."""
     if ASSETS.does_directory_exist(folder):
         ASSETS.delete_directory(folder)
@@ -134,7 +202,7 @@ def bring(glb, folder, name, damaged, base, solid=False):
     mesh.set_editor_property('combine_static_meshes_behavior', unreal.InterchangeCombineStaticMeshesBehavior.ALL)
     mesh.set_editor_property('combine_skeletal_meshes_behavior', unreal.InterchangeCombineSkeletalMeshesBehavior.BY_SKELETON)
     mesh.set_editor_property('import_morph_targets', damaged)
-    mesh.set_editor_property('build_nanite', not damaged)  # Hundreds of these fly at once
+    mesh.set_editor_property('build_nanite', nanite and not damaged)  # Hundreds of these fly at once
     mesh.set_editor_property('create_physics_asset', False)
     mesh.set_editor_property('collision', False)
     material = pipeline.get_editor_property('material_pipeline')
@@ -218,6 +286,17 @@ def main():
         for name in (unit, f'{unit}_damaged'):
             if wanted(name):
                 bring(os.path.join(VEHICLES, 'police', 'vehicles', name, f'{name}.glb'), f'{ROOT}/Police/{name}', f'SM_{name}', False, base)
+    # What watches the streets. A camera turns on its mount, and a gate has a sheet of light, so these come in parts
+    kit = os.path.join(VEHICLES, 'police', 'equipment')
+    watch = [('camera_mount', 'camera_idle', ['Mount'])]
+    watch += [(f'camera_head_{state}', f'camera_{state}', ['Pan', 'Pan assembly', 'Tilt', 'Tilt assembly']) for state in ('idle', 'detected')]
+    watch += [(f'gate_{wide}_{state}{part}', f'gate_{wide}_{state}', [node]) for wide in (12, 16) for state in ('calm', 'warning', 'alarm') for part, node in (('', 'Mount'), ('_sheet', 'Curtain'))]
+    for name, file, nodes in watch:
+        if wanted(name):
+            light = name.endswith('_sheet')
+            part = only(os.path.join(kit, f'{file}.glb'), nodes, name)
+            bring(part, f'{ROOT}/Police/{name}', f'SM_{name}', False, light_sheet() if light else base, nanite=not light)
+            os.remove(part)
     # Landmarks and other places. They do not move, and cabs fly between their parts
     for name in ('ladle', 'last_call', 'stacks'):
         if wanted(name):
