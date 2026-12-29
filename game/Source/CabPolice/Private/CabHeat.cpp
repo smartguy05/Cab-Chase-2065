@@ -20,6 +20,10 @@ bool FCabHeatNumbers::Read(const FCabContent& Content, FStringView Difficulty, F
 	{
 		T.Offences.Add(Kind, G(FString(TEXT("heat.offences.")) + Kind));
 	}
+	T.CrashLeast = G(TEXT("heat.police_crash.least"));
+	T.CrashHardFromKmh = G(TEXT("heat.police_crash.hard_from_kmh"));
+	T.CrashHardLeast = G(TEXT("heat.police_crash.hard_least"));
+	T.CrashId = G(TEXT("heat.police_crash.id"));
 	T.FallsPerS = G(TEXT("heat.falls_per_s"));
 	T.PressureHeat = G(TEXT("heat.pressure.heat"));
 	T.PressureEveryS = G(TEXT("heat.pressure.every_s"));
@@ -69,6 +73,13 @@ bool FCabHeat::Offence(FName Kind, double Seconds, uint32 Object)
 	}
 	HeatNow = FMath::Clamp(HeatNow + *Costs * (Kind.ToString().EndsWith(TEXT("_per_s")) ? Seconds : 1) * Numbers.Gain, 0.0, 100.0);
 	return true;
+}
+
+void FCabHeat::HitPolice(double IntoKmh, uint32 Object)
+{
+	if (!Offence("hit_police", 0, Object)) { return; }
+	HeatNow = FMath::Max(HeatNow, IntoKmh >= Numbers.CrashHardFromKmh ? Numbers.CrashHardLeast : Numbers.CrashLeast);
+	AddId(Numbers.CrashId);
 }
 
 void FCabHeat::AddId(double Amount)

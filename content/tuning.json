@@ -7,12 +7,12 @@
    "per_speed": 20
   },
   "zero_to_100_s": {
-   "base": 4.5,
-   "per_acceleration": -0.3
+   "base": 5,
+   "per_acceleration": -0.4
   },
   "turn_deg_s": {
-   "base": 50,
-   "per_handling": 6,
+   "base": 35,
+   "per_handling": 9,
    "share_at_top_speed": 0.6,
    "full_below_kmh": 110
   },
@@ -30,10 +30,12 @@
    "fade_s": 2
   },
   "brake_200_to_0_s": 2.5,
+  "brake_s_per_handling": -0.15,
   "coast_ms2": 3,
   "reverse_after_s": 0.5,
   "climb_ease_s": 0.25,
   "climb_ms": 25,
+  "climb_ms_per_acceleration": 1.5,
   "boost_climb_ms": 45,
   "dive_ms": 40,
   "reverse_kmh": 40,
@@ -71,6 +73,9 @@
    "lane_assist": {
     "join_within_m": 10,
     "join_within_deg": 30,
+    "join_back_deg": 20,
+    "return_deg": 20,
+    "return_s": 0.9,
     "ease_in_s": 1,
     "leave_stick": 0.5,
     "leave_hold_s": 0.4,
@@ -177,6 +182,7 @@
   ],
   "full_at_kmh": 250,
   "cap": 40,
+  "vehicle_share": 0.4,
   "same_crash_s": 0.5,
   "scrape_per_s": 1,
   "near_miss": {
@@ -262,6 +268,12 @@
    "restricted_airspace": 20,
    "ignore_stop": 20,
    "hit_police": 25
+  },
+  "police_crash": {
+   "least": 40,
+   "hard_from_kmh": 80,
+   "hard_least": 60,
+   "id": 10
   },
   "falls_per_s": 2,
   "pressure": {
@@ -548,6 +560,12 @@
    "guess_s": 3
   },
   "disable_hit_kmh": 80,
+  "knock": {
+   "spring": 1.4,
+   "fade_per_s": 0.8,
+   "wall_from_kmh": 45,
+   "wall_hits": 2
+  },
   "no_spawn_within_m": 250,
   "catch_up": {
    "beyond_m": 200,
@@ -689,9 +707,11 @@
    }
   },
   "hit": {
-   "share": 0.3,
-   "fade_per_s": 1.8,
-   "keeps": 0.4
+   "spring": 1.4,
+   "fade_per_s": 0.8,
+   "keeps": 0.4,
+   "wreck_from_kmh": 45,
+   "wreck_gone_s": 6
   },
   "honk": {
    "reach_m": 70,

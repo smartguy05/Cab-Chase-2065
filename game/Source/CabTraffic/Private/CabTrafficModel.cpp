@@ -53,7 +53,9 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	T.HonkHurry = G(TEXT("traffic.honk.hurry"));
 	T.HonkSlow = G(TEXT("traffic.honk.slow"));
 	T.HonkAnswers = G(TEXT("traffic.honk.answers"));
-	T.HitShare = G(TEXT("traffic.hit.share"));
+	T.HitSpring = G(TEXT("traffic.hit.spring"));
+	T.WreckMs = G(TEXT("traffic.hit.wreck_from_kmh")) / 3.6;
+	T.WreckGoneS = G(TEXT("traffic.hit.wreck_gone_s"));
 	T.HitFadePerS = G(TEXT("traffic.hit.fade_per_s"));
 	T.HitKeeps = G(TEXT("traffic.hit.keeps"));
 	T.CrushS = G(TEXT("flight.crash.crush_s"));
@@ -221,22 +223,78 @@ void FCabTrafficModel::Fill(const FCabRouteNetwork& Network, const TArray<FCabTr
 
 double FCabTrafficModel::CrumpledNow(const FCabTrafficVehicle& V) const
 {
+	if (V.Driver == ECabDriver::Wrecked) { return V.DentDeep; }
 	if (V.Driver != ECabDriver::Wobbling) { return V.DentDeep * Numbers.HitKeeps; }
 	if (V.StateS < Numbers.CrushS) { return V.DentDeep * V.StateS / Numbers.CrushS; }
 	return V.DentDeep * FMath::Lerp(Numbers.HitKeeps, 1.0, FMath::Exp(-(V.StateS - Numbers.CrushS) / FMath::Max(0.01, Numbers.SpringBackS)));
 }
 
-void FCabTrafficModel::Hit(int32 Id, const FVector& Push)
+void FCabTrafficModel::Hit(int32 Id, const FVector& Push, double Share)
 {
 	FCabTrafficVehicle* One = All.FindByPredicate([Id](const FCabTrafficVehicle& V) { return V.Id == Id; });
-	if (!One) { return; }
-	One->Thrown = (One->Driver == ECabDriver::Flying ? One->Way * One->SpeedMs * 0.4 : One->Thrown) + Push * Numbers.HitShare;
+	if (!One || One->Driver == ECabDriver::Wrecked) { return; }
+	// The more it is hit from behind, the more of its own speed it keeps
+	One->Thrown = One->Velocity() * (One->Driver == ECabDriver::Flying && FVector::DotProduct(One->Way, Push) < 0 ? 0.4 : 1) + Push * Share * Numbers.HitSpring;
 	const double Kept = CrumpledNow(*One), Fresh = Numbers.CrushDeep * FMath::Clamp(Push.Size() / FMath::Max(1.0, Numbers.CrushFullMs), 0.0, 1.0);
 	if (Fresh > Kept) { One->Dent = -Push.GetSafeNormal(); }
 	One->DentDeep = FMath::Max(Fresh, Kept);
 	One->Driver = ECabDriver::Wobbling;
 	One->StateS = 0;
 	One->SpeedMs = 0;
+}
+
+void FCabTrafficModel::Shove(int32 Id, const FVector& Push, double Share)
+{
+	FCabTrafficVehicle* One = All.FindByPredicate([Id](const FCabTrafficVehicle& V) { return V.Id == Id; });
+	if (One && One->Driver != ECabDriver::Flying && One->Driver != ECabDriver::Wrecked) { One->Thrown += Push * Share; }
+}
+
+// Whatever was hit flies on, into others and into buildings.
+void FCabTrafficModel::Throw(FCabTrafficVehicle& V, double Seconds, TArray<FCabTrafficEvent>& Events)
+{
+	constexpr double FallMs2 = 15, StillMs = 3; // Slower than this it hits nothing
+	const FVector Size = Numbers.Kinds[V.Kind].SizeM;
+	if (V.Driver == ECabDriver::Wrecked) { V.Thrown.Z -= FallMs2 * Seconds; }
+	else { V.Thrown *= FMath::Exp(-Seconds * Numbers.HitFadePerS); }
+	const FVector To = V.Place + V.Thrown * Seconds;
+	FVector Normal;
+	const double Free = Sweep && V.bNear && V.Thrown.Size() > StillMs ? Sweep(V.Place, To, Size, V.Way, Normal) : 1;
+	V.Place += (To - V.Place) * Free;
+	if (Free < 1)
+	{
+		const double Into = -FVector::DotProduct(V.Thrown, Normal);
+		if (Into <= 0) { V.Place += Normal * 0.1; }
+		else
+		{
+			V.Thrown += Normal * Into * 1.2; // Crumpled, so hardly any bounce
+			V.Place += Normal * 0.05;
+			V.Dent = -Normal;
+			V.DentDeep = FMath::Max(V.DentDeep, Numbers.CrushDeep * FMath::Clamp(Into / FMath::Max(1.0, Numbers.CrushFullMs), 0.0, 1.0));
+			if (Into >= Numbers.WreckMs && V.Driver != ECabDriver::Wrecked)
+			{
+				V.Driver = ECabDriver::Wrecked;
+				V.StateS = 0;
+				Events.Add({ FCabTrafficEvent::EKind::Wreck, V.Id, 0 });
+			}
+		}
+	}
+	if (!V.bNear || V.Driver == ECabDriver::Wrecked || V.Thrown.Size() < StillMs) { return; }
+	for (const FCabTrafficVehicle& Other : All)
+	{
+		if (Other.Id == V.Id || Other.Driver == ECabDriver::Wrecked) { continue; }
+		// Its middle against the other one's box, grown by half its width
+		const FVector Off = Other.Place - V.Place, Its = Numbers.Kinds[Other.Kind].SizeM / 2 + FVector(Size.Y / 2);
+		if (Off.SizeSquared() > FMath::Square(Its.Size())) { continue; }
+		const FVector Right = CabLane::Right(Other.Way);
+		if (FMath::Abs(FVector::DotProduct(Off, Other.Way)) > Its.X || FMath::Abs(FVector::DotProduct(Off, Right)) > Its.Y || FMath::Abs(Off.Z) > Its.Z) { continue; }
+		const FVector Way = Off.GetSafeNormal(UE_SMALL_NUMBER, Right);
+		const double Into = FVector::DotProduct(V.Thrown - Other.Velocity(), Way);
+		if (Into < StillMs) { continue; }
+		const double Mine = WeightOf(V), Share = Mine / (Mine + WeightOf(Other));
+		V.Thrown -= Way * Into * (1 - Share);
+		Hit(Other.Id, Way * Into, Share);
+		break;
+	}
 }
 
 void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers, double Seconds, TArray<FCabTrafficEvent>& Events)
@@ -256,7 +314,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 	All.RemoveAllSwap([&](const FCabTrafficVehicle& One)
 	{
 		const double Away = NearestPlayer(Watchers, One.Place);
-		return Away > Beyond || (One.Driver == ECabDriver::Stopped && One.StateS > Numbers.StoppedS && Away > Numbers.FullM * 2);
+		return Away > Beyond || (One.Driver == ECabDriver::Wrecked && One.StateS > Numbers.WreckGoneS) || (One.Driver == ECabDriver::Stopped && One.StateS > Numbers.StoppedS && Away > Numbers.FullM * 2);
 	});
 	if (!bFilled || (All.Num() == 0 && WantNow > 0)) { Fill(Network, Watchers); }
 	SpawnS -= Seconds;
@@ -339,8 +397,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 
 		if (V.Driver != ECabDriver::Flying)
 		{
-			V.Thrown *= FMath::Exp(-Seconds * Numbers.HitFadePerS);
-			V.Place += V.Thrown * Seconds;
+			Throw(V, Seconds, Events);
 			if (V.Driver == ECabDriver::Wobbling && V.StateS > WobbleS)
 			{
 				V.Driver = ECabDriver::Stopped;

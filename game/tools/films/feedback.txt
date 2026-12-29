@@ -1,0 +1,24 @@
+# The large speed, the way of lane assist, the damage picture of two cabs, boost on the left stick.
+wait 6
+run set_cab hackney
+hold Gamepad_LeftY 0.8
+wait 5
+shot feedback_1
+down Gamepad_LeftThumbstick
+wait 0.8
+shot feedback_2
+up Gamepad_LeftThumbstick
+run hurt_cab front 30
+run hurt_cab left 15
+run hurt_cab roof 10
+wait 1
+shot feedback_3
+run repair_cab
+run set_cab wasp
+run hurt_cab rear 25
+run hurt_cab right 30
+run hurt_cab underside 12
+hold Gamepad_LeftY 0
+wait 1
+shot feedback_4
+quit

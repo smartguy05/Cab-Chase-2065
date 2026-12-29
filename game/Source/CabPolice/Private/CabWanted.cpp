@@ -338,7 +338,7 @@ void UCabWanted::Crashed(ACabPawn* Pawn, const FCabPawnHit& Hit)
 	{
 		// Only whoever flew into the other is to blame, and a nudge from behind is theirs
 		const ACabPoliceUnits* Them = Cast<ACabPoliceUnits>(Hit.What.Get());
-		if (Them && Hit.Area == ECabArea::Front) { Hunted->Offence("hit_police", 0, Object); }
+		if (Them && Hit.Area == ECabArea::Front) { Hunted->HitPolice(Hit.IntoKmh, Object); }
 	}
 	else if (bSeen) { Hunted->Offence(Hit.Kind == "building" ? "hit_property" : "hit_vehicle", 0, Object); }
 }

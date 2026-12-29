@@ -76,25 +76,25 @@ bool FCabDebugGameTest::RunTest(const FString&)
 			View->InputAxis(FInputKeyEventArgs(Window.Get(), Devices[Player], EKeys::Gamepad_LeftX, Value, 1.f / 60.f, 1, 0));
 			Frame();
 		};
-		auto Boosts = [&](int32 Player) { return Players[Player]->Cab()->Get("boost").bActive; };
+		auto Honks = [&](int32 Player) { return Players[Player]->Cab()->Get("horn").bActive; };
 		auto Steers = [&](int32 Player) { return Players[Player]->Cab()->Get("steer").Push.X; };
 		const FCabDebugKeys Keys = CabDebug::GamepadKeys();
 		Frame();
 
 		Key(1, EKeys::Gamepad_FaceButton_Bottom, true);
-		TestTrue("Closed, A boosts", Boosts(1));
+		TestTrue("Closed, A sounds the horn", Honks(1));
 		for (const FKey& One : Keys.Open) { Key(1, One, true); }
 		TestTrue("Both sticks open it for that player only", Host->Menu(1)->IsOpen() && !Host->Menu(0)->IsOpen());
-		TestFalse("The cab lets go", Boosts(1));
+		TestFalse("The cab lets go", Honks(1));
 		for (const FKey& One : Keys.Open) { Key(1, One, false); }
 		Key(1, EKeys::Gamepad_FaceButton_Bottom, false);
 		Key(1, EKeys::Gamepad_FaceButton_Bottom, true);
 		Stick(1, 0.8f);
-		TestTrue("Nothing flies that cab", !Boosts(1) && Steers(1) == 0);
+		TestTrue("Nothing flies that cab", !Honks(1) && Steers(1) == 0);
 		Key(1, EKeys::Gamepad_FaceButton_Bottom, false);
 		Key(0, EKeys::Gamepad_FaceButton_Bottom, true);
 		Stick(0, 0.8f);
-		TestTrue("The other player flies on", Boosts(0) && Steers(0) > 0.5);
+		TestTrue("The other player flies on", Honks(0) && Steers(0) > 0.5);
 		Key(0, EKeys::Gamepad_FaceButton_Bottom, false);
 		Stick(0, 0.f);
 

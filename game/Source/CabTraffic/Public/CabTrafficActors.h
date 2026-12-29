@@ -12,6 +12,8 @@ class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 
+class UCabBlast;
+
 // Shows the traffic around every player, and makes the nearest vehicles solid.
 UCLASS()
 class CABTRAFFIC_API ACabTraffic : public AActor, public ICabObstacle
@@ -31,9 +33,14 @@ public:
 
 	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
 	virtual FName KindOf(const UPrimitiveComponent* Part) const override { return "vehicle"; }
-	virtual void WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, bool bCrash) override;
+	virtual double WeightOf(const UPrimitiveComponent* Part) const override;
+	virtual void WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, double Share, bool bCrash) override;
 
 private:
+	static constexpr int32 MostBlasts = 3; // At once
+	UPROPERTY()
+	TArray<TObjectPtr<UCabBlast>> Blasts;
+	int32 NextBlast = 0;
 	TUniquePtr<FCabTrafficModel> Vehicles;
 	// One for each kind, in the order of the kinds
 	UPROPERTY()

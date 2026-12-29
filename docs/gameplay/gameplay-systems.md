@@ -12,7 +12,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 | Climb and dive | Right stick, or right and left trigger | Mouse, or Space and Left Ctrl |
 | Look around | Not on a gamepad yet | Hold right click and move the mouse |
 | Accelerate / brake (full brake hovers) | Left stick up / down | W / S |
-| Boost, while held, 3 seconds from a full tank | A | Left Shift |
+| Boost, while held, 3 seconds from a full tank | Press left stick | Left Shift |
 | Hard drop, the signature escape move | B | F |
 | Drift around tight corners | X | Q |
 | Headlights on or off | Tap Y | L |
@@ -23,7 +23,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 | Change radio station | Tap D-pad left or right | Z and X |
 | GPS on or off | D-pad up | G |
 | Roof light: on duty or free flight | Hold D-pad up | T |
-| Horn | Press left stick | H |
+| Horn | A | H |
 | Look behind | Hold right stick in | Hold R |
 | City map, with the job board on its second tab | View | M |
 | Pause | Menu | Esc |
@@ -133,7 +133,19 @@ Driving offences count only when **witnessed** by a police unit with a clear vie
 | Damaging property | +10 |
 | Entering [restricted airspace](systems-reference.md#private-gardens) | +20 |
 | Ignoring an order to stop | +20 |
-| Hitting a police unit | +25 |
+| Hitting a police unit | +25, and [more](#flying-into-the-police) |
+
+### Flying into the police
+
+First draft. The developer asked for higher consequences on 29 December 2026, after a head-on crash that the police forgot within three seconds.
+
+- **It is never only a warning.** Heat goes to at least 40, so the chase starts at once.
+- **From 80 km/h,** Heat goes to at least 60: interceptors and drones come too.
+- **In a chase** the usual +25 always means at least one level more.
+- **They get a good look at you,** so ID rises by 10 while a criminal is on board.
+- Only whoever flew into the other is to blame. A nudge from behind is theirs.
+
+The numbers are `heat.police_crash` in `content/tuning.json`.
 
 ### Heat levels
 

@@ -10,12 +10,12 @@ Layout and behaviour for every screen. Final art comes later.
 │ Mood, assist ready                        Wanted poster (ID) │
 │                                                              │
 │                                                              │
-│                         (city)                               │
+│                      Speed, large                            │
 │                                                              │
 │ Mini-map  │H   Job offer card                                │
 │           │e   Subtitles, centred       Boost    Accessory 1 │
-│           │i                            Speed    Accessory 2 │
-│ Next turn │g   Radio station            Damage   Time, pay   │
+│           │i                            Damage   Accessory 2 │
+│ Next turn │g   Radio station                     Time, pay   │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -26,8 +26,9 @@ Layout and behaviour for every screen. Final art comes later.
 | **Heat ring** | Six segments. Flashes red and blue in a pursuit. Becomes a countdown during a search | When above 0, or on a job |
 | **Wanted poster** | Passenger portrait, from blurred to clear | On a criminal job |
 | **Mirror and mood** | Passenger reacting | With a passenger |
-| **Boost, speed** | Bar and number | Always |
-| **Damage** | Outline of the cab with six areas | When damaged, or for 5 seconds after a hit |
+| **Speed** | A large number in the middle, between the mark and the cab. Orange while the boost burns | Always |
+| **Boost** | Bar | Always |
+| **Damage** | The cab that you fly, seen from above, in its real shape. Its six areas turn red and their edges crumple. The line around it is the underside | When damaged, or for 5 seconds after a hit |
 | **Accessories** | Icon, uses left, recharge | When fitted |
 | **Job offer card** | One line and the button to review it | For 30 seconds |
 | **Goal** | What to do now, in one line. | For 5 seconds when it changes, and always on the pause screen and the map |

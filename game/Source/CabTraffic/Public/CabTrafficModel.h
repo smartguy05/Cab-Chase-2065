@@ -26,7 +26,9 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	double NearMissAgainS = 0;
 	double NearMissM = 0;
 	double NearMissMs = 0;
-	double HitShare = 0;     // Of the speed that hits a vehicle, how much throws it
+	double HitSpring = 1;    // How much faster it flies off than what hit it goes on
+	double WreckMs = 0;      // Thrown into a building this fast, it is wrecked
+	double WreckGoneS = 0;
 	double HitFadePerS = 0;
 	double HitKeeps = 0;     // How much of the crumpling stays
 	double CrushS = 0;       // As for the player's cab
@@ -54,7 +56,8 @@ enum class ECabDriver : uint8
 {
 	Flying,
 	Wobbling, // Just hit
-	Stopped   // With its hazard lights on, until nobody sees it
+	Stopped,  // With its hazard lights on, until nobody sees it
+	Wrecked   // Falling out of the air
 };
 
 struct FCabTrafficVehicle
@@ -103,7 +106,7 @@ struct FCabTrafficWatcher
 
 struct FCabTrafficEvent
 {
-	enum class EKind : uint8 { Horn, NearMiss } Kind = EKind::Horn;
+	enum class EKind : uint8 { Horn, NearMiss, Wreck } Kind = EKind::Horn;
 	int32 Vehicle = 0;
 	int32 Watcher = 0;
 };
@@ -123,7 +126,13 @@ public:
 	// Something hit it. Push is what it gets, in metres a second.
 	// How much of its length has gone, for the picture.
 	double CrumpledNow(const FCabTrafficVehicle& V) const;
-	void Hit(int32 Id, const FVector& Push);
+	// Share is how much of that speed the two go on with together.
+	void Hit(int32 Id, const FVector& Push, double Share = 0.5);
+	// Pushed along by something that keeps touching it.
+	void Shove(int32 Id, const FVector& Push, double Share);
+	double WeightOf(const FCabTrafficVehicle& V) const { const FVector& S = Numbers.Kinds[V.Kind].SizeM; return S.X * S.Y * S.Z; }
+	// Buildings, for vehicles that are thrown: how much of the way is free, and the wall. Without it nothing is in the way.
+	TFunction<double(const FVector& From, const FVector& To, const FVector& SizeM, const FVector& Way, FVector& OutNormal)> Sweep;
 	// Puts traffic everywhere around the players at once, except close to them. For the start and after a teleport.
 	void Fill(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers);
 	void Clear() { All.Reset(); }
@@ -140,6 +149,7 @@ private:
 	int32 WantNow = 0;
 
 	void Spawn(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers, double NearestM, double FurthestM, int32 Most);
+	void Throw(FCabTrafficVehicle& V, double Seconds, TArray<FCabTrafficEvent>& Events);
 	void ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One);
 	int32 KindFor(const FString& Layer);
 	static double LengthOf(const FCabRouteNetwork& Network, int32 Line) { return Network.Lines()[Line].Path.LengthM(); }

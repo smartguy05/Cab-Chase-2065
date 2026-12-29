@@ -145,7 +145,7 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		if (!Body) { Body = &Bodies.Add_GetRef(Build(Unit, Model.Tuned().Kinds[(int32)Unit.Kind])); }
 		UBoxComponent* Box = Body->Solid.Get();
 		if (!Box) { continue; }
-		Body->Velocity = Unit.Duty == ECabDuty::Disabled ? FVector::ZeroVector : Unit.Velocity();
+		Body->Velocity = Unit.Duty == ECabDuty::Disabled ? Unit.Thrown : Unit.Velocity();
 		FQuat Turn = Facing(Unit.Way);
 		if (Unit.Duty == ECabDuty::Disabled) { Turn *= FRotator(-15, 0, 25).Quaternion(); }
 		else if (Unit.StunS > 0) { Turn *= FRotator(FMath::Sin(ClockS * 9 + Unit.Id) * 12, 0, 20 + FMath::Sin(ClockS * 13) * 6).Quaternion(); }
@@ -199,11 +199,19 @@ FVector ACabPoliceUnits::VelocityOf(const UPrimitiveComponent* Part) const
 	return Body ? Body->Velocity : FVector::ZeroVector;
 }
 
-void ACabPoliceUnits::WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, bool bCrash)
+void ACabPoliceUnits::WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, double Share, bool bCrash)
 {
 	const FBody* Body = BodyOf(Part);
 	UCabLaw* Law = UCabLaw::Of(this);
-	if (Body && Law && Law->Model() && bCrash) { Law->Model()->Hit(Body->Unit, Push); }
+	if (Body && Law && Law->Model() && bCrash) { Law->Model()->Knock(Body->Unit, Push, Share); }
+}
+
+double ACabPoliceUnits::WeightOf(const UPrimitiveComponent* Part) const
+{
+	const FBody* Body = BodyOf(Part);
+	const UCabLaw* Law = UCabLaw::Of(this);
+	const FCabPoliceUnit* Unit = Body && Law && Law->Model() ? Law->Model()->Find(Body->Unit) : nullptr;
+	return Unit ? Law->Model()->WeightOf(*Unit) : 0;
 }
 
 // ---- The police of a game

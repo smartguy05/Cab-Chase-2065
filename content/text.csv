@@ -243,6 +243,7 @@ flight.not_while_seen,In flight,label,Not while they can see you,Plate flipper,1
 flight.new_job,In flight,label,New job,,1
 flight.floor,In flight,label,Floor {floor},,1
 flight.speed,In flight,label,{speed} km/h,,1
+flight.kmh,In flight,label,km/h,Under the large speed number,1
 flight.boost,In flight,label,Boost,"Beside its bar. While there is too little to start one, it says flight.recharging",1
 flight.countdown,In flight,label,Starting in {seconds},,1
 flight.found,In flight,label,"Found: {name}, {done} of {total}",,1
@@ -512,6 +513,7 @@ failed.wrecked.tick.M18,When it goes wrong,tick,The cab is down. He is all right
 failed.bailed_out.tick.M18,When it goes wrong,tick,He has got out. I do not think he wanted to.,"Plain, because of the night it is",3
 pause.title,Pause,label,Paused,,1
 pause.resume,Pause,button,Carry on,,1
+pause.cab,Pause,button,Cab: {name},Changes to the next cab. Only until the garage is built,1
 pause.map,Pause,button,Map,,1
 pause.jobs,Pause,button,Jobs,,1
 pause.restart,Pause,button,Start the job again,,1

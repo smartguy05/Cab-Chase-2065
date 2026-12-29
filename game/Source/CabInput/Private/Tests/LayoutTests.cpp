@@ -55,16 +55,16 @@ bool FCabInputClashTest::RunTest(const FString&)
 {
 	FCabControls Controls;
 	if (!Load(*this, Controls)) { return false; }
-	const FCabButton A{ EKeys::Gamepad_FaceButton_Bottom }, X{ EKeys::Gamepad_FaceButton_Left }, Y{ EKeys::Gamepad_FaceButton_Top }, Up{ EKeys::Gamepad_DPad_Up };
+	const FCabButton Click{ EKeys::Gamepad_LeftThumbstick }, X{ EKeys::Gamepad_FaceButton_Left }, Y{ EKeys::Gamepad_FaceButton_Top }, Up{ EKeys::Gamepad_DPad_Up };
 	const FCabLayout Start = FCabLayout::Default(Controls, ECabDevice::Gamepad);
 
 	struct FCase { const TCHAR* What; FCabSlot Slot; FCabButton Button; TArray<FCabSlot> Clashes; };
 	const FCase Cases[] = {
-		{ TEXT("Its own button"), { "boost" }, A, {} },
+		{ TEXT("Its own button"), { "boost" }, Click, {} },
 		{ TEXT("Somebody else's"), { "boost" }, X, { { "drift" } } },
 		{ TEXT("A button with a tap and a hold"), { "boost" }, Y, { { "headlights" }, { "go_dark" } } },
 		{ TEXT("A tap onto another pair"), { "headlights" }, Up, { { "gps" }, { "roof_light" } } },
-		{ TEXT("Half of the pair onto a button"), { "headlights" }, A, { { "boost" } } },
+		{ TEXT("Half of the pair onto a button"), { "headlights" }, Click, { { "boost" } } },
 		{ TEXT("Another direction of the same action"), { "steer", ECabPart::Left }, { EKeys::Gamepad_LeftX, 1 }, { { "steer", ECabPart::Right } } },
 	};
 	for (const FCase& Case : Cases)
@@ -83,8 +83,8 @@ bool FCabInputClashTest::RunTest(const FString&)
 	// Everything on both buttons changes places, so the pair stays together and nothing is lost.
 	FCabLayout Layout = Start;
 	TestTrue(TEXT("Boost swaps with the pair on Y"), CabRemap::Apply(Controls, ECabDevice::Gamepad, Layout, { "boost" }, Y, true));
-	TestTrue(TEXT("Boost is on Y, and both others on A"), Layout.Buttons.FindRef({ "boost" }) == Y
-		&& Layout.Buttons.FindRef({ "headlights" }) == A && Layout.Buttons.FindRef({ "go_dark" }) == A);
+	TestTrue(TEXT("Boost is on Y, and both others on the left stick"), Layout.Buttons.FindRef({ "boost" }) == Y
+		&& Layout.Buttons.FindRef({ "headlights" }) == Click && Layout.Buttons.FindRef({ "go_dark" }) == Click);
 	TestTrue(TEXT("Swapping back gives the defaults"), CabRemap::Apply(Controls, ECabDevice::Gamepad, Layout, { "headlights" }, Y, true) && Layout == Start);
 	return true;
 }

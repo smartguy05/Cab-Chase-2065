@@ -29,7 +29,8 @@ public:
 
 	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
 	virtual FName KindOf(const UPrimitiveComponent* Part) const override { return "police"; }
-	virtual void WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, bool bCrash) override;
+	virtual double WeightOf(const UPrimitiveComponent* Part) const override;
+	virtual void WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, double Share, bool bCrash) override;
 
 private:
 	struct FBody

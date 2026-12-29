@@ -1,6 +1,9 @@
 #include "CabDebugGame.h"
 
 #include "CabContent.h"
+#include "CabTrafficModel.h"
+#include "CabTrafficActors.h"
+#include "CabCity.h"
 #include "CabDebugSwitches.h"
 #include "CabInputGame.h"
 #include "CabGreyDistrict.h"
@@ -559,6 +562,18 @@ void UCabDebugHost::RunScript(double Seconds)
 			const double Across = Words.Num() > 4 ? FCString::Atod(*Words[4]) : 0;
 			const int32 Id = Law->Model()->Put((ECabUnit)Kind, Place, State.Nose + Across, ECabDuty::Chase, (int32)Wanted->GetUniqueID());
 			if (Words.Num() > 5 && Words[5] == TEXT("hit")) { Law->Model()->Hit(Id, FVector(1000, 0, 0)); }
+		}
+		else if (Words[0] == TEXT("knock") && Words.Num() == 2)
+		{
+			// Throws all traffic within 80 m to the right of the cab, as if something of the same size had hit it this fast
+			UCabCity* City = UCabCity::Of(Pawn);
+			FCabTrafficModel* Cars = City && City->Traffic() ? City->Traffic()->Model() : nullptr;
+			if (!Cars) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: there is no traffic")); continue; }
+			const double Turn = FMath::DegreesToRadians(Pawn->Flight()->State.Nose);
+			TArray<int32> Near;
+			for (const FCabTrafficVehicle& One : Cars->Vehicles()) { if (FVector::Dist(One.Place, Pawn->Flight()->State.Place) < 80) { Near.Add(One.Id); } }
+			for (const int32 Id : Near) { Cars->Hit(Id, FVector(FMath::Sin(Turn), -FMath::Cos(Turn), 0) * FCString::Atod(*Words[1]) / 3.6); }
+			UE_LOG(LogCabDebug, Display, TEXT("CabDebug: script: %d vehicles knocked"), Near.Num());
 		}
 		else if (Words[0] == TEXT("run") && Words.Num() >= 2)
 		{

@@ -162,6 +162,13 @@ bool FCabPoliceFollowTest::RunTest(const FString&)
 	TestTrue("It came around the corner", Away < 90);
 	S.Model->Hit(Id, FVector(30, 0, 0));
 	TestTrue("One hit is not enough for a Wrench", S.Model->Find(Id)->Duty == ECabDuty::Chase);
+	// But being knocked into a building is
+	const int32 Other = S.Model->Put(ECabUnit::Wrench, Start + FVector(100, 5, 0), 0, ECabDuty::Chase, 1);
+	S.Model->Knock(Other, FVector(0, 45, 0), 0.5);
+	for (int32 i = 0; i < 30; ++i) { S.Model->Step(S.Network, S.World, Us, 1.0 / 30); }
+	const FCabPoliceUnit* Knocked = S.Model->Find(Other);
+	TestTrue("Knocked into a building it is out", Knocked && Knocked->Duty == ECabDuty::Disabled);
+	TestTrue("and not inside it", Knocked && !S.Walls[0].IsInside(Knocked->Place));
 	return true;
 }
 

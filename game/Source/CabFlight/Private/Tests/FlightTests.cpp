@@ -135,8 +135,8 @@ bool FCabFlightTurnsTest::RunTest(const FString&)
 {
 	// flight-feel.md: turn at 110 km/h, and drifting, in metres
 	const TCHAR* Cabs[] = { TEXT("hackney"), TEXT("wasp"), TEXT("brick"), TEXT("longboat"), TEXT("comet"), TEXT("plumbers_special"), TEXT("niner") };
-	const double Turn[] = { 22, 18, 26, 26, 20, 22, 22 };
-	const double Drift[] = { 14, 11, 16, 16, 13, 14, 14 };
+	const double Turn[] = { 22, 16, 30, 30, 20, 22, 22 };
+	const double Drift[] = { 14, 10, 19, 19, 12, 14, 14 };
 	for (int32 i = 0; i < UE_ARRAY_COUNT(Cabs); ++i)
 	{
 		FCabFlightNumbers N;
@@ -243,6 +243,10 @@ bool FCabFlightCrashTest::RunTest(const FString&)
 	const auto Slow = Into(90);
 	FCabFlightModel Creeping = Flying(N, 20 * Kmh);
 	Creeping.State.Nose = Creeping.State.Travel = 90;
+	FCabFlightModel Ramming = Flying(N, 40);
+	Ramming.State.Nose = Ramming.State.Travel = 90;
+	Ramming.Hit(FVector(0, -1, 0), FVector::ZeroVector, 0.5);
+	TestTrue("Against something as heavy as the cab it goes on with half its speed", FMath::IsNearlyEqual(Ramming.State.Velocity().Y, 20, 0.5));
 	TestFalse("Under 30 km/h is not a crash", Creeping.Hit(FVector(0, -1, 0)).bCrash);
 	TestTrue("Head on at 200 is", Slow.Key.bCrash);
 	return true;

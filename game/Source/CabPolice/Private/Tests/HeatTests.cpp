@@ -66,6 +66,26 @@ bool FCabHeatChaseTest::RunTest(const FString&)
 	return true;
 }
 
+// gameplay-systems.md: whoever flies into the police is chased at once, and after a hard hit by the interceptors too.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabHeatPoliceCrashTest, "CabChase.CabPolice.Heat.HittingThePoliceStartsAChase", Flags)
+bool FCabHeatPoliceCrashTest::RunTest(const FString&)
+{
+	FCase Soft(*this), Hard(*this), Hunted(*this);
+	Soft.Now.bSeen = Hard.Now.bSeen = Hunted.Now.bSeen = true;
+	Soft.Heat->HitPolice(40, 7);
+	Hard.Heat->HitPolice(114, 7);
+	Hard.Heat->HitPolice(68, 7); // The same crash
+	Soft.Run(0.1);
+	Hard.Run(0.1);
+	TestTrue("A bump is a pursuit", Soft.Heat->Hunt() == ECabHunt::Pursuit && Soft.Heat->Level() == 2);
+	TestTrue("A hard hit goes straight to level 3", Hard.Heat->Hunt() == ECabHunt::Pursuit && Hard.Heat->Level() == 3);
+	Hunted.Heat->SetHeat(65);
+	Hunted.Run(0.1);
+	Hunted.Heat->HitPolice(114, 7);
+	TestEqual("In a chase it is one level more", Hunted.Heat->Level(), 4);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabHeatIdTest, "CabChase.CabPolice.Heat.FlaggedAndMade", Flags)
 bool FCabHeatIdTest::RunTest(const FString&)
 {

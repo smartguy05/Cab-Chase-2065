@@ -4,6 +4,7 @@
 
 #include "CabBlast.h"
 #include "CabContent.h"
+#include "CabDamageOutline.h"
 #include "CabInputGame.h"
 #include "CabObstacle.h"
 #include "CabUnits.h"
@@ -375,6 +376,25 @@ void ACabPawn::PossessedBy(AController* NewController)
 	Super::PossessedBy(NewController);
 	// The controller reads the buttons first, so each step flies with this frame's
 	if (NewController) { AddTickPrerequisiteActor(NewController); }
+	if (ACabPlayerController* Player = Cast<ACabPlayerController>(NewController))
+	{
+		const TWeakObjectPtr<ACabPawn> Weak(this);
+		Player->CabWords = [Weak]
+		{
+			const TSharedRef<const FCabContent> Content = FCabContent::Current();
+			const FCabCab* One = Weak.IsValid() ? Content->Cab(Weak->CabNow) : nullptr;
+			return One ? Content->Fill(Content->Text(TEXT("pause.cab")).Get(FString()), { { TEXT("name"), One->Name } }) : FString();
+		};
+		Player->NextCab = [Weak]
+		{
+			const TSharedRef<const FCabContent> Content = FCabContent::Current();
+			const auto& All = Content->Cabs();
+			if (!Weak.IsValid() || All.IsEmpty()) { return; }
+			const int32 Is = All.IndexOfByPredicate([&](const FCabCab& One) { return One.Id == Weak->CabNow; });
+			FString Why;
+			if (!Weak->UseCab(All[(Is + 1) % All.Num()].Id, Why)) { UE_LOG(LogCabFlight, Warning, TEXT("%s"), *Why); }
+		};
+	}
 	ShowReadout();
 }
 
@@ -536,13 +556,16 @@ bool ACabPawn::Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* P
 	ICabObstacle* Other = Cast<ICabObstacle>(Whose);
 	const FVector Moving = Other ? Other->VelocityOf(Part) : FVector::ZeroVector;
 	const FName Kind = Other ? Other->KindOf(Part) : FName("building");
-	const FCabFlightHit Result = Model->Hit(ToData(Normal), Moving);
-	if (Other && Result.IntoKmh > 0) { Other->WasHit(Part, *this, -ToData(Normal) * Result.IntoKmh / 3.6, Result.bCrash); }
+	const FVector& Mine = Model->Numbers().SizeM;
+	const double Weight = Mine.X * Mine.Y * Mine.Z, Theirs = Other ? Other->WeightOf(Part) : 0;
+	const double Share = Theirs > 0 ? Weight / (Weight + Theirs) : 0;
+	const FCabFlightHit Result = Model->Hit(ToData(Normal), Moving, Share);
+	if (Other && Result.IntoKmh > 0) { Other->WasHit(Part, *this, -ToData(Normal) * Result.IntoKmh / 3.6, Share, Result.bCrash); }
 	if (Result.bCrash)
 	{
 		if (!Hurt->IsCrashing()) { ++CrashCount; }
 		const ECabArea Area = AreaOf(Normal);
-		const double Lost = Hurt->Crash(Result.IntoKmh, Area);
+		const double Lost = Hurt->Crash(Result.IntoKmh, Area, Theirs > 0);
 		if (Lost > 0) { SinceHurtS = 0; }
 		UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into a %s, on the %s. Health %.0f"), CrashCount, Result.IntoKmh, *Kind.ToString(), CabDamage::Name(Area), Hurt->Health());
 		OnCrash.Broadcast(this, { Kind, Whose, true, Result.IntoKmh, Lost, Area });
@@ -754,52 +777,6 @@ namespace
 	private:
 		TWeakObjectPtr<const ACabPawn> Cab;
 	};
-
-	// The cab from above, front upwards: a strip for each end and side, and the roof and underside between them.
-	// A place gets brighter and its strip thicker with damage, so that colour is not the only sign.
-	class SCabDamageOutline : public SLeafWidget
-	{
-	public:
-		SLATE_BEGIN_ARGS(SCabDamageOutline) {}
-		SLATE_END_ARGS()
-
-		void Construct(const FArguments&, const ACabPawn* InCab)
-		{
-			Cab = InCab;
-			SetCanTick(false);
-			ForceVolatile(true);
-		}
-		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(64, 120); }
-		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
-		{
-			const FCabDamageModel* Hurt = Cab.IsValid() ? Cab->Damage() : nullptr;
-			if (!Hurt || (Hurt->IsUnscratched() && Cab->SinceHurt() > OutlineS)) { return Layer; }
-			const FVector2D All = Geometry.GetLocalSize();
-			const FSlateBrush* White = FCoreStyle::Get().GetBrush("GenericWhiteBox");
-			auto Draw = [&](ECabArea Area, FVector2D At, FVector2D Size, FVector2D Grow)
-			{
-				const double Bad = FMath::Clamp(Hurt->At(Area) / FullAtPercent, 0.0, 1.0);
-				Size += Grow * Bad;
-				At -= Grow * Bad / 2;
-				const FLinearColor Colour = FMath::Lerp(FLinearColor(0.7f, 0.75f, 0.8f, 0.45f), FLinearColor(1.f, 0.12f, 0.03f, 0.95f), Bad);
-				FSlateDrawElement::MakeBox(Out, Layer, Geometry.ToPaintGeometry(Size, FSlateLayoutTransform(At)), White, ESlateDrawEffect::None, Colour);
-			};
-			const double T = 6, G = 3;
-			Draw(ECabArea::Front, { T + G, 0 }, { All.X - 2 * (T + G), T }, { 0, 6 });
-			Draw(ECabArea::Rear, { T + G, All.Y - T }, { All.X - 2 * (T + G), T }, { 0, 6 });
-			Draw(ECabArea::Left, { 0, T + G }, { T, All.Y - 2 * (T + G) }, { 6, 0 });
-			Draw(ECabArea::Right, { All.X - T, T + G }, { T, All.Y - 2 * (T + G) }, { 6, 0 });
-			const double Inner = All.Y - 2 * (T + G) - 2 * G;
-			Draw(ECabArea::Roof, { T + 3 * G, T + 2 * G }, { All.X - 2 * (T + 3 * G), Inner * 0.62 }, { 0, 0 });
-			Draw(ECabArea::Underside, { T + 3 * G, T + 3 * G + Inner * 0.62 }, { All.X - 2 * (T + 3 * G), Inner * 0.38 - G }, { 0, 0 });
-			return Layer;
-		}
-
-	private:
-		static constexpr double OutlineS = 5;       // screens.md
-		static constexpr double FullAtPercent = 45; // Where the last damage shape is fully on
-		TWeakObjectPtr<const ACabPawn> Cab;
-	};
 }
 
 // Speed, floor and boost, in the player's own part of the screen. A first draft of the in-flight display.
@@ -826,8 +803,7 @@ void ACabPawn::ShowReadout()
 	const TSharedRef<SWidget> Numbers = SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(32.f)
 	[
 		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 6.f, 12.f)[SNew(SCabDamageOutline, this)]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.speed"), TEXT("speed"), [](const FCabFlightState& S) { return FMath::RoundToInt(FMath::Abs(S.Kmh())); })]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 10.f, 18.f)[SNew(SCabDamageOutline, this)]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.floor"), TEXT("floor"), [](const FCabFlightState& S) { return FMath::FloorToInt(S.Place.Z / CabUnits::FloorM); })]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 8.f, 0.f, 0.f)
 		[
@@ -863,8 +839,22 @@ void ACabPawn::ShowReadout()
 			]
 		]
 	];
+	// Speed is what a driver looks at most, so it is large, between the mark and the cab. Orange while the boost burns
+	auto SpeedText = [Weak](int32 Size, TFunction<FString(const FCabFlightState&)> Says)
+	{
+		return SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", Size)).ShadowOffset(FVector2D(2, 2)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f))
+			.Text_Lambda([Weak, Says] { return Weak.IsValid() && Weak->Model ? FText::FromString(Says(Weak->Model->State)) : FText::GetEmpty(); })
+			.ColorAndOpacity_Lambda([Weak]() -> FSlateColor { return Weak.IsValid() && Weak->Model && Weak->Model->State.bBoosting ? FLinearColor(1.f, 0.45f, 0.05f) : FLinearColor(1.f, 1.f, 1.f, 0.92f); });
+	};
+	const TSharedRef<SWidget> Speed = SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 125.f, 0.f, 0.f)
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SpeedText(46, [](const FCabFlightState& S) { return FString::FromInt(FMath::RoundToInt(FMath::Abs(S.Kmh()))); })]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, -14.f, 0.f, 0.f)[SpeedText(15, [](const FCabFlightState&) { return FCabContent::Current()->Text(TEXT("flight.kmh")).Get(FString()); })]
+	];
 	Readout = SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
 		+ SOverlay::Slot()[SNew(SCabPointMark, this)]
+		+ SOverlay::Slot()[Speed]
 		+ SOverlay::Slot()[Numbers];
 	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Readout.ToSharedRef(), 10);
 	ReadoutFor = Local;

@@ -60,6 +60,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Codex:** the cabs are yellow boxes. Bring in the models from `tools/vehicles/cabs/` before step 2.3, where you compare the three cabs.
 - [ ] **You, in step 2.3:** fly the Hackney, Wasp and Brick, and crash each one. *Done when they feel different and the damage is where you hit.*
 - [ ] **You, in step 2.3:** the camera cuts off the lowest part of the cab now that it has its real shape. Say if it should sit higher or further back.
+- [ ] **You, in step 2.3:** ram traffic and police on purpose. *Done when it is fun, and worth it now that they hurt the cab less than a wall.*
+- [ ] **Codex, with the garage:** take the Cab button off the pause screen. It is there to compare the cabs.
 - [ ] **Codex, after step 2.3:** smoke, sparks, flames and sounds of damage. The dents, holes, lights and the damage outline are built.
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [x] A first pause screen: it stops the game, and has carry on, remap controls and quit. Done on 29 December 2026.

@@ -62,6 +62,9 @@ public:
 	FCabPauseMenu* PauseMenu() const { return Pausing.Get(); }
 	// Does what was chosen on the pause screen, if anything was.
 	void PauseChosen();
+	// Trying another cab from the pause screen, until the garage is built. Whoever flies the cab sets these.
+	TFunction<FString()> CabWords;
+	TFunction<void()> NextCab;
 	// A screen has this player's keys.
 	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid(); }
 

@@ -8,6 +8,7 @@ struct CABPOLICE_API FCabHeatNumbers
 {
 	TArray<double> Levels;
 	TMap<FName, double> Offences; // Those that end in _per_s are for each second
+	double CrashLeast = 0, CrashHardFromKmh = 0, CrashHardLeast = 0, CrashId = 0; // Flying into a police unit
 	double FallsPerS = 0;
 	double PressureHeat = 0;
 	double PressureEveryS = 0;
@@ -68,6 +69,8 @@ public:
 
 	// An offence that somebody saw. Seconds is for those that go on. True if it counted.
 	bool Offence(FName Kind, double Seconds = 0, uint32 Object = 0);
+	// The cab flew into a police unit. That is never only a warning: they give chase at once.
+	void HitPolice(double IntoKmh, uint32 Object = 0);
 	void AddId(double Amount);
 	void SetHeat(double To);
 	void SetId(double To);

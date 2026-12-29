@@ -1,0 +1,28 @@
+# Traffic knocked into buildings, and ramming a police car. The log says what was wrecked and how each crash ended.
+wait 5
+run set_cab hackney
+hold Gamepad_LeftY 0.9
+wait 3
+knock 220
+wait 0.35
+shot ram_1
+wait 1.2
+knock 220
+wait 0.35
+shot ram_2
+wait 1.2
+knock 220
+wait 0.35
+shot ram_3
+wait 1.2
+run repair_cab
+wait 0.5
+police wrench 14 0 180
+wait 0.12
+shot ram_4
+wait 0.3
+shot ram_5
+wait 0.8
+shot ram_6
+wait 2
+quit

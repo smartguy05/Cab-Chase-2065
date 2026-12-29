@@ -31,6 +31,8 @@ struct CABPOLICE_API FCabPoliceNumbers
 	double FollowM = 0, FollowS = 0;
 	double PassEveryS[2] = {}, RecoverS = 0, PassMs = 0;
 	double DroneCheckS = 0;
+	double KnockSpring = 1, KnockFadePerS = 0, KnockWallMs = 0; // Rammed by a cab. docs: Police units
+	int32 KnockWallHits = 0;
 	double DisableMs = 0;
 	double NoSpawnM = 0, CatchUpM = 0, CatchUp = 0;
 	int32 AttackersPerS = 0;
@@ -117,7 +119,9 @@ struct FCabPoliceUnit
 	bool bPassing = false;
 	double StunS = 0;     // Of a drone: it hangs there and sees nothing for this long
 
-	FVector Velocity() const { return Way * SpeedMs; }
+	FVector Thrown = FVector::ZeroVector; // On top of its own speed, after a cab rammed it
+
+	FVector Velocity() const { return Way * SpeedMs + Thrown; }
 	double Heading() const { return FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)); }
 };
 
@@ -134,6 +138,9 @@ public:
 	const FCabPoliceUnit* Find(int32 Id) const { return All.FindByPredicate([Id](const FCabPoliceUnit& One) { return One.Id == Id; }); }
 	// A cab or a wall hit it this hard. It is disabled after enough of them.
 	void Hit(int32 Id, const FVector& Push);
+	// A cab rammed it, and they go on with Share of that speed. It is thrown, perhaps into a building.
+	void Knock(int32 Id, const FVector& Push, double Share);
+	double WeightOf(const FCabPoliceUnit& Unit) const { const FVector& S = Numbers.Kinds[(int32)Unit.Kind].SizeM; return S.X * S.Y * S.Z; }
 	// Switches off the drones around a place for a while. How many there were.
 	int32 Stun(const FVector& Place, double ReachM, double Seconds);
 	// Where the police think this cab is. Nothing if they never saw it.

@@ -20,6 +20,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabHud, Log, All);
 namespace
 {
 	constexpr double SubtitleS = 4;
+	constexpr double MarkEveryM = 6, MarkToM = 110, MarkAsideM = 1.6; // The way of lane assist. First draft
 	constexpr double RibbonEveryM = 10;
 	constexpr double RibbonFromM = 14;
 	constexpr double RibbonToM = 260;
@@ -91,24 +92,31 @@ void UCabNavigator::BeginPlay()
 		};
 	}
 
-	Ribbon = NewObject<UInstancedStaticMeshComponent>(GetOwner(), TEXT("Ribbon"));
-	Ribbon->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-	Ribbon->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Ribbon->SetCastShadow(false);
-	Ribbon->SetOnlyOwnerSee(true); // Each player has their own
-	Ribbon->SetUsingAbsoluteLocation(true);
-	Ribbon->SetUsingAbsoluteRotation(true);
-	Ribbon->SetUsingAbsoluteScale(true);
+	Ribbon = MakeStrip(TEXT("Ribbon"), FLinearColor(0.95f, 0.15f, 1.f), 4);
+	LaneMark = MakeStrip(TEXT("LaneMark"), FLinearColor(0.1f, 0.9f, 1.f), 2.5);
+}
+
+UInstancedStaticMeshComponent* UCabNavigator::MakeStrip(const TCHAR* Called, const FLinearColor& Glow, float Power)
+{
+	UInstancedStaticMeshComponent* Strip = NewObject<UInstancedStaticMeshComponent>(GetOwner(), Called);
+	Strip->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+	Strip->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Strip->SetCastShadow(false);
+	Strip->SetOnlyOwnerSee(true); // Each player has their own
+	Strip->SetUsingAbsoluteLocation(true);
+	Strip->SetUsingAbsoluteRotation(true);
+	Strip->SetUsingAbsoluteScale(true);
 	if (UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle")))
 	{
 		UMaterialInstanceDynamic* Lamp = UMaterialInstanceDynamic::Create(Paint, this);
 		Lamp->SetVectorParameterValue(TEXT("Colour"), FLinearColor::Black);
-		Lamp->SetVectorParameterValue(TEXT("Glow"), FLinearColor(0.95f, 0.15f, 1.f));
-		Lamp->SetScalarParameterValue(TEXT("GlowPower"), 4.f);
-		Ribbon->SetMaterial(0, Lamp);
+		Lamp->SetVectorParameterValue(TEXT("Glow"), Glow);
+		Lamp->SetScalarParameterValue(TEXT("GlowPower"), Power);
+		Strip->SetMaterial(0, Lamp);
 	}
-	Ribbon->SetupAttachment(GetOwner()->GetRootComponent());
-	Ribbon->RegisterComponent();
+	Strip->SetupAttachment(GetOwner()->GetRootComponent());
+	Strip->RegisterComponent();
+	return Strip;
 }
 
 void UCabNavigator::EndPlay(const EEndPlayReason::Type Reason)
@@ -231,13 +239,37 @@ void UCabNavigator::DrawRibbon()
 		const double Thick = FMath::Max(0.8, FVector::Dist(Way->TargetPlace(), Cab()->Flight()->State.Place) * BeamPerM);
 		Piece(Way->TargetPlace(), FVector::UpVector, FVector(BeamM, Thick, Thick));
 	}
-	const int32 Have = Ribbon->GetInstanceCount();
+	Show(*Ribbon, Pieces);
+
+	// Two thin lines along the way that lane assist follows, so that nobody has to guess which lane it took
+	Pieces.Reset();
+	if (Lane && Lane->IsHolding())
+	{
+		const FCabRouteNetwork& Network = City()->Network();
+		const FCabLaneTrip Trip = Lane->Trip();
+		const double Now = Trip.AlongOf(Network, Cab()->Flight()->State.Place);
+		for (double At = FMath::CeilToDouble((Now + RibbonFromM) / MarkEveryM) * MarkEveryM; At < Now + MarkToM; At += MarkEveryM)
+		{
+			FVector Along;
+			const FVector Middle = Trip.At(Network, At, Along);
+			for (const double Side : { -MarkAsideM, MarkAsideM })
+			{
+				Pieces.Add(FTransform(FRotationMatrix::MakeFromX(FVector(Along.X, -Along.Y, Along.Z)).ToQuat(), CabUnits::ToUnreal(Middle + CabLane::Right(Along) * Side - FVector(0, 0, 1.6)), FVector(MarkEveryM * 0.7, 0.12, 0.06)));
+			}
+		}
+	}
+	Show(*LaneMark, Pieces);
+}
+
+void UCabNavigator::Show(UInstancedStaticMeshComponent& Strip, const TArray<FTransform>& Pieces)
+{
+	const int32 Have = Strip.GetInstanceCount();
 	if (Have != Pieces.Num())
 	{
-		Ribbon->ClearInstances();
-		Ribbon->AddInstances(Pieces, false, true);
+		Strip.ClearInstances();
+		Strip.AddInstances(Pieces, false, true);
 	}
-	else if (Have) { Ribbon->BatchUpdateInstancesTransforms(0, Pieces, true, true, true); }
+	else if (Have) { Strip.BatchUpdateInstancesTransforms(0, Pieces, true, true, true); }
 }
 
 void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self)

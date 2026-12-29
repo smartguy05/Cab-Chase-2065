@@ -86,6 +86,10 @@ bool FCabPoliceNumbers::Read(const FCabContent& Content, FCabPoliceNumbers& Out,
 	T.PassMs = G(TEXT("police.units.snake.pass_ms"));
 	T.RecoverS = G(TEXT("police.units.snake.recover_s"));
 	T.DroneCheckS = G(TEXT("police.units.drip.check_s"));
+	T.KnockSpring = G(TEXT("police.knock.spring"));
+	T.KnockFadePerS = G(TEXT("police.knock.fade_per_s"));
+	T.KnockWallMs = G(TEXT("police.knock.wall_from_kmh")) / 3.6;
+	T.KnockWallHits = FMath::RoundToInt(G(TEXT("police.knock.wall_hits")));
 	T.DisableMs = G(TEXT("police.disable_hit_kmh")) / 3.6;
 	T.NoSpawnM = G(TEXT("police.no_spawn_within_m"));
 	T.CatchUpM = G(TEXT("police.catch_up.beyond_m"));
@@ -166,6 +170,14 @@ void FCabPoliceModel::Hit(int32 Id, const FVector& Push)
 		One->Duty = ECabDuty::Disabled;
 		One->DutyS = 0;
 	}
+}
+
+void FCabPoliceModel::Knock(int32 Id, const FVector& Push, double Share)
+{
+	FCabPoliceUnit* One = All.FindByPredicate([Id](const FCabPoliceUnit& Unit) { return Unit.Id == Id; });
+	if (!One) { return; }
+	One->Thrown += Push * Share * Numbers.KnockSpring;
+	Hit(Id, Push);
 }
 
 int32 FCabPoliceModel::Stun(const FVector& Place, double ReachM, double Seconds)
@@ -667,6 +679,27 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 	{
 		Unit.DutyS += Seconds;
 		Unit.HitAgainS = FMath::Max(0.0, Unit.HitAgainS - Seconds);
+		if (Unit.Thrown.Size() > 0.5)
+		{
+			Unit.Thrown *= FMath::Exp(-Seconds * Numbers.KnockFadePerS);
+			FVector Wall;
+			const FVector Off = Unit.Thrown * Seconds;
+			const double Share = World.Sweep(Unit.Place, Unit.Place + Off, Numbers.Kinds[(int32)Unit.Kind].SizeM / 2, Unit.Heading(), Wall);
+			Unit.Place += Off * Share;
+			if (Share < 1)
+			{
+				// Knocked into a building, which counts for more than the ramming did
+				const double Into = -FVector::DotProduct(Unit.Thrown, Wall);
+				Unit.Thrown += Wall * FMath::Max(0.0, Into) * 1.2;
+				Unit.Hits += Into >= Numbers.KnockWallMs ? Numbers.KnockWallHits : 0;
+				if (Unit.Duty != ECabDuty::Disabled && Unit.Hits >= Numbers.Kinds[(int32)Unit.Kind].HitsToDisable)
+				{
+					Unit.Duty = ECabDuty::Disabled;
+					Unit.DutyS = 0;
+				}
+			}
+		}
+		else { Unit.Thrown = FVector::ZeroVector; }
 		if (Unit.Duty == ECabDuty::Disabled)
 		{
 			// Drifts down and stops

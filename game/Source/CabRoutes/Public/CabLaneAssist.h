@@ -8,6 +8,9 @@ struct FCabLaneAssistNumbers
 {
 	double JoinWithinM = 0;
 	double JoinWithinDeg = 0;
+	double ReturnDeg = 0;   // How steeply it goes back to the middle of the lane
+	double ReturnS = 0;     // About how long that takes
+	double JoinBackDeg = 0; // A way that turns the cab one way and then back by more than this is not joined
 	double EaseInS = 0;
 	double LeaveStick = 0;
 	double LeaveHoldS = 0;
@@ -22,6 +25,16 @@ struct FCabLaneAssistNumbers
 };
 
 enum class ECabAssist : uint8 { Off, Light, Full };
+
+// A vehicle's way from the line before, over this one, to the next, with the ramps between them and on its own side.
+struct CABROUTES_API FCabLaneTrip
+{
+	FCabLaneWay Last, Now, Next;
+
+	// Metres are counted along the lines themselves, as if there were no ramp. Further than this line is on the next.
+	FVector At(const FCabRouteNetwork& Network, double AlongM, FVector& OutWay) const;
+	double AlongOf(const FCabRouteNetwork& Network, const FVector& Place) const;
+};
 
 // Holds one cab in its lane while its player lets go of the stick. docs/gameplay/flight-feel.md, Lane assist.
 // It only steers and climbs, by pushing the same stick as the player.
@@ -41,6 +54,7 @@ public:
 
 	bool IsHolding() const { return Line != INDEX_NONE; }
 	int32 HeldLine() const { return Line; }
+	FCabLaneTrip Trip() const { return { Last, { Line, bForwards }, Next }; } // Only while it holds
 
 private:
 	FCabLaneAssistNumbers Numbers;
@@ -61,16 +75,6 @@ private:
 	void Join(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route);
 	// Banks into the bend, and slows down for one that is too tight for this speed.
 	void Bend(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, double Along, FCabFlightInput& Input) const;
-};
-
-// A vehicle's way from the line before, over this one, to the next, with the ramps between them and on its own side.
-struct CABROUTES_API FCabLaneTrip
-{
-	FCabLaneWay Last, Now, Next;
-
-	// Metres are counted along the lines themselves, as if there were no ramp. Further than this line is on the next.
-	FVector At(const FCabRouteNetwork& Network, double AlongM, FVector& OutWay) const;
-	double AlongOf(const FCabRouteNetwork& Network, const FVector& Place) const;
 };
 
 namespace CabLane

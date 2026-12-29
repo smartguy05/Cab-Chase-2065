@@ -67,9 +67,9 @@ bool FCabInputGameTest::RunTest(const FString&)
 			Players[1]->RemapScreen()->Up(Which);
 		};
 		Frame();
-		Key(1, EKeys::Gamepad_FaceButton_Bottom, true);
-		TestTrue(TEXT("A boosts the second player only"), Boosts(1) && !Boosts(0));
-		Key(1, EKeys::Gamepad_FaceButton_Bottom, false);
+		Key(1, EKeys::Gamepad_LeftThumbstick, true);
+		TestTrue(TEXT("The left stick boosts the second player only"), Boosts(1) && !Boosts(0));
+		Key(1, EKeys::Gamepad_LeftThumbstick, false);
 		TestFalse(TEXT("Letting go ends it"), Boosts(1));
 
 		// Unreal has a dead zone of its own, 25%, which must not get in the way of the player's

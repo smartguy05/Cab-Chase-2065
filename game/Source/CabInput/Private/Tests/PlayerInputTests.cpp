@@ -296,7 +296,7 @@ bool FCabInputPressTest::RunTest(const FString&)
 	FCabControls Controls;
 	if (!Load(*this, Controls)) { return false; }
 	FCabPlayerControls Choices = DefaultChoices(Controls);
-	CabRemap::Apply(Controls, ECabDevice::Gamepad, Choices.Gamepad, { "boost" }, { EKeys::Gamepad_RightTriggerAxis, 1 }, true); // Climbing is now on A
+	CabRemap::Apply(Controls, ECabDevice::Gamepad, Choices.Gamepad, { "boost" }, { EKeys::Gamepad_RightTriggerAxis, 1 }, true); // Climbing is now a click of the left stick
 	CabRemap::Apply(Controls, ECabDevice::Gamepad, Choices.Gamepad, { "horn" }, { EKeys::Gamepad_RightX, -1 }, true); // Look left is now a click
 	CabRemap::Apply(Controls, ECabDevice::Keyboard, Choices.Keyboard, { "pause" }, { EKeys::P }, false);
 
@@ -312,7 +312,7 @@ bool FCabInputPressTest::RunTest(const FString&)
 	Player.Wait(0.1f);
 	TestEqual(TEXT("The other way does not sound the horn"), Player.Counts({ TEXT("horn") }), FString(TEXT("0/0")));
 	Player.Input.Raw(EKeys::Gamepad_RightX, -1.f);
-	Player.Input.Raw(EKeys::Gamepad_FaceButton_Bottom, 1.f);
+	Player.Input.Raw(EKeys::Gamepad_LeftThumbstick, 1.f);
 	Player.Wait(0.1f);
 	TestEqual(TEXT("A stick direction sounds the horn"), Player.Counts({ TEXT("horn") }), FString(TEXT("1/0")));
 	TestEqual(TEXT("A button gives full power"), (float)Player.Input.Get("climb").Value.Y, 1.f);
@@ -381,7 +381,7 @@ bool FCabInputPromptTest::RunTest(const FString&)
 		{ TEXT("steer"), ECabDevice::Gamepad, TEXT("Press D-pad left or right") },
 		{ TEXT("radio"), ECabDevice::Gamepad, TEXT("Push Left stick left or right") },
 		{ TEXT("boost"), ECabDevice::Gamepad, TEXT("Hold Left trigger") },
-		{ TEXT("climb"), ECabDevice::Gamepad, TEXT("Press Right trigger or A") },
+		{ TEXT("climb"), ECabDevice::Gamepad, TEXT("Press Right trigger or Left stick") },
 		{ TEXT("accelerate"), ECabDevice::Gamepad, TEXT("Push Left stick up") },
 		{ TEXT("climb"), ECabDevice::Keyboard, TEXT("Press J or Left Ctrl") },
 		{ TEXT("drift"), ECabDevice::Gamepad, TEXT("Tap X") },
@@ -393,7 +393,7 @@ bool FCabInputPromptTest::RunTest(const FString&)
 
 	TestEqual(TEXT("Only the actions are filled in"),
 		CabPrompt::Fill(TEXT("{boost}, {boost}. {name} {=escape.unseen_s} {step:beyond_m} {"), Controls, Normal, ECabDevice::Gamepad),
-		FString(TEXT("Hold A, Hold A. {name} {=escape.unseen_s} {step:beyond_m} {")));
+		FString(TEXT("Hold Left stick, Hold Left stick. {name} {=escape.unseen_s} {step:beyond_m} {")));
 
 	// The device used last. A worn stick that drifts must not flicker the pictures.
 	FPlayer Player(Controls, Normal);

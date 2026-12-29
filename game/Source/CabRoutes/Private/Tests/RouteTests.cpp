@@ -284,6 +284,91 @@ bool FCabLaneAssistTurnTest::RunTest(const FString&)
 	return true;
 }
 
+// flight-feel.md, Lane assist: where many lanes meet it picks one and keeps to it. Whoever lets go of the stick there is not thrown about.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLaneAssistBusyTest, "CabChase.CabRoutes.LaneAssist.PicksOneLaneWhereManyMeet", Flags)
+bool FCabLaneAssistBusyTest::RunTest(const FString&)
+{
+	FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	Map.Network.SetAir([](const FVector&, const FVector&) { return true; });
+	const TArray<FCabRouteLine>& Lines = Map.Network.Lines();
+	FRandomStream Dice(11);
+	for (int32 How = 0; How < 5; ++How) // Hands off, with the GPS, with a push after 3 seconds, and hands off in the slowest and the fastest cab
+	{
+		FCabFlightNumbers Flight = Map.Flight;
+		FString Why;
+		if (How > 2 && !TestTrue(Why, FCabFlightNumbers::Read(*FCabContent::Current(), How == 3 ? TEXT("brick") : TEXT("comet"), Flight, Why))) { return false; }
+		int32 Trips = 0, Joined = 0, Again = 0, Thrown = 0, Jumped = 0;
+		double Waste = 0, Worst = 0;
+		for (int32 p = 0; p < Map.Network.Points().Num(); ++p)
+		{
+			const FCabRoutePoint& Point = Map.Network.Points()[p];
+			TArray<int32> Near;
+			for (const int32 One : Point.Lines) { if (Lines[One].bOfficial && Lines[One].Path.LengthM() > 200) { Near.Add(One); } }
+			if (Near.Num() < 3) { continue; }
+			for (int32 Try = 0; Try < 4; ++Try)
+			{
+				const FCabRouteLine& On = Lines[Near[Dice.RandHelper(Near.Num())]];
+				const bool bTo = On.To == p;
+				FVector Way;
+				const double Back = Dice.FRandRange(10, 90);
+				FVector Place = On.Path.At(bTo ? On.Path.LengthM() - Back : Back, &Way);
+				if (!bTo) { Way = -Way; }
+				if (Way.Size2D() < 0.7) { continue; }
+				Place += CabLane::Right(Way) * Dice.FRandRange(-6, 14) + FVector(0, 0, Dice.FRandRange(-12, 12));
+				FCabFlightModel Cab(Flight);
+				Cab.State.Place = Place;
+				Cab.State.Speed = Dice.FRandRange(60, 200) / 3.6;
+				Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)) + Dice.FRandRange(-35, 35);
+				FCabLaneAssist Assist(Map.Assist);
+				FCabGuide Guide(Map.Finder, Map.Guide);
+				const FVector Goal = Map.Network.Points()[Dice.RandHelper(Map.Network.Points().Num())].Place;
+				if (How == 1) { Guide.GoTo(Goal, TEXT("There")); }
+				int32 Was = INDEX_NONE, Holds = 0, Swings = 0;
+				double Side = 0, SideAt = -10, Turned = 0, Net = 0;
+				for (int32 i = 0; i < 60 * 9; ++i)
+				{
+					const double T = i / 60.0;
+					TArray<FCabGuideLine> Words;
+					if (How == 1 && i % 6 == 0) { Guide.Update(Map.Network, Cab.State.Place, Cab.State.Travel, Cab.State.Speed, 0.1, Words); }
+					FCabFlightInput In;
+					In.Accelerate = Cab.State.Speed < 40 ? 0.7 : 0.3;
+					const bool bPushes = How == 2 && T > 3 && T < 3.6;
+					if (bPushes) { In.Steer = Try % 2 ? 0.8 : -0.8; }
+					const double Nose = Cab.State.Nose;
+					Assist.Step(Map.Network, Cab.State, Flight, How == 1 && Guide.Route().IsSet() ? &Guide.Route() : nullptr, In);
+					Cab.Moved(Cab.State.Place + Cab.Step(In));
+					const int32 Is = Assist.HeldLine();
+					if (Is != INDEX_NONE && Was == INDEX_NONE) { ++Holds; }
+					Was = Is;
+					const double Turn = CabFlight::TurnBetween(Nose, Cab.State.Nose);
+					if (!bPushes) { Turned += FMath::Abs(Turn); Net += Turn; }
+					if (FMath::Abs(In.Steer) > 0.5 && !bPushes)
+					{
+						if (Side * In.Steer < 0 && T - SideAt < 1.5) { ++Swings; }
+						Side = In.Steer;
+						SideAt = T;
+					}
+				}
+				++Trips;
+				Joined += Holds > 0;
+				Again += Holds > (How == 2 ? 2 : 1);
+				Thrown += Swings > 1;
+				const double Lost = Turned - FMath::Abs(Net);
+				Waste += Lost;
+				Jumped += Lost > 60;
+				Worst = FMath::Max(Worst, Lost);
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("Where lanes meet, case %d: %d trips, %d joined, %d let go and joined again, %d swung more than once, %d turned over 60 degrees for nothing, mean %.0f, worst %.0f"), How, Trips, Joined, Again, Thrown, Jumped, Waste / FMath::Max(1, Trips), Worst);
+		TestTrue("There are trips, and most join a lane", Trips > 200 && Joined > Trips * 0.45);
+		TestEqual("It never lets go and grabs another lane by itself", Again, 0);
+		TestTrue("It does not swing to and fro", Thrown <= Trips * 0.01);
+		TestTrue("It hardly ever turns the cab for nothing", Jumped <= Trips * 0.03);
+	}
+	return true;
+}
+
 // flight-feel.md, Lane assist: small moves of the mouse stay in the lane, and a clear swing leaves it.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLaneAssistMouseTest, "CabChase.CabRoutes.LaneAssist.HoldsAPointingPlayerUntilTheySwing", Flags)
 bool FCabLaneAssistMouseTest::RunTest(const FString&)

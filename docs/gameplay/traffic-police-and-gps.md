@@ -39,7 +39,7 @@ In split screen, each player gets half.
 - Leaves a two-second gap, and brakes for anything ahead on its way, also round a bend.
 - **It never goes through you.** If it cannot stop in time it hits the cab and pushes it along, also when the cab stands still. A garbage truck once drove straight through the developer.
 - Swerves and sounds its horn if you are within 1.5 seconds of hitting it.
-- After being hit, it wobbles, stops with hazard lights on, and is removed once out of sight.
+- After being hit, it [flies off](#knocking-vehicles-about) wobbling, stops with hazard lights on, and is removed once out of sight.
 - Pulls aside for sirens.
 - **Minds your horn.** See [below](#your-horn).
 - Appears and disappears only out of view or beyond 800 m.
@@ -158,6 +158,18 @@ First draft, not tested. Holograms floating in the air show where the lanes are 
 First drafts were about twice as long. The developer got away with one boost before anybody came.
 
 In the Sump, only drones come below level 5. Missions can replace any of these numbers.
+
+## Knocking vehicles about
+
+First draft. The developer asked for it on 29 December 2026.
+
+- **Size counts as weight.** Two of the same size share the speed. A Wasp hardly moves a truck, and a Brick throws a Pip a long way.
+- **A vehicle that you ram** flies off 40% faster than you go on, and comes to rest within about four seconds. It can hit others, which are thrown in turn.
+- **Into a building at 45 km/h or more,** traffic is wrecked: it blows up, falls, and is gone after 6 seconds. The blast hurts nobody. Slower, it only crumples.
+- **A police unit** that is knocked into a building at 45 km/h or more takes 2 hits, on top of the one for ramming it. So one good shove into a wall puts a Wrench out.
+- **It is still an [offence](gameplay-systems.md#two-meters-heat-and-id)** to hit traffic, and [worse](gameplay-systems.md#flying-into-the-police) to hit the police.
+
+The numbers are `damage.vehicle_share`, `traffic.hit` and `police.knock` in `content/tuning.json`.
 
 ## Police units
 

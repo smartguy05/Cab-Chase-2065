@@ -53,23 +53,25 @@ Lift strength multiplies climbing speed and how quickly a slide is corrected. It
 | Stat | Formula |
 |---|---|
 | Speed | Top speed = 160 + 20 × Speed |
-| Acceleration | 0 to 100 km/h = 4.5 − 0.3 × Acceleration, in seconds |
-| Handling | Turning rate = 50 + 6 × Handling, in degrees a second, up to 110 km/h. Above that it falls evenly to 60% at top speed. Better Handling also makes the cab follow its nose sooner: the third of a second is the Hackney's, and it scales with the turning rate |
+| Acceleration | 0 to 100 km/h = 5 − 0.4 × Acceleration, in seconds. Climbing = 25 m/s, and 1.5 more or less for each point above or below the Hackney's 5 |
+| Handling | Turning rate = 35 + 9 × Handling, in degrees a second, up to 110 km/h. Above that it falls evenly to 60% at top speed. Better Handling also makes the cab follow its nose sooner: the third of a second is the Hackney's, and it scales with the turning rate. Braking from 200 km/h takes 2.5 seconds, and 0.15 less or more for each point above or below 5 |
 | Toughness | Damage taken is multiplied by 1.5 − 0.1 × Toughness |
 
 | Cab | Top speed | With boost | 0 to 100 | Turn at 110 km/h | Drifting | Damage taken | Width × height × length, m |
 |---|---|---|---|---|---|---|---|
 | **Hackney** | 260 | 364 | 3.0 s | 22 m | 14 m | 1.0 | 2.4 × 1.9 × 5.2 |
-| **Wasp** | 260 | 364 | 2.4 s | 18 m | 11 m | 1.3 | 1.5 × 1.6 × 4.4 |
-| **Brick** | 240 | 336 | 3.6 s | 26 m | 16 m | 0.6 | 2.8 × 2.5 × 6.0 |
-| **Longboat** | 280 | 392 | 3.3 s | 26 m | 16 m | 0.9 | 2.4 × 2.0 × 8.0 |
-| **Comet** | 340 | 476 | 2.1 s | 20 m | 13 m | 1.3 | 2.3 × 1.9 × 5.0 |
-| **Plumber's Special** | 300 | 420 | 2.7 s | 22 m | 14 m | 0.9 | 2.4 × 1.9 × 5.4 |
+| **Wasp** | 260 | 364 | 2.2 s | 16 m | 10 m | 1.3 | 1.5 × 1.6 × 4.4 |
+| **Brick** | 240 | 336 | 3.8 s | 30 m | 19 m | 0.6 | 2.8 × 2.5 × 6.0 |
+| **Longboat** | 280 | 392 | 3.4 s | 30 m | 19 m | 0.9 | 2.4 × 2.0 × 8.0 |
+| **Comet** | 340 | 476 | 1.8 s | 20 m | 12 m | 1.3 | 2.3 × 1.9 × 5.0 |
+| **Plumber's Special** | 300 | 420 | 2.6 s | 22 m | 14 m | 0.9 | 2.4 × 1.9 × 5.4 |
 | **The Niner** | 280 | 392 | 3.0 s | 22 m | 14 m | 0.8 | 2.6 × 2.4 × 6.4 |
+
+The developer asked on 29 December 2026 for cabs that differ more, so a point of Acceleration or Handling now counts for more, and they also climb and brake differently. The Hackney is as it was. Until the garage is built, **Cab** on the pause screen changes to the next one.
 
 Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86 metres, which is why nobody takes an alley flat out.
 
-**Against the police:** a Wrench reaches 240 km/h, and 330 in a short boost of its own, so a Hackney can pull away but not for long. A Snake reaches 320 km/h but turns only as well as a Brick, so you beat it with corners. Without upgrades, only a Comet outruns one in a straight line.
+**Against the police:** a Wrench reaches 240 km/h, and 330 in a short boost of its own, so a Hackney can pull away but not for long. A Snake reaches 320 km/h but turns hardly better than a Brick, so you beat it with corners. Without upgrades, only a Comet outruns one in a straight line.
 
 ## Help from the cab
 
@@ -92,6 +94,8 @@ Each can be set to full, light or off. Full is the default.
 First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.json`.
 
 - **Joining:** fly within 10 m of a lane or of a [curve between two lanes](traffic-police-and-gps.md#ramps), to the side or in height, and within 30 degrees of its direction, and the cab eases itself in over about a second. The edge lights brighten and the controller gives one soft click.
+- **Where several lanes meet,** it picks the one that leads where the cab is already going, not the nearest. A lane of the GPS goes first. If every lane there would turn the cab one way and then back, it waits, and the cab flies straight on until one fits.
+- **Two thin blue lines** ahead of the cab show the way that it follows.
 - **Staying in:** let go of the stick and the cab holds the lane by itself, through bends, climbs and dips. No small corrections are needed.
 - **Moving about inside it:** a light push shifts you to one side, to look past traffic. Let go and you drift back to the middle.
 - **Leaving:** push the stick more than halfway for 0.4 seconds, in any direction. On a keyboard, hold the key that long. The lock lets go with a second click and does not grab you again for 2 seconds. Boosting, drifting or going dark also lets go at once.
@@ -99,6 +103,7 @@ First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.jso
 - **"Holding the lane"** is shown above the small map while it steers, until the lights and the click exist.
 - **Junctions:** it follows your GPS route if you have one, and otherwise goes straight on. The developer asked for the GPS to go first, on 29 December 2026: it also joins a lane of the route before any other, and a light push does not change the way.
 - **Choosing another exit:** push the stick more than halfway, or swing the mouse, towards it from about 2.5 seconds before the curves of the junction begin. The cab takes that exit, and it does not count as leaving, however long you hold it. If the GPS wants an exit on that side, it is that one. Pushing against a curve that you are already in leaves it.
+- **It never swings to and fro.** It turns the nose to where the lane points in a moment, and goes back to the middle at a shallow angle. The first version aimed at a place on the lane, and turned about 35 degrees too far after every curve.
 - **In a curve** it banks the cab as far as it needs, up to about 40 degrees, which turns it tighter.
 - **Too fast for a curve,** it slows the cab down in time, and only as much as it must. This is the one time that it touches your speed. Boosting lets go of the lane, so a boost is never slowed.
 - **Otherwise it only steers.** Speed, braking and avoiding traffic are still yours, and the collision warning still works.
@@ -147,6 +152,8 @@ Alleys must show the next turn at least 1.5 seconds ahead at 100 km/h, which is 
 | 30–80 | 3–8% |
 | 80–150 | 8–20% |
 | Over 150 | 20–40%, the most a single crash can do |
+
+**Vehicles hurt less than walls.** The developer wants to crash into cars on purpose, and to knock them into buildings. Traffic and police do 40% of the damage in this table, because they give way. Giants and freight locks count as walls. What happens to the other one is in [knocking vehicles about](traffic-police-and-gps.md#knocking-vehicles-about).
 
 Impact speed counts only the part of your speed going *into* the wall, so a glancing hit at 200 km/h may cost nothing. Damage is shown as described in [visible damage](gameplay-systems.md#visible-damage).
 
@@ -201,7 +208,7 @@ The doc left these open, so the game uses first drafts. All are in `content/tuni
 - **Boost** starts with a press if the meter holds at least 1.5 seconds, and runs until it is empty. It refills in 10 seconds.
 - **Drift:** the 10% of speed goes over about a quarter of a second, and letting go gives it back, as long as that is not above top speed.
 - **Climbing and diving** reach their full speed in about a quarter of a second.
-- **A crash** is a hit that counts as damage: over 20 degrees, and 30 km/h or more into the surface. The cab crumples first and bounces after, because the developer found a bounce alone too springy: it presses into what it hit for 0.15 seconds, up to 30% shorter in hits of 150 km/h or more, then comes off at 10% of the speed it went in with, 11 km/h at most, and springs back into shape in about a third of a second. The [damage](gameplay-systems.md#visible-damage) stays. Traffic crumples in the same way, keeps 40% of it, and is thrown with 30% of the speed that hit it. Not tested yet. A scrape costs 10% of speed a second.
+- **A crash** is a hit that counts as damage: over 20 degrees, and 30 km/h or more into the surface. The cab crumples first and bounces after, because the developer found a bounce alone too springy: it presses into what it hit for 0.15 seconds, up to 30% shorter in hits of 150 km/h or more, then comes off at 10% of the speed it went in with, 11 km/h at most, and springs back into shape in about a third of a second. The [damage](gameplay-systems.md#visible-damage) stays. Traffic crumples in the same way and keeps 40% of it. Against a vehicle the cab does not stop dead: the two go on together, each with its share by size. A scrape costs 10% of speed a second.
 - **Tuck** looks half a second ahead, and rolls in 0.3 seconds. It needs something on both sides, so a cab beside a single wall stays flat.
 - **Tilt** goes at 220 degrees a second for as long as you hold it, so 90 degrees takes 0.4 seconds, and a short press tilts a little. Let go and the cab levels out. If there is no room for that, it stays on its side until there is. From halfway over, the cab is as wide as it is tall: a Hackney needs 1.9 m instead of 2.4, and is 2.4 m tall.
 - **Banking turns you tighter.** Tilt towards the side you steer to and the cab turns up to 80% faster, at the same speed. Steering away from the bank is as usual, and banking alone does not turn.

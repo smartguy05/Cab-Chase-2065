@@ -225,6 +225,49 @@ bool FCabTrafficReactsTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer: crash into cars on purpose, and knock them into buildings.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficKnockTest, "CabChase.CabTraffic.Traffic.CanBeKnockedIntoBuildings", Flags)
+bool FCabTrafficKnockTest::RunTest(const FString&)
+{
+	FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	Street.Numbers.Fill = 0;
+	const int32 Line = Street.Network.FindLine(TEXT("MID_NH_L005"));
+	for (const double Kmh : { 40.0, 150.0 })
+	{
+		FCabTrafficModel Model(Street.Numbers, 6);
+		const int32 Id = Model.Put(Street.Network, 0, Line, true, 200);
+		const FVector From = Model.Find(Id)->Place, Right = CabLane::Right(Model.Find(Id)->Way);
+		// A wall 12 m to the right
+		Model.Sweep = [&](const FVector& A, const FVector& B, const FVector& Size, const FVector&, FVector& Normal)
+		{
+			const double Now = FVector::DotProduct(A - From, Right), Then = FVector::DotProduct(B - From, Right), Wall = 12 - Size.Y / 2;
+			Normal = -Right;
+			return Then <= Wall ? 1.0 : FMath::Clamp((Wall - Now) / (Then - Now), 0.0, 1.0);
+		};
+		FCabTrafficWatcher Me;
+		Me.Place = From - Right * 40;
+		TArray<FCabTrafficEvent> Events;
+		Model.Step(Street.Network, { Me }, 1.0 / 60, Events);
+		Model.Hit(Id, Right * Kmh / 3.6, 0.5);
+		double Most = 0;
+		for (int32 i = 0; i < 120 && Model.Find(Id); ++i)
+		{
+			Model.Step(Street.Network, { Me }, 1.0 / 60, Events);
+			if (const FCabTrafficVehicle* One = Model.Find(Id)) { Most = FMath::Max(Most, FVector::DotProduct(One->Place - From, Right)); }
+		}
+		const bool bWreck = Events.ContainsByPredicate([](const FCabTrafficEvent& One) { return One.Kind == FCabTrafficEvent::EKind::Wreck; });
+		TestTrue("It never goes through the wall", Most < 12);
+		TestEqual(FString::Printf(TEXT("Wrecked at %.0f km/h"), Kmh), bWreck, Kmh > 100);
+		if (bWreck)
+		{
+			for (int32 i = 0; i < 60 * 6; ++i) { Model.Step(Street.Network, { Me }, 1.0 / 60, Events); }
+			TestNull("A wreck is gone soon", Model.Find(Id));
+		}
+	}
+	return true;
+}
+
 // The developer: honking at cars should have some effect.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficHonkTest, "CabChase.CabTraffic.Traffic.MakesRoomForTheHorn", Flags)
 bool FCabTrafficHonkTest::RunTest(const FString&)

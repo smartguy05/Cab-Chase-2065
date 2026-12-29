@@ -5,7 +5,7 @@ look,Look around,Move,Right stick,Move,The mouse
 free_look,Look without turning,None,,Hold,Right click
 accelerate,Accelerate,Push,Left stick up,Hold,W
 brake,Brake and hover,Push,Left stick down,Hold,S
-boost,Boost,Hold,A,Hold,Left Shift
+boost,Boost,Hold,Left stick,Hold,Left Shift
 hard_drop,Hard drop,Press,B,Press,F
 tilt,Tilt the cab,Hold,Left shoulder or Right shoulder,Hold,V or B
 drift,Drift,Hold,X,Hold,Q
@@ -17,7 +17,7 @@ assist,"Ask your passenger, or read a job",Press,D-pad down,Press,E
 radio,Change station,Tap,D-pad left or right,Press,Z or X
 gps,GPS on or off,Tap,D-pad up,Press,G
 roof_light,Roof light,Hold,D-pad up,Press,T
-horn,Horn,Press,Left stick,Press,H
+horn,Horn,Press,A,Press,H
 look_behind,Look behind,Hold,Right stick,Hold,R
 city_map,City map and jobs,Press,View,Press,M
 pause,Pause,Press,Menu,Press,Esc

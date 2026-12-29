@@ -203,6 +203,8 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 
 `Content/Vehicles` is made by `tools/import_vehicles.sh` from the `.glb` files in `tools/vehicles`. Never change it by hand. After a model changes, run the script with its name and commit the result, which goes to Git LFS. All of them take about 10 minutes.
 
+The outlines in the damage picture are in `Outlines/cabs.json`. Run `python3 tools/cab_outlines/build.py` from the repository after changing a cab's shape. In a film, `knock KMH` throws the traffic near the cab to its right, as in `tools/films/ramming.txt`.
+
 Police are in `Content/Vehicles/Police`, whole and dented. `tools/films/police_models.txt` shows them up close. A model may carry one surface picture, which its paint is multiplied by. Models that carry the same one share it, in `Content/Vehicles/Surfaces`.
 
 - **Cabs** are in `Cabs/NAME`: a body with the 20 damage shapes, such as `left_Dent`, and the roof sign apart from it.

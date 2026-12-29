@@ -1,5 +1,6 @@
 #include "CabTrafficActors.h"
 
+#include "CabBlast.h"
 #include "CabContent.h"
 #include "CabHorn.h"
 #include "CabLaneAssist.h"
@@ -74,6 +75,20 @@ bool ACabTraffic::Start(FString& OutProblem)
 	}
 	BoxVehicle.Init(0, Boxes.Num());
 	Vehicles = MakeUnique<FCabTrafficModel>(Numbers, FMath::Rand());
+	Vehicles->Sweep = [this](const FVector& From, const FVector& To, const FVector& SizeM, const FVector& Way, FVector& OutNormal)
+	{
+		FHitResult Wall;
+		if (!GetWorld()->SweepSingleByObjectType(Wall, CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), Facing(Way), ECC_WorldStatic, FCollisionShape::MakeBox(SizeM * CabUnits::CmPerM * 0.45))) { return 1.0; }
+		OutNormal = FVector(Wall.Normal.X, -Wall.Normal.Y, Wall.Normal.Z);
+		return (double)Wall.Time;
+	};
+	for (int32 i = 0; i < MostBlasts; ++i)
+	{
+		UCabBlast* One = NewObject<UCabBlast>(this, *FString::Printf(TEXT("Blast_%d"), i));
+		One->SetupAttachment(RootComponent);
+		One->RegisterComponent();
+		Blasts.Add(One);
+	}
 	return true;
 }
 
@@ -96,6 +111,11 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 	for (const FCabTrafficEvent& One : Events)
 	{
 		if (One.Kind == FCabTrafficEvent::EKind::NearMiss && Cabs.IsValidIndex(One.Watcher)) { Cabs[One.Watcher]->NearMiss(); }
+		if (const FCabTrafficVehicle* Wreck = One.Kind == FCabTrafficEvent::EKind::Wreck ? Vehicles->Find(One.Vehicle) : nullptr)
+		{
+			UE_LOG(LogCabTraffic, Log, TEXT("A %s was thrown into a building and wrecked"), *Vehicles->Tuned().Kinds[Wreck->Kind].Id);
+			if (Blasts.Num()) { Blasts[NextBlast++ % Blasts.Num()]->Start(Wreck->Place, Wreck->Thrown); }
+		}
 		const FCabTrafficVehicle* Whose = One.Kind == FCabTrafficEvent::EKind::Horn ? Vehicles->Find(One.Vehicle) : nullptr;
 		if (Whose) { CabHorn::Blast(this, CabUnits::ToUnreal(Whose->Place), Vehicles->Tuned().Kinds[Whose->Kind].SizeM.X); }
 	}
@@ -129,6 +149,7 @@ void ACabTraffic::Show()
 			const double Much = FMath::Exp(-One.StateS * 1.5);
 			Turn *= FRotator(FMath::Sin(One.StateS * 7) * 6 * Much, FMath::Sin(One.StateS * 5) * 8 * Much, FMath::Sin(One.StateS * 8) * 10 * Much).Quaternion();
 		}
+		else if (One.Driver == ECabDriver::Wrecked) { Turn *= FRotator(-One.StateS * 35, 0, One.StateS * 60).Quaternion(); }
 		const FVector Place = CabUnits::ToUnreal(One.Place);
 		const bool bModel = Shown[One.Kind]->GetStaticMesh() != Cube();
 		const FVector SizeM = Vehicles->Tuned().Kinds[One.Kind].SizeM, Into = Turn.UnrotateVector(FVector(One.Dent.X, -One.Dent.Y, One.Dent.Z));
@@ -177,10 +198,19 @@ FVector ACabTraffic::VelocityOf(const UPrimitiveComponent* Part) const
 	return One ? One->Velocity() : FVector::ZeroVector;
 }
 
-void ACabTraffic::WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, bool bCrash)
+void ACabTraffic::WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, double Share, bool bCrash)
 {
 	const int32 Box = Boxes.IndexOfByPredicate([Part](const TObjectPtr<UBoxComponent>& One) { return One == Part; });
-	if (Box != INDEX_NONE && Vehicles && bCrash) { Vehicles->Hit(BoxVehicle[Box], Push); }
+	if (Box == INDEX_NONE || !Vehicles) { return; }
+	if (bCrash) { Vehicles->Hit(BoxVehicle[Box], Push, Share); }
+	else { Vehicles->Shove(BoxVehicle[Box], Push, Share); }
+}
+
+double ACabTraffic::WeightOf(const UPrimitiveComponent* Part) const
+{
+	const int32 Box = Boxes.IndexOfByPredicate([Part](const TObjectPtr<UBoxComponent>& One) { return One == Part; });
+	const FCabTrafficVehicle* One = Box != INDEX_NONE && Vehicles ? Vehicles->Find(BoxVehicle[Box]) : nullptr;
+	return One ? Vehicles->WeightOf(*One) : 0;
 }
 
 // ---- Giants

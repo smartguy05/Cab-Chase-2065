@@ -69,6 +69,8 @@ private:
 	TArray<FString> Toured;
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> Ribbon;
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> LaneMark;
 	TSharedPtr<SWidget> Shown;
 	TWeakObjectPtr<ULocalPlayer> ShownFor;
 
@@ -76,6 +78,8 @@ private:
 	void NextStop();
 	void LookAhead();
 	void DrawRibbon();
+	UInstancedStaticMeshComponent* MakeStrip(const TCHAR* Called, const FLinearColor& Glow, float Power);
+	static void Show(UInstancedStaticMeshComponent& Strip, const TArray<FTransform>& Pieces);
 	void ShowScreen();
 	void HideScreen();
 };

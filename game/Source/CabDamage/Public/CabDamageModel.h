@@ -32,6 +32,7 @@ struct CABDAMAGE_API FCabDamageNumbers
 
 	TArray<FBand> Bands;
 	double CapPercent = 0;      // The most one crash can do, before Toughness
+	double GivesWay = 1;        // The share of the damage when the other thing can be pushed
 	double SameCrashS = 0;      // Hits this soon after the first are part of the same crash
 	double ScrapePerS = 0;
 	double ScrapeFromKmh = 0;   // Slower than this along a wall does nothing
@@ -74,7 +75,8 @@ public:
 	bool IsCrashing() const { return CrashLeftS > 0; }
 
 	// Both return the percent of health lost. A crash costs as much as its hardest hit, however many it has.
-	double Crash(double IntoKmh, ECabArea Area);
+	// Something that gives way hurts less than a wall.
+	double Crash(double IntoKmh, ECabArea Area, bool bGivesWay = false);
 	double Scrape(double Seconds, double AlongKmh, ECabArea Area);
 	// Damage that Toughness has nothing to do with, as from a test or an accessory.
 	double Take(double Percent, ECabArea Area);

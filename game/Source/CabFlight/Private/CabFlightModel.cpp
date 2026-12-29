@@ -72,7 +72,7 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	const double ZeroTo100 = F(TEXT("zero_to_100_s.base")) + F(TEXT("zero_to_100_s.per_acceleration")) * Cab->Acceleration;
 	const double BoostReach = F(TEXT("boost.reach_s"));
 	const double BoostFade = F(TEXT("boost.fade_s"));
-	T.BrakeMs2 = KmhAt200 / KmhPerMs / FMath::Max(0.01, F(TEXT("brake_200_to_0_s")));
+	T.BrakeMs2 = KmhAt200 / KmhPerMs / FMath::Max(0.5, F(TEXT("brake_200_to_0_s")) + F(TEXT("brake_s_per_handling")) * (Cab->Handling - Hackney->Handling));
 	T.CoastMs2 = F(TEXT("coast_ms2"));
 	T.ReverseMs = F(TEXT("reverse_kmh")) / KmhPerMs;
 	T.ReverseAfterS = F(TEXT("reverse_after_s"));
@@ -80,8 +80,9 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	T.TurnDegS = TurnFor(*Cab);
 	T.TurnShareAtTop = F(TEXT("turn_deg_s.share_at_top_speed"));
 	T.TurnFullBelowMs = F(TEXT("turn_deg_s.full_below_kmh")) / KmhPerMs;
-	T.ClimbMs = F(TEXT("climb_ms"));
-	T.BoostClimbMs = F(TEXT("boost_climb_ms"));
+	const double Climbs = F(TEXT("climb_ms_per_acceleration")) * (Cab->Acceleration - Hackney->Acceleration);
+	T.ClimbMs = F(TEXT("climb_ms")) + Climbs;
+	T.BoostClimbMs = F(TEXT("boost_climb_ms")) + Climbs;
 	T.DiveMs = F(TEXT("dive_ms"));
 	T.ClimbEaseS = F(TEXT("climb_ease_s"));
 	T.DropMs = F(TEXT("hard_drop.ms"));
@@ -380,7 +381,7 @@ void FCabFlightModel::Looks(const FCabFlightInput& In, double Dt)
 	State.Tuck = CabFlight::Ease(State.Tuck, bWantsTuck ? 1.0 : 0.0, Dt, Tuned.TuckRollS / 3);
 }
 
-FCabFlightHit FCabFlightModel::Hit(const FVector& Normal, const FVector& Moving)
+FCabFlightHit FCabFlightModel::Hit(const FVector& Normal, const FVector& Moving, double Share)
 {
 	FCabFlightHit Out;
 	Out.Normal = Normal.GetSafeNormal();
@@ -390,6 +391,8 @@ FCabFlightHit FCabFlightModel::Hit(const FVector& Normal, const FVector& Moving)
 	if (Into <= 0 || All <= 0) { return Out; }
 	Out.IntoKmh = Into * KmhPerMs;
 
+	// Both go on together, as fast as their weights leave them
+	const FVector Together = Moving - Out.Normal * Into * FMath::Clamp(Share, 0.0, 1.0);
 	// Only the part of the speed going into the surface counts, so a glancing hit slides along with a scrape
 	const double AngleDeg = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Into / All, 0.0, 1.0)));
 	if (AngleDeg < Tuned.WallGlideDeg || Out.IntoKmh < Tuned.CrashFromKmh)
@@ -403,15 +406,15 @@ FCabFlightHit FCabFlightModel::Hit(const FVector& Normal, const FVector& Moving)
 		V += Into * Out.Normal;
 		State.CrushS = FMath::Max(Tuned.CrushS, Tuned.StepS);
 		State.CrushOut = Out.Normal;
-		State.CrushMoving = Moving;
-		State.ReboundMs = FMath::Min(Tuned.Bounce * Into, Tuned.BounceMostMs);
+		State.CrushMoving = Together;
+		State.ReboundMs = FMath::Min(Tuned.Bounce * Into, Tuned.BounceMostMs) * FMath::Max(0.0, 1 - 2 * Share);
 		State.CrushMost = Tuned.CrushDeep * FMath::Clamp(Out.IntoKmh / FMath::Max(1.0, Tuned.CrushFullKmh), 0.0, 1.0);
 		Out.bCrash = true;
 		State.SteadyS = Tuned.SteadyAfterHitS;
 		State.DriftCapMs = -1;
 	}
 
-	Go(V + Moving);
+	Go(V + Together);
 	if (Out.Normal.Z > 0.7) { State.bCatching = false; }
 	return Out;
 }

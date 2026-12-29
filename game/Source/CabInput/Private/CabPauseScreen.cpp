@@ -43,7 +43,7 @@ void SCabPauseScreen::Construct(const FArguments& Args, TSharedRef<FCabPauseMenu
 		const TSharedRef<FCabPauseMenu> Mine = InMenu;
 		List->AddSlot().AutoHeight().Padding(0.f, 4.f)
 		[
-			SNew(SBox).WidthOverride(420.f).HeightOverride(52.f)
+			SNew(SBox).WidthOverride(520.f).HeightOverride(52.f)
 			[
 				// It never takes the focus, because this widget must keep it
 				SNew(SButton).IsFocusable(false).ButtonStyle(FCoreStyle::Get(), "NoBorder").ContentPadding(0.f)
@@ -60,7 +60,7 @@ void SCabPauseScreen::Construct(const FArguments& Args, TSharedRef<FCabPauseMenu
 					SNew(SBorder).BorderImage(White).HAlign(HAlign_Center).VAlign(VAlign_Center)
 					.BorderBackgroundColor_Lambda([Mine, i, Chosen] { return Mine->Focus() == i ? Chosen : FLinearColor(0.06f, 0.08f, 0.12f, 1.f); })
 					[
-						SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 20)).Text(FText::FromString(Args._Words[i]))
+						SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 20)).Text_Lambda([Word = Args._Words[i]] { return FText::FromString(Word()); })
 						.ColorAndOpacity_Lambda([Mine, i, Dark] { return FSlateColor(Mine->Focus() == i ? Dark : FLinearColor::White); })
 					]
 				]

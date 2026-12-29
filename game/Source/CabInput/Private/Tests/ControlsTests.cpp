@@ -25,7 +25,7 @@ bool FCabInputDefaultsTest::RunTest(const FString&)
 		{ { "free_look" }, {}, { EKeys::RightMouseButton } }, // A gamepad looks around with a stick
 		{ { "accelerate" }, { EKeys::Gamepad_LeftY, 1 }, { EKeys::W } },
 		{ { "brake" }, { EKeys::Gamepad_LeftY, -1 }, { EKeys::S } },
-		{ { "boost" }, { EKeys::Gamepad_FaceButton_Bottom }, { EKeys::LeftShift } },
+		{ { "boost" }, { EKeys::Gamepad_LeftThumbstick }, { EKeys::LeftShift } },
 		{ { "hard_drop" }, { EKeys::Gamepad_FaceButton_Right }, { EKeys::F } },
 		{ { "tilt", ECabPart::Left }, { EKeys::Gamepad_LeftShoulder }, { EKeys::V } },
 		{ { "tilt", ECabPart::Right }, { EKeys::Gamepad_RightShoulder }, { EKeys::B } },
@@ -39,7 +39,7 @@ bool FCabInputDefaultsTest::RunTest(const FString&)
 		{ { "radio", ECabPart::Right }, { EKeys::Gamepad_DPad_Right }, { EKeys::X } },
 		{ { "gps" }, { EKeys::Gamepad_DPad_Up }, { EKeys::G } },
 		{ { "roof_light" }, { EKeys::Gamepad_DPad_Up }, { EKeys::T } },
-		{ { "horn" }, { EKeys::Gamepad_LeftThumbstick }, { EKeys::H } },
+		{ { "horn" }, { EKeys::Gamepad_FaceButton_Bottom }, { EKeys::H } },
 		{ { "look_behind" }, { EKeys::Gamepad_RightThumbstick }, { EKeys::R } },
 		{ { "city_map" }, { EKeys::Gamepad_Special_Left }, { EKeys::M } },
 		{ { "pause" }, { EKeys::Gamepad_Special_Right }, { EKeys::Escape } },
@@ -77,7 +77,7 @@ bool FCabInputBadControlsTest::RunTest(const FString&)
 {
 	const FString Good = Content(TEXT("controls.csv")).Replace(TEXT("\r\n"), TEXT("\n"));
 	const TMap<FString, FString> AllWords = Words();
-	const FString BoostRow = TEXT("boost,Boost,Hold,A,Hold,Left Shift\n");
+	const FString BoostRow = TEXT("boost,Boost,Hold,Left stick,Hold,Left Shift\n");
 	if (!TestTrue(TEXT("The row used here is still in the file"), Good.Contains(BoostRow))) { return false; }
 
 	FCabControls Kept;
@@ -95,7 +95,7 @@ bool FCabInputBadControlsTest::RunTest(const FString&)
 		{ TEXT("An unknown way to press"), TEXT("boost,Boost,Lick,A,Press,Left Shift\n"), TEXT("boost") },
 		{ TEXT("Too few columns"), TEXT("boost,Boost\n"), TEXT("boost") },
 		{ TEXT("No name"), TEXT("boost,,Press,A,Press,Left Shift\n"), TEXT("boost") },
-		{ TEXT("The same action twice"), TEXT("boost,Boost,Hold,A,Hold,Left Shift\nboost,Boost,Hold,A,Hold,Left Shift\n"), TEXT("boost") },
+		{ TEXT("The same action twice"), TEXT("boost,Boost,Hold,A,Hold,Left Shift\nboost,Boost,Hold,Left stick,Hold,Left Shift\n"), TEXT("boost") },
 		{ TEXT("An action that a gamepad cannot do without"), TEXT("boost,Boost,None,,Press,Left Shift\n"), TEXT("boost") },
 		{ TEXT("Two presses on one button"), TEXT("boost,Boost,Hold,B,Hold,Left Shift\n"), TEXT("boost") },
 	};

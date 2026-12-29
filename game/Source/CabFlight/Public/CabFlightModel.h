@@ -152,7 +152,7 @@ public:
 	FVector Step(const FCabFlightInput& Input);
 	void Moved(const FVector& NewPlace) { State.Place = NewPlace; }
 	// Normal points out of the surface, in data measurements. Moving is the speed of the surface itself.
-	FCabFlightHit Hit(const FVector& Normal, const FVector& Moving = FVector::ZeroVector);
+	FCabFlightHit Hit(const FVector& Normal, const FVector& Moving = FVector::ZeroVector, double Share = 0); // Share is how much of its speed the cab keeps, because what it hit gives way
 	// A near miss gives some boost back.
 	void AddBoost(double Seconds) { State.BoostLeftS = FMath::Min(Tuned.BoostSeconds, State.BoostLeftS + Seconds); }
 	// Settles the cab onto a ledge below it while it is dark. Distance is down to the ledge, in metres.
