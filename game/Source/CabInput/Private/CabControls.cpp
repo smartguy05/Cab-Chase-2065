@@ -12,7 +12,7 @@ namespace
 	// Which directions an action has. The game's own code must know this to use them, so they are not in the data.
 	TArray<ECabPart> PartsOf(FName Action)
 	{
-		if (Action == "steer" || Action == "radio") { return { ECabPart::Left, ECabPart::Right }; }
+		if (Action == "steer" || Action == "radio" || Action == "tilt") { return { ECabPart::Left, ECabPart::Right }; }
 		if (Action == "climb") { return { ECabPart::Up, ECabPart::Down }; }
 		if (Action == "look") { return { ECabPart::Left, ECabPart::Right, ECabPart::Up, ECabPart::Down }; }
 		return { ECabPart::Whole };

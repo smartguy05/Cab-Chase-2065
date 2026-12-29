@@ -73,6 +73,7 @@ bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out,
 	T.BoostViewDeg = C(TEXT("boost_view_deg"));
 	T.DropBackM = C(TEXT("drop_back_m"));
 	T.TiltDeg = C(TEXT("tilt_deg"));
+	T.TiltLiftDeg = C(TEXT("tilt_lift_deg"));
 	T.ClimbLiftDeg = C(TEXT("climb_lift_deg"));
 	T.DropLookDownDeg = C(TEXT("drop_look_down_deg"));
 	T.LookDeg = C(TEXT("look_deg"));
@@ -103,9 +104,10 @@ FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNum
 	// Looking behind is always level
 	if (Pointer && !bBehind) { Aim.Swing(FVector2D(0, FMath::Clamp(Pointer->Around.Y + (bDrop ? 0 : Pointer->Pitch), -SteepestViewDeg, SteepestViewDeg))); }
 	// In a climb it goes under the cab instead of only looking up, so that all of the cab stays on the screen
-	if (!bDrop && Climbing > 0)
+	// On its side the cab is taller, and needs the same
+	if (!bDrop && (Climbing > 0 || Cab.Tuck > 0))
 	{
-		const double Lift = Climbing * Camera.ClimbLiftDeg;
+		const double Lift = FMath::Max(FMath::Max(Climbing, 0.0) * Camera.ClimbLiftDeg, Cab.Tuck * Camera.TiltLiftDeg);
 		Aim.Swing(FVector2D(0, FMath::Max(Tilt, 0.0) + Lift));
 		Aim.Pitch -= Lift;
 	}
@@ -250,7 +252,7 @@ ECabArea ACabPawn::AreaOf(const FVector& UnrealNormal) const
 {
 	FVector Towards = GetActorQuat().UnrotateVector(-UnrealNormal);
 	// On its side, a wall beside the cab meets the roof or the underside
-	if (Model->State.Tuck > 0.5) { Towards = FRotator(0, 0, Model->State.Roll < 0 ? -90 : 90).UnrotateVector(Towards); }
+	if (bOnSide) { Towards = FRotator(0, 0, Model->State.TuckSide * 90).UnrotateVector(Towards); }
 	return CabDamage::AreaFor(Towards);
 }
 
@@ -287,9 +289,8 @@ void ACabPawn::ShowDamage(float DeltaSeconds)
 void ACabPawn::Size()
 {
 	const FVector Half = Model->Numbers().SizeM * CabUnits::CmPerM / 2;
-	const double Tuck = Model->State.Tuck > 0.5 ? 1 : 0;
 	// On its side, the cab is as wide as it is tall
-	Box->SetBoxExtent(Tuck > 0 ? FVector(Half.X, Half.Z, Half.Y) : Half, true);
+	Box->SetBoxExtent(bOnSide ? FVector(Half.X, Half.Z, Half.Y) : Half, true);
 	// The cube is 1 metre across
 	Body->SetRelativeScale3D(Model->Numbers().SizeM);
 	Nose->SetRelativeScale3D(FVector(0.1, Model->Numbers().SizeM.Y * 0.6, 0.3));
@@ -402,6 +403,7 @@ FCabFlightInput ACabPawn::ReadInput()
 	}
 	In.bHardDrop = Cab->Get("hard_drop").bActive;
 	In.bDrift = Cab->Get("drift").bActive;
+	In.Tilt = Cab->Get("tilt").Value.X;
 	In.bDark = Cab->Get("go_dark").bActive;
 	for (const FCabInputEvent& Event : Player->CabEvents())
 	{
@@ -558,21 +560,40 @@ void ACabPawn::CheckTuck()
 		return World->SweepTestByChannel(From, End, Facing, ECC_Pawn, FCollisionShape::MakeBox(Extent), Params);
 	};
 	const FVector Flat = Half, OnSide(Half.X, Half.Z, Half.Y);
-	const bool bTucked = Model->State.Tuck > 0.5;
+	// Where it can change its shape: here, or moved over by as much as it grows
+	const double Grows = FMath::Abs(Half.Y - Half.Z) + 2;
+	const FVector Moves[] = { FVector::ZeroVector, Facing.GetRightVector() * Grows, Facing.GetRightVector() * -Grows, FVector(0, 0, Grows), FVector(0, 0, -Grows) };
+	auto Room = [&](const FVector& Extent) -> const FVector*
+	{
+		for (const FVector& Move : Moves) { if (!World->OverlapBlockingTestByChannel(From + Move, Facing, ECC_Pawn, FCollisionShape::MakeBox(Extent), Params)) { return &Move; } }
+		return nullptr;
+	};
 	// Line up with a gap too narrow to fit flat, and the cab rolls onto its side by itself
 	// A gap has something on both sides. Beside a single wall the cab stays flat
 	const FVector Aside = Facing.GetRightVector() * FMath::Max(0.0, Half.Y - Half.Z);
 	auto BlockedAside = [&](const FVector& Shift) { return World->SweepTestByChannel(From + Shift, To + Shift, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params); };
-	if (!bTucked && Blocked(Flat, To) && !Blocked(OnSide, To) && BlockedAside(Aside) && BlockedAside(-Aside)) { Model->WantTuck(true); }
-	else if (bTucked && !Blocked(Flat, To) && !World->OverlapBlockingTestByChannel(From, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params)) { Model->WantTuck(false); }
+	const bool bGapAhead = Blocked(Flat, To) && !Blocked(OnSide, To) && BlockedAside(Aside) && BlockedAside(-Aside);
+	// Once on its side, it stays there until there is room to level out, whoever tilted it
+	Model->WantTuck(bGapAhead || (bOnSide && !Room(Flat)));
 	const bool bNow = Model->State.Tuck > 0.5;
-	if (bNow != bTucked) { Size(); }
+	if (bNow == bOnSide) { return; }
+	if (const FVector* Move = Room(bNow ? OnSide : Flat))
+	{
+		bOnSide = bNow;
+		if (!Move->IsZero())
+		{
+			SetActorLocation(From + *Move, false, nullptr, ETeleportType::TeleportPhysics);
+			Model->Moved(CabUnits::FromUnreal(GetActorLocation()));
+		}
+		Size();
+	}
+	else { Model->State.Tuck = bOnSide ? 0.51 : 0.49; }
 }
 
 void ACabPawn::CheckLedge()
 {
 	const FCabFlightNumbers& N = Model->Numbers();
-	const double HalfHeightCm = (Model->State.Tuck > 0.5 ? N.SizeM.Y : N.SizeM.Z) * CabUnits::CmPerM / 2;
+	const double HalfHeightCm = (bOnSide ? N.SizeM.Y : N.SizeM.Z) * CabUnits::CmPerM / 2;
 	FHitResult Below;
 	const FVector From = GetActorLocation();
 	const FVector To = From - FVector(0, 0, HalfHeightCm + N.PerchWithinM * CabUnits::CmPerM);
@@ -587,7 +608,7 @@ void ACabPawn::Show(float DeltaSeconds)
 {
 	const FCabFlightState& S = Model->State;
 	// Leaning and tucking are shown on the body only, so they never change what the cab bumps into
-	const double TuckRoll = S.Tuck * 90 * (S.Roll < 0 ? -1 : 1);
+	const double TuckRoll = S.Tuck * 90 * S.TuckSide;
 	Look->SetRelativeRotation(FRotator(S.Pitch, 0, S.Roll * (1 - S.Tuck) + TuckRoll));
 	// So is crumpling. The side that hit stays against what it hit
 	const FVector Into = GetActorQuat().UnrotateVector(-ToData(S.CrushOut));

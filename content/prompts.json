@@ -135,7 +135,7 @@
   },
   {
    "id": "tuck",
-   "text": "Line up with the gap. The cab tips onto its side by itself.",
+   "text": "{tilt} to tip the cab onto its side and squeeze through.",
    "done": "Goes through",
    "when": "first_narrow_gap"
   },

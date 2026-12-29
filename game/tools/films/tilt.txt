@@ -1,0 +1,16 @@
+# The shoulder buttons: a little to the left, all the way, level again, and all the way to the right.
+place -560 -480 1610 60
+fly accelerate=0.4 tilt=-1
+wait 0.15
+shot tilt_1
+wait 0.5
+shot tilt_2
+fly accelerate=0.4
+wait 0.6
+fly accelerate=0.4 tilt=1
+wait 0.6
+shot tilt_3
+fly accelerate=0.4
+wait 0.7
+shot tilt_4
+quit

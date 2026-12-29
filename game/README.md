@@ -190,7 +190,7 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 | Line | Does |
 |---|---|
 | `wait 1.5` | Waits that many seconds |
-| `fly accelerate=1 steer=-0.5` | Flies like this until the next `fly`. Also `climb`, `brake`, `boost`, `drop`, `drift` and `dark` |
+| `fly accelerate=1 steer=-0.5` | Flies like this until the next `fly`. Also `tilt`, `climb`, `brake`, `boost`, `drop`, `drift` and `dark` |
 | `place X Y Z HEADING` | Puts the cab there, stopped. Metres |
 | `run hurt_cab left 30` | Any command of the menu, with its values |
 | `hold Gamepad_RightX 0.5` | Holds a stick or trigger of the player's own gamepad there, until the next `hold` of it |

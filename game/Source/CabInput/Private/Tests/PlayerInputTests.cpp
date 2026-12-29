@@ -14,6 +14,7 @@ namespace
 		FCabPlayerInput Input;
 		TMap<FName, int32> Starts;
 		TMap<FName, int32> Ends;
+		TMap<FName, FVector2D> Ways; // Of the last start
 
 		FPlayer(const FCabControls& Controls, const FCabPlayerControls& Choices) : Input(Controls, Choices) {}
 
@@ -24,7 +25,11 @@ namespace
 		}
 		void Count()
 		{
-			for (const FCabInputEvent& Event : Input.TakeEvents()) { ++(Event.bStarted ? Starts : Ends).FindOrAdd(Event.Action); }
+			for (const FCabInputEvent& Event : Input.TakeEvents()) 
+			{
+				++(Event.bStarted ? Starts : Ends).FindOrAdd(Event.Action);
+				if (Event.bStarted) { Ways.Add(Event.Action, Event.Value); }
+			}
 		}
 		void Press(FKey Key, float Seconds)
 		{
@@ -115,8 +120,8 @@ bool FCabInputChoicesTest::RunTest(const FString&)
 		Player->Press(EKeys::Gamepad_FaceButton_Left, 0.5f);
 		Player->Press(EKeys::Gamepad_LeftShoulder, 0.1f);
 	}
-	TestEqual(TEXT("First: drift is held, and the shoulder uses accessory 1"), First.Counts({ TEXT("drift"), TEXT("boost"), TEXT("accessory_1") }), FString(TEXT("1/1 0/0 1/1")));
-	TestEqual(TEXT("Second: drift stays on, and the shoulder boosts"), Second.Counts({ TEXT("drift"), TEXT("boost"), TEXT("accessory_1") }), FString(TEXT("1/0 1/1 0/0")));
+	TestEqual(TEXT("First: drift is held, and the shoulder tilts"), First.Counts({ TEXT("drift"), TEXT("boost"), TEXT("tilt") }), FString(TEXT("1/1 0/0 1/1")));
+	TestEqual(TEXT("Second: drift stays on, and the shoulder boosts"), Second.Counts({ TEXT("drift"), TEXT("boost"), TEXT("tilt") }), FString(TEXT("1/0 1/1 0/0")));
 	TestEqual(TEXT("First: up points down, as it starts"), (float)First.Input.Get("look").Value.Y, -1.f);
 	TestEqual(TEXT("Second: up points up"), (float)Second.Input.Get("look").Value.Y, 1.f);
 	TestEqual(TEXT("First: the trigger still goes up"), (float)First.Input.Get("climb").Value.Y, 1.f);
@@ -263,7 +268,7 @@ bool FCabInputAllAnswerTest::RunTest(const FString&)
 	{
 		for (const FCabSlot& Slot : Controls.Slots(Device))
 		{
-			const FCabButton New{ Device == ECabDevice::Keyboard ? EKeys::J : Slot.Action == "accessory_1" ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Gamepad_LeftShoulder };
+			const FCabButton New{ Device == ECabDevice::Keyboard ? EKeys::J : Slot.Action == "tilt" ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Gamepad_LeftShoulder };
 			const FString What = SlotText(Slot) + TEXT(" on a ") + DeviceName(Device);
 			FCabPlayerControls Choices = DefaultChoices(Controls);
 			TestTrue(What + TEXT(" moves"), CabRemap::Apply(Controls, Device, Choices.For(Device), Slot, New, true));
@@ -272,7 +277,9 @@ bool FCabInputAllAnswerTest::RunTest(const FString&)
 			Player.Wait(0.5f);
 			Player.Input.Raw(New.Key, 1.f);
 			Player.Wait(0.5f);
-			FVector2D Push = Player.Input.Get(Slot.Action).Push;
+			// A tap that shares its button is over at once, so its way is in what it started
+			const bool bTaps = Device == ECabDevice::Gamepad && Controls.Find(Slot.Action)->GamepadHow == TEXT("Tap");
+			FVector2D Push = bTaps ? Player.Ways.FindRef(Slot.Action) : Player.Input.Get(Slot.Action).Push;
 			if (Device == ECabDevice::Gamepad && Slot.Action == "look") { Push.Y = -Push.Y; } // It starts upside down, but not left and right
 			TestTrue(What + TEXT(" answers"), Player.Starts.FindRef(Slot.Action) > 0);
 			const bool bRightWay = Slot.Part == ECabPart::Left ? Push.X < 0 : Slot.Part == ECabPart::Right ? Push.X > 0 : Slot.Part == ECabPart::Up ? Push.Y > 0 : Slot.Part == ECabPart::Down ? Push.Y < 0 : true;
@@ -332,6 +339,8 @@ bool FCabInputPressTest::RunTest(const FString&)
 	// The direction of a two-way action is in its event.
 	FCabPlayerInput Radio(Controls, Choices);
 	Radio.Raw(EKeys::Gamepad_DPad_Left, 1.f);
+	Radio.Tick(0.02f);
+	Radio.Raw(EKeys::Gamepad_DPad_Left, 0.f); // A tap. Holding it uses an accessory
 	Radio.Tick(0.02f);
 	const TArray<FCabInputEvent> Events = Radio.TakeEvents();
 	TestTrue(TEXT("Radio, one station back"), Events.Num() == 1 && Events[0].Action == "radio" && Events[0].bStarted && Events[0].Value.X == -1.);

@@ -78,7 +78,8 @@
     "mouse_leave_deg": 15,
     "mouse_return_s": 0.6,
     "mouse_shift_m": 2
-   }
+   },
+   "tilt_deg_s": 220
   },
   "mouse": {
    "deg_per_pixel": 0.12,
@@ -137,7 +138,8 @@
   "look_deg": 120,
   "follow_s": 0.15,
   "probe_m": 0.3,
-  "climb_lift_deg": 6
+  "climb_lift_deg": 6,
+  "tilt_lift_deg": 5
  },
  "damage": {
   "bands": [

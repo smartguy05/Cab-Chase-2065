@@ -17,9 +17,10 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 | Drift around tight corners | X | Q |
 | Headlights on or off | Tap Y | L |
 | Go dark: engine and lights off, glide or perch | Hold Y | Hold C |
-| Accessories 1 and 2 | Shoulder buttons | 1 and 2 |
+| Tilt the cab onto its left or right side | Hold a shoulder button | Hold V or B |
+| Accessories 1 and 2 | Hold D-pad left or right | 1 and 2 |
 | Ask the passenger for their assist, or review a job offer when the cab is empty | D-pad down | E |
-| Change radio station | D-pad left and right | Z and X |
+| Change radio station | Tap D-pad left or right | Z and X |
 | GPS on or off | D-pad up | G |
 | Roof light: on duty or free flight | Hold D-pad up | T |
 | Horn | Press left stick | H |
@@ -58,6 +59,7 @@ Asked for by the developer on 28 December 2026: the left stick goes forward, bac
 - **It forgives a thumb:** it starts over a tenth of a second, ignores a push that is less than 30% of the other way, and levels itself when left within 5 degrees of level.
 - **The right trigger goes straight up and the left one straight down,** like Space and Left Ctrl. Without the left stick, the cab stops and only rises.
 - **Up and down are swapped on the right stick,** as the developer asked after flying it: push it up to point down, and pull it back to point up. Each player can swap it back on the Remap screen. New players start with `controls.gamepad_upside_down`. The triggers, the left stick and the mouse are not swapped.
+- **The shoulder buttons tilt the cab,** left and right, up to 90 degrees. The developer asked for it on 28 December 2026, to squeeze between vehicles and buildings. See [tilting](flight-feel.md#help-from-the-cab). The accessories had those buttons, and are now a hold of D-pad left or right. A tap there still changes the station.
 - **Looking around without turning** has no button left on a gamepad. Pressing the right stick still looks behind.
 - **Numbers** are under `flight.stick` in `content/tuning.json`. A half push gives a third of the speed.
 

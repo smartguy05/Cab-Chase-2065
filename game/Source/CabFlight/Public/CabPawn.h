@@ -25,6 +25,7 @@ struct CABFLIGHT_API FCabCameraNumbers
 	double BoostViewDeg = 0;
 	double DropBackM = 0;
 	double TiltDeg = 0;
+	double TiltLiftDeg = 0;  // The same for a cab on its side, which is taller
 	double ClimbLiftDeg = 0; // How much higher on the screen the cab sits in a full climb
 	double DropLookDownDeg = 0;
 	double LookDeg = 0;
@@ -176,6 +177,7 @@ private:
 	void Remember(double Seconds);
 	void FlyOneStep(const FCabFlightInput& Input);
 	void CheckTuck();
+	bool bOnSide = false; // What it bumps into with. It changes only where there is room
 	void CheckLedge();
 	void Show(float DeltaSeconds);
 	void Size();

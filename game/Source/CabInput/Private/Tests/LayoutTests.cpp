@@ -45,7 +45,7 @@ bool FCabInputRemapAllTest::RunTest(const FString&)
 			}
 		}
 	}
-	TestEqual(TEXT("Everything was tried"), Tried, 26 * 24 + 27 * 12);
+	TestEqual(TEXT("Everything was tried"), Tried, 28 * 24 + 29 * 12);
 	return true;
 }
 

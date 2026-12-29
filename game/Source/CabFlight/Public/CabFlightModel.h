@@ -52,6 +52,7 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double CrashFromKmh = 0;     // Slower hits do no damage, so they do not count as crashes
 	double TuckLookAheadS = 0;
 	double TuckRollS = 0;
+	double TiltDegS = 0;     // How fast the player's own tilt goes
 	FVector SizeM = FVector::ZeroVector; // Length, width and height, in the order of Unreal's X, Y and Z
 
 	// Lift for each layer, from the top down, with the lowest floor of each.
@@ -75,6 +76,7 @@ struct FCabFlightInput
 	double Brake = 0;      // 0 to 1
 	bool bBoost = false;   // Pressed in this step
 	bool bHardDrop = false;
+	double Tilt = 0;       // Below 0 rolls onto the left side, above 0 onto the right, for as long as it is held
 	bool bDrift = false;
 	bool bDark = false;
 	bool bStraightUp = false; // Climbing with a key. Without accelerating, the cab stops going forward and only rises
@@ -117,6 +119,7 @@ struct FCabFlightState
 	double Roll = 0;        // Shown only. Right side down is positive
 	double Pitch = 0;       // Shown only. Nose up is positive
 	double Tuck = 0;        // 0 flat, 1 on its side
+	double TuckSide = 1;    // -1 for the left side down, 1 for the right
 	bool bPerched = false;
 
 	CABFLIGHT_API FVector Velocity() const;

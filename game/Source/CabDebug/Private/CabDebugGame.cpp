@@ -517,6 +517,7 @@ void UCabDebugHost::RunScript(double Seconds)
 				if (!Words[i].Split(TEXT("="), &Name, &Value)) { Name = Words[i]; Value = TEXT("1"); }
 				const double Much = FCString::Atod(*Value);
 				if (Name == TEXT("steer")) { In.Steer = Much; }
+				else if (Name == TEXT("tilt")) { In.Tilt = Much; }
 				else if (Name == TEXT("climb")) { In.Climb = Much; }
 				else if (Name == TEXT("accelerate")) { In.Accelerate = Much; }
 				else if (Name == TEXT("brake")) { In.Brake = Much; }

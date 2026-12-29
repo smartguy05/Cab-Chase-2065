@@ -27,11 +27,13 @@ bool FCabInputDefaultsTest::RunTest(const FString&)
 		{ { "brake" }, { EKeys::Gamepad_LeftY, -1 }, { EKeys::S } },
 		{ { "boost" }, { EKeys::Gamepad_FaceButton_Bottom }, { EKeys::LeftShift } },
 		{ { "hard_drop" }, { EKeys::Gamepad_FaceButton_Right }, { EKeys::F } },
+		{ { "tilt", ECabPart::Left }, { EKeys::Gamepad_LeftShoulder }, { EKeys::V } },
+		{ { "tilt", ECabPart::Right }, { EKeys::Gamepad_RightShoulder }, { EKeys::B } },
 		{ { "drift" }, { EKeys::Gamepad_FaceButton_Left }, { EKeys::Q } },
 		{ { "headlights" }, { EKeys::Gamepad_FaceButton_Top }, { EKeys::L } },
 		{ { "go_dark" }, { EKeys::Gamepad_FaceButton_Top }, { EKeys::C } },
-		{ { "accessory_1" }, { EKeys::Gamepad_LeftShoulder }, { EKeys::One } },
-		{ { "accessory_2" }, { EKeys::Gamepad_RightShoulder }, { EKeys::Two } },
+		{ { "accessory_1" }, { EKeys::Gamepad_DPad_Left }, { EKeys::One } },
+		{ { "accessory_2" }, { EKeys::Gamepad_DPad_Right }, { EKeys::Two } },
 		{ { "assist" }, { EKeys::Gamepad_DPad_Down }, { EKeys::E } },
 		{ { "radio", ECabPart::Left }, { EKeys::Gamepad_DPad_Left }, { EKeys::Z } },
 		{ { "radio", ECabPart::Right }, { EKeys::Gamepad_DPad_Right }, { EKeys::X } },
@@ -51,9 +53,11 @@ bool FCabInputDefaultsTest::RunTest(const FString&)
 		TestTrue(SlotText(Case.Slot) + TEXT(" on a keyboard"), Controls.DefaultButton(ECabDevice::Keyboard, Case.Slot) == Case.Keyboard);
 	}
 
-	// Only the two pairs in the table share a button, and only on a gamepad.
+	// Only the pairs in the table share a button, and only on a gamepad.
 	TestTrue(TEXT("Headlights and go dark share"), Controls.MayShare(ECabDevice::Gamepad, { "headlights" }, { "go_dark" }));
 	TestTrue(TEXT("Roof light and GPS share, either way round"), Controls.MayShare(ECabDevice::Gamepad, { "roof_light" }, { "gps" }));
+	TestTrue(TEXT("A tap changes the station, and holding it uses an accessory"), Controls.MayShare(ECabDevice::Gamepad, { "radio", ECabPart::Left }, { "accessory_1" })
+		&& Controls.MayShare(ECabDevice::Gamepad, { "radio", ECabPart::Right }, { "accessory_2" }));
 	TestFalse(TEXT("Not on a keyboard"), Controls.MayShare(ECabDevice::Keyboard, { "headlights" }, { "go_dark" }));
 	TestFalse(TEXT("Not a tap with somebody else's hold"), Controls.MayShare(ECabDevice::Gamepad, { "headlights" }, { "accelerate" }));
 

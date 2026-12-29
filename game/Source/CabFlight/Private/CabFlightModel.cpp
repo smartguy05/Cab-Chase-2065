@@ -107,6 +107,7 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	T.ScrapeLossPerS = F(TEXT("assists.scrape_speed_loss_per_s"));
 	T.TuckLookAheadS = F(TEXT("assists.tuck_look_ahead_s"));
 	T.TuckRollS = F(TEXT("assists.tuck_roll_s"));
+	T.TiltDegS = F(TEXT("assists.tilt_deg_s"));
 	// The first band of damage does none
 	const TArray<TSharedPtr<FJsonValue>>* Bands = nullptr;
 	const TSharedPtr<FJsonObject>* First = nullptr;
@@ -341,6 +342,17 @@ void FCabFlightModel::Looks(const FCabFlightInput& In, double Dt)
 	State.Roll = CabFlight::Ease(State.Roll, Lean, Dt, bLetGo ? Tuned.LevelS / 3 : SteerEaseS);
 	const double Dip = (In.Brake > 0 && State.Speed > 1) ? BrakeDipDeg * In.Brake : 0;
 	State.Pitch = CabFlight::Ease(State.Pitch, FMath::Clamp(State.Rise * PitchPerMs, -20.0, 15.0) - Dip, Dt, bLetGo ? Tuned.LevelS / 3 : SteerEaseS);
+	if (FMath::Abs(In.Tilt) > 0.5)
+	{
+		// The player tilts it. The longer they hold, the further it goes. Over to the other side it passes level first, if there is room
+		const double Side = In.Tilt < 0 ? -1 : 1;
+		if (State.Tuck < 0.01) { State.TuckSide = Side; }
+		const double Target = State.TuckSide == Side || bWantsTuck ? 1 : 0;
+		const double Most = Tuned.TiltDegS / 90 * Dt;
+		State.Tuck += FMath::Clamp(Target - State.Tuck, -Most, Most);
+		return;
+	}
+	if (bWantsTuck && State.Tuck < 0.01) { State.TuckSide = State.Roll < 0 ? -1 : 1; }
 	State.Tuck = CabFlight::Ease(State.Tuck, bWantsTuck ? 1.0 : 0.0, Dt, Tuned.TuckRollS / 3);
 }
 

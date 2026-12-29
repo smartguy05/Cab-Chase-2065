@@ -130,4 +130,66 @@ bool FCabPawnDamageTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer: the shoulder buttons tilt the cab up to 90 degrees, to squeeze between vehicles and buildings.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPawnTiltTest, "CabChase.CabFlight.Cab.TiltsToSqueezeThrough", Flags)
+bool FCabPawnTiltTest::RunTest(const FString&)
+{
+	for (const int32 Tilt : { 0, -1, 1 })
+	{
+		// Flying north, with the corner of a building 1.1 m to the right of the middle: too close flat, and room enough on its side
+		FWallWorld Gap(100 / 3.6, 90);
+		if (!TestTrue("A cab", Gap.Cab && Gap.Cab->Flight())) { return false; }
+		AStaticMeshActor* Corner = Gap.World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(Gap.Start + FVector(6.1, 60, 0)), FRotator::ZeroRotator);
+		Corner->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		Corner->SetActorScale3D(FVector(10, 60, 100)); // From 30 to 90 m ahead
+		FCabFlightInput In;
+		In.Accelerate = 1;
+		In.Tilt = Tilt;
+		Gap.Cab->Script = In;
+		Gap.Fly(0.2);
+		const double Early = Gap.Cab->Flight()->State.Tuck;
+		Gap.Fly(1.4);
+		const FCabFlightState& S = Gap.Cab->Flight()->State;
+		TestTrue("Beside the building", Gap.Where().Y > 30 || Tilt == 0);
+		if (Tilt == 0) { TestTrue("Flat, it hits", Gap.Cab->Damage()->Health() < 100); continue; }
+		TestTrue("It tilts further the longer it is held", Early > 0.2 && Early < 0.9);
+		TestTrue("All the way, to the side that was asked for", S.Tuck > 0.99 && S.TuckSide == Tilt);
+		TestEqual("On its side, it touches nothing", Gap.Cab->Damage()->Health(), 100.0);
+		// Letting go right beside the wall: it moves over, and is flat again without a crash
+		In.Tilt = 0;
+		Gap.Cab->Script = In;
+		Gap.Fly(0.7);
+		TestTrue("Level again", S.Tuck < 0.05);
+		TestTrue("and not in the wall", Gap.Where().X + Gap.Cab->Flight()->Numbers().SizeM.Y / 2 <= 1.12);
+		TestEqual("without a crash", Gap.Cab->Crashes(), 0);
+		// Over to the other side
+		In.Tilt = -Tilt;
+		Gap.Cab->Script = In;
+		Gap.Fly(1.2);
+		TestTrue("and to the other side", S.Tuck > 0.99 && S.TuckSide == -Tilt);
+	}
+	{
+		// Between two buildings with no room to be flat, letting go must not level it
+		FWallWorld Slot(100 / 3.6, 90);
+		for (const double Side : { -1.0, 1.0 })
+		{
+			AStaticMeshActor* One = Slot.World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(Slot.Start + FVector(Side * 6.05, 200, 0)), FRotator::ZeroRotator);
+			One->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+			One->SetActorScale3D(FVector(10, 340, 100));
+		}
+		FCabFlightInput In;
+		In.Tilt = 1;
+		In.Accelerate = 1;
+		Slot.Cab->Script = In;
+		Slot.Fly(2);
+		In.Tilt = 0;
+		Slot.Cab->Script = In;
+		Slot.Fly(1);
+		TestTrue("In the slot", Slot.Where().Y > 40);
+		TestTrue("It stays on its side", Slot.Cab->Flight()->State.Tuck > 0.9);
+		TestEqual("unhurt", Slot.Cab->Damage()->Health(), 100.0);
+	}
+	return true;
+}
+
 #endif

@@ -79,6 +79,7 @@ Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86
 | **Wall glide** | Hits at under 20 degrees slide along the wall with a scrape |
 | **Lane assist** | Locks you into a lane and follows its bends until you clearly steer out |
 | **Tuck** | Line up with a gap too narrow to fit flat, and the cab rolls onto its side by itself |
+| **Tilt** | Hold a shoulder button to do the same yourself, left or right, up to 90 degrees |
 | **Catch** | After a heavy hit, the cab steadies itself within a second |
 | **Collision warning** | Tells you when you are about to hit something, and from which side |
 
@@ -151,7 +152,7 @@ Impact speed counts only the part of your speed going *into* the wall, so a glan
 - Sits 11 metres behind and 3 metres above the cab. It was 9 and 2.5 until the developer asked for a little more room.
 - Follows only a fifth of the cab's lean, so the horizon stays calm.
 - Widens with speed: a 75 degree view normally, 90 with boost.
-- Tilts towards where you are going when you climb or dive. In a climb it also moves under the cab, so the whole cab stays on the screen.
+- Tilts towards where you are going when you climb or dive. In a climb it also moves under the cab, so the whole cab stays on the screen. It does the same, a little, when the cab is on its side.
 - In a hard drop it pulls back to 17 metres and looks down past the cab.
 - Pulls in close in alleys, and never passes through walls.
 - **Comfort options:** fixed view width, no shake, less tilt, and a steady dot in the centre of the screen.
@@ -197,6 +198,7 @@ The doc left these open, so the game uses first drafts. All are in `content/tuni
 - **Climbing and diving** reach their full speed in about a quarter of a second.
 - **A crash** is a hit that counts as damage: over 20 degrees, and 30 km/h or more into the surface. The cab crumples first and bounces after, because the developer found a bounce alone too springy: it presses into what it hit for 0.15 seconds, up to 30% shorter in hits of 150 km/h or more, then comes off at 10% of the speed it went in with, 11 km/h at most, and springs back into shape in about a third of a second. The [damage](gameplay-systems.md#visible-damage) stays. Traffic crumples in the same way, keeps 40% of it, and is thrown with 30% of the speed that hit it. Not tested yet. A scrape costs 10% of speed a second.
 - **Tuck** looks half a second ahead, and rolls in 0.3 seconds. It needs something on both sides, so a cab beside a single wall stays flat.
+- **Tilt** goes at 220 degrees a second for as long as you hold it, so 90 degrees takes 0.4 seconds, and a short press tilts a little. Let go and the cab levels out. If there is no room for that, it stays on its side until there is. From halfway over, the cab is as wide as it is tall: a Hackney needs 1.9 m instead of 2.4, and is 2.4 m tall. Steering and speed stay the same.
 - **The camera** tilts up to 10 degrees towards a climb or dive, and 35 degrees down in a hard drop. It catches up with the cab in about 0.15 seconds.
 - **With the [mouse](gameplay-systems.md#flying-with-the-mouse)** the camera swings around the cab with your hand, at once, so the cab keeps its place on the screen. It does not tilt by itself, except when you climb with a key.
 

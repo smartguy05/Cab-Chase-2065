@@ -280,7 +280,9 @@ FString CabPrompt::Action(const FCabControls& Controls, const FCabPlayerControls
 	}
 	const bool bSticks = Algo::AllOf(Buttons, [](const FCabButton& Button) { return IsStick(Button.Key); });
 	const bool bMouse = Algo::AllOf(Buttons, [](const FCabButton& Button) { return IsMouseMovement(Button.Key); });
-	return With(bSticks ? TEXT("controls.push") : bMouse ? TEXT("controls.move") : TEXT("controls.press"), Names);
+	const FString& Usual = How(*Found, Device);
+	const TCHAR* Pressed = Usual == TEXT("Tap") ? TEXT("controls.tap") : Usual == TEXT("Hold") ? TEXT("controls.hold") : TEXT("controls.press");
+	return With(bSticks ? TEXT("controls.push") : bMouse ? TEXT("controls.move") : Pressed, Names);
 }
 
 FString CabPrompt::Fill(const FString& Text, const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device)

@@ -7,13 +7,14 @@ accelerate,Accelerate,Push,Left stick up,Hold,W
 brake,Brake and hover,Push,Left stick down,Hold,S
 boost,Boost,Press,A,Press,Left Shift
 hard_drop,Hard drop,Press,B,Press,F
+tilt,Tilt the cab,Hold,Left shoulder or Right shoulder,Hold,V or B
 drift,Drift,Hold,X,Hold,Q
 headlights,Headlights,Tap,Y,Press,L
 go_dark,Go dark,Hold,Y,Hold,C
-accessory_1,Accessory 1,Press,Left shoulder,Press,1
-accessory_2,Accessory 2,Press,Right shoulder,Press,2
+accessory_1,Accessory 1,Hold,D-pad left,Press,1
+accessory_2,Accessory 2,Hold,D-pad right,Press,2
 assist,"Ask your passenger, or read a job",Press,D-pad down,Press,E
-radio,Change station,Press,D-pad left or right,Press,Z or X
+radio,Change station,Tap,D-pad left or right,Press,Z or X
 gps,GPS on or off,Tap,D-pad up,Press,G
 roof_light,Roof light,Hold,D-pad up,Press,T
 horn,Horn,Press,Left stick,Press,H

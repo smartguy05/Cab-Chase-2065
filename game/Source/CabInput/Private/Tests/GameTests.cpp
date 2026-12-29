@@ -107,7 +107,7 @@ bool FCabInputGameTest::RunTest(const FString&)
 		Unplug();
 		Frame();
 		TestTrue(TEXT("Nothing stays held without a controller"), !Boosts(1) && Players[1]->Cab()->Get("steer").Push.IsZero());
-		TestTrue(TEXT("The other player's is still there"), Players[0]->Cab()->Get("accessory_1").bActive);
+		TestTrue(TEXT("The other player's is still there"), Players[0]->Cab()->Get("tilt").Value.X < 0);
 		Players[1]->OpenRemapScreen();
 		Players[1]->RemapScreen()->Down(EKeys::Gamepad_FaceButton_Bottom);
 		Unplug();
