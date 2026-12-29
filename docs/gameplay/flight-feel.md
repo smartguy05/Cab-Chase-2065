@@ -124,6 +124,21 @@ First draft, not tested.
 - **It warns, and never steers.** Crashing is still your decision.
 - **Light** keeps the mark and the pulse, without the beep.
 
+### Speed colours
+
+The developer asked on 29 December 2026 for a way to know the speed limit, to be able to stick to the lanes. The large speed number has these colours while the cab is in a lane:
+
+| Colour | Speed | Means |
+|---|---|---|
+| **Green** | Up to the limit | You can hold the lane and its next curve, and the police do not mind |
+| **Yellow** | Up to 1.25 times that | A little too fast. Nobody reports it yet |
+| **Red** | More | The police notice [speeding](traffic-police-and-gps.md), and curves carry you out of the lane |
+| **White** | Any | No lane here, so no limit |
+
+- **Under it** stands "Limit 110 km/h", so colour is never the only sign.
+- **Before a curve that needs less than the limit,** it says "Curve 60 km/h" instead, and the colours follow the speed that you should have by now to be down to it in time. Few curves do. It depends on the cab.
+- **It works with lane assist off too,** and while you boost.
+
 ## Flying in smog
 
 The cab feels clogged and sluggish, then slowly shakes it off once you are out. The smog swirls around you, gently at a crawl and violently at speed, so going slowly is quiet and going fast is loud. Numbers are in the [systems reference](systems-reference.md#smog).

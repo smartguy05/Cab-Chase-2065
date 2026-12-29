@@ -65,6 +65,15 @@ struct FCabPawnHit
 };
 DECLARE_MULTICAST_DELEGATE_TwoParams(FCabPawnHitEvent, ACabPawn*, const FCabPawnHit&);
 
+// How fast to fly in the lane that a cab is in. flight-feel.md, Speed colours.
+struct FCabSpeedSign
+{
+	double NowMs = 0;    // The most right here, on the way down to a curve ahead
+	double SignMs = 0;   // The limit of the lane, or what the curve takes
+	double NoticeX = 1;  // This many times NowMs is far too fast, and the police notice
+	bool bCurve = false;
+};
+
 // One player's cab. It flies by FCabFlightModel, in steps of the same length, and bumps into whatever blocks it.
 UCLASS()
 class CABFLIGHT_API ACabPawn : public APawn
@@ -92,6 +101,8 @@ public:
 	// Changes what the player asks for in each step, as lane assist does. Pointer is null unless they fly with the mouse.
 	// Gives whether it holds the cab
 	TFunction<bool(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&, FCabPointer* Pointer, bool bMouseStill)> Assist;
+	// Unset away from the lanes. Whoever knows the lanes keeps it right.
+	TOptional<FCabSpeedSign> SpeedSign;
 	bool FliesByPointing() const { return bPointing; }
 	bool IsDark() const { return bDark; }
 	// Seconds since something last hurt it, for the damage outline.

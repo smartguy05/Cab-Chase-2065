@@ -284,6 +284,77 @@ bool FCabLaneAssistTurnTest::RunTest(const FString&)
 	return true;
 }
 
+// flight-feel.md, Speed colours: whoever stays in the green keeps to the lane.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSpeedSignTest, "CabChase.CabRoutes.LaneAssist.KnowsTheRightSpeed", Flags)
+bool FCabSpeedSignTest::RunTest(const FString&)
+{
+	FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	Map.Network.SetAir([](const FVector&, const FVector&) { return true; });
+	const TArray<FCabRouteLine>& Lines = Map.Network.Lines();
+	int32 Tried = 0, Curves = 0, Green = 0;
+	double Slowed = 0, Furthest = 0, Slowest = 1000;
+	for (const TCHAR* Which : { TEXT("brick"), TEXT("hackney"), TEXT("comet") })
+	{
+		FCabFlightNumbers Flight;
+		FString Why;
+		if (!TestTrue(Why, FCabFlightNumbers::Read(*FCabContent::Current(), Which, Flight, Why))) { return false; }
+		for (int32 a = 0; a < Lines.Num(); ++a) for (const int32 b : Map.Network.Points()[Lines[a].To].Lines)
+		{
+			// Every turn at a junction, as tight as it is
+			const FCabLaneWay From{ a, true }, Onto{ b, Lines[b].From == Lines[a].To };
+			if (a == b || !Lines[a].bOfficial || !Lines[b].bOfficial || Lines[a].Path.LengthM() < 300 || (Lines[b].bOneWay && !Onto.bForwards) || Map.Network.IsHard(From, Onto) || !Map.Network.Ramp(From, Onto).IsSet()) { continue; }
+			FCabRoute Route;
+			FCabRouteLeg Leg;
+			Leg.Line = a;
+			Leg.bForwards = true;
+			Route.Legs.Add(Leg);
+			Leg.Line = b;
+			Leg.bForwards = Onto.bForwards;
+			Route.Legs.Add(Leg);
+			FCabFlightModel Cab(Flight);
+			FCabLaneAssist Assist(Map.Assist);
+			const FCabLaneTrip Trip{ {}, From, Onto };
+			FVector Way;
+			Cab.State.Place = Trip.At(Map.Network, Lines[a].Path.LengthM() - 250, Way);
+			if (Way.Size2D() < 0.7) { continue; }
+			Cab.State.Speed = Lines[a].SpeedMs;
+			Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+			++Tried;
+			double Now = 0, Sign = 0;
+			bool bCurve = false, bAny = false;
+			for (int32 i = 0; i < 60 * 12; ++i)
+			{
+				// It speeds up in the green, and brakes above it
+				if (i % 6 == 0 && !Assist.SafeSpeed(Map.Network, Cab.State, Flight, &Route, Now, Sign, bCurve)) { break; }
+				bAny |= bCurve;
+				FCabFlightInput In;
+				In.Accelerate = Cab.State.Speed < Now ? 1 : 0;
+				In.Brake = Cab.State.Speed > Now ? 1 : 0;
+				Assist.Step(Map.Network, Cab.State, Flight, &Route, In);
+				if (In.MostTurnMs > 0) { Slowed = FMath::Max(Slowed, Cab.State.Speed - In.MostTurnMs); }
+				Cab.Moved(Cab.State.Place + Cab.Step(In));
+				if (Assist.IsHolding() && i > 60)
+				{
+					// The closest place of the way. Beside a bend, counting along the lines gives another one
+					const double Along = Assist.Trip().AlongOf(Map.Network, Cab.State.Place);
+					double Off = 1000;
+					for (double M = FMath::Max(0.0, Along - 24); M <= Along + 24; M += 2) { Off = FMath::Min(Off, FVector::Dist2D(Cab.State.Place, Assist.Trip().At(Map.Network, M, Way))); }
+					Furthest = FMath::Max(Furthest, Off);
+				}
+				Slowest = FMath::Min(Slowest, Now);
+				Green += Cab.State.Speed <= Now + 0.3;
+			}
+			Curves += bAny;
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("Speed sign: %d flights, a curve sign in %d. Lane assist had to take off %.0f km/h at most, slowest sign %.0f km/h, furthest from the lane %.1f m, green %.0f%% of the time"), Tried, Curves, Slowed * 3.6, Slowest * 3.6, Furthest, 100.0 * Green / FMath::Max(1, Tried * 720));
+	TestTrue("There are flights and curves", Tried > 50 && Curves > 0);
+	TestTrue("In the green, lane assist hardly has to slow the cab", Slowed * 3.6 < 15);
+	TestTrue("and it stays in the lane", Furthest < 8);
+	return true;
+}
+
 // flight-feel.md, Lane assist: where many lanes meet it picks one and keeps to it. Whoever lets go of the stick there is not thrown about.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLaneAssistBusyTest, "CabChase.CabRoutes.LaneAssist.PicksOneLaneWhereManyMeet", Flags)
 bool FCabLaneAssistBusyTest::RunTest(const FString&)

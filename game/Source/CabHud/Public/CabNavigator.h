@@ -58,6 +58,9 @@ private:
 	TUniquePtr<FCabLaneAssist> Lane;
 	TOptional<FCabWarning> Danger;
 	double WarnAheadS = 0;
+	static constexpr double SignEveryS = 0.1;
+	double SignS = 0;
+	double NoticeX = 1;
 	double GlideDeg = 0;
 	double CrashKmh = 0;
 	FString Words;

@@ -74,6 +74,7 @@ void UCabNavigator::BeginPlay()
 	const double ClearM = Content->Tuning(TEXT("gps.clear_m")).Get(0);
 	Way->Clear = ClearAir(GetOwner(), ClearM);
 	Lane = MakeUnique<FCabLaneAssist>(Assist);
+	NoticeX = Content->Tuning(TEXT("heat.noticed.speeding_from_x")).Get(1.25);
 	WarnAheadS = Content->Tuning(TEXT("flight.assists.collision_warning_s")).Get(0);
 	GlideDeg = Content->Tuning(TEXT("flight.assists.wall_glide_deg")).Get(0);
 
@@ -122,7 +123,11 @@ UInstancedStaticMeshComponent* UCabNavigator::MakeStrip(const TCHAR* Called, con
 void UCabNavigator::EndPlay(const EEndPlayReason::Type Reason)
 {
 	HideScreen();
-	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) { Pawn->Assist = nullptr; }
+	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) 
+	{
+		Pawn->Assist = nullptr;
+		Pawn->SpeedSign.Reset();
+	}
 	Super::EndPlay(Reason);
 }
 
@@ -304,6 +309,17 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 		}
 	}
 	LookAhead();
+	SignS -= DeltaSeconds;
+	if (SignS <= 0 && Lane)
+	{
+		SignS = SignEveryS;
+		FCabSpeedSign Sign;
+		Sign.NoticeX = NoticeX;
+		const FCabRoute* Route = Way->Route().IsSet() ? &Way->Route() : nullptr;
+		ACabPawn* Mine = CastChecked<ACabPawn>(GetOwner());
+		if (!Pawn->IsDark() && Lane->SafeSpeed(Here->Network(), State, Pawn->Flight()->Numbers(), Route, Sign.NowMs, Sign.SignMs, Sign.bCurve)) { Mine->SpeedSign = Sign; }
+		else { Mine->SpeedSign.Reset(); }
+	}
 	DrawRibbon();
 }
 

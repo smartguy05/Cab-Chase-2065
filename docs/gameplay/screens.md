@@ -26,7 +26,7 @@ Layout and behaviour for every screen. Final art comes later.
 | **Heat ring** | Six segments. Flashes red and blue in a pursuit. Becomes a countdown during a search | When above 0, or on a job |
 | **Wanted poster** | Passenger portrait, from blurred to clear | On a criminal job |
 | **Mirror and mood** | Passenger reacting | With a passenger |
-| **Speed** | A large number in the middle, between the mark and the cab. Orange while the boost burns | Always |
+| **Speed** | A large number in the middle, between the mark and the cab, with the limit under it. [Green, yellow or red](flight-feel.md#speed-colours) | Always |
 | **Boost** | Bar | Always |
 | **Damage** | The cab that you fly, seen from above, in its real shape. Its six areas turn red and their edges crumple. The line around it is the underside | When damaged, or for 5 seconds after a hit |
 | **Accessories** | Icon, uses left, recharge | When fitted |

@@ -235,9 +235,76 @@ void FCabLaneAssist::Join(const FCabRouteNetwork& Network, const FCabFlightState
 	HeldS = PushedS = AnsweredSide = 0;
 }
 
+namespace
+{
+	// A bend never needs all of what the cab can do
+	constexpr double Spare = 0.75;
+	// The sign asks for less, because a player who steers does not bank by themselves
+	constexpr double SignSpare = 0.45;
+}
+
+double FCabLaneAssist::Dares(const FCabFlightNumbers& Flight, double DegPerM, double Share) const
+{
+	const double Banked = FMath::Lerp(1.0, Flight.TiltTurn, Numbers.BankMost);
+	double Ms = Flight.BoostTopMs;
+	while (Ms > 8 && Ms * DegPerM / Share > Flight.TurnRate(Ms) * Banked) { Ms -= 1; }
+	return Ms;
+}
+
+bool FCabLaneAssist::SafeSpeed(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, double& OutNowMs, double& OutSignMs, bool& bOutCurve) const
+{
+	constexpr double EveryM = 4, FurthestM = 400;
+	constexpr int32 Window = 3; // Turning is measured over so many pieces, because the ways are made of straight bits
+	FCabLaneAssist Mine = *this;
+	if (!Mine.IsHolding())
+	{
+		Mine.Setting = ECabAssist::Full;
+		Mine.Join(Network, Cab, Route);
+		if (!Mine.IsHolding()) { return false; }
+	}
+	if (!Mine.Next.IsSet()) { Mine.Next = Mine.NextLine(Network, Route); }
+	const double Limit = Network.Lines()[Mine.Line].SpeedMs;
+	OutNowMs = OutSignMs = Limit > 0 ? Limit : Flight.BoostTopMs;
+	bOutCurve = false;
+
+	const double Reach = FMath::Min(FurthestM, Cab.Speed * Cab.Speed / FMath::Max(1.0, Flight.BrakeMs2) + 20);
+	double Along = Mine.Trip().AlongOf(Network, Cab.Place), Flown = 0;
+	TArray<TPair<double, double>, TInlineAllocator<128>> Past; // How far, and which way it pointed there
+	FVector Was = FVector::ZeroVector;
+	for (int32 i = 0; Flown < Reach && i < FurthestM / EveryM; ++i, Along += EveryM)
+	{
+		const double Length = Network.Lines()[Mine.Line].Path.LengthM();
+		if (Along >= Length)
+		{
+			if (!Mine.Next.IsSet()) { break; }
+			Along -= Length;
+			Mine.Last = { Mine.Line, Mine.bForwards };
+			Mine.Line = Mine.Next.Line;
+			Mine.bForwards = Mine.Next.bForwards;
+			Mine.Next = Mine.NextLine(Network, Route);
+		}
+		FVector Way;
+		const FVector Place = Mine.Trip().At(Network, Along, Way);
+		if (i > 0) { Flown += FVector::Dist(Place, Was); }
+		Was = Place;
+		Past.Add({ Flown, Way.Size2D() > 0.2 || Past.IsEmpty() ? FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)) : Past.Last().Value });
+		if (i < Window) { continue; }
+		const TPair<double, double>& From = Past[i - Window];
+		const double Bend = Dares(Flight, FMath::Abs(CabFlight::TurnBetween(From.Value, Past[i].Value)) / FMath::Max(1.0, Flown - From.Key), SignSpare);
+		// The brakes at half are enough to be down to it in time
+		const double Now = FMath::Sqrt(Bend * Bend + Flight.BrakeMs2 * From.Key);
+		if (Now < OutNowMs)
+		{
+			OutNowMs = Now;
+			OutSignMs = Bend;
+			bOutCurve = true;
+		}
+	}
+	return true;
+}
+
 void FCabLaneAssist::Bend(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, double Along, FCabFlightInput& Input) const
 {
-	constexpr double Spare = 0.75; // It never needs all of what the cab can do
 	const FCabLaneWay Now{ Line, bForwards };
 	const FCabRamp& Ahead = Network.Ramp(Now, Next);
 	const FCabRamp& Behind = Network.Ramp(Last, Now);
@@ -246,11 +313,9 @@ void FCabLaneAssist::Bend(const FCabRouteNetwork& Network, const FCabFlightState
 	const FCabRamp& Ramp = bBehind ? Behind : Ahead;
 	if (!Ramp.IsSet()) { return; }
 	const double Metres = bBehind ? 0 : FMath::Max(0.0, ToBend);
-	const double Banked = FMath::Lerp(1.0, Flight.TiltTurn, Numbers.BankMost);
 	auto Needs = [&](double Ms) { return FMath::RadiansToDegrees(Ms / Ramp.RadiusM) / Spare; }; // Degrees a second
-	double Dares = Flight.BoostTopMs;
-	while (Dares > 8 && Needs(Dares) > Flight.TurnRate(Dares) * Banked) { Dares -= 1; }
-	Input.MostTurnMs = FMath::Sqrt(Dares * Dares + Flight.BrakeMs2 * Metres); // Half of what the brakes can do
+	const double Most = Dares(Flight, FMath::RadiansToDegrees(1 / Ramp.RadiusM), Spare);
+	Input.MostTurnMs = FMath::Sqrt(Most * Most + Flight.BrakeMs2 * Metres); // Half of what the brakes can do
 	if (Metres < Cab.Speed * 0.4)
 	{
 		const double Times = Needs(Cab.Speed) / FMath::Max(1.0, Flight.TurnRate(Cab.Speed));

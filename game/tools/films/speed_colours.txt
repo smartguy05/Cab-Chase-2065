@@ -1,0 +1,22 @@
+# The colours of the speed: green, yellow and red in a lane, and boosting.
+wait 5
+run set_cab hackney
+hold Gamepad_LeftY 0.8
+wait 0.7
+shot speed_1
+wait 0.7
+shot speed_2
+wait 0.7
+shot speed_3
+wait 0.7
+shot speed_4
+wait 0.7
+shot speed_5
+wait 0.7
+shot speed_6
+wait 0.7
+shot speed_7
+down Gamepad_LeftThumbstick
+wait 0.8
+shot speed_8
+quit

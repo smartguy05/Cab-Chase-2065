@@ -52,6 +52,10 @@ public:
 	bool StepPointed(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, FCabPointer& Pointer, bool bMouseStill, FCabFlightInput& Input);
 	void LetGo();
 
+	// How fast this cab should be now: the limit of the lane that it is in, or less for a curve ahead. Also while the player
+	// steers or boosts. False away from the lanes. OutSignMs is the limit itself, or what the curve takes.
+	bool SafeSpeed(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, double& OutNowMs, double& OutSignMs, bool& bOutCurve) const;
+
 	bool IsHolding() const { return Line != INDEX_NONE; }
 	int32 HeldLine() const { return Line; }
 	FCabLaneTrip Trip() const { return { Last, { Line, bForwards }, Next }; } // Only while it holds
@@ -73,6 +77,8 @@ private:
 	// Whether a push to that side means a turn. If so, it takes that exit.
 	bool Answers(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side);
 	void Join(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route);
+	// The fastest that this cab gets round a bend which turns it so much for each metre, with this share of its turning.
+	double Dares(const FCabFlightNumbers& Flight, double DegPerM, double Share) const;
 	// Banks into the bend, and slows down for one that is too tight for this speed.
 	void Bend(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, double Along, FCabFlightInput& Input) const;
 };

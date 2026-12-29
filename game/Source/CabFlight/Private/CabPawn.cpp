@@ -839,18 +839,33 @@ void ACabPawn::ShowReadout()
 			]
 		]
 	];
-	// Speed is what a driver looks at most, so it is large, between the mark and the cab. Orange while the boost burns
+	// Speed is what a driver looks at most, so it is large, between the mark and the cab. Its colour says whether it is right for the lane
 	auto SpeedText = [Weak](int32 Size, TFunction<FString(const FCabFlightState&)> Says)
 	{
 		return SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", Size)).ShadowOffset(FVector2D(2, 2)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f))
 			.Text_Lambda([Weak, Says] { return Weak.IsValid() && Weak->Model ? FText::FromString(Says(Weak->Model->State)) : FText::GetEmpty(); })
-			.ColorAndOpacity_Lambda([Weak]() -> FSlateColor { return Weak.IsValid() && Weak->Model && Weak->Model->State.bBoosting ? FLinearColor(1.f, 0.45f, 0.05f) : FLinearColor(1.f, 1.f, 1.f, 0.92f); });
+			.ColorAndOpacity_Lambda([Weak]() -> FSlateColor { 
+				const ACabPawn* Me = Weak.Get();
+				if (!Me || !Me->Model || !Me->SpeedSign) { return FLinearColor(1.f, 1.f, 1.f, 0.92f); }
+				const double Ms = FMath::Abs(Me->Model->State.Speed), Most = Me->SpeedSign->NowMs + 0.3; // Or it would flicker right at the limit
+				return Ms <= Most ? FLinearColor(0.1f, 1.f, 0.25f) : Ms <= Most * Me->SpeedSign->NoticeX ? FLinearColor(1.f, 0.8f, 0.02f) : FLinearColor(1.f, 0.06f, 0.04f);
+			});
 	};
 	const TSharedRef<SWidget> Speed = SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 125.f, 0.f, 0.f)
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SpeedText(46, [](const FCabFlightState& S) { return FString::FromInt(FMath::RoundToInt(FMath::Abs(S.Kmh()))); })]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, -14.f, 0.f, 0.f)[SpeedText(15, [](const FCabFlightState&) { return FCabContent::Current()->Text(TEXT("flight.kmh")).Get(FString()); })]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, -14.f, 0.f, 0.f)
+		[
+			SpeedText(18, [Weak](const FCabFlightState&)
+			{
+				// Said in words too, so that colour is not the only sign
+				const TSharedRef<const FCabContent> Content = FCabContent::Current();
+				const TOptional<FCabSpeedSign>& Sign = Weak->SpeedSign;
+				if (!Sign) { return Content->Text(TEXT("flight.kmh")).Get(FString()); }
+				return Content->Fill(Content->Text(Sign->bCurve ? TEXT("flight.curve") : TEXT("flight.limit")).Get(FString()), { { TEXT("speed"), FString::FromInt(FMath::FloorToInt(Sign->SignMs * 3.6 / 10 + 0.01) * 10) } });
+			})
+		]
 	];
 	Readout = SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
 		+ SOverlay::Slot()[SNew(SCabPointMark, this)]
