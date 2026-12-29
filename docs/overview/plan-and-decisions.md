@@ -186,7 +186,7 @@ Wanted, but only after the full game above works. Nothing else may depend on the
 - **Online play** for the two-player modes. See [going online later](../gameplay/two-player.md#going-online-later).
 - **Night shift:** an endless mode with rising Heat and a leaderboard.
 - **Photo mode.**
-- **Rival cab firms** that race you to pickups.
+- **More rival cab firms,** if [the first one](../gameplay/gameplay-systems.md#the-rival-cab-company) is fun. That one was on this list too, until the developer asked for it in the main game.
 - **The noodle shop on foot:** walk around as Dell between jobs.
 
 **Ideas for extra content.** Each would be a [pack](../production/technical-plan.md#packs-mods-and-extra-content):

@@ -256,6 +256,31 @@ With the roof light on, ordinary people wave you down from balconies, platforms 
 - **Picking one up is optional.** Fly past and nothing happens.
 - Some come back. A regular commuter slowly works out what you do for a living.
 
+### The rival cab company
+
+**An idea from the developer on 29 December 2026. Not built, and not all decided.**
+
+What was asked for:
+
+- A second cab company that also takes the shady fares. It is the less well known and less popular one.
+- Its drivers sometimes turn combative when both cabs want the same fare.
+- When you go to pick up a random fare, there is a small chance that one of them is there. That can lead to a competition, a fight or something like it.
+
+**Suggested, to be agreed before it is built:**
+
+| Part | Suggestion |
+|---|---|
+| **When** | Ordinary passengers and random side jobs only. Never a story mission, and never during a chase |
+| **How often** | About 1 pickup in 12, and never two in a row |
+| **Race** | The usual one. Both cabs head for the same fare, and whoever lands first gets it |
+| **Bidding** | You both arrive together. The passenger picks the cab with the better reputation, or the lower price |
+| **Fight** | The rare one. The rival rams and blocks you, and may chase you after the pickup to scare the fare away. No guns, because [nobody in the cab shoots](../overview/plan-and-decisions.md#settled-decisions) (D8). You bump back, squeeze through a gap, use a gadget or lead them to the police |
+| **Winning** | The fare, a small tip and some reputation. Beat the same driver often enough and they leave you alone |
+| **Losing** | You lose that fare and nothing else. Another one is never far away |
+| **Police** | Ramming in view of the police raises Heat for whoever did it, so a fight can turn into a chase for either of you |
+
+**Still open:** its name, colours and slogan, who runs it, two or three drivers you meet again, and whether it has any part in the story.
+
 ## Failing
 
 A job ends if you are boxed in for 4 seconds, the cab is wrecked, or the fare gives up and bails out. You lose the pay, cover repairs or a fine, and can retry at once. Cabs and upgrades are never taken away.

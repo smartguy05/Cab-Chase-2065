@@ -48,6 +48,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** a button for looking around without turning on a gamepad, and real smoke and sound for the explosion.
 - [ ] **You, in step 2.4:** set the GPS from the [debug menu](../../game/README.md#debug-menu), follow it, then ignore it. *Done when you were rerouted, the traffic feels alive and not in the way, and lane assist helps instead of annoying.*
 - [ ] **You, in step 2.5:** choose Start a chase in the [debug menu](../../game/README.md#debug-menu), then get away. *Done when you can say why they chased you and how you escaped, and the police feel dangerous but fair.*
+- [ ] **You, before it is built:** agree the suggestions for the [rival cab company](../gameplay/gameplay-systems.md#the-rival-cab-company), and pick its name and look. It needs the jobs of step 2.6 to work first.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
 - [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, drones, gates, junction signs, lying signs and sounds.
 - [ ] **Codex:** a script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, on this computer and on the Steam Deck. `tools/films/lanes.txt` shows the average, but from the editor.
