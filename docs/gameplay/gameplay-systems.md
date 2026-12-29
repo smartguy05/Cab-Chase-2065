@@ -292,7 +292,9 @@ What was asked for:
 | **Biscuit** | Driver. Enormous, softly spoken and sorry about all of this | Fight | You dented the cab. It was already dented |
 | **Granny Quince** | Runs the company by radio, and is nobody's granny | Shouts at the other three | Applied for Nana's job once |
 
-**Still open:** whether the company has any part in the story, and voices for the four, who each need [one of their own](../audio/voice-casting.md).
+**Not in the main story.** The developer decided this on 29 December 2026: they are there for fun, at random pickups. A story of their own may come later as [extra content](../overview/plan-and-decisions.md#reach-goals).
+
+**Still open:** voices for the four, who each need [one of their own](../audio/voice-casting.md).
 
 ## Failing
 

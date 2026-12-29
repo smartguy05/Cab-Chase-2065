@@ -106,7 +106,7 @@
 | D101 | May the story pictures look more like a comic book than the game? | Yes. They keep their heavy ink lines and flat shadows, as an [exception to the visual style](../production/art-production-and-steam.md#visual-style). Models and the city follow the style as written |
 | D102 | Which way does north point in Unreal? | Along minus Y, so the city is not built as a mirror image. The data files do not change. See [shared measurements](../production/technical-plan.md#shared-measurements) |
 | D103 | How do you fly without a gamepad? | You [point with the mouse and the cab follows](../gameplay/gameplay-systems.md#flying-with-the-mouse). The keys still work, and keys only is a setting |
-| D104 | Is there a rival cab company? | Yes, Lost Call Cabs, which copies Last Call and is less liked. A small chance of meeting one of its drivers at a random pickup. See [the rival cab company](../gameplay/gameplay-systems.md#the-rival-cab-company) |
+| D104 | Is there a rival cab company? | Yes, Lost Call Cabs, which copies Last Call and is less liked. A small chance of meeting one of its drivers at a random pickup. For fun only, with no part in the main story. See [the rival cab company](../gameplay/gameplay-systems.md#the-rival-cab-company) |
 
 Also settled:
 
@@ -194,6 +194,7 @@ Wanted, but only after the full game above works. Nothing else may depend on the
 
 - **The Help:** a story told from behind the billboards of the Gorge, with a heist on the party terraces.
 - **Night shift,** from the list above.
+- **Lost Call:** a story about the [rival cab company](../gameplay/gameplay-systems.md#the-rival-cab-company). Only a maybe.
 - **New fares:** a few passengers with new quirks, and a mission each. Probably the easiest to make.
 - **A new district,** in the parts of the city between the 13 that have no landmarks yet.
 
