@@ -79,6 +79,13 @@ public:
 	// A new start: no Heat, no ID, and the Foreman forgets where this cab hid.
 	void Forget();
 
+	// A chase begins now, at this Heat or more, with a patrol right behind the cab that sees it already.
+	// Otherwise the police take their time, and the chase may end before they come.
+	// The patrol starts at most FromM away, or nearer where there is no room.
+	bool StartChase(double AtHeat, double FromM = 60);
+	// Whether it did nothing in this step that the police would mind, seen or not.
+	bool IsLawful() const { return !Manners.bSpeeding && !Manners.bAgainst; }
+
 	// Tells the police where this cab is now, as a tip-off does.
 	void TipOff();
 	bool IsSeen() const { return bSeen; }

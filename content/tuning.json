@@ -898,7 +898,14 @@
   ],
   "better_job_pay": 1.25,
   "chase_level_for_decoy": 2,
-  "story_mission_waits": true
+  "story_mission_waits": true,
+  "near_m": 40,
+  "hot_from_m": 130,
+  "trial": {
+   "missions": 2,
+   "first_offer_s": 8,
+   "next_offer_s": 12
+  }
  },
  "difficulty": {
   "easy": {

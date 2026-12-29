@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabListScreen.h"
 #include "CabPlayerInput.h"
 #include "GameFramework/PlayerController.h"
 #include "Subsystems/GameInstanceSubsystem.h"
@@ -66,7 +67,15 @@ public:
 	TFunction<FString()> CabWords;
 	TFunction<void()> NextCab;
 	// A screen has this player's keys.
-	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid(); }
+	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid() || Listing.IsValid() || CountdownS > 0; }
+
+	// Stops the game for everybody in it and shows this page. Chosen gets the row, or FCabListMenu::Back. The page stays until
+	// another one is opened or CloseList is called. False if another screen is open.
+	bool OpenList(const FCabListPage& Page, TFunction<void(int32)> InChosen);
+	// The game goes on after so many seconds, counted down on the screen.
+	void CloseList(double AfterS = 0);
+	FCabListMenu* ListMenu() const { return Listing.Get(); }
+	void ListChosen();
 
 	void OpenRemapScreen();
 	void CloseRemapScreen();
@@ -90,6 +99,10 @@ private:
 	TSharedPtr<SCabRemapScreen> Drawn;
 	TSharedPtr<FCabPauseMenu> Pausing;
 	TSharedPtr<SCabPauseScreen> PauseDrawn;
+	TSharedPtr<FCabListMenu> Listing;
+	TSharedPtr<SWidget> ListDrawn; // Or the countdown after it
+	TFunction<void(int32)> OnListChosen;
+	double CountdownS = 0;
 	bool bBackToPause = false; // Remap controls was opened from there
 
 	UCabInputHost* Host() const;

@@ -1,0 +1,636 @@
+#include "CabJobs.h"
+
+#include "CabCity.h"
+#include "CabContent.h"
+#include "CabInputGame.h"
+#include "CabJobsScreen.h"
+#include "CabLaw.h"
+#include "CabNavigator.h"
+#include "CabPawn.h"
+#include "CabWanted.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/LocalPlayer.h"
+#include "Framework/Application/SlateApplication.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogCabJobs, Log, All);
+
+namespace
+{
+	constexpr double ThinkEveryS = 0.4; // One journey is looked up at a time
+	constexpr double NoticeForS = 5;
+	constexpr double RemarkEveryS = 9;
+
+	FString Word(const FString& Id, const TMap<FString, FString>& Values = {})
+	{
+		const TSharedRef<const FCabContent> Content = FCabContent::Current();
+		return Content->Fill(Content->Text(Id).Get(FString()), Values);
+	}
+	FString MarksOf(int32 Count) { return Word(TEXT("common.marks"), { { TEXT("count"), FText::AsNumber(Count).ToString() } }); }
+	FString TimeOf(double Seconds)
+	{
+		const int32 Whole = FMath::Max(0, FMath::CeilToInt(Seconds));
+		return FString::Printf(TEXT("%d:%02d"), Whole / 60, Whole % 60);
+	}
+	FString FareName(const FString& Id)
+	{
+		const FCabItem* Fare = FCabContent::Current()->Find(TEXT("fares/fares"), Id);
+		return Fare ? Fare->Text(TEXT("name")) : FString();
+	}
+}
+
+UCabJobs::UCabJobs()
+{
+	PrimaryComponentTick.bCanEverTick = true;
+	PrimaryComponentTick.TickGroup = TG_PostPhysics;
+}
+
+UCabJobs* UCabJobs::Of(const APawn* Pawn) { return Pawn ? Pawn->FindComponentByClass<UCabJobs>() : nullptr; }
+ACabPawn* UCabJobs::Cab() const { return Cast<ACabPawn>(GetOwner()); }
+ACabPlayerController* UCabJobs::Player() const { return Cab() ? Cast<ACabPlayerController>(Cab()->GetController()) : nullptr; }
+UCabWanted* UCabJobs::Wanted() const { return UCabWanted::Of(Cab()); }
+UCabNavigator* UCabJobs::Navigator() const { return UCabNavigator::Of(Cab()); }
+
+double UCabJobs::RepairEach() const
+{
+	const FCabCab* Kind = Cab() && Cab()->Flight() ? FCabContent::Current()->Cab(Cab()->Flight()->Numbers().Cab) : nullptr;
+	return Kind ? Kind->RepairPerPercent : 0;
+}
+
+void UCabJobs::BeginPlay()
+{
+	Super::BeginPlay();
+	FString Problem;
+	FCabRouteFinder Finder;
+	if (!FCabJobNumbers::Read(*FCabContent::Current(), Numbers, Problem) || !FCabRouteFinder::Read(*FCabContent::Current(), Finder, Problem))
+	{
+		UE_LOG(LogCabJobs, Error, TEXT("There are no jobs: %s"), *Problem);
+		return;
+	}
+	bReady = true;
+	Pinned = MakeUnique<FCabJobBoard>(Numbers, Finder, FMath::Rand());
+	CallInS = Numbers.TrialFirstS;
+	RefreshInS = Numbers.RefreshS;
+	ACabPawn* Mine = Cab();
+	Mine->OnCrash.AddUObject(this, &UCabJobs::Crashed);
+	// Only noted here, because whoever runs the game must put the cab back first
+	Mine->OnWreckOver.AddWeakLambda(this, [this](ACabPawn*) { bWreckOver = true; });
+	if (UCabWanted* Police = Wanted())
+	{
+		Police->OnEvent.AddUObject(this, &UCabJobs::WantedSays);
+		Police->OnCaughtOver.AddWeakLambda(this, [this](ACabPawn*) { bCaughtOver = true; });
+	}
+	if (UCabCity* City = UCabCity::Of(this))
+	{
+		// The stops of a round that are left, because their order is up to the player
+		City->Blips.Add([Weak = TWeakObjectPtr<const UCabJobs>(this)](const APawn* For, TArray<FCabBlip>& Out)
+		{
+			const FCabRide* Its = Weak.IsValid() && Weak->GetOwner() == For ? Weak->Ride() : nullptr;
+			if (!Its || !Its->Step() || Its->Step()->Type != "visit_all") { return; }
+			for (int32 i = 0; i < Its->Job().Stops.Num(); ++i)
+			{
+				if (Its->IsStopDone(i)) { continue; }
+				FCabBlip One;
+				One.Place = Its->Job().Stops[i].Place;
+				One.Shape = { { 0, -6 }, { 6, 0 }, { 0, 6 }, { -6, 0 }, { 0, -6 } };
+				One.Colour = FLinearColor(1.f, 0.75f, 0.2f);
+				One.bKeepAtEdge = true;
+				Out.Add(One);
+			}
+		});
+	}
+}
+
+void UCabJobs::EndPlay(const EEndPlayReason::Type Reason)
+{
+	HideScreen();
+	if (ACabPawn* Mine = Cab())
+	{
+		Mine->OnCrash.RemoveAll(this);
+		Mine->OnWreckOver.RemoveAll(this);
+	}
+	if (UCabWanted* Police = Wanted())
+	{
+		Police->OnEvent.RemoveAll(this);
+		Police->OnCaughtOver.RemoveAll(this);
+	}
+	Super::EndPlay(Reason);
+}
+
+void UCabJobs::Crashed(ACabPawn*, const FCabPawnHit& Hit) { CrashLost += Hit.Lost; }
+
+void UCabJobs::WantedSays(UCabWanted* Who, FName What)
+{
+	if (What == "caught") { CaughtAt = Who->Heat()->Level(); }
+	else if (What == "pursuit") { Remark(TEXT("chase")); }
+	else if (What == "escaped") { Remark(TEXT("escaped")); }
+}
+
+// ---- Words
+
+void UCabJobs::Say(const FString& File, const FString& Prefix, const FString& Step, const FString& Trigger)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const FCabItem* Best = nullptr;
+	int32 Least = MAX_int32, Same = 0;
+	for (const FCabItem* One : Content->All(TEXT("script")))
+	{
+		if (One->File != File || !One->Id.StartsWith(Prefix, ESearchCase::CaseSensitive) || One->Text(TEXT("step")) != Step || One->Text(TEXT("trigger")) != Trigger) { continue; }
+		// The version they have not heard for longest, and any of those that are alike
+		const int32 Times = Heard.FindRef(One->Id);
+		Same = Times < Least ? 1 : Times == Least ? Same + 1 : Same;
+		if (Times < Least || (Times == Least && FMath::RandHelper(Same) == 0)) { Best = One; }
+		Least = FMath::Min(Least, Times);
+	}
+	if (!Best) { return; }
+	++Heard.FindOrAdd(Best->Id);
+	const TSharedPtr<FJsonValue> Name = Content->Value(TEXT("fares"), TEXT("subtitle_names.") + Best->Text(TEXT("speaker")));
+	const FString Text = (Name ? Name->AsString() + TEXT(": ") : FString()) + Best->Text(TEXT("text"));
+	// Long enough to read, until the voices are recorded
+	Queue.Add({ Text, FMath::Max(3.0, 1.5 + Text.Len() * 0.05) });
+}
+
+void UCabJobs::Remark(const TCHAR* Trigger)
+{
+	if (!Now || !Now->HasPassenger() || RemarkInS > 0) { return; }
+	RemarkInS = RemarkEveryS;
+	Say(TEXT("script/common.csv"), TEXT("ANY_") + Now->Job().Fare.ToUpper() + TEXT("_"), TEXT("fare"), Trigger);
+}
+
+void UCabJobs::Tell(const FString& Text)
+{
+	NoticeText = Text;
+	NoticeS = NoticeForS;
+}
+
+FString UCabJobs::Goal() const
+{
+	if (!Now || !Now->Step()) { return FString(); }
+	const FCabJob& Job = Now->Job();
+	const FCabJobStep& Step = *Now->Step();
+	if (Now->IsWaitingForPolice()) { return Word(TEXT("goal.job.escape")); }
+	const FCabJobPlace* To = Now->Target();
+	FString Id = TEXT("goal.job.") + Step.Id.ToString();
+	if (Step.Id == "drive" && !Job.Cargo.IsEmpty()) { Id = TEXT("goal.job.drive_cargo"); }
+	if (Step.Id == "to_pickup" && !Job.Cargo.IsEmpty()) { Id = TEXT("goal.job.to_cargo"); }
+	return Word(Id, { { TEXT("name"), FareName(Job.Fare) }, { TEXT("place"), To ? To->Name : FString() }, { TEXT("done"), FString::FromInt(Now->StopsDone()) },
+		{ TEXT("total"), FString::FromInt(Job.Stops.Num()) }, { TEXT("seconds"), FString::FromInt(FMath::CeilToInt(Now->ChaseLeftS())) } });
+}
+
+bool UCabJobs::IsNearPlace() const
+{
+	const FCabJobPlace* To = Now ? Now->Target() : nullptr;
+	return To && Cab()->Flight() && FVector::Dist(To->Place, Cab()->Flight()->State.Place) <= Numbers.ArriveM;
+}
+
+double UCabJobs::TimeLeftS() const { return Now && Now->IsAboard() && Now->Job().TargetS > 0 ? FMath::Max(0.0, Now->Job().TargetS - Now->RideS()) : -1; }
+
+// How to do what is asked for now, in this player's own buttons.
+FString UCabJobs::Prompt() const
+{
+	const TCHAR* Id = Offer() ? TEXT("job_offer") : !bEverPickedUp && Now && Now->Step() && Now->Step()->Type == "pickup" && IsNearPlace() ? TEXT("hover")
+		: Now && Now->Step() && Now->Step()->Type == "visit_all" && Now->Job().Stops.Num() - Now->StopsDone() > 1 ? TEXT("next_stop") : nullptr;
+	const ACabPlayerController* Me = Player();
+	const FCabItem* Found = Id ? FCabContent::Current()->Find(TEXT("prompts/prompts"), Id) : nullptr;
+	UCabInputHost* Host = Me && Me->Cab() && Me->GetGameInstance() ? Me->GetGameInstance()->GetSubsystem<UCabInputHost>() : nullptr;
+	if (!Found || !Host || !Host->IsReady() || !Me->GetLocalPlayer()) { return FString(); }
+	return CabPrompt::Fill(Found->Text(TEXT("text")), Host->Controls(), Host->Choices().Player(FMath::Max(0, Me->GetLocalPlayer()->GetIndexInGameInstance())), Me->Cab()->LastDevice());
+}
+
+// ---- The ride
+
+bool UCabJobs::Start(const FString& TemplateId)
+{
+	const UCabCity* City = UCabCity::Of(this);
+	if (!bReady || !City || !City->IsOpen()) { return false; }
+	for (int32 i = 0; i < 40; ++i)
+	{
+		const FCabJob Job = Pinned->ThinkOf(*FCabContent::Current(), City->Network(), TemplateId);
+		if (Job.IsSet()) { return Start(Job); }
+	}
+	return false;
+}
+
+bool UCabJobs::Start(const FCabJob& Job)
+{
+	const UCabCity* City = UCabCity::Of(this);
+	if (!bReady || !Job.IsSet() || !City || !City->IsOpen()) { return false; }
+	const FCabJob Mine = Job; // It may be the one that is waiting
+	EndRide();
+	Waiting.Reset();
+	Now = MakeUnique<FCabRide>(Numbers, Mine, *FCabContent::Current());
+	CrashLost = 0;
+	NearMissesBefore = Cab()->NearMisses();
+	GoingTo.Reset();
+	UE_LOG(LogCabJobs, Log, TEXT("%s %s: from %s to %s by %d stops, %.1f km, %d marks, %.0f s, Heat %.0f"), *Mine.Id, *Mine.Title, *Mine.From.Id, *Mine.To.Id, Mine.Stops.Num(), Mine.Km, Mine.Pay, Mine.TargetS, Mine.Heat);
+	OnEvent.Broadcast(this, "started");
+	return true;
+}
+
+void UCabJobs::EndRide()
+{
+	if (!Now) { return; }
+	Now.Reset();
+	GoingTo.Reset();
+	if (Navigator()) { Navigator()->GoNowhere(); }
+	if (Wanted() && Wanted()->Heat()) { Wanted()->Heat()->Unload(); }
+	CallInS = Numbers.TrialNextS;
+}
+
+void UCabJobs::Leave()
+{
+	if (!Now) { return; }
+	UE_LOG(LogCabJobs, Log, TEXT("Left %s"), *Now->Job().Id);
+	EndRide();
+}
+
+// Benny can be heard. fares.json, screams_on_hard_drop.
+void UCabJobs::Scream()
+{
+	const FCabItem* Fare = FCabContent::Current()->Find(TEXT("fares/fares"), Now->Job().Fare);
+	const TSharedPtr<FJsonObject>* Values = nullptr;
+	if (!Fare || Fare->Text(TEXT("quirk")) != TEXT("screams_on_hard_drop") || !Fare->Fields->TryGetObjectField(TEXT("quirk_values"), Values)) { return; }
+	const UCabLaw* Law = UCabLaw::Of(this);
+	const double Within = (*Values)->GetNumberField(TEXT("police_within_m"));
+	const FVector Here = Cab()->Flight()->State.Place;
+	if (Law && Law->Model() && Wanted()->Heat()->bTracksId && Law->Model()->Units().ContainsByPredicate([&](const FCabPoliceUnit& One) { return FVector::Dist(One.Place, Here) < Within; }))
+	{
+		Wanted()->Heat()->AddId((*Values)->GetNumberField(TEXT("id_per_hard_drop")));
+	}
+}
+
+void UCabJobs::Work(double Seconds)
+{
+	UCabWanted* Police = Wanted();
+	const FCabFlightState& State = Cab()->Flight()->State;
+	const FCabHeat* Heat = Police ? Police->Heat() : nullptr;
+	FCabRideStep Step;
+	Step.Place = State.Place;
+	Step.Kmh = State.Velocity().Size() * 3.6;
+	if (Heat)
+	{
+		Step.bPursuit = Heat->Hunt() == ECabHunt::Pursuit;
+		Step.bHunted = Heat->IsHunted();
+		Step.bMade = Heat->IsMade();
+		Step.HeatLevel = Heat->Level();
+		Step.bSeen = Police->IsSeen();
+		Step.bLawful = Police->IsLawful();
+	}
+	Step.CrashLost = CrashLost;
+	Step.bHardDrop = State.bDropping && !bWasDropping;
+	Step.NearMisses = Cab()->NearMisses() - NearMissesBefore;
+	CrashLost = 0;
+	NearMissesBefore = Cab()->NearMisses();
+	bWasDropping = State.bDropping;
+	const bool bWasAboard = Now->IsAboard();
+	if (Now->HasPassenger() && Heat)
+	{
+		if (Step.bHardDrop) { Remark(TEXT("hard_drop")); Scream(); }
+		if (Step.CrashLost > 0) { Remark(TEXT("crash")); }
+		else if (Step.NearMisses > 0) { Remark(TEXT("near_miss")); }
+	}
+
+	TArray<FString> Events;
+	Now->Step(Step, Seconds, Events);
+	for (const FString& One : Events)
+	{
+		UE_LOG(LogCabJobs, Log, TEXT("%s: %s, mood %.0f, %.0f s"), *Now->Job().Id, *One, Now->Mood(), Now->RideS());
+		if (One == TEXT("heat"))
+		{
+			if (Police) { Police->StartChase(FMath::Max(Now->Job().Heat, Now->Job().TwistHeat), Numbers.HotFromM); }
+			continue;
+		}
+		FString Where, When;
+		One.Split(TEXT(","), &Where, &When);
+		if (When == TEXT("mood_low")) { RemarkInS = 0; Remark(TEXT("mood_low")); }
+		else { Say(TEXT("script/jobs.csv"), Now->Job().Id + TEXT("_"), Where, When); }
+	}
+	if (!bWasAboard && Now->IsAboard())
+	{
+		if (Heat && Now->HasPassenger())
+		{
+			bEverPickedUp = true;
+			Police->Heat()->Unload();
+			Police->Heat()->bTracksId = Numbers.TrialMissions >= 2; // The police learn to look for faces in mission 2
+		}
+	}
+	if (Now->IsDone()) { ShowResults(); }
+	else if (!Now->Failed().IsNone()) { ShowFailed(Now->Failed(), FString()); }
+	else { Guide(); }
+}
+
+// Shows the way to wherever the ride goes next.
+void UCabJobs::Guide()
+{
+	const FCabJobPlace* To = Now->Target();
+	const FString Id = To ? To->Id : FString();
+	if (Id == GoingTo || !Navigator()) { return; }
+	GoingTo = Id;
+	if (!To || !Navigator()->GoTo(Id)) { Navigator()->GoNowhere(); }
+}
+
+// ---- Offers and the board
+
+void UCabJobs::Think(double Seconds)
+{
+	const UCabCity* City = UCabCity::Of(this);
+	const bool bHunted = Wanted() && Wanted()->Heat() && Wanted()->Heat()->Hunt() != ECabHunt::None;
+	if (Waiting)
+	{
+		WaitingS -= Seconds;
+		if (WaitingS <= 0)
+		{
+			// Nothing is lost by ignoring it
+			if (Pinned->IsFull()) { Pinned->Remove(0); }
+			Pinned->Pin(*Waiting);
+			Waiting.Reset();
+			CallInS = FMath::FRandRange(Numbers.CallFromS, Numbers.CallToS);
+			Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("offer_waiting"));
+		}
+	}
+	RefreshInS -= Seconds;
+	if (RefreshInS <= 0)
+	{
+		Pinned->Clear();
+		RefreshInS = Numbers.RefreshS;
+	}
+	CallInS -= Seconds;
+	ThinkInS -= Seconds;
+	if (ThinkInS > 0) { return; }
+	ThinkInS = ThinkEveryS;
+	const bool bCall = !Now && !Waiting && bForHire && !bHunted && CallInS <= 0;
+	if (!bCall && Pinned->IsFull()) { return; }
+	const FCabJob Job = Pinned->Think(*FCabContent::Current(), City->Network(), bCall);
+	if (!Job.IsSet()) { return; }
+	if (!bCall)
+	{
+		Pinned->Pin(Job);
+		return;
+	}
+	Waiting = Job;
+	WaitingS = Numbers.OfferWaitS;
+	UE_LOG(LogCabJobs, Log, TEXT("Nana offers %s %s"), *Job.Id, *Job.Title);
+	Say(TEXT("script/jobs.csv"), Job.Id + TEXT("_NANA_"), TEXT("offer"), TEXT("start"));
+}
+
+FCabListPage UCabJobs::PageOf(const FCabJob& Job) const
+{
+	FCabListPage Page;
+	Page.Title = Job.Title;
+	Page.Text = Word(TEXT("type.") + Job.Type);
+	auto Fact = [&](const TCHAR* Label, const FString& Value) { if (!Value.IsEmpty()) { Page.Facts.Add({ Word(Label), Value }); } };
+	Fact(TEXT("job.fare"), FareName(Job.Fare));
+	Fact(TEXT("job.from"), Job.From.Name);
+	Fact(TEXT("job.to"), Job.To.Name);
+	Fact(TEXT("job.distance"), Word(TEXT("job.km"), { { TEXT("km"), FString::Printf(TEXT("%.1f"), Job.Km) } }));
+	TArray<FString> Layers;
+	TArray<FCabJobPlace> Places = Job.Stops;
+	Places.Insert(Job.From, 0);
+	if (Job.HasEnd()) { Places.Add(Job.To); }
+	for (const FCabJobPlace& One : Places)
+	{
+		Layers.AddUnique(Word(TEXT("layer.") + One.Layer));
+	}
+	Fact(TEXT("job.layers"), FString::Join(Layers, TEXT(", ")));
+	Fact(TEXT("job.pay"), MarksOf(Job.Pay));
+	if (Job.TargetS > 0) { Fact(TEXT("job.time"), TimeOf(Job.TargetS)); }
+	Fact(TEXT("job.police"), Word(Job.Heat > 0 ? TEXT("job.police.hot") : Job.Type == TEXT("quiet_ride") || Job.Type == TEXT("decoy") || Job.Type == TEXT("errands") ? TEXT("job.police.some") : TEXT("job.police.quiet")));
+	if (!Job.Cargo.IsEmpty()) { Fact(TEXT("job.cargo"), Word(TEXT("cargo.") + Job.Cargo)); }
+	if (!Job.Fare.IsEmpty()) { Fact(TEXT("job.quirk"), Word(TEXT("quirk.") + Job.Fare)); }
+	return Page;
+}
+
+void UCabJobs::Close()
+{
+	if (Player()) { Player()->CloseList(Numbers.CountdownS); }
+}
+
+// OnBoard is its place there, or below 0 for one from the radio.
+void UCabJobs::ShowJob(const FCabJob& Job, int32 OnBoard)
+{
+	ACabPlayerController* Me = Player();
+	if (!Me) { return; }
+	FCabListPage Page = PageOf(Job);
+	Page.Rows = { Word(TEXT("job.accept")), Word(TEXT("job.later")), Word(TEXT("job.decline")) };
+	Me->OpenList(Page, [this, Mine = Job, OnBoard](int32 Row)
+	{
+		if (Row == 0)
+		{
+			if (OnBoard >= 0) { Pinned->Remove(OnBoard); }
+			Start(Mine);
+			Close();
+			return;
+		}
+		if (OnBoard >= 0)
+		{
+			if (Row == 2) { Pinned->Remove(OnBoard); }
+			OpenBoard();
+			return;
+		}
+		Waiting.Reset();
+		CallInS = FMath::FRandRange(Numbers.CallFromS, Numbers.CallToS);
+		if (Row != 2)
+		{
+			if (Pinned->IsFull()) { Pinned->Remove(0); }
+			Pinned->Pin(Mine);
+		}
+		Close();
+	});
+}
+
+void UCabJobs::OpenOffer() { if (Waiting) { ShowJob(FCabJob(*Waiting), -1); } }
+
+void UCabJobs::AskToLeave()
+{
+	FCabListPage Page;
+	Page.Title = Now->Job().Title;
+	Page.Text = Word(TEXT("pause.leave_ask"));
+	Page.Rows = { Word(TEXT("pause.resume")), Word(TEXT("pause.leave")) };
+	Player()->OpenList(Page, [this](int32 Row)
+	{
+		if (Row == 1) { Leave(); }
+		Close();
+	});
+}
+
+void UCabJobs::OpenBoard()
+{
+	ACabPlayerController* Me = Player();
+	if (!Me || !bReady) { return; }
+	FCabListPage Page;
+	Page.Title = Word(TEXT("job.board"));
+	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Purse) });
+	if (Now)
+	{
+		Page.Text = Now->Job().Title;
+		Page.Facts.Add({ Word(TEXT("pause.goal")), Goal() });
+		Page.Rows = { Word(TEXT("pause.resume")), Word(TEXT("pause.leave")) };
+		Me->OpenList(Page, [this](int32 Row)
+		{
+			if (Row == 1) { AskToLeave(); }
+			else { Close(); }
+		});
+		return;
+	}
+	const TArray<FCabJob> Listed = Pinned->Jobs();
+	if (Listed.IsEmpty()) { Page.Text = Word(TEXT("job.empty")); }
+	for (const FCabJob& One : Listed)
+	{
+		Page.Rows.Add(Word(TEXT("job.row"), { { TEXT("title"), One.Title }, { TEXT("pay"), MarksOf(One.Pay) }, { TEXT("km"), FString::Printf(TEXT("%.1f"), One.Km) } }));
+	}
+	Page.Rows.Add(Word(TEXT("pause.resume")));
+	Me->OpenList(Page, [this, Listed](int32 Row)
+	{
+		if (Listed.IsValidIndex(Row)) { ShowJob(Listed[Row], Row); }
+		else { Close(); }
+	});
+}
+
+// ---- The end
+
+void UCabJobs::ShowResults()
+{
+	const FCabJob Job = Now->Job();
+	FCabDamageModel* Hurt = Cab()->Damage();
+	int32 Total = 0;
+	const TArray<FCabPayLine> Lines = Now->Pay(Hurt ? Hurt->Health() : 100, RepairEach(), Total);
+	Purse = FMath::Max(0, Purse + Total);
+	++DoneCount;
+	// The repairs were in the bill. Until there is a garage to choose them in
+	if (Hurt) { Hurt->RepairTo(100); }
+	FCabListPage Page;
+	Page.Title = Word(TEXT("results.title"));
+	// What was said at the door is read here, or it would come up during the next job
+	Page.Text = Job.Title + (Queue.Num() ? TEXT("\n") + Queue.Last().Text : FString());
+	Queue.Reset();
+	WordsS = 0;
+	Words.Reset();
+	FString Log;
+	for (const FCabPayLine& One : Lines)
+	{
+		Page.Facts.Add({ Word(TEXT("results.") + One.Words.ToString()), FText::AsNumber(One.Marks).ToString() });
+		Log += FString::Printf(TEXT(" %s %d"), *One.Words.ToString(), One.Marks);
+	}
+	Page.Facts.Add({ Word(TEXT("results.total")), MarksOf(Total) });
+	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Purse) });
+	Page.Rows = { Word(TEXT("results.next")) };
+	UE_LOG(LogCabJobs, Log, TEXT("Done %s in %.0f s:%s, total %d, now %d"), *Job.Id, Now->RideS(), *Log, Total, Purse);
+	EndRide();
+	Pinned->Clear(); // The board is new after every job
+	RefreshInS = Numbers.RefreshS;
+	OnEvent.Broadcast(this, "done");
+	// The cab stands still, so there is no countdown
+	if (Player()) { Player()->OpenList(Page, [this](int32) { Player()->CloseList(); }); }
+}
+
+void UCabJobs::ShowFailed(FName Why, const FString& Cost)
+{
+	const FCabJob Job = Now->Job();
+	UE_LOG(LogCabJobs, Log, TEXT("Failed %s: %s"), *Job.Id, *Why.ToString());
+	EndRide();
+	Queue.Reset();
+	OnEvent.Broadcast(this, "failed");
+	FCabListPage Page;
+	Page.Title = Word(TEXT("failed.") + Why.ToString());
+	Page.Text = Word(TEXT("failed.") + Why.ToString() + TEXT(".tick"));
+	if (!Cost.IsEmpty()) { Page.Facts.Add({ Job.Title, Cost }); }
+	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Purse) });
+	Page.Rows = { Word(TEXT("failed.restart")), Word(TEXT("failed.leave")) };
+	if (!Player()) { return; }
+	Player()->OpenList(Page, [this, Job](int32 Row)
+	{
+		if (Row == 0) { Start(Job); }
+		Close();
+	});
+}
+
+void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self)
+{
+	Super::TickComponent(DeltaSeconds, Kind, Self);
+	const UCabCity* City = UCabCity::Of(this);
+	if (!bReady || !Cab() || !Cab()->Flight() || !City || !City->IsOpen()) { return; }
+	ShowScreen();
+	RemarkInS -= DeltaSeconds;
+	NoticeS -= DeltaSeconds;
+	if (NoticeS <= 0) { NoticeText.Reset(); }
+	WordsS -= DeltaSeconds;
+	if (WordsS <= 0)
+	{
+		Words.Reset();
+		if (Queue.Num())
+		{
+			Words = Queue[0].Text;
+			WordsS = Queue[0].Seconds;
+			Queue.RemoveAt(0);
+		}
+	}
+
+	// systems-reference.md, Money: a fine for being caught, and the repairs for a wreck
+	if (bCaughtOver)
+	{
+		bCaughtOver = false;
+		const int32 Fine = FMath::Min(FMath::RoundToInt(Numbers.FinePerLevel * CaughtAt.Get(1)), FMath::FloorToInt(Purse * Numbers.FineMostShare));
+		CaughtAt.Reset();
+		Purse -= Fine;
+		const FString Cost = Fine > 0 ? Word(TEXT("failed.fine"), { { TEXT("cost"), FString::FromInt(Fine) } }) : FString();
+		if (Now) { ShowFailed("busted", Cost); }
+		else { Tell(Cost); }
+	}
+	if (bWreckOver)
+	{
+		bWreckOver = false;
+		const int32 Bill = FMath::RoundToInt(100 * RepairEach());
+		FString Cost;
+		if (Bill <= Purse)
+		{
+			Purse -= Bill;
+			Cost = Word(TEXT("failed.bill"), { { TEXT("cost"), FString::FromInt(Bill) } });
+		}
+		else if (FCabDamageModel* Hurt = Cab()->Damage())
+		{
+			// Never stuck: Ozzie patches it for nothing, but not all of it
+			for (int32 i = 0; i < CabDamage::Areas; ++i) { Hurt->Take((100 - Numbers.PatchedTo) / CabDamage::Areas, (ECabArea)i); }
+			Cost = Word(TEXT("failed.patched"));
+		}
+		if (Now) { ShowFailed("wrecked", Cost); }
+		else { Tell(Cost); }
+	}
+	if (Player() && !Player()->IsInScreen())
+	{
+		for (const FCabInputEvent& Event : TArray<FCabInputEvent>(Player()->CabEvents()))
+		{
+			if (!Event.bStarted) { continue; }
+			if (Event.Action == "assist")
+			{
+				if (Waiting) { OpenOffer(); }
+				else if (Now && Now->Step() && Now->Step()->Type == "visit_all") { Now->NextStop(); }
+			}
+			else if (Event.Action == "city_map") { OpenBoard(); }
+			else if (Event.Action == "roof_light")
+			{
+				bForHire = !bForHire;
+				Tell(Word(bForHire ? TEXT("flight.on_duty") : TEXT("flight.off_duty")));
+				if (bForHire) { CallInS = FMath::Min(CallInS, Numbers.TrialNextS); }
+			}
+		}
+	}
+	Think(DeltaSeconds);
+	const FCabDamageModel* Hurt = Cab()->Damage();
+	const bool bStopped = (Hurt && Hurt->IsWrecked()) || (Wanted() && Wanted()->Heat() && Wanted()->Heat()->Hunt() == ECabHunt::Caught);
+	if (Now && !bStopped) { Work(DeltaSeconds); }
+}
+
+void UCabJobs::ShowScreen()
+{
+	ULocalPlayer* Local = Player() ? Player()->GetLocalPlayer() : nullptr;
+	if (Shown || !Local || !Local->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
+	Shown = CabJobsScreen::Make(this);
+	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Shown.ToSharedRef(), 12);
+	ShownFor = Local;
+}
+
+void UCabJobs::HideScreen()
+{
+	ULocalPlayer* Local = ShownFor.Get();
+	if (Shown && Local && Local->ViewportClient) { Local->ViewportClient->RemoveViewportWidgetForPlayer(Local, Shown.ToSharedRef()); }
+	Shown.Reset();
+}

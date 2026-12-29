@@ -1,0 +1,21 @@
+# A getaway that ends in being caught, and one that ends in a wreck.
+wait 3
+run start_job J01
+wait 0.5
+run go_to_goal
+wait 0.8
+shot failed_pickup
+wait 3
+shot failed_chase
+wait 24
+shot failed_caught
+press Gamepad_FaceButton_Bottom
+wait 5
+shot failed_again
+run hurt_cab front 100
+wait 5
+shot failed_wreck
+press Gamepad_FaceButton_Right
+wait 4.5
+shot failed_left
+quit

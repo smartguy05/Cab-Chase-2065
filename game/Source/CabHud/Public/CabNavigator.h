@@ -39,6 +39,8 @@ public:
 	const TOptional<FCabWarning>& Warning() const { return Danger; }
 	// A place of content/map/places.json. False if there is none by that ID.
 	bool GoTo(const FString& PlaceId);
+	// Nowhere to go for now.
+	void GoNowhere();
 	// Off keeps the destination for when it is on again.
 	void SwitchOff(bool bNow);
 	bool IsOff() const { return bOff; }

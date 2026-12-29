@@ -137,6 +137,28 @@ void UCabWanted::TipOff()
 	if (Law() && Law()->Model() && Cab() && Cab()->Flight()) { Law()->Model()->Tip((int32)GetUniqueID(), Cab()->Flight()->State.Place); }
 }
 
+bool UCabWanted::StartChase(double AtHeat, double FromM)
+{
+	UCabLaw* Police = Law();
+	if (!Hunted || !Police || !Police->Model() || !Cab() || !Cab()->Flight()) { return false; }
+	Hunted->SetHeat(FMath::Max(Hunted->Heat(), AtHeat));
+	TipOff();
+	const FCabFlightState& State = Cab()->Flight()->State;
+	const double Turn = FMath::DegreesToRadians(State.Nose);
+	const FVector Ahead(FMath::Cos(Turn), FMath::Sin(Turn), 0);
+	for (const double Metres : { FromM, FromM * 0.65, FromM * 0.4 })
+	{
+		for (const double Up : { 0.0, 12.0, -12.0 })
+		{
+			const FVector Place = State.Place - Ahead * Metres + FVector(0, 0, Up);
+			if (!Police->Clear(State.Place, Place)) { continue; }
+			Police->Model()->Put(ECabUnit::Wrench, Place, State.Nose, ECabDuty::Chase, (int32)GetUniqueID());
+			return true;
+		}
+	}
+	return true;
+}
+
 FCabSuspect UCabWanted::Suspect() const
 {
 	const ACabPawn* Pawn = Cab();

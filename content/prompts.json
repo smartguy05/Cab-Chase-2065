@@ -200,6 +200,12 @@
    "when": "first_mission_done"
   },
   {
+   "id": "next_stop",
+   "text": "{assist} to be shown another stop. The order is up to you.",
+   "done": "Asks for another stop",
+   "when": "errands"
+  },
+  {
    "id": "job_offer",
    "text": "{assist} to read the job. Everything stops while you look.",
    "done": "Reads an offer",

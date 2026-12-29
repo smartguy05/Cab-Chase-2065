@@ -27,6 +27,7 @@ goal.M04.hide,Goals,goal,Lose the police,,1
 goal.M04.to_shelter,Goals,goal,Take the machine to the shelter,,1
 goal.M04.dropoff,Goals,goal,Stop at the shelter,,1
 goal.job.to_pickup,Goals,goal,Pick up {name},,1
+goal.job.to_cargo,Goals,goal,Collect the cargo at {place},,1
 goal.job.pickup,Goals,goal,"Stop, and let them in",,1
 goal.job.escape,Goals,goal,Lose the police,,1
 goal.job.drive,Goals,goal,Take {name} to {place},,1
@@ -331,6 +332,22 @@ job.favour_use,Jobs,button,Use it on this job,,1
 job.favour_no,Jobs,text,It wouldn't help on this one.,,1
 job.favour_replace,Jobs,text,You already hold a favour from {name}. This job would replace it.,,1
 job.new,Jobs,label,New,,1
+layer.halo,Jobs,label,The Halo,,1
+layer.glassline,Jobs,label,The Glassline,,1
+layer.middles,Jobs,label,The Middles,,1
+layer.shade,Jobs,label,The Shade,,1
+layer.sump,Jobs,label,The Sump,,1
+job.fare,Jobs,label,Passenger,,1
+job.km,Jobs,label,{km} km,,1
+job.row,Jobs,label,"{title}, {pay}, {km} km",One job on the board. A row to choose from,1
+job.purse,Jobs,label,You have,"Above the jobs, beside the player's marks",1
+job.condition,Jobs,label,In one piece: {number}%,How the cargo is,1
+job.mood.high,Jobs,label,Enjoying this,How the passenger feels,1
+job.mood.fine,Jobs,label,Comfortable,,1
+job.mood.low,Jobs,label,Unhappy,,1
+job.mood.awful,Jobs,label,About to get out,,1
+job.time_left,Jobs,label,{time} left,For the quick bonus or the limit,1
+job.time_over,Jobs,label,Running late,,1
 type.getaway,Jobs,text,They're already being chased.,,1
 type.quiet_ride,Jobs,text,You're only paid if the police never find out who it is.,,1
 type.errands,Jobs,text,"Several stops, in any order.",,1
@@ -503,6 +520,7 @@ failed.restart,When it goes wrong,button,From the start,,1
 failed.leave,When it goes wrong,button,Leave it for now,,1
 failed.fine,When it goes wrong,label,Fine: {cost},,1
 failed.bill,When it goes wrong,label,Repairs: {cost},,1
+failed.patched,When it goes wrong,label,No money. Ozzie patched it for nothing,,1
 failed.race_lost,When it goes wrong,label,You lost the race,,3
 failed.race_lost.tick,When it goes wrong,tick,We came second. There were two of us.,,3
 failed.exploded,When it goes wrong,label,The crate exploded,,3
@@ -802,6 +820,9 @@ debug.show_packs,Debug menu,label,Packs,,1
 debug.reload,Debug menu,label,Read the data again,,1
 debug.show_layout,Debug menu,label,Buttons now,,1
 debug.show_frame_time,Debug menu,label,Frame time,,1
+debug.start_job,Debug menu,label,Start a job,,1
+debug.value.job,Debug menu,label,Job,,1
+debug.go_to_goal,Debug menu,label,Go to the goal,"Straight to the next place of the job, standing still",1
 debug.set_cab,Debug menu,label,Change the cab,"Keeps its place and speed, for comparing cabs",1
 debug.show_flight,Debug menu,label,How the cab is flying,,1
 debug.reset_crashes,Debug menu,label,Count crashes from now,For the flight tests,1
@@ -841,4 +862,4 @@ debug.reload_failed,Debug menu,text,"The game's own data is broken, so the old d
 debug.frame_average,Debug menu,label,Average,,1
 debug.frame_worst,Debug menu,label,Worst,,1
 debug.no_frames,Debug menu,label,No frames yet,,1
-debug.chase_hint,Debug menu,label,View or F2: start a chase,"Only in builds for testing. View is the small button left of the middle",1
+debug.chase_hint,Debug menu,label,F2: start a chase,Only in builds for testing,1

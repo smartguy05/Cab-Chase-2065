@@ -178,7 +178,7 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 430.f, 32.f)[Zapper]
 		+ SOverlay::Slot()[SNew(SCabBoxedRing, For)]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 90.f, 0.f, 0.f)[Text(26, State)]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 244.f, 0.f, 0.f)[Text(26, State)]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(32.f)
 		[
 			SNew(SVerticalBox)

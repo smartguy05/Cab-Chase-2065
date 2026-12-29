@@ -25,6 +25,7 @@ namespace
 	constexpr double RibbonFromM = 14;
 	constexpr double RibbonToM = 260;
 	constexpr double BeamM = 60;
+	constexpr double BeamAboveM = 4; // A cab fits under it
 	constexpr double TourM = 700;      // About how far the next stop is
 	constexpr double TourLeastM = 450;
 	constexpr double TourRestS = 5;
@@ -149,6 +150,13 @@ bool UCabNavigator::GoTo(const FString& PlaceId)
 	return true;
 }
 
+void UCabNavigator::GoNowhere()
+{
+	Goal.Reset();
+	Words.Reset();
+	if (Way) { Way->Stop(); }
+}
+
 void UCabNavigator::SwitchOff(bool bNow)
 {
 	if (!Way || bNow == bOff) { return; }
@@ -242,7 +250,7 @@ void UCabNavigator::DrawRibbon()
 		}
 		// A beam marks the place itself from far away
 		const double Thick = FMath::Max(0.8, FVector::Dist(Way->TargetPlace(), Cab()->Flight()->State.Place) * BeamPerM);
-		Piece(Way->TargetPlace(), FVector::UpVector, FVector(BeamM, Thick, Thick));
+		Piece(Way->TargetPlace() + FVector(0, 0, BeamM / 2 + BeamAboveM), FVector::UpVector, FVector(BeamM, Thick, Thick));
 	}
 	Show(*Ribbon, Pieces);
 

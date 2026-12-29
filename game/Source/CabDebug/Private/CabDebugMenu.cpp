@@ -24,7 +24,7 @@ FCabDebugKeys CabDebug::GamepadKeys()
 
 bool CabDebug::IsChaseKey(const FKey& Key)
 {
-	return Key == EKeys::Gamepad_Special_Left || Key == EKeys::F2;
+	return Key == EKeys::F2; // View on the gamepad opens the jobs
 }
 
 FCabDebugKeys CabDebug::KeyboardKeys()

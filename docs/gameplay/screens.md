@@ -7,15 +7,15 @@ Layout and behaviour for every screen. Final art comes later.
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ Passenger mirror                          Heat ring          │
-│ Mood, assist ready                        Wanted poster (ID) │
-│                                                              │
+│ Marks, mood, time left     Goal           Wanted poster (ID) │
+│                          Subtitles                           │
 │                                                              │
 │                      Speed, large                            │
 │                                                              │
 │ Mini-map  │H   Job offer card                                │
-│           │e   Subtitles, centred       Boost    Accessory 1 │
+│           │e                            Boost    Accessory 1 │
 │           │i                            Damage   Accessory 2 │
-│ Next turn │g   Radio station                     Time, pay   │
+│ Next turn │g   Radio station                                 │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -31,7 +31,7 @@ Layout and behaviour for every screen. Final art comes later.
 | **Damage** | The cab that you fly, seen from above, in its real shape. Its six areas turn red and their edges crumple. The line around it is the underside | When damaged, or for 5 seconds after a hit |
 | **Accessories** | Icon, uses left, recharge | When fitted |
 | **Job offer card** | One line and the button to review it | For 30 seconds |
-| **Goal** | What to do now, in one line. | For 5 seconds when it changes, and always on the pause screen and the map |
+| **Goal** | What to do now, in one line. A bar under it fills while somebody gets in or out | Always on a job, because a goal that goes away was easy to miss |
 | **Prompt** | How to do something new. See [prompts](#prompts) | The first time it matters |
 | **Collision warning** | A mark at the edge of the screen, on the side of the danger. See [flight feel](flight-feel.md#collision-warning) | 1.5 seconds before a hit |
 | **Boxed-in ring** | Fills around the cab | When being caught |

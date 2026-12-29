@@ -3,6 +3,7 @@
 #include "CabCity.h"
 #include "CabGreyDistrict.h"
 #include "CabInputGame.h"
+#include "CabJobs.h"
 #include "CabNavigator.h"
 #include "CabPawn.h"
 #include "CabLaw.h"
@@ -87,13 +88,12 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 		{
 			UCabNavigator* Navigator = NewObject<UCabNavigator>(Cab, TEXT("Navigator"));
 			Navigator->RegisterComponent();
-			Navigator->bTours = true; // Until there are jobs to send you somewhere. Step 2.6
 		}
 		if (!UCabWanted::Of(Cab))
 		{
 			UCabWanted* Wanted = NewObject<UCabWanted>(Cab, TEXT("Wanted"));
 			Wanted->RegisterComponent();
-			// Until there are jobs to fail, whoever is caught starts again with a clean slate
+			// Whoever is caught starts again with a clean slate
 			Wanted->OnCaughtOver.AddWeakLambda(this, [Index](ACabPawn* Caught)
 			{
 				const FCabGreyDistrict* Here = FCabGreyDistrict::Current();
@@ -102,7 +102,8 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 				UCabWanted::Of(Caught)->Forget();
 			});
 		}
-		// The cab is back where it was. Until there are marks to pay with, the repair is free
+		if (!UCabJobs::Of(Cab)) { NewObject<UCabJobs>(Cab, TEXT("Jobs"))->RegisterComponent(); }
+		// The cab is back where it was. UCabJobs sends the bill
 		Cab->OnWreckOver.AddWeakLambda(this, [Index](ACabPawn* Wreck)
 		{
 			if (!Wreck->PutBack())

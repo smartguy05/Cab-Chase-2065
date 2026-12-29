@@ -310,6 +310,13 @@ Everyone can buy other accessories from the start.
 - **Target time** for side jobs: official route at lane speed, plus 10%. Rush jobs have their own limit.
 - **Types, cargo and what gets offered** are in the [side jobs doc](../story/side-jobs.md).
 - **The job board** holds six offers and refreshes when you finish one or after 10 minutes.
+- **A stop comes near** at 40 m. From there the goal says to stop.
+- **A hot passenger** is chased from 130 m away, so you can get moving first.
+- **Errands:** the GPS shows one stop, and the button for reading a job shows another. Every stop that is left is on the mini-map, and hovering at any of them counts.
+- **Smooth lawful flying** is 10 seconds in a row with no offence, crash, hard drop or chase. Standing still does not count.
+- **Repairs** are taken off the pay when a job is done, and the cab is whole again.
+
+**Until the story opens jobs one by one** (`jobs.trial` in `content/tuning.json`), the game acts as if missions 1 and 2 were done. It offers J01 to J06 only: nothing for a faction or the help. Nana calls 8 seconds after the start and 12 seconds after each job, so that ten can be played in a row.
 
 ## Private gardens
 

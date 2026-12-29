@@ -74,6 +74,8 @@ public:
 	void AddId(double Amount);
 	void SetHeat(double To);
 	void SetId(double To);
+	// Whoever they were looking for is no longer in the cab. The Heat stays.
+	void Unload();
 	// Everything back to nothing, as after being caught or for a new job.
 	void Clear();
 

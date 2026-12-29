@@ -16,6 +16,7 @@ public class CabChaseTarget : TargetRules
 		ExtraModuleNames.Add("CabTraffic");
 		ExtraModuleNames.Add("CabHud");
 		ExtraModuleNames.Add("CabPolice");
+		ExtraModuleNames.Add("CabJobs");
 		ExtraModuleNames.Add("CabGrey");
 		if (Configuration != UnrealTargetConfiguration.Shipping) { ExtraModuleNames.Add("CabDebug"); }
 	}

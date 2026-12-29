@@ -269,7 +269,7 @@ Directs the units, one decision every second:
 
 First drafts, not tested by playing. The numbers are under `traffic` and `gps` in `content/tuning.json`.
 
-- **Until there are jobs,** the GPS is on from the start and leads from one stop, about 700 metres away, to the next. D-pad up or G switches it off and on, and it keeps the destination. Stops ahead of you come first.
+- **The GPS leads to where the job goes next,** and shows nothing without a job. D-pad up or G switches it off and on, and it keeps the destination. Stops ahead of you come first.
 - **You start in a lane,** facing along it, because the first thing the developer saw was a blank tower with the route behind it.
 - **The first version felt as if it led nowhere.** The developer said so on 29 December 2026. Lanes are about 1 km long and half the stops are over 100 m from one, so the route ran straight through towers at both ends, and went blank near most stops. Its first lane was the nearest one, even behind you. All three are changed, and each new destination is named on the screen.
 - **Between buildings** another way is no mistake: the GPS finds it without a word, and it does not count as a wrong turn.
@@ -302,7 +302,7 @@ First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.c
 - **Found places** show on your mini-map once you have been within 40 m of them.
 - **A unit that is stuck** for 4 seconds is taken away, once nobody can see it.
 - **On the mini-map** a Wrench is a square, a Snake a triangle and a Drip a small diamond. Red ones are after you, blue ones are not.
-- **When you are caught** you start again at the start after 4 seconds, until jobs can fail in step 2.6.
+- **When you are caught** the job fails after 4 seconds, you pay the [fine](systems-reference.md#money), and you start again at the start.
 
 Not built yet: Stopper and Plunger (milestone 3), Varga and Tolliver, searchlights, headlights and their offence, night and rain, private gardens, faction garages, the smog trail, sirens and voices. The Wrench, Snake and Drip have their models since 28 December 2026. A unit shows its dented model from the first hard hit.
 

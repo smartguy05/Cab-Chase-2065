@@ -1,0 +1,192 @@
+#pragma once
+
+#include "CabRouteNetwork.h"
+
+class FCabContent;
+
+// The numbers of jobs, mood, cargo and pay in tuning.json.
+struct CABJOBS_API FCabJobNumbers
+{
+	double HoverM = 0, BelowKmh = 0, HoldS = 0;
+	int32 BoardOffers = 0, SameType = 0, SameFare = 0, NoRepeat = 0, DecoyLevel = 0;
+	double RefreshS = 0, OfferWaitS = 0, CountdownS = 0;
+	double TargetExtra = 0, NearestKm = 0, FurthestKm = 0;
+	double CallFromS = 0, CallToS = 0;
+	// Until the story opens jobs one by one
+	int32 TrialMissions = 0;
+	double TrialFirstS = 0, TrialNextS = 0;
+
+	double MoodStart = 0, MoodWarnAt = 0, CrashPer = 0, CrashLeast = 0, HardDrop = 0, ChasedPerS = 0, NearMiss = 0, Smooth = 0, Escape = 0, OnTime = 0;
+	double CargoStart = 0, CargoCrashPer = 0, CargoCrashLeast = 0, CargoHardDrop = 0, CargoLowAt = 0, CargoPerfectAt = 0;
+
+	double Clean = 0, Quick = 0, Unscratched = 0, UnscratchedUnder = 0, MostTip = 0, Base = 0, PerKm = 0, MostBase = 0, Better = 1;
+	TMap<FString, double> LayerBonus, TypeTimes;
+	double FinePerLevel = 0, FineMostShare = 0, PatchedTo = 0;
+	double ArriveM = 0;
+	double HotFromM = 0; // How far away the police are when a hot passenger gets in
+	int32 Experience = 0;
+
+	static bool Read(const FCabContent& Content, FCabJobNumbers& Out, FString& OutProblem);
+};
+
+struct FCabJobPlace
+{
+	FString Id;
+	FString Name;
+	FString Layer;
+	FVector Place = FVector::ZeroVector;
+};
+
+struct FCabJobStep
+{
+	FName Id;
+	FName Type;
+	double HoldS = -1; // Below 0 for the usual time
+	bool bSetsHeat = false;
+	bool bAtStart = false; // Whether its place is where the job begins. If not, it is where it ends
+};
+
+// One job with its journey chosen. It never changes once it is offered.
+struct FCabJob
+{
+	FString Id;    // The template
+	FString Title;
+	FString Type;
+	FString Fare;  // Empty for cargo or an empty cab
+	FString Cargo;
+	FCabJobPlace From, To;
+	TArray<FCabJobPlace> Stops;
+	TArray<FCabJobStep> Steps;
+	TSet<FName> FailIf;
+	double Heat = 0;
+	double TwistHeat = 0;  // The last stop goes wrong. Decided already, so that nobody can load it again
+	double ChaseS = 0;
+	double Km = 0;
+	double OfficialS = 0;
+	double TargetS = 0;    // For the quick bonus
+	double LimitS = 0;     // Rush only. Later than this fails
+	int32 Pay = 0;
+
+	bool IsSet() const { return !Id.IsEmpty(); }
+	bool HasEnd() const { return !To.Id.IsEmpty(); }
+};
+
+// Thinks up jobs, and keeps those on the board. One for each player.
+class CABJOBS_API FCabJobBoard
+{
+public:
+	FCabJobBoard(const FCabJobNumbers& InNumbers, const FCabRouteFinder& InFinder, int32 Seed) : Numbers(InNumbers), Finder(InFinder), Dice(Seed) {}
+
+	// A new job that may stand beside those on the board, or none if this try did not work out. A try looks for one journey only, so it never holds up a frame.
+	// One for the radio need not suit the board, but it is never one of the last few that were called out.
+	FCabJob Think(const FCabContent& Content, const FCabRouteNetwork& Network, bool bForRadio = false);
+	// The same for one template, whatever stands on the board.
+	FCabJob ThinkOf(const FCabContent& Content, const FCabRouteNetwork& Network, const FString& TemplateId);
+	void Pin(const FCabJob& Job) { Pinned.Add(Job); }
+	void Remove(int32 Index) { Pinned.RemoveAt(Index); }
+	void Clear() { Pinned.Reset(); }
+	bool IsFull() const { return Pinned.Num() >= Numbers.BoardOffers; }
+	const TArray<FCabJob>& Jobs() const { return Pinned; }
+
+	// Only what can work before the story does: nothing for a faction or the help. Whether it may be offered now.
+	static bool CanUse(const FCabContent& Content, const struct FCabItem& Template, int32 Missions);
+	static double PayFor(const FCabJobNumbers& Numbers, const FString& Type, double Km, const TArray<FString>& Layers, bool bBetter);
+
+private:
+	FCabJobNumbers Numbers;
+	FCabRouteFinder Finder;
+	FRandomStream Dice;
+	TArray<FCabJob> Pinned;
+	TArray<FString> Recent, Called;
+};
+
+// What happened to the cab in one step, from whoever knows the world.
+struct FCabRideStep
+{
+	FVector Place = FVector::ZeroVector;
+	double Kmh = 0;
+	bool bPursuit = false;
+	bool bHunted = false; // A pursuit or a search
+	bool bSeen = false;
+	bool bLawful = true;
+	bool bMade = false;
+	int32 HeatLevel = 0;
+	double CrashLost = 0;  // Percent of health, by a crash in this step
+	bool bHardDrop = false; // One began
+	int32 NearMisses = 0;
+};
+
+// One line of the results.
+struct FCabPayLine
+{
+	FName Words; // results.WORDS in text.csv
+	int32 Marks = 0;
+};
+
+// A job that is being done: which step it is at, how the passenger feels and what it will pay. It knows nothing of the world.
+class CABJOBS_API FCabRide
+{
+public:
+	FCabRide(const FCabJobNumbers& InNumbers, const FCabJob& InJob, const FCabContent& Content);
+
+	const FCabJob& Job() const { return Mine; }
+	bool IsOver() const { return bDone || !Why.IsNone(); }
+	bool IsDone() const { return bDone; }
+	FName Failed() const { return Why; } // Why it failed, as in failed.WHY of text.csv
+	void Fail(FName Reason);
+
+	const FCabJobStep* Step() const { return !IsOver() && Mine.Steps.IsValidIndex(At) ? &Mine.Steps[At] : nullptr; }
+	// Where to go now, or null while there is nowhere to go.
+	const FCabJobPlace* Target() const;
+	// Of the stops that are left, the GPS shows this one. The order is up to the player.
+	void NextStop();
+	int32 StopsDone() const { return Done.Num(); }
+	bool IsStopDone(int32 Stop) const { return Done.Contains(Stop); }
+	// From 0 to 1, while the cab hovers at the place.
+	double HoldShare() const;
+	// It hovers at the place, but nobody gets out during a pursuit.
+	bool IsWaitingForPolice() const { return bWaiting; }
+	double ChaseLeftS() const { return Mine.ChaseS - ChasedS; }
+
+	bool IsAboard() const { return bAboard; }  // The passenger or the cargo
+	bool HasPassenger() const { return bAboard && Mine.Cargo.IsEmpty() && !Mine.Fare.IsEmpty(); }
+	double Mood() const { return MoodNow; }    // Or how the cargo is, from 0 to 100
+	double RideS() const { return Clock; }     // Since they got in
+	bool WasMade() const { return bMade; }
+
+	// Adds what happened to Events as "step,trigger" for the lines of content/script, and heat when the police should come.
+	void Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& Events);
+
+	// What it pays. Health is the cab's, and each percent of damage costs RepairEach.
+	TArray<FCabPayLine> Pay(double Health, double RepairEach, int32& OutTotal) const;
+
+private:
+	FCabJobNumbers Numbers;
+	FCabJob Mine;
+	TMap<FString, double> Times; // The fare's own mood multipliers
+	double CargoCrash = 1, CargoDrop = 1;
+	int32 At = -1;
+	int32 Next = 0; // The stop that the GPS shows
+	TSet<int32> Done;
+	double HeldS = 0;
+	double StepS = 0;
+	double ChasedS = 0;
+	double Clock = 0;
+	double MoodNow = 0;
+	double SmoothS = 0;
+	bool bAboard = false;
+	bool bWaiting = false;
+	bool bDone = false;
+	bool bMade = false;
+	bool bWarned = false;
+	bool bHalf = false;
+	bool bWasHunted = false;
+	bool bOnTime = false;
+	FName Why;
+
+	void Begin(int32 Index, TArray<FString>& Events);
+	void Finish(TArray<FString>& Events);
+	void Feel(const TCHAR* What, double Amount);
+	bool Hovers(const FCabRideStep& Seen, const FVector& Where, double Seconds, double Need);
+	bool IsCargo() const { return !Mine.Cargo.IsEmpty(); }
+};

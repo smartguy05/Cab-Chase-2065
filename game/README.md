@@ -82,11 +82,13 @@ To go back to the defaults, choose reset at the end of the list.
 | `Source/CabTraffic/` | The traffic rules, and `UCabCity`, which shows traffic, giants and lane lights and which everybody in a game shares |
 | `Source/CabHud/` | What helps one player find the way: `UCabNavigator` on their cab, with the mini-map and the ribbon |
 | `Source/CabPolice/` | Heat and ID (`FCabHeat`) and the units (`FCabPoliceModel`) with no world, `UCabLaw` for the police of a game, and `UCabWanted` for each cab |
+| `Source/CabJobs/` | Which jobs are offered, how a ride goes and what it pays (`FCabJobBoard`, `FCabRide`) with no world, and `UCabJobs` for each cab: the radio offers, the board, the marks and the screens. The screens themselves are lists, `SCabListScreen` in `CabInput` |
 | `Content/Vehicles/` | The [models](#models-of-vehicles) |
 | `Source/CabInput/` | [Buttons](#buttons): what each player presses, and the Remap controls screen |
 | `Source/CabDebug/` | The [debug menu](#debug-menu). Never in a Shipping build |
 | `Source/CabFlight/` | [Flying](#flying-it): the cab, its camera and the speed readout |
 | `Source/CabGrey/` | Puts the grey district in the world, with a sun and a sky |
+| `Grey/city.json` | The rest of the [grey city](../tools/grey_district/README.md#the-whole-city), made by `python3 tools/grey_district/city.py` |
 | `Grey/noodle_heights.json` | The grey district, made by [`tools/grey_district`](../tools/grey_district/README.md). To make it again: `python3 tools/grey_district/build.py noodle_heights`, then copy `out/noodle_heights/blocks.json` here |
 | `Source/NAME/` | One folder for each other system. Folders that no `Target.cs` file names are not finished |
 
@@ -171,7 +173,8 @@ Only in builds for testing, never in Shipping. Each player has their own, in the
 The first row chooses which player the commands act on. Left and right change a value, and go faster if you hold them. The first stick you press still sounds the horn or looks behind. If you give F1 to an action, it still opens the menu.
 
 - **Running one:** Enter or A opens a line that has values. Change them, then press it again. A line without values runs at once.
-- **Start a chase** puts a patrol right behind the cab at 50 Heat. The View button or F2 does it without the menu, and the screen says so while nobody chases you. View goes back to the city map when there is one.
+- **Start a chase** puts a patrol right behind the cab at 50 Heat. F2 does it without the menu, and the screen says so while nobody chases you. View on the gamepad, or M, opens the jobs.
+- **Start a job** takes any template, and **Go to the goal** puts the cab at its next place. `tools/films/jobs.txt` and `jobs_failed.txt` use both.
 - **Commands that say "not built yet"** do nothing. They wait for their system.
 - **To add a command,** write it in `UCabDebugHost::Initialize`, in `Source/CabDebug/Private/CabDebugGame.cpp`, with `Registry->Add`. Use the ID that is already in the list, such as `set_heat`. Its words go in `content/text.csv`, as `debug.set_heat`. Add your module to `CabDebug.Build.cs`, never the other way round, because Shipping builds do not have CabDebug.
 - **Read the data again** does not change the buttons, or the numbers in the `controls` block. They change when the game starts again. Neither does the order of packs.

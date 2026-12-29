@@ -369,7 +369,7 @@ def dig(path):
     for k in path.split('.'): v = v.get(k) if isinstance(v, dict) else None
     return v
 LONGEST = {'goal': 64, 'label': 44, 'button': 28, 'text': 150, 'tick': 100}
-FILL = {'name', 'faction', 'place', 'mission', 'title', 'cost', 'count', 'done', 'total', 'seconds', 'minutes', 'hours', 'number', 'rank', 'floor', 'speed', 'records_found', 'records_total', 'time', 'metres', 'what'}
+FILL = {'name', 'faction', 'place', 'mission', 'title', 'cost', 'count', 'done', 'total', 'seconds', 'minutes', 'hours', 'number', 'rank', 'floor', 'speed', 'records_found', 'records_total', 'time', 'metres', 'what', 'km', 'pay'}
 for i, t, most, ok in [(w['id'], w['text'], LONGEST.get(w['kind'], 0), FILL) for w in words] + [(f"prompt {p['id']}", p['text'], 115, FILL | set(controls)) for p in guide]:
     need(0 < len(t) <= most and t == t.strip() and not re.search(r'[*_#<>]', re.sub(r'\{.*?\}', '', t)), f'{i}: empty, too long or an odd character')
     for h in re.findall(r'\{(.*?)\}', t):

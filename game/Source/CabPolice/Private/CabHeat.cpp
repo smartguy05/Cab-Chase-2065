@@ -114,6 +114,12 @@ void FCabHeat::SetId(double To)
 	else if (IdNow < Numbers.MadeAt) { bMade = false; }
 }
 
+void FCabHeat::Unload()
+{
+	bTracksId = bMade = bFlagged = false;
+	IdNow = CheckLeftS = CheckedS = 0;
+}
+
 void FCabHeat::Clear()
 {
 	HeatNow = IdNow = 0;

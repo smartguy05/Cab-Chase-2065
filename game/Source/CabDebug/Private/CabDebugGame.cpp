@@ -6,6 +6,7 @@
 #include "CabCity.h"
 #include "CabDebugSwitches.h"
 #include "CabInputGame.h"
+#include "CabJobs.h"
 #include "CabGreyDistrict.h"
 #include "CabLaw.h"
 #include "CabNavigator.h"
@@ -335,26 +336,33 @@ void UCabDebugHost::AddFlightCommands()
 	});
 	Add("start_chase", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
 	{
+		UCabWanted* Wanted = UCabWanted::Of(CabOf(Player));
+		if (!Wanted || !Wanted->StartChase(ChaseHeat)) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	FCabDebugValueSpec Template;
+	Template.Word = TEXT("debug.value.job");
+	Template.Type = ECabDebugType::Choice;
+	Template.Choices = []
+	{
+		TArray<FString> Ids;
+		for (const FCabItem* One : FCabContent::Current()->All(TEXT("jobs/templates"))) { Ids.Add(One->Id); }
+		return Ids;
+	};
+	Add("start_job", { Template }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
+	{
+		UCabJobs* Jobs = UCabJobs::Of(CabOf(Player));
+		if (!Jobs || !Jobs->Start(Values[0].Choice)) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	// Straight to where the ride goes next, standing still, so that a whole job can be tried in a minute
+	Add("go_to_goal", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
 		ACabPawn* Pawn = CabOf(Player);
-		UCabWanted* Wanted = UCabWanted::Of(Pawn);
-		UCabLaw* Law = UCabLaw::Of(Pawn);
-		if (!Wanted || !Wanted->Heat() || !Law || !Law->Model()) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
-		Wanted->Heat()->SetHeat(FMath::Max(Wanted->Heat()->Heat(), ChaseHeat));
-		Wanted->TipOff();
-		// A patrol right behind the cab that sees it already. Otherwise the police take their time, and the chase may end before they come
-		const FCabFlightState& State = Pawn->Flight()->State;
-		const double Turn = FMath::DegreesToRadians(State.Nose);
-		const FVector Ahead(FMath::Cos(Turn), FMath::Sin(Turn), 0);
-		for (const double Metres : { 60.0, 40.0, 25.0 })
-		{
-			for (const double Up : { 0.0, 12.0, -12.0 })
-			{
-				const FVector Place = State.Place - Ahead * Metres + FVector(0, 0, Up);
-				if (!Law->Clear(State.Place, Place)) { continue; }
-				Law->Model()->Put(ECabUnit::Wrench, Place, State.Nose, ECabDuty::Chase, (int32)Wanted->GetUniqueID());
-				return { EOut::Done, { Word(TEXT("debug.done")) } };
-			}
-		}
+		const UCabJobs* Jobs = UCabJobs::Of(Pawn);
+		const FCabJobPlace* To = Jobs && Jobs->Ride() ? Jobs->Ride()->Target() : nullptr;
+		if (!To) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Pawn->PutAt(To->Place, Pawn->Flight()->State.Nose);
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
 	Add("set_id", { Level }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
@@ -546,6 +554,14 @@ void UCabDebugHost::RunScript(double Seconds)
 			// A button of the player's own gamepad: down and up again, or only one of them
 			const FKey Key(*Words[1]);
 			if (!View || !Key.IsValid() || !Key.IsGamepadKey()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: a gamepad has no button called %s"), *Words[1]); }
+			else if (const ACabPlayerController* Theirs = Cast<ACabPlayerController>(Pawn->GetController()); Theirs && Theirs->IsInScreen())
+			{
+				// An open screen hears of keys in another way
+				FSlateApplication& Slate = FSlateApplication::Get();
+				const FKeyEvent Event(Key, FModifierKeysState(), 0, false, 0, 0);
+				if (Words[0] != TEXT("up")) { Slate.ProcessKeyDownEvent(Event); }
+				if (Words[0] != TEXT("down")) { Slate.ProcessKeyUpEvent(Event); }
+			}
 			else { for (const EInputEvent Event : { IE_Pressed, IE_Released }) { if (Words[0] == (Event == IE_Pressed ? TEXT("up") : TEXT("down"))) { continue; } View->InputKey(FInputKeyEventArgs(View->Viewport, Pad, Key, Event, Event == IE_Pressed ? 1.f : 0.f, false, 0)); } }
 		}
 		else if (Words[0] == TEXT("police") && Words.Num() >= 4)

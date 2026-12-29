@@ -1,0 +1,33 @@
+# Two jobs from the offer to the pay: the soup, and a round with three stops.
+wait 9
+shot jobs_offer
+press Gamepad_DPad_Down
+wait 0.5
+shot jobs_card
+press Gamepad_FaceButton_Right
+wait 3.6
+press Gamepad_Special_Left
+wait 0.5
+shot jobs_board
+press Gamepad_FaceButton_Right
+wait 1
+shot jobs_countdown
+wait 3
+run start_job J03
+wait 0.5
+run go_to_goal
+wait 0.6
+shot jobs_pickup
+wait 2.5
+shot jobs_aboard
+run go_to_goal
+wait 2.2
+shot jobs_paid
+press Gamepad_FaceButton_Bottom
+wait 1
+run start_job J02
+wait 0.5
+run go_to_goal
+wait 3
+shot jobs_stops
+quit
