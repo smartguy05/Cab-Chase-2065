@@ -42,6 +42,12 @@ The check prints two kinds of line:
 - **The handling is simple.** Speeds come from `content/`, but the feel is not the game's. Judge the space, not the flying.
 - **Nothing moves:** no traffic, police, trams or closing gaps.
 
+## Real models
+
+A landmark with a finished model stands in the grey district as itself. In `content/map/places.json`, `model` is its name, `size_m` its size, and `middle_m` where its middle is from its own origin. The tool finds the nearest free spot to its place on the map, turns it towards the district's hub and puts a grey roof under it. `models` in `blocks.json` says where it ended up.
+
+To add one, bring the model in with `game/tools/import_vehicles.sh NAME`, and list it with the others in `import_vehicles.py`. Cabs fly between its parts. The GPS and the lanes see a plain box.
+
 ## For the Unreal step
 
 The game flies in Noodle Heights from a copy of its `blocks.json`, in `game/Grey/`. Copy it again after the map changes.

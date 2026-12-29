@@ -1,0 +1,14 @@
+# The three landmarks of Noodle Heights, and a damaged police car.
+place -595 -500 1722 63
+wait 6
+shot landmark_1
+place -622 -492 1626 232
+wait 3
+shot landmark_2
+place -350 -200 1775 65
+wait 3
+shot landmark_3
+place -600 -500 1650 63
+wait 3
+shot landmark_4
+quit

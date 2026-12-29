@@ -1,11 +1,13 @@
 #include "CabGreyDistrict.h"
 
 #include "CabUnits.h"
+#include "Components/BoxComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
@@ -84,6 +86,24 @@ bool FCabGreyDistrict::Read(const FString& Json, FCabGreyDistrict& Out, FString&
 		Block.Kind = FName(*Kind);
 		Made.Blocks.Add(Block);
 	}
+	// Real models are few, and a district may have none
+	const TArray<TSharedPtr<FJsonValue>>* Models = nullptr;
+	if (Root->TryGetArrayField(TEXT("models"), Models))
+	{
+		for (const TSharedPtr<FJsonValue>& Each : *Models)
+		{
+			const TSharedPtr<FJsonObject>* One = nullptr;
+			FCabGreyModel Model;
+			FString Id;
+			if (!Each->TryGetObject(One) || !(*One)->TryGetStringField(TEXT("id"), Id) || !Vector(*One, TEXT("position"), Model.Place) || !(*One)->TryGetNumberField(TEXT("yaw"), Model.Yaw))
+			{
+				OutProblem = TEXT("Each model of the grey district needs an id, a position and a yaw.");
+				return false;
+			}
+			Model.Id = FName(*Id);
+			Made.Models.Add(Model);
+		}
+	}
 	Out = MoveTemp(Made);
 	return true;
 }
@@ -122,6 +142,19 @@ ACabGreyTowers::ACabGreyTowers()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	RootComponent->SetMobility(EComponentMobility::Static);
+	PrimaryActorTick.bCanEverTick = true;
+}
+
+void ACabGreyTowers::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const double Now = GetWorld()->GetTimeSeconds();
+	for (int32 i = 0; i < Flickering.Num(); ++i)
+	{
+		// Mostly lit, with a stutter now and then. Never off for long, and never a fast strobe
+		const double Bad = FMath::PerlinNoise1D(Now * 0.7 + i * 17), Quick = FMath::PerlinNoise1D(Now * 5 + i * 31);
+		Flickering[i]->SetScalarParameterValue(TEXT("GlowPower"), FlickerPower[i] * (Bad > 0.15 ? FMath::GetMappedRangeValueClamped(FVector2D(-0.4, 0.4), FVector2D(0.25, 1.0), Quick) : 1.0));
+	}
 }
 
 FTransform ACabGreyTowers::Place(const FCabGreyBlock& Block)
@@ -166,6 +199,46 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 			Boxes->RegisterComponent();
 		}
 		Boxes->AddInstance(Place(Block), true);
+	}
+
+	for (const FCabGreyModel& One : District.Models)
+	{
+		const FString Name = One.Id.ToString();
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *Name, *Name, *Name));
+		if (!Mesh)
+		{
+			UE_LOG(LogCabGrey, Error, TEXT("The model of %s was not found"), *Name);
+			continue;
+		}
+		UStaticMeshComponent* Model = NewObject<UStaticMeshComponent>(this, *(TEXT("Model_") + Name));
+		Model->SetMobility(EComponentMobility::Static);
+		Model->SetStaticMesh(Mesh);
+		Model->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+		// Cabs fly between its parts. Whoever looks for a way, such as the GPS, sees a plain box, which is much quicker
+		Model->SetCollisionObjectType(ECC_WorldDynamic);
+		Model->SetRelativeLocationAndRotation(CabUnits::ToUnreal(One.Place), FRotator(0, -One.Yaw, 0));
+		Model->SetupAttachment(RootComponent);
+		Model->RegisterComponent();
+		const FBox Around = Mesh->GetBoundingBox();
+		UBoxComponent* Whole = NewObject<UBoxComponent>(this, *(TEXT("Whole_") + Name));
+		Whole->SetMobility(EComponentMobility::Static);
+		Whole->SetBoxExtent(Around.GetExtent());
+		Whole->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Whole->SetCollisionObjectType(ECC_WorldStatic);
+		Whole->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Whole->SetRelativeTransform(FTransform(Around.GetCenter()) * Model->GetRelativeTransform());
+		Whole->SetupAttachment(RootComponent);
+		Whole->RegisterComponent();
+		for (int32 i = 0; i < Model->GetNumMaterials(); ++i)
+		{
+			UMaterialInterface* Paint = Model->GetMaterial(i);
+			if (!Paint || !Paint->GetName().Contains(TEXT("Unsteady"))) { continue; }
+			float Power = 1;
+			Paint->GetScalarParameterValue(FHashedMaterialParameterInfo(TEXT("GlowPower")), Power);
+			Flickering.Add(Model->CreateDynamicMaterialInstance(i, Paint));
+			FlickerPower.Add(Power);
+		}
+		Standing.Add(Model);
 	}
 
 	// Light to see them by: a low sun over the shoulder at the start, a sky and a little haze

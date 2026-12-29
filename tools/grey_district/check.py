@@ -108,7 +108,7 @@ def validate(scene):
             access = Box((x,y,z+500.3),(1.2,2.6,500))
             if any(grid.hits(access)):
                 errors.add(p['id']+' blocked landing')
-        if p['kind']=='landmark' and not any(b.source==p['id'] and b.kind=='landmark' for b in blocks):
+        if p['kind']=='landmark' and not any(b.source==p['id'] and b.kind=='landmark' for b in blocks) and not any(m['source']==p['id'] for m in scene['models']):
             errors.add(p['id']+' missing landmark')
     return sorted(errors)
 

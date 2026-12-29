@@ -7,12 +7,14 @@ share a picture share it here too.
 import hashlib
 import json
 import os
+import re
 import struct
 import sys
 
 import unreal
 
 ROOT = '/Game/Vehicles'
+SOLID_TRIS = 5000
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 EDIT = unreal.MaterialEditingLibrary
 ASSETS = unreal.EditorAssetLibrary
@@ -99,7 +101,7 @@ def colours(glb, folder, base):
     for one in header(glb).get('materials', []):
         name = one['name']
         look = one.get('pbrMetallicRoughness', {})
-        instance = TOOLS.create_asset(f'MI_{name}', folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        instance = TOOLS.create_asset('MI_' + re.sub(r'\W', '_', name), folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         EDIT.set_material_instance_parent(instance, base)
         r, g, b, _ = look.get('baseColorFactor', [1, 1, 1, 1])
         EDIT.set_material_instance_vector_parameter_value(instance, 'Colour', unreal.LinearColor(r, g, b, 1))
@@ -116,7 +118,7 @@ def colours(glb, folder, base):
         strength = one.get('extensions', {}).get('KHR_materials_emissive_strength', {}).get('emissiveStrength', 1)
         EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength)
         ASSETS.save_loaded_asset(instance)
-        made[name] = instance
+        made[re.sub(r'\W', '_', name)] = instance
     return made
 
 
@@ -154,7 +156,7 @@ def bring(glb, folder, name, damaged, base, solid=False):
     slots = whole.get_editor_property('materials' if damaged else 'static_materials')
     changed = []
     for slot in slots:
-        called = str(slot.get_editor_property('imported_material_slot_name'))
+        called = re.sub(r'\W', '_', str(slot.get_editor_property('imported_material_slot_name')))
         if called not in looks:
             raise RuntimeError(f'{glb}: nothing is called {called}, only {sorted(looks)}')
         slot.set_editor_property('material_interface', looks[called])
@@ -166,6 +168,14 @@ def bring(glb, folder, name, damaged, base, solid=False):
         if shapes != wanted:
             raise RuntimeError(f'{glb}: damage shapes {shapes} instead of {wanted}')
     if solid:
+        # What cabs crash into is a simpler copy. Every triangle of a big model would make each look for a way slow
+        tris = sum(header(glb)['accessors'][p['indices']]['count'] // 3 for m in header(glb)['meshes'] for p in m['primitives'])
+        if tris > SOLID_TRIS:
+            fine = whole.get_editor_property('nanite_settings')
+            fine.set_editor_property('fallback_target', unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
+            fine.set_editor_property('fallback_percent_triangles', SOLID_TRIS / tris)
+            whole.set_editor_property('nanite_settings', fine)  # This builds the mesh again
+            unreal.log(f'CabImport: {name} has {tris} triangles, and a copy of {whole.get_num_triangles(0)} to crash into')
         whole.get_editor_property('body_setup').set_editor_property('collision_trace_flag', unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
     ASSETS.save_directory(folder, only_if_is_dirty=False)
     size = whole.get_bounds().box_extent * 2
@@ -208,6 +218,10 @@ def main():
         for name in (unit, f'{unit}_damaged'):
             if wanted(name):
                 bring(os.path.join(VEHICLES, 'police', 'vehicles', name, f'{name}.glb'), f'{ROOT}/Police/{name}', f'SM_{name}', False, base)
+    # Landmarks and other places. They do not move, and cabs fly between their parts
+    for name in ('ladle', 'last_call', 'stacks'):
+        if wanted(name):
+            bring(os.path.join(REPO, 'tools', 'middles', 'landmarks', f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, True)
     if set(asked) - set(known):
         raise RuntimeError(f'There is no vehicle called {", ".join(sorted(set(asked) - set(known)))}')
     unreal.log('CabImport: all done')

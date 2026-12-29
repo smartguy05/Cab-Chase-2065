@@ -5,6 +5,8 @@
 #include "CabGreyDistrict.generated.h"
 
 class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
+class UStaticMeshComponent;
 
 // One plain box of a grey district, in data measurements: x east, y north, z up, in metres.
 struct FCabGreyBlock
@@ -15,11 +17,20 @@ struct FCabGreyBlock
 	FName Kind;     // tower, wall, cover, ledge, landmark or pinch
 };
 
+// A real model that stands in the grey district, such as a landmark. Metres.
+struct FCabGreyModel
+{
+	FName Id; // Its mesh is /Game/Places/<Id>/SM_<Id>
+	FVector Place = FVector::ZeroVector;
+	double Yaw = 0; // Degrees from east towards north
+};
+
 // A district made by tools/grey_district from the map, to fly in before any real building exists. Step 2.2 to 2.6.
 struct CABGREY_API FCabGreyDistrict
 {
 	FString Id;
 	TArray<FCabGreyBlock> Blocks;
+	TArray<FCabGreyModel> Models;
 	FVector Start = FVector::ZeroVector;
 	double StartHeading = 0; // Degrees from east towards north
 
@@ -45,6 +56,8 @@ public:
 
 	void Build(const FCabGreyDistrict& District);
 	int32 Count() const;
+	const TArray<TObjectPtr<UStaticMeshComponent>>& Models() const { return Standing; }
+	virtual void Tick(float DeltaSeconds) override;
 
 	// The transform of one box in Unreal's measurements. The cube is Unreal's own, 1 metre across.
 	static FTransform Place(const FCabGreyBlock& Block);
@@ -52,4 +65,10 @@ public:
 private:
 	UPROPERTY()
 	TMap<FName, TObjectPtr<UInstancedStaticMeshComponent>> ByKind;
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Standing;
+	// Lamps with a bad contact, such as the handle of the Ladle
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> Flickering;
+	TArray<float> FlickerPower;
 };

@@ -551,7 +551,10 @@
    "x": -560,
    "y": -430,
    "floor": 486,
-   "note": "A neon ladle forty metres long, pouring neon soup. Always lit, always flickering on the handle"
+   "note": "A neon ladle forty metres long, pouring neon soup. Always lit, always flickering on the handle",
+   "model": "ladle",
+   "size_m": [29.4, 12.6, 39.4],
+   "middle_m": [2.2, 0, 19.67]
   },
   {
    "id": "landmark_middles_02",
@@ -562,7 +565,10 @@
    "x": -650,
    "y": -540,
    "floor": 462,
-   "note": "Reads LAST ALL. The C fell off years ago and hit somebody"
+   "note": "Reads LAST ALL. The C fell off years ago and hit somebody",
+   "model": "last_call",
+   "size_m": [13.2, 3.2, 4.2],
+   "middle_m": [-0.03, 0.15, 1.97]
   },
   {
    "id": "landmark_middles_03",
@@ -573,7 +579,10 @@
    "x": -300,
    "y": -100,
    "floor": 500,
-   "note": "Twelve kitchen chimneys in a row. Visible from the far side of the layer"
+   "note": "Twelve kitchen chimneys in a row. Visible from the far side of the layer",
+   "model": "stacks",
+   "size_m": [108.4, 7.8, 22.6],
+   "middle_m": [0, 0, 9.01]
   },
   {
    "id": "hiding_middles_01",

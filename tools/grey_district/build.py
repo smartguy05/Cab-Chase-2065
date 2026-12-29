@@ -112,7 +112,38 @@ def section(d, routes, places):
     return selected,local
 
 
+def stand_model(p, grid, blocks, low, models):
+    """Finds room for a landmark that has a real model, near its place and facing the hub, with a roof under it."""
+    half = [v/2+.2 for v in p['size_m']]
+    x,y,z = p['x'],p['y'],p['floor']*FLOOR
+    hub = next((q for q in read('map/routes.json')['points'] if q['id']==p['district']+'_hub'),None)
+    # A model faces -y when it is not turned
+    want = math.degrees(math.atan2(hub['y']-y,hub['x']-x))+90 if hub else 0
+    tries = sorted((math.hypot(dx,dy)+abs(turn)/6,dx,dy,turn)
+                   for dx in range(-20,21,2) for dy in range(-20,21,2) for turn in range(-90,91,15))
+    for _,dx,dy,turn in tries:
+        yaw = round(want+turn,1)
+        body = Box((x+dx,y+dy,z+4+half[2]),half,yaw,'model',p['id'])
+        if any(grid.hits(body)):
+            continue
+        for deep in (z+4-low,60,25,10,3):
+            roof = Box((x+dx,y+dy,z+4-deep/2),(half[0]+1.5,half[1]+1.5,deep/2-.05),yaw,'tower',p['id'])
+            if deep>0 and not any(grid.hits(roof)):
+                break
+        else:
+            continue
+        for box in (body,roof):
+            grid.add(box)
+        blocks.append(roof)
+        a,(mx,my,mz) = math.radians(yaw),p['middle_m']
+        models.append({'id':p['model'],'source':p['id'],'position':[round(x+dx-mx*math.cos(a)+my*math.sin(a),3),
+                            round(y+dy-mx*math.sin(a)-my*math.cos(a),3),round(z+4+half[2]-.2-mz,3)],'yaw':yaw})
+        return True
+    return False
+
+
 def decorate(places, grid, blocks, bottom, top):
+    models = []
     for p in places:
         x,y,z = position(p)
         if p.get('hiding') == 'ledge':
@@ -140,6 +171,8 @@ def decorate(places, grid, blocks, bottom, top):
                 else:
                     continue
                 break
+        if p.get('model') and stand_model(p,grid,blocks,bottom,models):
+            continue
         if p['kind'] == 'landmark':
             for r,gap in ((7,0),(4,0),(2,0),(1,0),(4,6),(4,12),(4,26)):
                 for dx,dy,dz in [(0,0,1),(0,0,-1),(1,0,0),(-1,0,0),(0,1,0),(0,-1,0)]:
@@ -152,6 +185,7 @@ def decorate(places, grid, blocks, bottom, top):
                 else:
                     continue
                 break
+    return models
 
 
 def towers(d, grid, blocks, fill):
@@ -224,7 +258,7 @@ def generate(d, routes, places):
     for leg in legs(routes):
         leg.reserve(grid)
     low,high = bounds(d)[2]
-    decorate(places,grid,blocks,low,high)
+    models = decorate(places,grid,blocks,low,high)
     fill = Grid(blocks)
     for p in places:
         if 'across_m' in p:
@@ -249,7 +283,7 @@ def generate(d, routes, places):
             starts.append(e)
     start = next((e for e in starts if e.get('type') and e['kind']=='alley'),starts[0])
     return dict(district=d,origin=[d['x'],d['y'],low],floor_m=FLOOR,flight=handling(d['layer']),
-                start=start['start'],routes=routes,places=places,blocks=[b.record() for b in blocks])
+                start=start['start'],routes=routes,places=places,models=models,blocks=[b.record() for b in blocks])
 
 
 def build(key):

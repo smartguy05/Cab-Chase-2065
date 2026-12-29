@@ -37,6 +37,7 @@ bool FCabGreyFileTest::RunTest(const FString&)
 	if (!TestNotNull("game/Grey/noodle_heights.json reads", District)) { return false; }
 	TestEqual("It is Noodle Heights", District->Id, FString(TEXT("noodle_heights")));
 	TestTrue("It has towers", District->Blocks.Num() > 1000);
+	TestEqual("and its three landmarks", District->Models.Num(), 3);
 	return true;
 }
 
