@@ -46,6 +46,8 @@ struct CABGREY_API FCabGreyDistrict
 
 	// The one the game flies in now, beside the game in Grey/. Read once.
 	static const FCabGreyDistrict* Current();
+	// Every other block of the city, in plain rows from tools/grey_district/city.py. False if there is no such file.
+	static bool ReadCity(const FString& Json, TArray<FCabGreyBlock>& Out, FString& OutProblem);
 	static FString Folder();
 
 	// Where each player starts, side by side, so that nobody starts inside somebody else. Metres.

@@ -11,6 +11,7 @@
 #include "Dom/JsonObject.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
+#include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -34,7 +35,7 @@ namespace
 	// The greys of tools/grey_district/model.py, so both look alike
 	float Grey(FName Kind)
 	{
-		static const TMap<FName, float> Greys = { { "tower", .42f }, { "wall", .29f }, { "cover", .24f }, { "ledge", .68f }, { "landmark", .84f }, { "pinch", .19f } };
+		static const TMap<FName, float> Greys = { { "tower", .42f }, { "wall", .29f }, { "cover", .24f }, { "ledge", .68f }, { "landmark", .84f }, { "pinch", .19f }, { "ground", .12f } };
 		const float* Found = Greys.Find(Kind);
 		return Found ? *Found : .42f;
 	}
@@ -124,6 +125,41 @@ bool FCabGreyDistrict::Read(const FString& Json, FCabGreyDistrict& Out, FString&
 	return true;
 }
 
+bool FCabGreyDistrict::ReadCity(const FString& Json, TArray<FCabGreyBlock>& Out, FString& OutProblem)
+{
+	TSharedPtr<FJsonObject> Root;
+	const TArray<TSharedPtr<FJsonValue>>* Kinds = nullptr;
+	const TArray<TSharedPtr<FJsonValue>>* Rows = nullptr;
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) || !Root || !Root->TryGetArrayField(TEXT("kinds"), Kinds) || !Root->TryGetArrayField(TEXT("blocks"), Rows))
+	{
+		OutProblem = TEXT("The grey city needs kinds and blocks.");
+		return false;
+	}
+	TArray<FCabGreyBlock> Made;
+	Made.Reserve(Rows->Num());
+	for (const TSharedPtr<FJsonValue>& Each : *Rows)
+	{
+		// The middle, the half sizes, the turn and the number of the kind
+		const TArray<TSharedPtr<FJsonValue>>* Row = nullptr;
+		double N[8] = {};
+		bool bGood = Each->TryGetArray(Row) && Row->Num() == 8;
+		for (int32 i = 0; bGood && i < 8; ++i) { bGood = (*Row)[i]->TryGetNumber(N[i]) && FMath::IsFinite(N[i]); }
+		if (!bGood || FMath::Min3(N[3], N[4], N[5]) <= 0 || !Kinds->IsValidIndex(int32(N[7])))
+		{
+			OutProblem = FString::Printf(TEXT("Row %d of the grey city needs eight numbers, with sizes over 0 and a kind that exists."), Made.Num());
+			return false;
+		}
+		FCabGreyBlock Block;
+		Block.Centre = FVector(N[0], N[1], N[2]);
+		Block.Half = FVector(N[3], N[4], N[5]);
+		Block.Yaw = N[6];
+		Block.Kind = FName(*(*Kinds)[int32(N[7])]->AsString());
+		Made.Add(Block);
+	}
+	Out = MoveTemp(Made);
+	return true;
+}
+
 FString FCabGreyDistrict::Folder() { return FPaths::ProjectDir() / TEXT("Grey"); }
 
 const FCabGreyDistrict* FCabGreyDistrict::Current()
@@ -195,7 +231,15 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 		UE_LOG(LogCabGrey, Error, TEXT("Unreal's cube was not found, so there are no towers. Is /Engine/BasicShapes cooked?"));
 		return;
 	}
-	for (const FCabGreyBlock& Block : District.Blocks)
+	// The rest of the city stands round the district
+	TArray<FCabGreyBlock> All;
+	FString Json, Problem;
+	const FString Path = FCabGreyDistrict::Folder() / TEXT("city.json");
+	if (!FFileHelper::LoadFileToString(Json, *Path)) { UE_LOG(LogCabGrey, Error, TEXT("The grey city was not found: %s"), *Path); }
+	else if (!FCabGreyDistrict::ReadCity(Json, All, Problem)) { UE_LOG(LogCabGrey, Error, TEXT("%s (%s)"), *Problem, *Path); }
+	All.Append(District.Blocks);
+	TMap<FName, TArray<FTransform>> Places;
+	for (const FCabGreyBlock& Block : All)
 	{
 		TObjectPtr<UInstancedStaticMeshComponent>& Boxes = ByKind.FindOrAdd(Block.Kind);
 		if (!Boxes)
@@ -214,8 +258,10 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 			Boxes->SetupAttachment(RootComponent);
 			Boxes->RegisterComponent();
 		}
-		Boxes->AddInstance(Place(Block), true);
+		Places.FindOrAdd(Block.Kind).Add(Place(Block));
 	}
+
+	for (const TPair<FName, TArray<FTransform>>& One : Places) { ByKind[One.Key]->AddInstances(One.Value, false, true); }
 
 	for (const FCabGreyModel& One : District.Models)
 	{
@@ -302,10 +348,18 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 		Light->SetIntensity(1.5f);
 		Light->RecaptureSky();
 	}
+	if (APostProcessVolume* Look = World->SpawnActor<APostProcessVolume>(FVector::ZeroVector, FRotator::ZeroRotator, Mine))
+	{
+		// Almost no daylight finds its way down between the towers. A little comes in anyway, or nobody could fly there
+		Look->bUnbound = true;
+		Look->Settings.bOverride_LumenSkylightLeaking = true;
+		Look->Settings.LumenSkylightLeaking = 0.06f;
+	}
 	if (AExponentialHeightFog* Haze = World->SpawnActor<AExponentialHeightFog>(CabUnits::ToUnreal(District.Start - FVector(0, 0, 300)), FRotator::ZeroRotator, Mine))
 	{
 		Haze->GetComponent()->SetFogDensity(0.02f);
 		Haze->GetComponent()->SetFogHeightFalloff(0.002f);
+		Haze->GetComponent()->SetStartDistance(8000.f); // High up it would lie on the cab itself
 	}
 	UE_LOG(LogCabGrey, Display, TEXT("Built %d grey blocks"), Count());
 }

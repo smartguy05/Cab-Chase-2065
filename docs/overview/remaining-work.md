@@ -55,6 +55,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
 - [ ] **All district building:** give most buildings those garages, drop-offs and transit access, at several heights.
+- [x] The whole city stands in grey, [down to the old ground](../../tools/grey_district/README.md#the-whole-city). The developer asked for that on 29 December 2026. All of it is loaded at once, so step 2.7 still has to load it in parts when real buildings come.
+- [ ] **Codex, with day, night and weather:** the smog and darkness of the Shade and the Sump. Daylight still reaches the bottom.
 - [x] The Last Call garage stands in Noodle Heights as a real model that you can fly into. Its screen comes with step 2.8.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
 - [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, drones, gates, junction signs, lying signs and sounds.

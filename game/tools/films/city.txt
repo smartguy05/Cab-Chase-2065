@@ -1,0 +1,32 @@
+# The whole grey city, from above the roofs down to the old ground.
+wait 4
+run set_cab hackney
+place -750 348 3465 -60
+wait 4
+shot city_1
+place 802 34 2450 150
+wait 4
+shot city_2
+place -600 -420 1540 -110
+wait 4
+shot city_3
+place -1430 1025 1610 -40
+wait 4
+shot city_4
+place 487 1162 700 -120
+wait 4
+shot city_5
+place -231 -81 210 30
+wait 4
+shot city_6
+place 656 1136 42 -100
+wait 4
+shot city_7
+place -447 255 42 -60
+wait 4
+shot city_8
+place -999 -329 1610 121
+wait 6
+run show_frame_time
+wait 0.5
+quit

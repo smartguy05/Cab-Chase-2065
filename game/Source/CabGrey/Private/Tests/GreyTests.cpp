@@ -1,4 +1,5 @@
 #include "Misc/AutomationTest.h"
+#include "Misc/FileHelper.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 
@@ -10,6 +11,21 @@ namespace
 }
 
 // tools/grey_district/README.md: multiply by 100, then change the sign of y and of the turn.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabGreyCityTest, "CabChase.CabGrey.TheCityReachesTheGround", Flags)
+bool FCabGreyCityTest::RunTest(const FString&)
+{
+	FString Json, Problem;
+	TArray<FCabGreyBlock> City;
+	if (!TestTrue("The file is there", FFileHelper::LoadFileToString(Json, *(FCabGreyDistrict::Folder() / TEXT("city.json"))))) { return false; }
+	if (!TestTrue(TEXT("It reads. ") + Problem, FCabGreyDistrict::ReadCity(Json, City, Problem))) { return false; }
+	TestTrue("It is large", City.Num() > 10000);
+	int32 OnTheGround = 0;
+	for (const FCabGreyBlock& One : City) { OnTheGround += One.Kind == "tower" && FMath::Abs(One.Centre.Z - One.Half.Z) < 0.1; }
+	TestTrue("Many towers stand on the ground", OnTheGround > 1000);
+	TestFalse("A row that is too short", FCabGreyDistrict::ReadCity(TEXT("{\"kinds\": [\"tower\"], \"blocks\": [[1, 2, 3]]}"), City, Problem));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabGreyPlaceTest, "CabChase.CabGrey.BlocksAreWhereTheMapSays", Flags)
 bool FCabGreyPlaceTest::RunTest(const FString&)
 {

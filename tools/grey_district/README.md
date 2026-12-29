@@ -50,6 +50,20 @@ A place that cabs fly into, such as the garage, has `models` with one or more na
 
 To add one, bring the model in with `game/tools/import_vehicles.sh NAME`, and list it with the others in `import_vehicles.py`. Cabs fly between its parts. The GPS and the lanes see a plain box.
 
+## The whole city
+
+```
+python3 tools/grey_district/city.py
+```
+
+This writes `game/Grey/city.json`: every block of the city except those of Noodle Heights, which keeps its own file. Run it again after the map changes.
+
+- **All 13 districts,** as this tool builds them one at a time.
+- **Every tower goes down to the old ground at floor 0,** except in the Halo, whose houses float. A tower from a higher district may run through a lower one, but never through Noodle Heights.
+- **Ordinary towers** between the districts, every 75 m, of any height from the Shade to the Halo.
+- **Nothing stands in** a route, a junction, a spiral ramp, a freight way or its locks, the Drop, or the straight way from a stop to its nearest lane. A tower in the way is cut, so roads may lead through a building.
+- **No block is longer than 800 m.** Unreal looks at anything over a kilometre each time that something is tested, and then the GPS takes ten times as long.
+
 ## For the Unreal step
 
 The game flies in Noodle Heights from a copy of its `blocks.json`, in `game/Grey/`. Copy it again after the map changes.
