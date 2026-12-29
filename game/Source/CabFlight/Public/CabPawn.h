@@ -181,6 +181,10 @@ private:
 	void Unexplode();
 	void Remember(double Seconds);
 	void FlyOneStep(const FCabFlightInput& Input);
+	// Whatever drove or flew into the cab hits it, also when the cab stands still.
+	void CheckRunInto();
+	// The cab meets a surface. Gives whether that was a scrape. A scrape that was already counted in this step does no more harm.
+	bool Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* Part, bool bAlreadyScraped);
 	void CheckTuck();
 	bool bOnSide = false; // What it bumps into with. It changes only where there is room
 	void CheckLedge();

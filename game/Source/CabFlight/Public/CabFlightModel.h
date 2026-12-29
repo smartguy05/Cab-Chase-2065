@@ -87,6 +87,8 @@ struct FCabFlightInput
 	bool bLift = false;       // Going up or down with a trigger or key, not by pointing there. The nose tilts less
 	bool bStraightUp = false; // Climbing with a key. Without accelerating, the cab stops going forward and only rises
 	double MostForwardMs = 0; // Slows to this for a steep dive. 0 for no limit
+	double MostTurnMs = 0; // Slows to this for a tight bend, while lane assist steers. 0 for no limit
+	double Bank = 0;       // How far lane assist banks the cab into a bend, from -1 on its left side to 1. The player's own tilt goes first
 	double PullDegS = 0;         // A badly hurt cab turns this much by itself. Right is positive
 	double BoostRefillTimes = 1; // and its boost takes this many times as long to come back
 };

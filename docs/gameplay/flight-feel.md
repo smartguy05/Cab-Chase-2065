@@ -89,16 +89,19 @@ Each can be set to full, light or off. Full is the default.
 
 ### Lane assist
 
-First draft, not tested.
+First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.json`.
 
-- **Joining:** fly within 6 m of a lane, at its height and within 30 degrees of its direction, and the cab eases itself in over about a second. The edge lights brighten and the controller gives one soft click.
+- **Joining:** fly within 10 m of a lane or of a [curve between two lanes](traffic-police-and-gps.md#ramps), to the side or in height, and within 30 degrees of its direction, and the cab eases itself in over about a second. The edge lights brighten and the controller gives one soft click.
 - **Staying in:** let go of the stick and the cab holds the lane by itself, through bends, climbs and dips. No small corrections are needed.
 - **Moving about inside it:** a light push shifts you to one side, to look past traffic. Let go and you drift back to the middle.
 - **Leaving:** push the stick more than halfway for 0.4 seconds, in any direction. On a keyboard, hold the key that long. The lock lets go with a second click and does not grab you again for 2 seconds. Boosting, drifting or going dark also lets go at once.
 - **With the mouse,** it joins in the same way once the cab flies about where you point. Small moves shift you up to 2 m inside the lane, and you drift back when the mouse rests. Pointing more than 15 degrees away from the way the cab faces leaves at once, and the cab goes where you point.
 - **"Holding the lane"** is shown above the small map while it steers, until the lights and the click exist.
-- **Junctions:** it follows your GPS route if you have one, and otherwise goes straight on. Steer towards another exit to take that one instead, which does not count as leaving.
-- **It only steers.** Speed, braking and avoiding traffic are still yours, and the collision warning still works.
+- **Junctions:** it follows your GPS route if you have one, and otherwise goes straight on. The developer asked for the GPS to go first, on 29 December 2026: it also joins a lane of the route before any other, and a light push does not change the way.
+- **Choosing another exit:** push the stick more than halfway, or swing the mouse, towards it from about 2.5 seconds before the curves of the junction begin. The cab takes that exit, and it does not count as leaving, however long you hold it. If the GPS wants an exit on that side, it is that one. Pushing against a curve that you are already in leaves it.
+- **In a curve** it banks the cab as far as it needs, up to about 40 degrees, which turns it tighter.
+- **Too fast for a curve,** it slows the cab down in time, and only as much as it must. This is the one time that it touches your speed. Boosting lets go of the lane, so a boost is never slowed.
+- **Otherwise it only steers.** Speed, braking and avoiding traffic are still yours, and the collision warning still works.
 - **It never joins** the wrong way, a closed lane, or an alley, chute or shortcut. The Sump has no lanes, so it does nothing there.
 - **It means leaving a lane is always your choice,** so the Heat for it always feels fair.
 - **Light** holds you in the lane but does not pull you in from outside. **Off** leaves all the steering to you.

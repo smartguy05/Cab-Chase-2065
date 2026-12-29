@@ -13,6 +13,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -474,6 +475,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	In.BoostRefillTimes = Hurt->Stage().BoostRefillTimes;
 	const int32 Steps = FCabFlightModel::StepsFor(DeltaSeconds, Model->Numbers().StepS, Carry);
 	FCabFlightInput Now = In;
+	if (Steps > 0) { CheckRunInto(); }
 	for (int32 i = 0; i < Steps; ++i)
 	{
 		if (bPointing)
@@ -518,33 +520,60 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 		FHitResult Hit;
 		AddActorWorldOffset(Delta, true, &Hit);
 		if (!Hit.bBlockingHit) { break; }
-		const ICabObstacle* Other = Cast<ICabObstacle>(Hit.GetActor());
-		const FVector Moving = Other ? Other->VelocityOf(Hit.GetComponent()) : FVector::ZeroVector;
-		const FName Kind = Other ? Other->KindOf(Hit.GetComponent()) : FName("building");
 		if (Hit.bStartPenetrating)
 		{
 			// Something moved into the cab. Out again, the shortest way
 			SetActorLocation(GetActorLocation() + Hit.Normal * (Hit.PenetrationDepth + 1), false, nullptr, ETeleportType::TeleportPhysics);
 		}
-		const FCabFlightHit Result = Model->Hit(ToData(Hit.Normal), Moving);
-		if (Other && Result.IntoKmh > 0) { Cast<ICabObstacle>(Hit.GetActor())->WasHit(Hit.GetComponent(), *this, -ToData(Hit.Normal) * Result.IntoKmh / 3.6, Result.bCrash); }
-		if (Result.bCrash)
-		{
-			if (!Hurt->IsCrashing()) { ++CrashCount; }
-			const ECabArea Area = AreaOf(Hit.Normal);
-			const double Lost = Hurt->Crash(Result.IntoKmh, Area);
-			if (Lost > 0) { SinceHurtS = 0; }
-			UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into a %s, on the %s. Health %.0f"), CrashCount, Result.IntoKmh, *Kind.ToString(), CabDamage::Name(Area), Hurt->Health());
-			OnCrash.Broadcast(this, { Kind, Hit.GetActor(), true, Result.IntoKmh, Lost, Area });
-		}
-		else if (Result.IntoKmh > 0 && !bScraped)
-		{
-			bScraped = true; // However many surfaces it touches in one step
-			if (Hurt->Scrape(Model->Numbers().StepS, Model->State.Velocity().Size() * 3.6, AreaOf(Hit.Normal)) > 0) { SinceHurtS = 0; }
-		}
+		bScraped |= Meet(Hit.Normal, Hit.GetActor(), Hit.GetComponent(), bScraped);
 		Delta = CabUnits::ToUnreal(Model->State.Velocity() * Model->Numbers().StepS * (1 - Hit.Time));
 	}
 	Model->Moved(CabUnits::FromUnreal(GetActorLocation()));
+}
+
+bool ACabPawn::Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* Part, bool bAlreadyScraped)
+{
+	ICabObstacle* Other = Cast<ICabObstacle>(Whose);
+	const FVector Moving = Other ? Other->VelocityOf(Part) : FVector::ZeroVector;
+	const FName Kind = Other ? Other->KindOf(Part) : FName("building");
+	const FCabFlightHit Result = Model->Hit(ToData(Normal), Moving);
+	if (Other && Result.IntoKmh > 0) { Other->WasHit(Part, *this, -ToData(Normal) * Result.IntoKmh / 3.6, Result.bCrash); }
+	if (Result.bCrash)
+	{
+		if (!Hurt->IsCrashing()) { ++CrashCount; }
+		const ECabArea Area = AreaOf(Normal);
+		const double Lost = Hurt->Crash(Result.IntoKmh, Area);
+		if (Lost > 0) { SinceHurtS = 0; }
+		UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into a %s, on the %s. Health %.0f"), CrashCount, Result.IntoKmh, *Kind.ToString(), CabDamage::Name(Area), Hurt->Health());
+		OnCrash.Broadcast(this, { Kind, Whose, true, Result.IntoKmh, Lost, Area });
+		return false;
+	}
+	if (Result.IntoKmh <= 0) { return false; }
+	// However many surfaces it touches in one step
+	if (!bAlreadyScraped && Hurt->Scrape(Model->Numbers().StepS, Model->State.Velocity().Size() * 3.6, AreaOf(Normal)) > 0) { SinceHurtS = 0; }
+	return true;
+}
+
+void ACabPawn::CheckRunInto()
+{
+	// The cab's own moves only meet what is ahead of them, and a cab that stands still does not move at all
+	TArray<FOverlapResult> Found;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabRunInto), false, this);
+	GetWorld()->OverlapMultiByChannel(Found, Box->GetComponentLocation(), Box->GetComponentQuat(), ECC_Pawn, Box->GetCollisionShape(), Params);
+	bool bMoved = false;
+	for (const FOverlapResult& One : Found)
+	{
+		UPrimitiveComponent* Part = One.GetComponent();
+		FMTDResult Out;
+		if (!Part || !Cast<ICabObstacle>(One.GetActor()) || !Part->ComputePenetration(Out, Box->GetCollisionShape(), Box->GetComponentLocation(), Box->GetComponentQuat())) { continue; }
+		// Pushed out of it, but never through a wall behind
+		Box->IgnoreActorWhenMoving(One.GetActor(), true);
+		AddActorWorldOffset(Out.Direction * (Out.Distance + 1), true);
+		Box->IgnoreActorWhenMoving(One.GetActor(), false);
+		Meet(Out.Direction, One.GetActor(), Part, false);
+		bMoved = true;
+	}
+	if (bMoved) { Model->Moved(CabUnits::FromUnreal(GetActorLocation())); }
 }
 
 void ACabPawn::CheckTuck()

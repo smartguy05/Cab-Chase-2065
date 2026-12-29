@@ -36,7 +36,8 @@ In split screen, each player gets half.
 **Behaviour:**
 
 - Keeps to its line and its speed, with small differences between drivers.
-- Leaves a two-second gap, and brakes for anything ahead.
+- Leaves a two-second gap, and brakes for anything ahead on its way, also round a bend.
+- **It never goes through you.** If it cannot stop in time it hits the cab and pushes it along, also when the cab stands still. A garbage truck once drove straight through the developer.
 - Swerves and sounds its horn if you are within 1.5 seconds of hitting it.
 - After being hit, it wobbles, stops with hazard lights on, and is removed once out of sight.
 - Pulls aside for sirens.

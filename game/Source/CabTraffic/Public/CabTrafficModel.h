@@ -83,6 +83,7 @@ struct FCabTrafficVehicle
 	FVector Dent = FVector::ForwardVector; // Towards what hit it
 	double DentDeep = 0;  // Shown only. How much it crumples at most
 	bool bNear = false;   // Close enough to a player to be solid
+	double AwayM = 0;     // From the nearest player
 
 	FCabLaneTrip Trip() const { return { Last, { Line, bForwards }, { Next, bNextForwards } }; }
 	FVector Velocity() const { return Driver == ECabDriver::Flying ? Way * SpeedMs : Thrown; }

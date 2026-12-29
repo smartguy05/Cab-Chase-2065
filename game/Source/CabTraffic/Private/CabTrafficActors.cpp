@@ -111,6 +111,15 @@ void ACabTraffic::Show()
 	TMap<int32, FTransform> Now;
 	Now.Reserve(All.Num());
 	int32 Box = 0;
+	// The nearest are solid, if there are more around than can be
+	double SolidM = UE_DOUBLE_BIG_NUMBER;
+	TArray<double> Near;
+	for (const FCabTrafficVehicle& One : All) { if (One.bNear) { Near.Add(One.AwayM); } }
+	if (Near.Num() > Boxes.Num() && Boxes.Num())
+	{
+		Near.Sort();
+		SolidM = Near[Boxes.Num() - 1];
+	}
 	for (const FCabTrafficVehicle& One : All)
 	{
 		FQuat Turn = Facing(One.Way);
@@ -131,7 +140,7 @@ void ACabTraffic::Show()
 		Where[One.Kind].Add(Here);
 		Were[One.Kind].Add(Was ? *Was : Here);
 		Now.Add(One.Id, Here);
-		if (One.bNear && Boxes.IsValidIndex(Box))
+		if (One.bNear && One.AwayM <= SolidM && Boxes.IsValidIndex(Box))
 		{
 			UBoxComponent& Solid = *Boxes[Box];
 			Solid.SetBoxExtent(Vehicles->Tuned().Kinds[One.Kind].SizeM * CabUnits::CmPerM / 2, false);

@@ -300,6 +300,7 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 		V = V > 0 ? FMath::Max(0.0, V - Slows * Dt) : FMath::Min(0.0, V + Slows * Dt);
 	}
 	if (State.DriftCapMs >= 0 && V > State.DriftCapMs) { V = FMath::Max(State.DriftCapMs, V - Tuned.BrakeMs2 * 0.5 * Dt); }
+	if (In.MostTurnMs > 0 && V > In.MostTurnMs) { V = FMath::Max(In.MostTurnMs, FMath::Min(V, Before - Tuned.BrakeMs2 * Dt)); }
 	if (In.MostForwardMs > 0 && !In.bDark && V > In.MostForwardMs) { V = FMath::Max(In.MostForwardMs, FMath::Min(V, Before - Tuned.BrakeMs2 * Dt)); }
 }
 
@@ -364,12 +365,13 @@ void FCabFlightModel::Looks(const FCabFlightInput& In, double Dt)
 	if (In.bLift && !bDives) { Nose = FMath::Clamp(Nose, -NoseLiftDeg, NoseLiftDeg); }
 	if (State.bPerched) { Nose = 0; }
 	State.Pitch = CabFlight::Ease(State.Pitch, FMath::Clamp(Nose - Dip, -NoseDownDeg, NoseUpDeg), Dt, bLetGo ? Tuned.LevelS / 3 : SteerEaseS);
-	if (FMath::Abs(In.Tilt) > 0.5)
+	const bool bTilts = FMath::Abs(In.Tilt) > 0.5;
+	if (bTilts || (FMath::Abs(In.Bank) > 0.02 && !bWantsTuck))
 	{
 		// The player tilts it. The longer they hold, the further it goes. Over to the other side it passes level first, if there is room
-		const double Side = In.Tilt < 0 ? -1 : 1;
+		const double Side = (bTilts ? In.Tilt : In.Bank) < 0 ? -1 : 1;
 		if (State.Tuck < 0.01) { State.TuckSide = Side; }
-		const double Target = State.TuckSide == Side || bWantsTuck ? 1 : 0;
+		const double Target = State.TuckSide == Side || bWantsTuck ? (bTilts ? 1 : FMath::Min(1.0, FMath::Abs(In.Bank))) : 0;
 		const double Most = Tuned.TiltDegS / 90 * Dt;
 		State.Tuck += FMath::Clamp(Target - State.Tuck, -Most, Most);
 		return;

@@ -140,6 +140,9 @@ public:
 	bool IsHard(const FCabLaneWay& A, const FCabLaneWay& B) const;
 	// How far away the nearest official ramp is, of the junctions within WithinM.
 	double NearestRamp(const FVector& Place, double WithinM, FVector* OutWay = nullptr) const;
+	// The same for a ramp that goes about the way of Travel, in degrees, with the ways that it joins and how much of it is behind.
+	// Those that Prefers wants come first.
+	double NearestRampAlong(const FVector& Place, double WithinM, double Travel, double WithinDeg, TFunctionRef<bool(const FCabLaneWay&, const FCabLaneWay&)> Prefers, FCabLaneWay& OutFrom, FCabLaneWay& OutOnto, double& OutShare) const;
 	// Halo, glassline, middles, shade or sump.
 	FString LayerAt(double HeightM) const;
 

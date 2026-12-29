@@ -15,6 +15,8 @@ struct FCabLaneAssistNumbers
 	double MouseLeaveDeg = 0;  // Pointing further than this from the cab's nose is leaving
 	double MouseReturnS = 0;   // How soon a smaller move of the mouse is forgotten
 	double MouseShiftM = 0;    // The most that such a move shifts the cab inside its lane
+	double TurnAheadS = 0;     // This long before a bend, a push to its side takes it and is not leaving
+	double BankMost = 0;       // How far it banks into a bend, as a share of the cab's side
 
 	static CABROUTES_API bool Read(const FCabContent& Content, FCabLaneAssistNumbers& Out, FString& OutProblem);
 };
@@ -48,9 +50,17 @@ private:
 	double HeldS = 0;
 	double PushedS = 0;
 	double WaitS = 0;
+	FCabLaneWay Chosen;     // The exit that the player pushed towards. It goes before the one of the GPS
+	double AnsweredSide = 0; // The side of that push, until it is let go: -1 for left, 1 for right
 	FVector2D Shift = FVector2D::ZeroVector; // Inside the lane, for the mouse. Right and up, from -1 to 1
 
-	FCabLaneWay NextLine(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Steer) const;
+	// The way of the GPS, or else straight on. Or with a Side, the exit that is most to that side, if there is one.
+	FCabLaneWay NextLine(const FCabRouteNetwork& Network, const FCabRoute* Route, double Side = 0) const;
+	// Whether a push to that side means a turn. If so, it takes that exit.
+	bool Answers(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side);
+	void Join(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route);
+	// Banks into the bend, and slows down for one that is too tight for this speed.
+	void Bend(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, double Along, FCabFlightInput& Input) const;
 };
 
 // A vehicle's way from the line before, over this one, to the next, with the ramps between them and on its own side.

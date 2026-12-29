@@ -207,6 +207,83 @@ bool FCabLaneAssistTest::RunTest(const FString&)
 	return true;
 }
 
+// flight-feel.md, Lane assist: at junctions it takes the turn of the GPS, or the one that the player pushes towards, at any speed.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLaneAssistTurnTest, "CabChase.CabRoutes.LaneAssist.TakesTurns", Flags)
+bool FCabLaneAssistTurnTest::RunTest(const FString&)
+{
+	FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	Map.Network.SetAir([](const FVector&, const FVector&) { return true; }); // Bends as wide as where there is room
+	const TArray<FCabRouteLine>& Lines = Map.Network.Lines();
+	int32 Tried[4] = {}, Took[4] = {}, Held[4] = {};
+	double Furthest = 0;
+	for (int32 a = 0; a < Lines.Num(); ++a)
+	{
+		if (!Lines[a].bOfficial || Lines[a].Path.LengthM() < 400 || Lines[a].Path.Places.Num() > 2) { continue; }
+		for (const int32 b : Map.Network.Points()[Lines[a].To].Lines)
+		{
+			const FCabLaneWay From{ a, true }, Onto{ b, Lines[b].From == Lines[a].To };
+			if (a == b || !Lines[b].bOfficial || Lines[b].Path.LengthM() < 400 || (Lines[b].bOneWay && !Onto.bForwards) || Map.Network.IsHard(From, Onto) || !Map.Network.Ramp(From, Onto).IsSet() || Map.Network.BendDeg(From, Onto) < 40) { continue; }
+			const FCabRamp& Ramp = Map.Network.Ramp(From, Onto);
+			const double Side = FVector::DotProduct(Ramp.Side, CabLane::Right(Ramp.In)) > 0 ? 1 : -1;
+			// 0 with the GPS, 1 with the stick held over from 1.5 seconds before, 2 the GPS against a light push, 3 a bend joined halfway
+			for (int32 How = 0; How < 4; ++How)
+			{
+				FCabFlightModel Cab(Map.Flight);
+				FCabLaneAssist Assist(Map.Assist);
+				FCabRoute Route;
+				FCabRouteLeg Leg;
+				Leg.Line = a;
+				Leg.bForwards = true;
+				Route.Legs.Add(Leg);
+				Leg.Line = b;
+				Leg.bForwards = Onto.bForwards;
+				Route.Legs.Add(Leg);
+				const FCabLaneTrip Trip{ {}, From, Onto };
+				const double Length = Lines[a].Path.LengthM();
+				FVector Way;
+				Cab.State.Speed = 150 / 3.6;
+				Cab.State.Place = Trip.At(Map.Network, How == 3 ? Length - Ramp.CutM * 0.5 : Length - 280, Way) + CabLane::Right(Way) * (How == 3 ? 2 : 0);
+				Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+				bool bHeld = false, bAlways = true;
+				double Wide = 0;
+				for (int32 i = 0; i < 60 * 14; ++i)
+				{
+					const double Before = Length - Ramp.CutM - Trip.AlongOf(Map.Network, Cab.State.Place);
+					FCabFlightInput In;
+					In.Accelerate = 1;
+					if (How == 1 && Before < Cab.State.Speed * 1.5) { In.Steer = Assist.HeldLine() == b && Before < -Ramp.CutM * 2.5 ? 0 : Side; }
+					if (How == 2) { In.Steer = Before < 60 && Before > 20 ? -Side * 0.3 : 0; }
+					Assist.Step(Map.Network, Cab.State, Map.Flight, How == 1 ? nullptr : &Route, In);
+					Cab.Moved(Cab.State.Place + Cab.Step(In));
+					if (bHeld && !Assist.IsHolding()) { bAlways = false; break; }
+					bHeld |= Assist.IsHolding();
+					if (bHeld && Assist.HeldLine() == a) 
+					{
+						// The player's own pushes are not looked at
+						const double Off = How == 0 ? FVector::Dist(Cab.State.Place, Trip.At(Map.Network, Trip.AlongOf(Map.Network, Cab.State.Place), Way)) : 0;
+						Wide = FMath::Max(Wide, Off);
+					}
+					if (Assist.HeldLine() == b && FVector::Dist(Cab.State.Place, Ramp.Corner) > Ramp.CutM + 40) { break; }
+				}
+				Furthest = FMath::Max(Furthest, Wide);
+				++Tried[How];
+				Took[How] += Assist.HeldLine() == b;
+				Held[How] += bHeld && bAlways;
+			}
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("Turns at 150 km/h and up: GPS %d of %d, stick %d of %d, GPS with a light push the other way %d of %d, joined halfway %d of %d. Furthest from the way %.1f m"), Took[0], Tried[0], Took[1], Tried[1], Took[2], Tried[2], Took[3], Tried[3], Furthest);
+	TestTrue("There are turns", Tried[0] > 100);
+	TestTrue("It takes the turn of the GPS", Took[0] == Tried[0] && Held[0] == Tried[0]);
+	TestTrue("It takes the turn that the player pushes towards", Took[1] >= Tried[1] * 0.75);
+	TestTrue("and does not let go", Held[1] == Tried[1]);
+	TestTrue("A light push does not change the way of the GPS", Took[2] == Tried[2]);
+	TestTrue("It joins in the middle of a bend", Took[3] >= Tried[3] * 0.95);
+	TestTrue("It stays close to the bend", Furthest < 9);
+	return true;
+}
+
 // flight-feel.md, Lane assist: small moves of the mouse stay in the lane, and a clear swing leaves it.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLaneAssistMouseTest, "CabChase.CabRoutes.LaneAssist.HoldsAPointingPlayerUntilTheySwing", Flags)
 bool FCabLaneAssistMouseTest::RunTest(const FString&)
@@ -285,6 +362,37 @@ bool FCabLaneAssistMouseTest::RunTest(const FString&)
 	Fly(1);
 	Fly(2, FVector2D(12, 0));
 	TestFalse("So does a slow turn that goes on", Assist.IsHolding());
+
+	// Before a junction, a swing towards an exit takes it, with the mouse and with the right stick
+	int32 Tried = 0, Took = 0;
+	for (int32 a = 0; a < Map.Network.Lines().Num() && Tried < 60; ++a)
+	{
+		const FCabRouteLine& Its = Map.Network.Lines()[a];
+		if (!Its.bOfficial || Its.Path.LengthM() < 400 || Its.Path.Places.Num() > 2) { continue; }
+		for (const int32 b : Map.Network.Points()[Its.To].Lines)
+		{
+			const FCabLaneWay From{ a, true }, Onto{ b, Map.Network.Lines()[b].From == Its.To };
+			if (a == b || !Map.Network.Lines()[b].bOfficial || Map.Network.Lines()[b].Path.LengthM() < 400 || (Map.Network.Lines()[b].bOneWay && !Onto.bForwards) || Map.Network.IsHard(From, Onto)) { continue; }
+			const FCabRamp& Ramp = Map.Network.Ramp(From, Onto);
+			if (!Ramp.IsSet() || Map.Network.BendDeg(From, Onto) < 50) { continue; }
+			const double Left = FVector::DotProduct(Ramp.Side, CabLane::Right(Ramp.In)) > 0 ? -1 : 1;
+			FVector On;
+			Start(0, 0);
+			Cab.State.Speed = 100 / 3.6;
+			Cab.State.Place = FCabLaneTrip{ {}, From, Onto }.At(Map.Network, Its.Path.LengthM() - Ramp.CutM - 80, On);
+			Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(On.Y, On.X));
+			Mouse.Reset(Cab.State);
+			Fly(1.2);
+			Fly(0.5, FVector2D(90 * Left, 0));
+			Fly(5);
+			++Tried;
+			const double Turned = CabFlight::TurnBetween(FMath::RadiansToDegrees(FMath::Atan2(On.Y, On.X)), Cab.State.Travel) * Left;
+			Took += Assist.IsHolding() && Assist.HeldLine() != a && Turned > 15;
+			break;
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("A swing took the exit %d of %d times"), Took, Tried);
+	TestTrue("A swing before a junction takes the exit", Tried > 20 && Took >= Tried * 0.95);
 	return true;
 }
 

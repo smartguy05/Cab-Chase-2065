@@ -335,6 +335,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		const FVector Size = Numbers.Kinds[V.Kind].SizeM;
 		const double Away = NearestPlayer(Watchers, V.Place);
 		V.bNear = Away < Numbers.FullM;
+		V.AwayM = Away;
 
 		if (V.Driver != ECabDriver::Flying)
 		{
@@ -405,10 +406,27 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 				const double ClosingAlong = FVector::DotProduct(Closing, V.Way);
 				const double Longs = (Size.X + Watcher.SizeM.X) / 2, Wides = (Size.Y + Watcher.SizeM.Y) / 2, Highs = (Size.Z + Watcher.SizeM.Z) / 2;
 				if (Watcher.bSiren && Along < 0 && Along > -100 && FMath::Abs(Side) < 12) { AsideWant = PullAsideM; }
-				// Something in the way is braked for
-				if (Along > 0 && Along < FMath::Max(30.0, V.SpeedMs * 3) && FMath::Abs(Side) < Wides + 0.4 && FMath::Abs(Up) < Highs + 0.4)
+				// Something in the way is braked for: on its way, which may bend, and not only straight ahead
+				double InWayM = Along > 0 && Along < Longs + 6 && FMath::Abs(Side) < Wides + 0.4 && FMath::Abs(Up) < Highs + 0.4 ? Along : -1;
+				const double LooksM = FMath::Max(30.0, V.SpeedMs * 3);
+				if (InWayM < 0 && To.SizeSquared() < FMath::Square(LooksM + Longs))
 				{
-					const double Gap = Along - Longs - 3, Its = FMath::Max(0.0, FVector::DotProduct(Watcher.Velocity, V.Way));
+					const FCabLaneTrip Trip = V.Trip();
+					FVector HereWay;
+					const FVector Here = Trip.At(Network, V.AlongM, HereWay);
+					const double Slip = FVector::DotProduct(V.Place - Here, HereWay); // Where it is may be ahead of its count
+					for (double On = 0; On < LooksM; On += 4)
+					{
+						FVector ItsWay;
+						const FVector Off = Watcher.Place - Trip.At(Network, V.AlongM + On, ItsWay);
+						const double Past = FVector::DotProduct(Off, ItsWay);
+						if (Past < -1 || Past > 6) { continue; } // More than one step, so that nothing hides between two
+						if (FMath::Abs(FVector::DotProduct(Off, CabLane::Right(ItsWay)) - V.Aside) < Wides + 0.4 && FMath::Abs(Off.Z - ItsWay.Z * Past) < Highs + 0.4) { InWayM = FMath::Max(0.0, On + Past - Slip); break; }
+					}
+				}
+				if (InWayM >= 0)
+				{
+					const double Gap = InWayM - Longs - 3, Its = FMath::Max(0.0, FVector::DotProduct(Watcher.Velocity, V.Way));
 					Want = FMath::Min(Want, FMath::Max(0.0, FMath::Sqrt(2 * BrakeMs2 * FMath::Max(0.0, Gap)) + (Gap > 0 ? Its : 0)));
 				}
 				// About to be hit: where will the two be closest, and is that soon?

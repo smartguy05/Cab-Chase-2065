@@ -124,6 +124,44 @@ double FCabRouteNetwork::NearestRamp(const FVector& Place, double WithinM, FVect
 	return Best;
 }
 
+double FCabRouteNetwork::NearestRampAlong(const FVector& Place, double WithinM, double Travel, double WithinDeg, TFunctionRef<bool(const FCabLaneWay&, const FCabLaneWay&)> Prefers, FCabLaneWay& OutFrom, FCabLaneWay& OutOnto, double& OutShare) const
+{
+	double Best = UE_DOUBLE_BIG_NUMBER;
+	bool bBestPreferred = false;
+	const double Reach = WithinM + 150;
+	for (int32 Its = 0; Its < PointList.Num(); ++Its)
+	{
+		const FCabRoutePoint& Point = PointList[Its];
+		if (FVector::DistSquared(Point.Place, Place) > Reach * Reach) { continue; }
+		for (const int32 a : Point.Lines)
+		{
+			for (const int32 b : Point.Lines)
+			{
+				if (a == b || !LineList[a].bOfficial || !LineList[b].bOfficial || !Open[a] || !Open[b]) { continue; }
+				const FCabLaneWay From{ a, LineList[a].To == Its }, Onto{ b, LineList[b].From == Its };
+				if ((LineList[a].bOneWay && !From.bForwards) || (LineList[b].bOneWay && !Onto.bForwards)) { continue; }
+				const FCabRamp& One = Ramp(From, Onto);
+				if (!One.IsSet()) { continue; }
+				double Share = 0;
+				One.Nearest(Place, Share);
+				if (Share <= 0 || Share >= 1) { continue; } // On one of the lines, not on the ramp
+				FVector Way;
+				const FVector There = One.At(Share, &Way);
+				const double Away = FVector::Dist(Place, There + CabLane::Right(Way) * CabLane::AsideM(LineList[a]));
+				const bool bPreferred = Prefers(From, Onto);
+				if (Away > WithinM || (bBestPreferred && !bPreferred) || (bPreferred == bBestPreferred && Away >= Best)) { continue; }
+				if (FMath::Abs(CabFlight::TurnBetween(Travel, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)))) > WithinDeg) { continue; }
+				Best = Away;
+				bBestPreferred = bPreferred;
+				OutFrom = From;
+				OutOnto = Onto;
+				OutShare = Share;
+			}
+		}
+	}
+	return Best;
+}
+
 void CabLane::Round(FCabRoute& Route, const FCabRouteNetwork& Network, const FCabAirTest& Clear)
 {
 	const FCabPath Old = Route.Path;

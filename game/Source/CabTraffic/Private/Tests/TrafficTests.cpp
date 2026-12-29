@@ -5,6 +5,11 @@
 #include "CabContent.h"
 #include "CabLaneAssist.h"
 #include "CabFreightWay.h"
+#include "CabPawn.h"
+#include "CabTrafficActors.h"
+#include "CabUnits.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
 #include "CabTrafficModel.h"
 
 namespace
@@ -100,6 +105,47 @@ bool FCabTrafficFarTest::RunTest(const FString&)
 	return true;
 }
 
+// flight-feel.md, Crashes: whatever drives into a cab that stands still hits it, and does not go through it.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficRunsIntoTest, "CabChase.CabTraffic.Traffic.CannotDriveThroughAStandingCab", Flags)
+bool FCabTrafficRunsIntoTest::RunTest(const FString&)
+{
+	FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	ACabPawn* Cab = World->SpawnActor<ACabPawn>();
+	if (Cab && !Cab->HasActorBegunPlay()) { Cab->DispatchBeginPlay(); }
+	ACabTraffic* Traffic = World->SpawnActor<ACabTraffic>();
+	FString Problem;
+	if (TestTrue("A cab and traffic", Cab && Cab->Flight() && Traffic && Traffic->Start(Problem)))
+	{
+		const int32 Line = Street.Network.FindLine(TEXT("MID_NH_L005"));
+		const int32 Truck = Traffic->Model()->Tuned().Kinds.IndexOfByPredicate([](const FCabTrafficKind& Kind) { return Kind.Id == TEXT("baler"); });
+		if (TestTrue("There is a garbage truck", Truck != INDEX_NONE))
+		{
+			// Too close to stop, as when a cab drops in front of it
+			const int32 Id = Traffic->Model()->Put(Street.Network, Truck, Line, true, 300);
+			const FVector From = Traffic->Model()->Find(Id)->Place, Way = Traffic->Model()->Find(Id)->Way;
+			const FVector Start = From + Way * 14;
+			Cab->PutAt(Start, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)) + 90);
+			AActor* Flying = Cab;
+			for (int32 i = 0; i < 60 * 3; ++i)
+			{
+				Traffic->Fly(Street.Network, 1.0f / 60);
+				Flying->Tick(1.0f / 60);
+			}
+			const FCabTrafficVehicle* After = Traffic->Model()->Find(Id);
+			TestTrue("The cab felt it", Cab->Crashes() > 0);
+			TestTrue("and was pushed along", FVector::DotProduct(CabUnits::FromUnreal(Cab->GetActorLocation()) - Start, Way) > 0.5);
+			TestTrue("The truck did not go through", After && FVector::DotProduct(CabUnits::FromUnreal(Cab->GetActorLocation()) - After->Place, Way) > 2);
+		}
+	}
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
+	return true;
+}
+
 // It brakes for a cab in the way, sounds its horn when nearly hit, and stops after a hit.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficReactsTest, "CabChase.CabTraffic.Traffic.MindsThePlayer", Flags)
 bool FCabTrafficReactsTest::RunTest(const FString&)
@@ -121,6 +167,35 @@ bool FCabTrafficReactsTest::RunTest(const FString&)
 		const FCabTrafficVehicle* One = Model.Find(Id);
 		if (!TestNotNull("It is still there", One)) { return false; }
 		TestTrue("It stopped behind the cab", FVector::Dist(One->Place, Parked.Place) > 5 && FVector::Dist(One->Place, Parked.Place) < 30 && One->SpeedMs < 1);
+	}
+	{
+		// Parked in the middle of a bend, where it is not straight ahead
+		int32 Bends = 0, Touched = 0;
+		for (int32 a = 0; a < Street.Network.Lines().Num(); ++a)
+		{
+			const FCabRouteLine& Its = Street.Network.Lines()[a];
+			if (!Its.bOfficial || Its.SpeedMs <= 0 || Its.Path.LengthM() < 400) { continue; }
+			FCabTrafficModel Model(Street.Numbers, a);
+			const int32 Id = Model.Put(Street.Network, 0, a, true, Its.Path.LengthM() - 200);
+			const FCabTrafficVehicle First = *Model.Find(Id);
+			const FCabRamp& Ramp = Street.Network.Ramp({ a, true }, { First.Next, First.bNextForwards });
+			if (!Ramp.IsSet() || Ramp.CutM < 30) { continue; }
+			++Bends;
+			FVector There;
+			FCabTrafficWatcher Parked;
+			Parked.Place = First.Trip().At(Street.Network, Its.Path.LengthM(), There);
+			Parked.Ahead = There;
+			Parked.SizeM = FVector(5, 2, 1.7);
+			double Nearest = 1000;
+			for (int32 i = 0; i < 60 * 14; ++i)
+			{
+				Model.Step(Street.Network, { Parked }, 1.0 / 60, Events);
+				if (const FCabTrafficVehicle* One = Model.Find(Id)) { Nearest = FMath::Min(Nearest, FVector::Dist(One->Place, Parked.Place)); }
+			}
+			Touched += Nearest < 5;
+		}
+		UE_LOG(LogTemp, Display, TEXT("%d vehicles came round a bend with a cab parked in it, %d touched it"), Bends, Touched);
+		TestTrue("They stop in time for a cab in a bend", Bends > 50 && Touched == 0);
 	}
 	{
 		FCabTrafficModel Model(Street.Numbers, 4);
