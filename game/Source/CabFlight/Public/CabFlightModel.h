@@ -83,6 +83,7 @@ struct FCabFlightInput
 	double Tilt = 0;       // Below 0 rolls onto the left side, above 0 onto the right, for as long as it is held
 	bool bDrift = false;
 	bool bDark = false;
+	bool bLift = false;       // Going up or down with a trigger or key, not by pointing there. The nose tilts less
 	bool bStraightUp = false; // Climbing with a key. Without accelerating, the cab stops going forward and only rises
 	double MostForwardMs = 0; // Slows to this for a steep dive. 0 for no limit
 	double PullDegS = 0;         // A badly hurt cab turns this much by itself. Right is positive

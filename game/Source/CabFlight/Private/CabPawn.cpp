@@ -392,6 +392,7 @@ FCabFlightInput ACabPawn::ReadInput()
 	In.Steer = Cab->Get("steer").Value.X;
 	In.Climb = Cab->Get("climb").Value.Y;
 	In.bStraightUp = In.Climb > 0;
+	In.bLift = In.Climb != 0;
 	In.Accelerate = Cab->Get("accelerate").Value.X;
 	In.Brake = Cab->Get("brake").Value.X;
 	if (Cab->LastDevice() == ECabDevice::Gamepad && bCanPoint)

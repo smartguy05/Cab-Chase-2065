@@ -15,7 +15,10 @@ namespace
 	constexpr double LeanDeg = 25;
 	constexpr double DriftLean = 1.5;
 	constexpr double BrakeDipDeg = 6;
-	constexpr double PitchPerMs = 0.4;
+	constexpr double NoseUpDeg = 75;
+	constexpr double NoseDownDeg = 85;
+	constexpr double NoseLiftDeg = 35; // With a trigger. All of it looked like a rocket, and the tail left the screen
+	constexpr double NoseFullMs = 6; // Slower than this it rises and sinks more and more level
 	constexpr double SteerEaseS = 0.15;
 	constexpr double PerchStopS = 0.3;
 
@@ -352,7 +355,13 @@ void FCabFlightModel::Looks(const FCabFlightInput& In, double Dt)
 	const bool bLetGo = FMath::Abs(In.Steer) < 0.05;
 	State.Roll = CabFlight::Ease(State.Roll, Lean, Dt, bLetGo ? Tuned.LevelS / 3 : SteerEaseS);
 	const double Dip = (In.Brake > 0 && State.Speed > 1) ? BrakeDipDeg * In.Brake : 0;
-	State.Pitch = CabFlight::Ease(State.Pitch, FMath::Clamp(State.Rise * PitchPerMs, -20.0, 15.0) - Dip, Dt, bLetGo ? Tuned.LevelS / 3 : SteerEaseS);
+	// The nose points where the cab is going. Straight up or down it stays level, like a lift, but a dive is nose first
+	const bool bDives = State.bDropping || (In.MostForwardMs > 0 && State.Rise < 0);
+	double Nose = bDives ? FMath::RadiansToDegrees(FMath::Atan2(State.Rise, FMath::Max(0.0, State.Speed))) : 0;
+	if (!bDives && State.Speed > 0) { Nose = FMath::RadiansToDegrees(FMath::Atan2(State.Rise, State.Speed)) * FMath::Min(1.0, State.Speed / NoseFullMs); }
+	if (In.bLift && !bDives) { Nose = FMath::Clamp(Nose, -NoseLiftDeg, NoseLiftDeg); }
+	if (State.bPerched) { Nose = 0; }
+	State.Pitch = CabFlight::Ease(State.Pitch, FMath::Clamp(Nose - Dip, -NoseDownDeg, NoseUpDeg), Dt, bLetGo ? Tuned.LevelS / 3 : SteerEaseS);
 	if (FMath::Abs(In.Tilt) > 0.5)
 	{
 		// The player tilts it. The longer they hold, the further it goes. Over to the other side it passes level first, if there is room

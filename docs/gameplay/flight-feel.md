@@ -85,6 +85,8 @@ Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86
 
 Each can be set to full, light or off. Full is the default.
 
+**The nose points where the cab is going,** up or down. The developer asked for this on 29 December 2026. With a trigger it tilts up to 35 degrees, because more looked like a rocket. Straight up or straight down on the triggers the cab stays level, like a lift. A hard drop or a steep dive is nose first.
+
 ### Lane assist
 
 First draft, not tested.

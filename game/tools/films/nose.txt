@@ -1,0 +1,22 @@
+# The nose follows the way up and down. Straight up it stays level, and a drop is nose first.
+place -560 -480 1610 60
+hold Gamepad_LeftY 0.8
+hold Gamepad_RightTriggerAxis 1
+wait 1.6
+shot nose_1
+hold Gamepad_RightTriggerAxis 0
+hold Gamepad_LeftTriggerAxis 1
+wait 1.6
+shot nose_2
+hold Gamepad_LeftTriggerAxis 0
+hold Gamepad_LeftY 0
+place -560 -480 1610 60
+hold Gamepad_RightTriggerAxis 1
+wait 1.2
+shot nose_3
+hold Gamepad_RightTriggerAxis 0
+place -560 -480 1650 60
+fly drop=1
+wait 0.9
+shot nose_4
+quit

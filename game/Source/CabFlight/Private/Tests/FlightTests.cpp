@@ -326,4 +326,35 @@ bool FCabFlightCameraTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer: the nose tilts up and down with the cab, except straight up or down, unless that is a dive.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabNoseTest, "CabChase.CabFlight.Model.TheNosePointsWhereItGoes", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FCabNoseTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	FString Why;
+	if (!TestTrue("Numbers", FCabFlightNumbers::Read(*FCabContent::Current(), TEXT("hackney"), N, Why))) { return false; }
+	auto Fly = [&N](double SpeedMs, TFunctionRef<void(FCabFlightInput&)> Ask)
+	{
+		FCabFlightModel Cab(N);
+		Cab.State.Place = FVector(0, 0, 1610);
+		Cab.State.Speed = SpeedMs;
+		FCabFlightInput In;
+		Ask(In);
+		for (double T = 0; T < 1.5; T += N.StepS) { Cab.Moved(Cab.State.Place + Cab.Step(In)); }
+		return Cab.State;
+	};
+	for (const double Climb : { -1.0, 1.0 })
+	{
+		const FCabFlightState S = Fly(25, [Climb](FCabFlightInput& In) { In.Climb = Climb; In.Accelerate = 0.5; });
+		TestEqual("Moving, it points along its way", S.Pitch, FMath::RadiansToDegrees(FMath::Atan2(S.Rise, S.Speed)), 4.0);
+		TestTrue("and that can be seen", S.Pitch * Climb > 10);
+		TestEqual("Straight up or down it stays level", Fly(0, [Climb](FCabFlightInput& In) { In.Climb = Climb; In.bStraightUp = Climb > 0; }).Pitch, 0.0, 1.0);
+	}
+	TestEqual("With a trigger, not too steep", Fly(8, [](FCabFlightInput& In) { In.Climb = 1; In.bLift = true; In.Accelerate = 0.3; }).Pitch, 35.0, 2.0);
+	TestTrue("A hard drop is nose first", Fly(0, [](FCabFlightInput& In) { In.bHardDrop = true; }).Pitch < -70);
+	TestTrue("So is a steep dive", Fly(3, [](FCabFlightInput& In) { In.Climb = -1; In.Accelerate = 1; In.MostForwardMs = 2; }).Pitch < -70);
+	TestEqual("Level flight is level", Fly(25, [](FCabFlightInput& In) { In.Accelerate = 0.5; }).Pitch, 0.0, 1.0);
+	return true;
+}
+
 #endif
