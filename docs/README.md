@@ -76,6 +76,7 @@ The whole spec for Cab Chase 2165, in folders by subject. This page tells you wh
 | [Art, production and Steam](production/art-production-and-steam.md) | Visual style, the engine test, tools and licences |
 | [Milestone 1 asset list](production/milestone-1-assets.md) | Everything to make for Act 1 |
 | [Making vehicles](production/making-vehicles.md) | How to make cabs, traffic and giants |
+| [3D modelling and review](production/modelling-review.md) | How models should look, and how to check and hand them over |
 
 **Not in this folder:** numbers and words that the game reads are in [`content/`](../content/README.md). Tools explain themselves in their own folders, such as the [engine test](../tools/engine_test/README.md).
 

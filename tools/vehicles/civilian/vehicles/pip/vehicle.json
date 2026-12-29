@@ -1,0 +1,19 @@
+{
+  "id": "pip",
+  "name": "Pip",
+  "kind": "traffic",
+  "size_m": [
+    1.96,
+    1.98,
+    3.35
+  ],
+  "model": "pip.glb",
+  "simple_model": "pip_simple.glb",
+  "layers": [
+    "glassline",
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

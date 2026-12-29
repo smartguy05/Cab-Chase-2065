@@ -8,3 +8,9 @@ tools/vehicles/**/*.glb filter=lfs diff=lfs merge=lfs -text
 tools/vehicles/**/*.png filter=lfs diff=lfs merge=lfs -text
 tools/vehicles/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 tools/vehicles/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+tools/middles/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+tools/middles/**/*.png filter=lfs diff=lfs merge=lfs -text
+tools/middles/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+tools/glassline/**/*.jpg filter=lfs diff=lfs merge=lfs -text
+tools/glassline/**/*.png filter=lfs diff=lfs merge=lfs -text
+tools/glassline/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

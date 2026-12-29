@@ -1,0 +1,18 @@
+{
+  "id": "meridian",
+  "name": "Meridian",
+  "kind": "traffic",
+  "size_m": [
+    3.08,
+    3.907,
+    13.93
+  ],
+  "model": "meridian.glb",
+  "simple_model": "meridian_simple.glb",
+  "layers": [
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

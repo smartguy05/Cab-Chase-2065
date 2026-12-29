@@ -1,0 +1,18 @@
+{
+  "id": "skip",
+  "name": "Skip",
+  "kind": "traffic",
+  "size_m": [
+    0.93,
+    1.78,
+    2.95
+  ],
+  "model": "skip.glb",
+  "simple_model": "skip_simple.glb",
+  "layers": [
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

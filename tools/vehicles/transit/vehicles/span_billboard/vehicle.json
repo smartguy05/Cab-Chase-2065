@@ -1,0 +1,18 @@
+{
+  "id": "span_billboard",
+  "name": "Span Billboard",
+  "kind": "traffic",
+  "size_m": [
+    3.45,
+    3.789,
+    13.4
+  ],
+  "model": "span_billboard.glb",
+  "simple_model": "span_billboard_simple.glb",
+  "layers": [
+    "glassline"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

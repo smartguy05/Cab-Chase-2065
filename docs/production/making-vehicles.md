@@ -1,5 +1,7 @@
 # Making vehicles
 
+Use the [modelling and review notes](modelling-review.md) for current direction on geometry, finishes, vehicle families and damage.
+
 How to make a new vehicle: a cab to drive, or traffic to fill the lanes. It is written so that a person or an AI such as Codex can follow it from start to finish.
 
 First draft, not tested. The [Hackney example](../../tools/vehicles/example) follows every rule here.

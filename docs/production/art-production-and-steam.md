@@ -2,6 +2,8 @@
 
 ## Visual style
 
+For 3D assets, follow the [modelling and review notes](modelling-review.md) from the fleet and Last Call reviews.
+
 **Realistic, with a cel-shaded feel.** The world is built with believable proportions, materials and light, then drawn with a graphic edge.
 
 | Realistic | Cel-shaded |

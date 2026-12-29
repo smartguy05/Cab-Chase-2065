@@ -1,0 +1,19 @@
+{
+  "id": "hearth",
+  "name": "Hearth",
+  "kind": "traffic",
+  "size_m": [
+    2.14,
+    1.82,
+    4.89
+  ],
+  "model": "hearth.glb",
+  "simple_model": "hearth_simple.glb",
+  "layers": [
+    "middles",
+    "glassline"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

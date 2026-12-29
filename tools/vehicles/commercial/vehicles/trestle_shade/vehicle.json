@@ -1,0 +1,18 @@
+{
+  "id": "trestle_shade",
+  "name": "Trestle Shade",
+  "kind": "traffic",
+  "size_m": [
+    3.13,
+    3.9,
+    9.19
+  ],
+  "model": "trestle_shade.glb",
+  "simple_model": "trestle_shade_simple.glb",
+  "layers": [
+    "shade"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

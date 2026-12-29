@@ -1,0 +1,18 @@
+{
+  "id": "span_cash",
+  "name": "Span Cash",
+  "kind": "traffic",
+  "size_m": [
+    3.45,
+    3.71,
+    13.4
+  ],
+  "model": "span_cash.glb",
+  "simple_model": "span_cash_simple.glb",
+  "layers": [
+    "glassline"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

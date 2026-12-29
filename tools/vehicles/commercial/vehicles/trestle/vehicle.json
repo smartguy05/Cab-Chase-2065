@@ -1,0 +1,18 @@
+{
+  "id": "trestle",
+  "name": "Trestle",
+  "kind": "traffic",
+  "size_m": [
+    3.13,
+    3.72,
+    9.19
+  ],
+  "model": "trestle.glb",
+  "simple_model": "trestle_simple.glb",
+  "layers": [
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

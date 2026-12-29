@@ -1,0 +1,18 @@
+{
+  "id": "kettle_shade",
+  "name": "Kettle Shade",
+  "kind": "traffic",
+  "size_m": [
+    2.55,
+    3.21,
+    5.5
+  ],
+  "model": "kettle_shade.glb",
+  "simple_model": "kettle_shade_simple.glb",
+  "layers": [
+    "shade"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

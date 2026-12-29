@@ -14,7 +14,9 @@ from finish import finish
 from highline import OUT, build
 
 sys.path.insert(0, str(HERE))
-from service import panel_samples, preview, service_finish
+sys.path.append(str(HERE.parent))
+from service import panel_samples, service_finish
+from workshop_finish import finish_work, yard
 
 unit = OUT.name
 base = unit.split("_")[0]
@@ -86,7 +88,14 @@ def wrench(h):
     b("Door armour", t, (-0.17, 1.083, 0.925), (3.48, 0.143, 0.58), 0.06, True, True)
     b("Flash", t, (-0.17, 1.156, 0.773), (3.42, 0.021, 0.102), 0.008, True)
     for x in (-1.49, 0.11):
-        b("Door joint", g, (x, 1.155, 0.92), (0.022, 0.02, 0.52), 0.004, True)
+        b(
+            "Door joint",
+            g,
+            (x, 1.155, 0.92),
+            (0.022, 0.052 if damaged else 0.02, 0.52),
+            0.004,
+            True,
+        )
         b("Pull", g, (x + 0.19, 1.16, 1.115), (0.21, 0.04, 0.05), 0.01, True)
     for i in range(3):
         shop.bar(
@@ -115,10 +124,20 @@ def wrench(h):
     )
     b("Rear sill", g, (-2.47, 0, 0.52), (0.26, 2.04, 0.2), 0.06, major=True)
     b("Tailgate", t, (-2.46, 0, 0.95), (0.12, 1.27, 0.53), 0.05, major=True)
-    b("Flash", t, (-2.52, 0, 0.79), (0.022, 1.21, 0.105))
+    if not damaged:
+        b("Flash", t, (-2.52, 0, 0.79), (0.022, 1.21, 0.105))
     b("Tail latch", g, (-2.538, 0, 1.05), (0.06, 0.42, 0.08))
     b("Tail housing", g, (-2.435, 0.834, 0.935), (0.213, 0.30, 0.66), 0.06, True, True)
-    b("Brake", h.tail, (-2.536, 0.834, 0.94), (0.064, 0.155, 0.545), 0.028, True, True)
+    for side in (-1, 1):
+        lamp = g if damaged and side < 0 else h.tail
+        b(
+            "Brake",
+            lamp,
+            (-2.536, side * 0.834, 0.94),
+            (0.064, 0.155, 0.545),
+            0.028,
+            major=True,
+        )
     for i in range(3):
         b(
             "Louvre",
@@ -246,7 +265,24 @@ def snake(h):
             major=True,
         )
     b("Tail mask", g, (-2.881, 0, 0.614), (0.13, 1.748, 0.48), 0.05, major=True)
-    b("Tail sweep", h.tail, (-2.95, 0, 0.762), (0.079, 1.676, 0.081), 0.034, major=True)
+    if damaged:
+        b(
+            "Tail sweep",
+            h.tail,
+            (-2.95, 0.31, 0.762),
+            (0.079, 1.056, 0.081),
+            0.034,
+            major=True,
+        )
+    else:
+        b(
+            "Tail sweep",
+            h.tail,
+            (-2.95, 0, 0.762),
+            (0.079, 1.676, 0.081),
+            0.034,
+            major=True,
+        )
     b("Slit", h.head, (2.9, 0.252, 0.518), (0.175, 0.205, 0.09), 0.03, True, True)
     if h.far:
         b("Flash", t, (-1.61, 1.01, 0.62), (1.87, 0.096, 0.187), 0.02, True, True)
@@ -530,6 +566,7 @@ def design(h):
         },
     )
     service_finish(h, base)
+    finish_work(h, damaged)
     if damaged:
         # Crush the starboard bow in a shared field so trim follows the panels.
         length = {"wrench": 5.2, "snake": 6, "drip": 0.8}[base]
@@ -537,7 +574,20 @@ def design(h):
         for obj in bpy.context.scene.objects:
             mesh = obj.data
             for v in mesh.vertices:
-                x, y, _ = v.co
+                x, y, z = v.co
+                # Crumple the opposite rear quarter, carrying all fittings with it.
+                aft = min(1, max(0, -x - 1.19)) * min(1, max(0, 0.19 - y))
+                if base == "wrench":
+                    # Keep the rigid roof and glazing seated above the impact.
+                    aft *= min(1, max(0, (1.61 - z) / 0.45))
+                    v.co.x += 0.41 * aft
+                    v.co.z -= 0.44 * aft * max(0, z - 0.29)
+                    v.co.y += 0.15 * aft
+                elif base == "snake":
+                    fold = max(0, z - 0.93) * aft
+                    v.co.y += 0.79 * fold
+                    v.co.z -= 0.85 * fold + 0.14 * aft * z
+                    v.co.x += 0.21 * aft
                 impact = exp(
                     -(((x / length - 0.47) / 0.145) ** 2)
                     - ((y / width - 0.29) / 0.225) ** 2
@@ -549,6 +599,13 @@ def design(h):
             if colors:
                 for i, loop in enumerate(mesh.loops):
                     x, y, _ = mesh.vertices[loop.vertex_index].co
+                    if base != "drip" and x < -1.24 and y < -0.11:
+                        c = colors.data[i].color
+                        scorch = min(1, (-x - 1.24) * 1.6, (-y - 0.11) * 2.6)
+                        c[:3] = [
+                            v * (1 - scorch) + w * scorch
+                            for v, w in zip(c[:3], (0.045, 0.026, 0.017))
+                        ]
                     if x > length * 0.25 and y > 0:
                         c = colors.data[i].color
                         c[:3] = [v * 0.23 for v in c[:3]]
@@ -561,5 +618,5 @@ build(
     white,
     (0.005, 0.29, 1),
     tall=True,
-    preview=preview,
+    preview=yard,
 )

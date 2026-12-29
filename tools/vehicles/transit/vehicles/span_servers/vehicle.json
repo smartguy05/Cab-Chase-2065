@@ -1,0 +1,18 @@
+{
+  "id": "span_servers",
+  "name": "Span Servers",
+  "kind": "traffic",
+  "size_m": [
+    3.45,
+    3.8,
+    13.4
+  ],
+  "model": "span_servers.glb",
+  "simple_model": "span_servers_simple.glb",
+  "layers": [
+    "glassline"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

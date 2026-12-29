@@ -1,0 +1,18 @@
+{
+  "id": "span_coils",
+  "name": "Span Coils",
+  "kind": "traffic",
+  "size_m": [
+    3.45,
+    3.9,
+    13.4
+  ],
+  "model": "span_coils.glb",
+  "simple_model": "span_coils_simple.glb",
+  "layers": [
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

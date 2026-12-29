@@ -1,5 +1,5 @@
 id,name,kind,group,step,need,count,covers,used_in,brief,tool,licence,status
-guide_test-scene,"First art test: one cab, one tower, one corner",picture,Art guide,2.A,must,3,,Decides the look of everything,"Same scene in day, night and smog light. Uses the Hackney, one Middles tower and one street corner. Nothing else is final until you like this","Blender, GIMP",Own work,to make
+guide_test-scene,"First art test: one cab, one tower, one corner",picture,Art guide,2.A,must,3,,Decides the look of everything,"Same scene in day, night and smog light. Uses the Hackney, one Middles tower and one street corner. Nothing else is final until you like this","Blender, GIMP",Own work,started
 guide_art-guide,Art guide,picture,Art guide,2.A,must,1,,Everything made after it,"One page: outline width, how many bands of light, colours for each layer, how worn things look, and a size budget for each kind of model","Blender, GIMP",Own work,to make
 cab_hackney,The Hackney,model,Cabs,2.A,must,1,cab:hackney,Everywhere. The first cab,"Rounded yellow cab in the style of the 1940s, with a checkered stripe, metal skirt, tall grille and teal thrusters. Dented and patched. 2.4 × 1.9 × 5.2 m",Blender,Own work,started
 cab_wasp,The Wasp,model,Cabs,2.D,must,1,cab:wasp,Bought with Understory reputation,"Narrow single-seater with a passenger pod bolted on behind. 1.5 × 1.6 × 4.4 m, so it fits a slot",Blender,Own work,to make
@@ -31,24 +31,24 @@ police_wrench,Wrench patrol skiff,model,Police,2.D,must,1,police:wrench,From Hea
 police_snake,Snake interceptor,model,Police,2.D,must,1,police:snake,From Heat level 3. Missions 3 and 4,"Long, low and thin. 2.2 × 1.7 × 6 m",Blender,Own work,started
 police_drip,Drip drone,model,Police,2.D,must,1,police:drip,From Heat level 3,"Round, one eye, hangs like a drop. 0.8 × 0.5 × 0.8 m",Blender,Own work,started
 police_damage,Police damage,model,Police,2.D,must,3,,Crashes and rams,One dented version of each,Blender,Own work,started
-police_searchlight,Searchlight and beam,model,Police,2.D,must,1,police:searchlight,"All units, at night and in smog","Lamp that turns, with a beam you can see from far away. 20 degrees wide",Blender,Own work,to make
+police_searchlight,Searchlight and beam,model,Police,2.D,must,1,police:searchlight,"All units, at night and in smog","Lamp that turns, with a beam you can see from far away. 20 degrees wide",Blender,Own work,started
 police_loudhailer,Loudhailer,model,Police,2.D,must,1,,"Mission 4, when Varga speaks",Fitted to one Wrench,Blender,Own work,started
 police_heavy,Stopper and Plunger,model,Police,2.D,can wait,2,police:stopper police:plunger,Heat levels 4 and 5,Wait for milestone 3,Blender,Own work,to make
-street_camera,Street camera,model,Police,2.D,must,1,kind:camera,27 places,Turns to look. A light shows when it has seen you,Blender,Own work,to make
-street_scanner-gate,Scanner gate,model,Police,2.D,must,1,kind:scanner_gate,13 gates in the three layers,"A frame across a lane, with a sheet of light. Calm, warning and alarm looks",Blender,Own work,to make
-traffic_city-car,City car,model,Traffic,2.D,must,1,traffic:1,All three layers,Small and round. The most common thing in the air,Blender,Own work,to make
-traffic_saloon,Family saloon,model,Traffic,2.D,must,1,traffic:2,"Middles, Glassline","Plain, with luggage on the roof sometimes",Blender,Own work,to make
-traffic_limousine,Executive car,model,Traffic,2.D,must,1,traffic:3,Glassline,"Long, dark and polished",Blender,Own work,to make
-traffic_van,Delivery van,model,Traffic,2.D,must,1,traffic:4,All three layers,Swaps names on the side,Blender,Own work,to make
-traffic_bike,Delivery bike,model,Traffic,2.D,must,1,traffic:5,"Middles, Shade",Rider and a big food box,Blender,Own work,to make
-traffic_box-truck,Box truck,model,Traffic,2.D,must,1,traffic:6,"Middles, Shade","Tall sides, shutters at the back",Blender,Own work,to make
-traffic_hauler,Freight hauler,model,Traffic,2.D,must,1,traffic:7 hiding:hauler spawn:hauler_convoy,Hiding underneath. The convoy in mission 2,"Long and flat underneath, with room for a cab. Every load fits this one body",Blender,Own work,to make
-traffic_other-cab,Other cabs,model,Traffic,2.D,must,1,traffic:8,One vehicle in ten in the Middles,Tired rival cabs in several colours. You must be able to blend in with them,Blender,Own work,to make
+street_camera,Street camera,model,Police,2.D,must,1,kind:camera,27 places,Turns to look. A light shows when it has seen you,Blender,Own work,started
+street_scanner-gate,Scanner gate,model,Police,2.D,must,1,kind:scanner_gate,19 gates in four layers,"A frame across a lane, with a sheet of light. Calm, warning and alarm looks",Blender,Own work,started
+traffic_city-car,City car,model,Traffic,2.D,must,1,traffic:1,All three layers,Small and round. The most common thing in the air,Blender,Own work,started
+traffic_saloon,Family saloon,model,Traffic,2.D,must,1,traffic:2,"Middles, Glassline","Plain, with luggage on the roof sometimes",Blender,Own work,started
+traffic_limousine,Executive car,model,Traffic,2.D,must,1,traffic:3,Glassline,"Long, dark and polished",Blender,Own work,started
+traffic_van,Delivery van,model,Traffic,2.D,must,1,traffic:4,All three layers,Swaps names on the side,Blender,Own work,started
+traffic_bike,Delivery bike,model,Traffic,2.D,must,1,traffic:5,"Middles, Shade",Rider and a big food box,Blender,Own work,started
+traffic_box-truck,Box truck,model,Traffic,2.D,must,1,traffic:6,"Middles, Shade","Tall sides, shutters at the back",Blender,Own work,started
+traffic_hauler,Freight hauler,model,Traffic,2.D,must,1,traffic:7 hiding:hauler spawn:hauler_convoy,Hiding underneath. The convoy in mission 2,"Long and flat underneath, with room for a cab. Every load fits this one body",Blender,Own work,started
+traffic_other-cab,Other cabs,model,Traffic,2.D,must,1,traffic:8,One vehicle in ten in the Middles,Tired rival cabs in several colours. You must be able to blend in with them. First drafts: Dart and Porterfield in two finishes each,Blender,Own work,started
 traffic_air-bus,Air bus,model,Traffic,2.D,must,1,traffic:9,"Middles, Glassline",Slow and full of faces. First draft: Loop,Blender,Own work,started
-traffic_tram,Tram,model,Traffic,2.D,must,1,traffic:10,Tramway Cross,Two or three cars on an overhead line. Also used for the broken Line 9,Blender,Own work,to make
+traffic_tram,Tram,model,Traffic,2.D,must,1,traffic:10,Tramway Cross,Two or three cars on an overhead line. Also used for the broken Line 9,Blender,Own work,started
 traffic_rubbish-barge,Rubbish barge,model,Traffic,2.D,must,1,traffic:11,"Shade, near the chutes","Rusty, overfull, dripping. First draft: Baler, a truck with rusted seams and runoff down the packer",Blender,Own work,started
 traffic_delivery-drones,Delivery drones,model,Traffic,2.D,must,1,traffic:12,Glassline,Tiny parcels in a swarm. First draft: Skiff,Blender,Own work,started
-traffic_hauler-loads,Hauler loads,model,Traffic,2.D,must,6,,Six named haulers,"Noodle flour, melons, tram parts, armoured cash box, rolled-up billboard, and Ascendant servers",Blender,Own work,to make
+traffic_hauler-loads,Hauler loads,model,Traffic,2.D,must,6,,Six named haulers,"Noodle flour, melons, tram parts, armoured cash box, rolled-up billboard, and Ascendant servers",Blender,Own work,started
 traffic_sports-cars,Sports cars,model,Traffic,2.D,must,2,,Glassline,"Lancet, a red courier racer, and Vesper, a purple car with tall fins. First drafts in tools/vehicles/highline",Blender,Own work,started
 traffic_civic,Civic vehicles,model,Traffic,2.D,must,3,,"Glassline, Middles and Shade","First drafts: Pulse, an ambulance; Deluge, a fire tanker; Gantry, a repair crane",Blender,Own work,started
 traffic_giants,Giants,model,Traffic,2.D,can wait,5,,Freight ways in all three layers,"Sky freighters 28 to 56 m long, each with a far-away version. First drafts: Quay, a container carrier with an open middle bay; Cistern, a tanker; Apiary, a drone depot; Ballast, a barge; Porter, a cold transport",Blender,Own work,started
@@ -78,9 +78,9 @@ person_street-crowd,People on balconies and platforms,model,People,2.D,must,8,,A
 person_choir,The Brass Choir,model,People,2.D,must,6,,"Mission 4, rehearsal hall","Big people with small instruments, and one trombone",Blender,Own work,to make
 person_hiding-crowds,Hiding crowds,model,People,2.D,must,4,hiding:crowd,Four places in the Shade,"Pump workers, Choir fans, the Paper Tiger queue, ballroom dancers. They scatter if you arrive too fast",Blender,Own work,to make
 person_movement,Movements,model,People,2.D,must,14,,Everyone,"Sit, talk, laugh, scared, asleep, lean in a turn, hail, get in, get out, walk, stand, dance, run away, throw",Blender,Own work,to make
-kit_middles_tower,One Middles tower,model,Building kits,2.A,must,1,,"The first art test, then the kit","Balconies, kitchens and washing. Becomes the pattern for the rest",Blender,Own work,to make
-kit_middles_corner,One street corner,model,Building kits,2.A,must,1,,"The first art test, then the kit","Where two lanes meet, with signs and lamps",Blender,Own work,to make
-kit_middles,Middles kit,model,Building kits,2.D,must,40,layer:middles,Everywhere from floor 350 to 600,"Walls, balconies, shops, kitchens, pipes, washing, awnings, stairs. Reused everywhere. The count is a guess",Blender,Own work,to make
+kit_middles_tower,One Middles tower,model,Building kits,2.A,must,1,,"The first art test, then the kit","Balconies, kitchens and washing. Becomes the pattern for the rest",Blender,Own work,started
+kit_middles_corner,One street corner,model,Building kits,2.A,must,1,,"The first art test, then the kit","Where two lanes meet, with signs and lamps",Blender,Own work,started
+kit_middles,Middles kit,model,Building kits,2.D,must,40,layer:middles,Everywhere from floor 350 to 600,"Walls, balconies, shops, kitchens, pipes, washing, awnings, stairs. Reused everywhere. The count is a guess",Blender,Own work,started
 kit_glassline,Glassline kit,model,Building kits,2.D,must,30,layer:glassline,Floors 600 to 850,"Mirrored glass, steel ribs, white light, clean ledges. The backs of the Gorge boards have homes on them. The count is a guess",Blender,Own work,to make
 kit_shade,Shade kit,model,Building kits,2.D,must,40,layer:shade,Floors 120 to 350,"Wet black walls, pipes of every size, neon, broken signs. The count is a guess",Blender,Own work,to make
 kit_far-towers,Far-away towers,model,Building kits,2.D,must,12,,Anything more than about 800 m away,"Very simple towers with lit windows, for every layer",Blender,Own work,to make
@@ -104,9 +104,9 @@ kit_steam-vent,Steam vent,model,Building kits,2.D,must,2,hiding:steam_vent,Six h
 kit_respray,Respray booth,model,Building kits,2.D,must,1,kind:respray_booth,Nine booths,"One shed and nine signs, from Vic's Panels to Level Best Repairs",Blender,Own work,to make
 kit_passenger-stop,Passenger stop,model,Building kits,2.D,must,3,kind:passenger_stop,33 stops,"Balcony, platform and steps",Blender,Own work,to make
 kit_clutter,Small clutter,model,Building kits,2.D,can wait,20,,Everywhere,"Bins, crates, plants, chairs, vents, bicycles, aerials",Blender,Own work,to make
-landmark_ladle,The Ladle,model,Landmarks,3.5,must,1,place:landmark_middles_01,"Noodle Heights, floor 486","A neon ladle forty metres long, pouring neon soup. Always lit, always flickering on the handle",Blender,Own work,to make
-landmark_last-call-roof-sign,Last Call roof sign,model,Landmarks,3.5,must,1,place:landmark_middles_02,"Noodle Heights, floor 462",Reads LAST ALL. The C fell off years ago and hit somebody,Blender,Own work,to make
-landmark_steam-stacks,The Steam Stacks,model,Landmarks,3.5,must,1,place:landmark_middles_03,"Noodle Heights, floor 500",Twelve kitchen chimneys in a row. Visible from the far side of the layer,Blender,Own work,to make
+landmark_ladle,The Ladle,model,Landmarks,3.5,must,1,place:landmark_middles_01,"Noodle Heights, floor 486","A neon ladle forty metres long, pouring neon soup. Always lit, always flickering on the handle",Blender,Own work,started
+landmark_last-call-roof-sign,Last Call roof sign,model,Landmarks,3.5,must,1,place:landmark_middles_02,"Noodle Heights, floor 462",Reads LAST ALL. The C fell off years ago and hit somebody,Blender,Own work,started
+landmark_steam-stacks,The Steam Stacks,model,Landmarks,3.5,must,1,place:landmark_middles_03,"Noodle Heights, floor 500",Twelve kitchen chimneys in a row. Visible from the far side of the layer,Blender,Own work,started
 landmark_big-scale,The Big Scale,model,Landmarks,3.5,must,1,place:landmark_middles_04,"Tangle Market, floor 500",A market scale the size of a house. It has never balanced,Blender,Own work,to make
 landmark_lantern-net,The Lantern Net,model,Landmarks,3.5,must,1,place:landmark_middles_05,"Tangle Market, floor 515",Four thousand lamps strung under the top floor,Blender,Own work,to make
 landmark_tuna,The Tuna,model,Landmarks,3.5,must,1,place:landmark_middles_06,"Tangle Market, floor 470",A giant painted fish over the seafood stalls. One eye is a camera,Blender,Own work,to make
@@ -131,11 +131,11 @@ landmark_bass-bins,The Bass Bins,model,Landmarks,3.5,must,1,place:landmark_shade
 landmark_kiss,The Kiss,model,Landmarks,3.5,must,1,place:landmark_shade_07,"The Slant, floor 330",The point where the fallen tower touches its neighbour,Blender,Own work,to make
 landmark_sideways-chandelier,The sideways chandelier,model,Landmarks,3.5,must,1,place:landmark_shade_08,"The Slant, floor 228",Still lit. People in the Slant take turns paying for it,Blender,Own work,to make
 landmark_plumb-line,The Plumb Line,model,Landmarks,3.5,must,1,place:landmark_shade_09,"The Slant, floor 250","A weight on a very long wire, hung by residents to show how far the tower has moved this year",Blender,Own work,to make
-place_last-call,Last Call Cabs: garage and office,model,Places,3.5,must,1,place:last_call,"Home. Garage screen, story pictures","Behind a noodle shop. Room to turn a cab round in view, a wall of keys with one empty hook, Nana's desk and window",Blender,Own work,to make
-place_party-terrace,Party terrace,model,Places,3.5,must,1,place:party_terrace,Mission 2,"Lights, trays and rich people, right above the Gorge boards",Blender,Own work,to make
-place_posys-door,Posy's door,model,Places,3.5,must,1,place:posys_door,Her side job,"A small front door behind a very bright board, floor 700",Blender,Own work,to make
-place_middles-bank,Middles Mutual Bank,model,Places,3.5,must,1,place:bank_middles,Mission 3,"Shut, ringing, with the door open",Blender,Own work,to make
-place_tangle-stalls,Tangle Market stalls,model,Places,3.5,must,8,place:tangle_stalls place:tangle_market_gate,Missions 1 and 3,"Eight kinds of stall, hung on cables, plus the north gate. One sells watches",Blender,Own work,to make
+place_last-call,Last Call Cabs: garage and office,model,Places,3.5,must,1,place:last_call,"Home. Garage screen, story pictures","Behind a noodle shop. Room to turn a cab round in view, a wall of keys with one empty hook, Nana's desk and window",Blender,Own work,started
+place_party-terrace,Party terrace,model,Places,3.5,must,1,place:party_terrace,Mission 2,"Lights, trays and rich people, right above the Gorge boards",Blender,Own work,started
+place_posys-door,Posy's door,model,Places,3.5,must,1,place:posys_door,Her side job,"A small front door behind a very bright board, floor 700",Blender,Own work,started
+place_middles-bank,Middles Mutual Bank,model,Places,3.5,must,1,place:bank_middles,Mission 3,"Shut, ringing, with the door open",Blender,Own work,started
+place_tangle-stalls,Tangle Market stalls,model,Places,3.5,must,8,place:tangle_stalls place:tangle_market_gate,Missions 1 and 3,"Eight kinds of stall, hung on cables, plus the north gate. One sells watches",Blender,Own work,started
 place_flats,Front doors of flats,model,Places,3.5,must,3,place:bennys_flat place:marguerites_flat place:shade_shelter,"Missions 1, 2 and 4","Benny's flat, Marguerite's flat, and the sagging shelter that stops creaking",Blender,Own work,to make
 place_tram-platform,Tramway west platform,model,Places,3.5,must,1,place:tram_platform_west,Mission 1,A busy platform with room to hover,Blender,Own work,to make
 place_choir-hall,Brass Choir rehearsal hall,model,Places,3.5,must,1,place:choir_hall,Mission 4,"Loading door, chairs, music stands, one very large machine",Blender,Own work,to make

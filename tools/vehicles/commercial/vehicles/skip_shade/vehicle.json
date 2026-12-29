@@ -1,0 +1,18 @@
+{
+  "id": "skip_shade",
+  "name": "Skip Shade",
+  "kind": "traffic",
+  "size_m": [
+    1.22,
+    1.78,
+    2.95
+  ],
+  "model": "skip_shade.glb",
+  "simple_model": "skip_shade_simple.glb",
+  "layers": [
+    "shade"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

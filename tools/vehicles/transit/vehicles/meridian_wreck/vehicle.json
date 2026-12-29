@@ -1,0 +1,18 @@
+{
+  "id": "meridian_wreck",
+  "name": "Meridian Wreck",
+  "kind": "traffic",
+  "size_m": [
+    3.25,
+    3.907,
+    13.93
+  ],
+  "model": "meridian_wreck.glb",
+  "simple_model": "meridian_wreck_simple.glb",
+  "layers": [
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

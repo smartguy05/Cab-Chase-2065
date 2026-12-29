@@ -1,0 +1,19 @@
+{
+  "id": "hearth_tour",
+  "name": "Hearth Tour",
+  "kind": "traffic",
+  "size_m": [
+    2.14,
+    2.28,
+    4.89
+  ],
+  "model": "hearth_tour.glb",
+  "simple_model": "hearth_tour_simple.glb",
+  "layers": [
+    "middles",
+    "glassline"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}

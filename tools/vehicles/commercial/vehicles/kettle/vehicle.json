@@ -1,0 +1,19 @@
+{
+  "id": "kettle",
+  "name": "Kettle",
+  "kind": "traffic",
+  "size_m": [
+    2.55,
+    3.21,
+    5.5
+  ],
+  "model": "kettle.glb",
+  "simple_model": "kettle_simple.glb",
+  "layers": [
+    "glassline",
+    "middles"
+  ],
+  "made_with": "Blender script written by Codex",
+  "licence": "Original work",
+  "sources": []
+}
