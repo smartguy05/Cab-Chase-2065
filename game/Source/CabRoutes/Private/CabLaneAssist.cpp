@@ -328,6 +328,14 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 {
 	const double Dt = Flight.StepS;
 	WaitS = FMath::Max(0.0, WaitS - Dt);
+	// Nothing flies so far in one step, so the cab was put somewhere else. It may join the lane there at once
+	constexpr double JumpM = 20;
+	if (FVector::Dist(Cab.Place, WasAt) > JumpM)
+	{
+		LetGo();
+		WaitS = 0;
+	}
+	WasAt = Cab.Place;
 	if (Setting == ECabAssist::Off || Input.bBoost || Cab.bBoosting || Input.bDrift || Input.bDark || Input.bHardDrop)
 	{
 		LetGo();

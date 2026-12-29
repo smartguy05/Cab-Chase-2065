@@ -199,6 +199,17 @@ bool FCabLaneAssistTest::RunTest(const FString&)
 	Fly(1, 0);
 	TestFalse("It does not grab again at once", Assist.IsHolding());
 
+	// Put somewhere else while it holds, as after an explosion
+	Cab.State.Place = Middle + CabLane::Right(Way) * 3;
+	Cab.State.Nose = Cab.State.Travel = Heading;
+	Fly(3, 0);
+	TestTrue("It joined again", Assist.IsHolding());
+	const int32 Other = Map.Network.FindLine(TEXT("MID_TC_L001"));
+	Cab.State.Place = CabLane::Spot(Map.Network.Lines()[Other], true, 200, &Way);
+	Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+	Fly(0.2, 0);
+	TestEqual("It holds the lane that is there", Assist.HeldLine(), Other);
+
 	Assist.Setting = ECabAssist::Off;
 	Cab.State.Place = Middle + CabLane::Right(Way) * 3;
 	Cab.State.Nose = Cab.State.Travel = Heading;

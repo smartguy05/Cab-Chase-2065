@@ -113,6 +113,7 @@ void ACabWatchers::Build(const FCabRouteNetwork& Network, const TArray<FCabWatch
 				Solid->RegisterComponent();
 			}
 			GateBodies.Add(Made);
+			UE_LOG(LogCabWatchers, Verbose, TEXT("Gate %d on %s at %s, along %s"), i, *Line.Id, *Made.Place.ToString(), *Made.Way.ToString());
 		}
 	}
 	UE_LOG(LogCabWatchers, Display, TEXT("%d cameras and %d gate frames stand in the streets"), CameraBodies.Num(), GateBodies.Num());

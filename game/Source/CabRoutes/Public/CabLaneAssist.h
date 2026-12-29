@@ -68,6 +68,7 @@ private:
 	double HeldS = 0;
 	double PushedS = 0;
 	double WaitS = 0;
+	FVector WasAt = FVector::ZeroVector; // In the last step
 	FCabLaneWay Chosen;     // The exit that the player pushed towards. It goes before the one of the GPS
 	double AnsweredSide = 0; // The side of that push, until it is let go: -1 for left, 1 for right
 	FVector2D Shift = FVector2D::ZeroVector; // Inside the lane, for the mouse. Right and up, from -1 to 1

@@ -223,7 +223,7 @@ What they cost is in [what raises ID](gameplay-systems.md#what-raises-id-0-to-10
 - **A street camera** looks to and fro with a blue eye. While it sees a cab the eye is red and follows it. It is three times its real size, or nobody would notice it from a flying cab, and hangs on a bar from the nearest building.
 - **A scanner gate** is a frame with a sheet of light across the whole road. It is green, turns amber when a cab is within 120 m and on its way through, and red for 3 seconds after it has read one. The signs above change too, so colour is not the only one.
 - **You can go round a gate,** above, below or beside its frame. The frame is solid. That is leaving the lane, with the usual Heat if somebody sees it.
-- **A gate stands at least 100 m from the end of its road,** because cabs cut the corner of a junction. If the two ways of the road are at different heights there, each has its own frame.
+- **A gate always stands on its road.** On a spiral ramp that is halfway up. If the two ways of a road are at different heights there, each has its own frame.
 
 The numbers are `senses.camera.look` and `senses.gate_look` in `content/tuning.json`.
 

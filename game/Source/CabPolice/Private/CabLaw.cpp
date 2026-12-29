@@ -21,7 +21,6 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabPolice, Log, All);
 
 namespace
 {
-	constexpr double GateFromEndM = 100;
 	FQuat Facing(const FVector& Way) { return FRotationMatrix::MakeFromXZ(FVector(Way.X, -Way.Y, Way.Z), FVector::UpVector).ToQuat(); }
 	FVector ToData(const FVector& Unreal) { return FVector(Unreal.X, -Unreal.Y, Unreal.Z); }
 }
@@ -256,14 +255,10 @@ bool UCabLaw::Open(FString& OutProblem)
 		{
 			FCabWatchPlace Gate{ Place, 0, City->Network().FindLine(One->Text(TEXT("line"))) };
 			if (Gate.Line == INDEX_NONE) { UE_LOG(LogCabPolice, Warning, TEXT("The gate %s is on no line"), *One->Id); continue; }
-			// Not in the curves at the ends of a road, where cabs would pass beside it
+			// On the road itself. The map gives a gate of a spiral as the middle of the spiral
 			const FCabPath& Path = City->Network().Lines()[Gate.Line].Path;
 			Path.Nearest(Place, Gate.AlongM);
-			if (Gate.AlongM < GateFromEndM || Gate.AlongM > Path.LengthM() - GateFromEndM)
-			{
-				Gate.AlongM = FMath::Clamp(Gate.AlongM, GateFromEndM, FMath::Max(GateFromEndM, Path.LengthM() - GateFromEndM));
-				Gate.Place = Path.At(Gate.AlongM);
-			}
+			Gate.Place = Path.At(Gate.AlongM);
 			GateList.Add(Gate);
 		}
 	}

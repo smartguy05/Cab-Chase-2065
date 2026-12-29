@@ -319,15 +319,17 @@ bool UCabWanted::Watch(double Seconds)
 		Was = Side == 0 ? 0.01 : Side;
 		FVector Aside = Place - One.Place - Way * Side;
 		// The gate reaches as high and as low as its two ways are there
-		Aside.Z -= Line.RiseM(Line.bOneWay || FVector::DotProduct(Aside, CabLane::Right(Way)) >= 0, One.AlongM);
+		const double Rise = Line.RiseM(Line.bOneWay || FVector::DotProduct(Aside, CabLane::Right(Way)) >= 0, One.AlongM);
+		Aside.Z -= Rise;
 		if (!bThrough || Aside.Size() > Line.WidthM / 2) { continue; }
 		// A truck between the cab and the emitter on the right blocks it
-		if (Police->Clear(One.Place + CabLane::Right(Way) * Line.WidthM / 2, Place))
+		if (Police->Clear(One.Place + CabLane::Right(Way) * Line.WidthM / 2 + FVector(0, 0, Rise), Place))
 		{
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
 			Police->GateScanned(i);
 			Hunted->AddId(Senses.GateId);
 		}
+		else { UE_LOG(LogCabWanted, Log, TEXT("Something was between the cab and the gate")); }
 	}
 	return bCamera;
 }

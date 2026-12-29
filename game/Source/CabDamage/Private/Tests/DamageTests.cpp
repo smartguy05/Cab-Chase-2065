@@ -24,9 +24,9 @@ bool FCabDamageBandsTest::RunTest(const FString&)
 {
 	const FCabDamageNumbers N = NumbersOf(*this, TEXT("hackney"));
 	TestEqual("29 km/h costs nothing", N.Percent(29), 0.0);
-	TestEqual("30 km/h", N.Percent(30), 3.0, 0.001);
-	TestEqual("Half way through a band", N.Percent(55), 5.5, 0.001);
-	TestEqual("80 km/h", N.Percent(80), 8.0, 0.001);
+	TestEqual("30 km/h", N.Percent(30), 0.0, 0.001);
+	TestEqual("Half way through a band", N.Percent(55), 1.5, 0.001);
+	TestEqual("80 km/h", N.Percent(80), 3.0, 0.001);
 	TestEqual("150 km/h", N.Percent(150), 20.0, 0.001);
 	TestEqual("250 km/h", N.Percent(250), 40.0, 0.001);
 	TestEqual("and never more", N.Percent(500), 40.0, 0.001);

@@ -161,14 +161,14 @@
    {
     "below_kmh": 80,
     "percent": [
-     3,
-     8
+     0,
+     3
     ]
    },
    {
     "below_kmh": 150,
     "percent": [
-     8,
+     3,
      20
     ]
    },

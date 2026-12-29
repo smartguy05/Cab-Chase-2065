@@ -1,0 +1,20 @@
+# The two scanner gates on the spiral ramps.
+wait 4
+run set_cab hackney
+hold Gamepad_LeftY 0
+place 1051 1092 1224 -111
+wait 0.4
+shot spiral_1
+hold Gamepad_LeftY 0.6
+wait 4
+shot spiral_2
+hold Gamepad_LeftY 0
+place -1105 -1048 1294 -168
+wait 2
+place -1105 -1048 1294 -168
+wait 0.4
+shot spiral_3
+hold Gamepad_LeftY 0.6
+wait 4
+shot spiral_4
+quit

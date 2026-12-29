@@ -99,6 +99,7 @@ First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.jso
 - **Staying in:** let go of the stick and the cab holds the lane by itself, through bends, climbs and dips. No small corrections are needed.
 - **Moving about inside it:** a light push shifts you to one side, to look past traffic. Let go and you drift back to the middle.
 - **Leaving:** push the stick more than halfway for 0.4 seconds, in any direction. On a keyboard, hold the key that long. The lock lets go with a second click and does not grab you again for 2 seconds. Boosting, drifting or going dark also lets go at once.
+- **When the cab is put somewhere else,** as after an explosion, it forgets the lane and takes the one that is there.
 - **With the mouse,** it joins in the same way once the cab flies about where you point. Small moves shift you up to 2 m inside the lane, and you drift back when the mouse rests. Pointing more than 15 degrees away from the way the cab faces leaves at once, and the cab goes where you point.
 - **"Holding the lane"** is shown above the small map while it steers, until the lights and the click exist.
 - **Junctions:** it follows your GPS route if you have one, and otherwise goes straight on. The developer asked for the GPS to go first, on 29 December 2026: it also joins a lane of the route before any other, and a light push does not change the way.
@@ -164,9 +165,11 @@ Alleys must show the next turn at least 1.5 seconds ahead at 100 km/h, which is 
 | Impact speed, straight into the surface | Damage before Toughness |
 |---|---|
 | Under 30 km/h | None. A scrape costs 1% a second |
-| 30–80 | 3–8% |
-| 80–150 | 8–20% |
+| 30–80 | 0–3% |
+| 80–150 | 3–20% |
 | Over 150 | 20–40%, the most a single crash can do |
+
+**Slow crashes hurt little.** The developer asked for that on 29 December 2026. It was 3 to 8% below 80 km/h, so a few careless bumps cost as much as one real crash.
 
 **Vehicles hurt less than walls.** The developer wants to crash into cars on purpose, and to knock them into buildings. Traffic and police do 40% of the damage in this table, because they give way. Giants and freight locks count as walls. What happens to the other one is in [knocking vehicles about](traffic-police-and-gps.md#knocking-vehicles-about).
 
