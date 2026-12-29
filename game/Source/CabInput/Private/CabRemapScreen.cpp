@@ -1,5 +1,6 @@
 #include "CabRemapScreen.h"
 
+#include "CabMenuKeys.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/SlateRenderer.h"
 #include "Styling/CoreStyle.h"
@@ -12,22 +13,6 @@
 
 namespace
 {
-	enum class EMenuKey : uint8 { None, Up, Down, Left, Right, Accept, Back };
-
-	// The menu's own keys. A layout never changes them
-	EMenuKey MenuKey(const FKey& Key)
-	{
-		static const TMap<FKey, EMenuKey> Keys = {
-			{ EKeys::Up, EMenuKey::Up }, { EKeys::Gamepad_DPad_Up, EMenuKey::Up }, { EKeys::Gamepad_LeftStick_Up, EMenuKey::Up },
-			{ EKeys::Down, EMenuKey::Down }, { EKeys::Gamepad_DPad_Down, EMenuKey::Down }, { EKeys::Gamepad_LeftStick_Down, EMenuKey::Down },
-			{ EKeys::Left, EMenuKey::Left }, { EKeys::Gamepad_DPad_Left, EMenuKey::Left }, { EKeys::Gamepad_LeftStick_Left, EMenuKey::Left },
-			{ EKeys::Right, EMenuKey::Right }, { EKeys::Gamepad_DPad_Right, EMenuKey::Right }, { EKeys::Gamepad_LeftStick_Right, EMenuKey::Right },
-			{ EKeys::Enter, EMenuKey::Accept }, { EKeys::Gamepad_FaceButton_Bottom, EMenuKey::Accept },
-			{ EKeys::Escape, EMenuKey::Back }, { EKeys::Gamepad_FaceButton_Right, EMenuKey::Back },
-		};
-		return Keys.FindRef(Key);
-	}
-
 	FString WithName(const FCabControls& Controls, const TCHAR* Row, const FString& Name)
 	{
 		return Controls.Word(Row).Replace(TEXT("{name}"), *Name, ESearchCase::CaseSensitive);
@@ -115,19 +100,19 @@ void FCabRemapScreen::Down(FKey Key, bool bRepeat)
 		if (!bRepeat) { Hear(Key); }
 		return;
 	}
-	const EMenuKey Menu = MenuKey(Key);
-	const bool bAlong = Menu == EMenuKey::Left || Menu == EMenuKey::Right;
-	const int32 Way = Menu == EMenuKey::Up || Menu == EMenuKey::Left ? -1 : 1;
-	if (Menu == EMenuKey::None || (bRepeat && (Menu == EMenuKey::Accept || Menu == EMenuKey::Back))) { return; }
+	const ECabMenuKey Menu = CabMenuKey(Key);
+	const bool bAlong = Menu == ECabMenuKey::Left || Menu == ECabMenuKey::Right;
+	const int32 Way = Menu == ECabMenuKey::Up || Menu == ECabMenuKey::Left ? -1 : 1;
+	if (Menu == ECabMenuKey::None || (bRepeat && (Menu == ECabMenuKey::Accept || Menu == ECabMenuKey::Back))) { return; }
 
 	if (Now != EState::List)
 	{
-		if (Menu == EMenuKey::Accept) { Click(Focused); }
-		else if (Menu == EMenuKey::Back) { Go(EState::List); }
+		if (Menu == ECabMenuKey::Accept) { Click(Focused); }
+		else if (Menu == ECabMenuKey::Back) { Go(EState::List); }
 		else { Focused = FMath::Clamp(Focused + Way, 0, Choices().Num() - 1); }
 	}
-	else if (Menu == EMenuKey::Accept) { Click(Focused); }
-	else if (Menu == EMenuKey::Back) { bClose = true; }
+	else if (Menu == ECabMenuKey::Accept) { Click(Focused); }
+	else if (Menu == ECabMenuKey::Back) { bClose = true; }
 	else if (bAlong) { Step(Focused, Way, bRepeat); }
 	else
 	{

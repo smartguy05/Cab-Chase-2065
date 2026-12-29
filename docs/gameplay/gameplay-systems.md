@@ -24,7 +24,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 | GPS on or off | D-pad up | G |
 | Roof light: on duty or free flight | Hold D-pad up | T |
 | Horn | Press left stick | H |
-| Look behind | Press right stick | R |
+| Look behind | Hold right stick in | Hold R |
 | City map, with the job board on its second tab | View | M |
 | Pause | Menu | Esc |
 

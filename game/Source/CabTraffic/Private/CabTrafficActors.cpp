@@ -1,6 +1,7 @@
 #include "CabTrafficActors.h"
 
 #include "CabContent.h"
+#include "CabHorn.h"
 #include "CabLaneAssist.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
@@ -63,6 +64,7 @@ bool ACabTraffic::Start(FString& OutProblem)
 	{
 		UBoxComponent* Box = NewObject<UBoxComponent>(this, *FString::Printf(TEXT("Solid_%d"), i));
 		Box->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
+		Box->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore); // Or a car behind the cab would push the camera into it
 		Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Box->SetCanEverAffectNavigation(false);
 		Box->SetupAttachment(RootComponent);
@@ -84,7 +86,7 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 		const FCabFlightModel* Flight = It->Flight();
 		if (!Flight) { continue; }
 		const double Nose = FMath::DegreesToRadians(Flight->State.Nose);
-		Watchers.Add({ Flight->State.Place, Flight->State.Velocity(), FVector(FMath::Cos(Nose), FMath::Sin(Nose), 0), Flight->Numbers().SizeM, true, false });
+		Watchers.Add({ Flight->State.Place, Flight->State.Velocity(), FVector(FMath::Cos(Nose), FMath::Sin(Nose), 0), Flight->Numbers().SizeM, true, false, It->IsHonking() });
 		Cabs.Add(*It);
 	}
 	for (const TFunction<void(TArray<FCabTrafficWatcher>&)>& More : Others) { More(Watchers); }
@@ -93,6 +95,8 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 	for (const FCabTrafficEvent& One : Events)
 	{
 		if (One.Kind == FCabTrafficEvent::EKind::NearMiss && Cabs.IsValidIndex(One.Watcher)) { Cabs[One.Watcher]->NearMiss(); }
+		const FCabTrafficVehicle* Whose = One.Kind == FCabTrafficEvent::EKind::Horn ? Vehicles->Find(One.Vehicle) : nullptr;
+		if (Whose) { CabHorn::Blast(this, CabUnits::ToUnreal(Whose->Place), Vehicles->Tuned().Kinds[Whose->Kind].SizeM.X); }
 	}
 	Show();
 }

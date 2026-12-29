@@ -6,7 +6,9 @@
 #include "CabInputGame.generated.h"
 
 class FCabContent;
+class FCabPauseMenu;
 class FCabRemapScreen;
+class SCabPauseScreen;
 class SCabRemapScreen;
 class UInputAction;
 class UInputMappingContext;
@@ -54,6 +56,15 @@ public:
 	// What started and ended in this frame.
 	const TArray<FCabInputEvent>& CabEvents() const { return Events; }
 
+	// Stops the game for everybody in it, and shows this player's pause screen.
+	void OpenPauseScreen();
+	void ClosePauseScreen();
+	FCabPauseMenu* PauseMenu() const { return Pausing.Get(); }
+	// Does what was chosen on the pause screen, if anything was.
+	void PauseChosen();
+	// A screen has this player's keys.
+	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid(); }
+
 	void OpenRemapScreen();
 	void CloseRemapScreen();
 	// The rules of the open screen, or null.
@@ -74,10 +85,15 @@ private:
 	TArray<FCabInputEvent> Events;
 	TSharedPtr<FCabRemapScreen> Rules;
 	TSharedPtr<SCabRemapScreen> Drawn;
+	TSharedPtr<FCabPauseMenu> Pausing;
+	TSharedPtr<SCabPauseScreen> PauseDrawn;
+	bool bBackToPause = false; // Remap controls was opened from there
 
 	UCabInputHost* Host() const;
 	int32 PlayerIndex() const;
 	void UseChoices();
+	void ShowScreen(const TSharedRef<SWidget>& Screen);
+	void HideScreen(const TSharedPtr<SWidget>& Screen);
 	bool HasTheMouse() const;
 
 	UFUNCTION()

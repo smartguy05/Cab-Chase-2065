@@ -7,6 +7,7 @@ struct FCabGuideNumbers
 	double OffRouteM = 0;
 	double OffRouteS = 0;
 	double NoRoadM = 0;
+	double NoRoadS = 0; // Crossing a hidden way is not being on it
 	TArray<double> SpeakBeforeS; // The first time, then the last
 	int32 QuietAfter = 0;        // Turning off this often in a row silences the voice until you settle
 	double SettledS = 0;
@@ -70,6 +71,7 @@ private:
 	double Along = 0;
 	double AwayS = 0;
 	double OnS = 0;
+	double LostS = 0;
 	int32 InARow = 0;
 	int32 Found = 0;
 	int32 NetworkVersion = -1;

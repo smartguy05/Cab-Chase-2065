@@ -149,4 +149,42 @@ bool FCabTrafficReactsTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer: honking at cars should have some effect.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficHonkTest, "CabChase.CabTraffic.Traffic.MakesRoomForTheHorn", Flags)
+bool FCabTrafficHonkTest::RunTest(const FString&)
+{
+	FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	Street.Numbers.Fill = 0;
+	Street.Numbers.HonkAnswers = 1;
+	const int32 Line = Street.Network.FindLine(TEXT("MID_NH_L005"));
+	for (const bool bHonks : { false, true })
+	{
+		FCabTrafficModel Model(Street.Numbers, 5);
+		const int32 Same = Model.Put(Street.Network, 0, Line, true, 240), Behind = Model.Put(Street.Network, 0, Line, true, 150), Far = Model.Put(Street.Network, 0, Line, true, 400);
+		const FVector Way = Model.Find(Same)->Way;
+		FCabTrafficWatcher Me;
+		Me.Place = Model.Find(Same)->Place - Way * 30;
+		Me.Ahead = Way;
+		Me.Velocity = Model.Find(Same)->Velocity();
+		TArray<FCabTrafficEvent> Events;
+		double Before = Model.Find(Same)->SpeedMs, Aside = 0, Fastest = 0;
+		for (int32 i = 0; i < 60 * 8; ++i)
+		{
+			Me.bHonks = bHonks && i < 20;
+			Model.Step(Street.Network, { Me }, 1.0 / 60, Events);
+			Me.Place += Me.Velocity / 60;
+			if (i > 120) { continue; }
+			Aside = FMath::Max(Aside, FMath::Abs(Model.Find(Same)->Aside));
+			Fastest = FMath::Max(Fastest, Model.Find(Same)->SpeedMs);
+			TestTrue("Whoever is behind or far away takes no notice", FMath::Abs(Model.Find(Behind)->Aside) < 0.1 && FMath::Abs(Model.Find(Far)->Aside) < 0.1);
+		}
+		TestEqual("It makes room only for the horn", Aside > 2, bHonks);
+		TestEqual("and hurries", Fastest > Before * 1.1, bHonks);
+		TestEqual("It answers once", Events.Num(), bHonks ? 1 : 0);
+		TestTrue("and then goes back to its lane", FMath::Abs(Model.Find(Same)->Aside) < 0.3);
+	}
+	return true;
+}
+
 #endif

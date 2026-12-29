@@ -120,6 +120,8 @@ bool FCabGuideTest::RunTest(const FString&)
 	const FCabRouteLine* Hidden = Map.Network.Lines().FindByPredicate([&](const FCabRouteLine& One) { return !One.bOfficial && Map.Network.LayerAt(One.Path.At(One.Path.LengthM() / 2).Z) != TEXT("sump") && Map.Network.NearestOfficial(One.Path.At(One.Path.LengthM() / 2)).AwayM > 40; });
 	if (!TestNotNull("A way that is not on the map", Hidden)) { return false; }
 	Guide.Update(Map.Network, Hidden->Path.At(Hidden->Path.LengthM() / 2), 0, 30, 0.1, Lines);
+	TestTrue("Crossing one is nothing", Guide.State() == ECabGuideState::OnRoute);
+	for (int32 i = 0; i < 10; ++i) { Guide.Update(Map.Network, Hidden->Path.At(Hidden->Path.LengthM() / 2), 0, 30, 0.1, Lines); }
 	TestTrue("On a way the GPS does not know", Guide.State() == ECabGuideState::NoRoadData && Has(Lines, "no_road_data"));
 	Lines.Reset();
 	Guide.Update(Map.Network, FVector(0, 0, 60 * CabUnits::FloorM), 0, 30, 0.1, Lines);

@@ -18,6 +18,6 @@ radio,Change station,Tap,D-pad left or right,Press,Z or X
 gps,GPS on or off,Tap,D-pad up,Press,G
 roof_light,Roof light,Hold,D-pad up,Press,T
 horn,Horn,Press,Left stick,Press,H
-look_behind,Look behind,Press,Right stick,Hold,R
+look_behind,Look behind,Hold,Right stick,Hold,R
 city_map,City map and jobs,Press,View,Press,M
 pause,Pause,Press,Menu,Press,Esc

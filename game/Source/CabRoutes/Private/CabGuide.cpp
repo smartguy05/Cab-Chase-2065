@@ -15,6 +15,7 @@ bool FCabGuideNumbers::Read(const FCabContent& Content, FCabGuideNumbers& Out, F
 	T.OffRouteM = G(TEXT("off_route_m"));
 	T.OffRouteS = G(TEXT("off_route_s"));
 	T.NoRoadM = G(TEXT("no_road_m"));
+	T.NoRoadS = G(TEXT("no_road_s"));
 	T.QuietAfter = FMath::RoundToInt(G(TEXT("quiet_after")));
 	T.SettledS = G(TEXT("settled_s"));
 	T.ArrivingM = G(TEXT("arriving_m"));
@@ -43,7 +44,7 @@ void FCabGuide::Stop()
 	Name.Reset();
 	Now = ECabGuideState::Off;
 	Way = FCabRoute();
-	Along = AwayS = OnS = 0;
+	Along = AwayS = OnS = LostS = 0;
 	InARow = Found = 0;
 	bArriving = bArrived = false;
 }
@@ -90,7 +91,9 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 	// The way itself may lead between buildings, where a lane is far away
 	double OnWayM = 0;
 	const bool bOnWay = Now == ECabGuideState::OnRoute && Way.IsSet() && Way.Path.Nearest(Place, OnWayM, Along - 50, Along + 150) <= Numbers.OffRouteM;
-	if ((bInside || Road.AwayM > Numbers.NoRoadM) && !bNear && !bOnWay)
+	const bool bLost = (bInside || Road.AwayM > Numbers.NoRoadM) && !bNear && !bOnWay;
+	LostS = bLost ? LostS + Seconds : 0;
+	if (bLost && (LostS >= Numbers.NoRoadS || Now != ECabGuideState::OnRoute))
 	{
 		Now = ECabGuideState::NoRoadData;
 		if (Before != Now && Before != ECabGuideState::Off) { Lines.Add({ "no_road_data" }); }

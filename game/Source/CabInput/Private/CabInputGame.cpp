@@ -2,6 +2,7 @@
 
 #include "CabContent.h"
 #include "CabInputMapping.h"
+#include "CabPauseScreen.h"
 #include "CabRemapScreen.h"
 #include "Dom/JsonObject.h"
 #include "Engine/GameInstance.h"
@@ -12,6 +13,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Framework/Application/SlateUser.h"
 #include "InputAction.h"
+#include "Kismet/KismetSystemLibrary.h"
 #include "InputMappingContext.h"
 #include "Misc/App.h"
 #include "Serialization/JsonSerializer.h"
@@ -112,6 +114,11 @@ void ACabPlayerController::DeviceChanged(EInputDeviceConnectionState State, FPla
 	Input->ReleaseAll();
 	FlushPressedKeys();
 	Before.Reset();
+	if (Pausing)
+	{
+		Pausing->ReleaseAll();
+		PauseChosen();
+	}
 	if (!Rules) { return; }
 	Rules->ReleaseAll();
 	if (Rules->WantsToClose()) { CloseRemapScreen(); } // It only waited for the last key to be let go
@@ -140,7 +147,7 @@ void ACabPlayerController::PostProcessInput(const float DeltaTime, const bool bG
 	if (!Input || !Enhanced) { return; }
 	for (const TPair<FKey, UInputAction*>& Pair : Keys)
 	{
-		const float Value = Rules ? 0.f : Enhanced->GetActionValue(Pair.Value).Get<float>();
+		const float Value = IsInScreen() ? 0.f : Enhanced->GetActionValue(Pair.Value).Get<float>();
 		float& Old = Before.FindOrAdd(Pair.Key);
 		// Mouse movement is new in every frame. For the rest, only a change is news
 		if (Value != Old || Pair.Key == EKeys::MouseX || Pair.Key == EKeys::MouseY) { Input->Raw(Pair.Key, Value); }
@@ -149,15 +156,15 @@ void ACabPlayerController::PostProcessInput(const float DeltaTime, const bool bG
 	Input->Tick(FApp::GetDeltaTime()); // Real time, because a tap is as long in a slowed or paused game
 	Events = Input->TakeEvents();
 
-	if (Rules)
+	if (IsInScreen())
 	{
 		// The keys must reach the open screen, whatever took the focus, or nobody could close it
 		const TSharedPtr<FSlateUser> User = GetLocalPlayer() ? GetLocalPlayer()->GetSlateUser() : nullptr;
-		if (User && Drawn && !User->IsWidgetInFocusPath(Drawn)) { User->SetFocus(Drawn.ToSharedRef()); }
+		const TSharedPtr<SWidget> Front = Drawn ? StaticCastSharedPtr<SWidget>(Drawn) : StaticCastSharedPtr<SWidget>(PauseDrawn);
+		if (User && Front && !User->IsWidgetInFocusPath(Front)) { User->SetFocus(Front.ToSharedRef()); }
 		return;
 	}
-	// Until there is a pause screen, pause opens the only screen there is
-	if (Events.ContainsByPredicate([](const FCabInputEvent& Event) { return Event.bStarted && Event.Action == "pause"; })) { OpenRemapScreen(); }
+	if (Events.ContainsByPredicate([](const FCabInputEvent& Event) { return Event.bStarted && Event.Action == "pause"; })) { OpenPauseScreen(); }
 }
 
 bool ACabPlayerController::HasTheMouse() const
@@ -166,10 +173,94 @@ bool ACabPlayerController::HasTheMouse() const
 	return User && User->GetUserIndex() == (int32)FSlateApplication::CursorUserIndex;
 }
 
+void ACabPlayerController::ShowScreen(const TSharedRef<SWidget>& Screen)
+{
+	GetLocalPlayer()->ViewportClient->AddViewportWidgetForPlayer(GetLocalPlayer(), Screen, 100);
+	if (HasTheMouse())
+	{
+		// Only for whoever has the mouse, because this changes the whole window
+		SetInputMode(FInputModeGameAndUI().SetWidgetToFocus(Screen).SetHideCursorDuringCapture(false));
+		SetShowMouseCursor(true);
+	}
+}
+
+void ACabPlayerController::HideScreen(const TSharedPtr<SWidget>& Screen)
+{
+	ULocalPlayer* Local = GetLocalPlayer();
+	if (Screen && Local && Local->ViewportClient)
+	{
+		Local->ViewportClient->RemoveViewportWidgetForPlayer(Local, Screen.ToSharedRef());
+		if (HasTheMouse())
+		{
+			SetInputMode(FInputModeGameOnly());
+			SetShowMouseCursor(false);
+		}
+		else if (const TSharedPtr<FSlateUser> User = Local->GetSlateUser())
+		{
+			FSlateApplication::Get().SetUserFocusToGameViewport(User->GetUserIndex());
+		}
+	}
+	FlushPressedKeys();
+}
+
+void ACabPlayerController::OpenPauseScreen()
+{
+	UCabInputHost* Shared = Host();
+	if (IsInScreen() || !Shared || !Input) { return; }
+	const FCabControls& Controls = Shared->Controls();
+	TSet<FKey> Mine;
+	for (const ECabDevice Device : { ECabDevice::Gamepad, ECabDevice::Keyboard }) { Mine.Add(Shared->Choices().Player(PlayerIndex()).For(Device).Buttons.FindRef({ "pause" }).Key); }
+	Pausing = MakeShared<FCabPauseMenu>(MoveTemp(Mine));
+	Input->ReleaseAll(true);
+	FlushPressedKeys();
+	Before.Reset();
+	// Goes on only when everybody who paused is done
+	SetPause(true, FCanUnpause::CreateWeakLambda(this, [this] { return !IsInScreen(); }));
+
+	if (!GetLocalPlayer()->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
+	PauseDrawn = SNew(SCabPauseScreen, Pausing.ToSharedRef()).Title(Controls.Word(TEXT("pause.title")))
+		.Words({ Controls.Word(TEXT("pause.resume")), Controls.Word(TEXT("set.remap")), Controls.Word(TEXT("title.quit")) })
+		.OnChosen(FSimpleDelegate::CreateUObject(this, &ACabPlayerController::PauseChosen));
+	ShowScreen(PauseDrawn.ToSharedRef());
+}
+
+void ACabPlayerController::ClosePauseScreen()
+{
+	if (!Pausing) { return; }
+	// First, because losing the focus calls back
+	const TSharedPtr<SCabPauseScreen> Old = MoveTemp(PauseDrawn);
+	const TSharedPtr<FCabPauseMenu> OldMenu = MoveTemp(Pausing);
+	HideScreen(Old);
+	SetPause(false);
+}
+
+void ACabPlayerController::PauseChosen()
+{
+	const TOptional<ECabPauseRow> Chosen = Pausing ? Pausing->Choice() : TOptional<ECabPauseRow>();
+	if (!Chosen) { return; }
+	if (*Chosen == ECabPauseRow::Quit)
+	{
+		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
+		return;
+	}
+	if (*Chosen == ECabPauseRow::Controls)
+	{
+		// The game stays paused behind it, and pause comes back afterwards
+		const TSharedPtr<SCabPauseScreen> Old = MoveTemp(PauseDrawn);
+		const TSharedPtr<FCabPauseMenu> OldMenu = MoveTemp(Pausing);
+		HideScreen(Old);
+		OpenRemapScreen();
+		bBackToPause = Rules.IsValid();
+		if (!Rules) { SetPause(false); }
+		return;
+	}
+	ClosePauseScreen();
+}
+
 void ACabPlayerController::OpenRemapScreen()
 {
 	UCabInputHost* Shared = Host();
-	if (Rules || !Shared || !Input) { return; }
+	if (IsInScreen() || !Shared || !Input) { return; }
 	Rules = MakeShared<FCabRemapScreen>(Shared->Controls(), Shared->Choices(), PlayerIndex(), Input->LastDevice());
 	Rules->OnChanged = [this]
 	{
@@ -184,13 +275,7 @@ void ACabPlayerController::OpenRemapScreen()
 	UGameViewportClient* View = GetLocalPlayer()->ViewportClient;
 	if (!View || !FSlateApplication::IsInitialized()) { return; }
 	Drawn = SNew(SCabRemapScreen, Rules.ToSharedRef()).OnClose(FSimpleDelegate::CreateUObject(this, &ACabPlayerController::CloseRemapScreen));
-	View->AddViewportWidgetForPlayer(GetLocalPlayer(), Drawn.ToSharedRef(), 100);
-	if (HasTheMouse())
-	{
-		// Only for whoever has the mouse, because this changes the whole window
-		SetInputMode(FInputModeGameAndUI().SetWidgetToFocus(Drawn).SetHideCursorDuringCapture(false));
-		SetShowMouseCursor(true);
-	}
+	ShowScreen(Drawn.ToSharedRef());
 }
 
 void ACabPlayerController::CloseRemapScreen()
@@ -199,26 +284,19 @@ void ACabPlayerController::CloseRemapScreen()
 	// First, because losing the focus makes the screen ask to be closed again
 	const TSharedPtr<SCabRemapScreen> Old = MoveTemp(Drawn);
 	const TSharedPtr<FCabRemapScreen> OldRules = MoveTemp(Rules);
-	ULocalPlayer* Local = GetLocalPlayer();
-	if (Old && Local && Local->ViewportClient)
+	HideScreen(Old);
+	if (bBackToPause)
 	{
-		Local->ViewportClient->RemoveViewportWidgetForPlayer(Local, Old.ToSharedRef());
-		if (HasTheMouse())
-		{
-			SetInputMode(FInputModeGameOnly());
-			SetShowMouseCursor(false);
-		}
-		else if (const TSharedPtr<FSlateUser> User = Local->GetSlateUser())
-		{
-			FSlateApplication::Get().SetUserFocusToGameViewport(User->GetUserIndex());
-		}
+		bBackToPause = false;
+		OpenPauseScreen();
 	}
-	FlushPressedKeys();
 }
 
 void ACabPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
 	if (UGameInstance* Game = GetGameInstance()) { Game->OnInputDeviceConnectionChange.RemoveAll(this); }
+	bBackToPause = false;
 	CloseRemapScreen();
+	ClosePauseScreen();
 	Super::EndPlay(Reason);
 }

@@ -156,7 +156,7 @@ Impact speed counts only the part of your speed going *into* the wall, so a glan
 - Widens with speed: a 75 degree view normally, 90 with boost.
 - Tilts towards where you are going when you climb or dive. In a climb it also moves under the cab, so the whole cab stays on the screen. It does the same, a little, when the cab is on its side.
 - In a hard drop it pulls back to 17 metres and looks down past the cab.
-- Pulls in close in alleys, and never passes through walls.
+- Pulls in close in alleys, and never passes through walls. Traffic and police do not count as walls: they used to push it right up to the cab in a chase.
 - **Comfort options:** fixed view width, no shake, less tilt, and a steady dot in the centre of the screen.
 
 ## Passengers and cargo

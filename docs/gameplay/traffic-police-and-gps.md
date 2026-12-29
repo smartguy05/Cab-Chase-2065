@@ -40,8 +40,18 @@ In split screen, each player gets half.
 - Swerves and sounds its horn if you are within 1.5 seconds of hitting it.
 - After being hit, it wobbles, stops with hazard lights on, and is removed once out of sight.
 - Pulls aside for sirens.
+- **Minds your horn.** See [below](#your-horn).
 - Appears and disappears only out of view or beyond 800 m.
 - One vehicle in ten in the Middles is another cab, and one in twenty elsewhere above the Sump.
+
+### Your horn
+
+First draft. The developer asked for an effect on 29 December 2026.
+
+- **Whoever is within 70 m ahead of you makes room,** to the side they are already on, for 2.5 seconds or as long as you hold it. Those going your way also speed up by a quarter. Oncoming ones slow down.
+- **About one in three honks back.**
+- **Giants and police ignore it,** and it costs no Heat. Whether it should give you away while you hide is not decided.
+- **The sound is a stand-in,** two plain notes made by the game, until the horns are recorded in step 2.E.
 
 ## Giants
 
@@ -224,7 +234,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **Lane assist with the mouse** first held only a cab that was already in its lane, and any move of the mouse let go. The developer hardly noticed it, so it now works as in [lane assist](flight-feel.md#lane-assist). Not tested yet.
 - **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 7 in 10 are dead.
 
-Not built yet: streams of lights beyond 800 m, delivery drones, horns and every other sound, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
+Not built yet: streams of lights beyond 800 m, delivery drones, every sound except the horns, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
 
 ## Filled in while building step 2.5
 

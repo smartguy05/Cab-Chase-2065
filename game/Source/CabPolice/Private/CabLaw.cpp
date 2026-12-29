@@ -44,6 +44,7 @@ ACabPoliceUnits::FBody ACabPoliceUnits::Build(const FCabPoliceUnit& Unit, const 
 	UBoxComponent* Box = NewObject<UBoxComponent>(this, *Name);
 	Box->SetBoxExtent(Size / 2, false);
 	Box->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
+	Box->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore); // Or a car behind the cab would push the camera into it
 	Box->SetCanEverAffectNavigation(false);
 	Box->SetupAttachment(RootComponent);
 	Box->RegisterComponent();

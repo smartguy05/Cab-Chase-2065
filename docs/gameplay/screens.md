@@ -53,7 +53,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Case file** | Line 9 Records, to read or hear |
 | **Bulletins** | Important radio news to replay |
 | **Progress** | Rank, achievements, hidden sets, reputation |
-| **Pause** | Resume, map, restart, settings, leave |
+| **Pause** | Resume, map, restart, settings, leave. For now: carry on, change buttons (Remap controls) and quit. The whole game stops, for every player in it, until everybody who paused is done |
 | **Settings** | Controls, picture, sound, language and subtitles, comfort, GPS, difficulty |
 | **Remap controls** | List of actions, press to change, warning on clashes, reset, separate layouts for each device |
 | **Stills** | Story pictures with subtitles. Pause, skip |
@@ -69,7 +69,7 @@ First draft, not tested. The rules for buttons are in [changing the buttons](gam
 - If the button is taken, the screen names what uses it and offers to swap. If a swap is not possible, it says so.
 - Reset asks first, and only changes the device being shown.
 - Every change is saved and works at once. In split screen each player opens their own, in their own half.
-- **Until there is a pause screen, the pause button opens this screen.** The game does not stop behind it yet.
+- **It opens from the pause screen,** and goes back there.
 
 ## Starting a new game
 

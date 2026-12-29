@@ -32,6 +32,13 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	double CrushDeep = 0;
 	double CrushFullMs = 0;
 	double SpringBackS = 0;
+	double HonkReachM = 0;   // How far ahead the player's horn is minded
+	double HonkBesideM = 0;
+	double HonkForS = 0;
+	double HonkAsideM = 0;
+	double HonkHurry = 1;    // Those ahead going the same way speed up by this
+	double HonkSlow = 1;     // and the others slow down
+	double HonkAnswers = 0;  // The share who sound theirs too
 	double StoppedS = 0;     // How long a hit vehicle waits before it may be cleared away
 	TArray<FCabTrafficKind> Kinds;
 	TMap<FString, TArray<TPair<int32, double>>> Mix; // For each layer, kinds and how common each is
@@ -65,6 +72,9 @@ struct FCabTrafficVehicle
 	double StateS = 0;
 	double HornS = 0;
 	double NearMissS = 0;
+	double HonkedS = 0;   // Still minding somebody's horn for this long
+	double HonkSide = 0;  // Where it makes room, right above 0
+	double HonkPace = 1;
 	FVector Thrown = FVector::ZeroVector; // After a hit, in metres a second
 	FVector Dent = FVector::ForwardVector; // Towards what hit it
 	double DentDeep = 0;  // Shown only. How much it crumples at most
@@ -82,6 +92,7 @@ struct FCabTrafficWatcher
 	FVector SizeM = FVector(5, 2, 2);
 	bool bPlayer = true; // Traffic exists around players only
 	bool bSiren = false; // Pulled aside for
+	bool bHonks = false;
 };
 
 struct FCabTrafficEvent

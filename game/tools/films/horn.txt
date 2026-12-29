@@ -1,0 +1,21 @@
+# The horn clears the way, the hint in a chase, looking behind, and the pause screen.
+hold Gamepad_LeftY 0.5
+wait 4
+shot horn_1
+down Gamepad_LeftThumbstick
+wait 1.5
+shot horn_2
+up Gamepad_LeftThumbstick
+press Gamepad_Special_Left
+wait 4
+shot horn_3
+down Gamepad_RightThumbstick
+hold Gamepad_LeftY 0.8
+wait 1.5
+shot horn_4
+up Gamepad_RightThumbstick
+wait 0.5
+press Gamepad_Special_Right
+wait 0.6
+shot horn_5
+quit

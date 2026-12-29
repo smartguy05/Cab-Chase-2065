@@ -653,6 +653,15 @@
    "share": 0.3,
    "fade_per_s": 1.8,
    "keeps": 0.4
+  },
+  "honk": {
+   "reach_m": 70,
+   "beside_m": 14,
+   "for_s": 2.5,
+   "aside_m": 3,
+   "hurry": 1.25,
+   "slow": 0.6,
+   "answers": 0.35
   }
  },
  "gps": {
@@ -674,7 +683,8 @@
   "join_within_m": 150,
   "off_lane_kmh": 50,
   "straight_within_m": 200,
-  "clear_m": 5
+  "clear_m": 5,
+  "no_road_s": 1
  },
  "mood": {
   "start": 70,

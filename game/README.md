@@ -58,10 +58,10 @@ How the cab flies is in `Source/CabFlight/`: `FCabFlightModel` is the rules, wit
 
 ### Try the buttons
 
-1. Plug in the gamepad and start the game. Click on the window, then press Menu on the gamepad or Esc on the keyboard. **Remap controls** opens.
+1. Plug in the gamepad and start the game. Click on the window, then press Menu on the gamepad or Esc on the keyboard. The game stops. Choose **Change buttons**.
 2. The first row chooses the gamepad or the keyboard. Move with the D-pad or the arrow keys, and choose with A or Enter.
 3. Choose an action, then press its new button. If something else uses it, the game offers to swap.
-4. Close the screen with B or Esc. **Buttons now,** in the [debug menu](#debug-menu), lists the button of every action. Only pause does something you can see until flying works, in step 2.2. The automatic tests press all the others.
+4. Close the screen with B or Esc, and choose **Carry on**. **Buttons now,** in the [debug menu](#debug-menu), lists the button of every action. Only pause does something you can see until flying works, in step 2.2. The automatic tests press all the others.
 5. Open the screen again, hold B, and unplug the gamepad. The screen should close.
 6. Close the game and start it again. Your buttons should still be there. **Each `package.sh` makes the folder new,** so they may be lost then.
 
@@ -136,7 +136,7 @@ Two samples are in `Source/CabContent/Private/Tests/Data/Packs`: one that works 
 
 ## Buttons
 
-The rules are in [changing the buttons](../docs/gameplay/gameplay-systems.md#changing-the-buttons). Pause opens the Remap controls screen, until there is a pause screen.
+The rules are in [changing the buttons](../docs/gameplay/gameplay-systems.md#changing-the-buttons). **Change buttons** on the pause screen opens it.
 
 Every local player has an `ACabPlayerController`, in `Source/CabInput/Public/CabInputGame.h`. Never ask for "the" player: use the controller of the cab in question.
 
@@ -190,11 +190,11 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 | Line | Does |
 |---|---|
 | `wait 1.5` | Waits that many seconds |
-| `fly accelerate=1 steer=-0.5` | Flies like this until the next `fly`. Also `tilt`, `climb`, `brake`, `boost`, `drop`, `drift` and `dark` |
+| `fly accelerate=1 steer=-0.5` | Flies like this until the next `fly`. Also `tilt`, `honk`, `climb`, `brake`, `boost`, `drop`, `drift` and `dark` |
 | `place X Y Z HEADING` | Puts the cab there, stopped. Metres |
 | `run hurt_cab left 30` | Any command of the menu, with its values |
 | `hold Gamepad_RightX 0.5` | Holds a stick or trigger of the player's own gamepad there, until the next `hold` of it |
-| `press Gamepad_Special_Left` | Presses a button of the player's own gamepad once |
+| `press Gamepad_Special_Left` | Presses a button of the player's own gamepad once. `down` and `up` do one half of it |
 | `police snake 12 3 150 hit` | Puts a police unit 12 m ahead and 3 m to the right, turned by 150 degrees, after a hard hit. The last two can be left out |
 | `shot NAME` | Keeps a picture |
 | `quit` | Closes the game |

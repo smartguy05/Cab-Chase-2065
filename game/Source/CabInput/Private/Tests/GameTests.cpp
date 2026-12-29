@@ -1,5 +1,6 @@
 #include "InputTestTools.h"
 #include "CabInputGame.h"
+#include "CabPauseScreen.h"
 #include "CabRemapScreen.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
@@ -81,7 +82,21 @@ bool FCabInputGameTest::RunTest(const FString&)
 
 		Key(1, EKeys::Gamepad_Special_Right, true);
 		Key(1, EKeys::Gamepad_Special_Right, false);
-		TestTrue(TEXT("Pause opens the screen for that player only"), Players[1]->RemapScreen() && !Players[0]->RemapScreen());
+		TestTrue(TEXT("Pause opens its screen for that player only"), Players[1]->PauseMenu() && !Players[0]->PauseMenu());
+		TestTrue(TEXT("and stops the game for everybody"), World->IsPaused());
+		auto Tap = [&](FKey Which)
+		{
+			Players[1]->PauseMenu()->Down(Which);
+			if (Which == EKeys::Gamepad_FaceButton_Bottom) { TestFalse(TEXT("Nothing happens until the button is up"), Players[1]->PauseMenu()->Choice().IsSet()); }
+			Players[1]->PauseMenu()->Up(Which);
+			Players[1]->PauseChosen();
+		};
+		Tap(EKeys::Gamepad_Special_Right);
+		TestTrue(TEXT("The same button goes on"), !Players[1]->PauseMenu() && !World->IsPaused());
+		Players[1]->OpenPauseScreen();
+		Tap(EKeys::Gamepad_DPad_Down);
+		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		TestTrue(TEXT("Remap controls opens from there, and the game stays stopped"), Players[1]->RemapScreen() && World->IsPaused());
 		if (Players[1]->RemapScreen())
 		{
 			const int32 Row = Players[1]->RemapScreen()->Rows().IndexOfByPredicate([](const FCabRemapRow& One) { return One.Kind == ECabRemapRow::Button && One.Slot.Action == "boost"; });
@@ -91,6 +106,9 @@ bool FCabInputGameTest::RunTest(const FString&)
 			TestFalse(TEXT("Nothing flies the cab while the screen is open"), Boosts(1));
 			Key(1, EKeys::Gamepad_LeftShoulder, false);
 			Players[1]->CloseRemapScreen();
+			TestTrue(TEXT("Back to pause"), Players[1]->PauseMenu() && World->IsPaused());
+			Players[1]->ClosePauseScreen();
+			TestFalse(TEXT("and on"), World->IsPaused());
 			Frame();
 			Key(1, EKeys::Gamepad_LeftShoulder, true);
 			Key(0, EKeys::Gamepad_LeftShoulder, true);

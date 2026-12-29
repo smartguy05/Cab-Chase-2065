@@ -518,6 +518,7 @@ void UCabDebugHost::RunScript(double Seconds)
 				const double Much = FCString::Atod(*Value);
 				if (Name == TEXT("steer")) { In.Steer = Much; }
 				else if (Name == TEXT("tilt")) { In.Tilt = Much; }
+				else if (Name == TEXT("honk")) { In.bHonk = Much > 0; }
 				else if (Name == TEXT("climb")) { In.Climb = Much; }
 				else if (Name == TEXT("accelerate")) { In.Accelerate = Much; }
 				else if (Name == TEXT("brake")) { In.Brake = Much; }
@@ -537,12 +538,12 @@ void UCabDebugHost::RunScript(double Seconds)
 			if (!Key.IsValid() || !Key.IsGamepadKey() || !Key.IsAnalog()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: a gamepad has no stick or trigger called %s"), *Words[1]); }
 			else { Held.Add(Key, FCString::Atof(*Words[2])); }
 		}
-		else if (Words[0] == TEXT("press") && Words.Num() == 2)
+		else if ((Words[0] == TEXT("press") || Words[0] == TEXT("down") || Words[0] == TEXT("up")) && Words.Num() == 2)
 		{
-			// A button of the player's own gamepad, down and up again
+			// A button of the player's own gamepad: down and up again, or only one of them
 			const FKey Key(*Words[1]);
 			if (!View || !Key.IsValid() || !Key.IsGamepadKey()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: a gamepad has no button called %s"), *Words[1]); }
-			else { for (const EInputEvent Event : { IE_Pressed, IE_Released }) { View->InputKey(FInputKeyEventArgs(View->Viewport, Pad, Key, Event, Event == IE_Pressed ? 1.f : 0.f, false, 0)); } }
+			else { for (const EInputEvent Event : { IE_Pressed, IE_Released }) { if (Words[0] == (Event == IE_Pressed ? TEXT("up") : TEXT("down"))) { continue; } View->InputKey(FInputKeyEventArgs(View->Viewport, Pad, Key, Event, Event == IE_Pressed ? 1.f : 0.f, false, 0)); } }
 		}
 		else if (Words[0] == TEXT("police") && Words.Num() >= 4)
 		{
@@ -576,10 +577,10 @@ bool UCabDebugHost::EveryFrame(float)
 	LastFrame = Now;
 	for (TPair<int32, FMine>& One : Menus)
 	{
-		// The Remap controls screen takes that player's keys before they get here, and their releases with them
+		// A screen takes that player's keys before they get here, and their releases with them
 		const ULocalPlayer* Local = FindPlayer(One.Key);
 		const ACabPlayerController* Controller = Local ? Cast<ACabPlayerController>(Local->PlayerController) : nullptr;
-		if (Controller && Controller->RemapScreen()) { One.Value.Menu->LetGo(); }
+		if (Controller && Controller->IsInScreen()) { One.Value.Menu->LetGo(); }
 		if (Local && !One.Value.Hint) { ShowHint(*FindPlayer(One.Key), One.Value); }
 	}
 	return true;
@@ -607,12 +608,21 @@ void UCabDebugHost::ShowHint(ULocalPlayer& Local, FMine& Mine)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(24.f)
 		[
 			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ShadowOffset(FVector2D(1, 1)).ColorAndOpacity(FLinearColor::White)
-			.Text_Lambda([Who]
+			.Text_Lambda([Who, bLooked = MakeShared<bool>(false)]
 			{
-				// Only while nobody is after this player
 				const APlayerController* Player = Who.IsValid() ? Who->PlayerController : nullptr;
 				const UCabWanted* Wanted = Player ? UCabWanted::Of(Player->GetPawn()) : nullptr;
-				if (!Wanted || !Wanted->Heat() || Wanted->Heat()->IsHunted()) { return FText::GetEmpty(); }
+				if (!Wanted || !Wanted->Heat()) { return FText::GetEmpty(); }
+				if (Wanted->Heat()->IsHunted())
+				{
+					// Until they have done it once. The developer did not know that they could
+					const ACabPlayerController* Mine = Cast<ACabPlayerController>(Player);
+					UCabInputHost* Host = Mine && Mine->Cab() && Mine->GetGameInstance() ? Mine->GetGameInstance()->GetSubsystem<UCabInputHost>() : nullptr;
+					if (!Host || !Host->IsReady()) { return FText::GetEmpty(); }
+					*bLooked |= Mine->Cab()->Get("look_behind").bActive;
+					const FCabItem* Prompt = *bLooked ? nullptr : FCabContent::Current()->Find(TEXT("prompts/prompts"), TEXT("look_behind"));
+					return Prompt ? FText::FromString(CabPrompt::Fill(Prompt->Text(TEXT("text")), Host->Controls(), Host->Choices().Player(Who->GetIndexInGameInstance()), Mine->Cab()->LastDevice())) : FText::GetEmpty();
+				}
 				return FText::FromString(FCabContent::Current()->Text(TEXT("debug.chase_hint")).Get(FString()));
 			})
 		];

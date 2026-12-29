@@ -42,6 +42,13 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	T.HornAgainS = G(TEXT("traffic.horn_again_s"));
 	T.NearMissAgainS = G(TEXT("traffic.near_miss_again_s"));
 	T.StoppedS = G(TEXT("traffic.stopped_s"));
+	T.HonkReachM = G(TEXT("traffic.honk.reach_m"));
+	T.HonkBesideM = G(TEXT("traffic.honk.beside_m"));
+	T.HonkForS = G(TEXT("traffic.honk.for_s"));
+	T.HonkAsideM = G(TEXT("traffic.honk.aside_m"));
+	T.HonkHurry = G(TEXT("traffic.honk.hurry"));
+	T.HonkSlow = G(TEXT("traffic.honk.slow"));
+	T.HonkAnswers = G(TEXT("traffic.honk.answers"));
 	T.HitShare = G(TEXT("traffic.hit.share"));
 	T.HitFadePerS = G(TEXT("traffic.hit.fade_per_s"));
 	T.HitKeeps = G(TEXT("traffic.hit.keeps"));
@@ -309,14 +316,37 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		}
 
 		const FCabRouteLine& Line = Network.Lines()[V.Line];
-		double Want = Line.SpeedMs * V.Pace;
+		V.HonkedS = FMath::Max(0.0, V.HonkedS - Seconds);
+		for (int32 w = 0; V.bNear && w < Watchers.Num(); ++w)
+		{
+			// The player's horn: whoever is ahead makes room, to the side that they are already on
+			const FCabTrafficWatcher& Watcher = Watchers[w];
+			if (!Watcher.bHonks) { continue; }
+			const FVector From = V.Place - Watcher.Place;
+			const double AheadM = FVector::DotProduct(From, Watcher.Ahead);
+			const FVector Off = From - Watcher.Ahead * AheadM;
+			if (AheadM < 0 || AheadM > Numbers.HonkReachM || Off.Size() > Numbers.HonkBesideM) { continue; }
+			if (V.HonkedS <= 0)
+			{
+				const double Side = FVector::DotProduct(Off, CabLane::Right(V.Way));
+				V.HonkSide = Side < -0.5 ? -1 : 1;
+				V.HonkPace = FVector::DotProduct(V.Way, Watcher.Ahead) > 0.3 ? Numbers.HonkHurry : Numbers.HonkSlow;
+				if (V.HornS <= 0 && Random.FRand() < Numbers.HonkAnswers)
+				{
+					V.HornS = Numbers.HornAgainS;
+					Events.Add({ FCabTrafficEvent::EKind::Horn, V.Id, w });
+				}
+			}
+			V.HonkedS = Numbers.HonkForS;
+		}
+		double Want = Line.SpeedMs * V.Pace * (V.HonkedS > 0 ? V.HonkPace : 1);
 		// Two seconds behind whoever is ahead, and never into it
 		if (Room[i] < UE_DOUBLE_BIG_NUMBER)
 		{
 			const double Gap = Room[i] - 3;
 			Want = FMath::Min(Want, FMath::Max(0.0, FMath::Min(Gap / Numbers.GapS, FMath::Sqrt(2 * BrakeMs2 * FMath::Max(0.0, Gap)) + AheadMs[i])));
 		}
-		double AsideWant = 0;
+		double AsideWant = V.HonkedS > 0 ? V.HonkSide * Numbers.HonkAsideM : 0;
 		if (V.bNear)
 		{
 			for (int32 w = 0; w < Watchers.Num(); ++w)

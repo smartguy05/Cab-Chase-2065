@@ -184,6 +184,7 @@ void ACabPawn::BeginPlay()
 	NearMissGivesS = FCabContent::Current()->Tuning(TEXT("flight.boost.near_miss_gives_s")).Get(0);
 	bCanPoint = FCabPointNumbers::Read(*FCabContent::Current(), PointNumbers, Problem);
 	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly by pointing: %s"), *Problem); }
+	Horn.Fit(RootComponent);
 	if (!UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
 }
 
@@ -404,6 +405,7 @@ FCabFlightInput ACabPawn::ReadInput()
 	}
 	In.bHardDrop = Cab->Get("hard_drop").bActive;
 	In.bDrift = Cab->Get("drift").bActive;
+	In.bHonk = Cab->Get("horn").bActive;
 	In.Tilt = Cab->Get("tilt").Value.X;
 	In.bDark = Cab->Get("go_dark").bActive;
 	for (const FCabInputEvent& Event : Player->CabEvents())
@@ -446,6 +448,8 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (!Model) { return; }
 	FCabFlightInput In = ReadInput();
 	ReadPointer(DeltaSeconds);
+	bHonks = In.bHonk && !Hurt->IsWrecked();
+	Horn.Hold(bHonks);
 	if (Hurt->IsWrecked())
 	{
 		bPointing = bBoostWaiting = false;
@@ -642,7 +646,8 @@ void ACabPawn::Show(float DeltaSeconds)
 	}
 
 	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraNumbers, LookAt, bBehind, bPointing ? &Pointer : nullptr);
-	if (!bAimed || bBehind) { Aimed = Want; bAimed = true; }
+	// There and back at once, or it would swing through the cab
+	if (!bAimed || bBehind || bWasBehind) { Aimed = Want; bAimed = true; }
 	else
 	{
 		const double F = CameraNumbers.FollowS;
@@ -652,6 +657,8 @@ void ACabPawn::Show(float DeltaSeconds)
 		Aimed.Roll = CabFlight::Ease(Aimed.Roll, Want.Roll, DeltaSeconds, F);
 		Aimed.ViewDeg = CabFlight::Ease(Aimed.ViewDeg, Want.ViewDeg, DeltaSeconds, F * 3);
 	}
+
+	bWasBehind = bBehind;
 
 	// Never through a wall: the camera stops where a small ball from the cab would
 	const FVector Cab3 = GetActorLocation();
@@ -670,7 +677,7 @@ TOptional<FVector> ACabPawn::PointsAt() const
 {
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
 	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
-	if (!bPointing || !Model || !Cab || Player->RemapScreen() || Cab->Get("look_behind").bActive) { return {}; }
+	if (!bPointing || !Model || !Cab || Player->IsInScreen() || Cab->Get("look_behind").bActive) { return {}; }
 	// In a hard drop only the heading counts, so the mark stays at the height of the view
 	const double Up = FMath::DegreesToRadians(Model->State.bDropping || Model->State.bCatching ? Aimed.Pitch : Pointer.Pitch);
 	const FVector Way = Dir(Pointer.Heading) * FMath::Cos(Up) + FVector(0, 0, FMath::Sin(Up));

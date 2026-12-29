@@ -3,6 +3,7 @@
 #include "CabDamageModel.h"
 #include "CabPointing.h"
 #include "GameFramework/Pawn.h"
+#include "CabHorn.h"
 #include "CabPawn.generated.h"
 
 class UBoxComponent;
@@ -100,6 +101,7 @@ public:
 	// Flies by itself like this until it is cleared, for recordings and pictures.
 	TOptional<FCabFlightInput> Script;
 	int32 Crashes() const { return CrashCount; }
+	bool IsHonking() const { return bHonks; }
 	void ResetCrashes() { CrashCount = 0; }
 	// Moves the cab without flying there, as the debug menu does. Metres.
 	void PutAt(const FVector& Metres, double Heading);
@@ -143,6 +145,8 @@ private:
 	bool bHasModel = false;
 	bool bBraking = false;
 	bool bDark = false;
+	bool bHonks = false;
+	FCabHeldHorn Horn;
 	double ShownHealth = -1;
 	double SinceHurtS = 1e6;
 	double WreckedForS = 0;
@@ -154,6 +158,7 @@ private:
 	FCabCameraNumbers CameraNumbers;
 	FCabCameraAim Aimed;
 	bool bAimed = false;
+	bool bWasBehind = false;
 	double Carry = 0;
 	int32 CrashCount = 0;
 	int32 NearMissCount = 0;
