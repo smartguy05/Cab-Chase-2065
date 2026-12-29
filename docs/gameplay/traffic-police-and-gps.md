@@ -269,7 +269,7 @@ Directs the units, one decision every second:
 
 First drafts, not tested by playing. The numbers are under `traffic` and `gps` in `content/tuning.json`.
 
-- **The GPS leads to where the job goes next,** and shows nothing without a job. D-pad up or G switches it off and on, and it keeps the destination. Stops ahead of you come first.
+- **The GPS leads to where the job goes next,** and shows nothing without a job. D-pad up or G switches it off and on, and it keeps the destination.
 - **You start in a lane,** facing along it, because the first thing the developer saw was a blank tower with the route behind it.
 - **The first version felt as if it led nowhere.** The developer said so on 29 December 2026. Lanes are about 1 km long and half the stops are over 100 m from one, so the route ran straight through towers at both ends, and went blank near most stops. Its first lane was the nearest one, even behind you. All three are changed, and each new destination is named on the screen.
 - **Between buildings** another way is no mistake: the GPS finds it without a word, and it does not count as a wrong turn.

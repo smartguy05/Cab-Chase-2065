@@ -242,7 +242,7 @@ First drafts, not tested by playing. The numbers are under `damage` in `content/
 - **One crash** is every hit within half a second of the first, and costs as much as the hardest of them. A cab wedged between two walls used to pay for each rattle. Hits on different things in that time are still [offences](systems-reference.md#heat-and-id-details) of their own.
 - **A scrape** costs health only above 30 km/h. Toughness lowers it like any other damage.
 - **Below 25% health** the cab turns by 2 degrees a second towards its worse side, once it is moving.
-- **A wreck explodes.** The developer found sinking with its lights out dull. After 3 seconds the cab is back where it was a second before the explosion, stopped and whole. If something is in the way there now, it takes the nearest older place with 2 metres of room, and the start of the district if there is none. The police forget it. The repair is free until there are marks. The fire and pieces are stand-ins, without smoke or sound.
+- **A wreck explodes.** The developer found sinking with its lights out dull. After 3 seconds the cab is back where it was a second before the explosion, stopped and whole. If something is in the way there now, it takes the nearest older place with 2 metres of room, and the start of the district if there is none. The police forget it. You pay for the [repair](systems-reference.md#money), or Ozzie patches the cab to 60% if you cannot. The fire and pieces are stand-ins, without smoke or sound.
 - **Difficulty** is always standard until the settings screen has a choice.
 
 Smoke, sparks, flames and the sounds of damage are not built. The lights are: thrusters brighten in a boost, tail lights when braking, all go out when you go dark, and a bent roof sign flickers.
