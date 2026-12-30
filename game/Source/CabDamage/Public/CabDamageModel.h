@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 
 class FCabContent;
+struct FCabCab;
 
 // The six places where a cab can be hurt. docs/gameplay/gameplay-systems.md, Visible damage.
 enum class ECabArea : uint8 { Front, Rear, Left, Right, Roof, Underside, Count };
@@ -45,6 +46,7 @@ struct CABDAMAGE_API FCabDamageNumbers
 
 	// False, with the reason, if the cab or one of its numbers is missing.
 	static bool Read(const FCabContent& Content, FStringView CabId, FStringView Difficulty, FCabDamageNumbers& Out, FString& OutProblem);
+	static bool Read(const FCabContent& Content, const FCabCab& Cab, FStringView Difficulty, FCabDamageNumbers& Out, FString& OutProblem);
 
 	// What a crash costs before Toughness, from the part of the speed going into the surface.
 	double Percent(double IntoKmh) const;

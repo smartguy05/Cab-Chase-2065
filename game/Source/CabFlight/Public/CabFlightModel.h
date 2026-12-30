@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabBuild.h"
 #include "CoreMinimal.h"
 
 class FCabContent;
@@ -61,6 +62,8 @@ struct CABFLIGHT_API FCabFlightNumbers
 
 	// False, with the reason, if the cab or one of its numbers is missing.
 	static bool Read(const FCabContent& Content, FStringView CabId, FCabFlightNumbers& Out, FString& OutProblem);
+	// With its upgrades and accessories.
+	static bool Read(const FCabContent& Content, const FCabBuilt& Built, FCabFlightNumbers& Out, FString& OutProblem);
 
 	// 0 to 1 for a height in metres. Strongest at the top of the city.
 	double Lift(double HeightM) const;

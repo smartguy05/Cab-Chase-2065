@@ -5,6 +5,7 @@
 #include "CabInputGame.h"
 #include "CabJobsScreen.h"
 #include "CabLaw.h"
+#include "CabSaves.h"
 #include "CabNavigator.h"
 #include "CabObstacle.h"
 #include "CabPawn.h"
@@ -69,6 +70,7 @@ void UCabJobs::BeginPlay()
 		return;
 	}
 	bReady = true;
+	Load();
 	Pinned = MakeUnique<FCabJobBoard>(Numbers, Finder, FMath::Rand());
 	CallInS = Numbers.TrialFirstS;
 	RefreshInS = Numbers.RefreshS;
@@ -117,8 +119,51 @@ void UCabJobs::BeginPlay()
 	}
 }
 
+int32 UCabJobs::Marks() const { return Owns().Marks; }
+int32 UCabJobs::JobsDone() const { return Owns().JobsDone; }
+
+FCabProgress& UCabJobs::Owns() const
+{
+	UCabSaves* Saves = UCabSaves::Of(this);
+	const ULocalPlayer* Local = Player() ? Player()->GetLocalPlayer() : nullptr;
+	if (Saves && (Local || Seat >= 0))
+	{
+		// The controller may be gone when the last save is made
+		if (Local) { Seat = Local->GetIndexInGameInstance(); }
+		return Saves->Player(Seat);
+	}
+	if (!Alone) { Alone = MakeShared<FCabProgress>(FCabProgress::New(*FCabContent::Current())); }
+	return *Alone;
+}
+
+void UCabJobs::Load()
+{
+	const FCabOwned* Mine = Owns().Mine();
+	FString Problem;
+	if (!Mine || !Cab()->UseCab(Mine->Build, Problem)) { UE_LOG(LogCabJobs, Error, TEXT("The saved cab cannot fly: %s"), *Problem); return; }
+	FCabDamageModel* Hurt = Cab()->Damage();
+	// Never so hurt that it would explode at once
+	if (!Hurt || Mine->Health() < 1) { return; }
+	for (int32 i = 0; i < FMath::Min(CabDamage::Areas, Mine->Damage.Num()); ++i) { Hurt->Take(Mine->Damage[i], (ECabArea)i); }
+}
+
+void UCabJobs::Keep()
+{
+	FCabProgress& All = Owns();
+	const FCabDamageModel* Hurt = Cab() ? Cab()->Damage() : nullptr;
+	FCabOwned* Mine = All.Mine();
+	// A cab that is only being tried from the pause screen is not theirs
+	if (Mine && Hurt && !Hurt->IsWrecked() && Cab()->Flight() && Cab()->Flight()->Numbers().Cab == Mine->Build.Cab)
+	{
+		Mine->Damage.Reset();
+		if (Hurt->Health() < 100) { for (int32 i = 0; i < CabDamage::Areas; ++i) { Mine->Damage.Add(Hurt->At((ECabArea)i)); } }
+	}
+	if (UCabSaves* Saves = UCabSaves::Of(this)) { Saves->Save(); }
+}
+
 void UCabJobs::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (bReady) { Keep(); }
 	HideScreen();
 	if (ACabPawn* Mine = Cab())
 	{
@@ -478,7 +523,7 @@ void UCabJobs::OpenBoard()
 	if (!Me || !bReady) { return; }
 	FCabListPage Page;
 	Page.Title = Word(TEXT("job.board"));
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Purse) });
+	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
 	if (Now)
 	{
 		Page.Text = Now->Job().Title;
@@ -513,8 +558,8 @@ void UCabJobs::ShowResults()
 	FCabDamageModel* Hurt = Cab()->Damage();
 	int32 Total = 0;
 	const TArray<FCabPayLine> Lines = Now->Pay(Hurt ? Hurt->Health() : 100, RepairEach(), Total);
-	Purse = FMath::Max(0, Purse + Total);
-	++DoneCount;
+	Owns().Marks = FMath::Max(0, Owns().Marks + Total);
+	++Owns().JobsDone;
 	// The repairs were in the bill. Until there is a garage to choose them in
 	if (Hurt) { Hurt->RepairTo(100); }
 	FCabListPage Page;
@@ -531,12 +576,13 @@ void UCabJobs::ShowResults()
 		Log += FString::Printf(TEXT(" %s %d"), *One.Words.ToString().ToLower(), One.Marks);
 	}
 	Page.Facts.Add({ Word(TEXT("results.total")), MarksOf(Total) });
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Purse) });
+	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
 	Page.Rows = { Word(TEXT("results.next")) };
-	UE_LOG(LogCabJobs, Log, TEXT("Done %s in %.0f s:%s, total %d, now %d"), *Job.Id, Now->RideS(), *Log, Total, Purse);
+	UE_LOG(LogCabJobs, Log, TEXT("Done %s in %.0f s:%s, total %d, now %d"), *Job.Id, Now->RideS(), *Log, Total, Owns().Marks);
 	EndRide();
 	Pinned->Clear(); // The board is new after every job
 	RefreshInS = Numbers.RefreshS;
+	Keep();
 	OnEvent.Broadcast(this, "done");
 	// The cab stands still, so there is no countdown
 	if (Player()) { Player()->OpenList(Page, [this](int32) { Player()->CloseList(); }); }
@@ -548,12 +594,13 @@ void UCabJobs::ShowFailed(FName Why, const FString& Cost)
 	UE_LOG(LogCabJobs, Log, TEXT("Failed %s: %s"), *Job.Id, *Why.ToString().ToLower());
 	EndRide();
 	Queue.Reset();
+	Keep();
 	OnEvent.Broadcast(this, "failed");
 	FCabListPage Page;
 	Page.Title = Word(TEXT("failed.") + Why.ToString().ToLower());
 	Page.Text = Word(TEXT("failed.") + Why.ToString().ToLower() + TEXT(".tick"));
 	if (!Cost.IsEmpty()) { Page.Facts.Add({ Job.Title, Cost }); }
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Purse) });
+	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
 	Page.Rows = { Word(TEXT("failed.restart")), Word(TEXT("failed.leave")) };
 	if (!Player()) { return; }
 	Player()->OpenList(Page, [this, Job](int32 Row)
@@ -566,6 +613,7 @@ void UCabJobs::ShowFailed(FName Why, const FString& Cost)
 void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self)
 {
 	Super::TickComponent(DeltaSeconds, Kind, Self);
+	Owns().PlayedS += DeltaSeconds;
 	const UCabCity* City = UCabCity::Of(this);
 	if (!bReady || !Cab() || !Cab()->Flight() || !City || !City->IsOpen()) { return; }
 	ShowScreen();
@@ -588,21 +636,21 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	if (bCaughtOver)
 	{
 		bCaughtOver = false;
-		const int32 Fine = FMath::Min(FMath::RoundToInt(Numbers.FinePerLevel * CaughtAt.Get(1)), FMath::FloorToInt(Purse * Numbers.FineMostShare));
+		const int32 Fine = FMath::Min(FMath::RoundToInt(Numbers.FinePerLevel * CaughtAt.Get(1)), FMath::FloorToInt(Owns().Marks * Numbers.FineMostShare));
 		CaughtAt.Reset();
-		Purse -= Fine;
+		Owns().Marks -= Fine;
 		const FString Cost = Fine > 0 ? Word(TEXT("failed.fine"), { { TEXT("cost"), FString::FromInt(Fine) } }) : FString();
 		if (Now) { ShowFailed("busted", Cost); }
-		else { Tell(Cost); }
+		else { Tell(Cost); Keep(); }
 	}
 	if (bWreckOver)
 	{
 		bWreckOver = false;
 		const int32 Bill = FMath::RoundToInt(100 * RepairEach());
 		FString Cost;
-		if (Bill <= Purse)
+		if (Bill <= Owns().Marks)
 		{
-			Purse -= Bill;
+			Owns().Marks -= Bill;
 			Cost = Word(TEXT("failed.bill"), { { TEXT("cost"), FString::FromInt(Bill) } });
 		}
 		else if (FCabDamageModel* Hurt = Cab()->Damage())
@@ -612,7 +660,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 			Cost = Word(TEXT("failed.patched"));
 		}
 		if (Now) { ShowFailed("wrecked", Cost); }
-		else { Tell(Cost); }
+		else { Tell(Cost); Keep(); }
 	}
 	if (Player() && !Player()->IsInScreen())
 	{

@@ -191,12 +191,16 @@ void ACabPawn::BeginPlay()
 	if (!UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
 }
 
-bool ACabPawn::UseCab(const FString& CabId, FString& OutProblem)
+bool ACabPawn::UseCab(const FString& CabId, FString& OutProblem) { return UseCab(FCabBuild::Stock(CabId), OutProblem); }
+
+bool ACabPawn::UseCab(const FCabBuild& Build, FString& OutProblem)
 {
+	FCabBuilt Made;
 	FCabFlightNumbers Numbers;
 	FCabDamageNumbers DamageNumbers;
-	if (!FCabFlightNumbers::Read(*FCabContent::Current(), CabId, Numbers, OutProblem)) { return false; }
-	if (!FCabDamageNumbers::Read(*FCabContent::Current(), CabId, Difficulty, DamageNumbers, OutProblem)) { return false; }
+	if (!FCabBuilt::Read(*FCabContent::Current(), Build, Made, OutProblem)) { return false; }
+	if (!FCabFlightNumbers::Read(*FCabContent::Current(), Made, Numbers, OutProblem)) { return false; }
+	if (!FCabDamageNumbers::Read(*FCabContent::Current(), Made.Cab, Difficulty, DamageNumbers, OutProblem)) { return false; }
 	if (Hurt) { Hurt->SetNumbers(DamageNumbers); }
 	else { Hurt = MakeUnique<FCabDamageModel>(DamageNumbers); }
 	if (Model) { Model->SetNumbers(Numbers); }
@@ -206,10 +210,11 @@ bool ACabPawn::UseCab(const FString& CabId, FString& OutProblem)
 		Model->State.Place = CabUnits::FromUnreal(GetActorLocation());
 		Model->State.Nose = Model->State.Travel = -GetActorRotation().Yaw;
 	}
-	CabNow = CabId;
+	CabNow = Build.Cab;
+	BuiltNow = MoveTemp(Made);
 	Dress();
 	Size();
-	UE_LOG(LogCabFlight, Display, TEXT("Flying the %s%s"), *CabId, bHasModel ? TEXT("") : TEXT(", without its model"));
+	UE_LOG(LogCabFlight, Display, TEXT("Flying the %s%s"), *CabNow, bHasModel ? TEXT("") : TEXT(", without its model"));
 	return true;
 }
 

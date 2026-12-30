@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabBuild.h"
 #include "CabDamageModel.h"
 #include "CabPointing.h"
 #include "GameFramework/Pawn.h"
@@ -85,6 +86,9 @@ public:
 
 	// False, with the reason, if that cab cannot fly. The cab keeps its place and speed.
 	bool UseCab(const FString& CabId, FString& OutProblem);
+	// The same with its upgrades and accessories.
+	bool UseCab(const FCabBuild& Build, FString& OutProblem);
+	const FCabBuilt& Built() const { return BuiltNow; }
 
 	const FCabFlightModel* Flight() const { return Model.Get(); }
 	FCabFlightModel* Flight() { return Model.Get(); }
@@ -157,6 +161,7 @@ private:
 	TUniquePtr<FCabFlightModel> Model;
 	TUniquePtr<FCabDamageModel> Hurt;
 	FString CabNow;
+	FCabBuilt BuiltNow;
 	bool bHasModel = false;
 	bool bBraking = false;
 	bool bDark = false;

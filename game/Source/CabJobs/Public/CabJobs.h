@@ -6,6 +6,7 @@
 
 class ACabPawn;
 class ACabPlayerController;
+class FCabProgress;
 class SWidget;
 class UCabJobs;
 class UCabNavigator;
@@ -30,8 +31,10 @@ public:
 	// Announced on the radio, and not yet read. Null if there is none.
 	const FCabJob* Offer() const { return Waiting.IsSet() ? &Waiting.GetValue() : nullptr; }
 	const FCabJobBoard* Board() const { return Pinned.Get(); }
-	int32 Marks() const { return Purse; }
-	int32 JobsDone() const { return DoneCount; }
+	int32 Marks() const;
+	int32 JobsDone() const;
+	// Writes down how the cab is, and saves. After every job and purchase.
+	void Keep();
 	bool IsForHire() const { return bForHire; }
 	const FCabJobNumbers& Tuned() const { return Numbers; }
 
@@ -71,8 +74,8 @@ private:
 	double RefreshInS = 0;
 	bool bForHire = true;
 	bool bEverPickedUp = false;
-	int32 Purse = 0;
-	int32 DoneCount = 0;
+	mutable int32 Seat = -1;                    // Which player this is
+	mutable TSharedPtr<FCabProgress> Alone;    // Without a game around it, as in a test
 
 	// Since the last step
 	double CrashLost = 0;
@@ -101,6 +104,8 @@ private:
 	UCabWanted* Wanted() const;
 	UCabNavigator* Navigator() const;
 	double RepairEach() const;
+	FCabProgress& Owns() const;
+	void Load();
 
 	void Think(double Seconds);
 	void Work(double Seconds);

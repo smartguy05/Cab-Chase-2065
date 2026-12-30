@@ -24,6 +24,7 @@
    "speed_bonus": 0.4,
    "seconds": 3,
    "min_seconds": 0.5,
+   "least_seconds": 1.5,
    "refill_seconds": 10,
    "near_miss_gives_s": 0.5,
    "reach_s": 1,

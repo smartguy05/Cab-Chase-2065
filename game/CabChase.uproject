@@ -55,6 +55,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "CabProgress",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "CabLoading",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"

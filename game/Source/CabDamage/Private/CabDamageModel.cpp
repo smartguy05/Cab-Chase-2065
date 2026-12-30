@@ -24,6 +24,11 @@ bool FCabDamageNumbers::Read(const FCabContent& Content, FStringView CabId, FStr
 		OutProblem = FString::Printf(TEXT("There is no cab called %s."), *FString(CabId));
 		return false;
 	}
+	return Read(Content, *Cab, Difficulty, Out, OutProblem);
+}
+
+bool FCabDamageNumbers::Read(const FCabContent& Content, const FCabCab& Cab, FStringView Difficulty, FCabDamageNumbers& Out, FString& OutProblem)
+{
 	TArray<FString> Missing;
 	auto Number = [&](const FString& Path)
 	{
@@ -78,7 +83,7 @@ bool FCabDamageNumbers::Read(const FCabContent& Content, FStringView CabId, FStr
 	T.WreckedS = Number(TEXT("damage.wrecked_s"));
 	T.BackS = Number(TEXT("damage.back_s"));
 	T.BackRoomM = Number(TEXT("damage.back_room_m"));
-	T.Taken = FMath::Max(0.0, Number(TEXT("flight.damage_multiplier.base")) + Number(TEXT("flight.damage_multiplier.per_toughness")) * Cab->Toughness)
+	T.Taken = FMath::Max(0.0, Number(TEXT("flight.damage_multiplier.base")) + Number(TEXT("flight.damage_multiplier.per_toughness")) * Cab.Toughness)
 		* Number(FString::Printf(TEXT("difficulty.%s.damage"), *FString(Difficulty)));
 	for (const TSharedPtr<FJsonObject>& One : Objects(TEXT("damage.stages")))
 	{

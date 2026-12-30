@@ -47,12 +47,18 @@ double CabFlight::Ease(double Now, double Target, double Dt, double Seconds)
 
 bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCabFlightNumbers& Out, FString& OutProblem)
 {
-	const FCabCab* Cab = Content.Cab(CabId);
+	FCabBuilt Built;
+	return FCabBuilt::Read(Content, FCabBuild::Stock(FString(CabId)), Built, OutProblem) && Read(Content, Built, Out, OutProblem);
+}
+
+bool FCabFlightNumbers::Read(const FCabContent& Content, const FCabBuilt& Built, FCabFlightNumbers& Out, FString& OutProblem)
+{
+	const FCabCab* Cab = &Built.Cab;
 	// The doc's numbers are for the Hackney, so a quicker cab follows its nose sooner than it does
 	const FCabCab* Hackney = Content.Cab(TEXT("hackney"));
-	if (!Cab || !Hackney)
+	if (!Hackney)
 	{
-		OutProblem = FString::Printf(TEXT("cabs.csv has no cab called %s."), Cab ? TEXT("hackney") : *FString(CabId));
+		OutProblem = TEXT("cabs.csv has no cab called hackney.");
 		return false;
 	}
 	TArray<FString> Missing;
@@ -65,7 +71,7 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	auto F = [&N](const TCHAR* Path) { return N(FString(TEXT("flight.")) + Path); };
 
 	FCabFlightNumbers T;
-	T.Cab = FString(CabId);
+	T.Cab = Cab->Id;
 	const double Steps = F(TEXT("steps_per_second"));
 	T.StepS = Steps > 0 ? 1 / Steps : 0;
 	T.TopMs = (F(TEXT("top_speed_kmh.base")) + F(TEXT("top_speed_kmh.per_speed")) * Cab->Speed) / KmhPerMs;
@@ -91,12 +97,12 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, FStringView CabId, FCab
 	T.DropCatchM = F(TEXT("hard_drop.catch_m"));
 	const double HackneyTurn = TurnFor(*Hackney);
 	T.FollowDelayS = F(TEXT("follow_delay_s")) * (T.TurnDegS > 0 ? HackneyTurn / T.TurnDegS : 1);
-	T.DriftTurn = F(TEXT("drift.turn_multiplier"));
-	T.DriftSpeedCost = F(TEXT("drift.speed_cost"));
+	T.DriftTurn = Built.Changed(TEXT("drift_turn_multiplier"), F(TEXT("drift.turn_multiplier")));
+	T.DriftSpeedCost = Built.Changed(TEXT("drift_speed_cost"), F(TEXT("drift.speed_cost")));
 	T.DriftPush = F(TEXT("drift.release_push"));
-	T.BoostSeconds = F(TEXT("boost.seconds"));
+	T.BoostSeconds = FMath::Max(F(TEXT("boost.least_seconds")), Built.Changed(TEXT("boost_seconds"), F(TEXT("boost.seconds"))));
 	T.BoostMinSeconds = F(TEXT("boost.min_seconds"));
-	T.BoostRefillSeconds = F(TEXT("boost.refill_seconds"));
+	T.BoostRefillSeconds = Built.Changed(TEXT("boost_refill_seconds"), F(TEXT("boost.refill_seconds")));
 	T.DarkSinkMs = F(TEXT("dark.sink_ms"));
 	T.PerchBelowMs = F(TEXT("dark.perch_below_kmh")) / KmhPerMs;
 	T.PerchWithinM = F(TEXT("dark.perch_within_m"));
