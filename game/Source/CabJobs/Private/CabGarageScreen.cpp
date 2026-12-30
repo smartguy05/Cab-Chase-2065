@@ -23,11 +23,11 @@ namespace
 	FString MarksOf(int32 Count) { return Word(TEXT("common.marks"), { { TEXT("count"), Number(Count) } }); }
 	FString Row(const FString& Name, const FString& State) { return Word(TEXT("garage.row"), { { TEXT("name"), Name }, { TEXT("state"), State } }); }
 
-	const TCHAR* const StatWords[FCabBuild::Tracks] = { TEXT("stat.speed"), TEXT("stat.acceleration"), TEXT("stat.handling"), TEXT("stat.toughness"), TEXT("stat.low_profile") };
-	void Stats(const FCabCab& Cab, int32 (&Out)[FCabBuild::Tracks])
+	const TCHAR* const StatWords[FCabBuild::Stats] = { TEXT("stat.speed"), TEXT("stat.acceleration"), TEXT("stat.handling"), TEXT("stat.toughness"), TEXT("stat.low_profile") };
+	void Stats(const FCabCab& Cab, int32 (&Out)[FCabBuild::Stats])
 	{
 		const int32 All[] = { Cab.Speed, Cab.Acceleration, Cab.Handling, Cab.Toughness, Cab.LowProfile };
-		for (int32 i = 0; i < FCabBuild::Tracks; ++i) { Out[i] = All[i]; }
+		for (int32 i = 0; i < FCabBuild::Stats; ++i) { Out[i] = All[i]; }
 	}
 	// The stats now, and what they would be with a change
 	void AddStats(FCabListPage& Page, const FCabBuild& Now, const FCabBuild* Then = nullptr)
@@ -35,13 +35,16 @@ namespace
 		FCabBuilt Has, Gets;
 		FString Why;
 		if (!FCabBuilt::Read(*FCabContent::Current(), Now, Has, Why) || !FCabBuilt::Read(*FCabContent::Current(), Then ? *Then : Now, Gets, Why)) { return; }
-		int32 Old[FCabBuild::Tracks], New[FCabBuild::Tracks];
+		int32 Old[FCabBuild::Stats], New[FCabBuild::Stats];
 		Stats(Has.Cab, Old);
 		Stats(Gets.Cab, New);
-		for (int32 i = 0; i < FCabBuild::Tracks; ++i)
+		auto Fact = [&Page](const FString& Name, int32 Is, int32 Would)
 		{
-			Page.Facts.Add({ Word(StatWords[i]), Old[i] == New[i] ? FString::FromInt(Old[i]) : Word(TEXT("garage.change"), { { TEXT("old"), FString::FromInt(Old[i]) }, { TEXT("new"), FString::FromInt(New[i]) } }) });
-		}
+			Page.Facts.Add({ Name, Is == Would ? FString::FromInt(Is) : Word(TEXT("garage.change"), { { TEXT("old"), FString::FromInt(Is) }, { TEXT("new"), FString::FromInt(Would) } }) });
+		};
+		for (int32 i = 0; i < FCabBuild::Stats; ++i) { Fact(Word(StatWords[i]), Old[i], New[i]); }
+		Fact(Word(TEXT("upgrade.lanes")), Has.LaneTier, Gets.LaneTier);
+		if (Has.LaneTier != Gets.LaneTier) { Page.Text += TEXT("\n") + Word(TEXT("upgrade.lanes.about")); }
 	}
 	// Those that do nothing yet are not for sale
 	bool Works(const FCabItem& Accessory)

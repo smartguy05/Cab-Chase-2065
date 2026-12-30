@@ -54,6 +54,8 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double TuckLookAheadS = 0;
 	double TuckRollS = 0;
 	double TiltDegS = 0;     // How fast the player's own tilt goes
+	double LaneTurn = 1;     // The same while lane assist holds it, by its upgrade
+	bool bLaneBoost = false; // Lane assist does not let go for a boost
 	double TiltTurn = 1;     // How much quicker it turns towards the side it is banked to
 	FVector SizeM = FVector::ZeroVector; // Length, width and height, in the order of Unreal's X, Y and Z
 
@@ -90,6 +92,7 @@ struct FCabFlightInput
 	bool bLift = false;       // Going up or down with a trigger or key, not by pointing there. The nose tilts less
 	bool bStraightUp = false; // Climbing with a key. Without accelerating, the cab stops going forward and only rises
 	double MostForwardMs = 0; // Slows to this for a steep dive. 0 for no limit
+	double LaneTurn = 1;   // While lane assist holds the cab, it turns this many times as quickly
 	double MostTurnMs = 0; // Slows to this for a tight bend, while lane assist steers. 0 for no limit
 	double Bank = 0;       // How far lane assist banks the cab into a bend, from -1 on its left side to 1. The player's own tilt goes first
 	FVector Draw = FVector::ZeroVector; // Drawn gently this way as well, in metres a second, to where it should stop

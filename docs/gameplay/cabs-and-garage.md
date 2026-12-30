@@ -44,7 +44,7 @@ Every cab needs its own visible damage. See [visible damage](gameplay-systems.md
 
 ## Upgrades
 
-Five tracks, three tiers each. Each tier adds 1 to a stat, up to a maximum of 10.
+Six tracks, three tiers each. In the first five, each tier adds 1 to a stat, up to a maximum of 10.
 
 | Track | Improves |
 |---|---|
@@ -53,12 +53,15 @@ Five tracks, three tiers each. Each tier adds 1 to a stat, up to a maximum of 10
 | Steering vanes | Handling |
 | Hull plating | Toughness |
 | Muffling | Low profile |
+| Lane keeper | [Lane assist](flight-feel.md#lane-assist) at higher speeds |
 
 | Tier 1 | Tier 2 | Tier 3 | Extra accessory slot |
 |---|---|---|---|
 | 500 | 1,500 | 4,000 | 2,500 |
 
-One full track costs 6,000 marks, and maxing all five costs 30,000.
+One full track costs 6,000 marks, and maxing all six costs 36,000.
+
+**Lane keeper:** the developer asked on 29 December 2026 for a lane assist that keeps you in the lane at higher speeds. While lane assist holds the cab, it turns 1.25, 1.5 and then 1.8 times as quickly, so it slows down less for curves. At the third tier it also holds on while you boost. It changes nothing when you steer yourself. On the tightest curves of the map a Hackney keeps 131 km/h on average without it, and 149, 162 and 176 km/h with each tier.
 
 ## Accessories
 

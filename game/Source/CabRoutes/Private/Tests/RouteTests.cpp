@@ -295,6 +295,89 @@ bool FCabLaneAssistTurnTest::RunTest(const FString&)
 	return true;
 }
 
+// cabs-and-garage.md, Upgrades: each tier of the lane keeper takes curves faster, no wider, and the last one holds on in a boost.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLaneKeeperTest, "CabChase.CabRoutes.LaneAssist.ItsUpgradeHoldsAtHigherSpeed", Flags)
+bool FCabLaneKeeperTest::RunTest(const FString&)
+{
+	FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	// Bends as tight as where there is no room, which is where it matters
+	const TArray<FCabRouteLine>& Lines = Map.Network.Lines();
+	double Before = 0;
+	for (int32 Tier = 0; Tier <= 3; ++Tier)
+	{
+		FCabBuild Build = FCabBuild::Stock(TEXT("hackney"));
+		Build.Tiers[FCabBuild::LaneKeeper] = Tier;
+		FCabBuilt Built;
+		FCabFlightNumbers Flight;
+		FString Why;
+		if (!FCabBuilt::Read(*FCabContent::Current(), Build, Built, Why) || !FCabFlightNumbers::Read(*FCabContent::Current(), Built, Flight, Why)) { AddError(Why); return false; }
+		int32 Tried = 0, Held[2] = {};
+		double Slowest = 0, Wide = 0, WideBoost = 0, High[2] = {};
+		for (int32 a = 0; a < Lines.Num(); ++a)
+		{
+			if (!Lines[a].bOfficial || Lines[a].Path.LengthM() < 400 || Lines[a].Path.Places.Num() > 2) { continue; }
+			for (const int32 b : Map.Network.Points()[Lines[a].To].Lines)
+			{
+				const FCabLaneWay From{ a, true }, Onto{ b, Lines[b].From == Lines[a].To };
+				if (a == b || !Lines[b].bOfficial || Lines[b].Path.LengthM() < 400 || (Lines[b].bOneWay && !Onto.bForwards) || Map.Network.IsHard(From, Onto) || !Map.Network.Ramp(From, Onto).IsSet() || Map.Network.BendDeg(From, Onto) < 40) { continue; }
+				FCabRoute Route;
+				FCabRouteLeg Leg;
+				Leg.Line = a;
+				Leg.bForwards = true;
+				Route.Legs.Add(Leg);
+				Leg.Line = b;
+				Leg.bForwards = Onto.bForwards;
+				Route.Legs.Add(Leg);
+				const FCabRamp& Ramp = Map.Network.Ramp(From, Onto);
+				const FCabLaneTrip Trip{ {}, From, Onto };
+				++Tried;
+				for (int32 Boosts = 0; Boosts < 2; ++Boosts)
+				{
+					FCabFlightModel Cab(Flight);
+					FCabLaneAssist Assist(Map.Assist);
+					FVector Way;
+					Cab.State.Speed = Flight.TopMs;
+					Cab.State.Place = Trip.At(Map.Network, Lines[a].Path.LengthM() - 280, Way);
+					Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+					bool bHeld = false, bAlways = true;
+					double Least = 1e9;
+					for (int32 i = 0; i < 60 * 14; ++i)
+					{
+						FCabFlightInput In;
+						In.Accelerate = 1;
+						In.bBoost = Boosts && i > 60;
+						Assist.Step(Map.Network, Cab.State, Flight, &Route, In);
+						Cab.Moved(Cab.State.Place + Cab.Step(In));
+						if (bHeld && !Assist.IsHolding()) { bAlways = false; break; }
+						bHeld |= Assist.IsHolding();
+						Least = FMath::Min(Least, Cab.State.Speed);
+						if (bHeld && Assist.HeldLine() == a)
+						{
+							const FVector Off = Cab.State.Place - Trip.At(Map.Network, Trip.AlongOf(Map.Network, Cab.State.Place), Way);
+							double& Most = Boosts ? WideBoost : Wide;
+							Most = FMath::Max(Most, Off.Size2D());
+							High[Boosts] = FMath::Max(High[Boosts], FMath::Abs(Off.Z));
+						}
+						if (Assist.HeldLine() == b && FVector::Dist(Cab.State.Place, Ramp.Corner) > Ramp.CutM + 40) { break; }
+					}
+					Held[Boosts] += bHeld && bAlways && Assist.HeldLine() == b;
+					if (!Boosts) { Slowest += Least; }
+				}
+			}
+		}
+		Slowest *= 3.6 / FMath::Max(1, Tried);
+		UE_LOG(LogTemp, Display, TEXT("Lane keeper %d: held %d of %d, in a boost %d. Slowest in a curve %.0f km/h on average. Furthest from the way %.1f m, in a boost %.1f m. In height %.1f and %.1f m"), Tier, Held[0], Tried, Held[1], Slowest, Wide, WideBoost, High[0], High[1]);
+		TestEqual("It holds every curve", Held[0], Tried);
+		TestTrue("No wider", Wide < 9);
+		TestTrue("Faster than the tier before", Slowest > Before + (Tier ? 3 : 0));
+		TestEqual("A boost lets go until the last tier", Held[1], Tier < 3 ? 0 : Tried);
+		if (Tier == 3) { TestTrue("It stays close in a boost too", WideBoost < 9 && High[1] < High[0] + 3); }
+		Before = Slowest;
+	}
+	return true;
+}
+
 // flight-feel.md, Speed colours: whoever stays in the green keeps to the lane.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSpeedSignTest, "CabChase.CabRoutes.LaneAssist.KnowsTheRightSpeed", Flags)
 bool FCabSpeedSignTest::RunTest(const FString&)

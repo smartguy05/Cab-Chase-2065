@@ -278,7 +278,7 @@ Every fare starts at 70 out of 100.
 |---|---|---|---|---|---|---|---|---|
 | 1,300 | 1,400 | 2,000 | 0 | 0 | 1,200 | 1,500 | 1,800 | 3,000 |
 
-That is 20,000 across the story. Missions 13 and 14 pay in reputation. With bonuses and about 40 side jobs, a player earns roughly 65,000 before repairs. One cab fully upgraded with an extra slot costs 32,500, which leaves enough for a second cab and some parts.
+That is 20,000 across the story. Missions 13 and 14 pay in reputation. With bonuses and about 40 side jobs, a player earns roughly 65,000 before repairs. One cab fully upgraded with an extra slot costs 38,500, which leaves enough for a second cab and some parts.
 
 **Repairs,** in marks for each 1% of damage:
 

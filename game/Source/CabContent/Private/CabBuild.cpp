@@ -2,7 +2,7 @@
 
 const TCHAR* FCabBuild::TrackName(int32 Track)
 {
-	static const TCHAR* const Names[Tracks] = { TEXT("engine"), TEXT("thrusters"), TEXT("vanes"), TEXT("plating"), TEXT("muffling") };
+	static const TCHAR* const Names[Tracks] = { TEXT("engine"), TEXT("thrusters"), TEXT("vanes"), TEXT("plating"), TEXT("muffling"), TEXT("lanes") };
 	return Names[Track];
 }
 
@@ -23,12 +23,13 @@ bool FCabBuilt::Read(const FCabContent& Content, const FCabBuild& Build, FCabBui
 		const FCabItem* Item = Content.Find(TEXT("accessories"), Id);
 		if (Item && Item->Text(TEXT("type")) == TEXT("passive")) { Made.Take(Item->Text(TEXT("effects"))); }
 	}
-	int32* const Stats[FCabBuild::Tracks] = { &Made.Cab.Speed, &Made.Cab.Acceleration, &Made.Cab.Handling, &Made.Cab.Toughness, &Made.Cab.LowProfile };
-	const TCHAR* const Names[FCabBuild::Tracks] = { TEXT("stat_speed"), TEXT("stat_acceleration"), TEXT("stat_handling"), TEXT("stat_toughness"), TEXT("stat_low_profile") };
-	for (int32 i = 0; i < FCabBuild::Tracks; ++i)
+	int32* const Stats[FCabBuild::Stats] = { &Made.Cab.Speed, &Made.Cab.Acceleration, &Made.Cab.Handling, &Made.Cab.Toughness, &Made.Cab.LowProfile };
+	const TCHAR* const Names[FCabBuild::Stats] = { TEXT("stat_speed"), TEXT("stat_acceleration"), TEXT("stat_handling"), TEXT("stat_toughness"), TEXT("stat_low_profile") };
+	for (int32 i = 0; i < FCabBuild::Stats; ++i)
 	{
 		*Stats[i] = FMath::Clamp(FMath::RoundToInt(Made.Changed(Names[i], *Stats[i] + Build.Tiers[i])), 1, 10);
 	}
+	Made.LaneTier = Build.Tiers[FCabBuild::LaneKeeper];
 	Out = MoveTemp(Made);
 	return true;
 }

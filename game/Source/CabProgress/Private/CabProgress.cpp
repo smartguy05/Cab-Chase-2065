@@ -165,7 +165,7 @@ int32 CabGarage::UpgradeCost(const FCabContent& Content, const FCabBuild& Build,
 	if (!Kind || Track < 0 || Track >= FCabBuild::Tracks || !Costs.IsValidIndex(Build.Tiers[Track])) { return -1; }
 	// A tier that would take a stat over 10 is money for nothing
 	const int32 Stats[] = { Kind->Speed, Kind->Acceleration, Kind->Handling, Kind->Toughness, Kind->LowProfile };
-	return Stats[Track] + Build.Tiers[Track] < 10 ? FMath::RoundToInt(Costs[Build.Tiers[Track]]) : -1;
+	return Track >= FCabBuild::Stats || Stats[Track] + Build.Tiers[Track] < 10 ? FMath::RoundToInt(Costs[Build.Tiers[Track]]) : -1;
 }
 
 ENo CabGarage::Upgrade(const FCabContent& Content, FCabProgress& Me, int32 Track)

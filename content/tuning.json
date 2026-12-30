@@ -86,7 +86,14 @@
     "mouse_return_s": 0.6,
     "mouse_shift_m": 2,
     "turn_ahead_s": 2.5,
-    "bank_most": 0.45
+    "bank_most": 0.45,
+    "upgrade_turn": [
+     1,
+     1.25,
+     1.5,
+     1.8
+    ],
+    "boost_from_tier": 3
    },
    "tilt_deg_s": 220,
    "tilt_turn": 1.8

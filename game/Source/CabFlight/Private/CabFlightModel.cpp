@@ -120,6 +120,10 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, const FCabBuilt& Built,
 	T.TuckRollS = F(TEXT("assists.tuck_roll_s"));
 	T.TiltDegS = F(TEXT("assists.tilt_deg_s"));
 	T.TiltTurn = F(TEXT("assists.tilt_turn"));
+	const TArray<double> LaneTurns = Content.TuningList(TEXT("flight.assists.lane_assist.upgrade_turn"));
+	if (LaneTurns.IsValidIndex(Built.LaneTier)) { T.LaneTurn = LaneTurns[Built.LaneTier]; }
+	else { Missing.Add(TEXT("flight.assists.lane_assist.upgrade_turn")); }
+	T.bLaneBoost = Built.LaneTier >= F(TEXT("assists.lane_assist.boost_from_tier"));
 	// The first band of damage does none
 	const TArray<TSharedPtr<FJsonValue>>* Bands = nullptr;
 	const TSharedPtr<FJsonObject>* First = nullptr;
@@ -316,12 +320,12 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 void FCabFlightModel::Turn(const FCabFlightInput& In, double Dt, double Lift)
 {
 	if (State.bPerched) { return; }
-	const double Rate = Tuned.TurnRate(State, In.Steer);
+	const double Rate = Tuned.TurnRate(State, In.Steer) * In.LaneTurn;
 	const double Moving = FMath::Clamp(FMath::Abs(State.Speed) / 20, 0.0, 1.0);
 	State.Nose = Tidy(State.Nose - (In.Steer * Rate + In.PullDegS * Moving) * Dt);
 	// The nose moves first and the cab follows. Weak lift corrects a slide more slowly, and a heavy hit is
 	// steadied within a second whatever the lift
-	double Follow = Tuned.FollowDelayS / FMath::Max(0.05, Lift) / Tuned.BankTurn(State, In.Steer);
+	double Follow = Tuned.FollowDelayS / FMath::Max(0.05, Lift) / Tuned.BankTurn(State, In.Steer) / In.LaneTurn;
 	if (State.SteadyS > 0) { Follow = FMath::Min(Follow, Tuned.SteadyAfterHitS / 3); }
 	State.Travel = Tidy(State.Travel + CabFlight::TurnBetween(State.Travel, State.Nose) * (1 - FMath::Exp(-Dt / FMath::Max(0.001, Follow))));
 }

@@ -247,7 +247,7 @@ double FCabLaneAssist::Dares(const FCabFlightNumbers& Flight, double DegPerM, do
 {
 	const double Banked = FMath::Lerp(1.0, Flight.TiltTurn, Numbers.BankMost);
 	double Ms = Flight.BoostTopMs;
-	while (Ms > 8 && Ms * DegPerM / Share > Flight.TurnRate(Ms) * Banked) { Ms -= 1; }
+	while (Ms > 8 && Ms * DegPerM / Share > Flight.TurnRate(Ms) * Banked * Flight.LaneTurn) { Ms -= 1; }
 	return Ms;
 }
 
@@ -318,7 +318,7 @@ void FCabLaneAssist::Bend(const FCabRouteNetwork& Network, const FCabFlightState
 	Input.MostTurnMs = FMath::Sqrt(Most * Most + Flight.BrakeMs2 * Metres); // Half of what the brakes can do
 	if (Metres < Cab.Speed * 0.4)
 	{
-		const double Times = Needs(Cab.Speed) / FMath::Max(1.0, Flight.TurnRate(Cab.Speed));
+		const double Times = Needs(Cab.Speed) / FMath::Max(1.0, Flight.TurnRate(Cab.Speed) * Flight.LaneTurn);
 		const double Much = FMath::Clamp((Times - 0.5) / FMath::Max(0.01, Flight.TiltTurn - 0.5), 0.0, Numbers.BankMost);
 		Input.Bank = Much * FMath::Sign(FVector::DotProduct(Ramp.Side, CabLane::Right(Ramp.In)));
 	}
@@ -336,7 +336,7 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 		WaitS = 0;
 	}
 	WasAt = Cab.Place;
-	if (Setting == ECabAssist::Off || Input.bBoost || Cab.bBoosting || Input.bDrift || Input.bDark || Input.bHardDrop)
+	if (Setting == ECabAssist::Off || (!Flight.bLaneBoost && (Input.bBoost || Cab.bBoosting)) || Input.bDrift || Input.bDark || Input.bHardDrop)
 	{
 		LetGo();
 		return;
@@ -382,7 +382,9 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 	const FCabRamp& Ramp = Network.Ramp({ Line, bForwards }, Next);
 	// Once on a ramp it stays there. Before that, the player may still want another one
 	const bool bOther = Chosen.IsSet() && (Chosen.Line != Next.Line || Chosen.bForwards != Next.bForwards) && Left > Network.Ramp({ Line, bForwards }, Chosen).CutM - 8;
-	if (Left < Look + Network.RampTuning().RadiusM * 2 && (bOther || !(Ramp.IsSet() && Left < Ramp.CutM))) { Next = Chosen.IsSet() && Network.IsOpen(Chosen.Line) ? Chosen : NextLine(Network, Route); }
+	// Soon enough to be slow for it. Half of what the brakes can do, as in Bend
+	const double Slowing = Cab.Speed * Cab.Speed / FMath::Max(1.0, Flight.BrakeMs2);
+	if (Left < FMath::Max(Look, Slowing) + Network.RampTuning().RadiusM * 2 && (bOther || !(Ramp.IsSet() && Left < Ramp.CutM))) { Next = Chosen.IsSet() && Network.IsOpen(Chosen.Line) ? Chosen : NextLine(Network, Route); }
 	if (Left < (Network.Ramp({ Line, bForwards }, Next).IsSet() ? 0.5 : 3.0))
 	{
 		if (!Next.IsSet())
@@ -396,13 +398,14 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 		Next = Chosen = FCabLaneWay();
 		Along = Trip().AlongOf(Network, Cab.Place);
 	}
+	Input.LaneTurn = Flight.LaneTurn;
 	Bend(Network, Cab, Flight, Along, Input);
 	// The nose goes where the lane points in a moment, because the cab needs that long to turn and then to follow its nose.
 	// Aiming at a place on the lane instead would turn too far in every bend, and then back
 	constexpr double Gain = 3; // Degrees a second for each degree
 	FVector Way, Ahead;
 	const FVector Now = Trip().At(Network, Along, Way);
-	Trip().At(Network, Along + Cab.Speed * (Flight.FollowDelayS + 1 / Gain), Ahead);
+	Trip().At(Network, Along + Cab.Speed * (Flight.FollowDelayS / Flight.LaneTurn + 1 / Gain), Ahead);
 	const FVector Aim = Trip().At(Network, Along + Look, Way) + FVector::UpVector * Shift.Y * Numbers.MouseShiftM;
 	Trip().At(Network, Along, Way);
 	// Back to the middle at a shallow angle, or it would swing across the lane
@@ -416,13 +419,13 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 	// A light push shifts the cab aside. Letting go brings it back
 	if (FMath::Abs(Input.Steer) < 0.05)
 	{
-		const double Rate = FMath::Max(1.0, Flight.TurnRate(Cab, -Turn));
+		const double Rate = FMath::Max(1.0, Flight.TurnRate(Cab, -Turn) * Flight.LaneTurn);
 		Input.Steer = FMath::Clamp(-Turn * Gain / Rate, -1.0, 1.0) * Hold;
 	}
 	if (FMath::Abs(Input.Climb) < 0.05 && !Input.bStraightUp)
 	{
 		const double Seconds = FMath::Max(0.5, To.Size() / FMath::Max(5.0, Cab.Speed));
 		const double Rise = To.Z / Seconds;
-		Input.Climb = FMath::Clamp(Rise / (Rise > 0 ? Flight.ClimbMs * Flight.Lift(Cab.Place.Z) : Flight.DiveMs), -1.0, 1.0) * Hold;
+		Input.Climb = FMath::Clamp(Rise / (Rise > 0 ? (Cab.bBoosting ? Flight.BoostClimbMs : Flight.ClimbMs) * Flight.Lift(Cab.Place.Z) : Flight.DiveMs), -1.0, 1.0) * Hold;
 	}
 }

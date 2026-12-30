@@ -460,6 +460,8 @@ upgrade.thrusters,Garage,label,Thrusters,,1
 upgrade.vanes,Garage,label,Steering vanes,,1
 upgrade.plating,Garage,label,Hull plating,,1
 upgrade.muffling,Garage,label,Muffling,,1
+upgrade.lanes,Garage,label,Lane keeper,,1
+upgrade.lanes.about,Garage,text,"Lane assist takes curves faster. At tier {=flight.assists.lane_assist.boost_from_tier}, it holds on while you boost too.",,1
 paint.base,Garage,label,Main colour,,1
 paint.second,Garage,label,Second colour,,1
 paint.finish,Garage,label,Finish,,1
