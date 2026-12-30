@@ -105,6 +105,9 @@ public:
 	bool StartChase(double AtHeat, double FromM = 60);
 	// Whether it did nothing in this step that the police would mind, seen or not.
 	bool IsLawful() const { return Manners.IsLawful(); }
+	bool IsAgainstTraffic() const { return Manners.bAgainst; }
+	// Some passengers make a gate look twice.
+	double GateIdTimes = 1;
 	// Calm flying in a lane, which passengers like.
 	bool IsOrderly() const { return Manners.IsOrderly(); }
 	// The police have lost it, and it goes with the traffic.

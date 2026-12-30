@@ -56,7 +56,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
 - [ ] **All district building:** give most buildings those garages, drop-offs and transit access, at several heights.
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
-- [ ] **You, then Codex:** 17 of the 27 street cameras have no official road in the middle of their view, so they rarely see anybody. Agree to turn or move them in `content/map/places.json`.
+- [x] **Street cameras:** 14 of the 27 were turned or moved a little, so that 23 now watch a road. The other four belong where they are: North gate, Trader parking, The Golden Door and the roof of the Needle.
 - [ ] **You:** play ten jobs in a row. Step 2.6 is done when that is fun without any story.
 - [ ] **Codex, still missing from jobs:** passengers that can be seen, their mirror and voices, asking them for help, heavy and trackable cargo, faction jobs, favours, experience, sorting the board, and the map beside the board.
 - [x] **Step 2.7 is built:** the grey city loads in parts around each player. Falling from the Glassline to the Shade has no pauses, [as measured](../production/technical-plan.md#city-loading).
@@ -65,7 +65,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** should a new game start with a bug zapper? By the docs it costs 1,500 marks, so it is no longer on every cab.
 - [x] **Step 2.8, third part:** the garage is a [screen of its own](../gameplay/cabs-and-garage.md#in-the-garage), with the cab on show, bars that preview each change, and paint.
 - [ ] **Codex, with the art guide:** the rest of the looks: patterns, roof sign, underglow, horn, ornament, seat covers and slogan. Decide what "second paint slot" at driver rank 5 means.
-- [ ] **Codex, the rest of step 2.8:** reputation, rank and achievements, buying the other cabs, the other twelve accessories, and three save slots with a title screen.
+- [x] **Step 2.8, fourth part:** experience, driver rank, reputation, twelve achievements and a page for them on the pause screen. Cabs can be bought once their faction knows you.
+- [ ] **Codex, the rest of step 2.8:** the other twelve accessories, three save slots with a title screen, and the button choices beside the saves.
 - [ ] **Codex:** changed buttons and mouse speed are still kept in the game's folder, so packaging a new version loses them. Move them beside the saves.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
 - [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.

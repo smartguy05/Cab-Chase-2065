@@ -244,7 +244,7 @@ void ACabPlayerController::OpenPauseScreen()
 
 	if (!GetLocalPlayer()->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
 	PauseDrawn = SNew(SCabPauseScreen, Pausing.ToSharedRef()).Title(Controls.Word(TEXT("pause.title")))
-		.Words({ [Word = Controls.Word(TEXT("pause.resume"))] { return Word; }, [Word = Controls.Word(TEXT("set.remap"))] { return Word; },
+		.Words({ [Word = Controls.Word(TEXT("pause.resume"))] { return Word; }, [Word = Controls.Word(TEXT("pause.progress"))] { return Word; }, [Word = Controls.Word(TEXT("set.remap"))] { return Word; },
 			[Word = Controls.Word(TEXT("title.quit"))] { return Word; } })
 		.OnChosen(FSimpleDelegate::CreateUObject(this, &ACabPlayerController::PauseChosen));
 	ShowScreen(PauseDrawn.ToSharedRef());
@@ -267,6 +267,12 @@ void ACabPlayerController::PauseChosen()
 	if (*Chosen == ECabPauseRow::Quit)
 	{
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
+		return;
+	}
+	if (*Chosen == ECabPauseRow::Progress && OnProgress.IsBound())
+	{
+		ClosePauseScreen();
+		OnProgress.Execute();
 		return;
 	}
 	if (*Chosen == ECabPauseRow::Controls)

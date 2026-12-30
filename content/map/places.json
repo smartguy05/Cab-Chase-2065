@@ -683,7 +683,7 @@
    "x": -430,
    "y": -590,
    "floor": 464,
-   "facing_deg": 90
+   "facing_deg": 225
   },
   {
    "id": "camera_middles_03",
@@ -694,7 +694,7 @@
    "x": -330,
    "y": -250,
    "floor": 464,
-   "facing_deg": 225
+   "facing_deg": 165
   },
   {
    "id": "passenger_stop_middles_01",
@@ -1149,9 +1149,9 @@
    "layer": "middles",
    "district": "tramway_cross",
    "x": 50,
-   "y": 620,
-   "floor": 474,
-   "facing_deg": 90
+   "y": 630,
+   "floor": 464,
+   "facing_deg": 345
   },
   {
    "id": "camera_middles_08",
@@ -1162,7 +1162,7 @@
    "x": 330,
    "y": 620,
    "floor": 468,
-   "facing_deg": 225
+   "facing_deg": 135
   },
   {
    "id": "camera_middles_09",
@@ -1182,9 +1182,9 @@
    "layer": "middles",
    "district": "tramway_cross",
    "x": 440,
-   "y": 580,
-   "floor": 472,
-   "facing_deg": 180
+   "y": 570,
+   "floor": 466,
+   "facing_deg": 90
   },
   {
    "id": "passenger_stop_middles_09",
@@ -1534,10 +1534,10 @@
    "kind": "camera",
    "layer": "glassline",
    "district": "ledger_row",
-   "x": 430,
-   "y": 360,
+   "x": 450,
+   "y": 320,
    "floor": 704,
-   "facing_deg": 45
+   "facing_deg": 285
   },
   {
    "id": "camera_glassline_05",
@@ -1548,7 +1548,7 @@
    "x": 960,
    "y": 190,
    "floor": 700,
-   "facing_deg": 135
+   "facing_deg": 210
   },
   {
    "id": "passenger_stop_glassline_01",
@@ -1807,7 +1807,7 @@
    "x": -920,
    "y": 520,
    "floor": 704,
-   "facing_deg": 90
+   "facing_deg": 255
   },
   {
    "id": "camera_glassline_08",
@@ -1818,7 +1818,7 @@
    "x": -560,
    "y": 460,
    "floor": 704,
-   "facing_deg": 270
+   "facing_deg": 285
   },
   {
    "id": "camera_glassline_09",
@@ -1826,10 +1826,10 @@
    "kind": "camera",
    "layer": "glassline",
    "district": "billboard_gorge",
-   "x": -900,
-   "y": 740,
+   "x": -860,
+   "y": 780,
    "floor": 704,
-   "facing_deg": 0
+   "facing_deg": 120
   },
   {
    "id": "passenger_stop_glassline_05",
@@ -2030,7 +2030,7 @@
    "x": 200,
    "y": -690,
    "floor": 705,
-   "facing_deg": 0
+   "facing_deg": 225
   },
   {
    "id": "camera_glassline_11",
@@ -2052,7 +2052,7 @@
    "x": 200,
    "y": -910,
    "floor": 705,
-   "facing_deg": 180
+   "facing_deg": 210
   },
   {
    "id": "camera_glassline_13",
@@ -2063,7 +2063,7 @@
    "x": 90,
    "y": -800,
    "floor": 705,
-   "facing_deg": 270
+   "facing_deg": 105
   },
   {
    "id": "camera_glassline_14",
@@ -2586,7 +2586,7 @@
    "x": -350,
    "y": -790,
    "floor": 246,
-   "facing_deg": 180
+   "facing_deg": 90
   },
   {
    "id": "passenger_stop_shade_04",

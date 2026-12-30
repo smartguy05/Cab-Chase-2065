@@ -2,6 +2,7 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "CabDeeds.h"
 #include "CabSaves.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
@@ -67,6 +68,127 @@ bool FCabGarageTest::RunTest(const FString&)
 	return true;
 }
 
+// exploration-and-progress.md, Experience and driver rank. systems-reference.md, Reputation.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabRankTest, "CabChase.CabProgress.RankAndReputationOpenThings", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FCabRankTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabProgress Me = FCabProgress::New(*Content);
+	TestTrue("Everybody begins at 1", Me.Rank(*Content) == 1 && Me.ToNextRank(*Content) == 400);
+	TestEqual("The first job is a rank", Me.Earn(*Content, 500), TArray<int32>({ 2 }));
+	TestEqual("The next costs 800", Me.ToNextRank(*Content), 700);
+	TestEqual("Two at once", Me.Earn(*Content, 2000), TArray<int32>({ 3, 4 }) );
+	TestTrue("Rank 4 brings the ghost lights", Me.Accessories.Contains(TEXT("ghost_lights")) && !Me.Accessories.Contains(TEXT("wall_clamp")));
+	Me.Marks = 100000;
+	TestEqual("No discount yet", CabGarage::SlotCost(*Content, Me), 2500);
+	Me.Earn(*Content, 11200 - Me.Experience);
+	TestTrue("Rank 8 takes 5% off", Me.Rank(*Content) == 8 && CabGarage::SlotCost(*Content, Me) == 2375);
+	Me.Earn(*Content, 75999 - Me.Experience);
+	TestTrue("The Niner waits", Me.Rank(*Content) == 19 && CabGarage::BuyCab(*Content, Me, TEXT("niner")) == ENo::Locked);
+	Me.Earn(*Content, 1);
+	TestTrue("76,000 in total, and it is free", Me.Rank(*Content) == 20 && Me.ToNextRank(*Content) == 0 && CabGarage::BuyCab(*Content, Me, TEXT("niner")) == ENo::Fine && Me.Marks == 100000);
+	for (int32 i = 0; i < 8; ++i)
+	{
+		TestEqual("Not known well enough", (int32)CabGarage::BuyCab(*Content, Me, TEXT("wasp")), (int32)ENo::Locked);
+		Me.ChangeReputation(TEXT("understory"), 5);
+	}
+	TestEqual("Eight jobs for the Understory", (int32)CabGarage::BuyCab(*Content, Me, TEXT("wasp")), (int32)ENo::Fine);
+	TestEqual("10% off", Me.Marks, 100000 - 4500);
+	Me.ChangeReputation(TEXT("understory"), 500);
+	Me.ChangeReputation(TEXT("lowtide"), -3);
+	TestTrue("From 0 to 100", Me.Known(TEXT("understory")) == 100 && Me.Known(TEXT("lowtide")) == 0);
+	TestEqual("The Comet waits for the story", (int32)CabGarage::BuyCab(*Content, Me, TEXT("comet")), (int32)ENo::Locked);
+	Me.Missions.Add(TEXT("M09"));
+	TestEqual("Tolliver is beaten", (int32)CabGarage::BuyCab(*Content, Me, TEXT("comet")), (int32)ENo::Fine);
+	FCabProgress Old;
+	TestTrue("A save from before", FCabProgress::FromText(TEXT("{\"version\":1,\"jobs_done\":3,\"cabs\":[]}"), *Content, Old) == FCabProgress::ERead::Good && Old.Experience == 1500 && Old.Rank(*Content) == 3);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDeedsTest, "CabChase.CabProgress.AchievementsAreNoticed", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FCabDeedsTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabProgress Me = FCabProgress::New(*Content);
+	FCabDeeds Deeds;
+	FString Why;
+	if (!TestTrue("The numbers", FCabDeeds::Read(*Content, Deeds, Why))) { return false; }
+	TArray<FString> Earned;
+	auto Has = [&](const TCHAR* Id) { return Earned.Contains(Id); };
+	FCabDeedStep Now;
+	Now.Kmh = 100;
+	auto Run = [&](double Seconds) { for (int32 i = 0; i < Seconds * 10; ++i) { Deeds.Step(Now, 0.1, Me, Earned); } };
+
+	Deeds.Begin();
+	Now.HeatLevel = 1;
+	Run(1);
+	Now.HeatLevel = 0;
+	Deeds.Done(TEXT("oriel"), 99, 50, Me, Earned);
+	TestTrue("Neither calm nor perfect", !Has(TEXT("just_another_cab")) && !Has(TEXT("smooth_operator")) && Me.Carried.Num() == 1);
+	Deeds.Begin();
+	Run(1);
+	Deeds.Done(TEXT("oriel"), 100, 9, Me, Earned);
+	TestTrue("Calm, perfect and falling apart", Has(TEXT("just_another_cab")) && Has(TEXT("smooth_operator")) && Has(TEXT("rust_bucket")));
+
+	Deeds.Begin();
+	Now.NearMisses = 1;
+	Run(2.4);
+	TestFalse("24", Has(TEXT("threading_it")));
+	Run(0.1);
+	TestTrue("25", Has(TEXT("threading_it")));
+	Now.NearMisses = 0;
+	Now.bMade = true;
+	Now.Id = 100;
+	Run(1);
+	Now.bMade = false;
+	Now.Id = 40;
+	Run(0.1);
+	TestTrue("Nobody knows them any more", Has(TEXT("new_coat")));
+	Deeds.Done(FString(), 70, 100, Me, Earned);
+	TestEqual("But it was not a clean job", Me.CleanJobs, 0);
+	for (int32 i = 0; i < 10; ++i) { TestFalse("Not yet", Has(TEXT("ghost"))); Deeds.Begin(); Deeds.Done(FString(), 70, 100, Me, Earned); }
+	TestTrue("Ten in a row", Has(TEXT("ghost")));
+
+	Now.bHunted = true;
+	Now.HeatLevel = 5;
+	Run(1);
+	Now.HeatLevel = 0;
+	Now.bHunted = false;
+	Now.bEscaped = true;
+	Run(0.1);
+	TestTrue("From level 5", Has(TEXT("everything_theyve_got")));
+	Now.bEscaped = false;
+
+	Now.bAgainst = true;
+	Run(20);
+	Now.bCrashed = true;
+	Run(0.1);
+	Now.bCrashed = false;
+	Run(29);
+	TestFalse("A crash begins it again", Has(TEXT("wrong_way")));
+	Run(1.5);
+	TestTrue("30 seconds", Has(TEXT("wrong_way")));
+
+	Now.Layer = TEXT("halo");
+	Run(1);
+	Now.Layer = TEXT("middles");
+	Now.Kmh = 0;
+	Run(1);
+	Now.Kmh = 100;
+	Now.Layer = TEXT("sump");
+	Run(1);
+	TestFalse("They stopped on the way", Has(TEXT("long_way_down")));
+	Now.Layer = TEXT("halo");
+	Run(1);
+	Now.Layer = TEXT("sump");
+	Run(1);
+	TestTrue("All the way", Has(TEXT("long_way_down")));
+	for (const FCabItem* One : Content->All(TEXT("map/districts/districts"))) { TestFalse("Not all", Has(TEXT("local"))); Now.District = One->Id; Run(0.1); }
+	TestTrue("All 13", Has(TEXT("local")) && Me.Districts.Num() == 13);
+	for (const FString& One : Earned) { TestNotNull(*One, Content->Find(TEXT("achievements"), One)); }
+	return true;
+}
+
 // build-guide.md, step 2.8: quit and reload loses nothing.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSaveTest, "CabChase.CabProgress.QuitAndReloadLosesNothing", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FCabSaveTest::RunTest(const FString&)
@@ -82,6 +204,13 @@ bool FCabSaveTest::RunTest(const FString&)
 	Is(TEXT("Nothing yet"), File.Load(*Content, Back), EFound::Nothing);
 	Me.Marks = 50000;
 	Me.Experience = 1234;
+	Me.ChangeReputation(TEXT("lowtide"), 45);
+	Me.Missions = { TEXT("M09") };
+	Me.Achievements = { TEXT("ghost") };
+	Me.CleanJobs = 3;
+	Me.HidesUsed = { TEXT("ledge") };
+	Me.Districts = { TEXT("crown_terrace") };
+	Me.Carried = { TEXT("benny") };
 	Me.JobsDone = 7;
 	Me.PlayedS = 5400;
 	CabGarage::Upgrade(*Content, Me, 4);

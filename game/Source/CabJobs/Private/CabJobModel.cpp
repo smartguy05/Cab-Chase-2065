@@ -133,10 +133,10 @@ double FCabJobBoard::PayFor(const FCabJobNumbers& Numbers, const FString& Type, 
 	return FMath::Min(Numbers.MostBase, FMath::RoundToDouble(Whole / 10) * 10);
 }
 
-bool FCabJobBoard::CanUse(const FCabContent& Content, const FCabItem& Template, int32 Missions)
+bool FCabJobBoard::CanUse(const FCabContent& Content, const FCabItem& Template, int32 Missions, const TMap<FString, int32>& Reputation)
 {
 	const FString Fare = Template.Text(TEXT("fare"));
-	return FCString::Atoi(*Template.Text(TEXT("opens_after")).RightChop(1)) <= Missions && Template.Text(TEXT("faction")).IsEmpty()
+	return FCString::Atoi(*Template.Text(TEXT("opens_after")).RightChop(1)) <= Missions && Reputation.FindRef(Template.Text(TEXT("faction"))) >= Template.Number(TEXT("min_reputation")).Get(0)
 		&& (Fare.IsEmpty() || Content.Find(TEXT("fares/fares"), Fare));
 }
 
@@ -151,7 +151,7 @@ FCabJob FCabJobBoard::Think(const FCabContent& Content, const FCabRouteNetwork& 
 		if (!One.Fare.IsEmpty()) { ++Fares.FindOrAdd(One.Fare); }
 	}
 	TArray<const FCabItem*> All;
-	for (const FCabItem* One : Content.All(TEXT("jobs/templates"))) { if (CanUse(Content, *One, Numbers.TrialMissions)) { All.Add(One); } }
+	for (const FCabItem* One : Content.All(TEXT("jobs/templates"))) { if (CanUse(Content, *One, Numbers.TrialMissions, Reputation)) { All.Add(One); } }
 	// With few templates, the rules about repeating would leave the board nearly empty. Then the oldest may come back first
 	for (int32 Kept = FMath::Min(Numbers.NoRepeat, All.Num() - 1); Can.IsEmpty() && Kept >= 0; --Kept)
 	{
@@ -183,6 +183,7 @@ FCabJob FCabJobBoard::ThinkOf(const FCabContent& Content, const FCabRouteNetwork
 	Job.Type = Template->Text(TEXT("type"));
 	Job.Fare = Template->Text(TEXT("fare"));
 	Job.Cargo = Template->Text(TEXT("cargo"));
+	Job.Faction = Template->Text(TEXT("faction"));
 	Job.Heat = Template->Number(TEXT("heat")).Get(0);
 	Job.ChaseS = Template->Number(TEXT("chase_s")).Get(0);
 	auto Pick = [&](const TArray<FString>& From) { return From.IsEmpty() ? FString() : From[Dice.RandHelper(From.Num())]; };

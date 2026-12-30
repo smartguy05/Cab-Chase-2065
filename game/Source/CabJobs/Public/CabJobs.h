@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CabJobModel.h"
+#include "CabDeeds.h"
 #include "CabProgress.h"
 #include "CabShopScreen.h"
 #include "Components/ActorComponent.h"
@@ -51,6 +52,8 @@ public:
 	// The garage that the cab hovers in, by its place. Empty if there is none, or if it is shut to them now.
 	FString GarageNear() const;
 	void OpenGarage();
+	// Rank, achievements and who knows them. From the pause screen.
+	void OpenProgress();
 
 	// started, done and failed.
 	FCabJobEvent OnEvent;
@@ -85,6 +88,10 @@ private:
 	// Since the last step
 	double CrashLost = 0;
 	int32 NearMissesBefore = 0;
+	FCabDeeds Deeds;
+	int32 MissesCounted = 0;
+	bool CrashedForDeeds = false, bLetGo = false, bEscaped = false;
+	double PlaceInS = 0;
 	bool bWasDropping = false;
 	bool bWasPursued = false;
 	TOptional<int32> CaughtAt; // The Heat level when they were caught
@@ -98,6 +105,7 @@ private:
 	double WordsS = 0;
 	FString NoticeText;
 	double NoticeS = 0;
+	TArray<FString> News; // Notices that wait for their turn
 	double RemarkInS = 0; // Passengers do not remark on everything
 	TMap<FString, int32> Heard;
 
@@ -125,6 +133,10 @@ private:
 		FCabLook Look;       // The paint they are trying
 	} Shop;
 	using FAddRow = TFunctionRef<void(FCabShopRow Row, TFunction<void()> Do, TOptional<FCabBuild> Show, TFunction<void(int32)> Turn)>;
+	void OpenAchievements(int32 Group);
+	void Announce(const TArray<FString>& Earned);
+	void Reward(const FCabJob& Job, double Mood, double Health, TArray<TPair<FString, FString>>& Facts);
+	void WatchDeeds(double Seconds);
 	void LeaveGarage();
 	void ShowShop();
 	void ShowRow(int32 Row);

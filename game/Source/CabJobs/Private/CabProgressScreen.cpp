@@ -1,0 +1,148 @@
+// What a player gets for their work besides marks: experience, rank, reputation and achievements, and the page that shows them.
+// docs/gameplay/exploration-and-progress.md. The rules are in CabProgress.
+#include "CabCity.h"
+#include "CabHeat.h"
+#include "CabInputGame.h"
+#include "CabJobs.h"
+#include "CabListScreen.h"
+#include "CabPawn.h"
+#include "CabProgress.h"
+#include "CabUnits.h"
+#include "CabWanted.h"
+
+namespace
+{
+	FString Word(const FString& Id, const TMap<FString, FString>& Values = {})
+	{
+		const TSharedRef<const FCabContent> Content = FCabContent::Current();
+		return Content->Fill(Content->Text(Id).Get(Id), Values);
+	}
+	FString Number(int32 Count) { return FText::AsNumber(Count).ToString(); }
+
+	// The district around a place, or nothing between them
+	FString DistrictAt(const FVector& Place)
+	{
+		for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/districts/districts")))
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
+			if (!One->Fields->TryGetArrayField(TEXT("floors"), Floors) || Floors->Num() != 2) { continue; }
+			const double Floor = Place.Z / CabUnits::FloorM;
+			if (FMath::Abs(Place.X - One->Number(TEXT("x")).Get(0)) <= One->Number(TEXT("size_x")).Get(0) / 2 && FMath::Abs(Place.Y - One->Number(TEXT("y")).Get(0)) <= One->Number(TEXT("size_y")).Get(0) / 2
+				&& Floor >= (*Floors)[0]->AsNumber() && Floor <= (*Floors)[1]->AsNumber()) { return One->Id; }
+		}
+		return FString();
+	}
+	const TCHAR* const Groups[] = { TEXT("story"), TEXT("driving"), TEXT("police"), TEXT("exploring") };
+}
+
+void UCabJobs::Announce(const TArray<FString>& Earned)
+{
+	for (const FString& One : Earned)
+	{
+		const FCabItem* Item = FCabContent::Current()->Find(TEXT("achievements"), One);
+		UE_LOG(LogCabJobs, Log, TEXT("Achievement: %s"), *One);
+		News.Add(Word(TEXT("flight.achievement"), { { TEXT("name"), Item ? Item->Text(TEXT("name")) : One } }));
+	}
+}
+
+// Side jobs only, until the story counts too
+void UCabJobs::Reward(const FCabJob& Job, double Mood, double Health, TArray<TPair<FString, FString>>& Facts)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const int32 More = FMath::RoundToInt(Content->Tuning(TEXT("experience.side_job")).Get(0));
+	const TArray<int32> Ranks = Owns().Earn(*Content, More);
+	Facts.Add({ Word(TEXT("results.experience")), Number(More) });
+	Facts.Add({ Word(TEXT("progress.rank")), Number(Owns().Rank(*Content)) });
+	if (!Job.Faction.IsEmpty())
+	{
+		Owns().ChangeReputation(Job.Faction, FMath::RoundToInt(Content->Tuning(TEXT("reputation.side_job")).Get(0)));
+		Facts.Add({ Word(TEXT("results.reputation_with"), { { TEXT("faction"), Word(TEXT("faction.") + Job.Faction) } }), Number(Owns().Known(Job.Faction)) });
+	}
+	TArray<FString> Earned;
+	Deeds.Done(Job.Fare, Mood, Health, Owns(), Earned);
+	Announce(Earned);
+	for (const int32 Rank : Ranks)
+	{
+		UE_LOG(LogCabJobs, Log, TEXT("Driver rank %d"), Rank);
+		News.Add(Word(TEXT("flight.rank_up"), { { TEXT("rank"), Number(Rank) } }));
+	}
+	if (Ranks.Num()) { Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("rank_up")); }
+}
+
+void UCabJobs::WatchDeeds(double Seconds)
+{
+	const FCabFlightState& State = Cab()->Flight()->State;
+	const UCabWanted* Police = Wanted();
+	const FCabHeat* Heat = Police ? Police->Heat() : nullptr;
+	FCabDeedStep Step;
+	Step.Kmh = State.Velocity().Size() * 3.6;
+	Step.NearMisses = Cab()->NearMisses() - MissesCounted;
+	MissesCounted = Cab()->NearMisses();
+	Step.bCrashed = CrashedForDeeds;
+	Step.bLetGo = bLetGo;
+	Step.bEscaped = bEscaped;
+	CrashedForDeeds = bLetGo = bEscaped = false;
+	if (Heat)
+	{
+		Step.Id = Heat->Id();
+		Step.HeatLevel = Heat->Level();
+		Step.bHunted = Heat->IsHunted();
+		Step.bMade = Heat->IsMade();
+		Step.bAgainst = Police->IsAgainstTraffic();
+		if (Police->IsHidden()) { Step.HidesIn = Police->HidingIn().ToString().ToLower(); }
+	}
+	Step.Layer = UCabCity::Of(this)->Network().LayerAt(State.Place.Z);
+	PlaceInS -= Seconds;
+	if (PlaceInS <= 0)
+	{
+		PlaceInS = 1;
+		Step.District = DistrictAt(State.Place);
+	}
+	TArray<FString> Earned;
+	Deeds.Step(Step, Seconds, Owns(), Earned);
+	Announce(Earned);
+	if (Earned.Num()) { Keep(); }
+}
+
+// Pause shows it, and comes back afterwards
+void UCabJobs::OpenProgress()
+{
+	if (!Player()) { return; }
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const FCabProgress& Me = Owns();
+	FCabListPage Page;
+	Page.Title = Word(TEXT("pause.progress"));
+	const int32 Next = Me.ToNextRank(*Content);
+	Page.Facts.Add({ Word(TEXT("progress.rank")), Number(Me.Rank(*Content)) });
+	if (Next > 0) { Page.Facts.Add({ Word(TEXT("results.experience")), Word(TEXT("progress.next"), { { TEXT("count"), Number(Next) } }) }); }
+	Page.Facts.Add({ Word(TEXT("progress.jobs")), Number(Me.JobsDone) });
+	Page.Facts.Add({ Word(TEXT("progress.achievements")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Me.Achievements.Num()) }, { TEXT("total"), Number(Content->All(TEXT("achievements")).Num()) } }) });
+	Page.Facts.Add({ Word(TEXT("progress.districts")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Me.Districts.Num()) }, { TEXT("total"), Number(Content->All(TEXT("map/districts/districts")).Num()) } }) });
+	Page.Facts.Add({ Word(TEXT("progress.factions")), Word(TEXT("progress.of_hundred")) });
+	for (const TCHAR* One : { TEXT("velvet_table"), TEXT("brass_choir"), TEXT("understory"), TEXT("lowtide") }) { Page.Facts.Add({ Word(FString(TEXT("faction.")) + One), Number(Me.Known(One)) }); }
+	Page.Rows = { Word(TEXT("progress.achievements")), Word(TEXT("common.back")) };
+	Player()->OpenList(Page, [this](int32 Row)
+	{
+		if (Row == 0) { OpenAchievements(0); return; }
+		Player()->CloseList();
+		Player()->OpenPauseScreen();
+	});
+}
+
+// One group at a time, or it would not fit on a small screen
+void UCabJobs::OpenAchievements(int32 Group)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabListPage Page;
+	Page.Title = Word(TEXT("progress.group"), { { TEXT("group"), Word(FString(TEXT("progress.group.")) + Groups[Group]) } });
+	for (const FCabItem* One : Content->All(TEXT("achievements")))
+	{
+		if (One->Text(TEXT("group")) == Groups[Group]) { Page.Facts.Add({ One->Text(TEXT("name")), Owns().Achievements.Contains(One->Id) ? Word(TEXT("progress.earned")) : One->Text(TEXT("rule")) }); }
+	}
+	Page.Rows = { Word(TEXT("progress.next_page")), Word(TEXT("common.back")) };
+	Player()->OpenList(Page, [this, Group](int32 Row)
+	{
+		if (Row == 0) { OpenAchievements((Group + 1) % (int32)UE_ARRAY_COUNT(Groups)); }
+		else { OpenProgress(); }
+	});
+}

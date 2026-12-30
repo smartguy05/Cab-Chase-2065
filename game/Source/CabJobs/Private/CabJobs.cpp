@@ -64,7 +64,7 @@ void UCabJobs::BeginPlay()
 	Super::BeginPlay();
 	FString Problem;
 	FCabRouteFinder Finder;
-	if (!FCabJobNumbers::Read(*FCabContent::Current(), Numbers, Problem) || !FCabRouteFinder::Read(*FCabContent::Current(), Finder, Problem))
+	if (!FCabJobNumbers::Read(*FCabContent::Current(), Numbers, Problem) || !FCabRouteFinder::Read(*FCabContent::Current(), Finder, Problem) || !FCabDeeds::Read(*FCabContent::Current(), Deeds, Problem))
 	{
 		UE_LOG(LogCabJobs, Error, TEXT("There are no jobs: %s"), *Problem);
 		return;
@@ -179,13 +179,14 @@ void UCabJobs::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
-void UCabJobs::Crashed(ACabPawn*, const FCabPawnHit& Hit) { CrashLost += Hit.Lost; }
+void UCabJobs::Crashed(ACabPawn*, const FCabPawnHit& Hit) { CrashLost += Hit.Lost; CrashedForDeeds = true; }
 
 void UCabJobs::WantedSays(UCabWanted* Who, FName What)
 {
 	if (What == "caught") { CaughtAt = Who->Heat()->Level(); }
 	else if (What == "pursuit") { Remark(TEXT("chase")); }
-	else if (What == "escaped") { Remark(TEXT("escaped")); }
+	else if (What == "escaped") { bEscaped = true; Remark(TEXT("escaped")); }
+	else if (What == "let_go") { bLetGo = true; }
 }
 
 // ---- Words
@@ -286,6 +287,7 @@ bool UCabJobs::Start(const FCabJob& Job)
 	Now = MakeUnique<FCabRide>(Numbers, Mine, *FCabContent::Current());
 	CrashLost = 0;
 	NearMissesBefore = Cab()->NearMisses();
+	Deeds.Begin();
 	GoingTo.Reset();
 	UE_LOG(LogCabJobs, Log, TEXT("%s %s: from %s to %s by %d stops, %.1f km, %d marks, %.0f s, Heat %.0f"), *Mine.Id, *Mine.Title, *Mine.From.Id, *Mine.To.Id, Mine.Stops.Num(), Mine.Km, Mine.Pay, Mine.TargetS, Mine.Heat);
 	OnEvent.Broadcast(this, "started");
@@ -298,6 +300,7 @@ void UCabJobs::EndRide()
 	Now.Reset();
 	GoingTo.Reset();
 	if (Navigator()) { Navigator()->GoNowhere(); }
+	if (Wanted()) { Wanted()->GateIdTimes = 1; }
 	if (Wanted() && Wanted()->Heat()) { Wanted()->Heat()->Unload(); }
 	CallInS = Numbers.TrialNextS;
 }
@@ -382,6 +385,10 @@ void UCabJobs::Work(double Seconds)
 		if (Heat && Now->HasPassenger())
 		{
 			bEverPickedUp = true;
+			// Oriel is covered in what she stole
+			const FCabItem* Fare = FCabContent::Current()->Find(TEXT("fares/fares"), Now->Job().Fare);
+			const TSharedPtr<FJsonObject>* Values = nullptr;
+			if (!Fare || !Fare->Fields->TryGetObjectField(TEXT("quirk_values"), Values) || !(*Values)->TryGetNumberField(TEXT("gate_id_multiplier"), Police->GateIdTimes)) { Police->GateIdTimes = 1; }
 			Police->Heat()->Unload();
 			Police->Heat()->bTracksId = Numbers.TrialMissions >= 2; // The police learn to look for faces in mission 2
 		}
@@ -439,6 +446,7 @@ void UCabJobs::Think(double Seconds)
 		Pinned->Clear();
 		RefreshInS = Numbers.RefreshS;
 	}
+	Pinned->Reputation = Owns().Reputation;
 	CallInS -= Seconds;
 	ThinkInS -= Seconds;
 	if (ThinkInS > 0) { return; }
@@ -584,7 +592,8 @@ void UCabJobs::ShowResults()
 	const FCabJob Job = Now->Job();
 	FCabDamageModel* Hurt = Cab()->Damage();
 	int32 Total = 0;
-	const TArray<FCabPayLine> Lines = Now->Pay(Hurt ? Hurt->Health() : 100, RepairEach(), Total);
+	const double Health = Hurt ? Hurt->Health() : 100, Mood = Now->Mood();
+	const TArray<FCabPayLine> Lines = Now->Pay(Health, RepairEach(), Total);
 	Owns().Marks = FMath::Max(0, Owns().Marks + Total);
 	++Owns().JobsDone;
 	// The repairs were in the bill. Until there is a garage to choose them in
@@ -604,6 +613,7 @@ void UCabJobs::ShowResults()
 	}
 	Page.Facts.Add({ Word(TEXT("results.total")), MarksOf(Total) });
 	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
+	Reward(Job, Mood, Health, Page.Facts);
 	Page.Rows = { Word(TEXT("results.next")) };
 	UE_LOG(LogCabJobs, Log, TEXT("Done %s in %.0f s:%s, total %d, now %d"), *Job.Id, Now->RideS(), *Log, Total, Owns().Marks);
 	EndRide();
@@ -621,6 +631,8 @@ void UCabJobs::ShowFailed(FName Why, const FString& Cost)
 	UE_LOG(LogCabJobs, Log, TEXT("Failed %s: %s"), *Job.Id, *Why.ToString().ToLower());
 	EndRide();
 	Queue.Reset();
+	Deeds.Failed(Owns());
+	Owns().ChangeReputation(Job.Faction, FMath::RoundToInt(FCabContent::Current()->Tuning(TEXT("reputation.failed")).Get(0)));
 	Keep();
 	OnEvent.Broadcast(this, "failed");
 	FCabListPage Page;
@@ -646,7 +658,17 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	ShowScreen();
 	RemarkInS -= DeltaSeconds;
 	NoticeS -= DeltaSeconds;
-	if (NoticeS <= 0) { NoticeText.Reset(); }
+	if (NoticeS <= 0)
+	{
+		NoticeText.Reset();
+		if (News.Num())
+		{
+			Tell(News[0]);
+			News.RemoveAt(0);
+		}
+	}
+	if (Player() && !Player()->OnProgress.IsBoundToObject(this)) { Player()->OnProgress.BindUObject(this, &UCabJobs::OpenProgress); }
+	WatchDeeds(DeltaSeconds);
 	WordsS -= DeltaSeconds;
 	if (WordsS <= 0)
 	{

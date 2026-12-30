@@ -400,7 +400,7 @@ bool UCabWanted::Watch(double Seconds)
 		{
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
 			Police->GateScanned(i);
-			Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId));
+			Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId) * GateIdTimes);
 		}
 		else { UE_LOG(LogCabWanted, Log, TEXT("Something was between the cab and the gate")); }
 	}

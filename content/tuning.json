@@ -890,6 +890,16 @@
   "rank_cost_per_rank": 400,
   "max_rank": 20
  },
+ "achievements": {
+  "near_misses_in_job": 25,
+  "against_traffic_s": 30,
+  "rust_bucket_below": 10,
+  "clean_jobs_in_a_row": 10,
+  "escape_from_level": 5,
+  "check_passed_at_id": 90,
+  "cooled_below_id": 50,
+  "stands_below_kmh": 10
+ },
  "rank_rewards": {
   "3": "custom_sign",
   "4": "ghost_lights",

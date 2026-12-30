@@ -16,7 +16,7 @@ struct FCabOwned
 class CABPROGRESS_API FCabProgress
 {
 public:
-	static constexpr int32 Version = 1;
+	static constexpr int32 Version = 2; // 1 did not count experience
 
 	int32 Marks = 0;
 	int32 Experience = 0;
@@ -25,6 +25,13 @@ public:
 	TArray<FCabOwned> Cabs;
 	FString Driving;             // Which of them
 	TArray<FString> Accessories; // Owned, fitted or not
+	TMap<FString, int32> Reputation; // Of each faction, from 0 to 100
+	TArray<FString> Missions;     // Those that are finished
+	TArray<FString> Achievements;
+
+	// On the way to an achievement
+	int32 CleanJobs = 0;          // In a row, without being recognised
+	TArray<FString> HidesUsed, Districts, Carried;
 
 	// A new game: the cab that costs nothing, and no marks.
 	static FCabProgress New(const FCabContent& Content);
@@ -32,6 +39,14 @@ public:
 	FCabOwned* Cab(const FString& Id) { return Cabs.FindByPredicate([&](const FCabOwned& One) { return One.Build.Cab.Equals(Id); }); }
 	const FCabOwned* Cab(const FString& Id) const { return const_cast<FCabProgress*>(this)->Cab(Id); }
 	FCabOwned* Mine() { return Cab(Driving); }
+
+	// Going up from rank n costs n times the same amount. exploration-and-progress.md, Experience and driver rank.
+	int32 Rank(const FCabContent& Content) const;
+	int32 ToNextRank(const FCabContent& Content) const; // 0 at the last one
+	// Every rank that this brings, one by one. What a rank gives for nothing is theirs at once.
+	TArray<int32> Earn(const FCabContent& Content, int32 More);
+	int32 Known(const FString& Faction) const { return Reputation.FindRef(Faction); }
+	void ChangeReputation(const FString& Faction, int32 By) { if (!Faction.IsEmpty()) { Reputation.Add(Faction, FMath::Clamp(Known(Faction) + By, 0, 100)); } }
 
 	FString ToText() const;
 	enum class ERead { Good, Damaged, TooNew };
@@ -47,9 +62,11 @@ namespace CabGarage
 {
 	enum class ENo { Fine, NotThere, Poor, Owned, Locked, Full, TwoButtons, Done };
 
-	CABPROGRESS_API int32 UpgradeCost(const FCabContent& Content, const FCabBuild& Build, int32 Track); // Below 0 if there is no further tier
+	// What they pay for something with this price, with the discount of their rank. Repairs have none.
+	CABPROGRESS_API int32 Price(const FCabContent& Content, const FCabProgress& Me, int32 Full);
+	CABPROGRESS_API int32 UpgradeCost(const FCabContent& Content, const FCabProgress& Me, int32 Track); // Below 0 if there is no further tier
 	CABPROGRESS_API ENo Upgrade(const FCabContent& Content, FCabProgress& Me, int32 Track);
-	CABPROGRESS_API int32 SlotCost(const FCabContent& Content);
+	CABPROGRESS_API int32 SlotCost(const FCabContent& Content, const FCabProgress& Me);
 	CABPROGRESS_API ENo BuySlot(const FCabContent& Content, FCabProgress& Me);
 	CABPROGRESS_API ENo BuyCab(const FCabContent& Content, FCabProgress& Me, const FString& Id);
 	CABPROGRESS_API ENo Drive(FCabProgress& Me, const FString& Id);
@@ -59,8 +76,8 @@ namespace CabGarage
 	CABPROGRESS_API int32 RepairCost(const FCabContent& Content, const FCabOwned& Cab);
 	CABPROGRESS_API ENo Repair(const FCabContent& Content, FCabProgress& Me);
 	// One price for any change of paint. Done if it looks like that already.
-	CABPROGRESS_API int32 RepaintCost(const FCabContent& Content);
+	CABPROGRESS_API int32 RepaintCost(const FCabContent& Content, const FCabProgress& Me);
 	CABPROGRESS_API ENo Repaint(const FCabContent& Content, FCabProgress& Me, const FCabLook& Look);
-	// Only what is always for sale. Reputation, missions and rank open the rest once those are built.
-	CABPROGRESS_API bool IsOpen(const FString& Unlock);
+	// shop, start, rank:N, mission:ID or reputation:FACTION:N, as in cabs.csv and accessories.csv.
+	CABPROGRESS_API bool IsOpen(const FCabContent& Content, const FCabProgress& Me, const FString& Unlock);
 }

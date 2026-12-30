@@ -254,9 +254,10 @@ void UCabJobs::AddCabs(const FAddRow& Add)
 			Add({ One.Name, Word(bDriving ? TEXT("garage.driving") : TEXT("garage.owned")), FString(), Would }, [this, Id = One.Id] { Changed(CabGarage::Drive(Owns(), Id), 0); }, Build, nullptr);
 			continue;
 		}
-		if (CabGarage::IsOpen(One.Unlock))
+		if (CabGarage::IsOpen(*Content, Owns(), One.Unlock))
 		{
-			Add({ One.Name, MarksOf(One.Price), FString(), Would }, [this, Name = One.Name, Id = One.Id, Cost = One.Price, Build, Would]
+			const int32 Cost = CabGarage::Price(*Content, Owns(), One.Price);
+			Add({ One.Name, MarksOf(Cost), FString(), Would }, [this, Name = One.Name, Id = One.Id, Cost, Build, Would]
 			{
 				AskToBuy({ Name, Cost, FString(), Would, Build, [this, Id]
 				{
@@ -270,7 +271,7 @@ void UCabJobs::AddCabs(const FAddRow& Add)
 		One.Unlock.Split(TEXT(":"), &How, &What);
 		FString Faction = What, At;
 		What.Split(TEXT(":"), &Faction, &At);
-		const FString Needs = How == TEXT("reputation") ? Word(TEXT("garage.need_reputation"), { { TEXT("faction"), Word(TEXT("faction.") + Faction) } })
+		const FString Needs = How == TEXT("reputation") ? Word(TEXT("garage.need_reputation"), { { TEXT("faction"), Word(TEXT("faction.") + Faction) }, { TEXT("done"), FString::FromInt(Owns().Known(Faction)) }, { TEXT("total"), At } })
 			: How == TEXT("rank") ? Word(TEXT("garage.need_rank"), { { TEXT("rank"), What } }) : Word(TEXT("garage.need_mission"));
 		Add({ One.Name, One.Price > 0 ? MarksOf(One.Price) : Word(TEXT("garage.locked")), Needs, Would }, [this, Needs] { Shop.Said = Needs; ShowShop(); }, Build, nullptr);
 	}
@@ -284,7 +285,7 @@ void UCabJobs::AddUpgrades(const FAddRow& Add)
 	for (int32 i = 0; i < FCabBuild::Tracks; ++i)
 	{
 		const FString Name = Word(FString(TEXT("upgrade.")) + FCabBuild::TrackName(i)), About = i == FCabBuild::LaneKeeper ? Word(TEXT("upgrade.lanes.about")) : FString();
-		const int32 Cost = CabGarage::UpgradeCost(*Content, Mine.Build, i);
+		const int32 Cost = CabGarage::UpgradeCost(*Content, Owns(), i);
 		if (Cost < 0)
 		{
 			Add({ Name, Word(TEXT("garage.most")), About }, nullptr, {}, nullptr);
@@ -297,7 +298,7 @@ void UCabJobs::AddUpgrades(const FAddRow& Add)
 	}
 	const FString Name = Word(TEXT("garage.slot_buy")), About = Word(TEXT("garage.slots"), { { TEXT("done"), FString::FromInt(Mine.Build.Fitted.Num()) }, { TEXT("total"), FString::FromInt(Mine.Build.Slots(*Kind)) } });
 	if (Mine.Build.Slots(*Kind) >= Kind->SlotsMax) { Add({ Name, Word(TEXT("garage.most")), About }, nullptr, {}, nullptr); return; }
-	const int32 Cost = CabGarage::SlotCost(*Content);
+	const int32 Cost = CabGarage::SlotCost(*Content, Owns());
 	Add({ Name, MarksOf(Cost), About }, [=, this] { AskToBuy({ Name, Cost, About, {}, {}, [this] { return CabGarage::BuySlot(*FCabContent::Current(), Owns()); } }); }, {}, nullptr);
 }
 
@@ -310,7 +311,7 @@ void UCabJobs::AddAccessories(const FAddRow& Add)
 	{
 		const FString Id = One->Id, Name = One->Text(TEXT("name"));
 		const bool bMine = Owns().Accessories.Contains(Id), bFitted = Mine.Build.Fitted.Contains(Id);
-		if (!bMine && (!Works(*One) || !CabGarage::IsOpen(One->Text(TEXT("unlock"))))) { continue; }
+		if (!Works(*One) || (!bMine && !CabGarage::IsOpen(*Content, Owns(), One->Text(TEXT("unlock"))))) { continue; }
 		const FString About = Slots + TEXT("\n") + Word(TEXT("garage.good")) + TEXT(": ") + Word(TEXT("accessory.") + Id + TEXT(".good")) + TEXT("\n") + Word(TEXT("garage.catch")) + TEXT(": ") + Word(TEXT("accessory.") + Id + TEXT(".catch"));
 		FCabBuild Then = Mine.Build;
 		if (bFitted) { Then.Fitted.Remove(Id); }
@@ -324,7 +325,7 @@ void UCabJobs::AddAccessories(const FAddRow& Add)
 			}, {}, nullptr);
 			continue;
 		}
-		const int32 Cost = FMath::RoundToInt(One->Number(TEXT("price")).Get(0));
+		const int32 Cost = CabGarage::Price(*Content, Owns(), FMath::RoundToInt(One->Number(TEXT("price")).Get(0)));
 		Add({ Name, MarksOf(Cost), About, Would }, [=, this]
 		{
 			AskToBuy({ Name, Cost, About, Would, {}, [this, Id]
@@ -362,7 +363,7 @@ void UCabJobs::AddPaint(const FAddRow& Add)
 	Option(TEXT("paint.base"), TEXT("colour."), &FCabLook::Main, Colours);
 	Option(TEXT("paint.second"), TEXT("colour."), &FCabLook::Second, Colours);
 	Option(TEXT("paint.finish"), TEXT("finish."), &FCabLook::Finish, [] { return CabPaint::Finishes(*FCabContent::Current()); });
-	const int32 Cost = CabGarage::RepaintCost(*Content);
+	const int32 Cost = CabGarage::RepaintCost(*Content, Owns());
 	const bool bNew = !(Shop.Look == Owns().Mine()->Build.Look);
 	Add({ bNew ? Word(TEXT("garage.paint_it"), { { TEXT("cost"), Number(Cost) } }) : Word(TEXT("garage.paint")), bNew ? FString() : Word(TEXT("garage.owned")), About }, [this, Cost, bNew]
 	{

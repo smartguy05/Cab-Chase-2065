@@ -58,6 +58,7 @@ struct FCabJob
 	FString Type;
 	FString Fare;  // Empty for cargo or an empty cab
 	FString Cargo;
+	FString Faction; // Who it is for, if anybody
 	FCabJobPlace From, To;
 	TArray<FCabJobPlace> Stops;
 	TArray<FCabJobStep> Steps;
@@ -94,8 +95,10 @@ public:
 	bool IsFull() const { return Pinned.Num() >= Numbers.BoardOffers; }
 	const TArray<FCabJob>& Jobs() const { return Pinned; }
 
-	// Only what can work before the story does: nothing for a faction or the help. Whether it may be offered now.
-	static bool CanUse(const FCabContent& Content, const struct FCabItem& Template, int32 Missions);
+	// What the player has with each faction. Some jobs need more of it.
+	TMap<FString, int32> Reputation;
+	// Only what can work before the story does: nothing for the help. Whether it may be offered now.
+	static bool CanUse(const FCabContent& Content, const struct FCabItem& Template, int32 Missions, const TMap<FString, int32>& Reputation);
 	static double PayFor(const FCabJobNumbers& Numbers, const FString& Type, double Km, const TArray<FString>& Layers, bool bBetter);
 
 private:

@@ -64,6 +64,8 @@ public:
 	FCabPauseMenu* PauseMenu() const { return Pausing.Get(); }
 	// Does what was chosen on the pause screen, if anything was.
 	void PauseChosen();
+	// Shows what this player has done, in place of the pause screen. Whoever knows it says so here, and opens pause again afterwards.
+	FSimpleDelegate OnProgress;
 	// A screen has this player's keys.
 	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid() || Listing.IsValid() || Shopping.IsValid() || CountdownS > 0; }
 

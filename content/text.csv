@@ -445,7 +445,7 @@ garage.repair_skip,Garage,button,Leave it,,1
 garage.fine,Garage,text,Not a scratch on it.,,1
 garage.burned,Garage,text,The police know this cab. Any new paint will clear it.,,1
 garage.not_yet,Garage,text,Not in the game yet.,"Milestone 1 only, for the four cabs with no model",1
-garage.need_reputation,Garage,text,Get to know {faction} better first.,,1
+garage.need_reputation,Garage,text,"Get to know {faction} better first: {done} of {total}.",,1
 garage.need_mission,Garage,text,Finish more of the story first.,,1
 garage.need_rank,Garage,text,Reach driver rank {rank} first.,,1
 garage.good,Garage,label,Good,,1
@@ -524,6 +524,7 @@ results.repairs,Results,label,Repairs,,1
 results.total,Results,label,Total,,1
 results.experience,Results,label,Experience,,1
 results.reputation,Results,label,Reputation,,1
+results.reputation_with,Results,label,Known to {faction},,1
 results.next,Results,button,Carry on,,1
 results.retry,Results,button,Fly it again,,1
 bonus.M01,Results,label,Kept Benny happy,,1
@@ -577,6 +578,7 @@ failed.bailed_out.tick.M18,When it goes wrong,tick,He has got out. I do not thin
 pause.title,Pause,label,Paused,,1
 pause.resume,Pause,button,Carry on,,1
 pause.map,Pause,button,Map,,1
+pause.progress,Pause,button,How you're doing,,1
 pause.jobs,Pause,button,Jobs,,1
 pause.restart,Pause,button,Start the job again,,1
 pause.help,Pause,button,How to fly,,1
@@ -592,6 +594,17 @@ progress.achievements,Progress and case file,label,Achievements,,1
 progress.sets,Progress and case file,label,Hidden things,,1
 progress.factions,Progress and case file,label,Who knows you,,1
 progress.lessons,Progress and case file,label,Lessons,,1
+progress.jobs,Progress and case file,label,Jobs done,,1
+progress.of,Progress and case file,label,{done} of {total},,1
+progress.districts,Progress and case file,label,Districts seen,,1
+progress.of_hundred,Progress and case file,label,out of 100,Beside progress.factions,1
+progress.earned,Progress and case file,label,Done,Beside an achievement that was earned,1
+progress.next_page,Progress and case file,button,Next page,,1
+progress.group,Progress and case file,label,Achievements: {group},,1
+progress.group.story,Progress and case file,label,Story,,1
+progress.group.driving,Progress and case file,label,Driving,,1
+progress.group.police,Progress and case file,label,Police,,1
+progress.group.exploring,Progress and case file,label,Exploring,,1
 case.title,Progress and case file,label,Line 9 Records,,1
 case.empty,Progress and case file,text,Nothing yet.,,1
 case.found,Progress and case file,label,{done} of {total} found,,1

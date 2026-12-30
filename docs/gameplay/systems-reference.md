@@ -301,7 +301,9 @@ Each faction runs from 0 to 100. Story missions for them add 15, side jobs add 5
 | 60 | Their hidden garages, usable as hiding places for 100 marks |
 | 80 | Their paint, pattern and horn |
 
-Everyone can buy other accessories from the start.
+Everyone can buy other accessories from the start. A job that you leave costs no reputation.
+
+**Built so far:** side jobs change it, their better jobs come at 20, and their cab goes on sale at 40. Hidden garages, looks and the Lift stabiliser are not built.
 
 ## Job rules
 
@@ -319,7 +321,7 @@ Everyone can buy other accessories from the start.
 - **Smooth lawful flying** is 10 seconds in a row in a lane, or anywhere in the Sump, with no offence, crash, hard drop or chase. Standing still does not count.
 - **Repairs** are taken off the pay when a job is done, and the cab is whole again.
 
-**Until the story opens jobs one by one** (`jobs.trial` in `content/tuning.json`), the game acts as if missions 1 and 2 were done. It offers J01 to J06 only: nothing for a faction or the help. Nana calls 8 seconds after the start and 12 seconds after each job, so that ten can be played in a row.
+**Until the story opens jobs one by one** (`jobs.trial` in `content/tuning.json`), the game acts as if missions 1 and 2 were done. It offers J01 to J09, and J10 and J11 with 20 reputation. So only the Velvet Table can be got to know yet, and nothing comes from the help. Nana calls 8 seconds after the start and 12 seconds after each job, so that ten can be played in a row.
 
 ## Private gardens
 

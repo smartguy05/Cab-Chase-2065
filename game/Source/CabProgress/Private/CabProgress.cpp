@@ -11,7 +11,7 @@ namespace
 	constexpr double MostMarks = 1e9;
 
 	// The object with this ID in a list of the save as it was read, or a new one
-	TSharedPtr<FJsonObject> Known(const TSharedPtr<FJsonObject>& Save, const TCHAR* List, const FString& Id)
+	TSharedPtr<FJsonObject> KnownItem(const TSharedPtr<FJsonObject>& Save, const TCHAR* List, const FString& Id)
 	{
 		const TArray<TSharedPtr<FJsonValue>>* Values = nullptr;
 		if (Save && Save->TryGetArrayField(List, Values))
@@ -61,6 +61,35 @@ FCabProgress FCabProgress::New(const FCabContent& Content)
 	return Made;
 }
 
+int32 FCabProgress::Rank(const FCabContent& Content) const
+{
+	const int32 Each = FMath::RoundToInt(Content.Tuning(TEXT("experience.rank_cost_per_rank")).Get(MostMarks)), Most = FMath::RoundToInt(Content.Tuning(TEXT("experience.max_rank")).Get(1));
+	int32 Is = 1;
+	for (int64 Left = Experience; Is < Most && Left >= (int64)Each * Is; ++Is) { Left -= (int64)Each * Is; }
+	return Is;
+}
+
+int32 FCabProgress::ToNextRank(const FCabContent& Content) const
+{
+	const int32 Is = Rank(Content), Each = FMath::RoundToInt(Content.Tuning(TEXT("experience.rank_cost_per_rank")).Get(0));
+	return Is >= FMath::RoundToInt(Content.Tuning(TEXT("experience.max_rank")).Get(1)) ? 0 : Each * Is * (Is + 1) / 2 - Experience;
+}
+
+TArray<int32> FCabProgress::Earn(const FCabContent& Content, int32 More)
+{
+	TArray<int32> New;
+	const int32 Was = Rank(Content);
+	Experience = FMath::Clamp(Experience + More, 0, FMath::RoundToInt(MostMarks));
+	const int32 Is = Rank(Content);
+	for (int32 i = Was + 1; i <= Is; ++i) { New.Add(i); }
+	for (const FCabItem* One : Content.All(TEXT("accessories")))
+	{
+		const FString Unlock = One->Text(TEXT("unlock"));
+		if (Unlock.StartsWith(TEXT("rank:")) && CabGarage::IsOpen(Content, *this, Unlock)) { Accessories.AddUnique(One->Id); }
+	}
+	return New;
+}
+
 FString FCabProgress::ToText() const
 {
 	const TSharedRef<FJsonObject> Out = MakeShared<FJsonObject>();
@@ -72,11 +101,20 @@ FString FCabProgress::ToText() const
 	Out->SetNumberField(TEXT("played_s"), FMath::RoundToDouble(PlayedS));
 	Out->SetStringField(TEXT("driving"), Driving);
 	Out->SetArrayField(TEXT("accessories"), Strings(Accessories));
+	const TSharedRef<FJsonObject> Known = MakeShared<FJsonObject>();
+	for (const TPair<FString, int32>& One : Reputation) { Known->SetNumberField(One.Key, One.Value); }
+	Out->SetObjectField(TEXT("reputation"), Known);
+	Out->SetArrayField(TEXT("missions"), Strings(Missions));
+	Out->SetArrayField(TEXT("achievements"), Strings(Achievements));
+	Out->SetNumberField(TEXT("clean_jobs"), CleanJobs);
+	Out->SetArrayField(TEXT("hides_used"), Strings(HidesUsed));
+	Out->SetArrayField(TEXT("districts"), Strings(Districts));
+	Out->SetArrayField(TEXT("carried"), Strings(Carried));
 	TArray<TSharedPtr<FJsonValue>> List;
 	for (const FCabOwned& One : Cabs)
 	{
 		const TSharedRef<FJsonObject> Cab = MakeShared<FJsonObject>();
-		Cab->Values = Known(Unknown, TEXT("cabs"), One.Build.Cab)->Values;
+		Cab->Values = KnownItem(Unknown, TEXT("cabs"), One.Build.Cab)->Values;
 		const TSharedRef<FJsonObject> Tiers = MakeShared<FJsonObject>();
 		for (int32 i = 0; i < FCabBuild::Tracks; ++i) { Tiers->SetNumberField(FCabBuild::TrackName(i), One.Build.Tiers[i]); }
 		Cab->SetObjectField(TEXT("upgrades"), Tiers);
@@ -111,6 +149,16 @@ FCabProgress::ERead FCabProgress::FromText(const FString& Text, const FCabConten
 	Made.JobsDone = FMath::RoundToInt(ReadNumber(*Save, TEXT("jobs_done"), MostMarks));
 	Made.PlayedS = ReadNumber(*Save, TEXT("played_s"), 1e12);
 	Made.Accessories = ReadStrings(*Save, TEXT("accessories"));
+	const TSharedPtr<FJsonObject>* Factions = nullptr;
+	if (Save->TryGetObjectField(TEXT("reputation"), Factions)) { for (const auto& One : (*Factions)->Values) { Made.Reputation.Add(FString(One.Key), FMath::RoundToInt(ReadNumber(**Factions, *FString(One.Key), 100))); } }
+	Made.Missions = ReadStrings(*Save, TEXT("missions"));
+	Made.Achievements = ReadStrings(*Save, TEXT("achievements"));
+	Made.CleanJobs = FMath::RoundToInt(ReadNumber(*Save, TEXT("clean_jobs"), MostMarks));
+	Made.HidesUsed = ReadStrings(*Save, TEXT("hides_used"));
+	Made.Districts = ReadStrings(*Save, TEXT("districts"));
+	Made.Carried = ReadStrings(*Save, TEXT("carried"));
+	// Nothing that was done before experience counted is lost
+	if (Found < 2) { Made.Earn(Content, FMath::RoundToInt(Made.JobsDone * Content.Tuning(TEXT("experience.side_job")).Get(0))); }
 	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
 	if (!Save->TryGetArrayField(TEXT("cabs"), List)) { return ERead::Damaged; }
 	for (const TSharedPtr<FJsonValue>& One : *List)
@@ -168,30 +216,53 @@ namespace
 	}
 }
 
-bool CabGarage::IsOpen(const FString& Unlock) { return Unlock == TEXT("shop") || Unlock == TEXT("start"); }
-
-int32 CabGarage::UpgradeCost(const FCabContent& Content, const FCabBuild& Build, int32 Track)
+bool CabGarage::IsOpen(const FCabContent& Content, const FCabProgress& Me, const FString& Unlock)
 {
+	TArray<FString> Parts;
+	Unlock.ParseIntoArray(Parts, TEXT(":"));
+	if (Parts.Num() == 1) { return Parts[0] == TEXT("shop") || Parts[0] == TEXT("start"); }
+	if (Parts.Num() == 2 && Parts[0] == TEXT("rank")) { return Me.Rank(Content) >= FCString::Atoi(*Parts[1]); }
+	if (Parts.Num() == 2 && Parts[0] == TEXT("mission")) { return Me.Missions.Contains(Parts[1]); }
+	return Parts.Num() == 3 && Parts[0] == TEXT("reputation") && Me.Known(Parts[1]) >= FCString::Atoi(*Parts[2]);
+}
+
+int32 CabGarage::Price(const FCabContent& Content, const FCabProgress& Me, int32 Full)
+{
+	double Off = 0;
+	const int32 Rank = Me.Rank(Content);
+	for (int32 i = 1; i <= Rank; ++i)
+	{
+		const FString Reward = Content.TuningText(FString::Printf(TEXT("rank_rewards.%d"), i)).Get(FString()).TrimQuotes();
+		if (Reward.StartsWith(TEXT("discount_"))) { Off = FMath::Max(Off, FCString::Atod(*Reward.RightChop(9))); }
+	}
+	return FMath::RoundToInt(Full * (1 - Off / 100));
+}
+
+int32 CabGarage::UpgradeCost(const FCabContent& Content, const FCabProgress& Me, int32 Track)
+{
+	const FCabOwned* Mine = Me.Cab(Me.Driving);
+	if (!Mine) { return -1; }
+	const FCabBuild& Build = Mine->Build;
 	const TArray<double> Costs = Content.TuningList(TEXT("costs.upgrade_tiers"));
 	const FCabCab* Kind = Content.Cab(Build.Cab);
 	if (!Kind || Track < 0 || Track >= FCabBuild::Tracks || !Costs.IsValidIndex(Build.Tiers[Track])) { return -1; }
 	// A tier that would take a stat over 10 is money for nothing
 	const int32 Stats[] = { Kind->Speed, Kind->Acceleration, Kind->Handling, Kind->Toughness, Kind->LowProfile };
-	return Track >= FCabBuild::Stats || Stats[Track] + Build.Tiers[Track] < 10 ? FMath::RoundToInt(Costs[Build.Tiers[Track]]) : -1;
+	return Track >= FCabBuild::Stats || Stats[Track] + Build.Tiers[Track] < 10 ? Price(Content, Me, FMath::RoundToInt(Costs[Build.Tiers[Track]])) : -1;
 }
 
 ENo CabGarage::Upgrade(const FCabContent& Content, FCabProgress& Me, int32 Track)
 {
 	FCabOwned* Mine = Me.Mine();
 	if (!Mine) { return ENo::NotThere; }
-	const int32 Cost = UpgradeCost(Content, Mine->Build, Track);
+	const int32 Cost = UpgradeCost(Content, Me, Track);
 	if (Cost < 0) { return ENo::Done; }
 	const ENo Paid = Pay(Me, Cost);
 	if (Paid == ENo::Fine) { ++Mine->Build.Tiers[Track]; }
 	return Paid;
 }
 
-int32 CabGarage::SlotCost(const FCabContent& Content) { return FMath::RoundToInt(Content.Tuning(TEXT("costs.extra_slot")).Get(MostMarks)); }
+int32 CabGarage::SlotCost(const FCabContent& Content, const FCabProgress& Me) { return Price(Content, Me, FMath::RoundToInt(Content.Tuning(TEXT("costs.extra_slot")).Get(MostMarks))); }
 
 ENo CabGarage::BuySlot(const FCabContent& Content, FCabProgress& Me)
 {
@@ -199,7 +270,7 @@ ENo CabGarage::BuySlot(const FCabContent& Content, FCabProgress& Me)
 	const FCabCab* Kind = Mine ? Content.Cab(Mine->Build.Cab) : nullptr;
 	if (!Kind) { return ENo::NotThere; }
 	if (Mine->Build.Slots(*Kind) >= Kind->SlotsMax) { return ENo::Done; }
-	const ENo Paid = Pay(Me, SlotCost(Content));
+	const ENo Paid = Pay(Me, SlotCost(Content, Me));
 	if (Paid == ENo::Fine) { ++Mine->Build.ExtraSlots; }
 	return Paid;
 }
@@ -209,8 +280,8 @@ ENo CabGarage::BuyCab(const FCabContent& Content, FCabProgress& Me, const FStrin
 	const FCabCab* Kind = Content.Cab(Id);
 	if (!Kind) { return ENo::NotThere; }
 	if (Me.Cab(Id)) { return ENo::Owned; }
-	if (!IsOpen(Kind->Unlock)) { return ENo::Locked; }
-	const ENo Paid = Pay(Me, Kind->Price);
+	if (!IsOpen(Content, Me, Kind->Unlock)) { return ENo::Locked; }
+	const ENo Paid = Pay(Me, Price(Content, Me, Kind->Price));
 	if (Paid == ENo::Fine) { Me.Cabs.Add({ FCabBuild::Stock(Id), {} }); }
 	return Paid;
 }
@@ -225,11 +296,11 @@ ENo CabGarage::Drive(FCabProgress& Me, const FString& Id)
 ENo CabGarage::BuyAccessory(const FCabContent& Content, FCabProgress& Me, const FString& Id)
 {
 	const FCabItem* Item = Content.Find(TEXT("accessories"), Id);
-	const TOptional<double> Price = Item ? Item->Number(TEXT("price")) : TOptional<double>();
-	if (!Price) { return ENo::NotThere; }
+	const TOptional<double> Full = Item ? Item->Number(TEXT("price")) : TOptional<double>();
+	if (!Full) { return ENo::NotThere; }
 	if (Me.Accessories.Contains(Id)) { return ENo::Owned; }
-	if (!IsOpen(Item->Text(TEXT("unlock")))) { return ENo::Locked; }
-	const ENo Paid = Pay(Me, FMath::RoundToInt(*Price));
+	if (!IsOpen(Content, Me, Item->Text(TEXT("unlock")))) { return ENo::Locked; }
+	const ENo Paid = Pay(Me, Price(Content, Me, FMath::RoundToInt(*Full)));
 	if (Paid == ENo::Fine) { Me.Accessories.Add(Id); }
 	return Paid;
 }
@@ -282,7 +353,7 @@ ENo CabGarage::Repair(const FCabContent& Content, FCabProgress& Me)
 	return ENo::Poor;
 }
 
-int32 CabGarage::RepaintCost(const FCabContent& Content) { return FMath::RoundToInt(Content.Tuning(TEXT("costs.repaint")).Get(MostMarks)); }
+int32 CabGarage::RepaintCost(const FCabContent& Content, const FCabProgress& Me) { return Price(Content, Me, FMath::RoundToInt(Content.Tuning(TEXT("costs.repaint")).Get(MostMarks))); }
 
 ENo CabGarage::Repaint(const FCabContent& Content, FCabProgress& Me, const FCabLook& Look)
 {
@@ -293,7 +364,7 @@ ENo CabGarage::Repaint(const FCabContent& Content, FCabProgress& Me, const FCabL
 	auto Sold = [](const TArray<FString>& All, const FString& New, const FString& Old) { return New.IsEmpty() || New.Equals(Old) || All.Contains(New); };
 	const FCabLook& Old = Mine->Build.Look;
 	if (!Sold(Colours, Look.Main, Old.Main) || !Sold(Colours, Look.Second, Old.Second) || !Sold(Finishes, Look.Finish, Old.Finish)) { return ENo::Locked; }
-	const ENo Paid = Pay(Me, RepaintCost(Content));
+	const ENo Paid = Pay(Me, RepaintCost(Content, Me));
 	if (Paid == ENo::Fine) { Mine->Build.Look = Look; }
 	return Paid;
 }
