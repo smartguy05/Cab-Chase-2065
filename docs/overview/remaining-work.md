@@ -74,7 +74,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Headlights, switched with Y on a gamepad or L. Flying without them is no offence yet: that waits for night and weather.
 - [ ] Billboards that move, easter eggs that follow the story, delivery drones.
 - [x] The [title screen](../gameplay/screens.md#title) with three save slots. The button choices are kept beside the saves.
-- [x] Graffiti in the Sump, with nine murals to find.
+- [x] Graffiti in the Sump, with nine murals to find. In groups, of 54 different pieces.
+- [x] Gardens on roofs and [77 parks](../world/city.md#how-each-layer-looks) between buildings, mostly high up.
+- [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
 - [ ] The other six sets of [hidden things](../gameplay/exploration-and-progress.md#hidden-things) in the city, with a glint and a sound.
 - [ ] **Codex, the rest of step 2.8:** the other twelve accessories.

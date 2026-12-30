@@ -285,8 +285,8 @@ void FCabTrafficModel::Spawn(const FCabRouteNetwork& Network, const TArray<FCabT
 	TArray<FSlot> Free;
 	TArray<double> Chances; // How full its layer is
 	double Slots = 0;
-	TMultiMap<int32, double> Taken;
-	for (const FCabTrafficVehicle& One : All) { Taken.Add(One.Line * 2 + (One.bForwards ? 0 : 1), One.AlongM); }
+	TMultiMap<int32, FVector2D> Taken; // Where its middle is, and its length
+	for (const FCabTrafficVehicle& One : All) { Taken.Add(One.Line * 2 + (One.bForwards ? 0 : 1), FVector2D(One.AlongM, Numbers.Kinds[One.Kind].SizeM.X)); }
 	for (int32 i = 0; i < Network.Lines().Num(); ++i)
 	{
 		const FCabRouteLine& Line = Network.Lines()[i];
@@ -298,7 +298,7 @@ void FCabTrafficModel::Spawn(const FCabRouteNetwork& Network, const TArray<FCabT
 		const double Length = Line.Path.LengthM(), Full = Numbers.FillOf.FindRef(Line.Layer);
 		for (int32 Back = 0; Back < (Line.bOneWay ? 1 : 2); ++Back)
 		{
-			TArray<double> Others;
+			TArray<FVector2D> Others;
 			Taken.MultiFind(i * 2 + Back, Others);
 			for (double Along = Every / 2; Along < Length; Along += Every)
 			{
@@ -306,7 +306,7 @@ void FCabTrafficModel::Spawn(const FCabRouteNetwork& Network, const TArray<FCabT
 				const double Away = NearestPlayer(Watchers, Spot(Network, i, Back == 0, Along, Way));
 				if (Away > FurthestM) { continue; }
 				Slots += Full;
-				if (Away < NearestM || Others.ContainsByPredicate([&](double Other) { return FMath::Abs(Other - Along) < Every * 0.9; })) { continue; }
+				if (Away < NearestM || Others.ContainsByPredicate([&](const FVector2D& Other) { return FMath::Abs(Other.X - Along) < Every * 0.9; })) { continue; }
 				Free.Add({ i, Back == 0, Along });
 				Chances.Add(Full);
 			}
@@ -323,7 +323,15 @@ void FCabTrafficModel::Spawn(const FCabRouteNetwork& Network, const TArray<FCabT
 		Free.RemoveAtSwap(Pick);
 		Chances.RemoveAtSwap(Pick);
 		const int32 Kind = KindFor(Network.Lines()[Slot.Line].Layer);
-		if (Kind != INDEX_NONE) { Put(Network, Kind, Slot.Line, Slot.bForwards, Slot.Along); }
+		if (Kind == INDEX_NONE) { continue; }
+		// Long ones need more than a place each
+		const int32 Way = Slot.Line * 2 + (Slot.bForwards ? 0 : 1);
+		const double LongM = Numbers.Kinds[Kind].SizeM.X;
+		TArray<FVector2D> Others;
+		Taken.MultiFind(Way, Others);
+		if (Others.ContainsByPredicate([&](const FVector2D& Other) { return FMath::Abs(Other.X - Slot.Along) < (Other.Y + LongM) / 2 + 4; })) { continue; }
+		Put(Network, Kind, Slot.Line, Slot.bForwards, Slot.Along);
+		Taken.Add(Way, FVector2D(Slot.Along, LongM));
 	}
 }
 
@@ -564,11 +572,11 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		// A ramp is shorter than the corner that it cuts off
 		const FCabRamp* Under = Ahead1.IsSet() && ToEnd < Ahead1.CutM ? &Ahead1 : Behind1.IsSet() && V.AlongM < Behind1.CutM ? &Behind1 : nullptr;
 		const double Counts = Under ? 2 * Under->CutM / Under->LengthM() : 1;
-		// Two seconds behind whoever is ahead, and never into it
+		// So many seconds behind whoever is ahead, and always able to stop when they do
 		if (Room[i] < UE_DOUBLE_BIG_NUMBER)
 		{
 			const double Gap = Room[i] - 3;
-			Want = FMath::Min(Want, FMath::Max(0.0, FMath::Min(Gap / Numbers.GapS, FMath::Sqrt(2 * BrakeMs2 * FMath::Max(0.0, Gap)) + AheadMs[i])));
+			Want = FMath::Min(Want, FMath::Max(0.0, FMath::Min(Gap / Numbers.GapS, FMath::Sqrt(AheadMs[i] * AheadMs[i] + 1.4 * BrakeMs2 * FMath::Max(0.0, Gap)))));
 		}
 		double AsideWant = V.HonkedS > 0 ? V.HonkSide * Numbers.HonkAsideM : 0;
 		if (V.bNear)

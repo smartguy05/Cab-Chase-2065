@@ -6,6 +6,7 @@
 #include "CabCityLook.h"
 #include "CabContent.h"
 #include "CabGreyDistrict.h"
+#include "CabUnits.h"
 
 namespace
 {
@@ -111,13 +112,32 @@ bool FCabCityLookTest::RunTest(const FString&)
 	const FCabCityLook Real(Bare, City);
 	// Only those beside the lifts are left
 	TestEqual("Ten lifts", Bare.Lifts.Num(), 10);
-	TestTrue("Every lift has something to look at", Real.Billboards().Num() > 60);
+	TestTrue("Every lift has something to look at", Real.Billboards().Num() > 120);
+	int32 Backs = 0;
+	for (int32 i = 1; i < Real.Billboards().Num(); ++i)
+	{
+		const FCabBillboard& A = Real.Billboards()[i - 1], & B = Real.Billboards()[i];
+		if (FVector::Dist(A.Place, B.Place) < 1.3) { ++Backs; TestTrue("Another advert on the back", A.Advert != B.Advert && FMath::Abs(FRotator::NormalizeAxis(A.Yaw - B.Yaw)) > 179); }
+	}
+	TestEqual("Nobody leaves the back empty", Backs * 2, Real.Billboards().Num());
 	for (const FCabBillboard& Board : Real.Billboards())
 	{
 		double Nearest = 1e9;
 		for (const FCabCityLookNumbers::FLift& Lift : Bare.Lifts) { Nearest = FMath::Min(Nearest, FVector::Dist2D(Lift.Foot, Board.Place)); }
 		TestTrue("Outside the shaft, and beside it", Nearest > 25 && Nearest < 40);
 	}
+	// Parks are held up by their towers, and what grows on them stands on them
+	TArray<const FCabGreyBlock*> Parks, Towers;
+	for (const FCabGreyBlock& Block : City) { if (Block.Kind == "park") { Parks.Add(&Block); } else if (Block.Kind == "tower") { Towers.Add(&Block); } }
+	TestTrue("There are parks", Parks.Num() > 30);
+	const TMap<FName, TArray<FTransform>> Green = Real.Greenery();
+	int32 High = 0, Middle = 0, Low = 0;
+	for (const FName Tree : { FName("oak"), FName("cherry"), FName("poplar"), FName("cloud_pine"), FName("palm") })
+	{
+		for (const FTransform& Plant : Green.FindRef(Tree)) { const double Floor = Plant.GetLocation().Z / 350; ++(Floor > 600 ? High : Floor > 350 ? Middle : Low); }
+	}
+	TestTrue(FString::Printf(TEXT("Most trees are in the two upper layers, some lower, none at the bottom: %d, %d, %d"), High, Middle, Low), High > Middle && Middle > 100 && Low == 0);
+	for (const FTransform& Plant : Green.FindRef("oak")) { const FVector At = CabUnits::FromUnreal(Plant.GetLocation()); TestTrue("A tree stands on something and has air around it", Real.IsBlocked(At - FVector(0, 0, 0.6)) && !Real.IsBlocked(At + FVector(0, 0, 2))); }
 	for (const FCabCityLookNumbers::FMural& Mural : Numbers.Murals)
 	{
 		const FVector Out = FRotator(0, Mural.Yaw, 0).Vector(), Across(-Out.Y, Out.X, 0);

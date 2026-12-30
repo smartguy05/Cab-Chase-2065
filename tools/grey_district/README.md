@@ -67,6 +67,10 @@ This writes `game/Grey/city.json`: every block of the city except those of Noodl
 - **The game dresses these blocks** with walls, windows and parts, as in [how each layer looks](../../docs/world/city.md#how-each-layer-looks). This file knows nothing of that.
 - **No block is longer than 800 m.** Unreal looks at anything over a kilometre each time that something is tested, and then the GPS takes ten times as long.
 
+### Parks
+
+`parks.py` hangs parks between the towers. From a point beside a lane it lets a deck grow until towers hold it on enough sides, and leaves it out if anything flies there. Murals, lanes, lifts and freight ways stay clear. How many, how large and how far apart they are is `greenery.parks` in `content/tuning.json`. The Halo asks for 50 and finds 25, because few towers reach that high.
+
 ## For the Unreal step
 
 The game flies in Noodle Heights from a copy of its `blocks.json`, in `game/Grey/`. Copy it again after the map changes.

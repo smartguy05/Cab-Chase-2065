@@ -14,6 +14,7 @@ OUT = ROOT/'game'/'Saved'/'CityLook'
 FONTS = Path('/usr/share/fonts/truetype/dejavu')
 STRIP = .22     # The part at the bottom of each advert that is kept free for words
 LONG = 1536     # Pixels along the longer side
+LEFT_OUT = {'e': (1,)}     # Looks too much like somebody from a film
 SAME = {'old car advert': 'own_the_road'}
 
 
@@ -93,10 +94,18 @@ def main():
         below = picture.crop((0,int(h*(1-STRIP)),w,h)).convert('L').resize((1,1)).getpixel((0,0))
         about[name] = dict(wide=w > h, ink='dark' if below > 120 else 'light')
     folder = ROOT/'art'/'graffiti'
-    Image.open(max(folder.glob('graffiti_b_v*.png'))).convert('RGB').resize((1536,1536), Image.LANCZOS).save(OUT/'graffiti.png')
+    # Six sheets with nine pieces each, side by side: nine across and six down
+    wide,high = 1365,1024
+    both = Image.new('RGB', (4096,2048))
+    for i,name in enumerate('bcdefg'):
+        one = Image.open(max(folder.glob(f'graffiti_{name}_v*.png'))).convert('RGB').resize((wide,high), Image.LANCZOS)
+        for n in LEFT_OUT.get(name, ()):
+            one.paste(0, (n%3*wide//3,n//3*high//3,(n%3+1)*wide//3,(n//3+1)*high//3))
+        both.paste(one, (i%3*wide,i//3*high))
+    both.save(OUT/'graffiti.png')
     cut_out(Image.open(max(folder.glob('graffiti_a_v*.png'))).convert('RGB').resize((2048,2048), Image.LANCZOS)).save(OUT/'murals.png')
     (OUT/'billboards.json').write_text(json.dumps(about, indent=1)+'\n')
-    print(len(about), 'billboards and two sheets of graffiti')
+    print(len(about), 'billboards and seven sheets of graffiti')
 
 
 if __name__ == '__main__':

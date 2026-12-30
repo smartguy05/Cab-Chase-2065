@@ -51,7 +51,7 @@ namespace
 	}
 
 	// Short pieces of a tower too, or what is above them would seem to float
-	bool IsOutline(const FCabGreyBlock& Block) { return Block.Kind == "tower" || Block.Half.GetMax() * 2 >= OutlineM; }
+	bool IsOutline(const FCabGreyBlock& Block) { return Block.Kind == "tower" || Block.Kind == "park" || Block.Half.GetMax() * 2 >= OutlineM; }
 
 	bool Vector(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, FVector& Out)
 	{
@@ -286,6 +286,7 @@ void ACabGreyTowers::PlanLoading(const TArray<FCabGreyBlock>& All)
 		Details.Add(Loader->Add(Around, Loads.FullM), Around);
 	}
 	HangBoards();
+	GrowGreenery();
 }
 
 // Every billboard is always there, because they can be seen from far away.
@@ -358,6 +359,41 @@ void ACabGreyTowers::HangBoards()
 		Walls->SetCustomDataValue(Its, 0, One.Picture);
 	}
 	Boards.Add("murals", Walls);
+}
+
+// Always there as well: a park is something to steer by from far away
+void ACabGreyTowers::GrowGreenery()
+{
+	int32 Count = 0;
+	for (const TPair<FName, TArray<FTransform>>& One : Look->Greenery())
+	{
+		const bool bLawn = One.Key == "lawn";
+		const FString Name = One.Key.ToString();
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, bLawn ? TEXT("/Engine/BasicShapes/Cube.Cube") : *FString::Printf(TEXT("/Game/City/Pieces/%s/SM_%s.SM_%s"), *Name, *Name, *Name));
+		if (!Mesh) { UE_LOG(LogCabGrey, Error, TEXT("There is no plant called %s"), *Name); continue; }
+		UInstancedStaticMeshComponent* Its = NewObject<UInstancedStaticMeshComponent>(this);
+		Its->SetMobility(EComponentMobility::Static);
+		Its->SetStaticMesh(Mesh);
+		Its->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Its->SetAffectDistanceFieldLighting(false);
+		if (bLawn)
+		{
+			Its->SetNumCustomDataFloats(WallFloats);
+			Its->SetMaterial(0, LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Park.M_Park")));
+		}
+		Its->SetupAttachment(RootComponent);
+		Its->RegisterComponent();
+		Its->AddInstances(One.Value, false, true);
+		if (bLawn)
+		{
+			TArray<float> Data;
+			for (const FTransform& Box : One.Value) { Data.Append({ float(Box.GetScale3D().X), float(Box.GetScale3D().Y), 0.f, 0.f }); }
+			Its->SetCustomData(0, One.Value.Num() - 1, Data, true);
+		}
+		Boards.Add(One.Key, Its);
+		Count += One.Value.Num();
+	}
+	UE_LOG(LogCabGrey, Display, TEXT("%d plants, benches and lamps in parks and on roofs"), Count);
 }
 
 void ACabGreyTowers::Think(double Seconds, const FVector* Only)
@@ -591,6 +627,8 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 	if (!FFileHelper::LoadFileToString(Json, *Path)) { UE_LOG(LogCabGrey, Error, TEXT("The grey city was not found: %s"), *Path); }
 	else if (!FCabGreyDistrict::ReadCity(Json, All, Problem)) { UE_LOG(LogCabGrey, Error, TEXT("%s (%s)"), *Problem, *Path); }
 	All.Append(District.Blocks);
+	// Where two boxes share a wall both would be drawn, and it flickers. Each is a little thicker than the next, by up to 6 cm
+	for (int32 i = 0; i < All.Num(); ++i) { if (All[i].Kind != "ground") { All[i].Half += FVector(0.06 * FMath::Frac(i * 0.6180339887)); } }
 	TMap<FName, TArray<FTransform>> Places;
 	TMap<FName, TArray<float>> Data;
 	UMaterialInterface* WallLook = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Wall.M_Wall"));
@@ -600,6 +638,7 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 	auto PaintFor = [&](FName Kind) -> UMaterialInterface*
 	{
 		if (Kind == "ground" && GroundLook) { return GroundLook; }
+		if (Kind == "park") { if (UMaterialInterface* Park = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Park.M_Park"))) { return Park; } }
 		if (Kind != "landmark" && WallLook) { return WallLook; }
 		if (!Plain) { return nullptr; }
 		UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(Plain, this);

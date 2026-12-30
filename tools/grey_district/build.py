@@ -68,7 +68,7 @@ def load():
                            width_m=g['narrowest_canyon_m'], height_m=g['largest_m'][1]+2*g['clear_m']['above_below']))
     with (CONTENT/'cabs.csv').open(encoding='utf8') as f:
         cabs = {c['id']: c for c in csv.DictReader(f)}
-    return ({d['id']:d for d in districts},routes,read('map/places.json')['places'],
+    return ({d['id']:d for d in districts},routes,[p for p in read('map/places.json')['places'] if p.get('set') != 'murals'],     # They are on a wall, and need no room
             tuning['flight'], cabs)
 
 

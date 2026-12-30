@@ -699,27 +699,27 @@
   "full_m": 150,
   "simple_m": 800,
   "desktop": {
-   "full": 80,
-   "simple": 500
+   "full": 110,
+   "simple": 1000
   },
   "steam_deck": {
-   "full": 40,
-   "simple": 200
+   "full": 50,
+   "simple": 350
   },
   "split_screen_share": 0.5,
-  "gap_s": 2,
+  "gap_s": 1.1,
   "waits_m": 14,
   "swerve_s": 1.5,
   "cab_share": {
    "middles": 0.1,
    "other": 0.05
   },
-  "fill": 0.9,
+  "fill": 1,
   "fill_by_layer": {
-   "halo": 0.2,
-   "glassline": 0.5,
+   "halo": 0.3,
+   "glassline": 0.7,
    "middles": 1,
-   "shade": 0.75
+   "shade": 0.9
   },
   "trips": {
    "other": 0.1,
@@ -744,10 +744,10 @@
   },
   "streams": {
    "every_m": {
-    "halo": 110,
-    "glassline": 45,
-    "middles": 20,
-    "shade": 30
+    "halo": 70,
+    "glassline": 26,
+    "middles": 11,
+    "shade": 17
    },
    "light_m": [
     7,
@@ -1461,7 +1461,9 @@
     "front_share": 0.12,
     "extras": {
      "stone_course": 0.14,
-     "fern": 0.05
+     "fern": 0.05,
+     "ivy": 0.012,
+     "balcony_planter": 0.05
     },
     "roofs": {
      "fern": 1
@@ -1497,7 +1499,9 @@
      "sun_fins": 0.05,
      "cross_stay": 0.04,
      "stone_course": 0.08,
-     "scanner": 0.004
+     "scanner": 0.004,
+     "ivy": 0.006,
+     "balcony_planter": 0.015
     },
     "roofs": {
      "twin_extractor": 2,
@@ -1540,7 +1544,9 @@
      "blind": 0.12,
      "lantern": 0.03,
      "bowl_sign": 0.012,
-     "streetlamp": 0.008
+     "streetlamp": 0.008,
+     "ivy": 0.012,
+     "balcony_planter": 0.05
     },
     "roofs": {
      "television_aerial": 4,
@@ -1724,5 +1730,81 @@
   "pan_deg": 9,
   "pan_s": 70,
   "fade_s": 1.2
+ },
+ "greenery": {
+  "parks": {
+   "count": {
+    "halo": 50,
+    "glassline": 22,
+    "middles": 30
+   },
+   "tries": 6000,
+   "from_lane_m": [
+    25,
+    130
+   ],
+   "over_lane_m": [
+    -28,
+    14
+   ],
+   "apart_m": 260,
+   "thick_m": 3,
+   "room_m": 20,
+   "least_m": 30,
+   "most_m": 84,
+   "held_by": {
+    "halo": 2,
+    "glassline": 3,
+    "middles": 3
+   }
+  },
+  "layers": {
+   "halo": {
+    "trees": {
+     "cloud_pine": 3,
+     "cherry": 3,
+     "poplar": 2,
+     "oak": 2,
+     "palm": 1
+    },
+    "roof_gardens": 0.85
+   },
+   "glassline": {
+    "trees": {
+     "cherry": 2,
+     "palm": 2,
+     "cloud_pine": 2,
+     "poplar": 1
+    },
+    "roof_gardens": 0.35
+   },
+   "middles": {
+    "trees": {
+     "oak": 5,
+     "cherry": 1,
+     "poplar": 1
+    },
+    "roof_gardens": 0.04
+   },
+   "shade": {
+    "trees": {
+     "oak": 1
+    },
+    "roof_gardens": 0
+   },
+   "sump": {
+    "trees": {
+     "oak": 1
+    },
+    "roof_gardens": 0
+   }
+  },
+  "tree_every_m2": 75,
+  "tree_apart_m": 5.5,
+  "shrub_every_m2": 130,
+  "bed_every_m2": 240,
+  "bench_every_m2": 330,
+  "tuft_every_m2": 110,
+  "ivy_share": 0.65
  }
 }

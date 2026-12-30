@@ -105,16 +105,23 @@ Colour = lerp(Colour, float3(0.018, 0.022, 0.012), Tide * 0.9);
 float Slime = saturate(H.F(At * 0.4 + 3, 15) * 2 - 1) * saturate((60 - W.z) / 60);
 Colour = lerp(Colour, float3(0.03, 0.06, 0.015), Slime * 0.7);
 
-// ---- Graffiti, on the walls that somebody could reach from a ledge. Nine quick ones to a sheet, and never the murals of the collection
-float2 Patch = float2(Across / 7, W.z / 6);
-float2 Which = floor(Patch), Spot = frac(Patch);
-float Tagged = H.R(float3(Which + 0.5, Seed * 37 + Face)), Sort = floor(H.R(float3(Which + 3.5, Seed * 19 + Face)) * 8.99);
-float Often = Below * 0.42 * saturate((420 - W.z) / 200 + 0.35) + Shade * 0.07;
-float2 UV = float2(SideX == (L.x > 0.5 && SideX) || (!SideX && L.y < 0.5) ? Spot.x : 1 - Spot.x, 1 - Spot.y);
-float2 Sheet = (float2(fmod(Sort, 3), floor(Sort / 3)) + clamp(UV, 0.02, 0.98)) / 3;
-float3 Spray = Texture2DSampleGrad(Tags, TagsSampler, Sheet, float2(Px / 21, 0), float2(0, Px / 18)).rgb;
-float Ink = saturate(max(Spray.r, max(Spray.g, Spray.b)) * 3 - 0.25) * step(Tagged, Often) * HasTags;
-Colour = lerp(Colour, Spray * 0.62 * (0.6 + 0.6 * Rough), Ink * 0.88);
+// ---- Graffiti. In groups with bare walls between them, on the walls that somebody could reach. Every piece in a group is another one
+float2 Which = floor(float2(Across / 7, W.z / 6)), Spot = frac(float2(Across / 7, W.z / 6));
+float2 Group = floor((Which + 0.5) / float2(6, 4)), InGroup = Which - Group * float2(6, 4);
+float3 Key = float3(Group + 0.5, Seed * 53 + Face), TagA = float3(Which + 0.5, Seed * 37 + Face), TagB = float3(Which + 3.5, Seed * 19 + Face);
+float Tagged = H.R(Key) < Below * 0.26 * saturate((420 - W.z) / 200 + 0.35) + Shade * 0.05 ? 1 : 0;
+float2 Heart = float2(1.8 + 1.4 * H.R(Key + 5), 1 + H.R(Key + 9));
+Tagged *= step(H.R(TagA), saturate(1.35 - length((InGroup - Heart) / float2(2.1, 1.5))) * 0.9);
+float Sort = fmod(floor(H.R(Key + 13) * 53.99) + InGroup.x * 7 + InGroup.y * 17, 54);
+float2 UV = float2(SideX == (L.x > 0.5 && SideX) || (!SideX && L.y < 0.5) ? Spot.x : 1 - Spot.x, 1 - Spot.y) - 0.5;
+// No two are as large or as straight
+float Big = 0.62 + 0.36 * H.R(TagB), Lean = (H.R(TagB + 7) - 0.5) * 0.45;
+UV = float2(UV.x * cos(Lean) - UV.y * sin(Lean), UV.x * sin(Lean) + UV.y * cos(Lean)) / Big + 0.5;
+Tagged *= step(max(abs(UV.x - 0.5), abs(UV.y - 0.5)), 0.485);
+float2 Sheet = (float2(fmod(Sort, 9), floor(Sort / 9)) + clamp(UV, 0.01, 0.99)) / float2(9, 6);
+float3 Spray = Texture2DSampleGrad(Tags, TagsSampler, Sheet, float2(Px / (63 * Big), 0), float2(0, Px / (36 * Big))).rgb;
+float Ink = saturate(max(Spray.r, max(Spray.g, Spray.b)) * 3 - 0.25) * Tagged * HasTags * lerp(0.4, 1, H.R(TagB + 11));
+Colour = lerp(Colour, Spray * 0.8 * (0.6 + 0.6 * Rough), Ink * 0.88);
 Emit *= 1 - Ink;
 
 // ---- Roofs
@@ -187,6 +194,28 @@ Smooth = 0.35 + 0.5 * Dirt;
 Metal = 0;
 // What is switched off is a dark sheet, or an old poster that has faded
 return (State > 1.5 ? lerp(Pic * float3(0.17, 0.14, 0.09), 0.012, step(0.45, frac(Seed * 7))) : 0.012) * (1 - 0.7 * Dirt);
+"""
+
+# A deck with a park on it, or the lawn on a roof. L where on its box, 0 to 1. Size in metres. Up 1 on top
+PARK = TOOLS + """
+float2 P = (L.xy - 0.5) * Size;
+float Fine = H.F(W.xy * 1.7, 3), Broad = H.F(W.xy * 0.12, 21), Edge = min(Size.x / 2 - abs(P.x), Size.y / 2 - abs(P.y));
+float Top = step(0.5, Up);
+float Bend = (H.N(float2(P.x * 0.09, 4), 7) - 0.5) * 3, Bend2 = (H.N(float2(P.y * 0.09, 9), 8) - 0.5) * 3;
+float Large = smoothstep(900, 1100, Size.x * Size.y);
+float Path = max(smoothstep(1.5, 1.2, abs(P.y + Bend)), smoothstep(1.5, 1.2, abs(P.x + Bend2)));
+Path = max(Path, smoothstep(6.6, 6.2, length(P))) * Large;
+float Mown = 0.92 + 0.08 * sign(sin(P.x * 1.6));
+float3 Grass = lerp(float3(0.045, 0.13, 0.022), float3(0.11, 0.21, 0.035), saturate(Broad * 1.6 - 0.3)) * (0.6 + 0.7 * Fine) * Mown;
+Grass = lerp(Grass, float3(0.16, 0.15, 0.05), smoothstep(0.62, 0.8, Broad) * 0.5);
+float3 Gravel = float3(0.42, 0.36, 0.27) * (0.7 + 0.5 * Fine);
+float3 Stone = float3(0.40, 0.38, 0.34) * (0.65 + 0.5 * H.F(float2(W.x + W.y, W.z) * 0.6, 12));
+float3 C = lerp(Grass, Gravel, Path);
+C = lerp(C, Stone, smoothstep(0.55, 0.45, Edge));
+Emit = 0;
+Smooth = 0.92;
+Metal = 0;
+return lerp(Stone * (Up < -0.5 ? 0.45 : 0.8), C, Top);
 """
 
 # One of the nine murals to collect, on the sheet with all of them. Which 0 to 8. Its paint glows a little, so that somebody can find it down there

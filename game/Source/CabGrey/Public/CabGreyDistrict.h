@@ -123,6 +123,7 @@ private:
 	TMap<FName, TObjectPtr<UInstancedStaticMeshComponent>> Boards;
 	UInstancedStaticMeshComponent* Show(int32 Part, const FPiece& Piece);
 	void HangBoards();
+	void GrowGreenery();
 	int32 LoadedSince = 0, GoneSince = 0;
 	double WorstMs = 0;
 

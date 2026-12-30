@@ -11,6 +11,7 @@ from collections import Counter
 import build
 from air_way import air_way
 from geometry import Box, Grid, legs
+from parks import parks
 from standing import allowed, carry, own, tower
 
 sys.path.append(str(build.CONTENT/'map'))
@@ -26,7 +27,7 @@ COLUMN = 24     # Half the open square round a column between two layers
 DROP = 110      # Half the open square round the Drop
 MOST = 800.     # No block is longer
 BEAMS = {'landmark_middles_02': (190,92)}    # Which way a beam leads from a place, and how far
-KINDS = ('tower', 'wall', 'cover', 'ledge', 'landmark', 'pinch', 'ground')
+KINDS = ('tower', 'wall', 'cover', 'ledge', 'landmark', 'pinch', 'ground', 'park')
 
 
 def column_room(line):
@@ -195,7 +196,8 @@ def generate(home):
         if i not in chips or id(b) in mine:
             raise SystemExit(f'{b.kind} {b.source} at {b.centre} floats')
     print(len(chips),'chips of wall left out')
-    return [b for i,b in enumerate(city.blocks) if i not in chips and id(b) not in mine]
+    rest = [b for i,b in enumerate(city.blocks) if i not in chips]
+    return [b for b in rest if id(b) not in mine]+parks(rest,clear)
 
 
 def check(blocks):

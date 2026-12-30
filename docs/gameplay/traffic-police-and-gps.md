@@ -27,8 +27,8 @@ Each line stores:
 
 | Distance from the player | What exists | Your computer | Steam Deck |
 |---|---|---|---|
-| Up to 150 m | Full vehicles that avoid you and can be hit | 80 | 40 |
-| 150–800 m | Simple vehicles that follow lines | 500 | 200 |
+| Up to 150 m | Full vehicles that avoid you and can be hit | 110 | 50 |
+| 150–800 m | Simple vehicles that follow lines | 1,000 | 350 |
 | Beyond 800 m | Streams of lights only | As many as look good | Fewer |
 
 In split screen, each player gets half.
@@ -36,7 +36,7 @@ In split screen, each player gets half.
 **Behaviour:**
 
 - Keeps to its line and its speed, with small differences between drivers.
-- Leaves a two-second gap, and brakes for anything ahead on its way, also round a bend.
+- Leaves a gap of 1.1 seconds, always enough to stop in, and brakes for anything ahead on its way, also round a bend.
 - **It never goes through you.** If it cannot stop in time it hits the cab and pushes it along, also when the cab stands still. A garbage truck once drove straight through the developer.
 - Whoever waits behind your cab stops 14 m away, so that it does not fill the picture.
 - Swerves and sounds its horn if you are within 1.5 seconds of hitting it.
@@ -290,7 +290,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **The first version felt as if it led nowhere.** The developer said so on 29 December 2026. Lanes are about 1 km long and half the stops are over 100 m from one, so the route ran straight through towers at both ends, and went blank near most stops. Its first lane was the nearest one, even behind you. All three are changed, and each new destination is named on the screen.
 - **Between buildings** another way is no mistake: the GPS finds it without a word, and it does not count as a wrong turn.
 - **What the GPS says** is shown at the top of the screen on a dark plate. Below, it was lost against the cab.
-- **How much traffic:** in the Middles nine tenths of what the two-second gaps allow, and less in [the other layers](#traffic), up to the numbers in the [traffic table](#traffic). Drivers differ by up to 8% in speed.
+- **How much traffic:** in the Middles as much as the gaps allow, and less in [the other layers](#traffic), up to the numbers in the [traffic table](#traffic). Drivers differ by up to 8% in speed.
 - **Which vehicles** fly in each layer is the `mix` block.
 - **Keeping right:** each way uses its own half of the lane, a quarter of the width from the middle.
 - **At a junction** they take the exit that gets them there soonest, of those that have a [curve](#ramps) and are not closed. In a dead end they turn back.

@@ -15,6 +15,7 @@ MID = os.path.join(lib.REPO, 'tools', 'middles')
 KIT = os.path.join(lib.REPO, 'tools', 'city_kit')
 LOOK = os.path.join(lib.REPO, 'game', 'Saved', 'CityLook')
 
+PLANTS = ('Oak', 'Cherry', 'Poplar', 'Cloud pine', 'Palm', 'Hedge', 'Shrub', 'Flower bed', 'Meadow tuft', 'Ivy', 'Balcony planter', 'Park bench', 'Park lamp', 'Fountain', 'Bandstand')
 # A name in the game, its model file, and the part of it, if the file is a library of many
 PIECES = {n: (os.path.join(MID, f'{n}.glb'), None) for n in (
     'flat_clay', 'flat_jade', 'flat_lime', 'balcony', 'awning', 'shutter', 'washing_0', 'washing_1', 'herbs', 'compressor', 'service', 'risers', 'flue', 'blind',
@@ -24,6 +25,7 @@ PIECES.update({n.lower().replace(' ', '_'): (os.path.join(KIT, 'glass_parts.glb'
 PIECES.update({f'wall_{n}': (os.path.join(MID, 'alleys', f'{n}.glb'), 'Block 1') for n in ('shade', 'sump', 'kettle', 'glassline', 'halo')})
 PIECES.update({n.lower().replace(' ', '_'): (os.path.join(MID, 'alleys', 'clutter.glb'), n) for n in (
     'Air compressor', 'Dustbin', 'Wheeled skip', 'Slat crate', 'Bottle crate', 'Television aerial', 'Receiver dish', 'Twin extractor', 'Cafe chair', 'Safety cone', 'Road bicycle', 'Fern', 'Paint pail')})
+PIECES.update({n.lower().replace(' ', '_'): (os.path.join(lib.REPO, 'tools', 'greenery', 'plants.glb'), n) for n in PLANTS})
 PIECES['tram_wreck'] = (os.path.join(MID, 'stops', 'broken_end.glb'), None)
 
 
@@ -139,7 +141,7 @@ def looks():
     normal = node(wall, unreal.MaterialExpressionVertexNormalWS, -1000, 700)
     up = node(wall, unreal.MaterialExpressionComponentMask, -800, 700, r=False, g=False, b=True, a=False)
     EDIT.connect_material_expressions(normal, '', up, '')
-    tags = picture('graffiti.png', 'T_graffiti', 1024)
+    tags = picture('graffiti.png', 'T_graffiti', 4096)
     sheet = node(wall, unreal.MaterialExpressionTextureObjectParameter, -1000, 900, parameter_name='Tags', texture=tags)
     has = node(wall, unreal.MaterialExpressionScalarParameter, -1000, 1000, parameter_name='HasTags', default_value=1.0)
     finish(wall, code(wall, city_look.WALL, dict(L=(whole, ''), Size=(two, ''), Seed=(custom(wall, 2, 0.5, 800), ''), Kind=(custom(wall, 3, 0, 850), ''), W=(at, ''), Up=(up, ''),
@@ -151,6 +153,20 @@ def looks():
     if not EDIT.connect_material_property(made, 'Mask', unreal.MaterialProperty.MP_OPACITY_MASK):
         raise RuntimeError('M_Mural has no edge')
     finish(mural, made)
+    park = fresh('M_Park')
+    kinds = unreal.MaterialPositionTransformSource
+    local = node(park, unreal.MaterialExpressionTransformPosition, -1000, 100, transform_source_type=kinds.TRANSFORMPOSSOURCE_WORLD, transform_type=kinds.TRANSFORMPOSSOURCE_INSTANCE)
+    EDIT.connect_material_expressions(node(park, unreal.MaterialExpressionWorldPosition, -1200, 100), '', local, '')
+    share = node(park, unreal.MaterialExpressionMultiply, -800, 100, const_b=0.01)
+    EDIT.connect_material_expressions(local, '', share, 'A')
+    whole = node(park, unreal.MaterialExpressionAdd, -700, 100, const_b=0.5)
+    EDIT.connect_material_expressions(share, '', whole, 'A')
+    two = node(park, unreal.MaterialExpressionAppendVector, -800, 500)
+    EDIT.connect_material_expressions(custom(park, 0, 40, 500), '', two, 'A')
+    EDIT.connect_material_expressions(custom(park, 1, 40, 600), '', two, 'B')
+    up = node(park, unreal.MaterialExpressionComponentMask, -800, 700, r=False, g=False, b=True, a=False)
+    EDIT.connect_material_expressions(node(park, unreal.MaterialExpressionVertexNormalWS, -1000, 700), '', up, '')
+    finish(park, code(park, city_look.PARK, dict(L=(whole, ''), Size=(two, ''), W=(metres(park), ''), Up=(up, '')), MORE))
     ground = fresh('M_Ground')
     finish(ground, code(ground, city_look.GROUND, dict(W=(metres(ground), ''), Px=(pixel(ground), '')), MORE))
     stream = fresh('M_Stream')

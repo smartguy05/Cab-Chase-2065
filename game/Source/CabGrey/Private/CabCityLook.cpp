@@ -61,7 +61,8 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 	auto Mix = [&](const FString& Path)
 	{
 		FCabLayerLook::FMix Made;
-		const TSharedPtr<FJsonValue> Value = Content.Value(TEXT("tuning"), TEXT("city_look.") + Path);
+		// ../ is for what is not part of city_look
+		const TSharedPtr<FJsonValue> Value = Content.Value(TEXT("tuning"), Path.StartsWith(TEXT("../")) ? Path.RightChop(3) : TEXT("city_look.") + Path);
 		const TSharedPtr<FJsonObject>* Fields = nullptr;
 		if (!Value || !Value->TryGetObject(Fields)) { Missing.Add(Path); }
 		else { for (const auto& One : (*Fields)->Values) { Made.Emplace(FName(*FString(One.Key)), One.Value->AsNumber()); } }
@@ -83,6 +84,19 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 	T.BoardsOpenM = G(TEXT("boards_open_m"));
 	T.BoardSlotM = G(TEXT("board_slot_m"));
 	for (const bool bWide : { true, false }) { for (const FName One : Names(bWide ? TEXT("adverts.wide") : TEXT("adverts.tall"))) { T.Adverts.Add({ One, bWide }); } }
+	auto Green = [&](const FString& Path)
+	{
+		const TOptional<double> Value = Content.Tuning(TEXT("greenery.") + Path);
+		if (!Value) { Missing.Add(TEXT("greenery.") + Path); }
+		return Value.Get(0);
+	};
+	T.TreeEveryM2 = Green(TEXT("tree_every_m2"));
+	T.TreeApartM = Green(TEXT("tree_apart_m"));
+	T.ShrubEveryM2 = Green(TEXT("shrub_every_m2"));
+	T.BedEveryM2 = Green(TEXT("bed_every_m2"));
+	T.BenchEveryM2 = Green(TEXT("bench_every_m2"));
+	T.TuftEveryM2 = Green(TEXT("tuft_every_m2"));
+	T.IvyShare = Green(TEXT("ivy_share"));
 	T.LiftAwayM = G(TEXT("lift_boards.away_m"));
 	T.LiftEndsM = G(TEXT("lift_boards.ends_m"));
 	T.LiftLongM = G(TEXT("lift_boards.long_m"));
@@ -126,6 +140,8 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		L.Fronts = Mix(In + TEXT("fronts"));
 		L.Extras = Mix(In + TEXT("extras"));
 		L.Roofs = Mix(In + TEXT("roofs"));
+		L.RoofGardens = Green(TEXT("layers.") + One->Id + TEXT(".roof_gardens"));
+		L.Trees = Mix(TEXT("../greenery.layers.") + One->Id + TEXT(".trees"));
 		L.PanelShare = G(In + TEXT("panel_share"));
 		L.FrontShare = G(In + TEXT("front_share"));
 		L.RoofEveryM2 = G(In + TEXT("roof_every_m2"));
@@ -284,7 +300,21 @@ void FCabCityLook::HangBesideLifts()
 			One.State = Luck < Layer->BoardDead ? 2 : Luck < Layer->BoardDead + Layer->BoardBroken ? 1 : 0;
 			bool bOpen = true;
 			for (const double Side : { -0.5, 0.0, 0.5 }) { for (const double Up : { -0.5, 0.0, 0.5 }) { for (const double Back : { 0.0, 1.5 }) { bOpen = bOpen && !IsBlocked(One.Place + Across * Side * One.WideM + FVector(0, 0, Up * One.HighM) + Out * Back); } } }
-			if (bOpen) { AddBoard(One); }
+			if (bOpen)
+			{
+				AddBoard(One);
+				// Nobody who pays for it leaves the back empty
+				FCabBillboard Back = One;
+				for (int32 Next = 1; Next < Layer->Adverts.Num(); ++Next)
+				{
+					Back.Advert = Layer->Adverts[(int32(Pick(Id, Count, 34) * 1000) + Next) % Layer->Adverts.Num()];
+					if (Back.Advert != One.Advert && Numbers.Adverts[Back.Advert].bWide == bWide) { break; }
+				}
+				Back.Place = One.Place + Out * 1.14;
+				Back.Yaw = Corner;
+				Back.Seed = float(Pick(Id, Count, 35));
+				AddBoard(Back);
+			}
 			Z += Layer->LiftEveryM / 4;
 		}
 	}
@@ -328,6 +358,107 @@ void FCabCityLook::HangBillboards()
 				One.State = Luck < Layer->BoardDead ? 2 : Luck < Layer->BoardDead + Layer->BoardBroken ? 1 : 0;
 				AddBoard(One);
 			}
+		}
+	}
+}
+
+bool FCabCityLook::HasGarden(const FCabGreyBlock& Block) const
+{
+	const double Top = Block.Centre.Z + Block.Half.Z;
+	const FCabLayerLook* Layer = Numbers.LayerAt(Top - 0.1);
+	return Block.Kind == "tower" && Layer && FMath::Min(Block.Half.X, Block.Half.Y) > 6 && Pick(IdOf(Block), 61) < Layer->RoofGardens && !IsBlocked(FVector(Block.Centre.X, Block.Centre.Y, Top + 1.5));
+}
+
+TMap<FName, TArray<FTransform>> FCabCityLook::Greenery() const
+{
+	TMap<FName, TArray<FTransform>> Out;
+	for (const FCabGreyBlock& One : Blocks)
+	{
+		const bool bPark = One.Kind == "park";
+		if (bPark || HasGarden(One)) { Plant(One, bPark, Out); }
+	}
+	return Out;
+}
+
+// Hedges and lamps along the edge, something to meet at in the middle, paths to it, and trees where there is room
+void FCabCityLook::Plant(const FCabGreyBlock& Under, bool bPark, TMap<FName, TArray<FTransform>>& Out) const
+{
+	const uint32 Id = HashCombineFast(IdOf(Under), 4177);
+	uint32 Count = 0;
+	auto Next = [&] { return Pick(Id, ++Count, 71); };
+	constexpr double LawnM = 0.4, InsetM = 1.2;
+	const double A = Under.Half.X - (bPark ? 0 : InsetM), B = Under.Half.Y - (bPark ? 0 : InsetM), Area = 4 * A * B;
+	const double Top = Under.Centre.Z + Under.Half.Z + (bPark ? 0 : LawnM);
+	const FCabLayerLook* Layer = Numbers.LayerAt(Top);
+	if (!Layer) { return; }
+	auto At = [&](double X, double Y, double Up = 0) { return FVector(FVector2D(Under.Centre) + FVector2D(X, Y).GetRotated(Under.Yaw), Top + Up); };
+	auto IsFree = [&](double X, double Y, double RoomM, double HighM)
+	{
+		for (const FVector2D& Side : { FVector2D(0, 0), FVector2D(1, 0), FVector2D(-1, 0), FVector2D(0, 1), FVector2D(0, -1) })
+		{
+			for (const double Up : { 0.6, HighM }) { if (IsBlocked(At(X + Side.X * RoomM, Y + Side.Y * RoomM, Up))) { return false; } }
+		}
+		return true;
+	};
+	if (!bPark) { Out.FindOrAdd("lawn").Add(FTransform(FRotator(0, -Under.Yaw, 0), CabUnits::ToUnreal(At(0, 0, -LawnM / 2)), FVector(A * 2, B * 2, LawnM))); }
+	// ---- Along the edges
+	for (int32 Side = 0; Side < 4; ++Side)
+	{
+		const bool bX = Side % 2 == 0;
+		const double Sign = Side < 2 ? 1 : -1, Long = bX ? B : A, Away = bX ? A : B;
+		const double Yaw = Under.Yaw + Side * 90;
+		const int32 Many = FMath::FloorToInt32((Long * 2 - 2) / 4.3);
+		for (int32 i = 0; i < Many; ++i)
+		{
+			const double Along = (i - (Many - 1) / 2.0) * 4.3;
+			auto Edge = [&](double OutM) { return bX ? FVector2D(Sign * (Away + OutM), Along) : FVector2D(Along, Sign * (Away + OutM)); };
+			const FVector2D In = Edge(-0.9), Beyond = Edge(1.5);
+			// Where a tower holds it there is no edge
+			if (IsBlocked(At(In.X, In.Y, 0.6)) || IsBlocked(At(Beyond.X, Beyond.Y, 0.6))) { continue; }
+			if (bPark && i % 5 == 2) { Out.FindOrAdd("park_lamp").Add(Facing(At(In.X, In.Y), Yaw)); }
+			else { Out.FindOrAdd("hedge").Add(Facing(At(In.X, In.Y), Yaw)); }
+			if (bPark && Next() < Numbers.IvyShare) { const FVector2D Rim = Edge(0); Out.FindOrAdd("ivy").Add(Facing(At(Rim.X, Rim.Y, -0.1), Yaw, FVector(1.1, 1, 0.6 + 0.8 * Next()))); }
+		}
+	}
+	// ---- In the middle, with the paths that the material draws
+	const bool bPaths = Area > 1000;
+	const bool bMiddle = bPark && bPaths && IsFree(0, 0, 4.5, 5);
+	if (bMiddle) { Out.FindOrAdd(Next() < 0.6 ? FName("fountain") : FName("bandstand")).Add(Facing(At(0, 0), Under.Yaw)); }
+	TArray<FVector2D> Trees;
+	auto Anywhere = [&](double RimM) { const double X = Next() * 2 - 1, Y = Next() * 2 - 1; return FVector2D(X * FMath::Max(0.0, A - RimM), Y * FMath::Max(0.0, B - RimM)); };
+	auto OnPath = [&](const FVector2D& P, double More) { return bPaths && (FMath::Min(FMath::Abs(P.X), FMath::Abs(P.Y)) < 3 + More || P.Size() < 7 + More); };
+	const int32 Want = FMath::RoundToInt32(Area / Numbers.TreeEveryM2);
+	for (int32 i = 0; i < Want * 3 && Trees.Num() < Want; ++i)
+	{
+		const FVector2D P = Anywhere(3);
+		const FName What = OneOf(Layer->Trees, Next());
+		const double Scale = 0.7 + 0.5 * Next(), Turn = Next() * 360;
+		if (OnPath(P, 0.3) || Trees.ContainsByPredicate([&](const FVector2D& Other) { return FVector2D::Distance(P, Other) < Numbers.TreeApartM; }) || !IsFree(P.X, P.Y, 2.6, 7)) { continue; }
+		Trees.Add(P);
+		Out.FindOrAdd(What).Add(Facing(At(P.X, P.Y), Turn, FVector(Scale)));
+	}
+	auto Scatter = [&](FName What, double EveryM2, double RoomM, bool bStraight)
+	{
+		for (int32 i = FMath::FloorToInt32(Area / EveryM2 + Next()); i > 0; --i)
+		{
+			const FVector2D P = Anywhere(2.5);
+			const double Turn = bStraight ? Under.Yaw + FMath::FloorToInt32(Next() * 4) * 90 : Next() * 360, Scale = bStraight ? 1 : 0.8 + 0.5 * Next();
+			if (OnPath(P, RoomM - 1) || !IsFree(P.X, P.Y, RoomM, 1.5) || Trees.ContainsByPredicate([&](const FVector2D& Other) { return FVector2D::Distance(P, Other) < RoomM + 0.4; })) { continue; }
+			Out.FindOrAdd(What).Add(Facing(At(P.X, P.Y), Turn, FVector(Scale)));
+		}
+	};
+	Scatter("shrub", Numbers.ShrubEveryM2, 1, false);
+	Scatter("flower_bed", Numbers.BedEveryM2, 2.2, true);
+	Scatter("meadow_tuft", Numbers.TuftEveryM2, 1, false);
+	if (bPark && bPaths)
+	{
+		// Benches stand beside the paths
+		for (int32 i = FMath::FloorToInt32(Area / Numbers.BenchEveryM2); i > 0; --i)
+		{
+			const bool bX = Next() < 0.5;
+			const double Sign = Next() < 0.5 ? 1 : -1, Along = (Next() * 2 - 1) * ((bX ? A : B) - 4);
+			const FVector2D P = bX ? FVector2D(Along, Sign * 3.9) : FVector2D(Sign * 3.9, Along);
+			if (FMath::Abs(Along) > 8 && IsFree(P.X, P.Y, 1, 1.5)) { Out.FindOrAdd("park_bench").Add(Facing(At(P.X, P.Y), Under.Yaw + (bX ? (Sign > 0 ? -90 : 90) : (Sign > 0 ? 180 : 0)))); }
 		}
 	}
 }
@@ -475,7 +606,7 @@ TMap<FName, TArray<FTransform>> FCabCityLook::PiecesIn(const FBox& Part) const
 		// ---- On its roof
 		if (High < Part.Min.Z || High >= Part.Max.Z) { continue; }
 		const FCabLayerLook* Layer = Numbers.LayerAt(High - 0.1);
-		if (!Layer || Layer->Roofs.IsEmpty() || Layer->RoofEveryM2 <= 0) { continue; }
+		if (HasGarden(B) || !Layer || Layer->Roofs.IsEmpty() || Layer->RoofEveryM2 <= 0) { continue; }
 		const int32 Many = FMath::Min(40, FMath::FloorToInt32(4 * B.Half.X * B.Half.Y / Layer->RoofEveryM2));
 		for (int32 k = 0; k < Many; ++k)
 		{

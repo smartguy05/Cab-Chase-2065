@@ -15,6 +15,8 @@ struct FCabLayerLook
 	double RoofEveryM2 = 0;
 	double BoardShare = 0, BoardBroken = 0, BoardDead = 0;
 	double BoardLowM = 0, BoardHighM = 0;
+	FMix Trees;
+	double RoofGardens = 0; // The share of roofs with one
 	double LiftEveryM = 0; // Beside the lifts, or 0 for none
 	TArray<int32> Adverts; // The ones that hang here
 };
@@ -27,6 +29,7 @@ struct CABGREY_API FCabCityLookNumbers
 	// The upright part of a way between two layers, with adverts that hover round it
 	struct FLift { FVector Foot; double TopZ = 0; double Yaw = 0; };
 	TArray<FLift> Lifts;
+	double TreeEveryM2 = 0, TreeApartM = 0, ShrubEveryM2 = 0, BedEveryM2 = 0, BenchEveryM2 = 0, TuftEveryM2 = 0, IvyShare = 0;
 	double LiftAwayM = 0, LiftEndsM = 0, LiftLongM = 0;
 	struct FAdvert { FName Id; bool bWide = true; };
 	TArray<FAdvert> Adverts;
@@ -66,6 +69,8 @@ public:
 	// What stands in one part of the city, by the name of the piece. In Unreal's measurements.
 	TMap<FName, TArray<FTransform>> PiecesIn(const FBox& Part) const;
 	const TArray<FCabBillboard>& Billboards() const { return Boards; }
+	// Everything that grows on the parks between the towers and on roofs, in Unreal's measurements. lawn is the grass of a roof, as boxes
+	TMap<FName, TArray<FTransform>> Greenery() const;
 	bool IsBlocked(const FVector& Place) const;
 	// What a wall's material needs to know: its width both ways, a number of its own, and 1 for a loose wall.
 	static TArray<float, TInlineAllocator<4>> WallData(const FCabGreyBlock& Block);
@@ -83,6 +88,8 @@ private:
 	FName PanelAt(const FCabGreyBlock& Block, const FFace& Face, int32 Which, int32 Column, int32 Row) const;
 	void HangBillboards();
 	void HangBesideLifts();
+	bool HasGarden(const FCabGreyBlock& Block) const;
+	void Plant(const FCabGreyBlock& Under, bool bPark, TMap<FName, TArray<FTransform>>& Out) const;
 	void AddBoard(const FCabBillboard& Board);
 	void Litter(const FBox& Part, TMap<FName, TArray<FTransform>>& Out) const;
 };
