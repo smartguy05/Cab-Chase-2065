@@ -192,6 +192,14 @@ FCabLaneWay FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCab
 	return Best;
 }
 
+double FCabLaneAssist::HeldAside(const FCabRouteNetwork& Network, double AlongM) const
+{
+	constexpr double BlendM = 20; // Where the road changes into one with fewer lanes
+	const FCabRouteLine& Its = Network.Lines()[Line];
+	const double Here = Its.RowAside(Row);
+	return Next.IsSet() ? FMath::Lerp(Here, Network.Lines()[Next.Line].RowAside(Row), FMath::Clamp((AlongM - Its.Path.LengthM()) / BlendM + 0.5, 0.0, 1.0)) : Here;
+}
+
 FCabLaneWay FCabLaneAssist::ExitAhead(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side) const
 {
 	const FCabLaneTrip Trip{ Last, { Line, bForwards }, Next };

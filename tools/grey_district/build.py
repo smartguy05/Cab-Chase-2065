@@ -314,6 +314,21 @@ def mural_room():
             yield Box((p['x']+7.2*math.cos(t),p['y']+7.2*math.sin(t),p['floor']*FLOOR),(6.9,6.5,6.5),p['faces'],'clear',p['id'])
 
 
+def stop_room(ways, places):
+    """From each stop to the nearest alley and the nearest road, where the GPS comes from, so that no wall shuts it off."""
+    for p in places:
+        if p['kind'] not in ('stop','passenger_stop'):
+            continue
+        s = position(p)
+        for kinds in (('alley',),('lane','street')):
+            near = min((leg.point(i/40) for leg in ways if leg.route['kind'] in kinds for i in range(41)),
+                       key=lambda q: math.dist(q,s),default=s)
+            far = math.dist(near[:2],s[:2])
+            if 8 < far < 60:
+                yield Box(tuple((a+b)/2 for a,b in zip(near,s)),(far/2,10,8+abs(near[2]-s[2])/2),
+                          math.degrees(math.atan2(near[1]-s[1],near[0]-s[0])),'clear',p['id'])
+
+
 def slope_walls(leg, span, free, blocks, floor, steps=False):
     """Whole upright buildings beside an alley. Walls that follow it in small steps look like stairs.
     Gives how many metres have one on both sides, and of how many. Only with steps also short ones."""
@@ -374,7 +389,7 @@ def generate(d, routes, places):
             fill.add(leg.box(0,1,30,high-low,30))
     towers(d,grid,blocks,fill)
     narrowed = set()
-    for room in mural_room():
+    for room in (*mural_room(),*stop_room(list(legs(routes)),places)):
         grid.add(room)
     ways = {}
     for leg in legs(routes):

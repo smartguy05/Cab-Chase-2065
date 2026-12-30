@@ -1022,8 +1022,10 @@ bool FCabSecondLaneTest::RunTest(const FString&)
 		Line.Path.Nearest(Cab.State.Place, Along);
 		TestTrue("A push changes lanes", Assist.IsHolding() && Assist.HeldRow() == 1);
 		TestEqual("and the cab stays there", FVector::Dist2D(Cab.State.Place, Line.Path.At(Along)), CabLane::AsideM(Line) + Line.RowAside(1), 1.0);
+		TestEqual("The lines on the road show that lane", Assist.HeldAside(Map.Network, Along + 30), Line.RowAside(1), 0.01);
 		Fly(0.5, -Push);
 		Fly(3, 0);
+		TestEqual("and then the inner one", Assist.HeldAside(Map.Network, Along + 30), 0.0, 0.01);
 		TestTrue("And back", Assist.IsHolding() && Assist.HeldRow() == 0);
 		if (Push == 1) { Fly(1.8, 1); TestFalse("Holding on leaves the road", Assist.IsHolding()); }
 	}

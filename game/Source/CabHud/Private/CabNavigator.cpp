@@ -265,12 +265,23 @@ void UCabNavigator::DrawRibbon()
 		const FCabRoute& Route = Way->Route();
 		if (Route.IsSet() && Way->State() == ECabGuideState::OnRoute)
 		{
+			// It goes along the lane that the cab holds, if that is on the route
+			const FCabRouteNetwork& Network = City()->Network();
+			auto LegAt = [&](double At) { return Route.Legs.FindByPredicate([At](const FCabRouteLeg& One) { return At >= One.FromM && At <= One.ToM; }); };
+			const FCabRouteLeg* Here = LegAt(Way->AlongM());
+			const bool bHeld = Lane && Lane->IsHolding() && Here && Here->Line == Lane->HeldLine();
+			auto AsideAt = [&](double At)
+			{
+				double Sum = 0;
+				for (const double Near : { -10.0, 0.0, 10.0 }) { if (const FCabRouteLeg* Leg = bHeld ? LegAt(At + Near) : nullptr) { Sum += Network.Lines()[Leg->Line].RowAside(Lane->HeldRow()) / 3; } }
+				return Sum;
+			};
 			const double Start = FMath::CeilToDouble((Way->AlongM() + RibbonFromM) / RibbonEveryM) * RibbonEveryM;
 			for (double At = Start; At < FMath::Min(Way->AlongM() + RibbonToM, Route.Path.LengthM()); At += RibbonEveryM)
 			{
 				FVector Along;
 				const FVector Middle = Route.Path.At(At, &Along);
-				Piece(Middle + CabLane::Right(Along) * 3 - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * 0.6, 0.8, 0.08));
+				Piece(Middle + CabLane::Right(Along) * (3 + AsideAt(At)) - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * 0.6, 0.8, 0.08));
 			}
 		}
 		// A beam marks the place itself from far away
@@ -290,9 +301,10 @@ void UCabNavigator::DrawRibbon()
 		{
 			FVector Along;
 			const FVector Middle = Trip.At(Network, At, Along);
+			const double Aside = Lane->HeldAside(Network, At);
 			for (const double Side : { -MarkAsideM, MarkAsideM })
 			{
-				Pieces.Add(FTransform(FRotationMatrix::MakeFromX(FVector(Along.X, -Along.Y, Along.Z)).ToQuat(), CabUnits::ToUnreal(Middle + CabLane::Right(Along) * Side - FVector(0, 0, 1.6)), FVector(MarkEveryM * 0.7, 0.12, 0.06)));
+				Pieces.Add(FTransform(FRotationMatrix::MakeFromX(FVector(Along.X, -Along.Y, Along.Z)).ToQuat(), CabUnits::ToUnreal(Middle + CabLane::Right(Along) * (Aside + Side) - FVector(0, 0, 1.6)), FVector(MarkEveryM * 0.7, 0.12, 0.06)));
 			}
 		}
 	}

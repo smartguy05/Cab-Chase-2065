@@ -69,6 +69,8 @@ public:
 	bool IsHolding() const { return Line != INDEX_NONE; }
 	int32 HeldLine() const { return Line; }
 	int32 HeldRow() const { return Row; }
+	// How far to the right of Trip() the lane that it holds is there. Only while it holds
+	double HeldAside(const FCabRouteNetwork& Network, double AlongM) const;
 	FCabLaneTrip Trip() const { return { Last, { Line, bForwards }, Next }; } // Only while it holds
 
 private:
