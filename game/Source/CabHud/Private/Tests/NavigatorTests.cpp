@@ -56,7 +56,11 @@ bool FCabNavigatorWayTest::RunTest(const FString&)
 		const TArray<FVector>& Path = Route.Path.Places;
 		if (Path.Num() < 2) { ++NoStart; continue; }
 		NoStart += FVector::Dist(Path[0], From) > 13;
-		NoEnd += !Path.Last().Equals(To, 1);
+		if (!Path.Last().Equals(To, 1))
+		{
+			++NoEnd;
+			UE_LOG(LogTemp, Display, TEXT("NO END: %s is not reached from %s"), *To.ToCompactString(), *Path.Last().ToCompactString());
+		}
 		for (int32 i = 1; i < Path.Num(); ++i)
 		{
 			// The stop itself is on a ledge

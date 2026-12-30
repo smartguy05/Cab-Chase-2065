@@ -59,9 +59,11 @@ python3 tools/grey_district/city.py
 This writes `game/Grey/city.json`: every block of the city except those of Noodle Heights, which keeps its own file. Run it again after the map changes.
 
 - **All 13 districts,** as this tool builds them one at a time.
-- **Every tower goes down to the old ground at floor 0,** except in the Halo, whose houses float. A tower from a higher district may run through a lower one, but never through Noodle Heights.
+- **Nothing floats.** Every tower goes down to the old ground at floor 0, in the Halo too. A tower from a higher district may run through a lower one. The tool stops if anything stands on nothing.
+- **A road leads through an opening in a tower.** It is 7 m higher and lower than the road needs. At least 15% of the tower must be left beside it. If less is left, the tower ends below the road.
+- **Alley walls and other loose pieces** get a building behind or under them, or else a beam to the nearest building. A chip of wall that nothing can reach is left out.
 - **Ordinary towers** between the districts, every 75 m, of any height from the Shade to the Halo.
-- **Nothing stands in** a route, a junction, a spiral ramp, a freight way or its locks, the Drop, or the straight way from a stop to its nearest lane. A tower in the way is cut, so roads may lead through a building.
+- **Nothing stands in** a route, a junction, a spiral ramp, a freight way or its locks, the Drop, or the straight way from a stop to its nearest lane. The ways that the GPS finds to the stops of Noodle Heights stay free too.
 - **The game adds rows of windows** to towers near a cab. They only stand in for the details of real buildings, and test [loading](../../docs/production/technical-plan.md#city-loading).
 - **No block is longer than 800 m.** Unreal looks at anything over a kilometre each time that something is tested, and then the GPS takes ten times as long.
 

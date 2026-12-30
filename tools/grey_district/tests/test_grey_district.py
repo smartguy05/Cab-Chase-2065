@@ -9,6 +9,7 @@ import build
 import check
 import model
 from geometry import Box, Grid, legs
+from standing import carry, tower
 
 FLAT = dict(id='test', layer='middles', x=0, y=0, size_x=400, size_y=400, floors=[0, 40])
 
@@ -83,6 +84,24 @@ class RealMap(unittest.TestCase):
         scene = build.build('noodle_heights')
         names = {e.get('name') for e in scene['routes'] if e['parts']}
         self.assertLessEqual({'The Laundry Line', 'The Cat Door', 'The Back Stairs', 'Kettle Cut'}, names)
+
+
+class NothingFloats(unittest.TestCase):
+    ground = Box((0,0,-1),(500,500,1),0,'ground','ground')
+
+    def test_a_road_leaves_enough_to_stand_on(self):
+        beside = Box((0,14,100),(200,10,8))
+        through = Box((0,0,100),(200,40,8))
+        self.assertEqual(max(b.centre[2]+b.half[2] for b in tower(0,0,24,24,0,210,[beside])),210)
+        self.assertLess(max(b.centre[2]+b.half[2] for b in tower(0,0,24,24,0,210,[through])),92)
+        for b in tower(0,0,24,24,0,210,[beside]):
+            self.assertFalse(b.overlaps(beside))
+
+    def test_a_loose_wall_is_held(self):
+        wall = Box((0,0,100),(8,1,5),20,'wall','alley')
+        city,loose = carry([self.ground,wall],Grid())
+        self.assertEqual(loose,[])
+        self.assertGreater(len(city.blocks),2)
 
 
 if __name__ == '__main__':

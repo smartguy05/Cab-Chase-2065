@@ -6,31 +6,41 @@ import json
 import math
 import random
 import sys
+from collections import Counter
 
 import build
+from air_way import air_way
 from geometry import Box, Grid, legs
+from standing import allowed, carry, own, tower
+
+sys.path.append(str(build.CONTENT/'map'))
+import map_shapes
 
 GROUND_THICK = 2.
+STOP_ROOM = 40  # Metres to each side of a stop in the district that the game flies in
 CELL = 75       # Metres between ordinary towers
 EDGE = 2450
 DROP = 110      # Half the open square round the Drop
 MOST = 800.     # No block is longer
-LEAST = 12.     # No piece of a tower is shorter
+BEAMS = {'landmark_middles_02': (190,92)}    # Which way a beam leads from a place, and how far
 KINDS = ('tower', 'wall', 'cover', 'ledge', 'landmark', 'pinch', 'ground')
 
 
-def spiral_reach(line):
-    s = line['spiral']
-    a,b = line['path'][0],line['path'][-1]
-    level = math.sqrt(max(0, line['length_m']**2-(b[2]-a[2])**2))
-    return s['straight_m']+2*(level-2*s['straight_m'])/s['turns']/(2*math.pi)+20
+def spiral_legs(line):
+    """The road of a spiral ramp as the game flies it, in short straight pieces, with room for ways above and below it."""
+    way = map_shapes.spiral(line['path'][0],line['path'][-1],line['length_m'],**line['spiral'])
+    way = [way[0],*way[1:-3:3],way[-2],way[-1]]
+    rise = max(abs(v) for ends in line.get('rise_m',{'':[0]}).values() for v in ends)
+    return legs([dict(id=line['id'],kind='lane',width_m=60,height_m=line['height_m']+2*rise+4,path=way)])
 
 
-def keep_clear():
+def keep_clear(home='noodle_heights'):
+    buildings = Grid(Box(**b) for b in build.build(home)['blocks'])
     """Everything that flies, with more room than inside a district: junctions, spirals, locks and the Drop."""
     _,routes,places = build.DATA[:3]
     grid,extra = Grid(),Grid()
-    for leg in legs(routes):
+    # The map only gives the foot and the top of a spiral
+    for leg in legs(e for e in routes if 'spiral' not in e):
         leg.reserve(grid)
     def keep(box):
         grid.add(box)
@@ -39,9 +49,10 @@ def keep_clear():
     keep(Box((0,0,top/2),(DROP,DROP,top/2),0,'clear','drop'))
     ends = {}
     for e in routes:
-        if 'spiral' in e:
-            r,(x,y,z0),z1 = spiral_reach(e),e['path'][0],e['path'][-1][2]
-            keep(Box((x,y,(z0+z1)/2),(r,r,abs(z1-z0)/2+30),0,'clear',e['id']))
+        if 'spiral' in e and e['kind'] != 'air':
+            for leg in spiral_legs(e):
+                leg.reserve(grid)
+                leg.reserve(extra)
         elif e['kind'] in ('lane','street','ramp'):
             for p in (e['path'][0],e['path'][-1]):
                 ends[tuple(p)] = ends.get(tuple(p),0)+1
@@ -67,6 +78,8 @@ def keep_clear():
             keep(Box(mid,(math.dist((a['x'],a['y']),(b['x'],b['y']))/2,g['wide'],(max(zs)-min(zs))/2+30),
                      math.degrees(math.atan2(b['y']-a['y'],b['x']-a['x'])),'clear',w['id']))
     lanes = [leg for leg in legs(routes) if leg.canyon and 'spiral' not in leg.route]
+    roads = [leg for leg in legs(e for e in routes if e['kind'] in ('lane','street','ramp') and 'spiral' not in e)]
+    around = build.bounds(build.DATA[0][home])
     for p in places:
         at = build.position(p)
         r = p.get('across_m',12)/2+4
@@ -77,56 +90,64 @@ def keep_clear():
             def nearest(leg):
                 t = sum((v-a)*(b-a) for v,a,b in zip(at,leg.a,leg.b))/leg.length**2
                 return leg.point(max(0,min(1,t)))
-            lane = min(map(nearest,lanes),key=lambda q: math.dist(q,at))
-            if math.dist(lane,at) > 1:
-                way = dict(id=p['id'],kind='air',width_m=14,height_m=10,path=[at,lane])
-                for leg in legs([way]):
-                    leg.reserve(grid)
-                    leg.reserve(extra)
+            def reach(lane, wide, high, *grids):
+                if math.dist(lane,at) > 1:
+                    for leg in legs([dict(id=p['id'],kind='air',width_m=wide,height_m=high,path=[at,lane])]):
+                        for g in grids:
+                            leg.reserve(g)
+            reach(min(map(nearest,lanes),key=lambda q: math.dist(q,at)),14,10,grid,extra)
+            if all(l <= v <= h for v,(l,h) in zip(at,around)):
+                # What holds up this district was added later. The GPS needs room to find its way between its buildings
+                grid.add(Box(at,(STOP_ROOM,STOP_ROOM,20),0,'clear',p['id']))
+                for some in (roads,lanes):
+                    road = min(map(nearest,some),key=lambda q: math.dist(q,at))
+                    way = [road,at] if math.dist(road,at) < 20 else air_way(road,at,buildings)
+                    for leg in legs([dict(id=p['id'],kind='air',width_m=16,height_m=16,path=way)]):
+                        leg.reserve(grid)
     return grid,extra
 
 
-def cut(x, y, a, b, yaw, low, high, clear):
-    """What is left of a tower between low and high once everything that flies through it is taken out."""
+def around(clear, x, y, a, b, yaw, low, high):
+    """Everything that flies through this part of a tower."""
+    if high <= low:
+        return []
     whole = Box((x,y,(low+high)/2),(a,b,(high-low)/2),yaw)
-    left,at = [],low
-    for z0,z1 in sorted((h.centre[2]-h.half[2],h.centre[2]+h.half[2]) for h in clear.hits(whole)):
-        if z0-at >= LEAST:
-            left.append((at,z0))
-        at = max(at,z1)
-    if high-at >= LEAST:
-        left.append((at,high))
-    return left
-
-
-def piece(x, y, a, b, yaw, span, source):
-    return Box((round(x,1),round(y,1),round(sum(span)/2,2)),(round(a,1),round(b,1),round((span[1]-span[0])/2,2)),yaw,'tower',source)
+    return list({id(h):h for h in clear.hits(whole)}.values())
 
 
 def generate(home):
-    clear,extra = keep_clear()
+    clear,extra = keep_clear(home)
     districts = build.DATA[0]
-    # The district that the game flies in stays as it is, with nothing from above running through it
-    (w,e),(s,n),(lo,hi) = build.bounds(districts[home])
-    inside = Box(((w+e)/2,(s+n)/2,(lo+hi)/2),((e-w)/2,(n-s)/2,(hi-lo)/2),0,'clear',home)
-    clear.add(inside)
-    extra.add(inside)
+    built = {key:build.build(key) for key in districts}
+    # Places with a real model, such as the garage, stay free of towers
+    for scene in built.values():
+        for r in scene['rooms']:
+            for grid in (clear,extra):
+                grid.add(Box(**r))
     blocks = [Box((0,0,-GROUND_THICK/2),(2600,2600,GROUND_THICK/2),0,'ground','ground')]
+    kept = []       # The district that the game flies in has its own file, and stays as it is
     for key,d in districts.items():
-        mine = [Box(**b) for b in build.build(key)['blocks']]
         low = build.bounds(d)[2][0]
-        if key != home:
-            for b in mine:
+        for r in built[key]['blocks']:
+            b = Box(**r)
+            x,y,z = b.centre
+            foot = z-b.half[2]
+            if key == home:
+                kept.append(b)
+            elif b.kind != 'tower':
                 if not any(extra.hits(b)):
                     blocks.append(b)
-                elif b.kind == 'tower':
-                    span = b.centre[2]-b.half[2],b.centre[2]+b.half[2]
-                    blocks += [piece(*b.centre[:2],*b.half[:2],b.yaw,s,key) for s in cut(*b.centre[:2],*b.half[:2],b.yaw,*span,extra)]
-        # Down to the ground, except in the Halo, which floats
-        for b in mine:
-            if d['layer'] != 'halo' and b.kind == 'tower' and low > 1 and abs(b.centre[2]-b.half[2]-low) < 1:
-                x,y,_ = b.centre
-                blocks += [piece(x,y,b.half[0],b.half[1],b.yaw,s,key) for s in cut(x,y,b.half[0],b.half[1],b.yaw,0,low,clear)]
+                continue
+            if b.kind != 'tower':
+                continue
+            # Every tower stands on the old ground. Inside its own district only the junctions and the like go through it
+            size = x,y,b.half[0],b.half[1],b.yaw
+            top = foot if key == home else z+b.half[2]
+            hits = around(clear,*size,0,min(foot,top))
+            if key != home:
+                hits += around(extra,*size,foot,top)
+            if top > 1:
+                blocks += tower(*size,top,hits,source=key)
     boxes = [build.bounds(d) for d in districts.values()]
     rng = random.Random('plumb')
     n = int(2*EDGE/CELL)
@@ -135,28 +156,44 @@ def generate(home):
             x0,y0 = -EDGE+(i+.5)*CELL,-EDGE+(j+.5)*CELL
             a,b,yaw = rng.uniform(16,28),rng.uniform(16,28),rng.choice((0,0,0,15,-15))
             layer = rng.choices(((140,350),(350,600),(600,850),(850,985)),(34,34,21,11))[0]
-            high = rng.uniform(*layer)*build.FLOOR
-            narrow,back = rng.uniform(.55,.85),rng.uniform(.6,.9)
+            high = round(rng.uniform(*layer))*build.FLOOR
+            back = rng.uniform(.6,.9)
             if any(l-a-10 < x0 < h+a+10 and m-b-10 < y0 < k+b+10 for (l,h),(m,k),_ in boxes):
                 continue
-            # A little to one side, where less of it is in the way
-            best = None
+            # A little to one side, where it can be taller
+            best = 0,[]
             for dx,dy in ((0,0),(14,0),(-14,0),(0,14),(0,-14)):
                 x,y = x0+dx,y0+dy
-                spans = [(s,1.) for s in cut(x,y,a,b,yaw,0,high*back,clear)]
-                spans += [(s,narrow) for s in cut(x,y,a*narrow,b*narrow,yaw,high*back,high,clear)]
-                size = sum((s[1]-s[0])*k*k for s,k in spans)
-                if not best or size > best[0]*1.05:
-                    best = size,x,y,spans
-            _,x,y,spans = best
-            blocks += [piece(x,y,a*k,b*k,yaw,s,'city') for s,k in spans]
-    return blocks
+                made = tower(x,y,a,b,yaw,high,around(clear,x,y,a,b,yaw,0,high),high*back)
+                size = sum(math.prod(m.half) for m in made)
+                if size > best[0]*1.05:
+                    best = size,made
+            blocks += best[1]
+    # The nearest thing to hold Last Call's shop is on the side where the roads curve past it. West is free
+    for b in kept:
+        if b.source in BEAMS and b.kind == 'tower':
+            turn,long = BEAMS[b.source]
+            t = math.radians(turn)
+            x,y,z = b.centre
+            beam = Box((x+long/2*math.cos(t),y+long/2*math.sin(t),z),(long/2,1.5,1.4),turn,'wall','city')
+            blocks += allowed([beam],own(b,clear))
+    city,loose = carry(blocks+kept,clear)
+    # A chip of an alley wall between two roads can stand on nothing, so it goes
+    chips = {i for i in loose if city.blocks[i].kind in ('wall','cover') and max(city.blocks[i].half) < 8}
+    mine = {id(b) for b in kept}
+    for i in loose:
+        b = city.blocks[i]
+        if i not in chips or id(b) in mine:
+            raise SystemExit(f'{b.kind} {b.source} at {b.centre} floats')
+    print(len(chips),'chips of wall left out')
+    return [b for i,b in enumerate(city.blocks) if i not in chips and id(b) not in mine]
 
 
 def check(blocks):
     """Nothing that was made here may stand where something flies."""
     clear,extra = keep_clear()
-    wrong = {h.source for b in blocks for h in (clear if b.source == 'city' else extra).hits(Box(b.centre,tuple(v-.1 for v in b.half),b.yaw))}
+    wrong = {h.source for b in blocks for h in (clear if b.source == 'city' else extra).hits(Box(b.centre,tuple(v-.1 for v in b.half),b.yaw))
+             if h.source not in getattr(b,'may',())}
     if wrong:
         raise SystemExit('These are blocked by a tower: '+', '.join(sorted(wrong)[:20]))
 

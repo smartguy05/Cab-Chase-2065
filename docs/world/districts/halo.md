@@ -8,7 +8,7 @@ The lanes up here are public, and slow. The quick ways cross somebody's garden, 
 
 | Garden | District | What is in it |
 |---|---|---|
-| **The Croquet Lawn** | Crown Terrace | Gold hoops. The lawn floats, and only the air above it is private |
+| **The Croquet Lawn** | Crown Terrace | Gold hoops. The lawn is the top of a tower, and only the air above it is private |
 | **Pell's garden** | Crown Terrace | A swing, and a very small slide |
 | **The Maze** | Crown Terrace | A hedge maze. It has a season ticket |
 | **The Duchess's roses** | The Aviary | Each one has been introduced to her |
@@ -26,7 +26,7 @@ So most trips give you three choices:
 
 ## Crown Terrace
 
-Mansions on floating lawns, white stone, long shadows. Very quiet, and very well swept.
+Mansions on lawns, each on top of its own tower, white stone, long shadows. Very quiet, and very well swept.
 
 **Used by:** Missions 12, 17 and 18, and [side jobs](../../story/side-jobs.md) J27, J32, J33 and J35.
 

@@ -324,7 +324,8 @@ def generate(d, routes, places):
             starts.append(e)
     start = next((e for e in starts if e.get('type') and e['kind']=='alley'),starts[0])
     return dict(district=d,origin=[d['x'],d['y'],low],floor_m=FLOOR,flight=handling(d['layer']),
-                start=start['start'],routes=routes,places=places,models=models,blocks=[b.record() for b in blocks])
+                start=start['start'],routes=routes,places=places,models=models,
+                rooms=[b.record() for b in {id(b):b for c in grid.cells.values() for b in c if b.kind=='model'}.values()],blocks=[b.record() for b in blocks])
 
 
 def build(key):

@@ -2,7 +2,7 @@
 
 ## Plumb
 
-Plumb is one continuous city of towers, bridges and shafts. People measure it in floors, from 0 at the old ground to 1,000 at the top. Nothing this tall could stand unaided. The **lift grid** carries much of the towers' weight and keeps every vehicle in the air. It was switched on in 2078 and designed to last fifty years. It is now 87 years old, the company that runs it guards its records, and it is failing.
+Plumb is one continuous city of towers, bridges and shafts. People measure it in floors, from 0 at the old ground to 1,000 at the top. Every building stands on the old ground or on another building, and none floats. Nothing this tall could stand unaided. The **lift grid** carries much of the towers' weight and keeps every vehicle in the air. It was switched on in 2078 and designed to last fifty years. It is now 87 years old, the company that runs it guards its records, and it is failing.
 
 Two rules hold everywhere:
 
@@ -36,7 +36,7 @@ Two rules hold everywhere:
 
 | District | Description | Good for |
 |---|---|---|
-| **Crown Terrace** | Mansions on floating lawns around the council hall | Final mission, high-society pickups |
+| **Crown Terrace** | Mansions on lawns, each on top of its own tower, around the council hall | Final mission, high-society pickups |
 | **The Aviary** | A giant glass garden dome with traffic routed through it | A chase among trees and startled birds |
 
 ### The Glassline, floors 600–850

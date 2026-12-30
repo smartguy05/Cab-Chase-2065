@@ -50,6 +50,9 @@ namespace
 		return Found ? *Found : .42f;
 	}
 
+	// Short pieces of a tower too, or what is above them would seem to float
+	bool IsOutline(const FCabGreyBlock& Block) { return Block.Kind == "tower" || Block.Half.GetMax() * 2 >= OutlineM; }
+
 	bool Vector(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, FVector& Out)
 	{
 		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
@@ -248,7 +251,7 @@ void ACabGreyTowers::PlanLoading(const TArray<FCabGreyBlock>& All)
 	auto BlockOf = [](const FVector& Place, const FVector& Size) { return FIntVector(FMath::FloorToInt(Place.X / Size.X), FMath::FloorToInt(Place.Y / Size.Y), FMath::FloorToInt(Place.Z / Size.Z)); };
 	for (const FCabGreyBlock& One : All)
 	{
-		if (One.Half.GetMax() * 2 < OutlineM)
+		if (!IsOutline(One))
 		{
 			FFound& In = Simple.FindOrAdd(BlockOf(One.Centre, Loads.BlockM * 2));
 			In.Around += FBox(One.Centre - FVector(One.Half.Size()), One.Centre + FVector(One.Half.Size()));
@@ -401,7 +404,7 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 	for (const FCabGreyBlock& Block : All)
 	{
 		// Small boxes are only felt here. They are seen when they are loaded
-		const bool bSmall = Loader && Block.Half.GetMax() * 2 < OutlineM;
+		const bool bSmall = Loader && !IsOutline(Block);
 		const FName Kind = bSmall ? FName(TEXT("felt")) : Block.Kind;
 		TObjectPtr<UInstancedStaticMeshComponent>& Boxes = ByKind.FindOrAdd(Kind);
 		if (!Boxes)
@@ -536,7 +539,7 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 	}
 	if (AExponentialHeightFog* Haze = World->SpawnActor<AExponentialHeightFog>(CabUnits::ToUnreal(District.Start - FVector(0, 0, 300)), FRotator::ZeroRotator, Mine))
 	{
-		Haze->GetComponent()->SetFogDensity(0.02f);
+		Haze->GetComponent()->SetFogDensity(0.008f); // Thicker, and walls in the shade are lost in it while their roofs seem to float
 		Haze->GetComponent()->SetFogHeightFalloff(0.002f);
 		Haze->GetComponent()->SetStartDistance(8000.f); // High up it would lie on the cab itself
 	}

@@ -69,7 +69,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
 - [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.
 - [ ] **Codex:** measure loading again with the first real buildings, which come from the disk, and with two players. The five real models of Noodle Heights are still loaded all the time.
-- [x] The whole city stands in grey, [down to the old ground](../../tools/grey_district/README.md#the-whole-city). The developer asked for that on 29 December 2026. 
+- [x] The whole city stands in grey, [down to the old ground](../../tools/grey_district/README.md#the-whole-city). The developer asked for that on 29 December 2026. Since then nothing in it floats.
 - [ ] **Codex, with day, night and weather:** the smog and darkness of the Shade and the Sump. Daylight still reaches the bottom.
 - [x] The Last Call garage stands in Noodle Heights as a real model that you can fly into. Its screen comes with step 2.8.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
