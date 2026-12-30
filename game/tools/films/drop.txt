@@ -1,0 +1,41 @@
+# Down the Drop from the Glassline to the Shade, first without pictures, because taking one makes a pause.
+wait 4
+run set_cab hackney
+place 0 0 2440 90
+wait 5
+frames
+wait 5
+frames
+fly drop=1
+wait 6
+frames
+wait 6
+frames
+wait 5
+frames
+fly drop=0
+wait 3
+frames
+shot drop_shade
+place 0 0 2440 90
+wait 2
+shot drop_top
+fly drop=1
+wait 9
+shot drop_middle
+# Fast across the roofs, in one direction for 2 km
+place -1500 0 3480 0
+wait 3
+shot loading_roofs
+fly accelerate=1 boost=1
+wait 1
+frames
+wait 9
+frames
+wait 9
+frames
+place -560 -480 1610 60
+fly brake=0
+wait 3
+shot loading_lane
+quit

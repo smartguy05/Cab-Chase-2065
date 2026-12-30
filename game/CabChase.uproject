@@ -55,6 +55,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "CabLoading",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "CabGrey",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"

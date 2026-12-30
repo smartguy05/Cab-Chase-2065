@@ -58,7 +58,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
 - [ ] **You:** play ten jobs in a row. Step 2.6 is done when that is fun without any story.
 - [ ] **Codex, still missing from jobs:** passengers that can be seen, their mirror and voices, asking them for help, heavy and trackable cargo, faction jobs, favours, experience, sorting the board, and the map beside the board. Marks are lost when the game closes, until step 2.8 saves them.
-- [x] The whole city stands in grey, [down to the old ground](../../tools/grey_district/README.md#the-whole-city). The developer asked for that on 29 December 2026. All of it is loaded at once, so step 2.7 still has to load it in parts when real buildings come.
+- [x] **Step 2.7 is built:** the grey city loads in parts around each player. Falling from the Glassline to the Shade has no pauses, [as measured](../production/technical-plan.md#city-loading).
+- [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
+- [ ] **Codex:** measure loading again with the first real buildings, which come from the disk, and with two players. The five real models of Noodle Heights are still loaded all the time.
+- [x] The whole city stands in grey, [down to the old ground](../../tools/grey_district/README.md#the-whole-city). The developer asked for that on 29 December 2026. 
 - [ ] **Codex, with day, night and weather:** the smog and darkness of the Shade and the Sump. Daylight still reaches the bottom.
 - [x] The Last Call garage stands in Noodle Heights as a real model that you can fly into. Its screen comes with step 2.8.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.

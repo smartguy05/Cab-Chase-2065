@@ -62,6 +62,7 @@ This writes `game/Grey/city.json`: every block of the city except those of Noodl
 - **Every tower goes down to the old ground at floor 0,** except in the Halo, whose houses float. A tower from a higher district may run through a lower one, but never through Noodle Heights.
 - **Ordinary towers** between the districts, every 75 m, of any height from the Shade to the Halo.
 - **Nothing stands in** a route, a junction, a spiral ramp, a freight way or its locks, the Drop, or the straight way from a stop to its nearest lane. A tower in the way is cut, so roads may lead through a building.
+- **The game adds rows of windows** to towers near a cab. They only stand in for the details of real buildings, and test [loading](../../docs/production/technical-plan.md#city-loading).
 - **No block is longer than 800 m.** Unreal looks at anything over a kilometre each time that something is tested, and then the GPS takes ten times as long.
 
 ## For the Unreal step

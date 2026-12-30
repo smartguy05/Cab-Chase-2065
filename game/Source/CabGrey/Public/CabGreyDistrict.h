@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabBlockLoader.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "CabGreyDistrict.generated.h"
@@ -55,6 +56,9 @@ struct CABGREY_API FCabGreyDistrict
 };
 
 // Puts a grey district in the world as plain boxes that cabs crash into, with a sky to see them by.
+// What a cab can bump into is always there, all over the city, because the GPS and the police look for ways far from any player,
+// and because a cab must never fall into a building that is not there yet. How it looks comes and goes with the players:
+// the outline of everything large always, small parts within simple_m, and rows of windows within full_m.
 UCLASS()
 class CABGREY_API ACabGreyTowers : public AActor
 {
@@ -65,6 +69,7 @@ public:
 
 	void Build(const FCabGreyDistrict& District);
 	int32 Count() const;
+	const FCabBlockLoader* Loading() const { return Loader.Get(); }
 	const TArray<TObjectPtr<UStaticMeshComponent>>& Models() const { return Standing; }
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -80,4 +85,31 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> Flickering;
 	TArray<float> FlickerPower;
+
+	// ---- City loading
+	struct FPiece
+	{
+		FName Kind;
+		TArray<FTransform> Boxes;
+	};
+	TUniquePtr<FCabBlockLoader> Loader;
+	FCabLoadNumbers Loads;
+	TArray<TArray<FPiece>> Parts;
+	TMap<int32, TArray<UInstancedStaticMeshComponent*>> Shown;
+	// Used again, because making and throwing away parts all the time would make Unreal stop to tidy up
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Made;
+	TMap<FName, TArray<UInstancedStaticMeshComponent*>> Spare;
+	UPROPERTY()
+	TMap<FName, TObjectPtr<UMaterialInterface>> Paints;
+	TMap<TWeakObjectPtr<const APawn>, FVector> WereAt;
+	double ThinkInS = 0;
+	double SaidS = 0;
+	int32 LoadedSince = 0, GoneSince = 0;
+	double WorstMs = 0;
+
+	void PlanLoading(const TArray<FCabGreyBlock>& All);
+	void Think(double Seconds, const FVector* Only = nullptr);
+	void Work(double MostMs);
+	void Do(const FCabBlockLoader::FJob& Job);
 };

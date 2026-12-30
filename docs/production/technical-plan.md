@@ -51,10 +51,14 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 
 ## City loading
 
-- Blocks load by distance in **all three directions**. Unreal's standard tools are designed mainly for flat worlds, so check how they handle height during the engine test, and be ready to control loading ourselves.
-- A cab in a hard drop covers a block in about 2 seconds. Blocks below load first when falling, at least 4 seconds ahead.
-- Three levels of detail: full to 400 m, simple to 1.5 km, and outline shapes beyond that.
-- Each split-screen player loads their own surroundings, inside the smaller play area.
+- Blocks load by distance in **all three directions**. We do this ourselves, in `Source/CabLoading`, because Unreal's standard tools are designed mainly for flat worlds. The numbers are in `content/tuning.json` under `city_loading`.
+- A cab in a hard drop covers a block in about 2 seconds. Blocks on the way load first, 4 seconds ahead, in whatever direction the cab flies.
+- **What you can bump into is always there,** as plain shapes, for the whole city. The GPS and the police look for ways far from any player, and a cab can never fall into a building that has not loaded.
+- **What you see** comes in three levels: the outline of everything large is always there, small parts appear within 1.5 km, and full detail within 400 m.
+- Loading takes at most about 2 ms of a frame. Whatever is missing within 150 m of a cab counts as late, and the log says so.
+- Each split-screen player loads their own surroundings, inside the smaller play area. Two players have only been tested by the rules, not in the running game.
+
+**Measured** in grey blocks on 29 December 2026, falling from the Glassline to the Shade at 1280 × 720 on the developer's computer: 16.7 ms a frame, 19.0 at worst, nothing late. Grey boxes are quick to make. Real buildings also have to come from the disk, so measure again with the first real ones: `tools/films/drop.txt`.
 
 ## Speed budget
 

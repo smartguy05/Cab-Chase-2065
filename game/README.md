@@ -87,7 +87,8 @@ To go back to the defaults, choose reset at the end of the list.
 | `Source/CabInput/` | [Buttons](#buttons): what each player presses, and the Remap controls screen |
 | `Source/CabDebug/` | The [debug menu](#debug-menu). Never in a Shipping build |
 | `Source/CabFlight/` | [Flying](#flying-it): the cab, its camera and the speed readout |
-| `Source/CabGrey/` | Puts the grey district in the world, with a sun and a sky |
+| `Source/CabLoading/` | Which parts of the city should be there, and in what order (`FCabBlockLoader`), with no world. See [city loading](../docs/production/technical-plan.md#city-loading) |
+| `Source/CabGrey/` | Puts the grey city in the world, with a sun and a sky, and loads its small parts and windows as the players move |
 | `Grey/city.json` | The rest of the [grey city](../tools/grey_district/README.md#the-whole-city), made by `python3 tools/grey_district/city.py` |
 | `Grey/noodle_heights.json` | The grey district, made by [`tools/grey_district`](../tools/grey_district/README.md). To make it again: `python3 tools/grey_district/build.py noodle_heights`, then copy `out/noodle_heights/blocks.json` here |
 | `Source/NAME/` | One folder for each other system. Folders that no `Target.cs` file names are not finished |
@@ -198,6 +199,7 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 | `run hurt_cab left 30` | Any command of the menu, with its values |
 | `hold Gamepad_RightX 0.5` | Holds a stick or trigger of the player's own gamepad there, until the next `hold` of it |
 | `press Gamepad_Special_Left` | Presses a button of the player's own gamepad once. `down` and `up` do one half of it |
+| `frames` | Writes to the log how long the frames took since the last time it was asked. Taking a picture makes a pause, so do not measure across one |
 | `police snake 12 3 150 hit` | Puts a police unit 12 m ahead and 3 m to the right, turned by 150 degrees, after a hard hit. The last two can be left out |
 | `shot NAME` | Keeps a picture |
 | `quit` | Closes the game |

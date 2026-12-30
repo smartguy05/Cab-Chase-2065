@@ -5,7 +5,7 @@ public class CabGrey : ModuleRules
 	public CabGrey(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "CabLoading" });
 		PrivateDependencyModuleNames.AddRange(new string[] { "CabContent", "Json" });
 
 		// Made by tools/grey_district. Readable beside the game, like the data files

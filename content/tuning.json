@@ -1167,5 +1167,18 @@
   "sharp_deg": 110,
   "rise_hold_m": 90,
   "rise_ease_m": 200
+ },
+ "city_loading": {
+  "block_m": [
+   250,
+   250,
+   175
+  ],
+  "full_m": 400,
+  "simple_m": 1500,
+  "keep_m": 100,
+  "ahead_s": 4,
+  "late_m": 150,
+  "budget_ms": 2
  }
 }

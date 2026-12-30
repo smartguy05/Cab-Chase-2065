@@ -42,6 +42,7 @@ private:
 	double LastFrame = 0;
 	TArray<FString> Lines; // Of -CabScript, not done yet
 	double WaitS = 0;
+	TArray<double> FilmMs; // Every frame since the script last asked
 	TMap<FKey, float> Held; // Axes of the gamepad that a script holds
 	FTSTicker::FDelegateHandle Ticker;
 	FDelegateHandle Activation;

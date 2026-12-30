@@ -35,7 +35,11 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabDebug, Log, All);
 
-namespace { constexpr double ChaseHeat = 50; } // Level 2, where a chase starts
+namespace
+{
+	constexpr double ChaseHeat = 50; // Level 2, where a chase starts
+	constexpr double SlowMs = 33.4;  // Two frames at 60 a second, which can be felt
+}
 
 // ---- Drawing. Plain: the list on the left, and the last answer on the right. It never takes the focus or a click
 
@@ -519,6 +523,15 @@ void UCabDebugHost::RunScript(double Seconds)
 			WaitS = 0.2; // It is taken at the end of a frame
 		}
 		else if (Words[0] == TEXT("place") && Words.Num() == 5) { Pawn->PutAt(FVector(FCString::Atod(*Words[1]), FCString::Atod(*Words[2]), FCString::Atod(*Words[3])), FCString::Atod(*Words[4])); }
+		else if (Words[0] == TEXT("frames"))
+		{
+			// How long the frames took since the last time that this was asked
+			double Sum = 0, Worst = 0;
+			int32 Slow = 0;
+			for (const double Ms : FilmMs) { Sum += Ms; Worst = FMath::Max(Worst, Ms); Slow += Ms > SlowMs; }
+			UE_LOG(LogCabDebug, Display, TEXT("CabDebug: %d frames: average %.1f ms, worst %.1f ms, %d over %.0f ms"), FilmMs.Num(), Sum / FMath::Max(1, FilmMs.Num()), Worst, Slow, SlowMs);
+			FilmMs.Reset();
+		}
 		else if (Words[0] == TEXT("fly"))
 		{
 			FCabFlightInput In;
@@ -604,7 +617,7 @@ bool UCabDebugHost::EveryFrame(float)
 {
 	const double Now = FPlatformTime::Seconds();
 	if (LastFrame > 0) { Times.Add(Now - LastFrame); }
-	if (LastFrame > 0) { RunScript(Now - LastFrame); }
+	if (LastFrame > 0) { FilmMs.Add((Now - LastFrame) * 1000); RunScript(Now - LastFrame); }
 	LastFrame = Now;
 	for (TPair<int32, FMine>& One : Menus)
 	{
