@@ -249,6 +249,8 @@ flight.recharging_lane,In flight,label,Fast refill,In a lane while the tank is n
 flight.not_while_seen,In flight,label,Not while they can see you,Plate flipper,1
 flight.new_job,In flight,label,New job,,1
 flight.still_hurt,In flight,text,Your cab is still damaged from last time. Ozzie can repair it in the garage.,Once at the start of the game,1
+flight.lights_on,In flight,label,Lights on,The headlights,1
+flight.lights_off,In flight,label,Lights off,,1
 flight.floor,In flight,label,Floor {floor},,1
 flight.speed,In flight,label,{speed} km/h,,1
 flight.kmh,In flight,label,km/h,Under the large speed number away from the lanes,1

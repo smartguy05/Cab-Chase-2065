@@ -110,8 +110,13 @@ public:
 	void Build(const FCabRouteNetwork& Network);
 	virtual void Tick(float DeltaSeconds) override;
 	int32 Count() const;
+	int32 InStreams() const;
 
 private:
+	// The traffic too far away to be there: lights that the graphics card moves along the lanes, only beyond the real traffic
+	void BuildStreams(const FCabRouteNetwork& Network);
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> Streams;
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> ArrowsUp; // Of the columns
 	UPROPERTY()

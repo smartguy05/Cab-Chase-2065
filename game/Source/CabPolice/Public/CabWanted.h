@@ -20,6 +20,8 @@ struct CABPOLICE_API FCabWantedNumbers
 	double SteamHealthPerS = 0, SteamLeast = 0;
 	double CaughtS = 0;
 	double SmogM = 0;
+	double SmogUnlitM = 0;  // Without headlights
+	double UnlitRange = 0;
 	double LaneGraceS = 0;
 	double BlendM = 0, BlendOthers = 0, BlendFromShare = 0, BlendAfterS = 0, BlendRange = 0;
 

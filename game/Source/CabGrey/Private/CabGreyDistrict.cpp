@@ -38,9 +38,8 @@ namespace
 	constexpr double StartApartM = 8;
 	// Boxes at least this long belong to the outline of the city, which can always be seen
 	constexpr double OutlineM = 40;
-	// Rows of windows, which only stand in for the details that real buildings will have
-	constexpr double WindowEveryM = 7, WindowHalfM = 0.6, WindowOutM = 0.12, WindowFromHalfM = 4;
-	constexpr int32 LitEvery = 5;
+	constexpr int32 WallFloats = 4;
+	constexpr int32 MostMaking = 6; // Parts of the city that are worked out at the same time
 	constexpr double ThinkEveryS = 0.1, SayEveryS = 5;
 
 	// The greys of tools/grey_district/model.py, so both look alike
@@ -247,53 +246,98 @@ void ACabGreyTowers::PlanLoading(const TArray<FCabGreyBlock>& All)
 		return;
 	}
 	Loader = MakeUnique<FCabBlockLoader>(Loads);
-	struct FFound { FBox Around = FBox(ForceInit); TMap<FName, TArray<FTransform>> Boxes; };
-	TMap<FIntVector, FFound> Simple, Full;
+	struct FFound { FBox Around = FBox(ForceInit); TMap<FName, FPiece> Pieces; };
+	TMap<FIntVector, FFound> Simple;
+	TSet<FIntVector> Full;
 	auto BlockOf = [](const FVector& Place, const FVector& Size) { return FIntVector(FMath::FloorToInt(Place.X / Size.X), FMath::FloorToInt(Place.Y / Size.Y), FMath::FloorToInt(Place.Z / Size.Z)); };
 	for (const FCabGreyBlock& One : All)
 	{
 		if (!IsOutline(One))
 		{
-			FFound& In = Simple.FindOrAdd(BlockOf(One.Centre, Loads.BlockM * 2));
+			FFound& In = Simple.FindOrAdd(BlockOf(One.Centre, Loads.BlockM * 4));
 			In.Around += FBox(One.Centre - FVector(One.Half.Size()), One.Centre + FVector(One.Half.Size()));
-			In.Boxes.FindOrAdd(One.Kind).Add(Place(One));
+			FPiece& Piece = In.Pieces.FindOrAdd(One.Kind);
+			Piece.Kind = One.Kind;
+			Piece.Boxes.Add(Place(One));
+			Piece.Data.Append(FCabCityLook::WallData(One));
 		}
-		if (One.Kind != "tower" || FMath::Min(One.Half.X, One.Half.Y) < WindowFromHalfM) { continue; }
-		const double Low = One.Centre.Z - One.Half.Z, High = One.Centre.Z + One.Half.Z;
-		for (int32 Row = FMath::CeilToInt((Low + WindowEveryM / 2) / WindowEveryM); Row * WindowEveryM < High - WindowEveryM / 2; ++Row)
-		{
-			FCabGreyBlock Windows = One;
-			Windows.Centre.Z = Row * WindowEveryM;
-			Windows.Half = FVector(One.Half.X + WindowOutM, One.Half.Y + WindowOutM, WindowHalfM);
-			FFound& In = Full.FindOrAdd(BlockOf(Windows.Centre, Loads.BlockM));
-			const FVector Reach(FVector2D(One.Half.X, One.Half.Y).Size(), FVector2D(One.Half.X, One.Half.Y).Size(), WindowHalfM);
-			In.Around += FBox(Windows.Centre - Reach, Windows.Centre + Reach);
-			// Which rows are lit never changes
-			const bool bLit = GetTypeHash(FIntVector(FMath::RoundToInt(One.Centre.X), FMath::RoundToInt(One.Centre.Y), Row)) % LitEvery == 0;
-			In.Boxes.FindOrAdd(bLit ? "lit" : "glass").Add(Place(Windows));
-		}
+		if (One.Kind != "tower") { continue; }
+		const double Turn = FMath::DegreesToRadians(One.Yaw), C = FMath::Abs(FMath::Cos(Turn)), S = FMath::Abs(FMath::Sin(Turn));
+		const FVector Reach(One.Half.X * C + One.Half.Y * S, One.Half.X * S + One.Half.Y * C, One.Half.Z);
+		const FIntVector From = BlockOf(One.Centre - Reach, Loads.BlockM), To = BlockOf(One.Centre + Reach, Loads.BlockM);
+		for (int32 X = From.X; X <= To.X; ++X) { for (int32 Y = From.Y; Y <= To.Y; ++Y) { for (int32 Z = From.Z; Z <= To.Z; ++Z) { Full.Add(FIntVector(X, Y, Z)); } } }
 	}
-	for (const TMap<FIntVector, FFound>* Each : { &Simple, &Full })
+	for (const TPair<FIntVector, FFound>& One : Simple)
 	{
-		for (const TPair<FIntVector, FFound>& One : *Each)
-		{
-			Loader->Add(One.Value.Around, Each == &Full ? Loads.FullM : Loads.SimpleM);
-			TArray<FPiece>& Pieces = Parts.AddDefaulted_GetRef();
-			for (const TPair<FName, TArray<FTransform>>& Boxes : One.Value.Boxes) { Pieces.Add({ Boxes.Key, Boxes.Value }); }
-		}
+		Loader->Add(One.Value.Around, Loads.SimpleM);
+		TArray<FPiece>& Pieces = Parts.AddDefaulted_GetRef();
+		for (const TPair<FName, FPiece>& Piece : One.Value.Pieces) { Pieces.Add(Piece.Value); }
 	}
-	if (UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle")))
+	FCabCityLookNumbers Looks;
+	if (!FCabCityLookNumbers::Read(*FCabContent::Current(), Looks, Problem))
 	{
-		for (const bool bLit : { false, true })
-		{
-			UMaterialInstanceDynamic* Glass = UMaterialInstanceDynamic::Create(Paint, this);
-			Glass->SetVectorParameterValue(TEXT("Colour"), bLit ? FLinearColor(0.25f, 0.18f, 0.1f) : FLinearColor(0.03f, 0.045f, 0.07f));
-			Glass->SetVectorParameterValue(TEXT("Glow"), FLinearColor(1.f, 0.7f, 0.35f));
-			// Much weaker than lane lights, which nobody should have to look for
-			Glass->SetScalarParameterValue(TEXT("GlowPower"), bLit ? 0.12f : 0.f);
-			Paints.Add(bLit ? "lit" : "glass", Glass);
-		}
+		UE_LOG(LogCabGrey, Error, TEXT("The walls stay bare: %s"), *Problem);
+		return;
 	}
+	Look = MakeShared<const FCabCityLook>(Looks, All);
+	for (const FIntVector& One : Full)
+	{
+		const FBox Around(FVector(One) * Loads.BlockM, FVector(One + FIntVector(1)) * Loads.BlockM);
+		Details.Add(Loader->Add(Around, Loads.FullM), Around);
+	}
+	HangBoards();
+}
+
+// Every billboard is always there, because they can be seen from far away.
+void ACabGreyTowers::HangBoards()
+{
+	UStaticMesh* Sheet = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	FCabCityLookNumbers Looks;
+	FString Problem;
+	if (!Sheet || !Cube || !FCabCityLookNumbers::Read(*FCabContent::Current(), Looks, Problem)) { return; }
+	TMap<FName, FPiece> All;
+	All.Add(NAME_None);
+	for (const FCabBillboard& One : Look->Billboards())
+	{
+		const FTransform Front(FRotator(0, -One.Yaw, 0), CabUnits::ToUnreal(One.Place));
+		// The sheet lies flat, with the top of its picture towards minus Y
+		FPiece& Piece = All.FindOrAdd(Looks.Adverts[One.Advert].Id);
+		Piece.Boxes.Add(FTransform(FRotationMatrix::MakeFromXZ(FVector(0, -1, 0), FVector(1, 0, 0)).ToQuat(), FVector::ZeroVector, FVector(One.WideM, One.HighM, 1)) * Front);
+		Piece.Data.Append({ float(One.State), One.Seed, float(One.WideM), float(One.HighM) });
+		// Its case reaches back to the wall
+		constexpr double DeepM = 1.05, RimM = 0.35;
+		All[NAME_None].Boxes.Add(FTransform(FQuat::Identity, FVector(-DeepM / 2 - 0.04, 0, 0) * CabUnits::CmPerM, FVector(DeepM, One.WideM + RimM * 2, One.HighM + RimM * 2)) * Front);
+	}
+	for (const TPair<FName, FPiece>& One : All)
+	{
+		const bool bCase = One.Key.IsNone();
+		UMaterialInterface* Paint = nullptr;
+		if (bCase)
+		{
+			if (UMaterialInterface* Metal = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_CityPiece.M_CityPiece")))
+			{
+				UMaterialInstanceDynamic* Dark = UMaterialInstanceDynamic::Create(Metal, this);
+				Dark->SetVectorParameterValue(TEXT("Colour"), FLinearColor(0.035f, 0.04f, 0.045f));
+				Paint = Dark;
+			}
+		}
+		else { Paint = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/City/Boards/MI_%s.MI_%s"), *One.Key.ToString(), *One.Key.ToString())); }
+		if (!Paint) { UE_LOG(LogCabGrey, Error, TEXT("There is no picture for the billboard %s"), *One.Key.ToString()); continue; }
+		UInstancedStaticMeshComponent* Sheets = NewObject<UInstancedStaticMeshComponent>(this);
+		Sheets->SetMobility(EComponentMobility::Static);
+		Sheets->SetStaticMesh(bCase ? Cube : Sheet);
+		Sheets->SetMaterial(0, Paint);
+		Sheets->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Sheets->SetCastShadow(false);
+		Sheets->SetNumCustomDataFloats(bCase ? 0 : WallFloats);
+		Sheets->SetupAttachment(RootComponent);
+		Sheets->RegisterComponent();
+		Sheets->AddInstances(One.Value.Boxes, false, true);
+		if (!bCase) { Sheets->SetCustomData(0, One.Value.Boxes.Num() - 1, One.Value.Data); }
+		Boards.Add(One.Key, Sheets);
+	}
+	UE_LOG(LogCabGrey, Display, TEXT("%d billboards"), Look->Billboards().Num());
 }
 
 void ACabGreyTowers::Think(double Seconds, const FVector* Only)
@@ -333,26 +377,87 @@ void ACabGreyTowers::Think(double Seconds, const FVector* Only)
 
 void ACabGreyTowers::Work(double MostMs)
 {
-	if (!Loader || !Loader->Waiting()) { return; }
+	if (!Loader) { return; }
 	const double From = FPlatformTime::Seconds();
-	double Ms = 0;
-	while (Ms < MostMs)
+	const bool bAtOnce = MostMs > 1000;
+	auto Ms = [&] { return (FPlatformTime::Seconds() - From) * 1000; };
+	double Spent = 0;
+	do
 	{
+		// What another thread has worked out goes up, one kind of piece at a time
+		if (Ready.Num())
+		{
+			const TPair<int32, FPiece> One = Ready.Pop(EAllowShrinking::No);
+			if (UInstancedStaticMeshComponent* Its = Show(One.Key, One.Value)) { Shown.FindOrAdd(One.Key).Add(Its); }
+			continue;
+		}
+		const int32 Done = Making.IndexOfByPredicate([&](const FMaking& One) { return bAtOnce || One.Task.IsCompleted(); });
+		if (Done != INDEX_NONE)
+		{
+			FMaking One = Making[Done];
+			Making.RemoveAt(Done);
+			One.Task.Wait();
+			if (One.Part != INDEX_NONE) { for (TPair<FName, TArray<FTransform>>& Piece : One.Task.GetResult()) { Ready.Emplace(One.Part, FPiece{ Piece.Key, MoveTemp(Piece.Value), {} }); } }
+			continue;
+		}
+		if (Making.Num() >= MostMaking) { break; }
 		const TOptional<FCabBlockLoader::FJob> Job = Loader->Next();
 		if (!Job) { break; }
 		Do(*Job);
 		++(Job->bLoad ? LoadedSince : GoneSince);
-		Ms = (FPlatformTime::Seconds() - From) * 1000;
 	}
-	WorstMs = FMath::Max(WorstMs, Ms);
+	while ((Spent = Ms()) < MostMs);
+	WorstMs = FMath::Max(WorstMs, Ms());
+}
+
+UInstancedStaticMeshComponent* ACabGreyTowers::Show(int32 Part, const FPiece& Piece)
+{
+	const bool bWall = Piece.Data.Num() > 0;
+	TArray<UInstancedStaticMeshComponent*>& Free = Spare.FindOrAdd(Piece.Kind);
+	UInstancedStaticMeshComponent* Boxes = Free.Num() ? Free.Pop(EAllowShrinking::No) : nullptr;
+	if (!Boxes)
+	{
+		TObjectPtr<UStaticMesh>& Mesh = Meshes.FindOrAdd(Piece.Kind);
+		if (!Mesh)
+		{
+			const FString Name = Piece.Kind.ToString();
+			// Wrecks are the vehicles that still fly higher up
+			if (bWall) { Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")); }
+			else { for (const TCHAR* In : { TEXT("City/Pieces"), TEXT("Vehicles/Traffic") }) { if (!Mesh) { Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/%s/%s/SM_%s.SM_%s"), In, *Name, *Name, *Name), nullptr, LOAD_Quiet | LOAD_NoWarn); } } }
+			if (!Mesh)
+			{
+				if (!Missed.Contains(Piece.Kind)) { UE_LOG(LogCabGrey, Error, TEXT("There is no piece of the city called %s"), *Name); }
+				Missed.Add(Piece.Kind);
+				return nullptr;
+			}
+		}
+		Boxes = NewObject<UInstancedStaticMeshComponent>(this);
+		Boxes->ComponentTags.Add(Piece.Kind);
+		Boxes->SetMobility(EComponentMobility::Static);
+		Boxes->SetStaticMesh(Mesh);
+		Boxes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		if (bWall)
+		{
+			Boxes->SetNumCustomDataFloats(WallFloats);
+			if (const TObjectPtr<UMaterialInterface>* Paint = Paints.Find(Piece.Kind)) { Boxes->SetMaterial(0, *Paint); }
+		}
+		else { Boxes->SetAffectDistanceFieldLighting(false); }
+		Boxes->SetupAttachment(RootComponent);
+		Boxes->RegisterComponent();
+		Made.Add(Boxes);
+	}
+	Boxes->AddInstances(Piece.Boxes, false, true);
+	if (bWall) { Boxes->SetCustomData(0, Piece.Boxes.Num() - 1, Piece.Data, true); }
+	return Boxes;
 }
 
 void ACabGreyTowers::Do(const FCabBlockLoader::FJob& Job)
 {
-	TArray<UInstancedStaticMeshComponent*>& Mine = Shown.FindOrAdd(Job.Part);
 	if (!Job.bLoad)
 	{
-		for (UInstancedStaticMeshComponent* One : Mine)
+		for (FMaking& One : Making) { if (One.Part == Job.Part) { One.Part = INDEX_NONE; } }
+		Ready.RemoveAll([&](const TPair<int32, FPiece>& One) { return One.Key == Job.Part; });
+		for (UInstancedStaticMeshComponent* One : Shown.FindOrAdd(Job.Part))
 		{
 			One->ClearInstances();
 			Spare.FindOrAdd(One->ComponentTags[0]).Add(One);
@@ -360,28 +465,12 @@ void ACabGreyTowers::Do(const FCabBlockLoader::FJob& Job)
 		Shown.Remove(Job.Part);
 		return;
 	}
-	for (const FPiece& One : Parts[Job.Part])
+	if (const FBox* Around = Details.Find(Job.Part))
 	{
-		TArray<UInstancedStaticMeshComponent*>& Free = Spare.FindOrAdd(One.Kind);
-		UInstancedStaticMeshComponent* Boxes = Free.Num() ? Free.Pop(EAllowShrinking::No) : nullptr;
-		if (!Boxes)
-		{
-			Boxes = NewObject<UInstancedStaticMeshComponent>(this);
-			Boxes->ComponentTags.Add(One.Kind);
-			Boxes->SetMobility(EComponentMobility::Static);
-			Boxes->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
-			Boxes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			const bool bWindows = One.Kind == "lit" || One.Kind == "glass";
-			Boxes->SetCastShadow(!bWindows);
-			Boxes->SetAffectDistanceFieldLighting(!bWindows);
-			if (const TObjectPtr<UMaterialInterface>* Paint = Paints.Find(One.Kind)) { Boxes->SetMaterial(0, *Paint); }
-			Boxes->SetupAttachment(RootComponent);
-			Boxes->RegisterComponent();
-			Made.Add(Boxes);
-		}
-		Boxes->AddInstances(One.Boxes, false, true);
-		Mine.Add(Boxes);
+		Making.Add({ Job.Part, UE::Tasks::Launch(TEXT("CabCityLook"), [Its = Look, Box = *Around] { return Its->PiecesIn(Box); }) });
+		return;
 	}
+	for (const FPiece& One : Parts[Job.Part]) { if (UInstancedStaticMeshComponent* Its = Show(Job.Part, One)) { Shown.FindOrAdd(Job.Part).Add(Its); } }
 }
 
 // docs/world/city.md, Day, night and weather: it thickens all the way down, and gets darker. Height decides, so each player sees their own.
@@ -455,6 +544,12 @@ static void BuildSmog(UWorld& World, const FActorSpawnParameters& Mine)
 		Look->Settings.AutoExposureBias = One.Exposure;
 		Look->Settings.bOverride_SceneColorTint = true;
 		Look->Settings.SceneColorTint = One.Tint;
+		if (One.TopM < ShadeTop)
+		{
+			// So little daylight gets here that the ground would be black. This is the glow of the whole city above, in the smog
+			Look->Settings.bOverride_LumenSkylightLeaking = true;
+			Look->Settings.LumenSkylightLeaking = 0.2f;
+		}
 		Look->SetupAttachment(Room);
 		Look->RegisterComponent();
 	}
@@ -477,6 +572,21 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 	else if (!FCabGreyDistrict::ReadCity(Json, All, Problem)) { UE_LOG(LogCabGrey, Error, TEXT("%s (%s)"), *Problem, *Path); }
 	All.Append(District.Blocks);
 	TMap<FName, TArray<FTransform>> Places;
+	TMap<FName, TArray<float>> Data;
+	UMaterialInterface* WallLook = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Wall.M_Wall"));
+	UMaterialInterface* GroundLook = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Ground.M_Ground"));
+	if (!WallLook || !GroundLook) { UE_LOG(LogCabGrey, Error, TEXT("The walls or the ground have no material. Run game/tools/import_city.sh")); }
+	// Landmarks without a model stay plain, so that nobody takes them for finished
+	auto PaintFor = [&](FName Kind) -> UMaterialInterface*
+	{
+		if (Kind == "ground" && GroundLook) { return GroundLook; }
+		if (Kind != "landmark" && WallLook) { return WallLook; }
+		if (!Plain) { return nullptr; }
+		UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(Plain, this);
+		const float Shade = Grey(Kind);
+		Paint->SetVectorParameterValue(TEXT("Color"), FLinearColor(Shade, Shade, Shade));
+		return Paint;
+	};
 	PlanLoading(All);
 	for (const FCabGreyBlock& Block : All)
 	{
@@ -490,33 +600,26 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 			Boxes->SetMobility(EComponentMobility::Static);
 			Boxes->SetStaticMesh(Cube);
 			Boxes->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-			if (Plain)
-			{
-				UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(Plain, this);
-				const float Shade = Grey(Block.Kind);
-				Paint->SetVectorParameterValue(TEXT("Color"), FLinearColor(Shade, Shade, Shade));
-				Boxes->SetMaterial(0, Paint);
-				if (!bSmall) { Paints.Add(Kind, Paint); }
-			}
+			if (!Paints.Contains(Block.Kind)) { Paints.Add(Block.Kind, PaintFor(Block.Kind)); }
+			Boxes->SetMaterial(0, Paints[Block.Kind]);
+			Boxes->SetNumCustomDataFloats(WallFloats);
 			if (bSmall) { Boxes->SetVisibility(false); }
 			Boxes->SetupAttachment(RootComponent);
 			Boxes->RegisterComponent();
 		}
 		Places.FindOrAdd(Kind).Add(Place(Block));
+		Data.FindOrAdd(Kind).Append(FCabCityLook::WallData(Block));
 	}
 
-	for (const TPair<FName, TArray<FTransform>>& One : Places) { ByKind[One.Key]->AddInstances(One.Value, false, true); }
+	for (const TPair<FName, TArray<FTransform>>& One : Places) 
+	{
+		ByKind[One.Key]->AddInstances(One.Value, false, true);
+		ByKind[One.Key]->SetCustomData(0, One.Value.Num() - 1, Data[One.Key], true);
+	}
 	// All that can be seen from the start, before anybody plays
 	if (Loader)
 	{
-		for (const FCabGreyBlock& Block : All)
-		{
-			if (!Plain || Paints.Contains(Block.Kind)) { continue; }
-			UMaterialInstanceDynamic* Paint = UMaterialInstanceDynamic::Create(Plain, this);
-			const float Shade = Grey(Block.Kind);
-			Paint->SetVectorParameterValue(TEXT("Color"), FLinearColor(Shade, Shade, Shade));
-			Paints.Add(Block.Kind, Paint);
-		}
+		for (const FCabGreyBlock& Block : All) { if (!Paints.Contains(Block.Kind)) { Paints.Add(Block.Kind, PaintFor(Block.Kind)); } }
 		Think(ThinkEveryS, &District.Start);
 		Work(1e9);
 		UE_LOG(LogCabGrey, Display, TEXT("The city is in %d parts, %d of them loaded"), Loader->Count(), Loader->LoadedCount());
@@ -607,12 +710,12 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 		Light->SetIntensity(1.5f);
 		Light->RecaptureSky();
 	}
-	if (APostProcessVolume* Look = World->SpawnActor<APostProcessVolume>(FVector::ZeroVector, FRotator::ZeroRotator, Mine))
+	if (APostProcessVolume* Air = World->SpawnActor<APostProcessVolume>(FVector::ZeroVector, FRotator::ZeroRotator, Mine))
 	{
 		// Almost no daylight finds its way down between the towers. A little comes in anyway, or nobody could fly there
-		Look->bUnbound = true;
-		Look->Settings.bOverride_LumenSkylightLeaking = true;
-		Look->Settings.LumenSkylightLeaking = 0.06f;
+		Air->bUnbound = true;
+		Air->Settings.bOverride_LumenSkylightLeaking = true;
+		Air->Settings.LumenSkylightLeaking = 0.06f;
 	}
 	BuildSmog(*World, Mine);
 	UE_LOG(LogCabGrey, Display, TEXT("Built %d grey blocks"), Count());

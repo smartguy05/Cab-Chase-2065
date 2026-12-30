@@ -20,7 +20,14 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	int32 MostSimple = 0;
 	double GapS = 0;
 	double SwerveS = 0;
+	double WaitsM = 0;       // How far behind a player's cab it stops, so that the camera stays free
 	double Fill = 0;         // Of what the gaps would allow
+	TMap<FString, double> FillOf; // and how full each layer is, compared with the fullest
+	// Trips. docs/gameplay/traffic-police-and-gps.md, Traffic
+	double OtherTrips = 0;   // The share of trips that go neither to work nor out nor home
+	TMap<FString, double> Work;      // For somebody who lives in that layer, the share of outings that are for work
+	TMap<FString, double> WorkIn;    // How likely each layer is to have what they go to
+	TMap<FString, double> LeisureIn;
 	double SpeedSpread = 0;  // How much drivers differ
 	double HornAgainS = 0;
 	double NearMissAgainS = 0;
@@ -52,6 +59,8 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	static bool Read(const FCabContent& Content, bool bSteamDeck, FCabTrafficNumbers& Out, FString& OutProblem);
 };
 
+enum class ECabTrip : uint8 { Home, Work, Leisure, Other };
+
 enum class ECabDriver : uint8
 {
 	Flying,
@@ -67,6 +76,9 @@ struct FCabTrafficVehicle
 	int32 Line = INDEX_NONE;
 	bool bForwards = true;
 	double AlongM = 0;    // From the end it came in by
+	int32 Home = INDEX_NONE; // The point where it lives, or its depot
+	int32 Goal = INDEX_NONE; // and the one where it goes now
+	ECabTrip Purpose = ECabTrip::Home;
 	double Pace = 1;      // This driver's share of the speed limit
 	double SpeedMs = 0;
 	int32 Next = INDEX_NONE; // The line it will take
@@ -155,6 +167,14 @@ private:
 	void Throw(FCabTrafficVehicle& V, double Seconds, TArray<FCabTrafficEvent>& Events);
 	void ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One);
 	int32 KindFor(const FString& Layer);
+	bool Belongs(int32 Kind, const FString& Layer) const;
+	// Where it goes next: out from home, and then nearly always back.
+	void NewGoal(const FCabRouteNetwork& Network, FCabTrafficVehicle& One);
+	int32 PlaceIn(const FCabRouteNetwork& Network, int32 Kind, const TMap<FString, double>& Layers);
+	// Seconds to Goal from every point, by the official lines. Worked out once for each goal
+	const TArray<double>& SecondsTo(const FCabRouteNetwork& Network, int32 Goal);
+	TMap<int32, TArray<double>> Ways;
+	int32 WaysFor = -1; // The state of the network that they are for
 	static double LengthOf(const FCabRouteNetwork& Network, int32 Line) { return Network.Lines()[Line].Path.LengthM(); }
 	static FVector Spot(const FCabRouteNetwork& Network, int32 Line, bool bForwards, double AlongM, FVector& OutWay);
 };

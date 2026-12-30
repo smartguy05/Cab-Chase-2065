@@ -38,12 +38,28 @@ In split screen, each player gets half.
 - Keeps to its line and its speed, with small differences between drivers.
 - Leaves a two-second gap, and brakes for anything ahead on its way, also round a bend.
 - **It never goes through you.** If it cannot stop in time it hits the cab and pushes it along, also when the cab stands still. A garbage truck once drove straight through the developer.
+- Whoever waits behind your cab stops 14 m away, so that it does not fill the picture.
 - Swerves and sounds its horn if you are within 1.5 seconds of hitting it.
 - After being hit, it [flies off](#knocking-vehicles-about) wobbling, stops with hazard lights on, and is removed once out of sight.
 - Pulls aside for sirens.
 - **Minds your horn.** See [below](#your-horn).
 - Appears and disappears only out of view or beyond 800 m.
 - One vehicle in ten in the Middles is another cab, and one in twenty elsewhere above the Sump.
+
+**Who flies where:** the developer decided this on 30 December 2026. The city has hundreds of millions of people, perhaps a billion, and the traffic must look like it. The numbers are under `traffic` in `content/tuning.json`.
+
+| Layer | How full | Who |
+|---|---|---|
+| **Halo** | A fifth of the Middles | A few very expensive cars. Nearly all are out for pleasure |
+| **Glassline** | Half | Good cars and tidy vans. More leisure than work |
+| **Middles** | The most | Ordinary people in ordinary cars. Seven outings in ten are for work |
+| **Shade** | Three quarters | Buses, trucks, cranes and refuse. Nobody higher up wants them past their window, so they go through here |
+| **Sump** | None | It has no lanes |
+
+- **Everybody has a home,** or a depot, and a reason to fly. They go out to work or for pleasure, and then home again. One trip in ten is something else in between.
+- **They take the quickest way there** by the official lanes, so the main roads carry more than the side ones in the long run.
+- **A kind of vehicle stays in the layers it belongs to,** unless there is no other way.
+- **Streams of lights** go on along every lane beyond the real traffic: white coming, red going. They have no drivers and hit nobody, because they are drawn only where no player is near. They are what makes the city look so large.
 
 ### Ramps
 
@@ -274,10 +290,10 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **The first version felt as if it led nowhere.** The developer said so on 29 December 2026. Lanes are about 1 km long and half the stops are over 100 m from one, so the route ran straight through towers at both ends, and went blank near most stops. Its first lane was the nearest one, even behind you. All three are changed, and each new destination is named on the screen.
 - **Between buildings** another way is no mistake: the GPS finds it without a word, and it does not count as a wrong turn.
 - **What the GPS says** is shown at the top of the screen on a dark plate. Below, it was lost against the cab.
-- **How much traffic:** half of what the two-second gaps allow, up to the numbers in the [traffic table](#traffic). Drivers differ by up to 8% in speed.
-- **Which vehicles** fly in each layer is the `mix` block. The Highline cars fill the Halo and Glassline, and the buses, vans and refuse trucks the Middles and Shade. Other cabs are all Hackneys for now.
+- **How much traffic:** in the Middles nine tenths of what the two-second gaps allow, and less in [the other layers](#traffic), up to the numbers in the [traffic table](#traffic). Drivers differ by up to 8% in speed.
+- **Which vehicles** fly in each layer is the `mix` block.
 - **Keeping right:** each way uses its own half of the lane, a quarter of the width from the middle.
-- **At a junction** every exit that has a [curve](#ramps) and is not closed is as likely as another. In a dead end they turn back.
+- **At a junction** they take the exit that gets them there soonest, of those that have a [curve](#ramps) and are not closed. In a dead end they turn back.
 - **Swerving** is only for something that moves. Traffic stops behind a cab that is parked in the lane.
 - **A turn** is a bend of 35 degrees or more. A climb or descent is said if the next line ends at least 3 floors higher or lower.
 - **Setting off backwards** counts as 20 extra seconds, so the GPS turns you round only if every other way is much longer.
@@ -286,7 +302,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **Lane assist with the mouse** first held only a cab that was already in its lane, and any move of the mouse let go. The developer hardly noticed it, so it now works as in [lane assist](flight-feel.md#lane-assist). Not tested yet.
 - **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 4 in 10 are dead. The first version was hard to see away from the big junctions, so on 30 December 2026 they became bigger, brighter and closer together.
 
-Not built yet: streams of lights beyond 800 m, delivery drones, every sound except the horns, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
+Not built yet: delivery drones, every sound except the horns, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
 
 ## Filled in while building step 2.5
 

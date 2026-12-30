@@ -1,0 +1,418 @@
+#include "CabCityLook.h"
+
+#include "CabContent.h"
+#include "CabGreyDistrict.h"
+#include "CabUnits.h"
+
+namespace
+{
+	constexpr double NearM = 50, BayM = 4, HoldM = 1.6; // A piece this far out from a wall is held by it
+
+	// A number from 0 to 1 that is always the same for the same place
+	double Pick(uint32 A, uint32 B, uint32 C = 0, uint32 D = 0)
+	{
+		uint32 H = HashCombineFast(HashCombineFast(A * 2654435761u, B * 2246822519u + 374761393u), HashCombineFast(C * 3266489917u + 668265263u, D * 1597334677u + 97u));
+		H ^= H >> 15; H *= 2246822519u; H ^= H >> 13; H *= 3266489917u; H ^= H >> 16;
+		return H / 4294967296.0;
+	}
+
+	uint32 IdOf(const FCabGreyBlock& Block)
+	{
+		// Pieces of one tower share it
+		return HashCombineFast(FMath::RoundToInt32(Block.Centre.X * 4) * 73856093u, FMath::RoundToInt32(Block.Centre.Y * 4) * 19349663u);
+	}
+
+	FName OneOf(const FCabLayerLook::FMix& Mix, double At)
+	{
+		double Sum = 0;
+		for (const TPair<FName, double>& One : Mix) { Sum += One.Value; }
+		At *= Sum;
+		for (const TPair<FName, double>& One : Mix)
+		{
+			At -= One.Value;
+			if (At <= 0) { return One.Key; }
+		}
+		return Mix.Num() ? Mix.Last().Key : NAME_None;
+	}
+
+	// Its front, which is minus y in a model file, looks along Yaw. Degrees from east towards north, metres
+	FTransform Facing(const FVector& Place, double Yaw, const FVector& Scale = FVector::OneVector)
+	{
+		return FTransform(FRotator(0, -Yaw - 90, 0), CabUnits::ToUnreal(Place), Scale);
+	}
+}
+
+bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& Out, FString& OutProblem)
+{
+	FCabCityLookNumbers T;
+	TArray<FString> Missing;
+	auto G = [&](const FString& Path)
+	{
+		const TOptional<double> Value = Content.Tuning(TEXT("city_look.") + Path);
+		if (!Value) { Missing.Add(Path); }
+		return Value.Get(0);
+	};
+	auto Pair = [&](const FString& Path, double& A, double& B)
+	{
+		const TArray<double> List = Content.TuningList(TEXT("city_look.") + Path);
+		if (List.Num() == 2) { A = List[0]; B = List[1]; }
+		else { Missing.Add(Path); }
+	};
+	auto Mix = [&](const FString& Path)
+	{
+		FCabLayerLook::FMix Made;
+		const TSharedPtr<FJsonValue> Value = Content.Value(TEXT("tuning"), TEXT("city_look.") + Path);
+		const TSharedPtr<FJsonObject>* Fields = nullptr;
+		if (!Value || !Value->TryGetObject(Fields)) { Missing.Add(Path); }
+		else { for (const auto& One : (*Fields)->Values) { Made.Emplace(FName(*FString(One.Key)), One.Value->AsNumber()); } }
+		return Made;
+	};
+	auto Names = [&](const FString& Path)
+	{
+		TArray<FName> Made;
+		const TSharedPtr<FJsonValue> Value = Content.Value(TEXT("tuning"), TEXT("city_look.") + Path);
+		const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+		if (!Value || !Value->TryGetArray(List)) { Missing.Add(Path); }
+		else { for (const TSharedPtr<FJsonValue>& One : *List) { Made.Add(FName(*One->AsString())); } }
+		return Made;
+	};
+	Pair(TEXT("panel_m"), T.PanelWideM, T.PanelHighM);
+	T.PanelOutM = G(TEXT("panel_out_m"));
+	T.PanelOpenM = G(TEXT("panel_open_m"));
+	T.PieceOpenM = G(TEXT("piece_open_m"));
+	T.BoardsOpenM = G(TEXT("boards_open_m"));
+	T.BoardSlotM = G(TEXT("board_slot_m"));
+	for (const bool bWide : { true, false }) { for (const FName One : Names(bWide ? TEXT("adverts.wide") : TEXT("adverts.tall"))) { T.Adverts.Add({ One, bWide }); } }
+	T.Heaps = FMath::RoundToInt32(G(TEXT("litter.heaps")));
+	double Few = 0, Many = 0;
+	Pair(TEXT("litter.in_heap"), Few, Many);
+	T.HeapLow = FMath::RoundToInt32(Few);
+	T.HeapHigh = FMath::RoundToInt32(Many);
+	T.HeapM = G(TEXT("litter.heap_m"));
+	T.Loose = FMath::RoundToInt32(G(TEXT("litter.loose")));
+	T.Wrecks = G(TEXT("litter.wrecks"));
+	T.Litter = Mix(TEXT("litter.pieces"));
+	T.WrecksOf = Names(TEXT("litter.wrecks_of"));
+	for (const FCabItem* One : Content.All(TEXT("map/districts/layers")))
+	{
+		FCabLayerLook& L = T.Layers.AddDefaulted_GetRef();
+		const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
+		if (!One->Fields || !One->Fields->TryGetArrayField(TEXT("floors"), Floors) || Floors->Num() != 2) { Missing.Add(One->Id + TEXT(".floors")); continue; }
+		L.LowM = (*Floors)[0]->AsNumber() * CabUnits::FloorM;
+		L.HighM = (*Floors)[1]->AsNumber() * CabUnits::FloorM;
+		const FString In = TEXT("layers.") + One->Id + TEXT(".");
+		L.Panels = Mix(In + TEXT("panels"));
+		L.Fronts = Mix(In + TEXT("fronts"));
+		L.Extras = Mix(In + TEXT("extras"));
+		L.Roofs = Mix(In + TEXT("roofs"));
+		L.PanelShare = G(In + TEXT("panel_share"));
+		L.FrontShare = G(In + TEXT("front_share"));
+		L.RoofEveryM2 = G(In + TEXT("roof_every_m2"));
+		L.BoardShare = G(In + TEXT("boards.share"));
+		L.BoardBroken = G(In + TEXT("boards.broken"));
+		L.BoardDead = G(In + TEXT("boards.dead"));
+		Pair(In + TEXT("boards.size_m"), L.BoardLowM, L.BoardHighM);
+		for (int32 i = 0; i < T.Adverts.Num(); ++i)
+		{
+			// The easter eggs hang in one layer, and some only once a mission is over, which nothing can say yet
+			const FCabItem* Egg = Content.Find(TEXT("billboards/easter_eggs"), T.Adverts[i].Id.ToString());
+			if (!Egg || (Egg->Text(TEXT("where")) == One->Id && Egg->Text(TEXT("after")).IsEmpty())) { L.Adverts.Add(i); }
+		}
+	}
+	T.Layers.Sort([](const FCabLayerLook& A, const FCabLayerLook& B) { return A.LowM < B.LowM; });
+	for (const TPair<FName, double>& One : Mix(TEXT("boards_in")))
+	{
+		const FCabItem* District = Content.Find(TEXT("map/districts/districts"), One.Key.ToString());
+		const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
+		if (!District || !District->Fields->TryGetArrayField(TEXT("floors"), Floors) || Floors->Num() != 2) { Missing.Add(TEXT("boards_in.") + One.Key.ToString()); continue; }
+		const FVector2D Middle(District->Number(TEXT("x")).Get(0), District->Number(TEXT("y")).Get(0)), Half(District->Number(TEXT("size_x")).Get(0) / 2, District->Number(TEXT("size_y")).Get(0) / 2);
+		T.BoardsIn.Add({ FBox(FVector(Middle - Half, (*Floors)[0]->AsNumber() * CabUnits::FloorM), FVector(Middle + Half, (*Floors)[1]->AsNumber() * CabUnits::FloorM)), One.Value });
+	}
+	if (T.Layers.IsEmpty() || T.PanelWideM <= 0 || T.PanelHighM <= 0 || T.BoardSlotM <= 0) { Missing.Add(TEXT("layers and sizes")); }
+	if (!Missing.IsEmpty())
+	{
+		OutProblem = TEXT("These numbers are missing in city_look: ") + FString::Join(Missing, TEXT(", "));
+		return false;
+	}
+	Out = MoveTemp(T);
+	return true;
+}
+
+const FCabLayerLook* FCabCityLookNumbers::LayerAt(double Z) const
+{
+	for (const FCabLayerLook& One : Layers) { if (Z < One.HighM) { return &One; } }
+	return Layers.Num() ? &Layers.Last() : nullptr;
+}
+
+TArray<float, TInlineAllocator<4>> FCabCityLook::WallData(const FCabGreyBlock& Block)
+{
+	return { float(Block.Half.X * 2), float(Block.Half.Y * 2), float(Pick(IdOf(Block), 1)), Block.Kind == "tower" ? 0.f : 1.f };
+}
+
+FCabCityLook::FCabCityLook(const FCabCityLookNumbers& InNumbers, const TArray<FCabGreyBlock>& InBlocks) : Numbers(InNumbers), Blocks(InBlocks)
+{
+	for (int32 i = 0; i < Blocks.Num(); ++i)
+	{
+		const FCabGreyBlock& B = Blocks[i];
+		if (B.Kind == "ground") { continue; }
+		const double Turn = FMath::DegreesToRadians(B.Yaw), C = FMath::Abs(FMath::Cos(Turn)), S = FMath::Abs(FMath::Sin(Turn));
+		const FVector2D Reach(B.Half.X * C + B.Half.Y * S, B.Half.X * S + B.Half.Y * C);
+		for (int32 X = FMath::FloorToInt32((B.Centre.X - Reach.X) / NearM); X <= FMath::FloorToInt32((B.Centre.X + Reach.X) / NearM); ++X)
+		{
+			for (int32 Y = FMath::FloorToInt32((B.Centre.Y - Reach.Y) / NearM); Y <= FMath::FloorToInt32((B.Centre.Y + Reach.Y) / NearM); ++Y) { Near.FindOrAdd({ X, Y }).Add(i); }
+		}
+	}
+	HangBillboards();
+}
+
+bool FCabCityLook::IsBlocked(const FVector& Place) const
+{
+	const TArray<int32>* Some = Near.Find({ FMath::FloorToInt32(Place.X / NearM), FMath::FloorToInt32(Place.Y / NearM) });
+	if (!Some) { return false; }
+	for (const int32 i : *Some)
+	{
+		const FCabGreyBlock& B = Blocks[i];
+		if (FMath::Abs(Place.Z - B.Centre.Z) > B.Half.Z) { continue; }
+		const FVector2D Off = FVector2D(Place - B.Centre).GetRotated(-B.Yaw);
+		if (FMath::Abs(Off.X) <= B.Half.X && FMath::Abs(Off.Y) <= B.Half.Y) { return true; }
+	}
+	return false;
+}
+
+FCabCityLook::FFace FCabCityLook::FaceOf(const FCabGreyBlock& Block, int32 Which)
+{
+	FFace Face;
+	const bool bX = Which % 2 == 0;
+	Face.Yaw = Block.Yaw + Which * 90;
+	const double Turn = FMath::DegreesToRadians(Face.Yaw);
+	Face.Out = FVector2D(FMath::Cos(Turn), FMath::Sin(Turn));
+	// To the right for somebody who looks at it from outside
+	Face.Right = FVector2D(-Face.Out.Y, Face.Out.X);
+	Face.Middle = Block.Centre + FVector(Face.Out * (bX ? Block.Half.X : Block.Half.Y), 0);
+	Face.WideM = 2 * (bX ? Block.Half.Y : Block.Half.X);
+	return Face;
+}
+
+bool FCabCityLook::IsOpen(const FFace& Face, double AcrossM, double Z, double AwayM) const
+{
+	const FVector From = FVector(FVector2D(Face.Middle) + Face.Right * AcrossM, Z);
+	for (double Out = 0.35; ; Out = FMath::Min(AwayM, Out + 3))
+	{
+		if (IsBlocked(From + FVector(Face.Out * Out, 0))) { return false; }
+		if (Out >= AwayM) { return true; }
+	}
+}
+
+FName FCabCityLook::PanelAt(const FCabGreyBlock& Block, const FFace& Face, int32 Which, int32 Column, int32 Row) const
+{
+	const int32 Columns = FMath::FloorToInt32(Face.WideM / Numbers.PanelWideM);
+	if (Columns < 1 || Column < 0 || Column >= Columns) { return NAME_None; }
+	const double Low = Row * Numbers.PanelHighM, High = Low + Numbers.PanelHighM;
+	if (Low < Block.Centre.Z - Block.Half.Z || High > Block.Centre.Z + Block.Half.Z) { return NAME_None; }
+	const FCabLayerLook* Layer = Numbers.LayerAt(Low + 0.1);
+	const uint32 Id = IdOf(Block);
+	// Whole stretches of a wall have them, not one here and one there
+	if (!Layer || Pick(Id, Which * 7 + 3, FMath::FloorToInt32(Row / 3.0)) >= Layer->PanelShare) { return NAME_None; }
+	const double Across = (Column - (Columns - 1) / 2.0) * Numbers.PanelWideM;
+	for (const double Side : { -0.45, 0.0, 0.45 })
+	{
+		for (const double Up : { 0.1, 0.5, 0.9 }) { if (!IsOpen(Face, Across + Side * Numbers.PanelWideM, Low + Up * Numbers.PanelHighM, Numbers.PanelOpenM)) { return NAME_None; } }
+	}
+	return OneOf(Layer->Panels, Pick(Id, Which, 41));
+}
+
+void FCabCityLook::HangBillboards()
+{
+	for (const FCabGreyBlock& B : Blocks)
+	{
+		if (B.Kind != "tower") { continue; }
+		const uint32 Id = IdOf(B);
+		for (int32 Which = 0; Which < 4; ++Which)
+		{
+			const FFace Face = FaceOf(B, Which);
+			for (int32 Slot = FMath::CeilToInt32((B.Centre.Z - B.Half.Z) / Numbers.BoardSlotM); (Slot + 1) * Numbers.BoardSlotM <= B.Centre.Z + B.Half.Z; ++Slot)
+			{
+				const double Middle = (Slot + 0.5) * Numbers.BoardSlotM;
+				const FCabLayerLook* Layer = Numbers.LayerAt(Middle);
+				if (!Layer || Layer->Adverts.IsEmpty()) { continue; }
+				double Share = Layer->BoardShare;
+				for (const FCabCityLookNumbers::FArea& One : Numbers.BoardsIn) { if (One.Around.IsInsideOrOn(FVector(B.Centre.X, B.Centre.Y, Middle))) { Share = One.Share; } }
+				if (Pick(Id, Which, Slot, 11) >= Share) { continue; }
+				FCabBillboard One;
+				// Next to each other they never sell the same
+				One.Advert = Layer->Adverts[(int32(Pick(Id, 12) * 1000) + Slot * 5 + Which * 3 + 10000) % Layer->Adverts.Num()];
+				const bool bWide = Numbers.Adverts[One.Advert].bWide;
+				double Long = FMath::Lerp(Layer->BoardLowM, Layer->BoardHighM, FMath::Square(Pick(Id, Which, Slot, 13)));
+				Long = FMath::Min(Long, FMath::Min(Numbers.BoardSlotM - 2, (Face.WideM - 1) * (bWide ? 1.0 : 1.5)));
+				if (Long < Layer->BoardLowM * 0.8) { continue; }
+				One.WideM = bWide ? Long : Long / 1.5;
+				One.HighM = bWide ? Long / 1.5 : Long;
+				const double Spare = FMath::Max(0.0, Face.WideM - 1 - One.WideM) / 2, Across = Spare * (2 * Pick(Id, Which, Slot, 14) - 1);
+				bool bOpen = true;
+				for (const double Side : { -0.5, 0.0, 0.5 }) { for (const double Up : { -0.5, 0.0, 0.5 }) { bOpen = bOpen && IsOpen(Face, Across + Side * One.WideM, Middle + Up * One.HighM, Side == 0 && Up == 0 ? Numbers.BoardsOpenM : 5); } }
+				if (!bOpen) { continue; }
+				One.Place = FVector(FVector2D(Face.Middle) + Face.Right * Across + Face.Out * 1.1, Middle);
+				One.Yaw = Face.Yaw;
+				One.Seed = float(Pick(Id, Which, Slot, 15));
+				const double Luck = Pick(Id, Which, Slot, 16);
+				One.State = Luck < Layer->BoardDead ? 2 : Luck < Layer->BoardDead + Layer->BoardBroken ? 1 : 0;
+				BoardsNear.FindOrAdd({ FMath::FloorToInt32(One.Place.X / NearM), FMath::FloorToInt32(One.Place.Y / NearM) }).Add(Boards.Add(One));
+			}
+		}
+	}
+}
+
+void FCabCityLook::Litter(const FBox& Part, TMap<FName, TArray<FTransform>>& Out) const
+{
+	if (Part.Min.Z > 0 || Part.Max.Z <= 0) { return; }
+	const uint32 X = FMath::RoundToInt32(Part.Min.X), Y = FMath::RoundToInt32(Part.Min.Y);
+	const FVector Size = Part.GetSize();
+	uint32 Count = 0;
+	auto Next = [&] { return Pick(X, Y, ++Count, 77); };
+	auto Drop = [&](FName What, const FVector2D& At, double Up, double MostTilt, double Scale)
+	{
+		if (!Part.IsInsideXY(FVector(At, 0)) || IsBlocked(FVector(At, 0.5))) { return; }
+		// Some lie on their side
+		const double Tilt = Next() < 0.4 ? 90 : (Next() * 2 - 1) * MostTilt;
+		Out.FindOrAdd(What).Add(FTransform(FRotator(Tilt, Next() * 360, (Next() * 2 - 1) * MostTilt), CabUnits::ToUnreal(FVector(At, Up + (Tilt > 60 ? 0.35 : 0))), FVector(Scale)));
+	};
+	auto Anywhere = [&] { const double A = Next(), B = Next(); return FVector2D(Part.Min.X + A * Size.X, Part.Min.Y + B * Size.Y); };
+	for (int32 i = 0; i < Numbers.Heaps; ++i)
+	{
+		const FVector2D Middle = Anywhere();
+		const int32 Many = Numbers.HeapLow + FMath::FloorToInt32(Next() * (Numbers.HeapHigh - Numbers.HeapLow + 1));
+		for (int32 k = 0; k < Many; ++k)
+		{
+			const double Away = FMath::Square(Next()) * Numbers.HeapM, Turn = Next() * UE_TWO_PI;
+			Drop(OneOf(Numbers.Litter, Next()), Middle + FVector2D(FMath::Cos(Turn), FMath::Sin(Turn)) * Away, FMath::Max(0.0, 1.1 - Away * 0.7) * Next(), 40, 0.9 + 0.7 * Next());
+		}
+	}
+	for (int32 i = 0; i < Numbers.Loose; ++i) { const FVector2D At = Anywhere(); Drop(OneOf(Numbers.Litter, Next()), At, 0, 25, 0.8 + 0.7 * Next()); }
+	// What fell from above, and nobody came for
+	const int32 Wrecks = Numbers.WrecksOf.Num() ? FMath::FloorToInt32(Numbers.Wrecks + Next()) : 0;
+	for (int32 i = 0; i < Wrecks; ++i)
+	{
+		const FVector2D At = Anywhere();
+		const FName What = Numbers.WrecksOf[FMath::Min(Numbers.WrecksOf.Num() - 1, FMath::FloorToInt32(Next() * Numbers.WrecksOf.Num()))];
+		bool bRoom = Part.IsInsideXY(FVector(At, 0));
+		for (const FVector2D& Side : { FVector2D(4, 0), FVector2D(-4, 0), FVector2D(0, 4), FVector2D(0, -4) }) { bRoom = bRoom && !IsBlocked(FVector(At + Side, 1)); }
+		if (bRoom) { Out.FindOrAdd(What).Add(FTransform(FRotator((Next() - 0.5) * 36, Next() * 360, (Next() - 0.5) * 50), CabUnits::ToUnreal(FVector(At, 0.5)))); }
+	}
+}
+
+TMap<FName, TArray<FTransform>> FCabCityLook::PiecesIn(const FBox& Part) const
+{
+	TMap<FName, TArray<FTransform>> Out;
+	Litter(Part, Out);
+	// A tower whose middle is outside may still have walls in here
+	TArray<int32> Some;
+	for (int32 X = FMath::FloorToInt32(Part.Min.X / NearM); X <= FMath::FloorToInt32(Part.Max.X / NearM); ++X)
+	{
+		for (int32 Y = FMath::FloorToInt32(Part.Min.Y / NearM); Y <= FMath::FloorToInt32(Part.Max.Y / NearM); ++Y)
+		{
+			if (const TArray<int32>* Here = Near.Find({ X, Y })) { for (const int32 i : *Here) { if (Blocks[i].Kind == "tower") { Some.AddUnique(i); } } }
+		}
+	}
+	TArray<int32> Signs;
+	for (int32 X = FMath::FloorToInt32(Part.Min.X / NearM) - 1; X <= FMath::FloorToInt32(Part.Max.X / NearM) + 1; ++X)
+	{
+		for (int32 Y = FMath::FloorToInt32(Part.Min.Y / NearM) - 1; Y <= FMath::FloorToInt32(Part.Max.Y / NearM) + 1; ++Y)
+		{
+			if (const TArray<int32>* Here = BoardsNear.Find({ X, Y })) { for (const int32 i : *Here) { if (Boards[i].Place.Z + 30 > Part.Min.Z && Boards[i].Place.Z - 30 < Part.Max.Z) { Signs.Add(i); } } }
+		}
+	}
+	auto IsMine = [&](const FVector& At) { return At.X >= Part.Min.X && At.X < Part.Max.X && At.Y >= Part.Min.Y && At.Y < Part.Max.Y && At.Z >= Part.Min.Z && At.Z < Part.Max.Z; };
+	auto IsBehindSign = [&](const FVector& At, double MoreM)
+	{
+		for (const int32 i : Signs)
+		{
+			const FVector2D Off = FVector2D(At - Boards[i].Place).GetRotated(-Boards[i].Yaw);
+			if (FMath::Abs(Off.X) < 2 && FMath::Abs(Off.Y) < Boards[i].WideM / 2 + MoreM && FMath::Abs(At.Z - Boards[i].Place.Z) < Boards[i].HighM / 2 + MoreM) { return true; }
+		}
+		return false;
+	};
+	for (const int32 i : Some)
+	{
+		const FCabGreyBlock& B = Blocks[i];
+		const double Low = B.Centre.Z - B.Half.Z, High = B.Centre.Z + B.Half.Z;
+		if (High < Part.Min.Z || Low > Part.Max.Z) { continue; }
+		const uint32 Id = IdOf(B);
+		for (int32 Which = 0; Which < 4; ++Which)
+		{
+			const FFace Face = FaceOf(B, Which);
+			// ---- Large pieces of wall
+			const int32 Columns = FMath::FloorToInt32(Face.WideM / Numbers.PanelWideM);
+			TMap<FIntPoint, FName> Panels;
+			auto Panel = [&](int32 Column, int32 Row)
+			{
+				if (const FName* Known = Panels.Find({ Column, Row })) { return *Known; }
+				FName Its = PanelAt(B, Face, Which, Column, Row);
+				if (!Its.IsNone())
+				{
+					const FVector Middle(FVector2D(Face.Middle) + Face.Right * ((Column - (Columns - 1) / 2.0) * Numbers.PanelWideM), (Row + 0.5) * Numbers.PanelHighM);
+					if (IsBehindSign(Middle, Numbers.PanelWideM / 2)) { Its = NAME_None; }
+				}
+				return Panels.Add({ Column, Row }, Its);
+			};
+			for (int32 Row = FMath::FloorToInt32(Part.Min.Z / Numbers.PanelHighM) - 1; Row * Numbers.PanelHighM < Part.Max.Z; ++Row)
+			{
+				for (int32 Column = 0; Column < Columns; ++Column)
+				{
+					const FVector At(FVector2D(Face.Middle) + Face.Right * ((Column - (Columns - 1) / 2.0) * Numbers.PanelWideM), (Row + 0.5) * Numbers.PanelHighM);
+					if (!IsMine(At)) { continue; }
+					const FName What = Panel(Column, Row);
+					if (!What.IsNone()) { Out.FindOrAdd(What).Add(Facing(At + FVector(Face.Out * Numbers.PanelOutM, 0), Face.Yaw)); }
+				}
+			}
+			// ---- Windows, balconies and pipes, one storey and one bay at a time, just as the wall's own picture has them
+			const int32 Bays = FMath::Max(1, FMath::RoundToInt32(Face.WideM / BayM));
+			const double Each = Face.WideM / Bays;
+			if (Each < 2.6) { continue; }
+			for (int32 Floor = FMath::CeilToInt32(FMath::Max(Low, Part.Min.Z) / CabUnits::FloorM); Floor * CabUnits::FloorM < FMath::Min(High - CabUnits::FloorM, Part.Max.Z); ++Floor)
+			{
+				const double Z = Floor * CabUnits::FloorM;
+				const FCabLayerLook* Layer = Numbers.LayerAt(Z);
+				if (!Layer) { continue; }
+				for (int32 Bay = 0; Bay < Bays; ++Bay)
+				{
+					const double Across = (Bay + 0.5) * Each - Face.WideM / 2;
+					const FVector At(FVector2D(Face.Middle) + Face.Right * Across, Z);
+					if (!IsMine(At)) { continue; }
+					const bool bFront = Pick(Id, Which, Floor * 311 + Bay, 1) < Layer->FrontShare;
+					FName Extra;
+					double Luck = Pick(Id, Which, Floor * 311 + Bay, 2);
+					for (const TPair<FName, double>& One : Layer->Extras)
+					{
+						Luck -= One.Value;
+						if (Luck < 0) { Extra = One.Key; break; }
+					}
+					if (!bFront && Extra.IsNone()) { continue; }
+					const int32 Column = FMath::FloorToInt32(Across / Numbers.PanelWideM + Columns / 2.0);
+					if (Columns && !Panel(Column, FMath::FloorToInt32((Z + 1) / Numbers.PanelHighM)).IsNone()) { continue; }
+					if (IsBehindSign(At + FVector(0, 0, CabUnits::FloorM / 2), 1) || !IsOpen(Face, Across, Z + CabUnits::FloorM / 2, HoldM)) { continue; }
+					const FTransform Place = Facing(At, Face.Yaw, FVector(Each / BayM, 1, 1));
+					if (bFront)
+					{
+						// Most homes of one tower look alike
+						const bool bUsual = Pick(Id, Which, Floor * 311 + Bay, 3) < 0.7;
+						Out.FindOrAdd(OneOf(Layer->Fronts, bUsual ? Pick(Id, 5) : Pick(Id, Which, Floor * 311 + Bay, 4))).Add(Place);
+					}
+					if (!Extra.IsNone() && IsOpen(Face, Across, Z + CabUnits::FloorM / 2, Numbers.PieceOpenM)) { Out.FindOrAdd(Extra).Add(Place); }
+				}
+			}
+		}
+		// ---- On its roof
+		if (High < Part.Min.Z || High >= Part.Max.Z) { continue; }
+		const FCabLayerLook* Layer = Numbers.LayerAt(High - 0.1);
+		if (!Layer || Layer->Roofs.IsEmpty() || Layer->RoofEveryM2 <= 0) { continue; }
+		const int32 Many = FMath::Min(40, FMath::FloorToInt32(4 * B.Half.X * B.Half.Y / Layer->RoofEveryM2));
+		for (int32 k = 0; k < Many; ++k)
+		{
+			const FVector2D In((Pick(Id, k, 21) * 2 - 1) * (B.Half.X - 1), (Pick(Id, k, 22) * 2 - 1) * (B.Half.Y - 1));
+			const FVector At(FVector2D(B.Centre) + In.GetRotated(B.Yaw), High);
+			if (!IsMine(At) || IsBlocked(At + FVector(0, 0, 1))) { continue; }
+			Out.FindOrAdd(OneOf(Layer->Roofs, Pick(Id, k, 23))).Add(Facing(At, B.Yaw + FMath::FloorToInt32(Pick(Id, k, 24) * 4) * 90 + (Pick(Id, k, 25) - 0.5) * 20));
+		}
+	}
+	return Out;
+}

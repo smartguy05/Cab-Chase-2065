@@ -10,6 +10,7 @@
 #include "CabUnits.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameViewportClient.h"
@@ -32,6 +33,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabFlight, Log, All);
 
 namespace
 {
+	constexpr double LampCandelas = 40000, LampFadesX = 1.6; // The light runs out a little further away than anybody can see by it
 	const TCHAR* const FirstCab = TEXT("hackney");
 	// Until the settings screen has a choice
 	const TCHAR* const Difficulty = TEXT("standard");
@@ -171,7 +173,20 @@ ACabPawn::ACabPawn()
 	Camera->SetUsingAbsoluteRotation(true);
 	Blast = CreateDefaultSubobject<UCabBlast>(TEXT("Blast"));
 	Blast->SetupAttachment(Box);
+	Lamps = CreateDefaultSubobject<USpotLightComponent>(TEXT("Lamps"));
+	Lamps->SetupAttachment(Look);
+	Lamps->SetMobility(EComponentMobility::Movable);
+	Lamps->SetIntensityUnits(ELightUnits::Candelas);
+	Lamps->SetIntensity(LampCandelas);
+	Lamps->SetLightColor(FLinearColor(1.f, 0.88f, 0.68f));
+	Lamps->SetRelativeRotation(FRotator(-7, 0, 0));
+	Lamps->SetInnerConeAngle(16);
+	Lamps->SetOuterConeAngle(52);
+	Lamps->SetSourceRadius(40);
+	Lamps->SetVisibility(false);
 }
+
+bool ACabPawn::IsInTheDark() const { return Model && Model->State.Place.Z < DarkBelowM; }
 
 void ACabPawn::BeginPlay()
 {
@@ -198,6 +213,16 @@ void ACabPawn::BeginPlay()
 	bCanPoint = FCabPointNumbers::Read(*FCabContent::Current(), PointNumbers, Problem);
 	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly by pointing: %s"), *Problem); }
 	Horn.Fit(RootComponent);
+	LampsM = FCabContent::Current()->Tuning(TEXT("headlights.reach_m")).Get(0);
+	LampsSmogM = FCabContent::Current()->Tuning(TEXT("headlights.reach_in_smog_m")).Get(0);
+	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/districts/layers")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
+		if (!One->Fields || !One->Fields->TryGetArrayField(TEXT("floors"), Floors) || Floors->Num() != 2) { continue; }
+		if (One->Id == "shade") { DarkBelowM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
+		if (One->Id == "sump") { SumpTopM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
+	}
+	if (LampsM <= 0 || LampsSmogM <= 0 || DarkBelowM <= 0) { UE_LOG(LogCabFlight, Error, TEXT("The headlights have no reach, or nowhere is dark")); }
 	// Its parts begin before it does, and one of them may already have put the player's own cab here
 	if (CabNow.IsEmpty() && !UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
 }
@@ -539,6 +564,11 @@ FCabFlightInput ACabPawn::ReadInput()
 	for (const FCabInputEvent& Event : Player->CabEvents())
 	{
 		if (Event.bStarted && Event.Action == "boost") { bBoostWaiting = true; }
+		if (Event.bStarted && Event.Action == "headlights")
+		{
+			bLights = !bLights;
+			UE_LOG(LogCabFlight, Display, TEXT("Headlights %s"), bLights ? TEXT("on") : TEXT("off"));
+		}
 	}
 	In.bBoost = bBoostWaiting || Cab->Get("boost").bActive; // Even a tap between two frames counts
 	return In;
@@ -637,6 +667,11 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (In.bDark) { CheckLedge(); }
 	ShowDamage(DeltaSeconds);
 	Show(DeltaSeconds);
+	// By day nobody would see them higher up
+	Lamps->SetVisibility(HasLightsOn() && IsInTheDark());
+	const double Reach = Model->State.Place.Z < SumpTopM ? LampsSmogM : LampsM;
+	Lamps->SetAttenuationRadius(Reach * LampFadesX * CabUnits::CmPerM);
+	Lamps->SetRelativeLocation(FVector(Model->Numbers().SizeM.X / 2 * CabUnits::CmPerM, 0, 0));
 }
 
 void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
@@ -919,6 +954,11 @@ void ACabPawn::ShowReadout()
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 10.f, 18.f)[SNew(SCabDamageOutline, this)]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+		[
+			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 14)).ShadowOffset(FVector2D(1, 1)).ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, 0.8f))
+				.Text_Lambda([Weak] { return FText::FromString(FCabContent::Current()->Text(Weak.IsValid() && Weak->HasLightsOn() ? TEXT("flight.lights_on") : TEXT("flight.lights_off")).Get(FString())); })
+		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.floor"), TEXT("floor"), [](const FCabFlightState& S) { return FMath::FloorToInt(S.Place.Z / CabUnits::FloorM); })]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 8.f, 0.f, 0.f)
 		[

@@ -707,12 +707,54 @@
   },
   "split_screen_share": 0.5,
   "gap_s": 2,
+  "waits_m": 14,
   "swerve_s": 1.5,
   "cab_share": {
    "middles": 0.1,
    "other": 0.05
   },
-  "fill": 0.5,
+  "fill": 0.9,
+  "fill_by_layer": {
+   "halo": 0.2,
+   "glassline": 0.5,
+   "middles": 1,
+   "shade": 0.75
+  },
+  "trips": {
+   "other": 0.1,
+   "work": {
+    "halo": 0.15,
+    "glassline": 0.4,
+    "middles": 0.7,
+    "shade": 0.8
+   },
+   "work_in": {
+    "halo": 1,
+    "glassline": 4,
+    "middles": 4,
+    "shade": 2
+   },
+   "leisure_in": {
+    "halo": 3,
+    "glassline": 2,
+    "middles": 4,
+    "shade": 1
+   }
+  },
+  "streams": {
+   "every_m": {
+    "halo": 110,
+    "glassline": 45,
+    "middles": 20,
+    "shade": 30
+   },
+   "light_m": [
+    7,
+    2.2,
+    1.2
+   ],
+   "glow": 7
+  },
   "speed_spread": 0.08,
   "horn_again_s": 4,
   "near_miss_again_s": 3,
@@ -744,30 +786,36 @@
     "loop": 1
    },
    "middles": {
-    "hearth": 5,
-    "hearth_tour": 3,
-    "pip": 6,
-    "kettle": 4,
-    "skip": 4,
-    "trestle": 4,
+    "hearth": 7,
+    "hearth_tour": 4,
+    "pip": 9,
+    "kettle": 5,
+    "skip": 2,
+    "trestle": 2,
     "span": 1,
     "span_coils": 1,
     "span_flour": 1,
     "span_melons": 1,
     "pulse": 1,
     "loop": 1,
-    "gantry": 1,
-    "baler": 1,
-    "deluge": 1,
+    "gantry": 0.4,
+    "baler": 0.4,
+    "deluge": 0.5,
     "skiff": 1
    },
    "shade": {
-    "pip_moss": 6,
-    "kettle_shade": 4,
+    "pip_moss": 3,
+    "kettle_shade": 3,
     "skip_shade": 4,
-    "trestle_shade": 4,
-    "baler": 1,
-    "gantry": 1,
+    "trestle_shade": 5,
+    "baler": 4,
+    "gantry": 3,
+    "loop": 4,
+    "span": 2,
+    "span_coils": 2,
+    "span_flour": 1,
+    "span_servers": 1,
+    "deluge": 1,
     "pulse": 1,
     "skiff": 1
    }
@@ -1247,15 +1295,15 @@
  },
  "city_loading": {
   "block_m": [
-   250,
-   250,
-   175
+   125,
+   125,
+   87.5
   ],
-  "full_m": 400,
+  "full_m": 180,
   "simple_m": 1500,
   "keep_m": 100,
   "ahead_s": 4,
-  "late_m": 150,
+  "late_m": 75,
   "budget_ms": 2
  },
  "paint": {
@@ -1382,5 +1430,269 @@
     "earned": true
    }
   }
+ },
+ "city_look": {
+  "panel_m": [
+   20,
+   21
+  ],
+  "panel_open_m": 9,
+  "piece_open_m": 3.5,
+  "layers": {
+   "halo": {
+    "panels": {
+     "wall_halo": 1
+    },
+    "panel_share": 0.45,
+    "fronts": {
+     "marble_lobby": 1
+    },
+    "front_share": 0.12,
+    "extras": {
+     "stone_course": 0.14,
+     "fern": 0.05
+    },
+    "roofs": {
+     "fern": 1
+    },
+    "roof_every_m2": 90,
+    "boards": {
+     "share": 0,
+     "broken": 0,
+     "dead": 0,
+     "size_m": [
+      8,
+      12
+     ]
+    }
+   },
+   "glassline": {
+    "panels": {
+     "wall_glassline": 1
+    },
+    "panel_share": 0.22,
+    "fronts": {
+     "curtain": 4,
+     "onyx": 2,
+     "office": 3,
+     "overtime": 1,
+     "archive": 1
+    },
+    "front_share": 0.5,
+    "extras": {
+     "silver_rib": 0.12,
+     "lift_spine": 0.04,
+     "sun_fins": 0.05,
+     "cross_stay": 0.04,
+     "stone_course": 0.08,
+     "scanner": 0.004
+    },
+    "roofs": {
+     "twin_extractor": 2,
+     "receiver_dish": 1
+    },
+    "roof_every_m2": 120,
+    "boards": {
+     "share": 0.006,
+     "broken": 0,
+     "dead": 0,
+     "size_m": [
+      7,
+      11
+     ]
+    }
+   },
+   "middles": {
+    "panels": {
+     "wall_kettle": 1
+    },
+    "panel_share": 0.1,
+    "fronts": {
+     "flat_clay": 4,
+     "flat_jade": 3,
+     "flat_lime": 3
+    },
+    "front_share": 0.72,
+    "extras": {
+     "balcony": 0.3,
+     "washing_0": 0.07,
+     "washing_1": 0.07,
+     "herbs": 0.09,
+     "awning": 0.06,
+     "shutter": 0.05,
+     "compressor": 0.13,
+     "service": 0.03,
+     "risers": 0.08,
+     "flue": 0.05,
+     "blind": 0.12,
+     "lantern": 0.03,
+     "bowl_sign": 0.012,
+     "streetlamp": 0.008
+    },
+    "roofs": {
+     "television_aerial": 4,
+     "receiver_dish": 2,
+     "twin_extractor": 2,
+     "air_compressor": 1,
+     "slat_crate": 1,
+     "cafe_chair": 1,
+     "fern": 2
+    },
+    "roof_every_m2": 45,
+    "boards": {
+     "share": 0.17,
+     "broken": 0.12,
+     "dead": 0.03,
+     "size_m": [
+      9,
+      24
+     ]
+    }
+   },
+   "shade": {
+    "panels": {
+     "wall_shade": 3,
+     "wall_kettle": 1
+    },
+    "panel_share": 0.34,
+    "fronts": {
+     "air_return": 2,
+     "flat_jade": 1,
+     "archive": 1
+    },
+    "front_share": 0.12,
+    "extras": {
+     "risers": 0.12,
+     "flue": 0.1,
+     "compressor": 0.08,
+     "shutter": 0.05,
+     "bowl_sign": 0.02,
+     "lantern": 0.02,
+     "streetlamp": 0.01
+    },
+    "roofs": {
+     "twin_extractor": 2,
+     "wheeled_skip": 1,
+     "dustbin": 2,
+     "slat_crate": 1,
+     "television_aerial": 1
+    },
+    "roof_every_m2": 50,
+    "boards": {
+     "share": 0.2,
+     "broken": 0.5,
+     "dead": 0.15,
+     "size_m": [
+      9,
+      28
+     ]
+    }
+   },
+   "sump": {
+    "panels": {
+     "wall_sump": 1
+    },
+    "panel_share": 0.26,
+    "fronts": {
+     "air_return": 3,
+     "shutter": 1
+    },
+    "front_share": 0.05,
+    "extras": {
+     "risers": 0.1,
+     "flue": 0.09,
+     "compressor": 0.05,
+     "shutter": 0.06,
+     "bowl_sign": 0.035,
+     "streetlamp": 0.06,
+     "lantern": 0.03
+    },
+    "roofs": {
+     "wheeled_skip": 2,
+     "dustbin": 3,
+     "slat_crate": 3,
+     "bottle_crate": 2,
+     "paint_pail": 1,
+     "air_compressor": 1
+    },
+    "roof_every_m2": 22,
+    "boards": {
+     "share": 0.34,
+     "broken": 0.5,
+     "dead": 0.4,
+     "size_m": [
+      8,
+      26
+     ]
+    }
+   }
+  },
+  "boards_in": {
+   "billboard_gorge": 0.3
+  },
+  "boards_open_m": 28,
+  "board_slot_m": 38,
+  "litter": {
+   "heaps": 16,
+   "in_heap": [
+    4,
+    13
+   ],
+   "heap_m": 3.2,
+   "loose": 26,
+   "wrecks": 1.6,
+   "pieces": {
+    "dustbin": 4,
+    "wheeled_skip": 2,
+    "slat_crate": 5,
+    "bottle_crate": 4,
+    "paint_pail": 3,
+    "safety_cone": 1,
+    "cafe_chair": 2,
+    "road_bicycle": 1,
+    "air_compressor": 1,
+    "television_aerial": 1,
+    "twin_extractor": 1
+   },
+   "wrecks_of": [
+    "pip_moss",
+    "hearth",
+    "skip_shade",
+    "kettle_shade",
+    "other_hackney",
+    "tram_wreck"
+   ]
+  },
+  "adverts": {
+   "wide": [
+    "big_drop",
+    "bingo",
+    "clockwork_pets",
+    "constabulary",
+    "halo_heights",
+    "last_call",
+    "letter_c",
+    "limbs",
+    "open_day",
+    "own_the_road",
+    "second_sky",
+    "soft_landing",
+    "uncle_bao"
+   ],
+   "tall": [
+    "ascendant",
+    "brass_choir",
+    "gleam_1",
+    "gleam_2",
+    "gleam_3",
+    "krill",
+    "lather_light",
+    "lost_property",
+    "madame_static",
+    "tolly",
+    "upward_academy"
+   ]
+  },
+  "panel_out_m": 2.88
  }
 }

@@ -52,7 +52,7 @@ A steam vent costs 1% health every 4 seconds while you hide in it. It never take
 
 ## Headlights
 
-First draft, not tested. The player can switch them at any time, and the engine keeps running.
+First draft. The player can switch them at any time, and the engine keeps running. Built, except for the offence, which waits for night and weather.
 
 - **On:** they light up walls, gaps and signs about 100 m ahead, or 40 m in smog. The glow makes you easier to notice.
 - **Off:** you are harder to see in the dark and in smog, as in [being seen](#being-seen), but you have only signs, windows and other vehicles to steer by.

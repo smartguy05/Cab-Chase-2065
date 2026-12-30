@@ -1,0 +1,76 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+class FCabContent;
+struct FCabGreyBlock;
+
+// How much of what hangs on the towers of one layer. docs/world/city.md, How each layer looks.
+struct FCabLayerLook
+{
+	using FMix = TArray<TPair<FName, double>>; // What, and how common it is or how likely
+	double LowM = 0, HighM = 0;
+	FMix Panels, Fronts, Extras, Roofs;
+	double PanelShare = 0, FrontShare = 0;
+	double RoofEveryM2 = 0;
+	double BoardShare = 0, BoardBroken = 0, BoardDead = 0;
+	double BoardLowM = 0, BoardHighM = 0;
+	TArray<int32> Adverts; // The ones that hang here
+};
+
+struct CABGREY_API FCabCityLookNumbers
+{
+	TArray<FCabLayerLook> Layers; // From the bottom up
+	double PanelWideM = 0, PanelHighM = 0, PanelOutM = 0, PanelOpenM = 0, PieceOpenM = 0;
+	double BoardsOpenM = 0, BoardSlotM = 0;
+	struct FAdvert { FName Id; bool bWide = true; };
+	TArray<FAdvert> Adverts;
+	struct FArea { FBox Around; double Share = 0; };
+	TArray<FArea> BoardsIn; // Districts with more billboards than their layer
+	int32 Heaps = 0, HeapLow = 0, HeapHigh = 0, Loose = 0;
+	double HeapM = 0, Wrecks = 0;
+	FCabLayerLook::FMix Litter;
+	TArray<FName> WrecksOf;
+
+	static bool Read(const FCabContent& Content, FCabCityLookNumbers& Out, FString& OutProblem);
+	const FCabLayerLook* LayerAt(double Z) const;
+};
+
+struct FCabBillboard
+{
+	int32 Advert = 0;
+	FVector Place = FVector::ZeroVector; // The middle, in metres
+	double Yaw = 0;                      // Where it faces, in degrees from east towards north
+	double WideM = 0, HighM = 0;
+	int32 State = 0;                     // 0 works, 1 half broken, 2 dead
+	float Seed = 0;
+};
+
+// Works out what hangs on every tower: windows, balconies, pipes, billboards and litter. The same city each time.
+// It knows only the plain boxes. Nothing is put where another box is in the way. Safe to ask from any thread once made.
+class CABGREY_API FCabCityLook
+{
+public:
+	FCabCityLook(const FCabCityLookNumbers& InNumbers, const TArray<FCabGreyBlock>& InBlocks);
+
+	// What stands in one part of the city, by the name of the piece. In Unreal's measurements.
+	TMap<FName, TArray<FTransform>> PiecesIn(const FBox& Part) const;
+	const TArray<FCabBillboard>& Billboards() const { return Boards; }
+	bool IsBlocked(const FVector& Place) const;
+	// What a wall's material needs to know: its width both ways, a number of its own, and 1 for a loose wall.
+	static TArray<float, TInlineAllocator<4>> WallData(const FCabGreyBlock& Block);
+
+private:
+	FCabCityLookNumbers Numbers;
+	TArray<FCabGreyBlock> Blocks;
+	TMap<FIntPoint, TArray<int32>> Near;
+	TArray<FCabBillboard> Boards;
+	TMap<FIntPoint, TArray<int32>> BoardsNear;
+
+	struct FFace { FVector Middle; FVector2D Out, Right; double WideM = 0; double Yaw = 0; };
+	static FFace FaceOf(const FCabGreyBlock& Block, int32 Which);
+	bool IsOpen(const FFace& Face, double AcrossM, double Z, double AwayM) const;
+	FName PanelAt(const FCabGreyBlock& Block, const FFace& Face, int32 Which, int32 Column, int32 Row) const;
+	void HangBillboards();
+	void Litter(const FBox& Part, TMap<FName, TArray<FTransform>>& Out) const;
+};

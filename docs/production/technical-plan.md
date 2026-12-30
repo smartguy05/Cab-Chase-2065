@@ -47,18 +47,22 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 - Position is **x** (east), **y** (north), **z** (up), in metres. Zero is the centre of the city at the original ground. The city runs from −2,500 to 2,500 across, and 0 to 3,500 up.
 - **In Unreal,** X is east, **Y is south**, and Z is up. Unreal's Y points to the right of X, so sending north straight to Y would build a mirror image of the city, with every left turn on the right. Decided, but not flown yet. The engine test sent it straight, so do not copy its positions.
 - Floor = z ÷ 3.5, rounded down.
-- The city is divided into blocks of 250 × 250 × 175 m (50 floors), named by position, such as `B_+03_-02_08`.
+- The city is divided into blocks of 125 × 125 × 87.5 m (25 floors), named by position, such as `B_+03_-02_08`.
 
 ## City loading
 
 - Blocks load by distance in **all three directions**. We do this ourselves, in `Source/CabLoading`, because Unreal's standard tools are designed mainly for flat worlds. The numbers are in `content/tuning.json` under `city_loading`.
-- A cab in a hard drop covers a block in about 2 seconds. Blocks on the way load first, 4 seconds ahead, in whatever direction the cab flies.
+- A cab in a hard drop covers a block in about a second. Blocks on the way load first, 4 seconds ahead, in whatever direction the cab flies.
 - **What you can bump into is always there,** as plain shapes, for the whole city. The GPS and the police look for ways far from any player, and a cab can never fall into a building that has not loaded.
-- **What you see** comes in three levels: the outline of everything large is always there, small parts appear within 1.5 km, and full detail within 400 m.
-- Loading takes at most about 2 ms of a frame. Whatever is missing within 150 m of a cab counts as late, and the log says so.
+- **What you see** comes in three levels: the outline of everything large is always there, small parts appear within 1.5 km, and full detail within 180 m. Billboards are always there.
+- Loading takes at most about 2 ms of a frame. Whatever is missing within 75 m of a cab counts as late, and the log says so.
 - Each split-screen player loads their own surroundings, inside the smaller play area. Two players have only been tested by the rules, not in the running game.
 
-**Measured** in grey blocks on 29 December 2026, falling from the Glassline to the Shade at 1280 × 720 on the developer's computer: 16.7 ms a frame, 19.0 at worst, nothing late. The packaged game is the same, except that its very first run had one pause of 96 ms. A gamepad was connected at about that moment, and the graphics card's cache was still empty, so either may be the cause. The second run had none. Grey boxes are quick to make. Real buildings also have to come from the disk, so measure again with the first real ones: `tools/films/drop.txt`.
+**Measured** in grey blocks on 29 December 2026, falling from the Glassline to the Shade at 1280 × 720 on the developer's computer: 16.7 ms a frame, 19.0 at worst, nothing late. The packaged game is the same, except that its very first run had one pause of 96 ms. A gamepad was connected at about that moment, and the graphics card's cache was still empty, so either may be the cause. The second run had none.
+
+**Measured with real walls, details and billboards** on 30 December 2026, in nine places and all five layers at 1280 × 720: 16.7 to 17.6 ms a frame, and at most 2.7 ms of loading in one. Moving at once to somewhere far away stops the picture for up to 630 ms, so that needs a dark screen. A long fall has not been filmed since.
+
+Grey boxes are quick to make. Real buildings also have to come from the disk, so measure again with the first real ones: `tools/films/drop.txt`.
 
 ## Speed budget
 

@@ -1,0 +1,221 @@
+"""What the walls, the ground and the billboards of the city look like: code for Unreal's materials, used by import_city.py.
+
+Heights are in floors, as everywhere: the Sump up to 120, the Shade to 350, the Middles to 600, the Glassline to 850, then the Halo.
+"""
+
+# Small helpers that each of these has at its beginning
+TOOLS = """
+struct FHelp
+{
+    float R(float3 p) { p = frac(p * float3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yzx + 33.33); return frac((p.x + p.y) * p.z); }
+    float N(float2 p, float k)
+    {
+        float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
+        return lerp(lerp(R(float3(i, k)), R(float3(i + float2(1, 0), k)), f.x), lerp(R(float3(i + float2(0, 1), k)), R(float3(i + 1, k)), f.x), f.y);
+    }
+    float F(float2 p, float k) { return 0.5 * N(p, k) + 0.3 * N(p * 2.7, k + 7) + 0.2 * N(p * 6.1, k + 13); }
+    // 1 from a to b, with edges as soft as a pixel is wide
+    float Bar(float x, float a, float b, float w) { return smoothstep(a - w, a + w, x) * (1 - smoothstep(b - w, b + w, x)); }
+    // A light with a bad contact: mostly on, now and then off for a while. Never a quick strobe
+    float Bad(float seed, float t)
+    {
+        float slow = N(float2(t * 0.23 + seed * 91, seed * 17), 3), quick = N(float2(t * 1.9 + seed * 53, seed * 7), 5);
+        return slow > 0.42 ? 1 : smoothstep(0.25, 0.65, quick);
+    }
+};
+FHelp H;
+"""
+
+# Inputs: L where on its own box, 0 to 1 for each side. Size, Seed and Kind of the box. W in the world, in metres. Up. Px how wide a pixel is, in metres. T.
+WALL = TOOLS + """
+float Floor = W.z / 3.5;
+float Below = saturate((130 - Floor) / 30), Shade = saturate((365 - Floor) / 30) * (1 - Below), High = saturate((Floor - 595) / 12), Top = saturate((Floor - 845) / 12);
+float Middle = saturate(1 - Below - Shade - High);
+float2 A = abs(L.xy - 0.5);
+bool SideX = A.x > A.y;
+float Wide = SideX ? Size.y : Size.x, Across = (SideX ? L.y : L.x) * Wide, Face = SideX ? (L.x > 0.5 ? 1 : 2) : (L.y > 0.5 ? 3 : 4);
+float2 At = float2(Across, W.z);
+float Own = H.R(float3(Seed * 311, 5, 9)), Own2 = H.R(float3(Seed * 173, 21, 3));
+
+// ---- What the wall is made of
+float3 Brick = Own < 0.24 ? float3(0.24, 0.085, 0.05) : Own < 0.46 ? float3(0.075, 0.16, 0.135) : Own < 0.68 ? float3(0.36, 0.27, 0.17) : Own < 0.84 ? float3(0.30, 0.15, 0.075) : float3(0.17, 0.18, 0.19);
+float3 Pipe = Own < 0.4 ? float3(0.035, 0.075, 0.06) : Own < 0.7 ? float3(0.055, 0.05, 0.07) : float3(0.07, 0.065, 0.055);
+float3 Muck = Own < 0.5 ? float3(0.075, 0.05, 0.03) : float3(0.055, 0.05, 0.04);
+float3 Steel = Own < 0.55 ? float3(0.10, 0.13, 0.16) : Own < 0.8 ? float3(0.035, 0.045, 0.06) : float3(0.33, 0.32, 0.29);
+float3 Stone = Own < 0.6 ? float3(0.62, 0.58, 0.49) : float3(0.55, 0.56, 0.55);
+float3 Wall = Brick * Middle + Pipe * Shade + Muck * Below + lerp(Steel, Stone, Top) * High;
+
+float Bays = max(1, round(Wide / 4)), Bay = Across / Wide * Bays, BayM = Wide / Bays;
+float2 Cell = floor(float2(Bay, Floor)), In = float2(frac(Bay) * BayM, frac(Floor) * 3.5);
+float Pick = H.R(float3(Cell + 0.5, Seed * 97 + Face)), Pick2 = H.R(float3(Cell.yx + 0.5, Seed * 61 + Face)), Pick3 = H.R(float3(Cell + 7.5, Seed * 29 + Face));
+float Near = saturate(1.6 - Px * 1.6), Soft = max(Px * 0.7, 0.015);
+bool Roof = abs(Up) > 0.5;
+
+// Storeys, seams and old plaster
+float Edge = 1 - H.Bar(In.y, 0.16, 3.42, Soft);
+float Course = 1 - H.Bar(frac(Floor / 8) * 28, 0.7, 28, Soft * 2);
+float Rough = H.F(At * float2(0.35, 0.22), Seed * 50), Fine = H.F(At * float2(2.1, 2.3), Seed * 20);
+Wall *= lerp(1, 0.72 + 0.56 * Rough, 1 - 0.75 * High) * lerp(1, 0.86 + 0.28 * Fine, Near * (1 - High * 0.6));
+Wall *= 1 - 0.35 * Edge * Near * (1 - High);
+Wall = lerp(Wall, lerp(Wall * 0.45, float3(0.62, 0.42, 0.14), Top), Course * (0.35 + 0.4 * High));
+
+// ---- Windows. How wide and high they are, and how many are lit, says who lives there
+float2 Low = float2(0.42, 0.75) * (Middle + Shade + Below) + lerp(float2(0.07, 0.35), float2(0.55, 0.45), Top) * High;
+float2 Up2 = float2(BayM - 0.42, 2.85) * (Middle + Shade + Below) + lerp(float2(BayM - 0.07, 3.45), float2(BayM - 0.55, 3.2), Top) * High;
+float There = step(Pick, Kind > 0.5 ? 0.25 : Middle * 0.94 + Shade * 0.5 + Below * 0.55 + High) * lerp(1, step(0.5, frac(Cell.x / 2)) * step(0.3, frac(Cell.y / 8)), Top);
+float Glass = H.Bar(In.x, Low.x, Up2.x, Soft) * H.Bar(In.y, Low.y, Up2.y, Soft) * There;
+float Bars = max(H.Bar(In.x, BayM / 2 - 0.05, BayM / 2 + 0.05, Soft), H.Bar(In.y, 2.2, 2.28, Soft) * (1 - High));
+float Many = (Up2.x - Low.x) * (Up2.y - Low.y) / (BayM * 3.5) * There;
+Glass = lerp(Many, Glass * (1 - Bars), Near);
+float LitShare = Middle * 0.34 + Shade * 0.34 + Below * 0.10 + 0.07 * High;
+float Lit = step(Pick2, LitShare);
+// Whole floors of an office are lit together
+Lit = lerp(Lit, step(H.R(float3(Cell.y, floor(Bay / 5), Seed * 41 + Face)), 0.13) * step(0.12, Pick2), High * (1 - Top));
+float3 Warm = Pick3 < 0.55 ? float3(1, 0.62, 0.28) : Pick3 < 0.8 ? float3(1, 0.78, 0.5) : Pick3 < 0.9 ? float3(0.55, 0.85, 1) : float3(1, 0.4, 0.35);
+float3 Acid = Pick3 < 0.4 ? float3(0.45, 1, 0.35) : Pick3 < 0.7 ? float3(0.62, 0.3, 1) : float3(1, 0.65, 0.3);
+float3 Cool = Pick3 < 0.75 ? float3(0.7, 0.88, 1) : float3(1, 0.85, 0.62);
+float3 Sick = Pick3 < 0.6 ? float3(0.95, 0.72, 0.2) : float3(0.5, 0.75, 0.3);
+float3 LightOf = Warm * Middle + Acid * Shade + Sick * Below + lerp(Cool, float3(1, 0.83, 0.55), Top) * High;
+// Curtains, and somebody's shelves
+float Hang = saturate(H.Bar(In.x, Low.x, Low.x + (0.1 + 0.6 * Pick3) * (BayM / 2), 0.05) * step(0.35, H.R(float3(Cell, 77))));
+LightOf *= lerp(1, 1 - 0.55 * Hang, Near) * lerp(1, 0.65 + 0.5 * H.N(In * 1.7 + Cell * 3, 2), Near);
+// Down there hardly any light still works, and half of those have a bad contact
+float Works = lerp(1, step(0.5, Pick3) > 0 ? H.Bad(Pick, T) : 0.8, saturate(Below + Shade * step(0.7, Pick)));
+float3 Dark = lerp(float3(0.02, 0.028, 0.036), float3(0.05, 0.085, 0.115), High) ;
+// Broken panes, and some that are boarded up
+float Hole = Below * step(0.35, Pick2) * step(0.52, H.N(In * 1.9 + Cell * 5, 4));
+float Boards = (Below * step(0.55, Pick3) + Shade * step(0.86, Pick3)) * step(0.12, frac(In.y * 2.2)) * Near;
+Dark = lerp(Dark, 0.004, Hole);
+
+float3 Colour = lerp(Wall, Dark, Glass);
+Colour = lerp(Colour, float3(0.10, 0.065, 0.035) * (0.7 + 0.5 * Fine), Glass * Boards);
+float Shine = Glass * (1 - Boards) * (1 - Hole);
+Emit = LightOf * Lit * Works * Shine * (Middle * 0.34 + Shade * 0.6 + Below * 0.8 + High * 0.16);
+
+// ---- Dirt: streaks under the windows, rust, and a tide line by the old ground
+float Streak = H.N(float2(Across * 2.2, W.z * 0.09), Seed * 80) * H.N(float2(Across * 0.7, W.z * 0.05), 8);
+float Dirt = saturate(Streak * 2.2 - 0.35) * (Middle * 0.55 + Shade * 0.8 + Below * 1.0 + High * 0.06);
+Colour *= 1 - 0.75 * Dirt * (1 - 0.6 * Shine);
+float Rusty = smoothstep(0.56, 0.72, H.F(At * float2(0.5, 0.17) + Seed * 30, 6)) * (Below * 0.85 + Shade * 0.45 + Middle * 0.12) * (1 - Shine);
+Colour = lerp(Colour, float3(0.17, 0.055, 0.016) * (0.55 + 0.9 * Fine), Rusty);
+float Fallen = Below * smoothstep(0.6, 0.66, H.F(At * 0.11 + Seed * 9, 11)) * (1 - Shine);
+Colour = lerp(Colour, float3(0.028, 0.026, 0.024) + 0.05 * step(0.86, frac(At.y * 0.7 + Fine)), Fallen * 0.85);
+float Tide = saturate((9 - W.z + 3 * Rough) / 4);
+Colour = lerp(Colour, float3(0.018, 0.022, 0.012), Tide * 0.9);
+float Slime = saturate(H.F(At * 0.4 + 3, 15) * 2 - 1) * saturate((60 - W.z) / 60);
+Colour = lerp(Colour, float3(0.03, 0.06, 0.015), Slime * 0.7);
+
+// ---- Graffiti, on the walls that somebody could reach from a ledge. Nine quick ones to a sheet, and never the murals of the collection
+float2 Patch = float2(Across / 7, W.z / 6);
+float2 Which = floor(Patch), Spot = frac(Patch);
+float Tagged = H.R(float3(Which + 0.5, Seed * 37 + Face)), Sort = floor(H.R(float3(Which + 3.5, Seed * 19 + Face)) * 8.99);
+float Often = Below * 0.42 * saturate((420 - W.z) / 200 + 0.35) + Shade * 0.07;
+float2 UV = float2(SideX == (L.x > 0.5 && SideX) || (!SideX && L.y < 0.5) ? Spot.x : 1 - Spot.x, 1 - Spot.y);
+float2 Sheet = (float2(fmod(Sort, 3), floor(Sort / 3)) + clamp(UV, 0.02, 0.98)) / 3;
+float3 Spray = Texture2DSampleGrad(Tags, TagsSampler, float2(0.5 + Sheet.x * 0.5, Sheet.y), float2(Px / 42, 0), float2(0, Px / 18)).rgb;
+float Ink = saturate(max(Spray.r, max(Spray.g, Spray.b)) * 3 - 0.25) * step(Tagged, Often) * HasTags;
+Colour = lerp(Colour, Spray * 0.62 * (0.6 + 0.6 * Rough), Ink * 0.88);
+Emit *= 1 - Ink;
+
+// ---- Roofs
+if (Roof)
+{
+    float2 P = W.xy;
+    float Stain = H.F(P * 0.13, Seed * 13);
+    Colour = lerp(lerp(float3(0.10, 0.10, 0.10), float3(0.42, 0.40, 0.35), Top), float3(0.05, 0.043, 0.032), saturate(Below + Shade * 0.7)) * (0.55 + 0.8 * Stain) * (0.9 + 0.2 * Fine);
+    Colour *= 1 - 0.3 * Near * (1 - H.Bar(frac(P.x / 6) * 6, 0.05, 6, Soft)) - 0.3 * Near * (1 - H.Bar(frac(P.y / 6) * 6, 0.05, 6, Soft));
+    Emit = 0;
+    Shine = saturate(Below * smoothstep(0.5, 0.6, H.F(P * 0.09, 31)));
+}
+Smooth = saturate(lerp(lerp(0.86, 0.5, Below * saturate(Slime + Tide + 0.35 * Rough)), lerp(0.16, 0.08, High), Shine) - 0.35 * High * (1 - Shine) * (1 - Top));
+Metal = High * (1 - Top) * (Shine * 0.35 + (1 - Shine) * 0.55);
+return Colour;
+"""
+
+# The old ground. W in metres
+GROUND = TOOLS + """
+float2 P = W.xy;
+float Big = H.F(P * 0.021, 3), Mid = H.F(P * 0.13, 9), Fine = H.F(P * 1.7, 5), Near = saturate(1.5 - Px * 2);
+float3 Colour = lerp(float3(0.030, 0.028, 0.026), float3(0.062, 0.043, 0.024), smoothstep(0.35, 0.65, Big)) * (0.6 + 0.8 * Mid) * lerp(1, 0.65 + 0.7 * Fine, Near);
+// Cracks, lines of old streets, and what the water leaves
+float Crack = smoothstep(0.035, 0.0, abs(H.F(P * 0.19, 21) - 0.5)) * Near;
+Colour *= 1 - 0.75 * Crack;
+float Line = step(abs(frac(P.x / 64) - 0.5), 0.0024) * step(0.4, frac(P.y / 9)) + step(abs(frac(P.y / 64) - 0.5), 0.0024) * step(0.4, frac(P.x / 9));
+Colour = lerp(Colour, float3(0.26, 0.22, 0.13), Line * step(0.48, Mid) * 0.6);
+float Scrap = step(0.80, H.N(P * 1.3, 41)) * step(0.5, Mid) * Near;
+float Sort = H.R(float3(floor(P * 1.3), 5));
+Colour = lerp(Colour, Sort < 0.3 ? float3(0.24, 0.21, 0.17) : Sort < 0.5 ? float3(0.16, 0.035, 0.025) : Sort < 0.7 ? float3(0.03, 0.10, 0.12) : float3(0.12, 0.09, 0.05), Scrap * 0.8);
+float Wet = smoothstep(0.47, 0.56, H.F(P * 0.045, 33));
+float Oil = H.N(P * 0.6 + W.z, 51);
+Colour = lerp(Colour, float3(0.008, 0.011, 0.007) + 0.012 * float3(Oil, 1 - Oil, 0.6), Wet * 0.94);
+Smooth = lerp(0.93, 0.06 + 0.06 * Mid, Wet);
+Metal = 0;
+Emit = 0;
+return Colour;
+"""
+
+# A billboard. UV of the picture, State 0 works, 1 half broken, 2 dead. Shape is its width and height in metres
+BOARD = TOOLS + """
+float2 U = UV;
+float Tear = 0, On = 1;
+if (State > 0.5)
+{
+    // The picture slips to one side in bands
+    float Band = floor(U.y * 14), Slip = H.N(float2(Band * 3 + Seed * 40, T * 0.35), 6);
+    Tear = step(0.74, Slip) * (H.R(float3(Band, floor(T * 0.8), Seed * 90)) - 0.5) * 0.22;
+    U.x = frac(U.x + Tear);
+}
+float3 Pic = Texture2DSampleBias(Picture, PictureSampler, U, 0).rgb;
+float Strip = 0.22, Ink = U.y > 1 - Strip ? Texture2DSampleBias(Words, WordsSampler, float2(U.x, (U.y - 1 + Strip) / Strip), 0).r : 0;
+Pic = lerp(Pic, InkColour, Ink);
+// It is made of panels, and those of dots, as seen from close by
+float2 Panel = floor(UV * max(1, round(Shape / 2.5)));
+float2 Dot = frac(UV * Shape * 14) - 0.5;
+float Close = saturate(1 - Px * 45);
+float Lamp = lerp(1, saturate(1.5 - dot(Dot, Dot) * 5), Close);
+float Which = H.R(float3(Panel + 0.5, Seed * 71));
+if (State > 1.5) { On = Which > 0.965 ? 0.5 * H.Bad(Which * 9, T) : 0; }
+else if (State > 0.5)
+{
+    On = Which < 0.3 ? 0 : Which < 0.5 ? H.Bad(Which * 7 + Seed, T) : 1;
+    On *= 0.55 + 0.45 * H.Bad(Seed * 3, T * 0.8);
+    if (Which > 0.5 && Which < 0.58) { Pic = Which < 0.54 ? float3(0.1, 0.9, 0.4) * Pic.g : Pic.rrr * float3(1, 0.2, 0.5); }
+}
+float Dirt = State > 0.5 ? H.F(UV * Shape * 0.35, Seed * 20) : 0;
+Emit = Pic * Pic * Lamp * On * Power * (1 - 0.6 * Dirt);
+Smooth = 0.35 + 0.5 * Dirt;
+Metal = 0;
+// What is switched off is a dark sheet, or an old poster that has faded
+return (State > 1.5 ? lerp(Pic * float3(0.17, 0.14, 0.09), 0.012, step(0.45, frac(Seed * 7))) : 0.012) * (1 - 0.7 * Dirt);
+"""
+
+# Parts of walls and litter, which a model file already gave colours. Floor, Mine a number of its own, 0 to 1
+AGED_PAINT = TOOLS + """
+float Below = saturate((130 - W.z / 3.5) / 30), Shade = saturate((365 - W.z / 3.5) / 30) * (1 - Below);
+float2 At = float2(W.x + W.y, W.z);
+float Rough = H.F(At * float2(0.8, 0.5), Mine * 40), Rusty = smoothstep(0.5, 0.68, H.F(At * float2(1.1, 0.5), 6 + Mine * 9)) * (Below * 0.9 + Shade * 0.35);
+float3 C = Own * lerp(1, 0.35 + 0.5 * Rough, Below) * lerp(1, 0.65 + 0.4 * Rough, Shade);
+C = lerp(C, dot(C, 0.33) * float3(1.1, 0.95, 0.7), Below * 0.45);
+return lerp(C, float3(0.15, 0.05, 0.015) * (0.5 + Rough), Rusty * 0.8);
+"""
+AGED_LIGHT = TOOLS + """
+float Below = saturate((130 - W.z / 3.5) / 30), Shade = saturate((365 - W.z / 3.5) / 30) * (1 - Below);
+float Dead = Below * 0.55 + Shade * 0.18, Bad = Dead + Below * 0.3 + Shade * 0.2;
+return Own * (Mine < Dead ? 0.0 : Mine < Bad ? H.Bad(Mine * 5, T) : 1.0);
+"""
+
+# Traffic too far away to be there. A bar as long as its piece of the lane becomes one light that flies along it.
+# Inputs: L where on its own bar, in its lengths. D along the bar, in the world. W in the world, in centimetres. Start 0 to 1. Speed, Long, LightM and NearM in metres. T.
+STREAM_MOVE = """
+float3 Way = normalize(D);
+float Along = (frac(Start + T * Speed / max(Long, 1)) - 0.5) * Long;
+float3 By = Way * (Along + L.x * (LightM - Long)) * 100;
+// Nearer than this is the real traffic
+return distance(W + By, Cam) < NearM * 100 ? float3(0, 0, -3000000) : By;
+"""
+
+# White from ahead, red from behind
+STREAM_GLOW = """
+float Towards = dot(normalize(D), normalize(Eye));
+return lerp(float3(1, 0.035, 0.02) * 0.7, float3(1, 0.86, 0.66), smoothstep(-0.15, 0.15, Towards)) * Power;
+"""

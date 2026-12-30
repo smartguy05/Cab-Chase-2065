@@ -69,6 +69,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Step 2.8, third part:** the garage is a [screen of its own](../gameplay/cabs-and-garage.md#in-the-garage), with the cab on show, bars that preview each change, and paint.
 - [ ] **Codex, with the art guide:** the rest of the looks: patterns, roof sign, underglow, horn, ornament, seat covers and slogan. Decide what "second paint slot" at driver rank 5 means.
 - [x] **Step 2.8, fourth part:** experience, driver rank, reputation, twelve achievements and a page for them on the pause screen. Cabs can be bought once their faction knows you.
+- [x] The city is dressed in walls, windows, parts and billboards, different in every layer, down to a dirty Sump. The developer asked for it on 30 December 2026.
+- [x] Traffic has homes, work and pleasure, is heaviest in the Middles, sends its trucks and buses through the Shade, and goes on as streams of lights in the distance.
+- [x] Headlights, switched with Y on a gamepad or L. Flying without them is no offence yet: that waits for night and weather.
+- [ ] Adverts along the lifts, billboards that move, easter eggs that follow the story, delivery drones.
 - [ ] **Codex, the rest of step 2.8:** the other twelve accessories, three save slots with a title screen, and the button choices beside the saves.
 - [ ] **Codex:** changed buttons and mouse speed are still kept in the game's folder, so packaging a new version loses them. Move them beside the saves.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.

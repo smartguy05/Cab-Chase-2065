@@ -421,8 +421,66 @@ int32 ACabLaneMarkers::Count() const
 	return All;
 }
 
+int32 ACabLaneMarkers::InStreams() const { return Streams ? Streams->GetInstanceCount() : 0; }
+
+void ACabLaneMarkers::BuildStreams(const FCabRouteNetwork& Network)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const TArray<double> Size = Content->TuningList(TEXT("traffic.streams.light_m"));
+	const double NearM = Content->Tuning(TEXT("traffic.simple_m")).Get(0), Glow = Content->Tuning(TEXT("traffic.streams.glow")).Get(0);
+	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Stream.M_Stream"));
+	if (Size.Num() != 3 || NearM <= 0 || !Paint)
+	{
+		UE_LOG(LogCabTraffic, Error, TEXT("There are no streams of lights far away: a number of traffic.streams or the material M_Stream is missing"));
+		return;
+	}
+	TArray<FTransform> Bars;
+	TArray<float> Each; // Where it begins, how fast it goes and how long its piece of the lane is
+	FRandomStream Random(1899);
+	for (const FCabRouteLine& Line : Network.Lines())
+	{
+		const double EveryM = Content->Tuning(FString(TEXT("traffic.streams.every_m.")) + Line.Layer).Get(0);
+		if (!Line.bOfficial || EveryM <= 0) { continue; }
+		const double Length = Line.Path.LengthM();
+		for (int32 Back = 0; Back < (Line.bOneWay ? 1 : 2); ++Back)
+		{
+			for (int32 i = 1; i < Line.Path.Along.Num(); ++i)
+			{
+				double From = Line.Path.Along[i - 1], To = Line.Path.Along[i];
+				if (Back) { From = Length - Line.Path.Along[i]; To = Length - Line.Path.Along[i - 1]; }
+				FVector Way;
+				const FVector A = CabLane::Spot(Line, Back == 0, From, &Way), B = CabLane::Spot(Line, Back == 0, To, &Way);
+				const double Long = FVector::Dist(A, B);
+				const int32 Many = FMath::RoundToInt(Long / EveryM);
+				for (int32 k = 0; k < Many; ++k)
+				{
+					// The bar is as long as its piece of the lane, so that it is drawn whenever any of that can be seen. The material makes a light of it
+					Bars.Add(FTransform(Facing((B - A) / Long), CabUnits::ToUnreal((A + B) / 2), FVector(Long, Size[1], Size[2])));
+					Each.Append({ float((k + Random.FRandRange(0.1f, 0.9f)) / Many), float(Line.LimitMs((From + To) / 2)), float(Long) });
+				}
+			}
+		}
+	}
+	Streams = NewObject<UInstancedStaticMeshComponent>(this, TEXT("Streams"));
+	NoTouch(*Streams);
+	Streams->SetStaticMesh(Cube());
+	Streams->SetCastShadow(false);
+	Streams->SetAffectDynamicIndirectLighting(false);
+	UMaterialInstanceDynamic* Lamp = UMaterialInstanceDynamic::Create(Paint, this);
+	Lamp->SetScalarParameterValue(TEXT("NearM"), NearM);
+	Lamp->SetScalarParameterValue(TEXT("LightM"), Size[0]);
+	Lamp->SetScalarParameterValue(TEXT("GlowPower"), Glow);
+	Streams->SetMaterial(0, Lamp);
+	Streams->SetupAttachment(RootComponent);
+	Streams->SetNumCustomDataFloats(3);
+	Streams->RegisterComponent();
+	Streams->AddInstances(Bars, false, true);
+	for (int32 i = 0; i < Bars.Num(); ++i) { Streams->SetCustomData(i, MakeArrayView(&Each[i * 3], 3), i + 1 == Bars.Num()); }
+}
+
 void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 {
+	BuildStreams(Network);
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const double EdgeM = Content->Tuning(TEXT("lane_markers.edge_every_m")).Get(0), ArrowM = Content->Tuning(TEXT("lane_markers.arrow_every_m")).Get(0);
 	constexpr double RampM = 8; // Between the lights of a ramp

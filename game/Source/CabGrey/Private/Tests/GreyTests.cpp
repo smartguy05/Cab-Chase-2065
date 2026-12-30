@@ -3,6 +3,8 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "CabCityLook.h"
+#include "CabContent.h"
 #include "CabGreyDistrict.h"
 
 namespace
@@ -56,6 +58,47 @@ bool FCabGreyFileTest::RunTest(const FString&)
 	TestEqual("and its three landmarks, the garage and its office", District->Models.Num(), 5);
 	const FCabGreyModel* Garage = District->Models.FindByPredicate([](const FCabGreyModel& One) { return One.Id == "last_call_garage"; });
 	TestTrue("The garage has walls of its own", Garage && Garage->bSolid && Garage->Solids.Num() > 5);
+	return true;
+}
+
+// docs/world/city.md, How each layer looks
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabCityLookTest, "CabChase.CabGrey.WallsFitTheirLayer", Flags)
+bool FCabCityLookTest::RunTest(const FString&)
+{
+	FCabCityLookNumbers Numbers;
+	FString Problem;
+	if (!TestTrue(TEXT("The numbers read. ") + Problem, FCabCityLookNumbers::Read(*FCabContent::Current(), Numbers, Problem))) { return false; }
+	auto Tower = [](double X, double Half) { FCabGreyBlock B; B.Centre = FVector(X, 0, 1750); B.Half = FVector(Half, Half, 1750); B.Kind = "tower"; return B; };
+	const TArray<FCabGreyBlock> Alone = { Tower(0, 30) }, Together = { Tower(0, 30), Tower(61, 30) };
+	const FCabCityLook One(Numbers, Alone), Two(Numbers, Together);
+	auto CountAt = [](const FCabCityLook& Look, double Low, double High)
+	{
+		TMap<FName, int32> Found;
+		for (const TPair<FName, TArray<FTransform>>& Some : Look.PiecesIn(FBox(FVector(-40, -40, Low), FVector(40, 40, High)))) { Found.Add(Some.Key, Some.Value.Num()); }
+		return Found;
+	};
+	const TMap<FName, int32> Home = CountAt(One, 1400, 1750), Ground = CountAt(One, 0, 350);
+	TestTrue("Flats and balconies in the Middles", Home.FindRef("flat_clay") + Home.FindRef("flat_jade") + Home.FindRef("flat_lime") > 100 && Home.FindRef("balcony") > 20);
+	TestFalse("and no walls of the Sump", Home.Contains("wall_sump"));
+	TestFalse("No homes in the Sump", Ground.Contains("flat_clay"));
+	TestTrue("but litter on the ground", Ground.FindRef("dustbin") + Ground.FindRef("slat_crate") > 5);
+	// It is the same city each time, and in whatever parts it comes
+	TestTrue("Always the same", CountAt(One, 1400, 1750).OrderIndependentCompareEqual(Home));
+	int32 Halves = 0, Whole = 0;
+	for (const TPair<FName, int32>& Some : CountAt(One, 1400, 1575)) { Halves += Some.Value; }
+	for (const TPair<FName, int32>& Some : CountAt(One, 1575, 1750)) { Halves += Some.Value; }
+	for (const TPair<FName, int32>& Some : Home) { Whole += Some.Value; }
+	TestEqual("Nothing twice and nothing missing where two parts meet", Halves, Whole);
+	int32 Between = 0;
+	for (const TPair<FName, TArray<FTransform>>& Some : Two.PiecesIn(FBox(FVector(-40, -40, 1400), FVector(100, 40, 1750)))) { for (const FTransform& At : Some.Value) { Between += At.GetLocation().X > 2990 && At.GetLocation().X < 3110 && FMath::Abs(At.GetLocation().Y) < 2900; } }
+	TestEqual("Nothing between two walls that almost touch", Between, 0);
+	int32 Lowest = 0, Broken = 0;
+	for (const FCabBillboard& Board : One.Billboards())
+	{
+		TestTrue("No adverts in the Halo", Board.Place.Z < 850 * 3.5);
+		if (Board.Place.Z < 120 * 3.5) { ++Lowest; Broken += Board.State > 0; }
+	}
+	TestTrue("Most adverts in the Sump are broken", Broken * 2 >= Lowest);
 	return true;
 }
 

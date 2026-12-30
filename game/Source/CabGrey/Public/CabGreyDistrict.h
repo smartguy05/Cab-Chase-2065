@@ -1,8 +1,10 @@
 #pragma once
 
 #include "CabBlockLoader.h"
+#include "CabCityLook.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Tasks/Task.h"
 #include "CabGreyDistrict.generated.h"
 
 class UInstancedStaticMeshComponent;
@@ -58,7 +60,8 @@ struct CABGREY_API FCabGreyDistrict
 // Puts a grey district in the world as plain boxes that cabs crash into, with a sky to see them by.
 // What a cab can bump into is always there, all over the city, because the GPS and the police look for ways far from any player,
 // and because a cab must never fall into a building that is not there yet. How it looks comes and goes with the players:
-// the outline of everything large always, small parts within simple_m, and rows of windows within full_m.
+// the outline of everything large always, with windows and dirt in its material, small parts within simple_m,
+// and what hangs on the walls within full_m. CabCityLook decides what that is.
 UCLASS()
 class CABGREY_API ACabGreyTowers : public AActor
 {
@@ -91,6 +94,7 @@ private:
 	{
 		FName Kind;
 		TArray<FTransform> Boxes;
+		TArray<float> Data; // Four numbers for each, if it is a wall
 	};
 	TUniquePtr<FCabBlockLoader> Loader;
 	FCabLoadNumbers Loads;
@@ -105,6 +109,20 @@ private:
 	TMap<TWeakObjectPtr<const APawn>, FVector> WereAt;
 	double ThinkInS = 0;
 	double SaidS = 0;
+	// ---- What hangs on the walls
+	using FPieces = TMap<FName, TArray<FTransform>>;
+	TSharedPtr<const FCabCityLook> Look;
+	TMap<int32, FBox> Details; // The parts that are made only when they are needed
+	struct FMaking { int32 Part = INDEX_NONE; UE::Tasks::TTask<FPieces> Task; };
+	TArray<FMaking> Making;
+	TArray<TPair<int32, FPiece>> Ready; // Worked out, but not in the world yet
+	TSet<FName> Missed;
+	UPROPERTY()
+	TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
+	UPROPERTY()
+	TMap<FName, TObjectPtr<UInstancedStaticMeshComponent>> Boards;
+	UInstancedStaticMeshComponent* Show(int32 Part, const FPiece& Piece);
+	void HangBoards();
 	int32 LoadedSince = 0, GoneSince = 0;
 	double WorstMs = 0;
 

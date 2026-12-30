@@ -54,8 +54,18 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	T.MostFull = FMath::RoundToInt(G(bSteamDeck ? TEXT("traffic.steam_deck.full") : TEXT("traffic.desktop.full")));
 	T.MostSimple = FMath::RoundToInt(G(bSteamDeck ? TEXT("traffic.steam_deck.simple") : TEXT("traffic.desktop.simple")));
 	T.GapS = G(TEXT("traffic.gap_s"));
+	T.WaitsM = G(TEXT("traffic.waits_m"));
 	T.SwerveS = G(TEXT("traffic.swerve_s"));
 	T.Fill = G(TEXT("traffic.fill"));
+	auto PerLayer = [&](const TCHAR* Path, TMap<FString, double>& Into)
+	{
+		for (const TCHAR* Layer : { TEXT("halo"), TEXT("glassline"), TEXT("middles"), TEXT("shade") }) { Into.Add(Layer, G(*(FString(Path) + TEXT(".") + Layer))); }
+	};
+	PerLayer(TEXT("traffic.fill_by_layer"), T.FillOf);
+	T.OtherTrips = G(TEXT("traffic.trips.other"));
+	PerLayer(TEXT("traffic.trips.work"), T.Work);
+	PerLayer(TEXT("traffic.trips.work_in"), T.WorkIn);
+	PerLayer(TEXT("traffic.trips.leisure_in"), T.LeisureIn);
 	T.SpeedSpread = G(TEXT("traffic.speed_spread"));
 	T.HornAgainS = G(TEXT("traffic.horn_again_s"));
 	T.NearMissAgainS = G(TEXT("traffic.near_miss_again_s"));
@@ -146,24 +156,92 @@ int32 FCabTrafficModel::KindFor(const FString& Layer)
 	return List->Last().Key;
 }
 
+bool FCabTrafficModel::Belongs(int32 Kind, const FString& Layer) const
+{
+	const TArray<TPair<int32, double>>* List = Numbers.Mix.Find(Layer);
+	return List && List->ContainsByPredicate([Kind](const TPair<int32, double>& One) { return One.Key == Kind; });
+}
+
+int32 FCabTrafficModel::PlaceIn(const FCabRouteNetwork& Network, int32 Kind, const TMap<FString, double>& Layers)
+{
+	double Sum = 0;
+	for (const FCabRoutePoint& One : Network.Points()) { if (Belongs(Kind, One.Layer)) { Sum += Layers.FindRef(One.Layer); } }
+	double At = Random.FRand() * Sum;
+	for (int32 i = 0; i < Network.Points().Num() && Sum > 0; ++i)
+	{
+		const FCabRoutePoint& One = Network.Points()[i];
+		At -= Belongs(Kind, One.Layer) ? Layers.FindRef(One.Layer) : 0;
+		if (At <= 0 && Belongs(Kind, One.Layer)) { return i; }
+	}
+	return INDEX_NONE;
+}
+
+void FCabTrafficModel::NewGoal(const FCabRouteNetwork& Network, FCabTrafficVehicle& One)
+{
+	if (One.Home == INDEX_NONE) { return; }
+	const double Any = Random.FRand();
+	if (One.Purpose != ECabTrip::Home && Any >= Numbers.OtherTrips)
+	{
+		One.Purpose = ECabTrip::Home;
+		One.Goal = One.Home;
+		return;
+	}
+	const FString& Lives = Network.Points()[One.Home].Layer;
+	One.Purpose = Any < Numbers.OtherTrips ? ECabTrip::Other : Random.FRand() < Numbers.Work.FindRef(Lives) ? ECabTrip::Work : ECabTrip::Leisure;
+	One.Goal = PlaceIn(Network, One.Kind, One.Purpose == ECabTrip::Work ? Numbers.WorkIn : Numbers.LeisureIn);
+}
+
+const TArray<double>& FCabTrafficModel::SecondsTo(const FCabRouteNetwork& Network, int32 Goal)
+{
+	if (WaysFor != Network.Version()) { Ways.Reset(); WaysFor = Network.Version(); }
+	if (const TArray<double>* Known = Ways.Find(Goal)) { return *Known; }
+	TArray<double>& Far = Ways.Add(Goal);
+	const int32 Count = Network.Points().Num();
+	Far.Init(UE_DOUBLE_BIG_NUMBER, Count);
+	Far[Goal] = 0;
+	TArray<bool> Done;
+	Done.Init(false, Count);
+	while (true)
+	{
+		int32 Now = INDEX_NONE;
+		for (int32 i = 0; i < Count; ++i) { if (!Done[i] && Far[i] < UE_DOUBLE_BIG_NUMBER && (Now == INDEX_NONE || Far[i] < Far[Now])) { Now = i; } }
+		if (Now == INDEX_NONE) { return Far; }
+		Done[Now] = true;
+		for (const int32 Try : Network.Points()[Now].Lines)
+		{
+			const FCabRouteLine& Line = Network.Lines()[Try];
+			// Backwards, from the goal to where they come from
+			if (!Line.bOfficial || !Network.IsOpen(Try) || Line.SpeedMs <= 0 || (Line.bOneWay && Line.To != Now)) { continue; }
+			double& Its = Far[Line.Other(Now)];
+			Its = FMath::Min(Its, Far[Now] + Line.Path.LengthM() / FMath::Max(1.0, Line.AverageMs));
+		}
+	}
+}
+
 void FCabTrafficModel::ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One)
 {
 	const FCabRouteLine& Line = Network.Lines()[One.Line];
 	const int32 Point = One.bForwards ? Line.To : Line.From;
 	One.Next = INDEX_NONE;
 	int32 Seen = 0;
-	double Sharpest = UE_DOUBLE_BIG_NUMBER;
+	double Sharpest = UE_DOUBLE_BIG_NUMBER, Soonest = UE_DOUBLE_BIG_NUMBER;
+	if (Point == One.Goal) { NewGoal(Network, One); }
+	const TArray<double>* Far = One.Goal != INDEX_NONE ? &SecondsTo(Network, One.Goal) : nullptr;
 	for (const int32 Try : Network.Points()[Point].Lines)
 	{
 		const FCabRouteLine& Onto = Network.Lines()[Try];
 		const bool bAlong = Onto.From == Point;
 		if (Try == One.Line || !Onto.bOfficial || !Network.IsOpen(Try) || Onto.SpeedMs <= 0 || (Onto.bOneWay && !bAlong)) { continue; }
-		// Every exit with a ramp is as likely as another. Without any, the least sharp
+		// Of the exits with a ramp, the one that gets there soonest. Without any, the least sharp
 		const FCabLaneWay Mine{ One.Line, One.bForwards }, Its{ Try, bAlong };
 		const double Bend = Network.IsHard(Mine, Its) ? FMath::Max(Network.RampTuning().SharpDeg + 1, Network.BendDeg(Mine, Its)) : Network.RampTuning().SharpDeg;
 		if (Bend > Sharpest) { continue; }
-		if (Bend < Sharpest) { Seen = 0; }
+		// Nobody takes a truck where trucks do not go, if there is another way
+		const double Takes = !Far ? 0 : (*Far)[Onto.Other(Point)] + Onto.Path.LengthM() / FMath::Max(1.0, Onto.AverageMs) + (Belongs(One.Kind, Onto.Layer) ? 0 : 1e6);
+		if (Bend == Sharpest && Takes > Soonest) { continue; }
+		if (Bend < Sharpest || Takes < Soonest) { Seen = 0; }
 		Sharpest = Bend;
+		Soonest = Takes;
 		if (Random.RandRange(0, Seen++) == 0)
 		{
 			One.Next = Try;
@@ -190,6 +268,11 @@ int32 FCabTrafficModel::Put(const FCabRouteNetwork& Network, int32 Kind, int32 L
 	One.SpeedMs = Network.Lines()[Line].SpeedMs * One.Pace;
 	One.Place = Spot(Network, Line, bForwards, AlongM, One.Way);
 	One.Heading = HeadingFor(Network, One);
+	// It is already on its way: half of them out, half of them back
+	const FCabRouteLine& Its = Network.Lines()[Line];
+	One.Home = PlaceIn(Network, Kind, { { Its.Layer, 1.0 } });
+	One.Purpose = Random.FRand() < 0.5 ? ECabTrip::Home : ECabTrip::Other;
+	NewGoal(Network, One);
 	ChooseNext(Network, One);
 	All.Add(One);
 	return One.Id;
@@ -200,7 +283,8 @@ void FCabTrafficModel::Spawn(const FCabRouteNetwork& Network, const TArray<FCabT
 	// Every place where a vehicle could be, one gap apart, on the lines around the players
 	struct FSlot { int32 Line; bool bForwards; double Along; };
 	TArray<FSlot> Free;
-	int32 Slots = 0;
+	TArray<double> Chances; // How full its layer is
+	double Slots = 0;
 	TMultiMap<int32, double> Taken;
 	for (const FCabTrafficVehicle& One : All) { Taken.Add(One.Line * 2 + (One.bForwards ? 0 : 1), One.AlongM); }
 	for (int32 i = 0; i < Network.Lines().Num(); ++i)
@@ -211,7 +295,7 @@ void FCabTrafficModel::Spawn(const FCabRouteNetwork& Network, const TArray<FCabT
 		for (const FCabTrafficWatcher& One : Watchers) { bAround |= One.bPlayer && Line.Around.ComputeSquaredDistanceToPoint(One.Place) < FurthestM * FurthestM; }
 		if (!bAround) { continue; }
 		const double Every = Line.SpeedMs * Numbers.GapS + 14;
-		const double Length = Line.Path.LengthM();
+		const double Length = Line.Path.LengthM(), Full = Numbers.FillOf.FindRef(Line.Layer);
 		for (int32 Back = 0; Back < (Line.bOneWay ? 1 : 2); ++Back)
 		{
 			TArray<double> Others;
@@ -221,18 +305,23 @@ void FCabTrafficModel::Spawn(const FCabRouteNetwork& Network, const TArray<FCabT
 				FVector Way;
 				const double Away = NearestPlayer(Watchers, Spot(Network, i, Back == 0, Along, Way));
 				if (Away > FurthestM) { continue; }
-				++Slots;
+				Slots += Full;
 				if (Away < NearestM || Others.ContainsByPredicate([&](double Other) { return FMath::Abs(Other - Along) < Every * 0.9; })) { continue; }
 				Free.Add({ i, Back == 0, Along });
+				Chances.Add(Full);
 			}
 		}
 	}
 	WantNow = FMath::Min(Most, FMath::RoundToInt(Slots * Numbers.Fill));
+	int32 Refused = 0;
 	while (All.Num() < WantNow && Free.Num())
 	{
 		const int32 Pick = Random.RandRange(0, Free.Num() - 1);
 		const FSlot Slot = Free[Pick];
+		// The busier layers get theirs more often
+		if (Random.FRand() >= Chances[Pick]) { if (++Refused > 5000) { break; } continue; }
 		Free.RemoveAtSwap(Pick);
+		Chances.RemoveAtSwap(Pick);
 		const int32 Kind = KindFor(Network.Lines()[Slot.Line].Layer);
 		if (Kind != INDEX_NONE) { Put(Network, Kind, Slot.Line, Slot.bForwards, Slot.Along); }
 	}
@@ -516,7 +605,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 				}
 				if (InWayM >= 0)
 				{
-					const double Gap = InWayM - Longs - 3, Its = FMath::Max(0.0, FVector::DotProduct(Watcher.Velocity, V.Way));
+					const double Gap = InWayM - Longs - (Watcher.bPlayer ? Numbers.WaitsM : 3), Its = FMath::Max(0.0, FVector::DotProduct(Watcher.Velocity, V.Way));
 					Want = FMath::Min(Want, FMath::Max(0.0, FMath::Sqrt(2 * BrakeMs2 * FMath::Max(0.0, Gap)) + (Gap > 0 ? Its : 0)));
 				}
 				// About to be hit: where will the two be closest, and is that soon?

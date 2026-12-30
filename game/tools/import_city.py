@@ -1,0 +1,247 @@
+"""Brings what the city is dressed with into Unreal. Run by import_city.sh, inside Unreal's editor. The materials' code is in city_look.py."""
+import json
+import os
+import sys
+
+import unreal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import city_look
+import import_vehicles as lib
+
+ROOT = '/Game/City'
+EDIT, ASSETS, TOOLS = lib.EDIT, lib.ASSETS, lib.TOOLS
+MID = os.path.join(lib.REPO, 'tools', 'middles')
+KIT = os.path.join(lib.REPO, 'tools', 'city_kit')
+LOOK = os.path.join(lib.REPO, 'game', 'Saved', 'CityLook')
+
+# A name in the game, its model file, and the part of it, if the file is a library of many
+PIECES = {n: (os.path.join(MID, f'{n}.glb'), None) for n in (
+    'flat_clay', 'flat_jade', 'flat_lime', 'balcony', 'awning', 'shutter', 'washing_0', 'washing_1', 'herbs', 'compressor', 'service', 'risers', 'flue', 'blind',
+    'lantern', 'bowl_sign', 'streetlamp')}
+PIECES.update({n.lower().replace(' ', '_'): (os.path.join(KIT, 'glass_parts.glb'), n) for n in (
+    'Curtain', 'Onyx', 'Office', 'Overtime', 'Archive', 'Silver rib', 'Lift spine', 'Stone course', 'Sun fins', 'Cross stay', 'Marble lobby', 'Scanner', 'Landing', 'Glass guard', 'Air return')})
+PIECES.update({f'wall_{n}': (os.path.join(MID, 'alleys', f'{n}.glb'), 'Block 1') for n in ('shade', 'sump', 'kettle', 'glassline', 'halo')})
+PIECES.update({n.lower().replace(' ', '_'): (os.path.join(MID, 'alleys', 'clutter.glb'), n) for n in (
+    'Air compressor', 'Dustbin', 'Wheeled skip', 'Slat crate', 'Bottle crate', 'Television aerial', 'Receiver dish', 'Twin extractor', 'Cafe chair', 'Safety cone', 'Road bicycle', 'Fern', 'Paint pail')})
+PIECES['tram_wreck'] = (os.path.join(MID, 'stops', 'broken_end.glb'), None)
+
+
+def node(material, kind, x, y, **values):
+    made = EDIT.create_material_expression(material, kind, x, y)
+    for name, value in values.items():
+        made.set_editor_property(name, value)
+    return made
+
+
+def code(material, text, inputs, extra=()):
+    """A piece of code in a material. inputs: name to (node, its output). extra: more things that it works out, name to kind."""
+    kinds = unreal.CustomMaterialOutputType
+    made = node(material, unreal.MaterialExpressionCustom, -400, 0, code=text, output_type=kinds.CMOT_FLOAT3)
+    ins, outs = [], []
+    for name in inputs:
+        one = unreal.CustomInput()
+        one.set_editor_property('input_name', name)
+        ins.append(one)
+    for name, kind in extra:
+        one = unreal.CustomOutput()
+        one.set_editor_property('output_name', name)
+        one.set_editor_property('output_type', kinds.CMOT_FLOAT3 if kind == 3 else kinds.CMOT_FLOAT1)
+        outs.append(one)
+    made.set_editor_property('inputs', ins)
+    if outs:
+        made.set_editor_property('additional_outputs', outs)
+    for name, (source, pin) in inputs.items():
+        if not EDIT.connect_material_expressions(source, pin, made, name):
+            raise RuntimeError(f'{material.get_name()} cannot use {name}')
+    return made
+
+
+def metres(material):
+    """Where something is in the world, in metres."""
+    at = node(material, unreal.MaterialExpressionWorldPosition, -1200, 0)
+    less = node(material, unreal.MaterialExpressionMultiply, -1000, 0, const_b=0.01)
+    EDIT.connect_material_expressions(at, '', less, 'A')
+    return less
+
+
+def pixel(material):
+    """About how wide a pixel is there, in metres. It smooths what is too small to see."""
+    far = node(material, unreal.MaterialExpressionPixelDepth, -1200, 300)
+    less = node(material, unreal.MaterialExpressionMultiply, -1000, 300, const_b=0.01 * 0.0011)
+    EDIT.connect_material_expressions(far, '', less, 'A')
+    return less
+
+
+def fresh(name, *usages):
+    path = f'{ROOT}/{name}'
+    if ASSETS.does_asset_exist(path):
+        material = ASSETS.load_asset(path)
+        EDIT.delete_all_material_expressions(material)
+    else:
+        material = TOOLS.create_asset(name, ROOT, unreal.Material, unreal.MaterialFactoryNew())
+    for usage in (unreal.MaterialUsage.MATUSAGE_INSTANCED_STATIC_MESHES, unreal.MaterialUsage.MATUSAGE_NANITE):
+        EDIT.set_base_material_usage(material, usage)
+    return material
+
+
+def finish(material, made):
+    kinds = unreal.MaterialProperty
+    for pin, prop in (('return', kinds.MP_BASE_COLOR), ('Emit', kinds.MP_EMISSIVE_COLOR), ('Smooth', kinds.MP_ROUGHNESS), ('Metal', kinds.MP_METALLIC)):
+        if not EDIT.connect_material_property(made, pin, prop) and not (pin == 'return' and EDIT.connect_material_property(made, '', prop)):
+            raise RuntimeError(f'{material.get_name()} does not give {pin}')
+    EDIT.recompile_material(material)
+    ASSETS.save_loaded_asset(material)
+    unreal.log(f'CabImport: {material.get_name()} is ready')
+
+
+MORE = (('Emit', 3), ('Smooth', 1), ('Metal', 1))
+
+
+def picture(file, name, size, masks=False):
+    task = unreal.AssetImportTask()
+    for key, value in dict(filename=os.path.join(LOOK, file), destination_path=f'{ROOT}/Pictures', destination_name=name, automated=True, replace_existing=True, save=True).items():
+        task.set_editor_property(key, value)
+    TOOLS.import_asset_tasks([task])
+    made = ASSETS.load_asset(f'{ROOT}/Pictures/{name}')
+    if not isinstance(made, unreal.Texture2D):
+        raise RuntimeError(f'{file} did not come in')
+    if masks:
+        made.set_editor_property('srgb', False)
+        made.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_ALPHA)
+    # Not every picture has sides that are powers of two, so it is stretched to one that small copies can be made of
+    made.set_editor_property('power_of_two_mode', unreal.TexturePowerOfTwoSetting.STRETCH_TO_POWER_OF_TWO)
+    made.set_editor_property('max_texture_size', size)
+    ASSETS.save_loaded_asset(made)
+    return made
+
+
+def custom(material, index, usual, y):
+    return node(material, unreal.MaterialExpressionPerInstanceCustomData, -1000, y, data_index=index, const_default_value=usual)
+
+
+def looks():
+    """The materials."""
+    white = ASSETS.load_asset('/Engine/EngineResources/WhiteSquareTexture')
+    # Walls. How large its box is, a number of its own and what kind it is come with each box
+    wall = fresh('M_Wall')
+    at, px = metres(wall), pixel(wall)
+    local = node(wall, unreal.MaterialExpressionTransformPosition, -1000, 100, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD,
+                 transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_INSTANCE)
+    EDIT.connect_material_expressions(node(wall, unreal.MaterialExpressionWorldPosition, -1200, 100), '', local, '')
+    share = node(wall, unreal.MaterialExpressionMultiply, -800, 100, const_b=0.01)
+    EDIT.connect_material_expressions(local, '', share, 'A')
+    whole = node(wall, unreal.MaterialExpressionAdd, -700, 100, const_b=0.5)
+    EDIT.connect_material_expressions(share, '', whole, 'A')
+    two = node(wall, unreal.MaterialExpressionAppendVector, -800, 500)
+    EDIT.connect_material_expressions(custom(wall, 0, 20, 500), '', two, 'A')
+    EDIT.connect_material_expressions(custom(wall, 1, 20, 600), '', two, 'B')
+    normal = node(wall, unreal.MaterialExpressionVertexNormalWS, -1000, 700)
+    up = node(wall, unreal.MaterialExpressionComponentMask, -800, 700, r=False, g=False, b=True, a=False)
+    EDIT.connect_material_expressions(normal, '', up, '')
+    tags = ASSETS.load_asset(f'{ROOT}/Pictures/T_graffiti') if ASSETS.does_asset_exist(f'{ROOT}/Pictures/T_graffiti') else None
+    sheet = node(wall, unreal.MaterialExpressionTextureObjectParameter, -1000, 900, parameter_name='Tags', texture=tags or white)
+    has = node(wall, unreal.MaterialExpressionScalarParameter, -1000, 1000, parameter_name='HasTags', default_value=1.0 if tags else 0.0)
+    finish(wall, code(wall, city_look.WALL, dict(L=(whole, ''), Size=(two, ''), Seed=(custom(wall, 2, 0.5, 800), ''), Kind=(custom(wall, 3, 0, 850), ''), W=(at, ''), Up=(up, ''),
+                                                 Px=(px, ''), T=(node(wall, unreal.MaterialExpressionTime, -1000, 1100), ''), Tags=(sheet, ''), HasTags=(has, '')), MORE))
+    ground = fresh('M_Ground')
+    finish(ground, code(ground, city_look.GROUND, dict(W=(metres(ground), ''), Px=(pixel(ground), '')), MORE))
+    stream = fresh('M_Stream')
+    stream.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    kinds = unreal.MaterialPositionTransformSource
+    local = node(stream, unreal.MaterialExpressionTransformPosition, -1000, 100, transform_source_type=kinds.TRANSFORMPOSSOURCE_WORLD, transform_type=kinds.TRANSFORMPOSSOURCE_INSTANCE)
+    world = node(stream, unreal.MaterialExpressionWorldPosition, -1200, 100)
+    EDIT.connect_material_expressions(world, '', local, '')
+    share = node(stream, unreal.MaterialExpressionMultiply, -800, 100, const_b=0.01)
+    EDIT.connect_material_expressions(local, '', share, 'A')
+    along = node(stream, unreal.MaterialExpressionTransform, -1000, 250, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE,
+                 transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
+    EDIT.connect_material_expressions(node(stream, unreal.MaterialExpressionConstant3Vector, -1200, 250, constant=unreal.LinearColor(1, 0, 0, 0)), '', along, '')
+    number = lambda name, usual, y: (node(stream, unreal.MaterialExpressionScalarParameter, -1000, y, parameter_name=name, default_value=usual), '')
+    moves = code(stream, city_look.STREAM_MOVE, dict(L=(share, ''), D=(along, ''), W=(world, ''), Cam=(node(stream, unreal.MaterialExpressionCameraPositionWS, -1000, 350), ''),
+                                                     Start=(custom(stream, 0, 0, 450), ''), Speed=(custom(stream, 1, 20, 550), ''), Long=(custom(stream, 2, 100, 650), ''),
+                                                     LightM=number('LightM', 7, 750), NearM=number('NearM', 800, 850), T=(node(stream, unreal.MaterialExpressionTime, -1000, 950), '')))
+    glows = code(stream, city_look.STREAM_GLOW, dict(D=(along, ''), Eye=(node(stream, unreal.MaterialExpressionCameraVectorWS, -1000, 1050), ''), Power=number('GlowPower', 6, 1150)))
+    for made, prop in ((moves, unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET), (glows, unreal.MaterialProperty.MP_EMISSIVE_COLOR)):
+        if not EDIT.connect_material_property(made, '', prop):
+            raise RuntimeError('M_Stream has a loose end')
+    EDIT.recompile_material(stream)
+    ASSETS.save_loaded_asset(stream)
+    unreal.log('CabImport: M_Stream is ready')
+    board = fresh('M_Board')
+    two = node(board, unreal.MaterialExpressionAppendVector, -800, 500)
+    EDIT.connect_material_expressions(custom(board, 2, 20, 500), '', two, 'A')
+    EDIT.connect_material_expressions(custom(board, 3, 14, 600), '', two, 'B')
+    finish(board, code(board, city_look.BOARD, dict(
+        UV=(node(board, unreal.MaterialExpressionTextureCoordinate, -1000, 0), ''), State=(custom(board, 0, 0, 300), ''), Seed=(custom(board, 1, 0.5, 400), ''), Shape=(two, ''), Px=(pixel(board), ''),
+        T=(node(board, unreal.MaterialExpressionTime, -1000, 700), ''), Power=(node(board, unreal.MaterialExpressionScalarParameter, -1000, 800, parameter_name='Power', default_value=2.2), ''),
+        InkColour=(node(board, unreal.MaterialExpressionVectorParameter, -1000, 900, parameter_name='InkColour', default_value=unreal.LinearColor(1, 1, 1, 1)), ''),
+        Picture=(node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1000, parameter_name='Picture', texture=white), ''),
+        Words=(node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1100, parameter_name='Words', texture=white), '')), MORE))
+
+
+def age(material, source, which):
+    """Dirt and broken lights for a piece, by how far down it is."""
+    mine = node(material, unreal.MaterialExpressionPerInstanceRandom, -1000, 1500)
+    into = dict(Own=(source, ''), W=(metres(material), ''), Mine=(mine, ''))
+    if which == 'light':
+        into['T'] = (node(material, unreal.MaterialExpressionTime, -1000, 1600), '')
+    return code(material, city_look.AGED_PAINT if which == 'paint' else city_look.AGED_LIGHT, into)
+
+
+def parents(glb):
+    """The materials of pieces: without and with pictures of bumps."""
+    base = lib.parent('M_CityPiece', age=age)
+    for one in lib.header(glb)['materials']:
+        look = one.get('pbrMetallicRoughness', {})
+        wear, bumps = lib.surface(glb, look, 'metallicRoughnessTexture'), lib.surface(glb, one, 'normalTexture')
+        if wear and bumps:
+            lib.parent('M_CityPlace', bumps, wear, age=age)
+            break
+    return base
+
+
+def boards():
+    with open(os.path.join(LOOK, 'billboards.json')) as f:
+        about = json.load(f)
+    for name, one in about.items():
+        path = f'{ROOT}/Boards/MI_{name}'
+        made = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset(f'MI_{name}', f'{ROOT}/Boards', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        EDIT.set_material_instance_parent(made, ASSETS.load_asset(f'{ROOT}/M_Board'))
+        EDIT.set_material_instance_texture_parameter_value(made, 'Picture', picture(f'{name}.jpg', f'T_{name}', 1024))
+        EDIT.set_material_instance_texture_parameter_value(made, 'Words', picture(f'{name}_words.png', f'T_{name}_words', 1024, True))
+        dark = one['ink'] == 'dark'
+        EDIT.set_material_instance_vector_parameter_value(made, 'InkColour', unreal.LinearColor(*((0.01, 0.01, 0.012) if dark else (1, 0.97, 0.9)), 1))
+        ASSETS.save_loaded_asset(made)
+    unreal.log(f'CabImport: {len(about)} billboards')
+
+
+def main():
+    asked = os.environ.get('CAB_CITY', '').split()
+    wrong = set(asked) - set(PIECES) - {'looks', 'boards'}
+    if wrong:
+        raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
+    if not asked or 'looks' in asked:
+        if os.path.exists(os.path.join(LOOK, 'graffiti.png')):
+            picture('graffiti.png', 'T_graffiti', 4096)
+        looks()
+    if not asked or 'boards' in asked:
+        boards()
+    names = [n for n in PIECES if not asked or n in asked]
+    there = f'{lib.ROOT}/M_CityPiece'
+    if names or 'looks' in asked:
+        base = parents(PIECES['wall_sump'][0]) if not asked or 'looks' in asked or not ASSETS.does_asset_exist(there) else ASSETS.load_asset(there)
+    for name in names:
+        glb, part = PIECES[name]
+        file = lib.only(glb, [part], name, True) if part else glb
+        lib.bring(file, f'{ROOT}/Pieces/{name}', f'SM_{name}', False, base, place='M_CityPlace')
+        if part:
+            os.remove(file)
+    unreal.log('CabImport: all done')
+
+
+try:
+    main()
+except Exception as problem:
+    unreal.log_error(f'CabImport failed: {problem}')
+    raise

@@ -206,7 +206,7 @@ bool FCabPoliceModel::Sees(const FCabPoliceUnit& Unit, const FCabSuspect& Suspec
 	const bool bDrone = Unit.Kind == ECabUnit::Drip;
 	const FVector To = Suspect.Place - Unit.Place;
 	const double Away = To.Size();
-	double Range = (bDrone ? Numbers.DroneM : Numbers.EyesM) * (Numbers.LowProfileTimes(Suspect.LowProfile) + Suspect.RangeTimes - 1);
+	double Range = (bDrone ? Numbers.DroneM : Numbers.EyesM) * (Numbers.LowProfileTimes(Suspect.LowProfile) + Suspect.RangeTimes - 1 + (bDrone ? 0 : Suspect.EyesLess));
 	Range = FMath::Min(Range, Suspect.LimitM);
 	// A drone feels the warm engine for a few seconds
 	if (Suspect.bDark && !(bDrone && Suspect.DarkS < Numbers.WarmAfterDarkS)) { Range = FMath::Min(Range, Numbers.DarkM); }

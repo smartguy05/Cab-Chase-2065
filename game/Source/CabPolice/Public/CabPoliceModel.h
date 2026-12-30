@@ -76,6 +76,7 @@ struct FCabSuspect
 	ECabHunt Hunt = ECabHunt::None;
 	bool bChecked = false;   // Asked to stop
 	double RangeTimes = 1;   // Weather and light, added up
+	double EyesLess = 0;     // The same, for eyes only
 	double LimitM = 1e9;     // Smog: nobody sees further than this
 	TArray<FVector> Hides;   // Places nearby where a drone would look, the likeliest first
 

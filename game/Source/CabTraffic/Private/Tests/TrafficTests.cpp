@@ -71,6 +71,53 @@ bool FCabTrafficFlowTest::RunTest(const FString&)
 	return true;
 }
 
+// traffic-police-and-gps.md, Traffic: the Middles are the fullest, the Halo is nearly empty, people work less and go out more the higher they live,
+// and nobody goes where their kind of vehicle does not belong.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficTripsTest, "CabChase.CabTraffic.Traffic.HasReasonsToFly", Flags)
+bool FCabTrafficTripsTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	const FCabRouteNetwork& Net = Street.Network;
+	TArray<FCabTrafficEvent> Events;
+	TMap<FString, int32> Lines, Homes, Works;
+	int32 Astray = 0, All = 0;
+	for (const TCHAR* Point : { TEXT("halo_ring_e"), TEXT("noodle_heights_hub") })
+	{
+		FCabTrafficModel Model(Street.Numbers, 3);
+		const TArray<FCabTrafficWatcher> Players = { Street.Player(Point) };
+		for (int32 i = 0; i < 30 * 40; ++i)
+		{
+			Model.Step(Net, Players, 1.0 / 30, Events);
+			if (i == 0)
+			{
+				for (const FCabTrafficVehicle& One : Model.Vehicles())
+				{
+					if (!TestTrue("Everybody lives somewhere and goes somewhere", One.Home != INDEX_NONE && One.Goal != INDEX_NONE)) { return false; }
+					const FString& Lives = Net.Points()[One.Home].Layer;
+					++Lines.FindOrAdd(Net.Lines()[One.Line].Layer);
+					if (One.Purpose != ECabTrip::Work && One.Purpose != ECabTrip::Leisure) { continue; }
+					++Homes.FindOrAdd(Lives);
+					Works.FindOrAdd(Lives) += One.Purpose == ECabTrip::Work;
+				}
+			}
+		}
+		for (const FCabTrafficVehicle& One : Model.Vehicles())
+		{
+			++All;
+			const FString& Layer = Net.Lines()[One.Line].Layer;
+			const auto* Mix = Street.Numbers.Mix.Find(Layer);
+			Astray += !Mix || !Mix->ContainsByPredicate([&](const TPair<int32, double>& Kind) { return Kind.Key == One.Kind; });
+		}
+	}
+	AddInfo(FString::Printf(TEXT("Vehicles: Halo %d, Middles %d. To work: Halo %d of %d, Middles %d of %d. %d of %d where they do not belong"), Lines.FindRef(TEXT("halo")), Lines.FindRef(TEXT("middles")),
+		Works.FindRef(TEXT("halo")), Homes.FindRef(TEXT("halo")), Works.FindRef(TEXT("middles")), Homes.FindRef(TEXT("middles")), Astray, All));
+	TestTrue("The Middles are much fuller than the Halo", Lines.FindRef(TEXT("middles")) > Lines.FindRef(TEXT("halo")) * 3);
+	TestTrue("They work more in the Middles", double(Works.FindRef(TEXT("middles"))) / FMath::Max(1, Homes.FindRef(TEXT("middles"))) > double(Works.FindRef(TEXT("halo"))) / FMath::Max(1, Homes.FindRef(TEXT("halo"))));
+	TestTrue("Hardly any where they do not belong", Astray * 20 < All);
+	return true;
+}
+
 // Traffic appears only beyond 800 m once the game has begun, and each player has some.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficFarTest, "CabChase.CabTraffic.Traffic.AppearsFarAwayFromEveryPlayer", Flags)
 bool FCabTrafficFarTest::RunTest(const FString&)

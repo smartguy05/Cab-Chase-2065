@@ -28,8 +28,9 @@ def header(path):
         return json.loads(f.read(struct.unpack('<I', data[12:16])[0]))
 
 
-def only(glb, nodes, name):
-    """A copy of a model file with only these of its nodes, each straight ahead, for parts that turn or change in the game."""
+def only(glb, nodes, name, at_origin=False):
+    """A copy of a model file with only these of its nodes, each straight ahead, for parts that turn or change in the game.
+    at_origin also takes away where a library shows them."""
     with open(glb, 'rb') as f:
         data = f.read()
     size = struct.unpack('<I', data[12:16])[0]
@@ -41,6 +42,8 @@ def only(glb, nodes, name):
         raise RuntimeError(f'{glb} has {[n["name"] for n in old]}, and not all of {nodes}')
     for node in kept:
         node.pop('rotation', None)
+        if at_origin:
+            node.pop('translation', None)
         node['children'] = [kept.index(old[c]) for c in node.get('children', []) if old[c] in kept]
         if not node['children']:
             del node['children']
@@ -209,9 +212,9 @@ def paintable(glb, name, instance):
     EDIT.set_material_instance_vector_parameter_value(instance, 'Paint', unreal.LinearColor(r, g, b, 1))
 
 
-def parent(name='M_Vehicle', bumps=None, wear=None, paint=False):
+def parent(name='M_Vehicle', bumps=None, wear=None, paint=False, age=None):
     """The material of everything. With bumps and wear, two pictures to begin with, it is the one for places with such maps.
-    With paint, it is the one for the parts of a cab that the garage can paint."""
+    With paint, it is the one for the parts of a cab that the garage can paint. age changes the paint and the light of parts of the city."""
     path = f'{ROOT}/{name}'
     if ASSETS.does_asset_exist(path):
         material = ASSETS.load_asset(path)  # Changed in place, because every vehicle that is already here uses it
@@ -238,6 +241,8 @@ def parent(name='M_Vehicle', bumps=None, wear=None, paint=False):
     EDIT.connect_material_expressions(picture, 'RGB', painted, 'B')
     if paint:
         painted = repaint(add, painted, worn)
+    if age:
+        painted = age(material, painted, 'paint')
     EDIT.connect_material_property(painted, '', unreal.MaterialProperty.MP_BASE_COLOR)
     for name, y, prop, value in (('Metal', 300, unreal.MaterialProperty.MP_METALLIC, 0.0), ('Rough', 400, unreal.MaterialProperty.MP_ROUGHNESS, 0.5),
                                  ('Specular', 800, unreal.MaterialProperty.MP_SPECULAR, 0.5)):
@@ -258,13 +263,15 @@ def parent(name='M_Vehicle', bumps=None, wear=None, paint=False):
     lit = add(unreal.MaterialExpressionMultiply, 600)
     EDIT.connect_material_expressions(glow, '', lit, 'A')
     EDIT.connect_material_expressions(power, '', lit, 'B')
+    if age:
+        lit = age(material, lit, 'light')
     EDIT.connect_material_property(lit, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     EDIT.recompile_material(material)
     ASSETS.save_loaded_asset(material)
     return material
 
 
-def colours(glb, folder, base):
+def colours(glb, folder, base, place='M_Place'):
     made = {}
     for one in header(glb).get('materials', []):
         name = one['name']
@@ -272,8 +279,8 @@ def colours(glb, folder, base):
         instance = TOOLS.create_asset('MI_' + re.sub(r'\W', '_', name), folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         wear, bumps = surface(glb, look, 'metallicRoughnessTexture'), surface(glb, one, 'normalTexture')
         if wear and bumps:
-            there = f'{ROOT}/M_Place'
-            EDIT.set_material_instance_parent(instance, ASSETS.load_asset(there) if ASSETS.does_asset_exist(there) else parent('M_Place', bumps, wear))
+            there = f'{ROOT}/{place}'
+            EDIT.set_material_instance_parent(instance, ASSETS.load_asset(there) if ASSETS.does_asset_exist(there) else parent(place, bumps, wear))
             EDIT.set_material_instance_texture_parameter_value(instance, 'Wear', wear)
             EDIT.set_material_instance_texture_parameter_value(instance, 'Bumps', bumps)
         else:
@@ -301,7 +308,7 @@ def colours(glb, folder, base):
     return made
 
 
-def bring(glb, folder, name, damaged, base, solid=False, nanite=True):
+def bring(glb, folder, name, damaged, base, solid=False, nanite=True, place='M_Place'):
     """One model file as one mesh called name. damaged keeps its damage shapes. solid lets cabs fly between its parts."""
     if ASSETS.does_directory_exist(folder):
         ASSETS.delete_directory(folder)
@@ -332,7 +339,7 @@ def bring(glb, folder, name, damaged, base, solid=False, nanite=True):
             ASSETS.delete_asset(path)
     if len(found) != 1:
         raise RuntimeError(f'{glb} gave {len(found)} meshes instead of 1')
-    looks = colours(glb, folder, base)
+    looks = colours(glb, folder, base, place)
     whole = found[0]
     ASSETS.rename_loaded_asset(whole, f'{folder}/{name}')
     whole = ASSETS.load_asset(f'{folder}/{name}')
@@ -435,8 +442,9 @@ def main():
     unreal.log('CabImport: all done')
 
 
-try:
-    main()
-except Exception as problem:
-    unreal.log_error(f'CabImport failed: {problem}')
-    raise
+if not os.environ.get('CAB_AS_LIBRARY'):  # import_city.py uses what is above
+    try:
+        main()
+    except Exception as problem:
+        unreal.log_error(f'CabImport failed: {problem}')
+        raise

@@ -51,6 +51,8 @@ bool FCabWantedNumbers::Read(const FCabContent& Content, FCabWantedNumbers& Out,
 	T.SteamLeast = G(TEXT("escape.steam_vent.min_health"));
 	T.CaughtS = G(TEXT("escape.caught_s"));
 	T.SmogM = G(TEXT("senses.limits_m.smog"));
+	T.SmogUnlitM = G(TEXT("senses.limits_m.smog_headlights_off"));
+	T.UnlitRange = G(TEXT("senses.range_changes.headlights_off_in_dark_eyes"));
 	if (!Missing.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
@@ -212,7 +214,8 @@ FCabSuspect UCabWanted::Suspect() const
 	Out.Hunt = Hunted->Hunt();
 	Out.bChecked = Hunted->IsAskedToStop();
 	const UCabCity* City = UCabCity::Of(this);
-	if (City && City->Network().LayerAt(State.Place.Z) == TEXT("sump")) { Out.LimitM = Numbers.SmogM; }
+	if (City && City->Network().LayerAt(State.Place.Z) == TEXT("sump")) { Out.LimitM = Pawn->HasLightsOn() ? Numbers.SmogM : Numbers.SmogUnlitM; }
+	if (Pawn->IsInTheDark() && !Pawn->HasLightsOn()) { Out.EyesLess = Numbers.UnlitRange; }
 	if (Out.Hunt == ECabHunt::Search && Law())
 	{
 		// Where drones look: near where the cab was last seen, not where it is, and first the kinds it has used before

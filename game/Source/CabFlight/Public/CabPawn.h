@@ -10,6 +10,7 @@
 class UBoxComponent;
 class UCabBlast;
 class UCameraComponent;
+class USpotLightComponent;
 class UStaticMeshComponent;
 class USkeletalMeshComponent;
 class UMaterialInstanceDynamic;
@@ -130,6 +131,10 @@ public:
 	TOptional<FCabSpeedSign> SpeedSign;
 	bool FliesByPointing() const { return bPointing; }
 	bool IsDark() const { return bDark; }
+	// systems-reference.md, Headlights. Going dark turns them off too, and they come back as they were.
+	bool HasLightsOn() const { return bLights && !bDark; }
+	// The Shade and the Sump, at any time of day
+	bool IsInTheDark() const;
 	// Seconds since something last hurt it, for the damage outline.
 	double SinceHurt() const { return SinceHurtS; }
 	// False if this cab's model was not found, and Unreal's cube stands in.
@@ -170,6 +175,8 @@ private:
 	TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY()
 	TObjectPtr<UCabBlast> Blast;
+	UPROPERTY()
+	TObjectPtr<USpotLightComponent> Lamps;
 
 	// Everything on the cab that glows, to brighten or go dark
 	struct FGlow { TWeakObjectPtr<UMaterialInstanceDynamic> Paint; FName Slot; float Power = 1; };
@@ -187,6 +194,10 @@ private:
 	double ShowAbove = 0;
 	bool bBraking = false;
 	bool bDark = false;
+	bool bLights = true;
+	double DarkBelowM = 0;
+	double SumpTopM = 0;
+	double LampsM = 0, LampsSmogM = 0;
 	bool bHonks = false;
 	FCabHeldHorn Horn;
 	double ShownHealth = -1;

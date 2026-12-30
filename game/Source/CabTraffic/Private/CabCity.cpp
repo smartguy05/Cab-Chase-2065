@@ -32,7 +32,7 @@ bool UCabCity::Open(FString& OutProblem)
 	if (!Moving->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There is no traffic: %s"), *Problem); }
 	if (!Ships->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no giants: %s"), *Problem); }
 	Markers->Build(Routes);
-	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d lane lights"), Routes.Lines().Num(), Ships->Count(), Markers->Count());
+	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d lane lights, %d lights far away"), Routes.Lines().Num(), Ships->Count(), Markers->Count(), Markers->InStreams());
 	return true;
 }
 
