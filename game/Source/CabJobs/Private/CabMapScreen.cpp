@@ -3,12 +3,14 @@
 
 #include "CabCity.h"
 #include "CabContent.h"
+#include "CabDamageModel.h"
 #include "CabGuide.h"
 #include "CabInputGame.h"
 #include "CabJobs.h"
 #include "CabNavigator.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
+#include "CabWanted.h"
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Styling/CoreStyle.h"
@@ -405,6 +407,16 @@ void UCabJobs::MapChose(FCabMapMenu& Menu)
 	{
 	case EKind::Back: Leave(); return;
 	case EKind::Garage: GoTo(TEXT("last_call")); Leave(); return;
+	case EKind::Tow:
+		if (!CanTow())
+		{
+			if (const TSharedPtr<SCabMapScreen> Screen = StaticCastSharedPtr<SCabMapScreen>(MapShown.Pin())) { Screen->Said(Word(TEXT("tow.not_now"))); }
+			return;
+		}
+		MapShown.Reset();
+		Me->CloseOwn();
+		AskToTow();
+		return;
 	case EKind::Jobs:
 		MapShown.Reset();
 		Me->CloseOwn();
@@ -438,6 +450,36 @@ void UCabJobs::MapChose(FCabMapMenu& Menu)
 		Leave();
 		return;
 	}
+}
+
+// Not out of a job or away from the police, or it would be the easy way out of both
+bool UCabJobs::CanTow() const
+{
+	return bReady && !Now && Cab() && Cab()->Flight() && !(Cab()->Damage() && Cab()->Damage()->IsWrecked()) && !(Wanted() && Wanted()->Heat() && Wanted()->Heat()->Hunt() != ECabHunt::None);
+}
+
+void UCabJobs::AskToTow()
+{
+	FCabListPage Page;
+	Page.Title = Word(TEXT("tow.go"));
+	Page.Text = Word(TEXT("tow.ask"));
+	Page.Rows = { Word(TEXT("tow.go")), Word(TEXT("pause.resume")) };
+	Player()->OpenList(Page, [this](int32 Row)
+	{
+		Close();
+		if (Row == 0) { Tow(); }
+	});
+}
+
+bool UCabJobs::Tow()
+{
+	if (!CanTow() || !OnTow.IsBound()) { return false; }
+	OnTow.Broadcast(Cab());
+	Owns().Stops.Reset(); // They led somewhere from where the cab was
+	Follow();
+	Tell(Word(TEXT("tow.done")));
+	UE_LOG(LogCabJobs, Log, TEXT("Towed home"));
+	return true;
 }
 
 void UCabJobs::GoTo(const FString& PlaceId)

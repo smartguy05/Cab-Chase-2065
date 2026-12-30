@@ -1,6 +1,7 @@
 #include "CabGameMode.h"
 
 #include "CabCity.h"
+#include "CabContent.h"
 #include "CabGreyDistrict.h"
 #include "CabInputGame.h"
 #include "CabJobs.h"
@@ -102,7 +103,19 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 				UCabWanted::Of(Caught)->Forget();
 			});
 		}
-		if (!UCabJobs::Of(Cab)) { NewObject<UCabJobs>(Cab, TEXT("Jobs"))->RegisterComponent(); }
+		if (!UCabJobs::Of(Cab))
+		{
+			UCabJobs* Jobs = NewObject<UCabJobs>(Cab, TEXT("Jobs"));
+			Jobs->RegisterComponent();
+			Jobs->OnTow.AddWeakLambda(this, [Index](ACabPawn* Towed)
+			{
+				const FCabItem* Garage = FCabContent::Current()->Find(TEXT("map/places/places"), TEXT("last_call"));
+				if (!Garage) { return; }
+				constexpr double ApartM = 6; // Two players may be towed there at once
+				const FVector Place(Garage->Number(TEXT("x")).Get(0) + Index * ApartM, Garage->Number(TEXT("y")).Get(0), Garage->Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
+				Towed->PutAt(Place, FCabGreyDistrict::Current()->StartHeading);
+			});
+		}
 		// The cab is back where it was. UCabJobs sends the bill
 		Cab->OnWreckOver.AddWeakLambda(this, [Index](ACabPawn* Wreck)
 		{

@@ -582,6 +582,7 @@ void UCabJobs::OpenBoard()
 	}
 	Page.Rows.Add(Word(TEXT("map.title")));
 	Page.Rows.Add(Word(TEXT("garage.go")));
+	Page.Rows.Add(Word(TEXT("tow.go")));
 	Page.Rows.Add(Word(TEXT("pause.resume")));
 	Me->OpenList(Page, [this, Listed](int32 Row)
 	{
@@ -595,6 +596,12 @@ void UCabJobs::OpenBoard()
 		{
 			GoTo(TEXT("last_call"));
 			Close();
+		}
+		else if (Row == Listed.Num() + 2)
+		{
+			Player()->CloseList();
+			if (CanTow()) { AskToTow(); }
+			else { Tell(Word(TEXT("tow.not_now"))); }
 		}
 		else { Close(); }
 	});

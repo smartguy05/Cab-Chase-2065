@@ -56,6 +56,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** the five spiral ramp models in `tools/middles/routes/` no longer fit the map. Make a frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers) instead: one piece to stack, a foot and a top, violet for up and red for down.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
+- [ ] A job offer that comes in at the garage shows the words of the garage on its card, because both use the same button
 - [ ] **All district building:** give most buildings those garages, drop-offs and transit access, at several heights.
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
 - [x] **Street cameras:** 14 of the 27 were turned or moved a little, so that 23 now watch a road. The other four belong where they are: North gate, Trader parking, The Golden Door and the roof of the Needle.

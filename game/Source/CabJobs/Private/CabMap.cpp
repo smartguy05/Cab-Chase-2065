@@ -191,7 +191,8 @@ void FCabMapMenu::Down(FKey Key, bool bRepeat)
 	else if (Key == EKeys::Enter || Key == EKeys::Gamepad_FaceButton_Bottom) { Click(false); }
 	else if (Key == EKeys::SpaceBar || Key == EKeys::Gamepad_FaceButton_Left) { Click(true); }
 	else if (Key == EKeys::G || Key == EKeys::Gamepad_FaceButton_Top) { Waiting = FCabMapChoice{ EKind::Garage }; }
-	else if (Key == EKeys::J || Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Gamepad_RightShoulder) { Waiting = FCabMapChoice{ EKind::Jobs }; }
+	else if (Key == EKeys::J || Key == EKeys::Gamepad_LeftShoulder) { Waiting = FCabMapChoice{ EKind::Jobs }; }
+	else if (Key == EKeys::T || Key == EKeys::Gamepad_RightShoulder) { Waiting = FCabMapChoice{ EKind::Tow }; }
 	else if (Key == EKeys::C || Key == EKeys::Gamepad_Special_Right) { Waiting = FCabMapChoice{ EKind::Clear }; }
 }
 

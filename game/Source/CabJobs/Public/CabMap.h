@@ -78,7 +78,7 @@ struct FCabMapLayer
 
 struct FCabMapChoice
 {
-	enum class EKind : uint8 { Go, Add, Garage, Jobs, Clear, Back };
+	enum class EKind : uint8 { Go, Add, Garage, Tow, Jobs, Clear, Back };
 	EKind Kind = EKind::Back;
 	FCabMapPlace Place; // For Go and Add
 };

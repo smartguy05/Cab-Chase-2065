@@ -50,6 +50,11 @@ public:
 
 	void OpenOffer();
 	void OpenMap();
+	// Ozzie fetches the cab, wherever it is. False during a job or a chase.
+	bool Tow();
+	bool CanTow() const;
+	void AskToTow();
+	TMulticastDelegate<void(ACabPawn*)> OnTow; // Puts the cab at the garage
 	// Sends the GPS to a place of content/map/places.json, and nowhere else first.
 	void GoTo(const FString& PlaceId);
 	const FCabProgress& Progress() const { return Owns(); }

@@ -431,8 +431,8 @@ map.kind.marker,City map,label,Your marker,,1
 map.is_stop,City map,label,Stop {number} on your way,,1
 map.full,City map,label,No more than {count} stops,,1
 map.found,City map,label,"{done} hideouts, {count} shortcuts found",,1
-map.keys_gamepad,City map,text,"A: go there. X: add or remove a stop. Y: go to the garage. Menu: clear the stops. LB: jobs. Left and right: next place. Up and down: layer",One line for each sentence,1
-map.keys_keyboard,City map,text,"Click: go there. Right click: add or remove a stop. G: go to the garage. C: clear the stops. J: jobs. Tab: next place. Wheel: zoom",One line for each sentence,1
+map.keys_gamepad,City map,text,"A: go there. X: add or remove a stop. Y: garage. Menu: clear the stops. LB: jobs. RB: tow home. Left and right: next place. Up and down: layer",One line for each sentence,1
+map.keys_keyboard,City map,text,"Click: go there. Right click: add or remove a stop. G: garage. C: clear the stops. J: jobs. T: tow home. Tab: next place. Wheel: zoom",One line for each sentence,1
 map.layer_shut,City map,label,Shut for now,"The Halo, between missions 16 and 17",3
 garage.title,Garage,label,Last Call Cabs,,1
 garage.cabs,Garage,button,Cabs,,1
@@ -526,6 +526,10 @@ finish.rust,Garage,label,Rust,,1
 finish.colour_shift,Garage,label,Colour shift,,1
 finish.pearlescent,Garage,label,Pearlescent,,1
 garage.go,Jobs,button,Guide me to the garage,Under the jobs. Sets the GPS,1
+tow.go,Jobs,button,Tow home,Back to the garage at once. Under the jobs and on the city map,1
+tow.ask,Jobs,text,Ozzie comes with the truck and tows the cab back to the garage. No charge.,,1
+tow.done,Jobs,label,Ozzie towed you home,,1
+tow.not_now,Jobs,label,No tow during a job or a chase,,1
 faction.velvet_table,Garage,label,the Velvet Table,Inside garage.need_reputation,1
 faction.brass_choir,Garage,label,the Brass Choir,Inside garage.need_reputation,1
 faction.understory,Garage,label,the Understory,Inside garage.need_reputation,1

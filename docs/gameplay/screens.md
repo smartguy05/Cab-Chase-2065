@@ -73,6 +73,10 @@ The developer asked for it on 30 December 2026: a way to find the garage, set wa
 - **Go there** makes a place the only destination and closes the map. If no place is under the pointer, it sets a marker on the nearest road within 150 m.
 - **Add a stop** puts up to 8 places in a row, and does so again to take one out. The GPS leads to them in order, and drops each within 20 m.
 - **Your stops come before the job.** After the last one the GPS leads to the job again. Taking a new job clears them.
+- **Tow home:** T or RB, or the job board. Ozzie tows the cab to the garage at once, because the city is large. The developer asked for it on 30 December 2026.
+  - It is free, and asks once first.
+  - Not during a job or a chase, or it would be the easy way out of both.
+  - It clears your stops, and the cab stays as damaged as it was.
 - **Stops and discoveries are saved.**
 - Up and down on the D-pad change the layer, left and right go through the places. The mouse drags and zooms.
 
