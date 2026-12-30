@@ -10,5 +10,6 @@ public class CabGrey : ModuleRules
 
 		// Made by tools/grey_district. Readable beside the game, like the data files
 		RuntimeDependencies.Add("$(ProjectDir)/Grey/noodle_heights.json", StagedFileType.NonUFS);
+		RuntimeDependencies.Add("$(ProjectDir)/Grey/city.json", StagedFileType.NonUFS);
 	}
 }

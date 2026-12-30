@@ -169,7 +169,8 @@ FString UCabJobs::Goal() const
 	const FCabJobStep& Step = *Now->Step();
 	if (Now->IsWaitingForPolice()) { return Word(TEXT("goal.job.escape")); }
 	const FCabJobPlace* To = Now->Target();
-	FString Id = TEXT("goal.job.") + Step.Id.ToString();
+	// A built game does not keep the capitals of a name as they were written, and words are looked up letter for letter
+	FString Id = TEXT("goal.job.") + Step.Id.ToString().ToLower();
 	if (Step.Id == "drive" && !Job.Cargo.IsEmpty()) { Id = TEXT("goal.job.drive_cargo"); }
 	if (Step.Id == "to_pickup" && !Job.Cargo.IsEmpty()) { Id = TEXT("goal.job.to_cargo"); }
 	return Word(Id, { { TEXT("name"), FareName(Job.Fare) }, { TEXT("place"), To ? To->Name : FString() }, { TEXT("done"), FString::FromInt(Now->StopsDone()) },
@@ -507,8 +508,8 @@ void UCabJobs::ShowResults()
 	FString Log;
 	for (const FCabPayLine& One : Lines)
 	{
-		Page.Facts.Add({ Word(TEXT("results.") + One.Words.ToString()), FText::AsNumber(One.Marks).ToString() });
-		Log += FString::Printf(TEXT(" %s %d"), *One.Words.ToString(), One.Marks);
+		Page.Facts.Add({ Word(TEXT("results.") + One.Words.ToString().ToLower()), FText::AsNumber(One.Marks).ToString() });
+		Log += FString::Printf(TEXT(" %s %d"), *One.Words.ToString().ToLower(), One.Marks);
 	}
 	Page.Facts.Add({ Word(TEXT("results.total")), MarksOf(Total) });
 	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Purse) });
@@ -525,13 +526,13 @@ void UCabJobs::ShowResults()
 void UCabJobs::ShowFailed(FName Why, const FString& Cost)
 {
 	const FCabJob Job = Now->Job();
-	UE_LOG(LogCabJobs, Log, TEXT("Failed %s: %s"), *Job.Id, *Why.ToString());
+	UE_LOG(LogCabJobs, Log, TEXT("Failed %s: %s"), *Job.Id, *Why.ToString().ToLower());
 	EndRide();
 	Queue.Reset();
 	OnEvent.Broadcast(this, "failed");
 	FCabListPage Page;
-	Page.Title = Word(TEXT("failed.") + Why.ToString());
-	Page.Text = Word(TEXT("failed.") + Why.ToString() + TEXT(".tick"));
+	Page.Title = Word(TEXT("failed.") + Why.ToString().ToLower());
+	Page.Text = Word(TEXT("failed.") + Why.ToString().ToLower() + TEXT(".tick"));
 	if (!Cost.IsEmpty()) { Page.Facts.Add({ Job.Title, Cost }); }
 	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Purse) });
 	Page.Rows = { Word(TEXT("failed.restart")), Word(TEXT("failed.leave")) };

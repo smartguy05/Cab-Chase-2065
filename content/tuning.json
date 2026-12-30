@@ -877,7 +877,7 @@
   "20": "niner"
  },
  "jobs": {
-  "hover_m": 6,
+  "hover_m": 10,
   "below_kmh": 10,
   "hold_s": 1,
   "board_offers": 6,

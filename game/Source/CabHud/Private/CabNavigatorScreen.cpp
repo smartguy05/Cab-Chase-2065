@@ -6,6 +6,8 @@
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
 #include "CabUnits.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/PlayerController.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -21,6 +23,7 @@ namespace
 	constexpr double MapGap = 8;
 	constexpr double MapM = 400;        // screens.md: lanes within 400 m
 	constexpr double SameHeightM = 12;  // More than this above or below is drawn as such
+	constexpr double LevelM = 4;        // The goal is higher or lower than this
 	constexpr double StripFloors = 60;  // Above and below the cab
 
 	const FLinearColor Back(0.01f, 0.015f, 0.025f, 0.72f), LaneColour(0.55f, 0.65f, 0.75f, 0.75f), RouteColour(0.95f, 0.2f, 1.f, 1.f);
@@ -173,6 +176,70 @@ namespace
 		TWeakObjectPtr<const UCabNavigator> For;
 	};
 
+	// Where the GPS leads, seen through buildings: a diamond with the distance, and an arrow while it is higher or lower.
+	// At the edge of the screen while it is out of view
+	class SCabGoalMark : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SCabGoalMark) {}
+		SLATE_END_ARGS()
+
+		void Construct(const FArguments&, const UCabNavigator* InFor)
+		{
+			For = InFor;
+			SetCanTick(false);
+			ForceVolatile(true);
+		}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const UCabNavigator* Me = For.Get();
+			const ACabPawn* Cab = Me ? Me->Cab() : nullptr;
+			const FCabGuide* Guide = Me ? Me->Guide() : nullptr;
+			const APlayerController* Player = Cab ? Cast<APlayerController>(Cab->GetController()) : nullptr;
+			const ULocalPlayer* Local = Player ? Player->GetLocalPlayer() : nullptr;
+			if (!Local || !Cab->Flight() || !Guide || !Guide->HasTarget() || Me->IsOff()) { return Layer; }
+			const FVector Place = CabUnits::ToUnreal(Guide->TargetPlace());
+			const FVector2D Size = Geometry.GetLocalSize(), Middle = Size / 2;
+			FVector Eye;
+			FRotator Facing;
+			Player->GetPlayerViewPoint(Eye, Facing);
+			const FVector To = Facing.UnrotateVector(Place - Eye);
+			int32 Wide = 0, High = 0;
+			Player->GetViewportSize(Wide, High);
+			FVector2D Pixel, At;
+			if (To.X > 0 && Wide > 0 && High > 0 && Player->ProjectWorldLocationToScreen(Place, Pixel, true)) { At = Pixel / FVector2D(Wide * Local->Size.X, High * Local->Size.Y) * Size; }
+			else { At = FVector2D(To.Y < 0 ? 0 : Size.X, Middle.Y); }
+			At = FVector2D(FMath::Clamp(At.X, 60.0, Size.X - 60), FMath::Clamp(At.Y, Size.Y * 0.32, Size.Y * 0.72));
+			const FLinearColor Dark(0, 0, 0, 0.7f);
+			auto Both = [&](const TArray<FVector2D>& Points)
+			{
+				Line(Out, Layer, Geometry, Points, Dark, 8.f);
+				Line(Out, Layer + 1, Geometry, Points, RouteColour, 4.f);
+			};
+			Both({ At + FVector2D(0, -14), At + FVector2D(14, 0), At + FVector2D(0, 14), At + FVector2D(-14, 0), At + FVector2D(0, -14) });
+			const double Up = Guide->TargetPlace().Z - Cab->Flight()->State.Place.Z;
+			if (FMath::Abs(Up) > LevelM)
+			{
+				const double Way = Up > 0 ? -1 : 1;
+				Both({ At + FVector2D(-12, Way * 24), At + FVector2D(0, Way * 38), At + FVector2D(12, Way * 24) });
+			}
+			const TSharedRef<const FCabContent> Content = FCabContent::Current();
+			const FString Far = Content->Fill(Content->Text(TEXT("flight.gps_far")).Get(FString()), { { TEXT("metres"), FString::FromInt(FMath::RoundToInt(FVector::Dist(Guide->TargetPlace(), Cab->Flight()->State.Place))) } });
+			// Beside it, on the side with more room
+			const FVector2D Beside = At + FVector2D(At.X > Size.X - 160 ? -90 : 24, -12);
+			for (const bool bShadow : { true, false })
+			{
+				FSlateDrawElement::MakeText(Out, Layer + (bShadow ? 0 : 1), Geometry.ToPaintGeometry(FVector2D(120, 30), FSlateLayoutTransform(Beside + (bShadow ? FVector2D(2, 2) : FVector2D::ZeroVector))), Far,
+					FCoreStyle::GetDefaultFontStyle("Bold", 18), ESlateDrawEffect::None, bShadow ? Dark : FLinearColor::White);
+			}
+			return Layer + 1;
+		}
+
+	private:
+		TWeakObjectPtr<const UCabNavigator> For;
+	};
+
 	// A bracket at the edge of the screen, on the side of the danger, with a point towards it. It has a shape as well as a colour
 	class SCabWarningMark : public SLeafWidget
 	{
@@ -222,6 +289,7 @@ TSharedRef<SWidget> CabNavigatorScreen::Make(const UCabNavigator* For)
 		});
 	};
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
+		+ SOverlay::Slot()[SNew(SCabGoalMark, For)]
 		+ SOverlay::Slot()[SNew(SCabWarningMark, For)]
 		// Above the cab, never over it, and on a dark plate so that it can be read against the sky
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 70.f, 0.f, 0.f)

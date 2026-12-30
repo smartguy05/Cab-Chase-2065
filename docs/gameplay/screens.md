@@ -22,6 +22,7 @@ Layout and behaviour for every screen. Final art comes later.
 | Part | Shows | When |
 |---|---|---|
 | **Mini-map** | Lanes within 400 m, route, police you know about, hiding places you have found | Always |
+| **Goal mark** | A diamond where the GPS leads, seen through buildings, with the distance and an arrow up or down. At the edge of the screen while it is out of view | With a destination |
 | **Height strip** | Your floor, target floor, layer borders | Always |
 | **Heat ring** | Six segments. Flashes red and blue in a pursuit. Becomes a countdown during a search | When above 0, or on a job |
 | **Wanted poster** | Passenger portrait, from blurred to clear | On a criminal job |

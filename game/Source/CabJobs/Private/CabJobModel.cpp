@@ -309,13 +309,13 @@ void FCabRide::Begin(int32 Index, TArray<FString>& Events)
 		bDone = true;
 		return;
 	}
-	Events.Add(Mine.Steps[At].Id.ToString() + TEXT(",start"));
+	Events.Add(Mine.Steps[At].Id.ToString().ToLower() + TEXT(",start"));
 }
 
 void FCabRide::Finish(TArray<FString>& Events)
 {
 	const FCabJobStep Was = Mine.Steps[At];
-	Events.Add(Was.Id.ToString() + TEXT(",end"));
+	Events.Add(Was.Id.ToString().ToLower() + TEXT(",end"));
 	if (Was.bSetsHeat && Mine.Heat > 0) { Events.Add(TEXT("heat")); }
 	Begin(At + 1, Events);
 }
@@ -343,7 +343,7 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 	if (IsOver()) { return; }
 	if (At < 0) { Begin(0, Events); }
 	StepS += Seconds;
-	const FString Now = Mine.Steps[At].Id.ToString();
+	const FString Now = Mine.Steps[At].Id.ToString().ToLower();
 
 	if (bAboard)
 	{
@@ -391,7 +391,7 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 	bWasHunted = Seen.bHunted;
 	if (!Why.IsNone())
 	{
-		Events.Add(TEXT("fail,") + Why.ToString());
+		Events.Add(TEXT("fail,") + Why.ToString().ToLower());
 		return;
 	}
 

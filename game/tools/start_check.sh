@@ -19,4 +19,9 @@ if ! grep -q 'LogLoad: Took .* seconds to LoadMap' "$log"; then
 	echo "The game started but did not open its first map." >&2
 	exit 1
 fi
+# Our own errors, such as a file that was not packaged
+if grep -aE 'LogCab[A-Za-z]*: Error|LogTemp: Error: LogCab' "$log" >&2; then
+	echo "The game started, but something of ours is missing or broken." >&2
+	exit 1
+fi
 echo "The packaged game started, opened its first map and closed."
