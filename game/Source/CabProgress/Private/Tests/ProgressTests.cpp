@@ -186,6 +186,18 @@ bool FCabDeedsTest::RunTest(const FString&)
 	TestTrue("All the way", Has(TEXT("long_way_down")));
 	for (const FCabItem* One : Content->All(TEXT("map/districts/districts"))) { TestFalse("Not all", Has(TEXT("local"))); Now.District = One->Id; Run(0.1); }
 	TestTrue("All 13", Has(TEXT("local")) && Me.Districts.Num() == 13);
+
+	int32 Murals = 0;
+	for (const FCabItem* One : Content->All(TEXT("map/places/places")))
+	{
+		if (One->Text(TEXT("set")) != TEXT("murals")) { continue; }
+		TestFalse("Not all murals", Has(TEXT("wet_paint")));
+		TestTrue("New", Deeds.Find(One->Id, Me, Earned));
+		TestFalse("Only once", Deeds.Find(One->Id, Me, Earned));
+		++Murals;
+	}
+	TestTrue("All nine", Has(TEXT("wet_paint")) && Murals == 9 && Deeds.FoundIn(TEXT("murals"), Me) == 9);
+	TestFalse("Not a hidden thing", Deeds.Find(TEXT("nana_office"), Me, Earned));
 	for (const FString& One : Earned) { TestNotNull(*One, Content->Find(TEXT("achievements"), One)); }
 	return true;
 }
@@ -248,6 +260,7 @@ bool FCabSaveTest::RunTest(const FString&)
 	Me.Carried = { TEXT("benny") };
 	Me.Shortcuts = { TEXT("MID_NH_A01") };
 	Me.HidesFound = { TEXT("hiding_middles_01") };
+	Me.HiddenFound = { TEXT("hidden_sump_20") };
 	Me.Stops = { { TEXT("last_call"), TEXT("The garage"), FVector(-650, -550, 1592) } };
 	Me.JobsDone = 7;
 	Me.PlayedS = 5400;

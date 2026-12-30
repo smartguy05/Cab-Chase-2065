@@ -139,11 +139,18 @@ def looks():
     normal = node(wall, unreal.MaterialExpressionVertexNormalWS, -1000, 700)
     up = node(wall, unreal.MaterialExpressionComponentMask, -800, 700, r=False, g=False, b=True, a=False)
     EDIT.connect_material_expressions(normal, '', up, '')
-    tags = ASSETS.load_asset(f'{ROOT}/Pictures/T_graffiti') if ASSETS.does_asset_exist(f'{ROOT}/Pictures/T_graffiti') else None
-    sheet = node(wall, unreal.MaterialExpressionTextureObjectParameter, -1000, 900, parameter_name='Tags', texture=tags or white)
-    has = node(wall, unreal.MaterialExpressionScalarParameter, -1000, 1000, parameter_name='HasTags', default_value=1.0 if tags else 0.0)
+    tags = picture('graffiti.png', 'T_graffiti', 1024)
+    sheet = node(wall, unreal.MaterialExpressionTextureObjectParameter, -1000, 900, parameter_name='Tags', texture=tags)
+    has = node(wall, unreal.MaterialExpressionScalarParameter, -1000, 1000, parameter_name='HasTags', default_value=1.0)
     finish(wall, code(wall, city_look.WALL, dict(L=(whole, ''), Size=(two, ''), Seed=(custom(wall, 2, 0.5, 800), ''), Kind=(custom(wall, 3, 0, 850), ''), W=(at, ''), Up=(up, ''),
                                                  Px=(px, ''), T=(node(wall, unreal.MaterialExpressionTime, -1000, 1100), ''), Tags=(sheet, ''), HasTags=(has, '')), MORE))
+    mural = fresh('M_Mural')
+    mural.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+    made = code(mural, city_look.MURAL, dict(UV=(node(mural, unreal.MaterialExpressionTextureCoordinate, -1000, 0), ''), Which=(custom(mural, 0, 0, 300), ''),
+                                             Sheet=(node(mural, unreal.MaterialExpressionTextureObjectParameter, -1000, 500, parameter_name='Sheet', texture=picture('murals.png', 'T_murals', 2048)), '')), MORE + (('Mask', 1),))
+    if not EDIT.connect_material_property(made, 'Mask', unreal.MaterialProperty.MP_OPACITY_MASK):
+        raise RuntimeError('M_Mural has no edge')
+    finish(mural, made)
     ground = fresh('M_Ground')
     finish(ground, code(ground, city_look.GROUND, dict(W=(metres(ground), ''), Px=(pixel(ground), '')), MORE))
     stream = fresh('M_Stream')
@@ -222,8 +229,6 @@ def main():
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
-        if os.path.exists(os.path.join(LOOK, 'graffiti.png')):
-            picture('graffiti.png', 'T_graffiti', 4096)
         looks()
     if not asked or 'boards' in asked:
         boards()

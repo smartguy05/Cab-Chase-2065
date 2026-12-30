@@ -58,7 +58,7 @@ Funny, grubby and fast. The criminals are colourful and the police are competent
 | One seamless city: 5 layers, 13 districts | Player-fired weapons |
 | 7 cabs, 5 upgrade tracks, 19 accessories | Real-money purchases |
 | 12 fares with quirks, plus 2 special story passengers | A randomly generated city |
-| Free flight, 100 hidden things, 30 achievements | Consoles and phones |
+| Free flight, 109 hidden things, 31 achievements | Consoles and phones |
 | GPS navigation, 10 radio stations, full voice acting | |
 | Steam features: achievements, cloud saves, controller support | |
 

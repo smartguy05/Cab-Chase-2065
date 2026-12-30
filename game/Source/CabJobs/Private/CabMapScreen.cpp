@@ -526,6 +526,7 @@ void UCabJobs::Explore(double Seconds)
 	{
 		if (One->Text(TEXT("kind")) == TEXT("hiding") && FVector::Dist(PlaceOf(*One), Here) <= MapNumbers.HidingWithinM) { Find(Owns().HidesFound, One->Id, TEXT("flight.found_hiding"), One->Text(TEXT("name"))); }
 	}
+	LookForHidden(Here);
 	const int32 Line = Ways.Step(Network, Here, MapNumbers);
 	if (Line != INDEX_NONE) { Find(Owns().Shortcuts, Network.Lines()[Line].Id, TEXT("flight.found_shortcut"), Network.Lines()[Line].Name); }
 }

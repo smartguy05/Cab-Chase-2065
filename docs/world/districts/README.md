@@ -41,7 +41,7 @@ The checker enforces these:
 - nothing further than 300 metres from a route, unless it is high above the lanes
 - in the Sump, every named route in reach of a landmark's [glow or sound](sump.md#finding-your-way-in-the-smog), and no cameras
 - in the Halo, every route over a [private garden](halo.md#private-gardens) marked, no lane or stop inside one, no other route near one unless it runs underneath, and no cameras
-- all 100 hidden things placed, with the right number in every set
+- all 109 hidden things placed, with the right number in every set
 
 And these are for whoever builds them:
 

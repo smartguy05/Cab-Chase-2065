@@ -116,7 +116,7 @@ Built as a first version on 30 December 2026, for the whole city. It dresses the
 
 - **The Sump is a foundation, no longer a place.** The developer decided this on 30 December 2026. Everything above stands on it, nobody repairs it, and it shows: broken walls, rust, litter in heaps along the walls, and wrecks.
 - **Lights and billboards there work only partly.** Most are dead, some flicker, a few still work.
-- **Graffiti** covers the lower walls of the Sump, and thins out through the Shade. There is none higher up.
+- **Graffiti** covers the lower walls of the Sump, and thins out through the Shade. There is none higher up. Nine large [murals](../gameplay/exploration-and-progress.md#murals-by-brolly) by one artist are a set to find.
 - **The same place always looks the same,** because its position decides everything about it.
 
 ## Ways between layers
@@ -200,7 +200,7 @@ You can tell how far down you are by how much is being sold to you.
   - **The open day says what Roe wrote to Hask** before Line 9. It must look like any other advert, with no marker or remark, even after the letter is found.
 - **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
 - **Words are kept separate from the pictures,** so they stay sharp and can be translated.
-- **Along the [lanes straight up and down](city-map.md#official-ways-between-layers)** there should be adverts, or something like them, to look at on the ride. The developer asked for it on 30 December 2026. They hang outside the open square round each shaft and face it. How many, and what kind, follows the table above. Not built yet.
+- **Along the [lanes straight up and down](city-map.md#official-ways-between-layers)** there should be adverts, or something like them, to look at on the ride. The developer asked for it on 30 December 2026. They hover at the corners of the open square round each shaft and face it. How many follows the table above: `lift_every_m` in `city_look.layers` is the distance between two at the same corner, and there are none in the Halo.
 - **Built so far:** all fifteen businesses and the easter eggs that need no mission, as still pictures, hung through the whole city by the table above. They do not move yet, and none follows the story.
 - Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
 

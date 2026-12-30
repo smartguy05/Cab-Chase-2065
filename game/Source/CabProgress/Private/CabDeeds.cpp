@@ -23,6 +23,11 @@ bool FCabDeeds::Read(const FCabContent& Content, FCabDeeds& Out, FString& OutPro
 	T.CooledToId = G(TEXT("cooled_below_id"));
 	T.StandsBelowKmh = G(TEXT("stands_below_kmh"));
 	for (const FCabItem* One : Content.All(TEXT("map/places/places"))) { if (One->Text(TEXT("kind")) == TEXT("hiding")) { T.Hides.Add(One->Text(TEXT("hiding"))); } }
+	const TSharedPtr<FJsonValue> Sets = Content.Value(TEXT("tuning"), TEXT("achievements.sets"));
+	const TSharedPtr<FJsonObject>* Each = nullptr;
+	if (Sets && Sets->TryGetObject(Each)) { for (const auto& One : (*Each)->Values) { T.EarnedBySet.Add(FString(One.Key), One.Value->AsString()); } }
+	else { Missing.Add(TEXT("achievements.sets")); }
+	for (const FCabItem* One : Content.All(TEXT("map/places/places"))) { if (One->Text(TEXT("kind")) == TEXT("hidden")) { T.SetOfThing.Add(One->Id, One->Text(TEXT("set"))); } }
 	for (const FCabItem* One : Content.All(TEXT("map/districts/districts"))) { T.AllDistricts.Add(One->Id); }
 	if (!Missing.IsEmpty())
 	{
@@ -38,6 +43,30 @@ void FCabDeeds::Earn(const TCHAR* Id, FCabProgress& Me, TArray<FString>& Earned)
 	if (Me.Achievements.Contains(Id)) { return; }
 	Me.Achievements.Add(Id);
 	Earned.Add(Id);
+}
+
+int32 FCabDeeds::InSet(const FString& Set) const
+{
+	int32 Count = 0;
+	for (const TPair<FString, FString>& One : SetOfThing) { Count += One.Value == Set; }
+	return Count;
+}
+
+int32 FCabDeeds::FoundIn(const FString& Set, const FCabProgress& Me) const
+{
+	int32 Count = 0;
+	for (const FString& One : Me.HiddenFound) { Count += SetOf(One) == Set; }
+	return Count;
+}
+
+bool FCabDeeds::Find(const FString& Thing, FCabProgress& Me, TArray<FString>& Earned) const
+{
+	const FString Set = SetOf(Thing);
+	if (Set.IsEmpty() || Me.HiddenFound.Contains(Thing)) { return false; }
+	Me.HiddenFound.Add(Thing);
+	const FString* Deed = EarnedBySet.Find(Set);
+	if (Deed && FoundIn(Set, Me) >= InSet(Set)) { Earn(**Deed, Me, Earned); }
+	return true;
 }
 
 void FCabDeeds::Begin()

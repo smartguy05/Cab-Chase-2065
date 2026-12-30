@@ -1,6 +1,6 @@
 # Milestone 1 asset list
 
-Everything to make for Act 1. First draft: 325 rows, in `content/assets.csv`. The rows marked `started` have a first draft. The rows marked `done` are approved.
+Everything to make for Act 1. First draft: 329 rows, in `content/assets.csv`. The rows marked `started` have a first draft. The rows marked `done` are approved.
 
 **To use it,** open the asset list page, kept in `review-site/assets/`. It has filters, ticks and notes. After changing the list, run `python3 review-site/assets/build.py` and publish the page again. Notes stay with their rows.
 
@@ -8,12 +8,12 @@ All of it is made on your computer, except songs, which may come from an online 
 
 | Kind | Rows | Pieces |
 |---|---|---|
-| Models | 164 | 477 |
-| Pictures, icons, fonts and paint | 46 | 324 |
+| Models | 165 | 478 |
+| Pictures, icons, fonts and paint | 56 | 350 |
 | Effects, made in the engine | 15 | 23 |
 | Sounds | 41 | 179 |
 | Songs and music | 14 | 59 |
-| Voices | 38 | 1354 recordings |
+| Voices | 38 | 1356 recordings |
 
 Counts for the building kits, shop signs, materials and menu icons are guesses until the art test. The rest come from the docs and the game data, or are first ideas.
 

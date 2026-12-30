@@ -61,12 +61,44 @@ void UCabJobs::Reward(const FCabJob& Job, double Mood, double Health, TArray<TPa
 	TArray<FString> Earned;
 	Deeds.Done(Job.Fare, Mood, Health, Owns(), Earned);
 	Announce(Earned);
+	Promote(Ranks);
+}
+
+void UCabJobs::Promote(const TArray<int32>& Ranks)
+{
 	for (const int32 Rank : Ranks)
 	{
 		UE_LOG(LogCabJobs, Log, TEXT("Driver rank %d"), Rank);
 		News.Add(Word(TEXT("flight.rank_up"), { { TEXT("rank"), Number(Rank) } }));
 	}
 	if (Ranks.Num()) { Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("rank_up")); }
+}
+
+// Hidden things that are seen from in front, with nothing in the way. Only the murals are in the city yet.
+void UCabJobs::LookForHidden(const FVector& Here)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const double Within = Content->Tuning(TEXT("achievements.finds_within_m")).Get(0);
+	for (const FCabItem* One : Content->All(TEXT("map/places/places")))
+	{
+		const TOptional<double> Faces = One->Number(TEXT("faces"));
+		if (One->Text(TEXT("kind")) != TEXT("hidden") || !Faces || Owns().HiddenFound.Contains(One->Id)) { continue; }
+		const FVector There(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * CabUnits::FloorM), Out = FRotator(0, *Faces, 0).Vector();
+		const FVector Off = Here - There;
+		if (Off.Size() > Within || (Off.GetSafeNormal() | Out) < 0.35) { continue; }
+		FCollisionQueryParams Skip;
+		Skip.AddIgnoredActor(Cab());
+		if (GetWorld()->LineTraceTestByObjectType(CabUnits::ToUnreal(Here), CabUnits::ToUnreal(There + Out * 0.5), FCollisionObjectQueryParams(ECC_WorldStatic), Skip)) { continue; }
+		TArray<FString> Earned;
+		if (!Deeds.Find(One->Id, Owns(), Earned)) { continue; }
+		const FString Set = Deeds.SetOf(One->Id);
+		UE_LOG(LogCabJobs, Log, TEXT("Found %s"), *One->Id);
+		News.Add(Word(TEXT("flight.found"), { { TEXT("name"), One->Text(TEXT("name")) }, { TEXT("done"), Number(Deeds.FoundIn(Set, Owns())) }, { TEXT("total"), Number(Deeds.InSet(Set)) } }));
+		Announce(Earned);
+		const bool bWhole = Deeds.FoundIn(Set, Owns()) >= Deeds.InSet(Set);
+		Promote(Owns().Earn(*Content, FMath::RoundToInt(Content->Tuning(TEXT("experience.hidden")).Get(0) + (bWhole ? Content->Tuning(TEXT("experience.set")).Get(0) : 0))));
+		Keep();
+	}
 }
 
 void UCabJobs::WatchDeeds(double Seconds)
@@ -118,6 +150,7 @@ void UCabJobs::OpenProgress()
 	Page.Facts.Add({ Word(TEXT("progress.jobs")), Number(Me.JobsDone) });
 	Page.Facts.Add({ Word(TEXT("progress.achievements")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Me.Achievements.Num()) }, { TEXT("total"), Number(Content->All(TEXT("achievements")).Num()) } }) });
 	Page.Facts.Add({ Word(TEXT("progress.districts")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Me.Districts.Num()) }, { TEXT("total"), Number(Content->All(TEXT("map/districts/districts")).Num()) } }) });
+	Page.Facts.Add({ Word(TEXT("progress.murals")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Deeds.FoundIn(TEXT("murals"), Me)) }, { TEXT("total"), Number(Deeds.InSet(TEXT("murals"))) } }) });
 	Page.Facts.Add({ Word(TEXT("progress.factions")), Word(TEXT("progress.of_hundred")) });
 	for (const TCHAR* One : { TEXT("velvet_table"), TEXT("brass_choir"), TEXT("understory"), TEXT("lowtide") }) { Page.Facts.Add({ Word(FString(TEXT("faction.")) + One), Number(Me.Known(One)) }); }
 	Page.Rows = { Word(TEXT("progress.achievements")), Word(TEXT("common.back")) };

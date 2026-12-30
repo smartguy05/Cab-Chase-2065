@@ -631,6 +631,7 @@ progress.lessons,Progress and case file,label,Lessons,,1
 progress.jobs,Progress and case file,label,Jobs done,,1
 progress.of,Progress and case file,label,{done} of {total},,1
 progress.districts,Progress and case file,label,Districts seen,,1
+progress.murals,Progress and case file,label,Murals by Brolly,The painter of nine murals in the Sump,1
 progress.of_hundred,Progress and case file,label,out of 100,Beside progress.factions,1
 progress.earned,Progress and case file,label,Done,Beside an achievement that was earned,1
 progress.next_page,Progress and case file,button,Next page,,1

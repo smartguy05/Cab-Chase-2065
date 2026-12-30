@@ -55,6 +55,7 @@ Shop signs over black water. Everything is shut, and some of it is still lit.
 |---|---|
 | **Nodding Dogs** | In a ground car, still nodding. Front row of the Picture House |
 | **Old Street Signs** | Over the department store door. Under the wheels of a bus. Roof of the Picture House. Car Park pay booth. Holding open a door in the Arcade |
+| **Murals by Brolly** | The Star Sweeper, High Street. The Moth Tram, Bus Lane. King Rat, Up and Over |
 | **Pirate Boosters** | Old World Radio mast |
 | **Daredevil Gaps** | Straight through the store: in at the revolving door and out at the loading dock, without braking |
 
@@ -95,12 +96,14 @@ Where all the city's waste water lands. Brown foam, warm steam, and a noise you 
 | **Line 9 Records** | On Hask's windowsill, where a plant pot stood. It belongs to “The warning”, so it waits until after mission 15 |
 | **Missing Cats** | Asleep on the parcels |
 | **Old Street Signs** | Used as a raft. Mending a hole in tank three |
+| **Murals by Brolly** | Dressed for Dinner, the Weir. Eight Umbrellas, the Strainer |
 | **Pirate Boosters** | The Drip mast |
 | **Daredevil Gaps** | Through the Big Wheel: between two spokes, while it turns |
 
 ## Between them
 
 - **The Drowned Mile** joins the two districts, and the [Sweeper](../../story/missions/act-4.md#15-the-witness) cleans it from mission 15. One Old Street Sign is still on its lamp-post there.
+- **Four [murals](../../gameplay/exploration-and-progress.md#murals-by-brolly)** are beside the ways between the districts: High Water on the Drowned Mile, The Eye That Weeps towards the Sunken Station, and Moon Cat and Something Grows in the north.
 - **The Sunken Station** is where mission 9's race ends. A Nodding Dog is waiting on a bench.
 - Both have hiding places from the missions, listed in `content/map/places.json`.
 

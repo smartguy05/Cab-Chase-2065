@@ -37,7 +37,7 @@ public:
 	TArray<FString> Missions;     // Those that are finished
 	TArray<FString> Achievements;
 
-	TArray<FString> Shortcuts, HidesFound; // By their IDs on the map
+	TArray<FString> Shortcuts, HidesFound, HiddenFound; // By their IDs on the map
 	TArray<FCabStop> Stops;                // Of the GPS, in order
 
 	// On the way to an achievement

@@ -194,8 +194,9 @@ for e in net['lines']:  # on the plan too, a route that is not private keeps cle
         need(over == e.get('under_private', False), f"{e['id']} ({e.get('name')}) looks as if it crosses a private garden")
 need(not any(p['kind'] == 'camera' and p['layer'] == 'halo' for p in places), 'the Halo has no street cameras')
 glows = [p['glow'] for p in places if p['kind'] == 'landmark' and 'glow' in p]; need(len(glows) == len(set(glows)), 'two landmarks in the Sump have the same glow')
-TOTAL = {'dogs': 25, 'records': 20, 'cats': 15, 'signs': 12, 'boosters': 10, 'gaps': 18}
+TOTAL = {'dogs': 25, 'records': 20, 'cats': 15, 'signs': 12, 'boosters': 10, 'gaps': 18, 'murals': 9}
 sets = collections.Counter(p.get('set') for p in finds)
+need(sorted(p['picture'] for p in finds if p['set'] == 'murals') == list(range(1, 10)) and all(p['layer'] == 'sump' and 0 <= p['faces'] < 360 for p in finds if p['set'] == 'murals'), 'each of the nine murals is on one wall in the Sump')
 need(dict(sets) == TOTAL, f'the hidden things do not add up: {dict(sets)}')
 for l in PLACED: need(sum(p['layer'] == l and p['set'] == 'dogs' for p in finds) == 5, f'{l} does not have five Nodding Dogs')
 for g, v in collections.Counter(p.get('group') for p in finds if p['set'] == 'records').items(): need(v <= 4 and g, f'record group {g} has {v}')

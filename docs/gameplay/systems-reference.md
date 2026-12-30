@@ -63,6 +63,7 @@ First draft. The player can switch them at any time, and the engine keeps runnin
 - It is not an offence in clear daylight, outside the lanes, or in the Shade and the Sump, where half the traffic has no lights anyway.
 - **Going dark** turns them off with the engine. When the engine comes back, the lights return to how you had them.
 - The dashboard always shows whether they are on, because it is easy to forget.
+- **They dip by themselves in front of a wall,** within `headlights.dip_within_m`, so that it does not turn white.
 
 ## Smog
 

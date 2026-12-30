@@ -386,7 +386,8 @@
  "headlights": {
   "reach_m": 100,
   "reach_in_smog_m": 40,
-  "offence_after_s": 3
+  "offence_after_s": 3,
+  "dip_within_m": 24
  },
  "lane_markers": {
   "edge_every_m": 15,
@@ -991,7 +992,17 @@
   "escape_from_level": 5,
   "check_passed_at_id": 90,
   "cooled_below_id": 50,
-  "stands_below_kmh": 10
+  "stands_below_kmh": 10,
+  "finds_within_m": 35,
+  "sets": {
+   "dogs": "good_dogs",
+   "records": "line_9_remembered",
+   "cats": "cat_bus",
+   "signs": "street_smart",
+   "boosters": "full_dial",
+   "gaps": "mind_the_gap",
+   "murals": "wet_paint"
+  }
  },
  "rank_rewards": {
   "3": "custom_sign",
@@ -1436,7 +1447,7 @@
    20,
    21
   ],
-  "panel_open_m": 9,
+  "panel_open_m": 18,
   "piece_open_m": 3.5,
   "layers": {
    "halo": {
@@ -1463,7 +1474,8 @@
      "size_m": [
       8,
       12
-     ]
+     ],
+     "lift_every_m": 0
     }
    },
    "glassline": {
@@ -1499,7 +1511,8 @@
      "size_m": [
       7,
       11
-     ]
+     ],
+     "lift_every_m": 80
     }
    },
    "middles": {
@@ -1546,7 +1559,8 @@
      "size_m": [
       9,
       24
-     ]
+     ],
+     "lift_every_m": 45
     }
    },
    "shade": {
@@ -1585,7 +1599,8 @@
      "size_m": [
       9,
       28
-     ]
+     ],
+     "lift_every_m": 35
     }
    },
    "sump": {
@@ -1623,7 +1638,8 @@
      "size_m": [
       8,
       26
-     ]
+     ],
+     "lift_every_m": 35
     }
    }
   },
@@ -1693,7 +1709,13 @@
     "upward_academy"
    ]
   },
-  "panel_out_m": 2.88
+  "panel_out_m": 2.88,
+  "mural_m": 12,
+  "lift_boards": {
+   "away_m": 30,
+   "ends_m": 45,
+   "long_m": 18
+  }
  },
  "title": {
   "up_m": 9,

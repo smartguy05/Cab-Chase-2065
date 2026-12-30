@@ -197,7 +197,7 @@ private:
 	bool bLights = true;
 	double DarkBelowM = 0;
 	double SumpTopM = 0;
-	double LampsM = 0, LampsSmogM = 0;
+	double LampsM = 0, LampsSmogM = 0, LampsDipM = 0, LampsNow = 1;
 	bool bHonks = false;
 	FCabHeldHorn Horn;
 	double ShownHealth = -1;

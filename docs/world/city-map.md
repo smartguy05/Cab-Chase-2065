@@ -159,4 +159,4 @@ These are flying times only, with no chase, hiding or talking. Expect real missi
 
 ## Not placed yet
 
-Two-player play areas come with milestone 2. All five layers now have [district sheets](districts/README.md), and all 100 hidden things are placed.
+Two-player play areas come with milestone 2. All five layers now have [district sheets](districts/README.md), and all 109 hidden things are placed.

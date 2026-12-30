@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT/'game'/'Saved'/'CityLook'
@@ -58,6 +58,24 @@ def lettering(size, name, slogan):
     return page
 
 
+def cut_out(sheet, dark=56):
+    """The paint without the black round it. Black inside a picture stays, because no way leads to it from the edge."""
+    r, g, b = sheet.split()
+    most = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    way = most.point(lambda v: 255 if v < dark else 0)
+    # From every line between the cells, so that no picture shuts another one in
+    draw, w = ImageDraw.Draw(way), way.width
+    for i in range(4):
+        at = min(w-1, i*w//3)
+        draw.line((at,0,at,w), fill=255)
+        draw.line((0,at,w,at), fill=255)
+    ImageDraw.floodfill(way, (0,0), 128)
+    outside = way.point(lambda v: 255 if v == 128 else 0)
+    alpha = Image.composite(most.point(lambda v: min(255, v*255//dark)), Image.new('L', sheet.size, 255), outside)
+    sheet.putalpha(alpha)
+    return sheet
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     said = words()
@@ -74,14 +92,11 @@ def main():
         lettering((w,int(h*STRIP)//4*4), *said[name]).save(OUT/f'{name}_words.png')
         below = picture.crop((0,int(h*(1-STRIP)),w,h)).convert('L').resize((1,1)).getpixel((0,0))
         about[name] = dict(wide=w > h, ink='dark' if below > 120 else 'light')
-    sheets = [Image.open(f).convert('RGB').resize((1536,1536), Image.LANCZOS) for f in sorted((ROOT/'art'/'graffiti').glob('graffiti_*.png'))]
-    if sheets:
-        both = Image.new('RGB', (1536*len(sheets),1536))
-        for i,s in enumerate(sheets):
-            both.paste(s, (1536*i,0))
-        both.save(OUT/'graffiti.png')
+    folder = ROOT/'art'/'graffiti'
+    Image.open(max(folder.glob('graffiti_b_v*.png'))).convert('RGB').resize((1536,1536), Image.LANCZOS).save(OUT/'graffiti.png')
+    cut_out(Image.open(max(folder.glob('graffiti_a_v*.png'))).convert('RGB').resize((2048,2048), Image.LANCZOS)).save(OUT/'murals.png')
     (OUT/'billboards.json').write_text(json.dumps(about, indent=1)+'\n')
-    print(len(about), 'billboards,', len(sheets), 'sheets of graffiti')
+    print(len(about), 'billboards and two sheets of graffiti')
 
 
 if __name__ == '__main__':

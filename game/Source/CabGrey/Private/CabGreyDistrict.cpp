@@ -338,6 +338,26 @@ void ACabGreyTowers::HangBoards()
 		Boards.Add(One.Key, Sheets);
 	}
 	UE_LOG(LogCabGrey, Display, TEXT("%d billboards"), Look->Billboards().Num());
+
+	// The murals to collect are paint on the wall itself
+	UMaterialInterface* Mural = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Mural.M_Mural"));
+	if (!Mural) { UE_LOG(LogCabGrey, Error, TEXT("There is no paint for the murals")); return; }
+	UInstancedStaticMeshComponent* Walls = NewObject<UInstancedStaticMeshComponent>(this);
+	Walls->SetMobility(EComponentMobility::Static);
+	Walls->SetStaticMesh(Sheet);
+	Walls->SetMaterial(0, Mural);
+	Walls->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Walls->SetCastShadow(false);
+	Walls->SetNumCustomDataFloats(1);
+	Walls->SetupAttachment(RootComponent);
+	Walls->RegisterComponent();
+	for (const FCabCityLookNumbers::FMural& One : Looks.Murals)
+	{
+		const FTransform Front(FRotator(0, -One.Yaw, 0), CabUnits::ToUnreal(One.Place));
+		const int32 Its = Walls->AddInstance(FTransform(FRotationMatrix::MakeFromXZ(FVector(0, -1, 0), FVector(1, 0, 0)).ToQuat(), FVector::ZeroVector, FVector(Looks.MuralM, Looks.MuralM, 1)) * Front, true);
+		Walls->SetCustomDataValue(Its, 0, One.Picture);
+	}
+	Boards.Add("murals", Walls);
 }
 
 void ACabGreyTowers::Think(double Seconds, const FVector* Only)

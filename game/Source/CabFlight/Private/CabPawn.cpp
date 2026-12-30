@@ -215,6 +215,7 @@ void ACabPawn::BeginPlay()
 	Horn.Fit(RootComponent);
 	LampsM = FCabContent::Current()->Tuning(TEXT("headlights.reach_m")).Get(0);
 	LampsSmogM = FCabContent::Current()->Tuning(TEXT("headlights.reach_in_smog_m")).Get(0);
+	LampsDipM = FCabContent::Current()->Tuning(TEXT("headlights.dip_within_m")).Get(0);
 	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/districts/layers")))
 	{
 		const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
@@ -222,7 +223,7 @@ void ACabPawn::BeginPlay()
 		if (One->Id == "shade") { DarkBelowM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 		if (One->Id == "sump") { SumpTopM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 	}
-	if (LampsM <= 0 || LampsSmogM <= 0 || DarkBelowM <= 0) { UE_LOG(LogCabFlight, Error, TEXT("The headlights have no reach, or nowhere is dark")); }
+	if (LampsM <= 0 || LampsSmogM <= 0 || LampsDipM <= 0 || DarkBelowM <= 0) { UE_LOG(LogCabFlight, Error, TEXT("The headlights have no reach, or nowhere is dark")); }
 	// Its parts begin before it does, and one of them may already have put the player's own cab here
 	if (CabNow.IsEmpty() && !UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
 }
@@ -672,6 +673,13 @@ void ACabPawn::Tick(float DeltaSeconds)
 	const double Reach = Model->State.Place.Z < SumpTopM ? LampsSmogM : LampsM;
 	Lamps->SetAttenuationRadius(Reach * LampFadesX * CabUnits::CmPerM);
 	Lamps->SetRelativeLocation(FVector(Model->Numbers().SizeM.X / 2 * CabUnits::CmPerM, 0, 0));
+	if (!Lamps->IsVisible()) { return; }
+	// They dip in front of a wall, or it would be nothing but white
+	const FVector Eye = Lamps->GetComponentLocation(), Ahead = Lamps->GetForwardVector();
+	FHitResult Wall;
+	const bool bWall = GetWorld()->LineTraceSingleByObjectType(Wall, Eye, Eye + Ahead * LampsDipM * CabUnits::CmPerM, FCollisionObjectQueryParams(ECC_WorldStatic));
+	LampsNow = FMath::FInterpTo(LampsNow, bWall ? FMath::Clamp(FMath::Pow(Wall.Distance / CabUnits::CmPerM / LampsDipM, 2.1), 0.01, 1.0) : 1.0, GetWorld()->GetDeltaSeconds(), 8.0);
+	Lamps->SetIntensity(LampCandelas * LampsNow);
 }
 
 void ACabPawn::FlyOneStep(const FCabFlightInput& Input)

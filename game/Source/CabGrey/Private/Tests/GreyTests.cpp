@@ -99,6 +99,37 @@ bool FCabCityLookTest::RunTest(const FString&)
 		if (Board.Place.Z < 120 * 3.5) { ++Lowest; Broken += Board.State > 0; }
 	}
 	TestTrue("Most adverts in the Sump are broken", Broken * 2 >= Lowest);
+
+	// Every mural is on a wall, whole, with room to look at it
+	TArray<FCabGreyBlock> City;
+	FString Json;
+	if (!TestTrue("The city", FFileHelper::LoadFileToString(Json, *(FCabGreyDistrict::Folder() / TEXT("city.json"))) && FCabGreyDistrict::ReadCity(Json, City, Problem))) { return false; }
+	TestEqual("Nine murals", Numbers.Murals.Num(), 9);
+	FCabCityLookNumbers Bare = Numbers;
+	for (FCabLayerLook& Layer : Bare.Layers) { Layer.BoardShare = 0; }
+	Bare.BoardsIn.Reset();
+	const FCabCityLook Real(Bare, City);
+	// Only those beside the lifts are left
+	TestEqual("Ten lifts", Bare.Lifts.Num(), 10);
+	TestTrue("Every lift has something to look at", Real.Billboards().Num() > 60);
+	for (const FCabBillboard& Board : Real.Billboards())
+	{
+		double Nearest = 1e9;
+		for (const FCabCityLookNumbers::FLift& Lift : Bare.Lifts) { Nearest = FMath::Min(Nearest, FVector::Dist2D(Lift.Foot, Board.Place)); }
+		TestTrue("Outside the shaft, and beside it", Nearest > 25 && Nearest < 40);
+	}
+	for (const FCabCityLookNumbers::FMural& Mural : Numbers.Murals)
+	{
+		const FVector Out = FRotator(0, Mural.Yaw, 0).Vector(), Across(-Out.Y, Out.X, 0);
+		for (const double Side : { -0.48, 0.0, 0.48 })
+		{
+			for (const double Up : { -0.48, 0.0, 0.48 })
+			{
+				const FVector At = Mural.Place + (Across * Side + FVector::UpVector * Up) * Numbers.MuralM;
+				TestTrue(FString::Printf(TEXT("Mural %d is on a wall that can be seen"), Mural.Picture + 1), Real.IsBlocked(At - Out * 0.4) && !Real.IsBlocked(At + Out * 0.3) && !Real.IsBlocked(At + Out * 6));
+			}
+		}
+	}
 	return true;
 }
 

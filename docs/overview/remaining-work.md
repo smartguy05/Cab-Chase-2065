@@ -52,7 +52,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** try the bug zapper, the ramps and the lanes straight up and down between levels, asked for on 29 and 30 December 2026. *Done when a drone can be shaken off without being harmless, and no vehicle turns on the spot.*
 - [x] [Freight locks](../gameplay/traffic-police-and-gps.md#freight-locks), where giants change level, as stand-ins made of lights.
 - [ ] **Codex:** a real model for the freight locks: the frame, the doors at each level and the cradle.
-- [ ] **Codex, with the billboards:** adverts or something like them [along the lanes straight up and down](../world/city.md#video-billboards), so that there is something to see on the ride.
+- [x] **Codex, with the billboards:** adverts or something like them [along the lanes straight up and down](../world/city.md#video-billboards), so that there is something to see on the ride.
 - [ ] **Codex:** the five spiral ramp models in `tools/middles/routes/` no longer fit the map. Make a frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers) instead: one piece to stack, a foot and a top, violet for up and red for down.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
@@ -72,8 +72,11 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The city is dressed in walls, windows, parts and billboards, different in every layer, down to a dirty Sump. The developer asked for it on 30 December 2026.
 - [x] Traffic has homes, work and pleasure, is heaviest in the Middles, sends its trucks and buses through the Shade, and goes on as streams of lights in the distance.
 - [x] Headlights, switched with Y on a gamepad or L. Flying without them is no offence yet: that waits for night and weather.
-- [ ] Adverts along the lifts, billboards that move, easter eggs that follow the story, delivery drones.
+- [ ] Billboards that move, easter eggs that follow the story, delivery drones.
 - [x] The [title screen](../gameplay/screens.md#title) with three save slots. The button choices are kept beside the saves.
+- [x] Graffiti in the Sump, with nine murals to find.
+- [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
+- [ ] The other six sets of [hidden things](../gameplay/exploration-and-progress.md#hidden-things) in the city, with a glint and a sound.
 - [ ] **Codex, the rest of step 2.8:** the other twelve accessories.
 - [ ] The rest of the title screen: two players, settings, Dell's look and voice, how hard, and a warning about flashing lights once there are settings to soften them.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.

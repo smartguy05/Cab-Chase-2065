@@ -112,7 +112,7 @@ float Tagged = H.R(float3(Which + 0.5, Seed * 37 + Face)), Sort = floor(H.R(floa
 float Often = Below * 0.42 * saturate((420 - W.z) / 200 + 0.35) + Shade * 0.07;
 float2 UV = float2(SideX == (L.x > 0.5 && SideX) || (!SideX && L.y < 0.5) ? Spot.x : 1 - Spot.x, 1 - Spot.y);
 float2 Sheet = (float2(fmod(Sort, 3), floor(Sort / 3)) + clamp(UV, 0.02, 0.98)) / 3;
-float3 Spray = Texture2DSampleGrad(Tags, TagsSampler, float2(0.5 + Sheet.x * 0.5, Sheet.y), float2(Px / 42, 0), float2(0, Px / 18)).rgb;
+float3 Spray = Texture2DSampleGrad(Tags, TagsSampler, Sheet, float2(Px / 21, 0), float2(0, Px / 18)).rgb;
 float Ink = saturate(max(Spray.r, max(Spray.g, Spray.b)) * 3 - 0.25) * step(Tagged, Often) * HasTags;
 Colour = lerp(Colour, Spray * 0.62 * (0.6 + 0.6 * Rough), Ink * 0.88);
 Emit *= 1 - Ink;
@@ -187,6 +187,23 @@ Smooth = 0.35 + 0.5 * Dirt;
 Metal = 0;
 // What is switched off is a dark sheet, or an old poster that has faded
 return (State > 1.5 ? lerp(Pic * float3(0.17, 0.14, 0.09), 0.012, step(0.45, frac(Seed * 7))) : 0.012) * (1 - 0.7 * Dirt);
+"""
+
+# One of the nine murals to collect, on the sheet with all of them. Which 0 to 8. Its paint glows a little, so that somebody can find it down there
+MURAL = TOOLS + """
+float2 Cell = float2(fmod(Which, 3), floor(Which / 3));
+float4 Paint = Texture2DSampleBias(Sheet, SheetSampler, (Cell + clamp(UV, 0.01, 0.99)) / 3, -0.5);
+float Rough = H.F(UV * 14, Which * 7 + 3), Gone = smoothstep(0.6, 0.7, H.F(UV * 9, Which * 5 + 40));
+float Dry = Paint.a * (1 - 0.75 * Gone);
+// Brolly first rolls the wall dark, with a ragged edge
+float2 Far = abs(UV - 0.5) * 2;
+float Edge = max(Far.x, Far.y) + 0.22 * (H.F(UV * 6, Which * 3 + 11) - 0.5) + 0.1 * (H.N(UV * float2(4, 60), Which + 2) - 0.5);
+float3 C = lerp(0.012 + 0.018 * Rough, Paint.rgb * (0.65 + 0.5 * Rough), Dry);
+Mask = 1 - smoothstep(0.86, 0.92, Edge) > 0.05 + 0.9 * InterleavedGradientNoise(Parameters.SvPosition.xy, View.StateFrameIndexMod8) ? 1 : 0;
+Emit = C * 0.10;
+Smooth = 0.7;
+Metal = 0;
+return C * 0.8;
 """
 
 # Parts of walls and litter, which a model file already gave colours. Floor, Mine a number of its own, 0 to 1

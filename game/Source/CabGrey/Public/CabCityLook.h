@@ -15,6 +15,7 @@ struct FCabLayerLook
 	double RoofEveryM2 = 0;
 	double BoardShare = 0, BoardBroken = 0, BoardDead = 0;
 	double BoardLowM = 0, BoardHighM = 0;
+	double LiftEveryM = 0; // Beside the lifts, or 0 for none
 	TArray<int32> Adverts; // The ones that hang here
 };
 
@@ -23,9 +24,18 @@ struct CABGREY_API FCabCityLookNumbers
 	TArray<FCabLayerLook> Layers; // From the bottom up
 	double PanelWideM = 0, PanelHighM = 0, PanelOutM = 0, PanelOpenM = 0, PieceOpenM = 0;
 	double BoardsOpenM = 0, BoardSlotM = 0;
+	// The upright part of a way between two layers, with adverts that hover round it
+	struct FLift { FVector Foot; double TopZ = 0; double Yaw = 0; };
+	TArray<FLift> Lifts;
+	double LiftAwayM = 0, LiftEndsM = 0, LiftLongM = 0;
 	struct FAdvert { FName Id; bool bWide = true; };
 	TArray<FAdvert> Adverts;
 	struct FArea { FBox Around; double Share = 0; };
+	// The murals to collect, each on a wall that nothing else may cover. Picture is its number on the sheet, from 0
+	struct FMural { FVector Place; double Yaw = 0; int32 Picture = 0; };
+	TArray<FMural> Murals;
+	double MuralM = 0;
+	bool IsOnMural(const FVector& At, double MoreM) const;
 	TArray<FArea> BoardsIn; // Districts with more billboards than their layer
 	int32 Heaps = 0, HeapLow = 0, HeapHigh = 0, Loose = 0;
 	double HeapM = 0, Wrecks = 0;
@@ -72,5 +82,7 @@ private:
 	bool IsOpen(const FFace& Face, double AcrossM, double Z, double AwayM) const;
 	FName PanelAt(const FCabGreyBlock& Block, const FFace& Face, int32 Which, int32 Column, int32 Row) const;
 	void HangBillboards();
+	void HangBesideLifts();
+	void AddBoard(const FCabBillboard& Board);
 	void Litter(const FBox& Part, TMap<FName, TArray<FTransform>>& Out) const;
 };

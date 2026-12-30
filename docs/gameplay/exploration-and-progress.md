@@ -90,7 +90,7 @@ Finishing a lesson gives experience and marks the route on the city map.
 
 ## Hidden things
 
-There are 100, in six sets. Each set tells a small story, and finishing one gives a unique reward.
+There are 109, in seven sets. Each set tells a small story, and finishing one gives a unique reward.
 
 | Set | Number | Where | Finish the set to earn |
 |---|---|---|---|
@@ -99,9 +99,23 @@ There are 100, in six sets. Each set tells a small story, and finishing one give
 | **Missing Cats** | 15 | Ledges and balconies. Hover gently and they jump in | A cat asleep on the back shelf |
 | **Old Street Signs** | 12 | The Sump and lower Shade | A map of the city that was there before |
 | **Pirate Boosters** | 10 | Rooftops and masts, one for each radio station | Each one lets you hear its station everywhere |
+| **Murals by Brolly** | 9 | Walls of the Sump, beside its routes. [See below](#murals-by-brolly) | Not decided |
 | **Daredevil Gaps** | 18 | Tight flying challenges, everywhere | Stunt trails for your boost |
 
 **Finding them:** a faint sound and a glint when close, hints from passengers and radio hosts, and a count for each district on the map. Things in a layer you have not opened are listed as "not yet". Exact locations are never shown on the map at first. A rank reward adds search areas for the last few.
+
+### Murals by Brolly
+
+Added on 30 December 2026, because the developer wants graffiti to be one of the treasures. The name, the number and the subjects are a first draft.
+
+- **One street artist painted nine large murals** in the Sump, 12 m wide. Nobody knows who Brolly is. **Every mural has a small turquoise umbrella hidden in it,** so you can tell them from the ordinary graffiti around them.
+- **They are** The Star Sweeper, King Rat, The Moth Tram, High Water, The Eye That Weeps, Moon Cat, Dressed for Dinner, Eight Umbrellas and Something Grows.
+- **To find one, look at it:** from within `achievements.finds_within_m`, in front of it, with nothing in the way. You need not stop. The paint glows a little.
+- **Each gives experience** like every hidden thing, and the last one the achievement **Wet Paint**. Progress shows how many you have.
+- **Idea for the reward, not decided:** Brolly paints your cab.
+- They are in `content/map/places.json`, with the way they face and their number on the picture sheet. A test checks that each is on a real wall that can be seen.
+
+**These are the first hidden things in the game.** The other six sets are placed on the map and not built yet.
 
 ### Line 9 Records
 
@@ -165,9 +179,9 @@ Other ranks give paint, patterns, horns and ornaments.
 
 ## Achievements
 
-Thirty, stored in the game itself and copied to Steam when it is running there. The game works fully without Steam. None can be missed permanently: missions can be replayed, including both endings.
+Thirty-one, stored in the game itself and copied to Steam when it is running there. The game works fully without Steam. None can be missed permanently: missions can be replayed, including both endings.
 
-**Built so far,** in `CabDeeds`: the twelve that side jobs and flying can earn. They are Long Way Down, Threading It, Wrong Way, Rust Bucket, Smooth Operator, Local and the six for the police. The others wait for the story, hidden things and flats. Up to 2 seconds away from the oncoming lane do not end Wrong Way. A crash begins it again. Numbers are in `achievements` in `content/tuning.json`.
+**Built so far,** in `CabDeeds`: the thirteen that side jobs, flying and murals can earn. They are Long Way Down, Threading It, Wrong Way, Rust Bucket, Smooth Operator, Local, Wet Paint and the six for the police. The others wait for the story, hidden things and flats. Up to 2 seconds away from the oncoming lane do not end Wrong Way. A crash begins it again. Numbers are in `achievements` in `content/tuning.json`.
 
 | Group | Achievement | How to earn it |
 |---|---|---|
@@ -199,5 +213,6 @@ Thirty, stored in the game itself and copied to Steam when it is running there. 
 | Exploring | **Street Smart** | Find every old street sign |
 | Exploring | **Full Dial** | Find every pirate booster |
 | Exploring | **Mind the Gap** | Clear every Daredevil Gap |
+| Exploring | **Wet Paint** | Find every mural by Brolly |
 | Exploring | **The Knowledge** | Finish all six route lessons |
 | Exploring | **Local** | Visit all 13 districts |

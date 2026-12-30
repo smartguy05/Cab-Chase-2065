@@ -23,8 +23,8 @@ struct FCabDeedStep
 	FString District;
 };
 
-// Notices the achievements of achievements.csv that can be earned by flying and by side jobs. Those of the story and of hidden things come
-// with them. It knows nothing of the world. The numbers are achievements in tuning.json.
+// Notices the achievements of achievements.csv that can be earned by flying and by side jobs. Those of the story come
+// with it. It knows nothing of the world. The numbers are achievements in tuning.json.
 class CABPROGRESS_API FCabDeeds
 {
 public:
@@ -37,10 +37,17 @@ public:
 	void Done(const FString& Fare, double Mood, double Health, FCabProgress& Me, TArray<FString>& Earned);
 	void Failed(FCabProgress& Me);
 
+	// A hidden thing of places.json. False if they had it already. The last of a set earns its achievement.
+	bool Find(const FString& Thing, FCabProgress& Me, TArray<FString>& Earned) const;
+	FString SetOf(const FString& Thing) const { return SetOfThing.FindRef(Thing); }
+	int32 InSet(const FString& Set) const; // How many there are
+	int32 FoundIn(const FString& Set, const FCabProgress& Me) const;
+
 private:
 	int32 NearMissesInJob = 0, CleanInARow = 0, EscapeLevel = 0;
 	double AgainstForS = 0, HealthBelow = 0, CheckId = 0, CooledToId = 0, StandsBelowKmh = 0;
 	TSet<FString> Hides, AllDistricts;
+	TMap<FString, FString> SetOfThing, EarnedBySet;
 
 	bool bRiding = false;
 	bool bHot = false, bWasMade = false; // In this job

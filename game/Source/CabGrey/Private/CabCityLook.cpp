@@ -83,6 +83,27 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 	T.BoardsOpenM = G(TEXT("boards_open_m"));
 	T.BoardSlotM = G(TEXT("board_slot_m"));
 	for (const bool bWide : { true, false }) { for (const FName One : Names(bWide ? TEXT("adverts.wide") : TEXT("adverts.tall"))) { T.Adverts.Add({ One, bWide }); } }
+	T.LiftAwayM = G(TEXT("lift_boards.away_m"));
+	T.LiftEndsM = G(TEXT("lift_boards.ends_m"));
+	T.LiftLongM = G(TEXT("lift_boards.long_m"));
+	for (const FCabItem* One : Content.All(TEXT("map/routes/lines")))
+	{
+		const TSharedPtr<FJsonObject>* Column = nullptr;
+		if (!One->Fields->TryGetObjectField(TEXT("column"), Column)) { continue; }
+		const FCabItem* From = Content.Find(TEXT("map/routes/points"), One->Text(TEXT("from")));
+		const FCabItem* To = Content.Find(TEXT("map/routes/points"), One->Text(TEXT("to")));
+		double Towards = 0, AwayM = 0;
+		if (!From || !To || !(*Column)->TryGetNumberField(TEXT("towards_deg"), Towards) || !(*Column)->TryGetNumberField(TEXT("out_m"), AwayM)) { Missing.Add(One->Id + TEXT(".column")); continue; }
+		const double A = From->Number(TEXT("floor")).Get(0) * CabUnits::FloorM, B = To->Number(TEXT("floor")).Get(0) * CabUnits::FloorM;
+		const FVector Foot = FVector(From->Number(TEXT("x")).Get(0), From->Number(TEXT("y")).Get(0), FMath::Min(A, B)) + FRotator(0, Towards, 0).Vector() * AwayM;
+		T.Lifts.Add({ Foot, FMath::Max(A, B), Towards });
+	}
+	T.MuralM = G(TEXT("mural_m"));
+	for (const FCabItem* One : Content.All(TEXT("map/places/places")))
+	{
+		if (One->Text(TEXT("set")) != TEXT("murals")) { continue; }
+		T.Murals.Add({ FVector(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * CabUnits::FloorM), One->Number(TEXT("faces")).Get(0), FMath::RoundToInt32(One->Number(TEXT("picture")).Get(1)) - 1 });
+	}
 	T.Heaps = FMath::RoundToInt32(G(TEXT("litter.heaps")));
 	double Few = 0, Many = 0;
 	Pair(TEXT("litter.in_heap"), Few, Many);
@@ -111,6 +132,7 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		L.BoardShare = G(In + TEXT("boards.share"));
 		L.BoardBroken = G(In + TEXT("boards.broken"));
 		L.BoardDead = G(In + TEXT("boards.dead"));
+		L.LiftEveryM = G(In + TEXT("boards.lift_every_m"));
 		Pair(In + TEXT("boards.size_m"), L.BoardLowM, L.BoardHighM);
 		for (int32 i = 0; i < T.Adverts.Num(); ++i)
 		{
@@ -144,6 +166,15 @@ const FCabLayerLook* FCabCityLookNumbers::LayerAt(double Z) const
 	return Layers.Num() ? &Layers.Last() : nullptr;
 }
 
+bool FCabCityLookNumbers::IsOnMural(const FVector& At, double MoreM) const
+{
+	return Murals.ContainsByPredicate([&](const FMural& One)
+	{
+		const FVector2D Off = FVector2D(At - One.Place).GetRotated(-One.Yaw);
+		return FMath::Abs(Off.X) < 3 && FMath::Abs(Off.Y) < MuralM / 2 + MoreM && FMath::Abs(At.Z - One.Place.Z) < MuralM / 2 + MoreM;
+	});
+}
+
 TArray<float, TInlineAllocator<4>> FCabCityLook::WallData(const FCabGreyBlock& Block)
 {
 	return { float(Block.Half.X * 2), float(Block.Half.Y * 2), float(Pick(IdOf(Block), 1)), Block.Kind == "tower" ? 0.f : 1.f };
@@ -163,6 +194,7 @@ FCabCityLook::FCabCityLook(const FCabCityLookNumbers& InNumbers, const TArray<FC
 		}
 	}
 	HangBillboards();
+	HangBesideLifts();
 }
 
 bool FCabCityLook::IsBlocked(const FVector& Place) const
@@ -221,6 +253,43 @@ FName FCabCityLook::PanelAt(const FCabGreyBlock& Block, const FFace& Face, int32
 	return OneOf(Layer->Panels, Pick(Id, Which, 41));
 }
 
+void FCabCityLook::AddBoard(const FCabBillboard& Board)
+{
+	BoardsNear.FindOrAdd({ FMath::FloorToInt32(Board.Place.X / NearM), FMath::FloorToInt32(Board.Place.Y / NearM) }).Add(Boards.Add(Board));
+}
+
+// Something to look at on the way up or down. They hover at all four corners, each a quarter of the way further up, so that the level ways in and out stay free
+void FCabCityLook::HangBesideLifts()
+{
+	for (const FCabCityLookNumbers::FLift& Lift : Numbers.Lifts)
+	{
+		const uint32 Id = HashCombineFast(FMath::RoundToInt32(Lift.Foot.X) * 73856093u, FMath::RoundToInt32(Lift.Foot.Y) * 19349663u);
+		int32 Count = 0;
+		for (double Z = Lift.Foot.Z + Numbers.LiftEndsM; Z <= Lift.TopZ - Numbers.LiftEndsM; ++Count)
+		{
+			const FCabLayerLook* Layer = Numbers.LayerAt(Z);
+			if (!Layer) { break; }
+			if (Layer->LiftEveryM <= 0 || Layer->Adverts.IsEmpty()) { Z += 20; continue; }
+			FCabBillboard One;
+			One.Advert = Layer->Adverts[(int32(Pick(Id, 31) * 1000) + Count * 5) % Layer->Adverts.Num()];
+			const bool bWide = Numbers.Adverts[One.Advert].bWide;
+			One.WideM = bWide ? Numbers.LiftLongM : Numbers.LiftLongM / 1.5;
+			One.HighM = bWide ? Numbers.LiftLongM / 1.5 : Numbers.LiftLongM;
+			const double Corner = Lift.Yaw + 45 + 90 * (Count % 4);
+			const FVector Out = FRotator(0, Corner, 0).Vector(), Across(-Out.Y, Out.X, 0);
+			One.Place = FVector(Lift.Foot.X, Lift.Foot.Y, Z) + Out * Numbers.LiftAwayM;
+			One.Yaw = Corner + 180;
+			One.Seed = float(Pick(Id, Count, 32));
+			const double Luck = Pick(Id, Count, 33);
+			One.State = Luck < Layer->BoardDead ? 2 : Luck < Layer->BoardDead + Layer->BoardBroken ? 1 : 0;
+			bool bOpen = true;
+			for (const double Side : { -0.5, 0.0, 0.5 }) { for (const double Up : { -0.5, 0.0, 0.5 }) { for (const double Back : { 0.0, 1.5 }) { bOpen = bOpen && !IsBlocked(One.Place + Across * Side * One.WideM + FVector(0, 0, Up * One.HighM) + Out * Back); } } }
+			if (bOpen) { AddBoard(One); }
+			Z += Layer->LiftEveryM / 4;
+		}
+	}
+}
+
 void FCabCityLook::HangBillboards()
 {
 	for (const FCabGreyBlock& B : Blocks)
@@ -252,11 +321,12 @@ void FCabCityLook::HangBillboards()
 				for (const double Side : { -0.5, 0.0, 0.5 }) { for (const double Up : { -0.5, 0.0, 0.5 }) { bOpen = bOpen && IsOpen(Face, Across + Side * One.WideM, Middle + Up * One.HighM, Side == 0 && Up == 0 ? Numbers.BoardsOpenM : 5); } }
 				if (!bOpen) { continue; }
 				One.Place = FVector(FVector2D(Face.Middle) + Face.Right * Across + Face.Out * 1.1, Middle);
+				if (Numbers.IsOnMural(One.Place, FMath::Max(One.WideM, One.HighM) / 2)) { continue; }
 				One.Yaw = Face.Yaw;
 				One.Seed = float(Pick(Id, Which, Slot, 15));
 				const double Luck = Pick(Id, Which, Slot, 16);
 				One.State = Luck < Layer->BoardDead ? 2 : Luck < Layer->BoardDead + Layer->BoardBroken ? 1 : 0;
-				BoardsNear.FindOrAdd({ FMath::FloorToInt32(One.Place.X / NearM), FMath::FloorToInt32(One.Place.Y / NearM) }).Add(Boards.Add(One));
+				AddBoard(One);
 			}
 		}
 	}
@@ -324,6 +394,7 @@ TMap<FName, TArray<FTransform>> FCabCityLook::PiecesIn(const FBox& Part) const
 	auto IsMine = [&](const FVector& At) { return At.X >= Part.Min.X && At.X < Part.Max.X && At.Y >= Part.Min.Y && At.Y < Part.Max.Y && At.Z >= Part.Min.Z && At.Z < Part.Max.Z; };
 	auto IsBehindSign = [&](const FVector& At, double MoreM)
 	{
+		if (Numbers.IsOnMural(At, MoreM)) { return true; }
 		for (const int32 i : Signs)
 		{
 			const FVector2D Off = FVector2D(At - Boards[i].Place).GetRotated(-Boards[i].Yaw);
