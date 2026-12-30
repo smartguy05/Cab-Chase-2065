@@ -760,7 +760,7 @@
      "tram_platform_west"
     ]
    ],
-   "limit_share": 0.75,
+   "limit_share": 0.77,
    "twist": {
     "on": "half_time",
     "change_destination": true
@@ -855,7 +855,7 @@
      "passenger_stop_glassline_10"
     ]
    ],
-   "limit_share": 0.86
+   "limit_share": 0.88
   },
   {
    "id": "J31",
