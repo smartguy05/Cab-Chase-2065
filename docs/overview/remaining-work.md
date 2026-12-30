@@ -56,6 +56,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
 - [ ] **All district building:** give most buildings those garages, drop-offs and transit access, at several heights.
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
+- [ ] **You, then Codex:** 17 of the 27 street cameras have no official road in the middle of their view, so they rarely see anybody. Agree to turn or move them in `content/map/places.json`.
 - [ ] **You:** play ten jobs in a row. Step 2.6 is done when that is fun without any story.
 - [ ] **Codex, still missing from jobs:** passengers that can be seen, their mirror and voices, asking them for help, heavy and trackable cargo, faction jobs, favours, experience, sorting the board, and the map beside the board.
 - [x] **Step 2.7 is built:** the grey city loads in parts around each player. Falling from the Glassline to the Shade has no pauses, [as measured](../production/technical-plan.md#city-loading).

@@ -322,11 +322,41 @@ bool UCabLaw::Open(FString& OutProblem)
 	return true;
 }
 
-const FCabWatchPlace* UCabLaw::NearestCamera(const FVector& Place) const
+const FCabWatchPlace* UCabLaw::WatchedRoad(const FVector& Near, double AwayM, FVector& OutSpot) const
 {
-	const FCabWatchPlace* Best = nullptr;
-	for (const FCabWatchPlace& One : CameraList) { if (!Best || FVector::Dist(One.Place, Place) < FVector::Dist(Best->Place, Place)) { Best = &One; } }
-	return Best;
+	constexpr double Surely = 0.75, EveryM = 5; // Well inside what it sees, and not at the edge
+	const UCabCity* City = UCabCity::Of(this);
+	if (!City || !Units) { return nullptr; }
+	TArray<const FCabWatchPlace*> Cameras;
+	const FString Layer = City->Network().LayerAt(Near.Z);
+	for (const FCabWatchPlace& One : CameraList) { if (City->Network().LayerAt(One.Place.Z) == Layer) { Cameras.Add(&One); } }
+	Cameras.Sort([&](const FCabWatchPlace& A, const FCabWatchPlace& B) { return FVector::DistSquared(A.Place, Near) < FVector::DistSquared(B.Place, Near); });
+	const double Range = Units->Tuned().CameraM * Surely, Least = FMath::Cos(FMath::DegreesToRadians(Units->Tuned().CameraDeg / 2 * Surely));
+	for (const FCabWatchPlace* Camera : Cameras)
+	{
+		const double Turn = FMath::DegreesToRadians(Camera->Facing);
+		const FVector Looks(FMath::Cos(Turn), FMath::Sin(Turn), 0);
+		double BestOff = 1e9;
+		for (const FCabRouteLine& Line : City->Network().Lines())
+		{
+			if (!Line.bOfficial || !Line.Around.ExpandBy(Range + Line.WidthM).IsInside(Camera->Place)) { continue; }
+			double Nearest = 0;
+			Line.Path.Nearest(Camera->Place, Nearest);
+			for (double At = FMath::Max(0.0, Nearest - Range); At <= FMath::Min(Line.Path.LengthM(), Nearest + Range); At += EveryM)
+			{
+				FVector Way;
+				const FVector Middle = Line.Path.At(At, &Way);
+				const FVector Spot = Middle + CabLane::Right(Way) * (Line.bOneWay ? 0 : Line.WidthM / 4) + FVector(0, 0, Line.RiseM(true, At));
+				const FVector To = Spot - Camera->Place;
+				const double Away = To.Size(), Off = FMath::Abs(Away - AwayM);
+				if (Away > Range || Off >= BestOff || FVector::DotProduct(To.GetSafeNormal(), Looks) < Least || !Clear(Camera->Place, Spot)) { continue; }
+				BestOff = Off;
+				OutSpot = Spot;
+			}
+		}
+		if (BestOff < 1e9) { return Camera; }
+	}
+	return nullptr;
 }
 
 int32 UCabLaw::Zap(const FVector& Place, double ReachM, double Seconds)

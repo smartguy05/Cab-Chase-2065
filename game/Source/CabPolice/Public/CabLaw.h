@@ -92,8 +92,9 @@ public:
 	const TArray<FCabWatchPlace>& Cameras() const { return CameraList; }
 	const TArray<FCabWatchPlace>& Gates() const { return GateList; }
 	const TArray<FCabHidePlace>& Hides() const { return HideList; }
-	// The camera nearest to a place. Null if there are none.
-	const FCabWatchPlace* NearestCamera(const FVector& Place) const;
+	// A place on an official road in full view of the nearest camera of this layer that watches one, about AwayM from it.
+	// Null if no camera does.
+	const FCabWatchPlace* WatchedRoad(const FVector& Near, double AwayM, FVector& OutSpot) const;
 	// Nothing solid between two places, in data measurements.
 	bool Clear(const FVector& From, const FVector& To) const;
 	// Draws what each unit can see. For the debug menu.

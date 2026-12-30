@@ -396,15 +396,15 @@ void UCabJobs::Guide()
 {
 	if (Now->IsUnnoticed())
 	{
-		const UCabLaw* Law = UCabLaw::Of(this);
-		const FCabWatchPlace* Camera = Law ? Law->NearestCamera(Cab()->Flight()->State.Place) : nullptr;
 		// The one it was sent to stays, also when another is nearer on the way
-		if (!Camera || !Navigator() || GoingTo.StartsWith(TEXT("before_"))) { return; }
-		GoingTo = TEXT("before_") + Camera->Id;
-		const double Turn = FMath::DegreesToRadians(Camera->Facing);
-		FVector Before = Camera->Place + FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0) * Numbers.BeforeCameraM;
-		if (!Law->Clear(Camera->Place, Before)) { Before = Camera->Place; }
-		Navigator()->GoTo(GoingTo, Before, Camera->Name);
+		if (GoingTo.StartsWith(TEXT("before_")) || !Navigator()) { return; }
+		const UCabLaw* Law = UCabLaw::Of(this);
+		FVector Spot;
+		const FCabWatchPlace* Camera = Law ? Law->WatchedRoad(Cab()->Flight()->State.Place, Numbers.BeforeCameraM, Spot) : nullptr;
+		GoingTo = TEXT("before_") + (Camera ? Camera->Id : FString(TEXT("nothing")));
+		if (Camera) { Navigator()->GoTo(GoingTo, Spot, Camera->Name); }
+		else { Navigator()->GoNowhere(); }
+		if (Camera) { UE_LOG(LogCabJobs, Log, TEXT("%s sees the road at %s"), *Camera->Id, *Spot.ToCompactString()); }
 		return;
 	}
 	const FCabJobPlace* To = Now->Target();
