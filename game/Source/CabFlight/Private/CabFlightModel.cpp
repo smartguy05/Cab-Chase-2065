@@ -13,6 +13,7 @@ namespace
 	constexpr double KmhAt200 = 200;
 	// Shown only, so not in tuning.json: how far the cab leans and dips. First draft, not tested
 	constexpr double LeanDeg = 25;
+	constexpr double DrawEaseS = 0.2;
 	constexpr double DriftLean = 1.5;
 	constexpr double BrakeDipDeg = 6;
 	constexpr double NoseUpDeg = 75;
@@ -234,7 +235,8 @@ FVector FCabFlightModel::Step(const FCabFlightInput& In)
 		Go(V + State.CrushMoving);
 	}
 	else { State.Crush = CabFlight::Ease(State.Crush, 0, Dt, Tuned.SpringBackS); }
-	return State.Velocity() * Dt;
+	State.Drawn = State.CrushS > 0 ? FVector::ZeroVector : State.Drawn + (In.Draw - State.Drawn) * FMath::Min(1.0, Dt / DrawEaseS);
+	return (State.Velocity() + State.Drawn) * Dt;
 }
 
 void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)

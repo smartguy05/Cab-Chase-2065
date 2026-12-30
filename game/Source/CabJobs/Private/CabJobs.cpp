@@ -6,7 +6,9 @@
 #include "CabJobsScreen.h"
 #include "CabLaw.h"
 #include "CabNavigator.h"
+#include "CabObstacle.h"
 #include "CabPawn.h"
+#include "CabUnits.h"
 #include "CabWanted.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -72,6 +74,21 @@ void UCabJobs::BeginPlay()
 	RefreshInS = Numbers.RefreshS;
 	ACabPawn* Mine = Cab();
 	Mine->OnCrash.AddUObject(this, &UCabJobs::Crashed);
+	Mine->StopHelp = [Weak = TWeakObjectPtr<const UCabJobs>(this)](const FCabFlightState& State, const FCabFlightNumbers& Flight, FCabFlightInput& Input)
+	{
+		const UCabJobs* Me = Weak.Get();
+		if (!Me || !Me->Now) { return; }
+		// Nobody gets out during a pursuit, so there is nothing to stop for
+		const UCabWanted* Police = Me->Wanted();
+		if (Me->Now->IsAboard() && Police && Police->Heat() && Police->Heat()->Hunt() == ECabHunt::Pursuit) { return; }
+		const TOptional<FVector> Place = Me->Now->StopPlace(State.Place);
+		if (!Place || FVector::Dist(*Place, State.Place) > Me->Numbers.StopFromM) { return; }
+		// Never against a wall that stands between. Traffic moves on
+		FHitResult Wall;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(CabStopHelp), false, Me->GetOwner());
+		if (Me->GetWorld()->LineTraceSingleByChannel(Wall, CabUnits::ToUnreal(State.Place), CabUnits::ToUnreal(*Place), ECC_Pawn, Params) && !Cast<ICabObstacle>(Wall.GetActor())) { return; }
+		CabStopHelp(Me->Numbers, *Place, State, Flight, Input);
+	};
 	// Only noted here, because whoever runs the game must put the cab back first
 	Mine->OnWreckOver.AddWeakLambda(this, [this](ACabPawn*) { bWreckOver = true; });
 	if (UCabWanted* Police = Wanted())
@@ -105,6 +122,7 @@ void UCabJobs::EndPlay(const EEndPlayReason::Type Reason)
 	HideScreen();
 	if (ACabPawn* Mine = Cab())
 	{
+		Mine->StopHelp = nullptr;
 		Mine->OnCrash.RemoveAll(this);
 		Mine->OnWreckOver.RemoveAll(this);
 	}
@@ -218,6 +236,7 @@ bool UCabJobs::Start(const FCabJob& Job)
 	const FCabJob Mine = Job; // It may be the one that is waiting
 	EndRide();
 	Waiting.Reset();
+	Pinned->Took(Mine.Id);
 	Now = MakeUnique<FCabRide>(Numbers, Mine, *FCabContent::Current());
 	CrashLost = 0;
 	NearMissesBefore = Cab()->NearMisses();

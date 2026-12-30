@@ -1,5 +1,7 @@
 #pragma once
 
+#include "CabFlightModel.h"
+
 #include "CabRouteNetwork.h"
 
 class FCabContent;
@@ -23,6 +25,7 @@ struct CABJOBS_API FCabJobNumbers
 	TMap<FString, double> LayerBonus, TypeTimes;
 	double FinePerLevel = 0, FineMostShare = 0, PatchedTo = 0;
 	double ArriveM = 0;
+	double StopFromM = 0, StopBrake = 0, StopDrawMs = 0; // How the cab helps to stop at a place
 	double HotFromM = 0; // How far away the police are when a hot passenger gets in
 	int32 Experience = 0;
 
@@ -83,6 +86,8 @@ public:
 	// The same for one template, whatever stands on the board.
 	FCabJob ThinkOf(const FCabContent& Content, const FCabRouteNetwork& Network, const FString& TemplateId);
 	void Pin(const FCabJob& Job) { Pinned.Add(Job); }
+	// Somebody took it, from wherever, so it is not called out again soon.
+	void Took(const FString& Id) { Called.Remove(Id); Called.Add(Id); }
 	void Remove(int32 Index) { Pinned.RemoveAt(Index); }
 	void Clear() { Pinned.Reset(); }
 	bool IsFull() const { return Pinned.Num() >= Numbers.BoardOffers; }
@@ -99,6 +104,10 @@ private:
 	TArray<FCabJob> Pinned;
 	TArray<FString> Recent, Called;
 };
+
+// Helps a cab to stop at a place: it brakes in time, and is drawn the last metres, up or down too.
+// Pushing forward, boosting, dropping and going dark go first. systems-reference.md, Job rules.
+CABJOBS_API void CabStopHelp(const FCabJobNumbers& Numbers, const FVector& Place, const FCabFlightState& State, const FCabFlightNumbers& Flight, FCabFlightInput& Input);
 
 // What happened to the cab in one step, from whoever knows the world.
 struct FCabRideStep
@@ -138,6 +147,8 @@ public:
 	const FCabJobStep* Step() const { return !IsOver() && Mine.Steps.IsValidIndex(At) ? &Mine.Steps[At] : nullptr; }
 	// Where to go now, or null while there is nowhere to go.
 	const FCabJobPlace* Target() const;
+	// Where the cab should come to a stop, seen from Where. None while there is nothing to stop for.
+	TOptional<FVector> StopPlace(const FVector& Where) const;
 	// Of the stops that are left, the GPS shows this one. The order is up to the player.
 	void NextStop();
 	int32 StopsDone() const { return Done.Num(); }

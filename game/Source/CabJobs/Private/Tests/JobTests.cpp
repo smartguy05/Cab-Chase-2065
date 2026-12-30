@@ -158,6 +158,53 @@ bool FCabJobRideTest::RunTest(const FString&)
 	return true;
 }
 
+// systems-reference.md, Job rules.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabStopHelpTest, "CabChase.CabJobs.Rules.TheCabHelpsToStop", Flags)
+bool FCabStopHelpTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabJobNumbers Numbers;
+	FCabFlightNumbers Flight;
+	FString Why;
+	if (!FCabJobNumbers::Read(*Content, Numbers, Why) || !FCabFlightNumbers::Read(*Content, TEXT("hackney"), Flight, Why)) { AddError(Why); return false; }
+	const FVector Place(0, 0, 1600);
+	// Heads east along a line that passes it Aside metres away and Below metres down. From further off, a slow cab coasts to a stop before the help begins.
+	// Returns when it had hovered for a second
+	auto Fly = [&](double Kmh, double Aside, double Below, const FCabFlightInput& Held)
+	{
+		FCabFlightModel Cab(Flight);
+		Cab.State.Place = Place - FVector(Kmh < 100 ? 60 : 100, Aside, Below);
+		Cab.State.Speed = Kmh / 3.6;
+		double Hovered = 0;
+		for (int32 i = 0; i < 60 * 15; ++i)
+		{
+			FCabFlightInput In = Held;
+			CabStopHelp(Numbers, Place, Cab.State, Flight, In);
+			Cab.Moved(Cab.State.Place + Cab.Step(In));
+			const bool bHere = FVector::Dist(Cab.State.Place, Place) <= Numbers.HoverM && Cab.State.Velocity().Size() * 3.6 < Numbers.BelowKmh;
+			Hovered = bHere ? Hovered + Flight.StepS : 0;
+			if (Hovered >= 1) { return i * Flight.StepS; }
+		}
+		return -1.0;
+	};
+	for (const double Kmh : { 60.0, 110.0, 160.0 })
+	{
+		for (const double Off : { 0.0, 12.0, 22.0 })
+		{
+			const double S = Fly(Kmh, Off, Off, FCabFlightInput());
+			UE_LOG(LogTemp, Display, TEXT("Let go at %.0f km/h, %.0f m aside and below: hovered for a second after %.1f s"), Kmh, Off, S);
+			TestTrue("It stops there by itself", S > 0 && S < 13);
+		}
+	}
+	FCabFlightInput Brakes;
+	Brakes.Brake = 1;
+	TestTrue("The brake does not back out of the place", Fly(290, 8, 0, Brakes) > 0 || Fly(260, 8, 0, Brakes) > 0);
+	FCabFlightInput Pushes;
+	Pushes.Accelerate = 1;
+	TestTrue("Whoever pushes on flies past", Fly(110, 0, 0, Pushes) < 0);
+	return true;
+}
+
 // side-jobs.md, What gets offered.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobBoardTest, "CabChase.CabJobs.Rules.TheBoardFillsWithoutAHitch", Flags)
 bool FCabJobBoardTest::RunTest(const FString&)
@@ -201,6 +248,14 @@ bool FCabJobBoardTest::RunTest(const FString&)
 		const int32 Last = Calls.FindLast(One.Id);
 		TestTrue("Four others are called out before one comes back", Last == INDEX_NONE || Calls.Num() - Last > 4);
 		Calls.Add(One.Id);
+	}
+	Board.Took(TEXT("J03"));
+	for (int32 i = 0; i < 4;)
+	{
+		const FCabJob One = Board.Think(*Content, Network, true);
+		if (!One.IsSet()) { continue; }
+		TestTrue("What was just done is not called out again", One.Id != TEXT("J03"));
+		++i;
 	}
 	TestTrue("Every template comes up", Kinds.Num() == 6);
 	TestTrue("Never felt", Slowest < 0.03);

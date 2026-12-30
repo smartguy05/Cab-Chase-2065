@@ -529,7 +529,9 @@ void ACabPawn::Tick(float DeltaSeconds)
 
 void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 {
-	const FVector WantM = Model->Step(Input);
+	FCabFlightInput Helped = Input;
+	if (StopHelp) { StopHelp(Model->State, Model->Numbers(), Helped); }
+	const FVector WantM = Model->Step(Helped);
 	Hurt->Pass(Model->Numbers().StepS);
 	SetActorRotation(FRotator(0, ToUnrealYaw(Model->State.Nose), 0));
 	FVector Delta = CabUnits::ToUnreal(WantM);
@@ -546,7 +548,8 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 			SetActorLocation(GetActorLocation() + Hit.Normal * (Hit.PenetrationDepth + 1), false, nullptr, ETeleportType::TeleportPhysics);
 		}
 		bScraped |= Meet(Hit.Normal, Hit.GetActor(), Hit.GetComponent(), bScraped);
-		Delta = CabUnits::ToUnreal(Model->State.Velocity() * Model->Numbers().StepS * (1 - Hit.Time));
+		Model->State.Drawn = FVector::VectorPlaneProject(Model->State.Drawn, ToData(Hit.Normal));
+		Delta = CabUnits::ToUnreal((Model->State.Velocity() + Model->State.Drawn) * Model->Numbers().StepS * (1 - Hit.Time));
 	}
 	Model->Moved(CabUnits::FromUnreal(GetActorLocation()));
 }

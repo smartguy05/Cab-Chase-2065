@@ -304,13 +304,14 @@ Everyone can buy other accessories from the start.
 
 ## Job rules
 
-- **Pickup:** hover within 10 m of the marker, under 10 km/h, for 1 second.
+- **Pickup:** hover within 15 m of the marker, under 10 km/h, for 1 second.
 - **Drop-off:** the same. Not possible during a pursuit, unless the mission says so.
 - **Passenger assist:** once per job.
 - **Target time** for side jobs: official route at lane speed, plus 10%. Rush jobs have their own limit.
 - **Types, cargo and what gets offered** are in the [side jobs doc](../story/side-jobs.md).
-- **The job board** holds six offers and refreshes when you finish one or after 10 minutes.
+- **The job board** holds six offers and refreshes when you finish one or after 10 minutes. Nana does not call with a job that you have just taken.
 - **A stop comes near** at 40 m. From there the goal says to stop.
+- **The cab helps you stop.** From 80 m, once you stop pushing forward, it brakes in time. From 40 m it is also drawn to the place, up or down too, at up to 12 m/s. Pushing forward, boosting, a hard drop or going dark switches the help off, and so does a pursuit with somebody aboard, or a building in between. Holding the brake there does not back out. The developer found stopping fiddly. `jobs.stop_help`.
 - **A hot passenger** is chased from 130 m away, so you can get moving first.
 - **Errands:** the GPS shows one stop, and the button for reading a job shows another. Every stop that is left is on the mini-map, and hovering at any of them counts.
 - **Smooth lawful flying** is 10 seconds in a row with no offence, crash, hard drop or chase. Standing still does not count.

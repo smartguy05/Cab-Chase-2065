@@ -101,6 +101,8 @@ public:
 	// Changes what the player asks for in each step, as lane assist does. Pointer is null unless they fly with the mouse.
 	// Gives whether it holds the cab
 	TFunction<bool(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&, FCabPointer* Pointer, bool bMouseStill)> Assist;
+	// Whoever knows where the cab should stop helps it to, after lane assist.
+	TFunction<void(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&)> StopHelp;
 	// Unset away from the lanes. Whoever knows the lanes keeps it right.
 	TOptional<FCabSpeedSign> SpeedSign;
 	bool FliesByPointing() const { return bPointing; }

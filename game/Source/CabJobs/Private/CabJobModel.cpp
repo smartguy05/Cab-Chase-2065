@@ -106,6 +106,9 @@ bool FCabJobNumbers::Read(const FCabContent& Content, FCabJobNumbers& Out, FStri
 	T.FineMostShare = G(TEXT("costs.fine_max_share"));
 	T.PatchedTo = G(TEXT("costs.free_patch_to_health"));
 	T.HotFromM = G(TEXT("jobs.hot_from_m"));
+	T.StopFromM = G(TEXT("jobs.stop_help.from_m"));
+	T.StopBrake = G(TEXT("jobs.stop_help.brake_share"));
+	T.StopDrawMs = G(TEXT("jobs.stop_help.draw_ms"));
 	T.ArriveM = G(TEXT("jobs.near_m"));
 	T.Experience = G(TEXT("experience.side_job"));
 	for (const TCHAR* Layer : { TEXT("halo"), TEXT("glassline"), TEXT("middles"), TEXT("shade"), TEXT("sump") }) { T.LayerBonus.Add(Layer, G(*(FString(TEXT("pay.layer_bonus.")) + Layer))); }
@@ -329,6 +332,42 @@ void FCabRide::Feel(const TCHAR* What, double Amount)
 		Amount *= Own ? *Own : 1;
 	}
 	MoodNow = FMath::Clamp(MoodNow + Amount, 0.0, 100.0);
+}
+
+TOptional<FVector> FCabRide::StopPlace(const FVector& Where) const
+{
+	const FCabJobStep* Is = Step();
+	if (!Is || !Target()) { return {}; }
+	auto Stops = [](const FCabJobStep& One) { return One.Type == "pickup" || One.Type == "load" || One.Type == "dropoff" || One.Type == "deliver"; };
+	if (Stops(*Is) || (Is->Type == "reach" && Mine.Steps.IsValidIndex(At + 1) && Stops(Mine.Steps[At + 1]))) { return Target()->Place; }
+	if (Is->Type != "visit_all") { return {}; }
+	FVector Best = Target()->Place;
+	for (int32 i = 0; i < Mine.Stops.Num(); ++i)
+	{
+		if (!Done.Contains(i) && FVector::Dist(Mine.Stops[i].Place, Where) < FVector::Dist(Best, Where)) { Best = Mine.Stops[i].Place; }
+	}
+	return Best;
+}
+
+void CabStopHelp(const FCabJobNumbers& Numbers, const FVector& Place, const FCabFlightState& State, const FCabFlightNumbers& Flight, FCabFlightInput& Input)
+{
+	constexpr double PushedFrom = 0.1, ClimbsFrom = 0.3, DrawPerM = 1.5, LeastMs = 0.1;
+	const FVector To = Place - State.Place;
+	const double Away = To.Size();
+	if (Away > Numbers.StopFromM || Input.Accelerate > PushedFrom || Input.bBoost || Input.bHardDrop || Input.bDark) { return; }
+	const bool bNear = Away <= Numbers.ArriveM;
+	const FVector Flat(To.X, To.Y, 0), Going = State.Velocity() * FVector(1, 1, 0);
+	const bool bCloser = FVector::DotProduct(Flat, Going) > 0;
+	if (!bNear && !bCloser) { return; }
+	// Near it, only the way across counts, or the cab would fly past below it. The rest is drawn
+	const double Left = !bNear ? Away : bCloser ? Flat.Size() : 0;
+	const double Most = FMath::Max(LeastMs, FMath::Sqrt(2 * Flight.BrakeMs2 * Numbers.StopBrake * Left));
+	Input.MostTurnMs = Input.MostTurnMs > 0 ? FMath::Min(Input.MostTurnMs, Most) : Most;
+	if (!bNear) { return; }
+	Input.Draw = To.GetClampedToMaxSize(Numbers.StopDrawMs / DrawPerM) * DrawPerM;
+	if (FMath::Abs(Input.Climb) > ClimbsFrom) { Input.Draw.Z = 0; }
+	// Whoever keeps braking wants to stop here, not to back out again
+	if (Away <= Numbers.HoverM && State.Speed < 1) { Input.Brake = 0; }
 }
 
 bool FCabRide::Hovers(const FCabRideStep& Seen, const FVector& Where, double Seconds, double Need)
