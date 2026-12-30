@@ -10,6 +10,7 @@ There are three separate layers of customisation:
 
 - **Getting in:** hover within 15 m of the middle of a garage, under 10 km/h, with no job and no chase, then press the button for reading a job. The game stops while you look.
 - **Finding it:** it is on the [city map](screens.md#city-map), where Y or G sets the GPS to it. "Guide me to the garage" under the jobs does the same.
+- **Damage stays** when you quit. A damaged cab begins the next session with one short message that Ozzie can repair it in the garage. The developer chose this on 30 December 2026.
 - **Only here:** nothing about the cab can be changed anywhere else. The developer asked for this on 29 December 2026.
 - **Your cab is on show** beside the page. The right stick turns it, or drag with the mouse. The shoulder buttons, or Q and E, change the page: cabs, upgrades, accessories, paint and repair.
 - **Before you buy,** the bars show what each choice would change: green for more, red for less, with both numbers. What you buy goes on at once if there is a slot for it.

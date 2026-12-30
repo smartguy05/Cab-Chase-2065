@@ -71,6 +71,8 @@ void UCabJobs::BeginPlay()
 	}
 	bReady = true;
 	Load();
+	// Or they wonder why a new flight begins with a hurt cab
+	if (const FCabDamageModel* Hurt = Cab()->Damage(); Hurt && FMath::RoundToInt(Hurt->Health()) < 100) { News.Add(Word(TEXT("flight.still_hurt"))); }
 	Pinned = MakeUnique<FCabJobBoard>(Numbers, Finder, FMath::Rand());
 	CallInS = Numbers.TrialFirstS;
 	RefreshInS = Numbers.RefreshS;
