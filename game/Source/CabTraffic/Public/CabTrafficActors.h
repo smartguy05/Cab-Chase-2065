@@ -42,6 +42,7 @@ private:
 	TArray<TObjectPtr<UCabBlast>> Blasts;
 	int32 NextBlast = 0;
 	TUniquePtr<FCabTrafficModel> Vehicles;
+	double CountS = 10; // Until it says in the log how many there are
 	// One for each kind, in the order of the kinds
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Shown;

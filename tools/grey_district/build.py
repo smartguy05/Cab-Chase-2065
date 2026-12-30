@@ -255,7 +255,7 @@ def towers(d, grid, blocks, fill):
                     break
 
 
-def line_walls(leg, span, grid, blocks, narrowed):
+def line_walls(leg, span, grid, blocks, narrowed, floor, steps=False):
     e = leg.route
     if e['kind'] not in ('alley','shaft','lift','tunnel') and not e.get('min_width_m'):
         return
@@ -296,11 +296,65 @@ def line_walls(leg, span, grid, blocks, narrowed):
                 blocks.extend(pair)
                 narrowed.add(leg.id)
                 break
+    roofed = e.get('type') in ('through_room','pipe') or e['kind']=='tunnel'
+    if not leg.vertical and (abs(leg.rise) > 3 or not roofed):
+        return slope_walls(leg,span,free,blocks,floor,steps)
     step = .7 if leg.length < 80 else 2 if leg.length < 120 else 4
     if e.get('type') in ('through_room','pipe') or e['kind']=='tunnel':
         step = min(step,1.5*leg.length/max(.01,abs(leg.rise)))
     for l,r in leg.intervals(*span,step):
         panels(l,r)
+
+
+def mural_room():
+    """In front of each mural, so that no wall covers it."""
+    for p in read('map/places.json')['places']:
+        if p.get('set') == 'murals':
+            t = math.radians(p['faces'])
+            yield Box((p['x']+7.2*math.cos(t),p['y']+7.2*math.sin(t),p['floor']*FLOOR),(6.9,6.5,6.5),p['faces'],'clear',p['id'])
+
+
+def slope_walls(leg, span, free, blocks, floor, steps=False):
+    """Whole upright buildings beside an alley. Walls that follow it in small steps look like stairs.
+    Gives how many metres have one on both sides, and of how many. Only with steps also short ones."""
+    w,h = leg.width/2,leg.height/2
+    ends = sorted((leg.a[2],leg.b[2]))
+    def building(b):
+        """As one building: down to the foot of the district, and with one roof for all its parts, where nothing flies."""
+        x,y,z = b.centre
+        foot,roof = z-b.half[2],z+b.half[2]
+        def made(foot,roof):
+            return Box((x,y,(foot+roof)/2),(*b.half[:2],(roof-foot)/2),b.yaw,
+                       'tower' if foot == floor and min(b.half[:2]) >= 6 else 'wall',leg.id,leg.index)
+        foot = next((f for f in (floor,ends[0]-60,ends[0]-h-8) if f < foot and free(made(f,roof))),foot)
+        roof = next((t for t in (ends[1]+30,ends[1]+h+8) if t > roof and free(made(foot,t))),roof)
+        return made(foot,roof)
+    def stand(l,r,side):
+        for thick in (9,6,3,1):
+            b = leg.box(l,r,thick,h+4,0,side*(w+thick),kind='wall')
+            if free(b):
+                blocks.append(building(b))
+                stood[side].append((l,r))
+                return
+        if (r-l)*leg.length > least:
+            stand(l,(l+r)/2,side)
+            stand((l+r)/2,r,side)
+            return
+        if steps and abs(leg.rise) < 1:    # Low ones are no stairs where the alley is level
+            b = next((b for b in (leg.box(l,r,thick,tall,0,side*(w+thick),kind='wall') for thick,tall in ((.6,h),(.5,2),(.4,.8))) if free(b)),None)
+            if b:
+                blocks.append(b)
+                stood[side].append((l,r))
+    before = len(blocks)
+    for least in (14,6,3) if steps else (14,):
+        del blocks[before:]
+        stood = {-1:[],1:[]}
+        for side in (-1,1):
+            stand(*span,side)
+        if sum(b.half[0]*2 for b in blocks[before:]) >= 1.6*leg.run*(span[1]-span[0]):
+            break
+    both = sum(max(0,min(r,R)-max(l,L)) for l,r in stood[-1] for L,R in stood[1])
+    return both*leg.length,(span[1]-span[0])*leg.length
 
 
 def generate(d, routes, places):
@@ -320,10 +374,21 @@ def generate(d, routes, places):
             fill.add(leg.box(0,1,30,high-low,30))
     towers(d,grid,blocks,fill)
     narrowed = set()
+    for room in mural_room():
+        grid.add(room)
+    ways = {}
     for leg in legs(routes):
-        span = clip(leg.a,leg.b,bounds(d))
-        if span:
-            line_walls(leg,span,grid,blocks,narrowed)
+        ways.setdefault(leg.id,[]).append(leg)
+    for way in ways.values():
+        spans = [(leg,clip(leg.a,leg.b,bounds(d))) for leg in way]
+        before,had = len(blocks),set(narrowed)
+        # An alley needs walls along more than half of it, not along every stretch. Only one that would have too few gets short ones
+        for steps in (False,True):
+            del blocks[before:]
+            narrowed.clear(); narrowed.update(had)
+            found = [line_walls(leg,span,grid,blocks,narrowed,low,steps) for leg,span in spans if span]
+            if None in found or sum(f[0] for f in found) > .6*sum(f[1] for f in found):
+                break
     starts = []
     for e in routes:
         if e['parts']:

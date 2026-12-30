@@ -42,6 +42,8 @@ struct FCabRouteLine
 	double SpeedMs = 0; // 0 for no legal speed
 	double WidthM = 0;
 	double HeightM = 0;
+	int32 Rows = 1;  // Lanes beside each other, each way
+	double RowM = 0; // and how far apart they are
 	FCabPath Path;
 	FBox Around = FBox(ForceInit);
 	// Each way has its own height at each junction, so that roads never cross on the level. First forwards, then back; each at From, then at To
@@ -57,6 +59,10 @@ struct FCabRouteLine
 	double ColumnMs = 0;    // How fast it lifts everybody there, faster than a cab can climb or dive
 	double AverageMs = 0;   // Over all of it. The same as SpeedMs for any other line
 
+	// From the middle to the outer edge of the outer lane
+	double HalfM() const { return WidthM / 2 + (Rows - 1) * RowM; }
+	// To the right of the inner lane
+	double RowAside(int32 Row) const { return FMath::Clamp(Row, 0, Rows - 1) * RowM; }
 	bool IsColumn() const { return ColumnTurnM > 0; }
 	double LimitMs(double AlongM) const { return IsColumn() && AlongM >= ColumnFromM && AlongM <= ColumnToM ? ColumnMs : SpeedMs; }
 

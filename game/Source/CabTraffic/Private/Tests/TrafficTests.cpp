@@ -46,7 +46,7 @@ bool FCabTrafficFlowTest::RunTest(const FString&)
 	FCabTrafficModel Model(Street.Numbers, 1);
 	TArray<FCabTrafficEvent> Events;
 	const TArray<FCabTrafficWatcher> Players = { Street.Player(TEXT("noodle_heights_hub")) };
-	int32 Overlaps = 0, Astray = 0, Checked = 0;
+	int32 Overlaps = 0, Astray = 0, Checked = 0, OneWay = 0, Start = 0, End = 0, Between = 0;
 	for (int32 i = 0; i < 60 * 60; ++i)
 	{
 		Model.Step(Street.Network, Players, 1.0 / 60, Events);
@@ -55,18 +55,18 @@ bool FCabTrafficFlowTest::RunTest(const FString&)
 		{
 			const FCabTrafficVehicle& A = Model.Vehicles()[a];
 			++Checked;
-			if (FMath::Min(Street.Network.NearestOfficial(A.Place).AwayM, Street.Network.NearestRamp(A.Place, 150)) > 9) { ++Astray; }
+			if (FMath::Min(Street.Network.NearestOfficial(A.Place).AwayM, Street.Network.NearestRamp(A.Place, 150)) > 9 + Street.Network.Lines()[A.Line].RowAside(A.Row)) { ++Astray; }
 			for (int32 b = a + 1; b < Model.Vehicles().Num(); ++b)
 			{
 				const FCabTrafficVehicle& B = Model.Vehicles()[b];
-				if (A.Line == B.Line && A.bForwards == B.bForwards && FVector::Dist(A.Place, B.Place) < (Street.Numbers.Kinds[A.Kind].SizeM.X + Street.Numbers.Kinds[B.Kind].SizeM.X) / 2) { ++Overlaps; }
+				if (A.Line == B.Line && A.Row == B.Row && A.bForwards == B.bForwards && FVector::Dist(A.Place, B.Place) < (Street.Numbers.Kinds[A.Kind].SizeM.X + Street.Numbers.Kinds[B.Kind].SizeM.X) / 2) { ++Overlaps; (Street.Network.Lines()[A.Line].bOneWay ? OneWay : A.AlongM < 120 ? Start : A.AlongM > Street.Network.Lines()[A.Line].Path.LengthM() - 120 ? End : Between)++; }
 			}
 		}
 	}
 	AddInfo(FString::Printf(TEXT("%d vehicles at the end, %d checks, %d overlaps, %d astray"), Model.Vehicles().Num(), Checked, Overlaps, Astray));
 	TestTrue("There is traffic", Model.Vehicles().Num() > 40);
 	TestTrue("and not too much", Model.Vehicles().Num() <= Street.Numbers.MostFull + Street.Numbers.MostSimple);
-	TestTrue("Hardly any overlap", Overlaps < Checked / 200);
+	TestTrue(FString::Printf(TEXT("Hardly any overlap: %d of %d. One way %d, at the start %d, at the end %d, between %d"), Overlaps, Checked, OneWay, Start, End, Between), Overlaps < Checked / 200);
 	TestTrue("Hardly any leave the lane", Astray < Checked / 100);
 	return true;
 }
@@ -487,6 +487,61 @@ bool FCabTrainsTest::RunTest(const FString&)
 	TestTrue("and bend a little at a time", Sharpest > 0.85);
 	TestTrue("Trains pass each other with air between", Nearest > WideM + 2);
 	World->DestroyWorld(false);
+	return true;
+}
+
+// traffic-police-and-gps.md, Outside the lanes: some fly between the lanes and the buildings, never through a wall, and swap with those in the lanes.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficLocalTest, "CabChase.CabTraffic.Traffic.GoesToAndFromBuildings", Flags)
+bool FCabTrafficLocalTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	FCabTrafficModel Model(Street.Numbers, 5);
+	const TArray<FCabTrafficWatcher> Players = { Street.Player(TEXT("noodle_heights_hub")) };
+	// Upright round towers of 20 m, 160 m apart
+	auto Off = [](const FVector& P) { return FVector(P.X - FMath::GridSnap(P.X, 160.0), P.Y - FMath::GridSnap(P.Y, 160.0), 0); };
+	Model.Sweep = [&](const FVector& From, const FVector& To, const FVector& SizeM, const FVector&, FVector& OutNormal)
+	{
+		const double Long = FVector::Dist(From, To);
+		for (double At = 0; At <= Long; At += 0.5)
+		{
+			const FVector P = Off(From + (To - From) * (At / FMath::Max(0.01, Long)));
+			if (P.Size() < 20 + SizeM.Y / 2) { OutNormal = P.GetSafeNormal(); return FMath::Max(0.0, At - 0.5) / FMath::Max(0.01, Long); }
+		}
+		return 1.0;
+	};
+	TArray<FCabTrafficEvent> Events;
+	TMap<int32, ECabDriver> Was;
+	TMap<int32, FVector> At;
+	int32 Left = 0, Joined = 0, Jumps = 0, Inside = 0, Checked = 0, Moving = 0;
+	for (int32 i = 0; i < 30 * 60; ++i)
+	{
+		Model.Step(Street.Network, Players, 1.0 / 30, Events);
+		for (const FCabTrafficVehicle& One : Model.Vehicles())
+		{
+			if (const ECabDriver* Before = Was.Find(One.Id))
+			{
+				Left += *Before == ECabDriver::Flying && One.Driver == ECabDriver::Local;
+				Joined += *Before == ECabDriver::Local && One.Driver == ECabDriver::Flying;
+				if (*Before == ECabDriver::Local || One.Driver == ECabDriver::Local) { Jumps += FVector::Dist(At[One.Id], One.Place) > 3; }
+			}
+			Was.Add(One.Id, One.Driver);
+			At.Add(One.Id, One.Place);
+			if (One.Driver != ECabDriver::Local) { continue; }
+			++Checked;
+			Moving += One.SpeedMs > 2;
+			Inside += Off(One.Place).Size() < 20;
+		}
+	}
+	int32 Now = 0;
+	for (const FCabTrafficVehicle& One : Model.Vehicles()) { Now += One.Driver == ECabDriver::Local; }
+	AddInfo(FString::Printf(TEXT("%d outside the lanes of %d, %d%% of the time moving. %d left a lane and %d joined one. %d jumps, %d inside a wall of %d"), Now, Model.Vehicles().Num(), Moving * 100 / FMath::Max(1, Checked), Left, Joined, Jumps, Inside, Checked));
+	TestTrue("There are some", Now > Street.Numbers.MostLocal / 2 && Now <= Street.Numbers.MostLocal * 1.3 + 1);
+	TestTrue("They move", Moving * 4 > Checked);
+	TestTrue("Some leave a lane", Left > 10);
+	TestTrue("Some join one", Joined > 5);
+	TestEqual("Nobody jumps", Jumps, 0);
+	TestEqual("or flies through a wall", Inside, 0);
 	return true;
 }
 

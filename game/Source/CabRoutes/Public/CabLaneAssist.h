@@ -65,12 +65,14 @@ public:
 
 	bool IsHolding() const { return Line != INDEX_NONE; }
 	int32 HeldLine() const { return Line; }
+	int32 HeldRow() const { return Row; }
 	FCabLaneTrip Trip() const { return { Last, { Line, bForwards }, Next }; } // Only while it holds
 
 private:
 	FCabLaneAssistNumbers Numbers;
 	int32 Line = INDEX_NONE;
 	bool bForwards = true;
+	int32 Row = 0;          // Which of the lanes beside each other, from the inner one
 	FCabLaneWay Last, Next; // Before and after this line, for the ramps between them
 	double HeldS = 0;
 	double PushedS = 0;

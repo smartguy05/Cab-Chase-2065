@@ -33,6 +33,7 @@ private:
 	{
 		int32 Of = 0;
 		int32 Wide = 0;
+		double AcrossM = 12; // How wide it stands
 		FVector Place = FVector::ZeroVector, Way = FVector::ForwardVector;
 		TWeakObjectPtr<UStaticMeshComponent> Frame, Back, Sheet; // Back faces the other way of the road, if both go through it
 		int32 Look = Calm;

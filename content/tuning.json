@@ -400,7 +400,7 @@
    0.25
   ],
   "arrow_light_m": [
-   4,
+   3,
    0.5,
    0.25
   ],
@@ -700,15 +700,17 @@
   "full_m": 150,
   "simple_m": 800,
   "desktop": {
-   "full": 110,
-   "simple": 1000
+   "full": 200,
+   "simple": 1900,
+   "local": 150
   },
   "steam_deck": {
-   "full": 50,
-   "simple": 350
+   "full": 70,
+   "simple": 550,
+   "local": 45
   },
   "split_screen_share": 0.5,
-  "gap_s": 1.1,
+  "gap_s": 0.9,
   "waits_m": 14,
   "swerve_s": 1.5,
   "cab_share": {
@@ -745,13 +747,13 @@
   },
   "streams": {
    "every_m": {
-    "halo": 70,
-    "glassline": 26,
-    "middles": 11,
-    "shade": 17
+    "halo": 50,
+    "glassline": 16,
+    "middles": 10,
+    "shade": 13
    },
    "light_m": [
-    7,
+    4,
     2.2,
     1.2
    ],
@@ -846,7 +848,33 @@
    "dart_jade",
    "porterfield",
    "porterfield_ochre"
-  ]
+  ],
+  "rows": {
+   "halo": 1,
+   "glassline": 2,
+   "middles": 2,
+   "shade": 2
+  },
+  "row_m": 5.2,
+  "local": {
+   "within_m": 550,
+   "longest_m": 8,
+   "height_m": 90,
+   "reach_m": 260,
+   "kmh": 65,
+   "waits_s": [
+    3,
+    14
+   ],
+   "joins": 0.4,
+   "leaves_every_s": 0.7,
+   "by_layer": {
+    "halo": 0.3,
+    "glassline": 0.8,
+    "middles": 1,
+    "shade": 0.9
+   }
+  }
  },
  "gps": {
   "turn_cost_s": 3,

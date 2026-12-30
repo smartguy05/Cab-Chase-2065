@@ -16,7 +16,7 @@ Each line stores:
 | **Official** | Yes or no. The GPS uses only official lines |
 | Direction | One way or both |
 | Speed limit | 110 km/h |
-| Width and height | 12 m × 8 m |
+| Width and height | 12 m × 8 m. With [two lanes each way](#two-lanes-each-way), 22 m |
 | Layer and district | Middles, Noodle Heights |
 | Watched by | IDs of cameras and scanner gates |
 | Open or closed | Can change during play |
@@ -27,8 +27,9 @@ Each line stores:
 
 | Distance from the player | What exists | Your computer | Steam Deck |
 |---|---|---|---|
-| Up to 150 m | Full vehicles that avoid you and can be hit | 110 | 50 |
-| 150–800 m | Simple vehicles that follow lines | 1,000 | 350 |
+| Up to 150 m | Full vehicles that avoid you and can be hit | 200 | 70 |
+| 150–800 m | Simple vehicles that follow lines | 1,900 | 550 |
+| Up to 550 m | [Outside the lanes](#outside-the-lanes) | 150 | 45 |
 | Beyond 800 m | Streams of lights only | As many as look good | Fewer |
 
 In split screen, each player gets half.
@@ -36,7 +37,8 @@ In split screen, each player gets half.
 **Behaviour:**
 
 - Keeps to its line and its speed, with small differences between drivers.
-- Leaves a gap of 1.1 seconds, always enough to stop in, and brakes for anything ahead on its way, also round a bend.
+- **Two rows each way** in every layer but the Halo. Each has [its own lane](#two-lanes-each-way).
+- Leaves a gap of 0.9 seconds, always enough to stop in, and brakes for anything ahead on its way, also round a bend.
 - **It never goes through you.** If it cannot stop in time it hits the cab and pushes it along, also when the cab stands still. A garbage truck once drove straight through the developer.
 - Whoever waits behind your cab stops 14 m away, so that it does not fill the picture.
 - Swerves and sounds its horn if you are within 1.5 seconds of hitting it.
@@ -59,7 +61,28 @@ In split screen, each player gets half.
 - **Everybody has a home,** or a depot, and a reason to fly. They go out to work or for pleasure, and then home again. One trip in ten is something else in between.
 - **They take the quickest way there** by the official lanes, so the main roads carry more than the side ones in the long run.
 - **A kind of vehicle stays in the layers it belongs to,** unless there is no other way.
-- **Streams of lights** go on along every lane beyond the real traffic: white coming, red going. They have no drivers and hit nobody, because they are drawn only where no player is near. They are what makes the city look so large.
+- **Streams of lights** go on along every lane beyond the real traffic: white coming, red going. None in the lanes straight up and down. They have no drivers and hit nobody, because they are drawn only where no player is near. They are what makes the city look so large.
+
+### Two lanes each way
+
+The developer asked for the second lane on 30 December 2026, once traffic flew in two rows.
+
+- **Every road below the Halo has two lanes each way,** 5.2 m apart. The Halo, ramps and the ways between levels have one.
+- **Lights show them:** long ones along the outer edge, short ones between the two lanes, and arrows in each.
+- **Lane assist holds the one that you are in.** Steer across and let go, and it holds the other.
+- **Both are road for the police,** with the same speed limit, and a scanner gate reaches across all of them.
+
+The numbers are `traffic.rows` and `traffic.row_m` in `content/tuning.json`.
+
+### Outside the lanes
+
+The developer asked for this on 30 December 2026: people going home, to work or to the shops. The numbers are `traffic.local` in `content/tuning.json`.
+
+- **They fly in curves between the lanes and the buildings,** at up to 65 km/h, and stop beside a wall for 3 to 14 seconds.
+- **From there** four in ten go to a lane, wait for a gap and join it. The others fly to another building.
+- **Now and then somebody leaves a lane** for a building near it.
+- **Only small ones,** up to 8 m long. None in the Sump.
+- **They brake for you and for each other,** and can be hit like the rest. They appear only where no player sees it.
 
 ### Ramps
 
@@ -71,7 +94,7 @@ The developer asked for these: flying cars do not turn on the spot, so roads do 
 - **Traffic slows down for a curve** as much as its width needs.
 - **Where two ways become one,** whoever is nearer goes first, and the other falls in behind.
 - **Cutting a corner along its curve is not leaving the lane,** so the police do not mind.
-- **Between two levels** there are [five pairs of lanes](../world/city-map.md#official-ways-between-layers), one straight up and one straight down. Up is a square shaft of violet lights, down one of red lights. Big arrows on all four sides move the way that it goes. Traffic uses them too, at 80 km/h, with its nose level, and turns round on the way to face the exit.
+- **Between two levels** there are [five pairs of lanes](../world/city-map.md#official-ways-between-layers), one straight up and one straight down. Up has level rings of violet light, down rings of red. Big arrows on all four sides move the way that it goes. There are no upright bars of light: they looked like a fault in the picture. Traffic uses them too, at 80 km/h, with its nose level, and turns round on the way to face the exit.
 
 The numbers are `ramps` in `content/tuning.json`.
 
@@ -124,7 +147,7 @@ The numbers are `trains` in `content/tuning.json`.
 First draft. The developer's idea: giants are too big for a ramp, so they change level as ships do in a canal.
 
 - **Two locks** beside the ring road, south-west of Noodle Heights: Low Lock between the Shade and the Middles, and High Lock between the Middles and the Glassline.
-- **Two shafts each,** one for ships going up and one for ships going down, marked by tall frames of amber lights, with big amber arrows that move the way it goes. They carry only ships, not cabs.
+- **Two shafts each,** one for ships going up and one for ships going down, marked by level frames of amber lights, with big amber arrows that move the way it goes. They carry only ships, not cabs.
 - **A ship slows down, stops for 8 seconds, rises or sinks about 800 m in 75 seconds, waits 8 seconds more, and flies on.** A ring of green lights goes with it.
 - **Nothing shuts you in.** You can fly into the frame, beside or under the ship, and ride along. The usual rules for hiding under a giant count there too.
 - **Two ships share the loop,** one on the Steam Deck, and never two in one shaft.

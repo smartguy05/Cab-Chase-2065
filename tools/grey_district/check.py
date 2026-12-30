@@ -56,8 +56,8 @@ def samples(leg, span, grid, flight, errors, shared):
             return any(grid.hits(probe))
         both = wall(-1) and wall(1)
         if not both and any(h.source!=leg.id for s in (-1,1) for h in shared.hits(
-                leg.box(t,t,.3,.45,.3,side=s*(leg.width/2+.31)))):
-            opened += 1  # another route needs this space, so no wall may stand here
+                leg.box(t,t,.5,leg.height/2+4,.3,side=s*(leg.width/2+.51)))):
+            opened += 1  # another route needs this space, so no upright wall may stand here. Low ones look like stairs
             continue
         hits += both
         total += 1

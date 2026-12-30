@@ -156,6 +156,11 @@ bool FCabRouteNetwork::Read(const FCabContent& Content, FCabRouteNetwork& Out, F
 			OutProblem = FString::Printf(TEXT("The column of the route line %s needs one_way, towards_deg, out_m, turn_m and speed_kmh, and room for both corners."), *Item->Id);
 			return false;
 		}
+		if (Line.bOfficial && !Line.bOneWay && Line.Kind == TEXT("lane"))
+		{
+			Line.Rows = FMath::Clamp(FMath::RoundToInt32(Content.Tuning(FString(TEXT("traffic.rows.")) + Line.Layer).Get(1)), 1, 2);
+			Line.RowM = Content.Tuning(TEXT("traffic.row_m")).Get(0);
+		}
 		Line.AverageMs = Line.SpeedMs;
 		if (Line.IsColumn() && Line.SpeedMs > 0)
 		{

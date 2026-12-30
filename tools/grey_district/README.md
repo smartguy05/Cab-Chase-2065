@@ -38,7 +38,7 @@ The check prints two kinds of line:
 ## What it does not show
 
 - **The towers are made up.** Routes, places, widths and heights come from the map. Everything between them is only filling.
-- **Alley walls are plain panels,** and some hang in the air. A real building would stand there.
+- **Alley walls are whole upright buildings.** Where a wide road passes and none can stand, the alley is open. Low pieces that followed a slope looked like stairs, so there are none.
 - **The handling is simple.** Speeds come from `content/`, but the feel is not the game's. Judge the space, not the flying.
 - **Nothing moves:** no traffic, police, trams or closing gaps.
 

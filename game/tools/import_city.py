@@ -181,7 +181,9 @@ def looks():
                  transform_type=unreal.MaterialVectorCoordTransform.TRANSFORM_WORLD)
     EDIT.connect_material_expressions(node(stream, unreal.MaterialExpressionConstant3Vector, -1200, 250, constant=unreal.LinearColor(1, 0, 0, 0)), '', along, '')
     number = lambda name, usual, y: (node(stream, unreal.MaterialExpressionScalarParameter, -1000, y, parameter_name=name, default_value=usual), '')
-    moves = code(stream, city_look.STREAM_MOVE, dict(L=(share, ''), D=(along, ''), W=(world, ''), Cam=(node(stream, unreal.MaterialExpressionCameraPositionWS, -1000, 350), ''),
+    pivot = node(stream, unreal.MaterialExpressionTransformPosition, -1000, 0, transform_source_type=kinds.TRANSFORMPOSSOURCE_INSTANCE, transform_type=kinds.TRANSFORMPOSSOURCE_WORLD)
+    EDIT.connect_material_expressions(node(stream, unreal.MaterialExpressionConstant3Vector, -1200, 0, constant=unreal.LinearColor(0, 0, 0, 0)), '', pivot, '')
+    moves = code(stream, city_look.STREAM_MOVE, dict(L=(share, ''), Pivot=(pivot, ''), D=(along, ''), W=(world, ''), Cam=(node(stream, unreal.MaterialExpressionCameraPositionWS, -1000, 350), ''),
                                                      Start=(custom(stream, 0, 0, 450), ''), Speed=(custom(stream, 1, 20, 550), ''), Long=(custom(stream, 2, 100, 650), ''),
                                                      LightM=number('LightM', 7, 750), NearM=number('NearM', 800, 850), T=(node(stream, unreal.MaterialExpressionTime, -1000, 950), '')))
     glows = code(stream, city_look.STREAM_GLOW, dict(D=(along, ''), Eye=(node(stream, unreal.MaterialExpressionCameraVectorWS, -1000, 1050), ''), Power=number('GlowPower', 6, 1150)))

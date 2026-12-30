@@ -193,14 +193,14 @@ def generate(home):
             beam = Box((x+long/2*math.cos(t),y+long/2*math.sin(t),z),(long/2,1.5,1.4),turn,'wall','city')
             blocks += allowed([beam],own(b,clear))
     city,loose = carry(blocks+kept,clear)
-    # A chip of an alley wall between two roads can stand on nothing, so it goes
-    chips = {i for i in loose if city.blocks[i].kind in ('wall','cover') and max(city.blocks[i].half) < 8}
+    # An alley wall between two roads can stand on nothing, so it goes
+    chips = {i for i in loose if city.blocks[i].kind in ('wall','cover')}
     mine = {id(b) for b in kept}
     for i in loose:
         b = city.blocks[i]
         if i not in chips or id(b) in mine:
             raise SystemExit(f'{b.kind} {b.source} at {b.centre} floats')
-    print(len(chips),'chips of wall left out')
+    print(len(chips),'pieces of wall left out')
     rest = [b for i,b in enumerate(city.blocks) if i not in chips]
     return [b for b in rest if id(b) not in mine]+parks(rest,clear)
 

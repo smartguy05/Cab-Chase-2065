@@ -256,8 +256,9 @@ STREAM_MOVE = """
 float3 Way = normalize(D);
 float Along = (frac(Start + T * Speed / max(Long, 1)) - 0.5) * Long;
 float3 By = Way * (Along + L.x * (LightM - Long)) * 100;
-// Nearer than this is the real traffic
-return distance(W + By, Cam) < NearM * 100 ? float3(0, 0, -3000000) : By;
+// Nearer than this is the real traffic. The whole light decides together, from its middle, and then shrinks to nothing.
+// When each corner decided for itself and dropped out of sight, a light at the edge became a bar kilometres tall
+return distance(Pivot + Way * Along * 100, Cam) < NearM * 100 ? Pivot - W : By;
 """
 
 # White from ahead, red from behind

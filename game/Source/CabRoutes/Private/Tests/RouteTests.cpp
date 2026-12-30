@@ -169,7 +169,7 @@ bool FCabLaneAssistTest::RunTest(const FString&)
 	const double Heading = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
 
 	FCabFlightModel Cab(Map.Flight);
-	Cab.State.Place = Middle + CabLane::Right(Way) * 6;
+	Cab.State.Place = Middle + CabLane::Right(Way) * 5; // Further out is the second lane
 	Cab.State.Nose = Cab.State.Travel = Heading + 15;
 	Cab.State.Speed = 100 / 3.6;
 	FCabLaneAssist Assist(Map.Assist);
@@ -578,7 +578,7 @@ bool FCabLaneAssistMouseTest::RunTest(const FString&)
 	auto Aside = [&] { double Along = 0; Lane.Path.Nearest(Cab.State.Place, Along); return FVector::Dist2D(Cab.State.Place, Lane.Path.At(Along)); };
 	auto Pointed = [&] { return FMath::Abs(CabFlight::TurnBetween(Cab.State.Nose, Mouse.Heading)); };
 
-	Start(6, 12);
+	Start(5, 12); // Further out is the second lane
 	Fly(5);
 	TestTrue("It joined from the side", Assist.IsHolding());
 	TestEqual("On its own side of the lane", Aside(), CabLane::AsideM(Lane), 1.0);
@@ -942,6 +942,43 @@ bool FCabNoCrossingsTest::RunTest(const FString&)
 	TestTrue("There is something to look at", Pairs > 1000);
 	TestEqual("No two ways over a junction meet", Meet, 0);
 	TestEqual("and no way jumps", Jumps, 0);
+	return true;
+}
+
+// flight-feel.md, Lane assist: it holds whichever of two lanes the cab is in.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSecondLaneTest, "CabChase.CabRoutes.LaneAssist.HoldsTheOuterLaneToo", Flags)
+bool FCabSecondLaneTest::RunTest(const FString&)
+{
+	const FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	int32 Tried = 0;
+	for (int32 i = 0; i < Map.Network.Lines().Num() && Tried < 6; ++i)
+	{
+		const FCabRouteLine& Line = Map.Network.Lines()[i];
+		if (Line.Rows < 2 || Line.Path.LengthM() < 700) { continue; }
+		++Tried;
+		for (const int32 Row : { 0, 1 })
+		{
+			FVector Way;
+			FCabFlightModel Cab(Map.Flight);
+			Cab.State.Place = CabLane::Spot(Line, true, 250, &Way) + CabLane::Right(Way) * (Line.RowAside(Row) + 1);
+			Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+			Cab.State.Speed = 20;
+			FCabLaneAssist Assist(Map.Assist);
+			for (int32 k = 0; k < 8 / Map.Flight.StepS; ++k)
+			{
+				FCabFlightInput In;
+				In.Accelerate = Cab.State.Speed < 22 ? 0.6 : 0;
+				Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
+				Cab.Moved(Cab.State.Place + Cab.Step(In));
+			}
+			TestTrue(Line.Id + TEXT(" is held"), Assist.IsHolding() && Assist.HeldRow() == Row);
+			const FCabLaneSpot At = Map.Network.Nearest(Cab.State.Place, [i](int32 One) { return One == i; });
+			const double Off = FVector::DotProduct(Cab.State.Place - CabLane::Spot(Line, true, At.AlongM, &Way), CabLane::Right(Way)) - Line.RowAside(Row);
+			TestTrue(FString::Printf(TEXT("%s, lane %d: %.1f m beside its middle"), *Line.Id, Row + 1, Off), FMath::Abs(Off) < 1);
+		}
+	}
+	TestTrue("There are roads with two lanes", Tried == 6);
 	return true;
 }
 

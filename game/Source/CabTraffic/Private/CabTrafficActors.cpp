@@ -119,6 +119,13 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 		const FCabTrafficVehicle* Whose = One.Kind == FCabTrafficEvent::EKind::Horn ? Vehicles->Find(One.Vehicle) : nullptr;
 		if (Whose) { CabHorn::Blast(this, CabUnits::ToUnreal(Whose->Place), Vehicles->Tuned().Kinds[Whose->Kind].SizeM.X); }
 	}
+	if ((CountS -= DeltaSeconds) <= 0)
+	{
+		CountS = 60;
+		int32 Local = 0, Waiting = 0;
+		for (const FCabTrafficVehicle& One : Vehicles->Vehicles()) { if (One.Driver == ECabDriver::Local) { ++Local; Waiting += One.SpeedMs < 0.5; } }
+		UE_LOG(LogCabTraffic, Log, TEXT("%d vehicles in the lanes and %d outside them, %d of those standing"), Vehicles->Vehicles().Num() - Local, Local, Waiting);
+	}
 	Show();
 }
 
@@ -335,12 +342,12 @@ UInstancedStaticMeshComponent* ACabGiants::Lamps(const TCHAR* Name, const FLinea
 	return Many;
 }
 
-// A stand-in: four rows of lights up each shaft, a frame every so often, and a wide double one where ships come in and go out
+// A stand-in: a level frame of light every so often up each shaft, and a wide double one where ships come in and go out
 void ACabGiants::BuildLocks()
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const TOptional<double> LongM = Content->Tuning(TEXT("giants.locks.frame_m.long")), WideM = Content->Tuning(TEXT("giants.locks.frame_m.wide"));
-	constexpr double PostEveryM = 20, FrameEveryM = 100, DoorM = 14;
+	constexpr double FrameEveryM = 100, DoorM = 14;
 	const double L = LongM.Get(68) / 2, W = WideM.Get(28) / 2;
 	TArray<FTransform> Bars;
 	auto Frame = [&](const FVector& Middle, const FVector& Way, double Thick)
@@ -356,14 +363,10 @@ void ACabGiants::BuildLocks()
 	{
 		for (const FCabLock& Lock : Way.Locks())
 		{
-			const FVector Right(Lock.Way.Y, -Lock.Way.X, 0), Foot(Lock.Place.X, Lock.Place.Y, 0);
+			const FVector Foot(Lock.Place.X, Lock.Place.Y, 0);
 			const double Low = FMath::Min(Lock.FromZ, Lock.ToZ), High = FMath::Max(Lock.FromZ, Lock.ToZ);
 			for (const double Z : { Low, High }) { for (const double Up : { -DoorM, DoorM }) { Frame(Foot + FVector(0, 0, Z + Up), Lock.Way, 0.9); } }
 			for (double Z = Low + FrameEveryM; Z < High - FrameEveryM / 2; Z += FrameEveryM) { Frame(Foot + FVector(0, 0, Z), Lock.Way, 0.35); }
-			for (double Z = Low - DoorM; Z <= High + DoorM; Z += PostEveryM)
-			{
-				for (const double A : { -1.0, 1.0 }) { for (const double B : { -1.0, 1.0 }) { Bars.Add(FTransform(Facing(Lock.Way), CabUnits::ToUnreal(Foot + Lock.Way * A * L + Right * B * W + FVector(0, 0, Z)), FVector(0.4, 0.4, 8))); } }
-			}
 		}
 	}
 	Arrows.Reset();
@@ -686,11 +689,13 @@ void ACabLaneMarkers::BuildStreams(const FCabRouteNetwork& Network)
 				FVector Way;
 				const FVector A = CabLane::Spot(Line, Back == 0, From, &Way), B = CabLane::Spot(Line, Back == 0, To, &Way);
 				const double Long = FVector::Dist(A, B);
+				// In a lane straight up or down they would stand on end
+				if (Long < 1 || FMath::Abs((B - A).Z) > Long * 0.5) { continue; }
 				const int32 Many = FMath::RoundToInt(Long / EveryM);
 				for (int32 k = 0; k < Many; ++k)
 				{
 					// The bar is as long as its piece of the lane, so that it is drawn whenever any of that can be seen. The material makes a light of it
-					Bars.Add(FTransform(Facing((B - A) / Long), CabUnits::ToUnreal((A + B) / 2), FVector(Long, Size[1], Size[2])));
+					Bars.Add(FTransform(Facing((B - A) / Long), CabUnits::ToUnreal((A + B) / 2 + CabLane::Right(B - A) * Line.RowAside(k % 2)), FVector(Long, Size[1], Size[2])));
 					Each.Append({ float((k + Random.FRandRange(0.1f, 0.9f)) / Many), float(Line.LimitMs((From + To) / 2)), float(Long) });
 				}
 			}
@@ -719,7 +724,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const double EdgeM = Content->Tuning(TEXT("lane_markers.edge_every_m")).Get(0), ArrowM = Content->Tuning(TEXT("lane_markers.arrow_every_m")).Get(0);
 	constexpr double RampM = 8; // Between the lights of a ramp
-	constexpr double ColumnM = 12; // and of a column
+	constexpr double ColumnM = 40; // and the rings of a column
 	const double FadeM = Content->Tuning(TEXT("lane_markers.fade_in_m")).Get(0);
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
 	const TArray<double> EdgeBar = Content->TuningList(TEXT("lane_markers.edge_light_m")), ArrowBar = Content->TuningList(TEXT("lane_markers.arrow_light_m"));
@@ -775,7 +780,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 			const double Length = Line.Path.LengthM();
 			if (Line.IsColumn())
 			{
-				// A square shaft of light, with arrows on its sides that show which way it goes
+				// Level rings of light, with arrows between them that show which way it goes. Upright bars looked like a fault in the picture
 				FVector Out;
 				Line.Path.At(0, &Out);
 				const FVector Beside = CabLane::Right(Out), Up(0, 0, Line.Path.Places.Last().Z > Line.Path.Places[0].Z ? 1 : -1);
@@ -783,7 +788,11 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 				for (double Along = Line.ColumnFromM; Along <= Line.ColumnToM; Along += ColumnM)
 				{
 					const FVector Middle = Line.Path.At(Along);
-					for (const double A : { -Half, Half }) { for (const double B : { -Half, Half }) { Bar(Middle + Out * A + Beside * B, Up, FVector(5, 0.25, 0.25)); } }
+					for (const double Side : { -Half, Half })
+					{
+						Bar(Middle + Beside * Side, Out, FVector(Line.WidthM, 0.3, 0.3));
+						Bar(Middle + Out * Side, Beside, FVector(Line.WidthM, 0.3, 0.3));
+					}
 				}
 				Arrow.Add(Up.Z > 0 ? Rising : Sinking, Line.Path.At(Line.ColumnFromM), Up.Z, Line.ColumnToM - Line.ColumnFromM, Out, Half, Half);
 			}
@@ -797,7 +806,9 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 					FVector Way;
 					const FVector Middle = CabLane::Spot(Line, Back == 0, Back ? Length - Along : Along, &Way) - FVector(0, 0, Line.HeightM / 2), Right = CabLane::Right(Way);
 					const double Half = Line.bOneWay ? Line.WidthM / 2 : Line.WidthM / 4;
-					if (Random.FRand() < Look.Working) { Bar(Middle + Right * Half, Way, EdgeSize); }
+					// The outer edge, and between two lanes a shorter light
+					if (Random.FRand() < Look.Working) { Bar(Middle + Right * (Half + Line.RowAside(1)), Way, EdgeSize); }
+					if (Line.Rows > 1 && Random.FRand() < Look.Working) { Bar(Middle + Right * (Half + Line.RowM / 2 - Half / 2 + 0.4), Way, FVector(EdgeSize.X * 0.4, EdgeSize.Y * 0.7, EdgeSize.Z)); }
 					if (Line.bOneWay && Random.FRand() < Look.Working) { Bar(Middle - Right * Half, Way, EdgeSize); }
 					if (!Line.bOneWay && FMath::Abs(Middle.Z - Other) > 0.5 && Random.FRand() < Look.Working) { Bar(Middle - Right * Half, Way, EdgeSize * 0.5); }
 					Other = Middle.Z;
@@ -812,7 +823,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 					const FVector Middle = CabLane::Spot(Line, Back == 0, Back ? Length - Along : Along, &Way) - FVector(0, 0, Line.HeightM / 2), Right = CabLane::Right(Way);
 					if (Random.FRand() >= Look.Working) { continue; }
 					// A chevron lying flat below the lane, its tip where the traffic goes
-					for (const double Side : { -1.0, 1.0 }) { Bar(Middle + Right * Side * ArrowSize.X * 0.32, (Way - Right * Side).GetSafeNormal(), ArrowSize); }
+					for (int32 Row = 0; Row < Line.Rows; ++Row) { for (const double Side : { -1.0, 1.0 }) { Bar(Middle + Right * (Line.RowAside(Row) + Side * ArrowSize.X * 0.32), (Way - Right * Side).GetSafeNormal(), ArrowSize); } }
 				}
 			}
 		}
@@ -838,7 +849,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 						for (const double Side : { -0.5, 0.5 })
 						{
 							// Along the side of the road that this turn is for
-							if (Random.FRand() < Look.Working) { Bar(Middle + CabLane::Right(Way) * (CabLane::AsideM(A) + A.WidthM / 2 * Side) - FVector(0, 0, A.HeightM / 2), Way, FVector(4, 0.3, 0.2)); }
+							if (Random.FRand() < Look.Working) { Bar(Middle + CabLane::Right(Way) * (CabLane::AsideM(A) + A.WidthM / 2 * Side + (Side > 0 && B.Rows > 1 ? A.RowAside(1) : 0)) - FVector(0, 0, A.HeightM / 2), Way, FVector(4, 0.3, 0.2)); }
 						}
 					}
 				}

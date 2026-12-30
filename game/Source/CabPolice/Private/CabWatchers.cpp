@@ -78,7 +78,10 @@ void ACabWatchers::Build(const FCabRouteNetwork& Network, const TArray<FCabWatch
 		{
 			FGate Made;
 			Made.Of = i;
-			Made.Wide = Line.WidthM > 14 ? 16 : 12;
+			Made.Wide = Line.WidthM > 14 || Line.Rows > 1 ? 16 : 12;
+			// Across all lanes. The model is stretched to that
+			Made.AcrossM = FMath::Max(double(Made.Wide), Line.HalfM() * 2);
+			const FVector Stretch(1, Made.AcrossM / Made.Wide, 1);
 			Made.Place = One.Place + FVector(0, 0, Each.Key);
 			Made.Way = FVector(Each.Value.X, Each.Value.Y, 0).GetSafeNormal();
 			const FQuat Turn = Facing(-Made.Way); // It looks at whoever comes
@@ -88,21 +91,24 @@ void ACabWatchers::Build(const FCabRouteNetwork& Network, const TArray<FCabWatch
 				Model(FString::Printf(TEXT("gate_%d_%s_sheet"), Made.Wide, Look));
 			}
 			Made.Frame = Add(FString::Printf(TEXT("gate_%d_calm"), Made.Wide), Made.Place, Turn);
+			Made.Frame->SetWorldScale3D(Stretch);
 			if (Frames.Num() == 1 && !Line.bOneWay)
 			{
 				// Its back is bare, so there is another one behind it for whoever comes the other way
 				Made.Frame->SetWorldLocation(CabUnits::ToUnreal(Made.Place - Made.Way * BehindM));
 				Made.Back = Add(FString::Printf(TEXT("gate_%d_calm"), Made.Wide), Made.Place + Made.Way * BehindM, Facing(Made.Way));
+				Made.Back->SetWorldScale3D(Stretch);
 			}
 			Made.Sheet = Add(FString::Printf(TEXT("gate_%d_calm_sheet"), Made.Wide), Made.Place, Turn);
+			Made.Sheet->SetWorldScale3D(Stretch);
 			Made.Sheet->SetCastShadow(false);
 			// Only the frame is solid. It is no wall for the GPS, whose roads lead through it
 			for (int32 Side = 0; Side < 4; ++Side)
 			{
 				const bool bPost = Side < 2;
 				const double To = Side % 2 ? 1 : -1;
-				const FVector Middle = bPost ? FVector(0, To * (Made.Wide + SideM) / 2, 0) : FVector(0, 0, To * (OpenHighM + TopM) / 2);
-				const FVector Half = bPost ? FVector(DeepM + BehindM * 2, SideM, OpenHighM + TopM * 2) / 2 : FVector(DeepM + BehindM * 2, Made.Wide, TopM) / 2;
+				const FVector Middle = bPost ? FVector(0, To * (Made.AcrossM + SideM) / 2, 0) : FVector(0, 0, To * (OpenHighM + TopM) / 2);
+				const FVector Half = bPost ? FVector(DeepM + BehindM * 2, SideM, OpenHighM + TopM * 2) / 2 : FVector(DeepM + BehindM * 2, Made.AcrossM, TopM) / 2;
 				UBoxComponent* Solid = NewObject<UBoxComponent>(this);
 				Solid->SetBoxExtent(Half * CabUnits::CmPerM, false);
 				Solid->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
@@ -202,7 +208,7 @@ void ACabWatchers::Show(const TArray<FCabWatchPlace>& Cameras, const TArray<FCab
 				const FVector To = Body.Place - One->Place;
 				const double Ahead = FVector::DotProduct(To, Body.Way);
 				// On a road with a frame for each way, only from the front
-				if (FMath::Abs(Ahead) < WarnM && (Body.Back.IsValid() || Ahead > 0) && (To - Body.Way * Ahead).Size() < Body.Wide && Ahead * FVector::DotProduct(One->Velocity(), Body.Way) > 0) { Look = Warning; }
+				if (FMath::Abs(Ahead) < WarnM && (Body.Back.IsValid() || Ahead > 0) && (To - Body.Way * Ahead).Size() < Body.AcrossM && Ahead * FVector::DotProduct(One->Velocity(), Body.Way) > 0) { Look = Warning; }
 			}
 		}
 		if (Look == Body.Look || !Body.Frame.IsValid() || !Body.Sheet.IsValid()) { continue; }

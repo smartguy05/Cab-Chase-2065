@@ -85,7 +85,8 @@ void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumb
 		FVector Way;
 		const FVector Middle = Line.Path.At(Spot.AlongM, &Way);
 		const double Along = Fast > 0.1 ? FVector::DotProduct(Velocity / Fast, Way) : 0;
-		if (Spot.AwayM <= Line.WidthM / 2)
+		// Its outer lanes are road too
+		if (Spot.AwayM <= Line.WidthM / 2 || (Spot.AwayM <= Line.HalfM() && FMath::Abs(Place.Z - Middle.Z - Line.RiseM(Line.bOneWay || FVector::DotProduct(Place - Middle, CabLane::Right(Way)) >= 0, Spot.AlongM)) <= Line.WidthM / 2))
 		{
 			OffS = 0;
 			bWasIn |= Fast > Numbers.InLaneMs && FMath::Abs(Along) > 0.7;
@@ -105,8 +106,8 @@ void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumb
 		AgainstS = 0;
 		// Cutting a corner on its ramp is not leaving the road
 		const double Ramp = Network.NearestRamp(Place, Network.RampTuning().RadiusM * 2.5), Off = FMath::Min(Spot.AwayM, Ramp);
-		if (Fast > Numbers.InLaneMs && Ramp <= Line.WidthM / 2) { SinceS = 0; }
-		OffS = Off > Line.WidthM / 2 + Numbers.OffLaneM ? OffS + Seconds : 0;
+		if (Fast > Numbers.InLaneMs && Ramp <= Line.HalfM()) { SinceS = 0; }
+		OffS = Off > Line.HalfM() + Numbers.OffLaneM ? OffS + Seconds : 0;
 	}
 	if (bWasIn && OffS > Numbers.OffLaneS)
 	{
@@ -399,9 +400,9 @@ bool UCabWanted::Watch(double Seconds)
 		// The gate reaches as high and as low as its two ways are there
 		const double Rise = Line.RiseM(Line.bOneWay || FVector::DotProduct(Aside, CabLane::Right(Way)) >= 0, One.AlongM);
 		Aside.Z -= Rise;
-		if (!bThrough || Aside.Size() > Line.WidthM / 2) { continue; }
+		if (!bThrough || FVector2D(Aside).Size() > Line.HalfM() || FMath::Abs(Aside.Z) > Line.WidthM / 2) { continue; }
 		// A truck between the cab and the emitter on the right blocks it
-		if (Police->Clear(One.Place + CabLane::Right(Way) * Line.WidthM / 2 + FVector(0, 0, Rise), Place))
+		if (Police->Clear(One.Place + CabLane::Right(Way) * Line.HalfM() + FVector(0, 0, Rise), Place))
 		{
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
 			Police->GateScanned(i);

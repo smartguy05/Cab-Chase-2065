@@ -18,6 +18,13 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	double SimpleM = 0;
 	int32 MostFull = 0;
 	int32 MostSimple = 0;
+	// Those that fly between the lanes and the buildings
+	int32 MostLocal = 0;
+	double LocalWithinM = 0, LocalLongestM = 0, LocalHeightM = 0, LocalReachM = 0, LocalMs = 0;
+	TArray<double> LocalWaitsS;
+	double LocalJoins = 0;       // The share who go to a lane when they leave a building
+	double LocalLeavesEveryS = 0; // So often somebody leaves a lane for a building
+	TMap<FString, double> LocalOf;
 	double GapS = 0;
 	double SwerveS = 0;
 	double WaitsM = 0;       // How far behind a player's cab it stops, so that the camera stays free
@@ -64,6 +71,7 @@ enum class ECabTrip : uint8 { Home, Work, Leisure, Other };
 enum class ECabDriver : uint8
 {
 	Flying,
+	Local,    // Outside the lanes, on the way to or from a building, or waiting at one
 	Wobbling, // Just hit
 	Stopped,  // With its hazard lights on, until nobody sees it
 	Wrecked   // Falling out of the air
@@ -79,6 +87,15 @@ struct FCabTrafficVehicle
 	int32 Home = INDEX_NONE; // The point where it lives, or its depot
 	int32 Goal = INDEX_NONE; // and the one where it goes now
 	ECabTrip Purpose = ECabTrip::Home;
+	int32 Row = 0;        // 0 is the inner one
+	// Outside the lanes: a curve from here to a door or into a lane, and how far along it is, from 0 to 1
+	FVector Curve[4];
+	double Done = 0;
+	double WaitS = 0;     // At a door
+	double StuckS = 0;
+	int32 ToLine = INDEX_NONE; // If it goes to a lane
+	bool bToForwards = true;
+	double ToAlongM = 0;
 	double Pace = 1;      // This driver's share of the speed limit
 	double SpeedMs = 0;
 	int32 Next = INDEX_NONE; // The line it will take
@@ -104,7 +121,7 @@ struct FCabTrafficVehicle
 	FCabLaneTrip Trip() const { return { Last, { Line, bForwards }, { Next, bNextForwards } }; }
 	// Up a slope the nose points along it. Straight up or down it stays level, as the player's does
 	CABTRAFFIC_API FVector Nose() const;
-	FVector Velocity() const { return Driver == ECabDriver::Flying ? Way * SpeedMs : Thrown; }
+	FVector Velocity() const { return Driver == ECabDriver::Flying || Driver == ECabDriver::Local ? Way * SpeedMs : Thrown; }
 };
 
 // One player's cab, or anything else that traffic should not fly into.
@@ -152,7 +169,7 @@ public:
 	void Fill(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers);
 	void Clear() { All.Reset(); }
 	// Puts one vehicle at a spot, as tests and missions do. Its ID.
-	int32 Put(const FCabRouteNetwork& Network, int32 Kind, int32 Line, bool bForwards, double AlongM);
+	int32 Put(const FCabRouteNetwork& Network, int32 Kind, int32 Line, bool bForwards, double AlongM, int32 Row = 0);
 
 private:
 	FCabTrafficNumbers Numbers;
@@ -161,10 +178,22 @@ private:
 	int32 LastId = 0;
 	bool bFilled = false;
 	double SpawnS = 0;
+	double LeaveS = 0;
+	double FillS = 0; // Just after the start, or a jump, locals may appear anywhere
 	int32 WantNow = 0;
 
 	void Spawn(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers, double NearestM, double FurthestM, int32 Most);
 	void Throw(FCabTrafficVehicle& V, double Seconds, TArray<FCabTrafficEvent>& Events);
+	// People who go home, to work or to the shops. docs/gameplay/traffic-police-and-gps.md, Outside the lanes
+	void StepLocals(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers, double Seconds);
+	void StepLocal(const FCabRouteNetwork& Network, FCabTrafficVehicle& V, const TArray<FCabTrafficWatcher>& Watchers, double Seconds);
+	// A place beside a wall that can be reached from there, and which way it lies
+	bool FindDoor(const FCabRouteNetwork& Network, const FVector& From, const FVector& Way, const FVector& SizeM, FVector& OutPlace, FVector& OutWay);
+	bool GoTo(FCabTrafficVehicle& V, const FVector& Place, const FVector& Way);
+	bool GoToDoor(const FCabRouteNetwork& Network, FCabTrafficVehicle& V);
+	bool GoToLane(const FCabRouteNetwork& Network, FCabTrafficVehicle& V);
+	// Who queues with whom
+	int32 LaneKey(const FCabRouteNetwork& Network, int32 Line, bool bForwards, int32 Row) const { return Line * 4 + (bForwards ? 0 : 1) + (Network.Lines()[Line].Rows > 1 ? Row * 2 : 0); }
 	void ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One);
 	int32 KindFor(const FString& Layer);
 	bool Belongs(int32 Kind, const FString& Layer) const;
