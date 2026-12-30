@@ -418,7 +418,8 @@
    "halo": 1,
    "glassline": 1,
    "middles": 0.9,
-   "shade": 0.6
+   "shade": 0.6,
+   "sump": 0.35
   }
  },
  "wanted_billboards": {
@@ -703,13 +704,13 @@
   "full_m": 150,
   "simple_m": 800,
   "desktop": {
-   "full": 200,
-   "simple": 1900,
-   "local": 150
+   "full": 230,
+   "simple": 2600,
+   "local": 200
   },
   "steam_deck": {
    "full": 70,
-   "simple": 550,
+   "simple": 700,
    "local": 45
   },
   "split_screen_share": 0.5,
@@ -725,7 +726,8 @@
    "halo": 0.3,
    "glassline": 0.7,
    "middles": 1,
-   "shade": 0.9
+   "shade": 0.9,
+   "sump": 0.4
   },
   "trips": {
    "other": 0.1,
@@ -733,19 +735,22 @@
     "halo": 0.15,
     "glassline": 0.4,
     "middles": 0.7,
-    "shade": 0.8
+    "shade": 0.8,
+    "sump": 1
    },
    "work_in": {
     "halo": 1,
     "glassline": 4,
     "middles": 4,
-    "shade": 2
+    "shade": 2,
+    "sump": 0
    },
    "leisure_in": {
     "halo": 3,
     "glassline": 2,
     "middles": 4,
-    "shade": 1
+    "shade": 1,
+    "sump": 0
    }
   },
   "streams": {
@@ -753,7 +758,8 @@
     "halo": 50,
     "glassline": 16,
     "middles": 10,
-    "shade": 13
+    "shade": 13,
+    "sump": 40
    },
    "light_m": [
     4,
@@ -825,6 +831,16 @@
     "deluge": 1,
     "pulse": 1,
     "skiff": 1
+   },
+   "sump": {
+    "skip_shade": 4,
+    "trestle_shade": 3,
+    "baler": 4,
+    "gantry": 3,
+    "span_coils": 2,
+    "pip_moss": 2,
+    "kettle_shade": 1,
+    "skiff": 2
    }
   },
   "hit": {
@@ -856,7 +872,8 @@
    "halo": 1,
    "glassline": 2,
    "middles": 2,
-   "shade": 2
+   "shade": 2,
+   "sump": 1
   },
   "row_m": 5.2,
   "local": {
@@ -870,13 +887,33 @@
     14
    ],
    "joins": 0.4,
-   "leaves_every_s": 0.7,
+   "leaves_every_s": 0.15,
    "by_layer": {
     "halo": 0.3,
     "glassline": 0.8,
     "middles": 1,
-    "shade": 0.9
+    "shade": 0.9,
+    "sump": 0.25
    }
+  },
+  "garages": {
+   "mouth_m": [
+    15,
+    6,
+    5
+   ],
+   "every_m": 22,
+   "within_m": 130,
+   "above_m": [
+    -38,
+    38
+   ],
+   "free_m": 24,
+   "apart_m": 34,
+   "most_in_a_building": 6,
+   "inside_m": 9,
+   "each_every_s": 4,
+   "goes_in": 0.75
   }
  },
  "gps": {

@@ -110,7 +110,7 @@ double FCabRouteNetwork::NearestRamp(const FVector& Place, double WithinM, FVect
 		{
 			for (const int32 b : Point.Lines)
 			{
-				if (a == b || !LineList[a].bOfficial || !LineList[b].bOfficial || !Open[a] || !Open[b]) { continue; }
+				if (a == b || !LineList[a].IsRoad() || !LineList[b].IsRoad() || !Open[a] || !Open[b]) { continue; }
 				if ((LineList[a].bOneWay && LineList[a].To != Its) || (LineList[b].bOneWay && LineList[b].From != Its)) { continue; }
 				const FCabRamp& One = Ramp({ a, LineList[a].To == Its }, { b, LineList[b].From == Its });
 				if (!One.IsSet()) { continue; }
@@ -138,7 +138,7 @@ double FCabRouteNetwork::NearestRampAlong(const FVector& Place, double WithinM, 
 		{
 			for (const int32 b : Point.Lines)
 			{
-				if (a == b || !LineList[a].bOfficial || !LineList[b].bOfficial || !Open[a] || !Open[b]) { continue; }
+				if (a == b || !LineList[a].IsRoad() || !LineList[b].IsRoad() || !Open[a] || !Open[b]) { continue; }
 				const FCabLaneWay From{ a, LineList[a].To == Its }, Onto{ b, LineList[b].From == Its };
 				if ((LineList[a].bOneWay && !From.bForwards) || (LineList[b].bOneWay && !Onto.bForwards)) { continue; }
 				const FCabRamp& One = Ramp(From, Onto);

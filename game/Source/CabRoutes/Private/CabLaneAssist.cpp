@@ -167,7 +167,7 @@ FCabLaneWay FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCab
 	{
 		const FCabRouteLine& Onto = Network.Lines()[One];
 		const bool bAlong = Onto.From == Point;
-		if (One == Line || !Onto.bOfficial || !Network.IsOpen(One) || (Onto.bOneWay && !bAlong)) { continue; }
+		if (One == Line || !Onto.IsRoad() || !Network.IsOpen(One) || (Onto.bOneWay && !bAlong)) { continue; }
 		FVector Way;
 		Onto.Path.At(bAlong ? 0 : Onto.Path.LengthM(), &Way);
 		const double Angle = CabFlight::TurnBetween(Heading, Turned(bAlong ? Way : -Way)); // To the right is below 0
@@ -298,7 +298,7 @@ void FCabLaneAssist::Join(const FCabRouteNetwork& Network, const FCabFlightState
 	TArray<int32, TInlineAllocator<MostTried>> Tried;
 	while (Tried.Num() < MostTried)
 	{
-		const FCabLaneSpot Spot = Network.Nearest(Cab.Place, [&](int32 One) { return Network.Lines()[One].bOfficial && Network.IsOpen(One) && !Tried.Contains(One); }, Numbers.JoinWithinM + 8);
+		const FCabLaneSpot Spot = Network.Nearest(Cab.Place, [&](int32 One) { return Network.Lines()[One].IsRoad() && Network.IsOpen(One) && !Tried.Contains(One); }, Numbers.JoinWithinM + 8);
 		if (!Spot.IsSet()) { break; }
 		Tried.Add(Spot.Line);
 		const FCabRouteLine& Its = Network.Lines()[Spot.Line];
@@ -471,7 +471,9 @@ bool FCabLaneAssist::Ride(const FCabRouteNetwork& Network, const FCabFlightState
 		Keep(FMath::Min(Numbers.ColumnEnterMs, Most) * 0.9);
 	}
 	const bool bInside = Along > On.ColumnFromM - Corner - (bWas ? 2 : 0) && Along < On.ColumnToM + Corner;
-	if (!bInside || Left < ThereM || Off.Size() > (bWas ? Numbers.ColumnCatchM + 6 : Numbers.ColumnWithinM)) { return false; } // Once it is carried, anywhere inside will do
+	// The road out may be lower than where it lets go, and it must not take the cab again for that
+	constexpr double AgainM = 25;
+	if (!bInside || Left < (bWas ? ThereM : AgainM) || Off.Size() > (bWas ? Numbers.ColumnCatchM + 6 : Numbers.ColumnWithinM)) { return false; } // Once it is carried, anywhere inside will do
 	bRides = true;
 	RideLeftM = Left;
 	// Faster than any cab goes up or down by itself, which is why people use it, and gently at the end

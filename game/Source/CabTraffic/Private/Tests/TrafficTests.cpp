@@ -545,4 +545,39 @@ bool FCabTrafficLocalTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficGarageTest, "CabChase.CabTraffic.Traffic.UsesParkingGarages", Flags)
+bool FCabTrafficGarageTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady || !TestTrue("The city has garages", CabMouths::All().Num() > 500)) { return false; }
+	FCabTrafficModel Model(Street.Numbers, 5);
+	const TArray<FCabTrafficWatcher> Players = { Street.Player(TEXT("noodle_heights_hub")) };
+	Model.Sweep = [](const FVector&, const FVector&, const FVector&, const FVector&, FVector&) { return 1.0; };
+	Model.Mouths = CabMouths::All();
+	auto InMouth = [&](const FVector& At) { return Model.Mouths.ContainsByPredicate([&](const FCabMouth& One) { return FVector::DistSquared(One.Place, At) < 15 * 15; }); };
+	TArray<FCabTrafficEvent> Events;
+	TMap<int32, FVector> At;
+	int32 CameOut = 0, WentIn = 0, Lost = 0, Jumps = 0;
+	for (int32 i = 0; i < 30 * 40; ++i)
+	{
+		Model.Step(Street.Network, Players, 1.0 / 30, Events);
+		TMap<int32, FVector> Now;
+		for (const FCabTrafficVehicle& One : Model.Vehicles())
+		{
+			if (One.AwayM > 500) { continue; }
+			Now.Add(One.Id, One.Place);
+			const FVector* Before = At.Find(One.Id);
+			CameOut += i > 0 && !Before && InMouth(One.Place);
+			Jumps += Before && FVector::Dist(*Before, One.Place) > 4;
+		}
+		for (const TPair<int32, FVector>& One : At) { if (!Model.Find(One.Key)) { (InMouth(One.Value) ? WentIn : Lost)++; } }
+		At = MoveTemp(Now);
+	}
+	TestTrue(FString::Printf(TEXT("Many come out in 40 s: %d"), CameOut), CameOut > 40);
+	TestTrue(FString::Printf(TEXT("and many go in: %d"), WentIn), WentIn > 40);
+	TestTrue(FString::Printf(TEXT("Nobody vanishes elsewhere: %d"), Lost), Lost == 0);
+	TestTrue(FString::Printf(TEXT("or jumps: %d"), Jumps), Jumps == 0);
+	return true;
+}
+
 #endif

@@ -66,7 +66,7 @@ int32 FCabShortcuts::Step(const FCabRouteNetwork& Network, const FVector& Cab, c
 	if (!Fits(Spot))
 	{
 		Line = INDEX_NONE;
-		Spot = Network.Nearest(Cab, [&](int32 One) { return !Network.Lines()[One].bOfficial; }, 60);
+		Spot = Network.Nearest(Cab, [&](int32 One) { return !Network.Lines()[One].IsRoad(); }, 60);
 		if (!Fits(Spot)) { return INDEX_NONE; }
 		Line = Spot.Line;
 		FromM = ToM = Spot.AlongM;

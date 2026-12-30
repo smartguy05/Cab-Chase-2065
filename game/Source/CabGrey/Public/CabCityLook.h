@@ -38,7 +38,10 @@ struct CABGREY_API FCabCityLookNumbers
 	struct FMural { FVector Place; double Yaw = 0; int32 Picture = 0; };
 	TArray<FMural> Murals;
 	double MuralM = 0;
-	bool IsOnMural(const FVector& At, double MoreM) const;
+	// The mouths of parking garages need the same, by the square of the map that they are in
+	TMap<FIntPoint, TArray<FMural>> Mouths;
+	double MouthWideM = 0, MouthHighM = 0;
+	bool IsOnMural(const FVector& At, double MoreM) const; // Or on such a mouth
 	TArray<FArea> BoardsIn; // Districts with more billboards than their layer
 	int32 Heaps = 0, HeapLow = 0, HeapHigh = 0, Loose = 0;
 	double HeapM = 0, Wrecks = 0;

@@ -12,6 +12,7 @@ RADII = (60, 25)        # Ramps are this wide, and narrower between buildings
 GENTLE = 80             # As ramps.gentle_m: a slight bend begins this far before the corner, so that it can climb gently
 SHARP, STRAIGHT = 110, 4  # As ramps.sharp_deg, and what the game does not bend
 
+def is_road(e): return e['official'] or e.get('old_road', False)  # The Sump's old road has traffic, but neither the GPS nor the law knows it
 def right(d): n = math.hypot(d[0], d[1]); return d[1] / n, -d[0] / n
 def unit(*v): n = math.hypot(*v); return tuple(i / n for i in v)
 def arms(net, path):
@@ -19,7 +20,7 @@ def arms(net, path):
     A line for one way only is flown in its middle."""
     found = collections.defaultdict(list)
     for e in net['lines']:
-        if not e['official']: continue
+        if not is_road(e): continue
         p, aside = path(e), 0 if e['one_way'] else e['width_m'] / 4
         found[e['from']].append((e, unit(*(j - i for i, j in zip(p[0], p[1]))), aside, True, math.dist(p[0], p[1])))
         found[e['to']].append((e, unit(*(j - i for i, j in zip(p[-1], p[-2]))), aside, False, math.dist(p[-1], p[-2])))
@@ -140,11 +141,11 @@ def main():
     found = arms(net, path_of(net)); was = left = 0; net['closed_turns'] = []
     for e in net['lines']:
         e.pop('rise_m', None)
-        if e['official']: e['rise_m'] = {'with': [0, 0], 'against': [0, 0]}
+        if is_road(e): e['rise_m'] = {'with': [0, 0], 'against': [0, 0]}
     group = {name: name for name in found}
     def top(n): return n if group[n] == n else top(group[n])
     for e in net['lines']:
-        if e['official'] and e['length_m'] < SHORT: group[top(e['from'])] = top(e['to'])
+        if is_road(e) and e['length_m'] < SHORT: group[top(e['from'])] = top(e['to'])
     jobs = collections.defaultdict(list)
     for name, A in found.items(): jobs[top(name)].append((A, name, in_the_way(A, at[name], places)))
     with multiprocessing.Pool() as pool: answers = {k: v for part in pool.map(solve_together, sorted(jobs.values(), key=len, reverse=True), 1) for k, v in part.items()}
@@ -159,6 +160,6 @@ def main():
         if blocked: print(f'{name}: {blocked} ways pass through a place')
         if bad: print(f'{name}: {bad} ways still meet')
     file.write_text(text(net))
-    tops = collections.Counter(max(abs(v) for w in e['rise_m'].values() for v in w) for e in net['lines'] if e['official'])
+    tops = collections.Counter(max(abs(v) for w in e['rise_m'].values() for v in w) for e in net['lines'] if is_road(e))
     print(f"{len(found)} junctions, {was} crossings before, {left} left, {len(net['closed_turns'])} turns closed. Highest rise of a line: {dict(sorted(tops.items()))}")
 if __name__ == '__main__': main()

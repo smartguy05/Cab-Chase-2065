@@ -11,6 +11,7 @@ from collections import Counter
 import build
 from air_way import air_way
 from geometry import Box, Grid, legs
+from garages import write as write_garages
 from parks import parks
 from standing import allowed, carry, own, tower
 
@@ -205,9 +206,8 @@ def generate(home):
     return [b for b in rest if id(b) not in mine]+parks(rest,clear)
 
 
-def check(blocks):
+def check(blocks, clear, extra):
     """Nothing that was made here may stand where something flies."""
-    clear,extra = keep_clear()
     wrong = {h.source for b in blocks for h in (clear if b.source == 'city' else extra).hits(Box(b.centre,tuple(v-.1 for v in b.half),b.yaw))
              if h.source not in getattr(b,'may',())}
     if wrong:
@@ -216,7 +216,9 @@ def check(blocks):
 
 def write(home='noodle_heights'):
     blocks = generate(home)
-    check(blocks)
+    clear,extra = keep_clear()
+    check(blocks,clear,extra)
+    write_garages(blocks+[Box(**b) for b in build.build(home)['blocks']],clear)
     # Unreal tests everything longer than a kilometre each time that anybody looks for a way, so nothing is
     whole,blocks = blocks,[]
     for b in whole:

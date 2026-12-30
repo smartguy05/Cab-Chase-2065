@@ -27,9 +27,9 @@ Each line stores:
 
 | Distance from the player | What exists | Your computer | Steam Deck |
 |---|---|---|---|
-| Up to 150 m | Full vehicles that avoid you and can be hit | 200 | 70 |
-| 150–800 m | Simple vehicles that follow lines | 1,900 | 550 |
-| Up to 550 m | [Outside the lanes](#outside-the-lanes) | 150 | 45 |
+| Up to 150 m | Full vehicles that avoid you and can be hit | 230 | 70 |
+| 150–800 m | Simple vehicles that follow lines | 2,600 | 700 |
+| Up to 550 m | [Outside the lanes](#outside-the-lanes) | 200 | 45 |
 | Beyond 800 m | Streams of lights only | As many as look good | Fewer |
 
 In split screen, each player gets half.
@@ -56,7 +56,7 @@ In split screen, each player gets half.
 | **Glassline** | Half | Good cars and tidy vans. More leisure than work |
 | **Middles** | The most | Ordinary people in ordinary cars. Seven outings in ten are for work |
 | **Shade** | Three quarters | Buses, trucks, cranes and refuse. Nobody higher up wants them past their window, so they go through here |
-| **Sump** | None | It has no lanes |
+| **Sump** | Thin, on [the Underroad](../world/city-map.md#more-levels-of-road) only | Trucks, scrap and old family cars. Most of the lights are dead |
 
 - **Everybody has a home,** or a depot, and a reason to fly. They go out to work or for pleasure, and then home again. One trip in ten is something else in between.
 - **They take the quickest way there** by the official lanes, so the main roads carry more than the side ones in the long run.
@@ -74,6 +74,15 @@ The developer asked for the second lane on 30 December 2026, once traffic flew i
 
 The numbers are `traffic.rows` and `traffic.row_m` in `content/tuning.json`.
 
+### Parking garages
+
+The developer asked for them on 30 December 2026: in most buildings, with lots of traffic between them and the lanes.
+
+- **About 3,000 mouths** in the walls along every road and level, up to six in one building. Each has a frame that stands 5 m out, lamps, a P above it, a green line where vehicles go in and a red one where they come out. In the Shade and the Sump many of the lamps are dead.
+- **Vehicles come out about every four seconds** and join the lane on that side when there is a gap. Three of four who leave a lane go into a garage, if one is near on their right.
+- **Only traffic goes in.** Behind the dark opening is the solid building. Garages that a player can fly into, to hide or pick somebody up, are planned.
+- **They are placed by `tools/grey_district/garages.py`,** which keeps free air in front of each. The numbers are `traffic.garages` in `content/tuning.json`.
+
 ### Outside the lanes
 
 The developer asked for this on 30 December 2026: people going home, to work or to the shops. The numbers are `traffic.local` in `content/tuning.json`.
@@ -81,7 +90,7 @@ The developer asked for this on 30 December 2026: people going home, to work or 
 - **They fly in curves between the lanes and the buildings,** at up to 65 km/h, and stop beside a wall for 3 to 14 seconds.
 - **From there** four in ten go to a lane, wait for a gap and join it. The others fly to another building.
 - **Now and then somebody leaves a lane** for a building near it.
-- **Only small ones,** up to 8 m long. None in the Sump.
+- **Only small ones,** up to 8 m long. Few in the Sump.
 - **They brake for you and for each other,** and can be hit like the rest. They appear only where no player sees it.
 
 ### Ramps
@@ -177,7 +186,7 @@ First draft, not tested. Holograms floating in the air show where the lanes are 
 | **Glassline** | Crisp, complete and perfectly aligned |
 | **Middles** | Bright, some flickering, some knocked crooked, with a few home-made signs |
 | **Shade** | Four in ten are dead. Some of the others have been moved, and some of them lie |
-| **Sump** | None. There are no lanes |
+| **Sump** | Amber, on the Underroad only. A third of them work |
 
 - **Only official lanes have them.** An alley, chute or shortcut never does, so no markers means nobody will help you and nobody is counting.
 - **A lying sign in the Shade** sends you to a dead end or a gang toll. The GPS is never fooled, and each one can be recognised by its hand-painted arrow.

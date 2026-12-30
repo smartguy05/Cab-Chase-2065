@@ -113,7 +113,7 @@ bool FCabCityLookTest::RunTest(const FString&)
 	Bare.BoardsIn.Reset();
 	const FCabCityLook Real(Bare, City);
 	// Only those beside the lifts are left
-	TestEqual("Ten lifts", Bare.Lifts.Num(), 10);
+	TestEqual("Every lane up or down", Bare.Lifts.Num(), 26);
 	TestTrue("Every lift has something to look at", Real.Billboards().Num() > 120);
 	int32 Backs = 0;
 	for (int32 i = 1; i < Real.Billboards().Num(); ++i)

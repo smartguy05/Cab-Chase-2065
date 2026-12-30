@@ -750,7 +750,7 @@ bool FCabClimbTest::RunTest(const FString&)
 				Line.Path.Nearest(Cab.State.Place, Along);
 				const bool bIn = Along > Line.ColumnFromM && Along < Line.ColumnToM;
 				In.Accelerate = Cab.State.Speed < 80 / 3.6 && Along < Line.ColumnFromM - 60 ? 0.6 : 0;
-				In.Brake = Round == 1 && bIn && T > 20 ? 1 : 0;
+				In.Brake = Round == 1 && bIn && Along > FMath::Lerp(Line.ColumnFromM, Line.ColumnToM, 0.25) ? 1 : 0;
 				if (Round == 4 && bIn && T < 10) { In.Climb = bUp ? 1 : -1; }
 				Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
 				Cab.Moved(Cab.State.Place + Cab.Step(In));
@@ -758,7 +758,7 @@ bool FCabClimbTest::RunTest(const FString&)
 				if (T > 2 && bIn) { Furthest = FMath::Max(Furthest, FVector::Dist2D(Cab.State.Place, Line.Path.At(Along))); }
 				else if (T > 2) { Before = FMath::Max(Before, Off); }
 				Fastest = FMath::Max(Fastest, FMath::Abs(Cab.State.Rise));
-				if (Along > Line.ColumnToM && FVector::Dist2D(Cab.State.Place, Map.Network.Points()[Line.To].Place) < 80) { Took = T; }
+				if (Along > Line.ColumnToM && FVector::Dist2D(Cab.State.Place, Line.Path.At(Line.ColumnToM)) > 55) { Took = T; }
 			}
 			if (Round == 1)
 			{
@@ -770,6 +770,7 @@ bool FCabClimbTest::RunTest(const FString&)
 				TestTrue(Line.Id + TEXT(": it stays behind whoever is ahead"), Fastest < 9.5 && Fastest > 8);
 				continue;
 			}
+			if (!Took) { double Along = 0; Line.Path.Nearest(Cab.State.Place, Along); UE_LOG(LogTemp, Display, TEXT("%s ends at %.0f of %.0f to %.0f of %.0f m, %s, %.0f m/s, holds %d which is %s, rides %.0f"), *Line.Id, Along, Line.ColumnFromM, Line.ColumnToM, Line.Path.LengthM(), *Cab.State.Place.ToString(), Cab.State.Speed, Assist.HeldLine(), Assist.IsHolding() ? *Map.Network.Lines()[Assist.HeldLine()].Id : TEXT("none"), Cab.State.Rise); }
 			UE_LOG(LogTemp, Display, TEXT("%s: %s in %.0f s, at most %.1f m from its middle and %.1f m outside it, %.0f m/s"), *Line.Id, bUp ? TEXT("up") : TEXT("down"), Took, Furthest, Before, Fastest);
 			TestTrue(Line.Id + TEXT(" carries the cab to the other level"), Took > 0);
 			TestTrue(Line.Id + TEXT(": it stays inside"), Furthest < Line.WidthM / 2);
@@ -832,7 +833,9 @@ bool FCabClimbTest::RunTest(const FString&)
 							if (bMouse) { bHeld = Assist.StepPointed(Map.Network, Cab.State, Map.Flight, nullptr, Mouse, false, Held); }
 							else { Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, Held); }
 							Cab.Moved(Cab.State.Place + Cab.Step(bHeld ? Held : In));
-							if (Assist.IsHolding()) { Widest = FMath::Max(Widest, FVector::Dist2D(Cab.State.Place, Middle)); }
+							// A short one has carried it out at the other end by now
+							const bool bInside = Cab.State.Place.Z > FMath::Min(Line.Path.Places[0].Z, Line.Path.Places.Last().Z) + 40 && Cab.State.Place.Z < FMath::Max(Line.Path.Places[0].Z, Line.Path.Places.Last().Z) - 40;
+							if (Assist.IsHolding() && bInside) { Widest = FMath::Max(Widest, FVector::Dist2D(Cab.State.Place, Middle)); }
 						}
 						++Tried;
 						const bool bUp = (Cab.State.Place.Z - Start) * Goes > 60;
@@ -893,8 +896,8 @@ bool FCabClimbTest::RunTest(const FString&)
 		TestTrue("and the lift goes on", Slowest > Line.ColumnMs * 0.8);
 		TestTrue("and lets the cab out at the end", Out > 0);
 	}
-	TestEqual("Five up", Up, 5);
-	TestEqual("and five down", Down, 5);
+	TestEqual("Five between the layers and eight to the other levels of the Middles, up", Up, 13);
+	TestEqual("and as many down", Down, 13);
 	return true;
 }
 

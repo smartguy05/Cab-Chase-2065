@@ -58,6 +58,8 @@ python3 tools/grey_district/city.py
 
 This writes `game/Grey/city.json`: every block of the city except those of Noodle Heights, which keeps its own file. Run it again after the map changes.
 
+It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../../docs/gameplay/traffic-police-and-gps.md#parking-garages), as x, y, z and the direction out of the wall. `garages.py` finds the places for them.
+
 - **All 13 districts,** as this tool builds them one at a time.
 - **Nothing floats.** Every tower goes down to the old ground at floor 0, in the Halo too. A tower from a higher district may run through a lower one. The tool stops if anything stands on nothing.
 - **A road leads through an opening in a tower.** It is 7 m higher and lower than the road needs. At least 15% of the tower must be left beside it. If less is left, the tower ends below the road.

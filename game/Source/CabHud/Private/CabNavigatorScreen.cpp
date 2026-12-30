@@ -113,7 +113,7 @@ namespace
 			for (int32 i = 0; i < Network.Lines().Num(); ++i)
 			{
 				const FCabRouteLine& One = Network.Lines()[i];
-				if (!One.bOfficial || !Network.IsOpen(i) || One.Around.ComputeSquaredDistanceToPoint(FVector(State.Place.X, State.Place.Y, FMath::Clamp(State.Place.Z, One.Around.Min.Z, One.Around.Max.Z))) > MapM * MapM * 2) { continue; }
+				if (!One.IsRoad() || !Network.IsOpen(i) || One.Around.ComputeSquaredDistanceToPoint(FVector(State.Place.X, State.Place.Y, FMath::Clamp(State.Place.Z, One.Around.Min.Z, One.Around.Max.Z))) > MapM * MapM * 2) { continue; }
 				DrawPath(One.Path, 0, LaneColour, 2.f, Layer + 1, true);
 			}
 			if (Guide->Route().IsSet() && Guide->State() == ECabGuideState::OnRoute) { DrawPath(Guide->Route().Path, Guide->AlongM(), RouteColour, 4.f, Layer + 2, false); }

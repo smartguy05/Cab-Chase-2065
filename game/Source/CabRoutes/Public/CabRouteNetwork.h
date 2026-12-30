@@ -38,6 +38,7 @@ struct FCabRouteLine
 	int32 From = INDEX_NONE;
 	int32 To = INDEX_NONE;
 	bool bOfficial = false;
+	bool bOldRoad = false; // Traffic flies there and it has lights, but neither the GPS nor the law knows it. In the Sump
 	bool bOneWay = false;
 	double SpeedMs = 0; // 0 for no legal speed
 	double WidthM = 0;
@@ -59,6 +60,7 @@ struct FCabRouteLine
 	double ColumnMs = 0;    // How fast it lifts everybody there, faster than a cab can climb or dive
 	double AverageMs = 0;   // Over all of it. The same as SpeedMs for any other line
 
+	bool IsRoad() const { return bOfficial || bOldRoad; }
 	// From the middle to the outer edge of the outer lane
 	double HalfM() const { return WidthM / 2 + (Rows - 1) * RowM; }
 	// To the right of the inner lane

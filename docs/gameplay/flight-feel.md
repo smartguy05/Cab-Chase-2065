@@ -117,7 +117,7 @@ First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.jso
 - **In a curve** it banks the cab as far as it needs, up to about 40 degrees, which turns it tighter.
 - **Too fast for a curve,** it slows the cab down in time, and only as much as it must. Apart from the lanes straight up and down, this is the one time that it touches your speed. Boosting lets go of the lane, so a boost is never slowed, unless the best lane keeper is holding on.
 - **Otherwise it only steers.** Speed, braking and avoiding traffic are still yours, and the collision warning still works.
-- **It never joins** the wrong way, a closed lane, or an alley, chute or shortcut. The Sump has no lanes, so it does nothing there.
+- **It never joins** the wrong way, a closed lane, or an alley, chute or shortcut. In the Sump it holds only [the Underroad](../world/city-map.md#more-levels-of-road).
 - **It means leaving a lane is always your choice,** so the Heat for it always feels fair.
 - **Light** holds you in the lane but does not pull you in from outside. **Off** leaves all the steering to you.
 - **In split screen** each player has their own setting.

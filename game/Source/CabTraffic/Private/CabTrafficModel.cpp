@@ -62,6 +62,11 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	T.LocalMs = G(TEXT("traffic.local.kmh")) / 3.6;
 	T.LocalJoins = G(TEXT("traffic.local.joins"));
 	T.LocalLeavesEveryS = G(TEXT("traffic.local.leaves_every_s"));
+	T.InsideM = G(TEXT("traffic.garages.inside_m"));
+	T.MouthEveryS = G(TEXT("traffic.garages.each_every_s"));
+	T.GoesIn = G(TEXT("traffic.garages.goes_in"));
+	const TArray<double> Mouth = Content.TuningList(TEXT("traffic.garages.mouth_m"));
+	if (Mouth.Num() == 3) { T.MouthWideM = Mouth[0]; } else { Missing.Add(TEXT("traffic.garages.mouth_m")); }
 	T.LocalWaitsS = Content.TuningList(TEXT("traffic.local.waits_s"));
 	if (T.LocalWaitsS.Num() != 2) { Missing.Add(TEXT("traffic.local.waits_s")); }
 	T.WaitsM = G(TEXT("traffic.waits_m"));
@@ -69,7 +74,7 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	T.Fill = G(TEXT("traffic.fill"));
 	auto PerLayer = [&](const TCHAR* Path, TMap<FString, double>& Into)
 	{
-		for (const TCHAR* Layer : { TEXT("halo"), TEXT("glassline"), TEXT("middles"), TEXT("shade") }) { Into.Add(Layer, G(*(FString(Path) + TEXT(".") + Layer))); }
+		for (const TCHAR* Layer : { TEXT("halo"), TEXT("glassline"), TEXT("middles"), TEXT("shade"), TEXT("sump") }) { Into.Add(Layer, G(*(FString(Path) + TEXT(".") + Layer))); }
 	};
 	PerLayer(TEXT("traffic.fill_by_layer"), T.FillOf);
 	PerLayer(TEXT("traffic.local.by_layer"), T.LocalOf);
@@ -198,6 +203,13 @@ void FCabTrafficModel::NewGoal(const FCabRouteNetwork& Network, FCabTrafficVehic
 		return;
 	}
 	const FString& Lives = Network.Points()[One.Home].Layer;
+	// No road leads out of the Sump, so whoever is down there stays
+	if (Lives == TEXT("sump"))
+	{
+		One.Purpose = ECabTrip::Work;
+		One.Goal = PlaceIn(Network, One.Kind, { { Lives, 1.0 } });
+		return;
+	}
 	One.Purpose = Any < Numbers.OtherTrips ? ECabTrip::Other : Random.FRand() < Numbers.Work.FindRef(Lives) ? ECabTrip::Work : ECabTrip::Leisure;
 	One.Goal = PlaceIn(Network, One.Kind, One.Purpose == ECabTrip::Work ? Numbers.WorkIn : Numbers.LeisureIn);
 }
@@ -222,7 +234,7 @@ const TArray<double>& FCabTrafficModel::SecondsTo(const FCabRouteNetwork& Networ
 		{
 			const FCabRouteLine& Line = Network.Lines()[Try];
 			// Backwards, from the goal to where they come from
-			if (!Line.bOfficial || !Network.IsOpen(Try) || Line.SpeedMs <= 0 || (Line.bOneWay && Line.To != Now)) { continue; }
+			if (!Line.IsRoad() || !Network.IsOpen(Try) || Line.SpeedMs <= 0 || (Line.bOneWay && Line.To != Now)) { continue; }
 			double& Its = Far[Line.Other(Now)];
 			Its = FMath::Min(Its, Far[Now] + Line.Path.LengthM() / FMath::Max(1.0, Line.AverageMs));
 		}
@@ -242,7 +254,7 @@ void FCabTrafficModel::ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVe
 	{
 		const FCabRouteLine& Onto = Network.Lines()[Try];
 		const bool bAlong = Onto.From == Point;
-		if (Try == One.Line || !Onto.bOfficial || !Network.IsOpen(Try) || Onto.SpeedMs <= 0 || (Onto.bOneWay && !bAlong)) { continue; }
+		if (Try == One.Line || !Onto.IsRoad() || !Network.IsOpen(Try) || Onto.SpeedMs <= 0 || (Onto.bOneWay && !bAlong)) { continue; }
 		// Of the exits with a ramp, the one that gets there soonest. Without any, the least sharp
 		const FCabLaneWay Mine{ One.Line, One.bForwards }, Its{ Try, bAlong };
 		const double Bend = Network.IsHard(Mine, Its) ? FMath::Max(Network.RampTuning().SharpDeg + 1, Network.BendDeg(Mine, Its)) : Network.RampTuning().SharpDeg;
@@ -310,7 +322,7 @@ void FCabTrafficModel::Spawn(const FCabRouteNetwork& Network, const TArray<FCabT
 	for (int32 i = 0; i < Network.Lines().Num(); ++i)
 	{
 		const FCabRouteLine& Line = Network.Lines()[i];
-		if (!Line.bOfficial || !Network.IsOpen(i) || Line.SpeedMs <= 0) { continue; }
+		if (!Line.IsRoad() || !Network.IsOpen(i) || Line.SpeedMs <= 0) { continue; }
 		bool bAround = false;
 		for (const FCabTrafficWatcher& One : Watchers) { bAround |= One.bPlayer && Line.Around.ComputeSquaredDistanceToPoint(One.Place) < FurthestM * FurthestM; }
 		if (!bAround) { continue; }
@@ -458,7 +470,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 	All.RemoveAllSwap([&](const FCabTrafficVehicle& One)
 	{
 		const double Away = NearestPlayer(Watchers, One.Place);
-		return Away > Beyond || (One.Driver == ECabDriver::Local && Away > Numbers.LocalWithinM + KeepBeyondM) || (One.Driver == ECabDriver::Wrecked && One.StateS > Numbers.WreckGoneS) || (One.Driver == ECabDriver::Stopped && One.StateS > Numbers.StoppedS && Away > Numbers.FullM * 2);
+		return One.bGone || Away > Beyond || (One.Driver == ECabDriver::Local && Away > Numbers.LocalWithinM + KeepBeyondM) || (One.Driver == ECabDriver::Wrecked && One.StateS > Numbers.WreckGoneS) || (One.Driver == ECabDriver::Stopped && One.StateS > Numbers.StoppedS && Away > Numbers.FullM * 2);
 	});
 	if (!bFilled || (All.Num() == 0 && WantNow > 0)) { Fill(Network, Watchers); }
 	SpawnS -= Seconds;
@@ -733,11 +745,13 @@ bool FCabTrafficModel::FindDoor(const FCabRouteNetwork& Network, const FVector& 
 	OutPlace = From + Way * Numbers.LocalReachM * Free + Out * BesideM;
 	OutWay = CabLane::Right(Out);
 	if (FVector::DotProduct(OutWay, Way) < 0) { OutWay = -OutWay; }
-	return Network.NearestOfficial(OutPlace, LaneM * 2).AwayM > LaneM;
+	return Network.Nearest(OutPlace, [&](int32 One) { return Network.Lines()[One].IsRoad(); }, LaneM * 2).AwayM > LaneM;
 }
 
-bool FCabTrafficModel::GoTo(FCabTrafficVehicle& V, const FVector& Place, const FVector& Way)
+bool FCabTrafficModel::GoTo(FCabTrafficVehicle& V, const FVector& Place, const FVector& Way, const FVector* Mouth)
 {
+	// In the mouth of a garage it flies into the wall on purpose
+	auto InMouth = [&](const FVector& At) { return Mouth && FVector::DistSquared(At, *Mouth) < FMath::Square(Numbers.InsideM + Numbers.MouthWideM / 2); };
 	const int32 Pieces = FMath::Clamp(FMath::CeilToInt32(FVector::Dist(V.Place, Place) / 10), 6, 26); // Short enough to follow the curve
 	const double Bend = FMath::Clamp(FVector::Dist(V.Place, Place) * 0.4, 8.0, 60.0);
 	const FVector P[4] = { V.Place, V.Place + V.Way * Bend, Place - Way * Bend, Place };
@@ -748,11 +762,13 @@ bool FCabTrafficModel::GoTo(FCabTrafficVehicle& V, const FVector& Place, const F
 		const double T = double(i) / Pieces, U = 1 - T;
 		const FVector To = P[0] * (U * U * U) + P[1] * (3 * U * U * T) + P[2] * (3 * U * T * T) + P[3] * (T * T * T);
 		FVector Normal;
-		if (FMath::Abs((To - From).GetSafeNormal().Z) > 0.6 || Sweep(From, To, Size, (To - From).GetSafeNormal(), Normal) < 1) { return false; }
+		if (FMath::Abs((To - From).GetSafeNormal().Z) > 0.6) { return false; }
+		if (!(InMouth(From) && InMouth(To)) && Sweep(From, To, Size, (To - From).GetSafeNormal(), Normal) < 1) { return false; }
 		From = To;
 	}
 	for (int32 i = 0; i < 4; ++i) { V.Curve[i] = P[i]; }
 	V.Done = V.WaitS = V.StuckS = 0;
+	V.bGoesIn = false;
 	V.ToLine = INDEX_NONE;
 	V.Driver = ECabDriver::Local;
 	V.Line = V.Next = INDEX_NONE;
@@ -767,19 +783,72 @@ bool FCabTrafficModel::GoToDoor(const FCabRouteNetwork& Network, FCabTrafficVehi
 	return FindDoor(Network, V.Place, FVector(FMath::Cos(Turn), FMath::Sin(Turn), Random.FRandRange(-0.3f, 0.3f)).GetSafeNormal(), Numbers.Kinds[V.Kind].SizeM, Place, Way) && GoTo(V, Place, Way);
 }
 
-bool FCabTrafficModel::GoToLane(const FCabRouteNetwork& Network, FCabTrafficVehicle& V)
+bool FCabTrafficModel::GoIn(FCabTrafficVehicle& V)
 {
-	const FCabLaneSpot Near = Network.Nearest(V.Place, [&](int32 One) { const FCabRouteLine& Line = Network.Lines()[One]; return Line.bOfficial && Network.IsOpen(One) && !Line.bOneWay && Line.SpeedMs > 0 && Belongs(V.Kind, Line.Layer); }, Numbers.LocalReachM);
+	constexpr double LeastM = 35;
+	// The first that is ahead and not across the other lanes, beginning anywhere in the list
+	const int32 First = MouthsNear.IsEmpty() ? 0 : Random.RandRange(0, MouthsNear.Num() - 1);
+	for (int32 i = 0; i < MouthsNear.Num(); ++i)
+	{
+		const FCabMouth& One = Mouths[MouthsNear[(First + i) % MouthsNear.Num()]];
+		const FVector To = One.Place - V.Place;
+		const double Ahead = FVector::DotProduct(To, V.Way), Aside = FVector::DotProduct(To, CabLane::Right(V.Way));
+		if (Ahead < LeastM || Aside < 10 || To.Size() > Numbers.LocalReachM || FVector::DotProduct(To, One.Out) > -LeastM / 2) { continue; }
+		// In on the right, like everybody
+		if (!GoTo(V, One.Place - One.Out * Numbers.InsideM + CabLane::Right(-One.Out) * Numbers.MouthWideM / 4, -One.Out, &One.Place)) { continue; }
+		V.bGoesIn = true;
+		return true;
+	}
+	return false;
+}
+
+void FCabTrafficModel::ComeOut(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers, int32 Have, double Seconds)
+{
+	MouthsS -= Seconds;
+	if (MouthsS <= 0)
+	{
+		MouthsS = 1;
+		MouthsNear.Reset();
+		for (int32 i = 0; i < Mouths.Num(); ++i) { if (NearestPlayer(Watchers, Mouths[i].Place) < Numbers.LocalWithinM) { MouthsNear.Add(i); } }
+	}
+	for (const int32 i : MouthsNear)
+	{
+		if (Have >= Numbers.MostLocal) { return; }
+		if (Random.FRand() >= Seconds / FMath::Max(0.1, Numbers.MouthEveryS)) { continue; }
+		const FCabMouth& Its = Mouths[i];
+		const FString Layer = Network.LayerAt(Its.Place.Z);
+		const int32 Kind = KindFor(Layer);
+		if (Kind == INDEX_NONE || Numbers.Kinds[Kind].SizeM.X > Numbers.LocalLongestM) { continue; }
+		FCabTrafficVehicle One;
+		One.Place = Its.Place - Its.Out * Numbers.InsideM + CabLane::Right(Its.Out) * Numbers.MouthWideM / 4;
+		if (All.ContainsByPredicate([&](const FCabTrafficVehicle& Other) { return FVector::DistSquared(Other.Place, One.Place) < 15 * 15; })) { continue; }
+		One.Kind = Kind;
+		One.Way = Its.Out;
+		One.Heading = Its.Yaw;
+		One.Pace = 1 + Random.FRandRange(-1.f, 1.f) * Numbers.SpeedSpread * 2;
+		if (!GoToLane(Network, One, &Its.Place)) { continue; }
+		One.Id = ++LastId;
+		One.SpeedMs = 5;
+		One.Home = PlaceIn(Network, Kind, { { Layer, 1.0 } });
+		All.Add(One);
+		++Have;
+	}
+}
+
+bool FCabTrafficModel::GoToLane(const FCabRouteNetwork& Network, FCabTrafficVehicle& V, const FVector* Mouth)
+{
+	const FCabLaneSpot Near = Network.Nearest(V.Place, [&](int32 One) { const FCabRouteLine& Line = Network.Lines()[One]; return Line.IsRoad() && Network.IsOpen(One) && !Line.bOneWay && Line.SpeedMs > 0 && Belongs(V.Kind, Line.Layer); }, Numbers.LocalReachM);
 	if (!Near.IsSet()) { return false; }
 	const FCabRouteLine& Line = Network.Lines()[Near.Line];
 	FVector Way;
 	Line.Path.At(Near.AlongM, &Way);
-	const bool bForwards = FVector::DotProduct(Way, V.Way) >= 0;
+	// Out of a garage into the lane on this side, and otherwise the way that it already flies
+	const bool bForwards = Mouth ? FVector::DotProduct(V.Place - Line.Path.At(Near.AlongM), CabLane::Right(Way)) >= 0 : FVector::DotProduct(Way, V.Way) >= 0;
 	const double Length = Line.Path.LengthM(), Along = (bForwards ? Near.AlongM : Length - Near.AlongM) + Near.AwayM * 0.8 + 20;
 	if (Along < 100 || Along > Length - 100) { return false; } // Not among those who turn
 	const int32 Row = Line.Rows - 1;
 	const FVector Place = Spot(Network, Near.Line, bForwards, Along, Way) + CabLane::Right(Way) * Line.RowAside(Row);
-	if (!GoTo(V, Place, Way)) { return false; }
+	if (!GoTo(V, Place, Way, Mouth)) { return false; }
 	V.ToLine = Near.Line;
 	V.bToForwards = bForwards;
 	V.ToAlongM = Along;
@@ -797,7 +866,10 @@ void FCabTrafficModel::StepLocals(const FCabRouteNetwork& Network, const TArray<
 	for (int32 i = 0; i < Watchers.Num(); ++i) { if (Watchers[i].bPlayer) { Players.Add(i); } }
 	int32 Have = 0;
 	for (const FCabTrafficVehicle& One : All) { Have += One.Driver == ECabDriver::Local; }
-	for (int32 Try = 0; Try < (FillS > 0 ? 12 : 2) && Have < Numbers.MostLocal; ++Try)
+	ComeOut(Network, Watchers, Have, Seconds);
+	// With garages around, few stop outside at a door
+	const int32 MostDoors = MouthsNear.Num() > 8 ? Numbers.MostLocal / 3 : Numbers.MostLocal;
+	for (int32 Try = 0; Try < (FillS > 0 ? 12 : 2) && Have < MostDoors; ++Try)
 	{
 		const FVector& Me = Watchers[Players[Random.RandRange(0, Players.Num() - 1)]].Place;
 		const double Turn = Random.FRandRange(0.f, UE_TWO_PI), Far = Numbers.LocalWithinM * FMath::Sqrt(Random.FRandRange(0.02f, 1.f));
@@ -834,7 +906,7 @@ void FCabTrafficModel::StepLocals(const FCabRouteNetwork& Network, const TArray<
 	{
 		FCabTrafficVehicle& V = All[Random.RandRange(0, All.Num() - 1)];
 		if (V.Driver != ECabDriver::Flying || V.AwayM > Numbers.LocalWithinM || Numbers.Kinds[V.Kind].SizeM.X > Numbers.LocalLongestM || FMath::Abs(V.Way.Z) > 0.4 || Network.Lines()[V.Line].bOneWay) { continue; }
-		if (GoToDoor(Network, V)) { V.Purpose = ECabTrip::Home; break; }
+		if ((Random.FRand() < Numbers.GoesIn && GoIn(V)) || GoToDoor(Network, V)) { V.Purpose = ECabTrip::Home; break; }
 	}
 }
 
@@ -854,7 +926,7 @@ void FCabTrafficModel::StepLocal(const FCabRouteNetwork& Network, FCabTrafficVeh
 	const double LeftM = FVector::Dist(V.Place, V.Curve[3]);
 	double Want = Numbers.LocalMs * V.Pace;
 	auto StopIn = [&](double Metres) { Want = FMath::Min(Want, FMath::Sqrt(2 * SlowMs2 * FMath::Max(0.0, Metres))); };
-	if (V.ToLine == INDEX_NONE) { StopIn(LeftM + 0.3); }
+	if (V.ToLine == INDEX_NONE) { StopIn(LeftM + (V.bGoesIn ? 8 : 0.3)); }
 	else if (LeftM < 70)
 	{
 		// Waits beside the lane until there is a gap
@@ -886,6 +958,11 @@ void FCabTrafficModel::StepLocal(const FCabRouteNetwork& Network, FCabTrafficVeh
 	V.Heading = FMath::RadiansToDegrees(FMath::Atan2(V.Way.Y, V.Way.X));
 	if (LeftM < 0.4 && V.ToLine == INDEX_NONE) { V.Done = 1; }
 	if (V.Done < 1) { return; }
+	if (V.bGoesIn)
+	{
+		V.bGone = true;
+		return;
+	}
 	if (V.ToLine == INDEX_NONE)
 	{
 		V.WaitS = Random.FRandRange(float(Numbers.LocalWaitsS[0]), float(Numbers.LocalWaitsS[1]));

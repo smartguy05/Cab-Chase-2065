@@ -47,7 +47,7 @@ def graph(official, mission=18):
     for e in net['lines']:
         a, b = PT[e['from']], PT[e['to']]
         spine = mission >= 18 and 'spine' in a['id'] + b['id']
-        if e['official'] < official or not (e['open'] or spine): continue
+        if e['official'] < official or e.get('old_road') or not (e['open'] or spine): continue
         if max(OPENS[a['layer']], OPENS[b['layer']]) > mission: continue
         for p, q, m, turn in pieces(e):
             for s, t in ((p, q), (q, p))[:1 if e['one_way'] else 2]:
@@ -67,10 +67,11 @@ def route(g, a, b):
     In the Halo it looks at the twelve nearest, because alley openings would crowd the junctions out."""
     def near(p):
         c = [q for q in PT.values() if q['layer'] == p['layer'] and q['id'] in g]
-        c = sorted((math.dist(pos(p), pos(q)), q['id']) for q in c)
+        levels = sorted((math.dist(pos(p), pos(q)), q['id']) for q in c if 'level' in q)[:3]  # Besides the others, not in place of them
+        c = sorted((math.dist(pos(p), pos(q)), q['id']) for q in c if 'level' not in q)
         c, lanes = c[:12 if p['layer'] == 'halo' else None], [i for i in c if i[1] in OFFICIAL]
         if p['layer'] == 'halo': return c + [i for i in lanes if 'joins' not in PT[i[1]]][:3]
-        return c[:3] + lanes[:3]
+        return c[:3] + lanes[:3] + levels
     goal = {i: d for d, i in near(b)}
     best, q, n = {}, [], 0
     for d, i in near(a): n += 1; heapq.heappush(q, (d / 22, n, i, d, []))
@@ -114,7 +115,7 @@ for name, A in roads.arms(net, path).items():
     for m, n in roads.too_close(L, met, shut): need(False, f"{name}: from {A[m[0]][0]['id']} to {A[m[1]][0]['id']} meets from {A[n[0]][0]['id']} to {A[n[1]][0]['id']}. Run roads.py")
     for i in range(len(A)): need(any(m[0] == i and m not in shut for m in moves) or not any(m[0] == i for m in moves), f"{name}: no way on from {A[i][0]['id']}")
 need(shut_ == len(closed), 'a closed turn is not a turn. Run roads.py')
-RISE = {e['id']: max(abs(v) for w in e['rise_m'].values() for v in w) if e['official'] else 0 for e in net['lines']}
+RISE = {e['id']: max(abs(v) for w in e['rise_m'].values() for v in w) if roads.is_road(e) else 0 for e in net['lines']}
 off = graph(True)
 seen, todo = set(), ['noodle_heights_hub']
 while todo:
@@ -127,7 +128,7 @@ seg = [(e, PT[e['from']], PT[e['to']]) for e in net['lines'] if e['kind'] == 'la
 o = lambda a, b, c: (b['x'] - a['x']) * (c['y'] - a['y']) - (b['y'] - a['y']) * (c['x'] - a['x'])
 for i, (e, a, b) in enumerate(seg):
     for f, c, d in seg[i + 1:]:
-        if a['layer'] == c['layer'] and len({a['id'], b['id'], c['id'], d['id']}) == 4:
+        if a['layer'] == c['layer'] and a['floor'] == c['floor'] and len({a['id'], b['id'], c['id'], d['id']}) == 4:
             need(not (o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0), f"{e['id']} crosses {f['id']} with no junction")
 
 # District details: alleys, hiding places, cameras and hidden things
@@ -282,7 +283,6 @@ for w in RAIL:
     need(min(math.hypot(x, y) for x, y, _ in line) >= TC['drop'], f"{w['id']} is too close to the Drop")
     for e in net['lines']:
         Q = list(walk(path(e), 8)); room = half + (TC['shaft'] if 'column' in e or e['kind'] in ('shaft', 'chute', 'lift', 'ramp') else e['width_m'] / 2 + TC['sideways'] / 2)
-        if 'column' in e: Q = [(*Q[i][:2], w['floor'] * 3.5) for i in (0, -1)]
         near = min((math.dist(p[:2], q[:2]) for p in Q if abs(p[2] - w['floor'] * 3.5) < high / 2 + e['height_m'] / 2 + RISE[e['id']] + TC['above_below'] for q in line), default=999)
         need(near >= room, f"{w['id']} passes {near:.0f} m from {e['id']} ({e.get('name', e['kind'])})")
     for v in WAYS + RAIL:

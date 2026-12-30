@@ -75,6 +75,7 @@ bool ACabTraffic::Start(FString& OutProblem)
 	}
 	BoxVehicle.Init(0, Boxes.Num());
 	Vehicles = MakeUnique<FCabTrafficModel>(Numbers, FMath::Rand());
+	Vehicles->Mouths = CabMouths::All();
 	Vehicles->Sweep = [this](const FVector& From, const FVector& To, const FVector& SizeM, const FVector& Way, FVector& OutNormal)
 	{
 		FHitResult Wall;
@@ -661,6 +662,74 @@ void ACabLaneMarkers::BuildWays(TFunctionRef<void(const FString&, const TArray<F
 	}
 }
 
+void ACabLaneMarkers::BuildMouths(const FCabRouteNetwork& Network)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const TArray<double> Size = Content->TuningList(TEXT("traffic.garages.mouth_m"));
+	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
+	if (Size.Num() != 3 || !Paint) { UE_LOG(LogCabTraffic, Error, TEXT("Parking garages have no mouths: a number or the material M_Vehicle is missing")); return; }
+	const double Wide = Size[0], High = Size[1], Deep = Size[2];
+	constexpr double Thick = 0.8, Lamp = 0.18, FarM = 1200;
+	enum { Frame, Dark, White, Way, Sign, Kinds };
+	TArray<FTransform> Parts[Kinds];
+	FRandomStream Random(77);
+	for (const FCabMouth& One : CabMouths::All())
+	{
+		const FVector Side = CabLane::Right(One.Out);
+		// Metres out of the wall, to the right as it looks out, and up
+		auto Box = [&](int32 Kind, double Out, double Right, double Up, const FVector& Its) { Parts[Kind].Add(FTransform(Facing(One.Out), CabUnits::ToUnreal(One.Place + One.Out * Out + Side * Right + FVector(0, 0, Up)), Its)); };
+		Box(Dark, 0.12, 0, 0, FVector(0.2, Wide, High));
+		for (const double To : { -1.0, 1.0 })
+		{
+			Box(Frame, Deep / 2, To * (Wide + Thick) / 2, 0, FVector(Deep, Thick, High + Thick * 2));
+			Box(Frame, Deep / 2, 0, To * (High + Thick) / 2, FVector(Deep, Wide, Thick));
+		}
+		Box(Frame, Deep * 0.4, 0, 0, FVector(Deep * 0.8, 0.5, High)); // Between in and out
+		const double Working = Content->Tuning(TEXT("lane_markers.working_share.") + Network.LayerAt(One.Place.Z)).Get(1);
+		auto Works = [&] { return Random.FRand() < Working; };
+		// Lamps under its roof, a line along the floor of each side: green where they go in, red where they come out
+		for (const double To : { -1.0, 1.0 })
+		{
+			for (const double Out : { 0.5, 2.6 }) { if (Works()) { Box(White, Out, To * Wide / 4, High / 2 - Lamp, FVector(0.3, Wide / 2 - 1.6, Lamp)); } }
+		}
+		if (Works()) { Box(Way, Deep + 0.05, -Wide / 4, -High / 2 - Thick / 2, FVector(0.2, Wide / 2 - 1, 0.3)); }
+		if (Works()) { Box(Sign, Deep + 0.05, Wide / 4, -High / 2 - Thick / 2, FVector(0.2, Wide / 2 - 1, 0.3)); }
+		// A letter P above it, read from outside
+		if (Works())
+		{
+			const double Foot = High / 2 + Thick + 0.4, Bar = 0.35, Out = Deep - 0.3;
+			Box(White, Out, 0.75, Foot + 1.5, FVector(0.2, Bar, 3));
+			Box(White, Out, 0, Foot + 3 - Bar / 2, FVector(0.2, 1.5, Bar));
+			Box(White, Out, 0, Foot + 1.4, FVector(0.2, 1.5, Bar));
+			Box(White, Out, -0.75, Foot + 2.2, FVector(0.2, Bar, 1.6));
+		}
+	}
+	const FLinearColor Colours[Kinds] = { FLinearColor(0.035f, 0.03f, 0.028f), FLinearColor(0.004f, 0.004f, 0.005f), FLinearColor(1.f, 0.8f, 0.5f), FLinearColor(0.1f, 1.f, 0.3f), FLinearColor(1.f, 0.12f, 0.06f) };
+	for (int32 i = 0; i < Kinds; ++i)
+	{
+		UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *FString::Printf(TEXT("Mouths_%d"), i));
+		if (i == Frame)
+		{
+			Many->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+			Many->SetCanEverAffectNavigation(false);
+		}
+		else { NoTouch(*Many); }
+		Many->SetStaticMesh(Cube());
+		Many->SetCastShadow(false);
+		Many->SetCullDistances(FarM * 0.8 * CabUnits::CmPerM, FarM * CabUnits::CmPerM);
+		UMaterialInstanceDynamic* Look = UMaterialInstanceDynamic::Create(Paint, this);
+		const bool bGlows = i >= White;
+		Look->SetVectorParameterValue(TEXT("Colour"), bGlows ? FLinearColor::Black : Colours[i]);
+		Look->SetVectorParameterValue(TEXT("Glow"), bGlows ? Colours[i] : FLinearColor::Black);
+		Look->SetScalarParameterValue(TEXT("GlowPower"), bGlows ? 5 : 0);
+		Many->SetMaterial(0, Look);
+		Many->SetupAttachment(RootComponent);
+		Many->RegisterComponent();
+		Many->AddInstances(Parts[i], false, true);
+	}
+	UE_LOG(LogCabTraffic, Display, TEXT("%d parking garages have a mouth"), CabMouths::All().Num());
+}
+
 void ACabLaneMarkers::BuildStreams(const FCabRouteNetwork& Network)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
@@ -678,7 +747,7 @@ void ACabLaneMarkers::BuildStreams(const FCabRouteNetwork& Network)
 	for (const FCabRouteLine& Line : Network.Lines())
 	{
 		const double EveryM = Content->Tuning(FString(TEXT("traffic.streams.every_m.")) + Line.Layer).Get(0);
-		if (!Line.bOfficial || EveryM <= 0) { continue; }
+		if (!Line.IsRoad() || EveryM <= 0) { continue; }
 		const double Length = Line.Path.LengthM();
 		for (int32 Back = 0; Back < (Line.bOneWay ? 1 : 2); ++Back)
 		{
@@ -721,6 +790,7 @@ void ACabLaneMarkers::BuildStreams(const FCabRouteNetwork& Network)
 void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 {
 	BuildStreams(Network);
+	BuildMouths(Network);
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const double EdgeM = Content->Tuning(TEXT("lane_markers.edge_every_m")).Get(0), ArrowM = Content->Tuning(TEXT("lane_markers.arrow_every_m")).Get(0);
 	constexpr double RampM = 8; // Between the lights of a ramp
@@ -735,13 +805,14 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 	}
 	const FVector EdgeSize(EdgeBar[0], EdgeBar[1], EdgeBar[2]), ArrowSize(ArrowBar[0], ArrowBar[1], ArrowBar[2]);
 	auto Working = [&](const TCHAR* Layer) { return Content->Tuning(FString(TEXT("lane_markers.working_share.")) + Layer).Get(1); };
-	// What the lights of each layer are like. Many of the Shade's are dead, and the Sump has no lanes
+	// What the lights of each layer are like. Many of the Shade's are dead, and most of those on the old road in the Sump
 	struct FLook { const TCHAR* Layer; FLinearColor Colour; float Power; double Working; };
 	const FLook Looks[] = {
 		{ TEXT("halo"), FLinearColor(1.f, 0.93f, 0.75f), 4.f, Working(TEXT("halo")) },
 		{ TEXT("glassline"), FLinearColor(0.25f, 0.85f, 1.f), 6.f, Working(TEXT("glassline")) },
 		{ TEXT("middles"), FLinearColor(1.f, 0.55f, 0.1f), 7.f, Working(TEXT("middles")) },
 		{ TEXT("shade"), FLinearColor(0.3f, 1.f, 0.45f), 5.f, Working(TEXT("shade")) },
+		{ TEXT("sump"), FLinearColor(1.f, 0.42f, 0.12f), 2.5f, Working(TEXT("sump")) },
 		// The ways between two levels look the same everywhere, and all their lights work
 		{ TEXT("climb"), FLinearColor(0.75f, 0.35f, 1.f), 3.f, 1 },
 		{ TEXT("sink"), FLinearColor(1.f, 0.3f, 0.45f), 3.f, 1 } };
@@ -776,7 +847,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 		for (int32 i = 0; i < Network.Lines().Num(); ++i)
 		{
 			const FCabRouteLine& Line = Network.Lines()[i];
-			if (!Line.bOfficial || LookOf(Line) != Look.Layer) { continue; }
+			if (!Line.IsRoad() || LookOf(Line) != Look.Layer) { continue; }
 			const double Length = Line.Path.LengthM();
 			if (Line.IsColumn())
 			{
@@ -837,7 +908,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 				{
 					const FCabRouteLine& A = Network.Lines()[a];
 					const FCabRouteLine& B = Network.Lines()[b];
-					if (a == b || !A.bOfficial || !B.bOfficial || LookOf(B.IsColumn() ? B : A) != Look.Layer || (A.bOneWay && A.To != p) || (B.bOneWay && B.From != p)) { continue; }
+					if (a == b || !A.IsRoad() || !B.IsRoad() || LookOf(B.IsColumn() ? B : A) != Look.Layer || (A.bOneWay && A.To != p) || (B.bOneWay && B.From != p)) { continue; }
 					const FCabRamp& Ramp = Network.Ramp({ a, A.To == p }, { b, B.From == p });
 					// A turn that is closed to traffic has no lights
 					if (!Ramp.IsSet() || Ramp.LengthM() < RampM * 2 || Network.IsHard({ a, A.To == p }, { b, B.From == p })) { continue; }

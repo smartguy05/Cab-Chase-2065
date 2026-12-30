@@ -1,5 +1,6 @@
 #include "CabCityLook.h"
 
+#include "CabMouths.h"
 #include "CabContent.h"
 #include "CabGreyDistrict.h"
 #include "CabUnits.h"
@@ -41,6 +42,8 @@ namespace
 		return FTransform(FRotator(0, -Yaw - 90, 0), CabUnits::ToUnreal(Place), Scale);
 	}
 }
+
+static constexpr double MouthsNearM = 60;
 
 bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& Out, FString& OutProblem)
 {
@@ -118,6 +121,14 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		if (One->Text(TEXT("set")) != TEXT("murals")) { continue; }
 		T.Murals.Add({ FVector(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * CabUnits::FloorM), One->Number(TEXT("faces")).Get(0), FMath::RoundToInt32(One->Number(TEXT("picture")).Get(1)) - 1 });
 	}
+	const TArray<double> Mouth = Content.TuningList(TEXT("traffic.garages.mouth_m"));
+	if (Mouth.Num() != 3) { Missing.Add(TEXT("traffic.garages.mouth_m")); }
+	else
+	{
+		T.MouthWideM = Mouth[0] + 2;
+		T.MouthHighM = Mouth[1] + 2;
+		for (const FCabMouth& One : CabMouths::All()) { T.Mouths.FindOrAdd({ FMath::FloorToInt32(One.Place.X / MouthsNearM), FMath::FloorToInt32(One.Place.Y / MouthsNearM) }).Add({ One.Place, One.Yaw }); }
+	}
 	T.Heaps = FMath::RoundToInt32(G(TEXT("litter.heaps")));
 	double Few = 0, Many = 0;
 	Pair(TEXT("litter.in_heap"), Few, Many);
@@ -184,6 +195,19 @@ const FCabLayerLook* FCabCityLookNumbers::LayerAt(double Z) const
 
 bool FCabCityLookNumbers::IsOnMural(const FVector& At, double MoreM) const
 {
+	const FIntPoint Square(FMath::FloorToInt32(At.X / MouthsNearM), FMath::FloorToInt32(At.Y / MouthsNearM));
+	for (int32 X = -1; X <= 1; ++X)
+	{
+		for (int32 Y = -1; Y <= 1; ++Y)
+		{
+			const TArray<FMural>* Here = Mouths.Find(Square + FIntPoint(X, Y));
+			if (Here && Here->ContainsByPredicate([&](const FMural& One)
+			{
+				const FVector2D Off = FVector2D(At - One.Place).GetRotated(-One.Yaw);
+				return FMath::Abs(Off.X) < 4 && FMath::Abs(Off.Y) < MouthWideM / 2 + MoreM && FMath::Abs(At.Z - One.Place.Z) < MouthHighM / 2 + MoreM;
+			})) { return true; }
+		}
+	}
 	return Murals.ContainsByPredicate([&](const FMural& One)
 	{
 		const FVector2D Off = FVector2D(At - One.Place).GetRotated(-One.Yaw);

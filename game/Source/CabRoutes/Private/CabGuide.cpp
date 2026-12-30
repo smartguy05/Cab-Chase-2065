@@ -85,7 +85,7 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 
 	// The nearest line of any kind says whether this is a road
 	const FCabLaneSpot Road = Network.NearestOfficial(Place);
-	const FCabLaneSpot Hidden = Network.Nearest(Place, [&](int32 One) { return !Network.Lines()[One].bOfficial; }, Road.AwayM);
+	const FCabLaneSpot Hidden = Network.Nearest(Place, [&](int32 One) { return !Network.Lines()[One].IsRoad(); }, Road.AwayM);
 	const bool bInside = Hidden.IsSet() && Hidden.AwayM < Network.Lines()[Hidden.Line].WidthM && Road.AwayM > (Road.IsSet() ? Network.Lines()[Road.Line].WidthM / 2 : 0);
 	const bool bNear = FVector::Dist(Place, *Target) < Numbers.NoRoadM;
 	// The way itself may lead between buildings, where a lane is far away

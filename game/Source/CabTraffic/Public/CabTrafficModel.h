@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabMouths.h"
 #include "CabLaneAssist.h"
 #include "CabRouteNetwork.h"
 
@@ -24,6 +25,9 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	TArray<double> LocalWaitsS;
 	double LocalJoins = 0;       // The share who go to a lane when they leave a building
 	double LocalLeavesEveryS = 0; // So often somebody leaves a lane for a building
+	double MouthWideM = 0, InsideM = 0; // Parking garages: how wide one is, and how far in a vehicle appears and vanishes
+	double MouthEveryS = 0;             // About how often one comes out of each
+	double GoesIn = 0;                  // How many of those who leave a lane go into one
 	TMap<FString, double> LocalOf;
 	double GapS = 0;
 	double SwerveS = 0;
@@ -95,6 +99,8 @@ struct FCabTrafficVehicle
 	double StuckS = 0;
 	int32 ToLine = INDEX_NONE; // If it goes to a lane
 	bool bToForwards = true;
+	bool bGoesIn = false; // Into a parking garage,
+	bool bGone = false;   // and there it vanishes
 	double ToAlongM = 0;
 	double Pace = 1;      // This driver's share of the speed limit
 	double SpeedMs = 0;
@@ -165,6 +171,8 @@ public:
 	double WeightOf(const FCabTrafficVehicle& V) const { const FVector& S = Numbers.Kinds[V.Kind].SizeM; return S.X * S.Y * S.Z; }
 	// Buildings, for vehicles that are thrown: how much of the way is free, and the wall. Without it nothing is in the way.
 	TFunction<double(const FVector& From, const FVector& To, const FVector& SizeM, const FVector& Way, FVector& OutNormal)> Sweep;
+	// The parking garages that they come from and go to. May be empty.
+	TArray<FCabMouth> Mouths;
 	// Puts traffic everywhere around the players at once, except close to them. For the start and after a teleport.
 	void Fill(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers);
 	void Clear() { All.Reset(); }
@@ -179,6 +187,8 @@ private:
 	bool bFilled = false;
 	double SpawnS = 0;
 	double LeaveS = 0;
+	TArray<int32> MouthsNear; // Of a player
+	double MouthsS = 0;       // Until they are looked up again
 	double FillS = 0; // Just after the start, or a jump, locals may appear anywhere
 	int32 WantNow = 0;
 
@@ -189,9 +199,11 @@ private:
 	void StepLocal(const FCabRouteNetwork& Network, FCabTrafficVehicle& V, const TArray<FCabTrafficWatcher>& Watchers, double Seconds);
 	// A place beside a wall that can be reached from there, and which way it lies
 	bool FindDoor(const FCabRouteNetwork& Network, const FVector& From, const FVector& Way, const FVector& SizeM, FVector& OutPlace, FVector& OutWay);
-	bool GoTo(FCabTrafficVehicle& V, const FVector& Place, const FVector& Way);
+	bool GoTo(FCabTrafficVehicle& V, const FVector& Place, const FVector& Way, const FVector* Mouth = nullptr);
+	bool GoIn(FCabTrafficVehicle& V);
+	void ComeOut(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers, int32 Have, double Seconds);
 	bool GoToDoor(const FCabRouteNetwork& Network, FCabTrafficVehicle& V);
-	bool GoToLane(const FCabRouteNetwork& Network, FCabTrafficVehicle& V);
+	bool GoToLane(const FCabRouteNetwork& Network, FCabTrafficVehicle& V, const FVector* Mouth = nullptr);
 	// Who queues with whom
 	int32 LaneKey(const FCabRouteNetwork& Network, int32 Line, bool bForwards, int32 Row) const { return Line * 4 + (bForwards ? 0 : 1) + (Network.Lines()[Line].Rows > 1 ? Row * 2 : 0); }
 	void ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One);

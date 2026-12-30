@@ -161,6 +161,7 @@ public:
 private:
 	// The traffic too far away to be there: lights that the graphics card moves along the lanes, only beyond the real traffic
 	void BuildStreams(const FCabRouteNetwork& Network);
+	void BuildMouths(const FCabRouteNetwork& Network);
 	// Along the freight ways and under the tracks of the trains
 	void BuildWays(TFunctionRef<void(const FString&, const TArray<FTransform>&, const FLinearColor&, float)> Make);
 	UPROPERTY()
