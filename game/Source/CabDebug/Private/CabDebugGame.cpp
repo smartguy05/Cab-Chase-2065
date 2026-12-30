@@ -502,8 +502,14 @@ void UCabDebugHost::RunScript(double Seconds)
 	const FInputDeviceId Pad = IPlatformInputDeviceMapper::Get().GetPrimaryInputDeviceForUser(Local->GetPlatformUserId());
 	if (View)
 	{
+		const ACabPlayerController* Theirs = Cast<ACabPlayerController>(Pawn->GetController());
 		for (const TPair<FKey, float>& One : Held)
 		{
+			if (Theirs && Theirs->IsInScreen())
+			{
+				FSlateApplication::Get().ProcessAnalogInputEvent(FAnalogInputEvent(One.Key, FModifierKeysState(), 0, false, 0, 0, One.Value));
+				continue;
+			}
 			View->InputAxis(FInputKeyEventArgs(View->Viewport, Pad, One.Key, One.Value, (float)Seconds, 1, 0));
 		}
 	}

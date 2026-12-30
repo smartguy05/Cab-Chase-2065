@@ -107,9 +107,9 @@ kit_clutter,Small clutter,model,Building kits,2.D,can wait,20,,Everywhere,"Bins,
 landmark_ladle,The Ladle,model,Landmarks,3.5,must,1,place:landmark_middles_01,"Noodle Heights, floor 486","A neon ladle forty metres long, pouring neon soup. Always lit, always flickering on the handle",Blender,Own work,started
 landmark_last-call-roof-sign,Last Call roof sign,model,Landmarks,3.5,must,1,place:landmark_middles_02,"Noodle Heights, floor 462",Reads LAST ALL. The C fell off years ago and hit somebody,Blender,Own work,started
 landmark_steam-stacks,The Steam Stacks,model,Landmarks,3.5,must,1,place:landmark_middles_03,"Noodle Heights, floor 500",Twelve kitchen chimneys in a row. Visible from the far side of the layer,Blender,Own work,started
-landmark_big-scale,The Big Scale,model,Landmarks,3.5,must,1,place:landmark_middles_04,"Tangle Market, floor 500",A market scale the size of a house. It has never balanced,Blender,Own work,to make
-landmark_lantern-net,The Lantern Net,model,Landmarks,3.5,must,1,place:landmark_middles_05,"Tangle Market, floor 515",Four thousand lamps strung under the top floor,Blender,Own work,to make
-landmark_tuna,The Tuna,model,Landmarks,3.5,must,1,place:landmark_middles_06,"Tangle Market, floor 470",A giant painted fish over the seafood stalls. One eye is a camera,Blender,Own work,to make
+landmark_big-scale,The Big Scale,model,Landmarks,3.5,must,1,place:landmark_middles_04,"Tangle Market, floor 500",A market scale the size of a house. It has never balanced,Blender,Own work,started
+landmark_lantern-net,The Lantern Net,model,Landmarks,3.5,must,1,place:landmark_middles_05,"Tangle Market, floor 515",Four thousand lamps strung under the top floor,Blender,Own work,started
+landmark_tuna,The Tuna,model,Landmarks,3.5,must,1,place:landmark_middles_06,"Tangle Market, floor 470",A giant painted fish over the seafood stalls. One eye is a camera,Blender,Own work,started
 landmark_star,The Star,model,Landmarks,3.5,must,1,place:landmark_middles_07,"Tramway Cross, floor 480",Six tram lines meeting in mid-air. You can hear it before you see it,Blender,Own work,to make
 landmark_stopped-clock,The stopped clock,model,Landmarks,3.5,must,1,place:landmark_middles_08,"Tramway Cross, floor 490","Stopped at 8:14, the minute Line 9 fell. Nobody will let them fix it",Blender,Own work,to make
 landmark_line-9-memorial,Line 9 memorial,model,Landmarks,3.5,must,1,place:landmark_middles_09,"Tramway Cross, floor 470",Two hundred and twelve lamps. One is always being replaced,Blender,Own work,to make

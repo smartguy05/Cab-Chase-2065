@@ -82,6 +82,11 @@ FString FCabProgress::ToText() const
 		Cab->SetObjectField(TEXT("upgrades"), Tiers);
 		Cab->SetNumberField(TEXT("extra_slots"), One.Build.ExtraSlots);
 		Cab->SetArrayField(TEXT("fitted"), Strings(One.Build.Fitted));
+		const TSharedRef<FJsonObject> Paint = MakeShared<FJsonObject>();
+		Paint->SetStringField(TEXT("main"), One.Build.Look.Main);
+		Paint->SetStringField(TEXT("second"), One.Build.Look.Second);
+		Paint->SetStringField(TEXT("finish"), One.Build.Look.Finish);
+		Cab->SetObjectField(TEXT("paint"), Paint);
 		TArray<TSharedPtr<FJsonValue>> Damage;
 		for (const double Lost : One.Damage) { Damage.Add(MakeShared<FJsonValueNumber>(FMath::RoundToDouble(Lost * 100) / 100)); }
 		Cab->SetArrayField(TEXT("damage"), Damage);
@@ -122,6 +127,13 @@ FCabProgress::ERead FCabProgress::FromText(const FString& Text, const FCabConten
 		}
 		Mine.Build.ExtraSlots = FMath::RoundToInt(ReadNumber(**Cab, TEXT("extra_slots"), 10));
 		Mine.Build.Fitted = ReadStrings(**Cab, TEXT("fitted"));
+		const TSharedPtr<FJsonObject>* Paint = nullptr;
+		if ((*Cab)->TryGetObjectField(TEXT("paint"), Paint))
+		{
+			(*Paint)->TryGetStringField(TEXT("main"), Mine.Build.Look.Main);
+			(*Paint)->TryGetStringField(TEXT("second"), Mine.Build.Look.Second);
+			(*Paint)->TryGetStringField(TEXT("finish"), Mine.Build.Look.Finish);
+		}
 		const TArray<TSharedPtr<FJsonValue>>* Damage = nullptr;
 		if ((*Cab)->TryGetArrayField(TEXT("damage"), Damage))
 		{
@@ -268,4 +280,20 @@ ENo CabGarage::Repair(const FCabContent& Content, FCabProgress& Me)
 		for (double& Lost : Mine->Damage) { Lost *= Share; }
 	}
 	return ENo::Poor;
+}
+
+int32 CabGarage::RepaintCost(const FCabContent& Content) { return FMath::RoundToInt(Content.Tuning(TEXT("costs.repaint")).Get(MostMarks)); }
+
+ENo CabGarage::Repaint(const FCabContent& Content, FCabProgress& Me, const FCabLook& Look)
+{
+	FCabOwned* Mine = Me.Mine();
+	if (!Mine) { return ENo::NotThere; }
+	if (Mine->Build.Look == Look) { return ENo::Done; }
+	const TArray<FString> Colours = CabPaint::Colours(Content), Finishes = CabPaint::Finishes(Content);
+	auto Sold = [](const TArray<FString>& All, const FString& New, const FString& Old) { return New.IsEmpty() || New.Equals(Old) || All.Contains(New); };
+	const FCabLook& Old = Mine->Build.Look;
+	if (!Sold(Colours, Look.Main, Old.Main) || !Sold(Colours, Look.Second, Old.Second) || !Sold(Finishes, Look.Finish, Old.Finish)) { return ENo::Locked; }
+	const ENo Paid = Pay(Me, RepaintCost(Content));
+	if (Paid == ENo::Fine) { Mine->Build.Look = Look; }
+	return Paid;
 }

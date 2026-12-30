@@ -1,6 +1,7 @@
 #!/bin/bash
 # Brings the models of tools/vehicles into Content/Vehicles, and the landmarks of tools/middles into Content/Places. Anything already there is replaced.
 # Usage: import_vehicles.sh [NAME...]    Such as hackney or quay. Without a name, all of them, which takes 10 minutes.
+# With paint for a name, only the paint of the cabs that are already in, after a change of that material.
 # Run it again after a model changes, then commit Content/Vehicles, which goes to Git LFS.
 #
 # Exit codes: 0 if every vehicle came in, 1 if not, 3 for too little memory, 4 or 5 beside a build.

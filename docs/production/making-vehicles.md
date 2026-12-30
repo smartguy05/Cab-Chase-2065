@@ -166,6 +166,8 @@ Up to 80 close vehicles and 500 far ones are drawn at once on a PC, which is why
 | `glow_sign` | The roof sign. **Leave it blank:** the game writes on it | Cabs |
 | Anything else | `metal`, `chrome`, `rubber` and so on | Your choice |
 
+The garage paints every part of a cab whose material starts with `paint_`. It keeps the light and dark of the colours that the model has there. `import_vehicles.py` does this with the material `M_CabPaint`, and `import_vehicles.sh paint` does only that.
+
 - Use as few materials as you can: up to 12 for a cab, and up to 6 for traffic.
 - Do not put words in the model or its textures. Text is added by the game so it can be translated.
 - No textures are needed for a first version. Plain colours are fine.

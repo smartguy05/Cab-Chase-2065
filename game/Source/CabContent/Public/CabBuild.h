@@ -2,6 +2,35 @@
 
 #include "CabContent.h"
 
+// How a cab is painted, by the names in tuning.json, paint. Empty means as it came.
+struct FCabLook
+{
+	FString Main;
+	FString Second;
+	FString Finish;
+	bool operator==(const FCabLook& Other) const { return Main.Equals(Other.Main) && Second.Equals(Other.Second) && Finish.Equals(Other.Finish); }
+};
+
+struct FCabFinish
+{
+	double Metal = 0;
+	double Rough = 0;
+	double Rust = 0;     // How much of it, from 0 to 1
+	double Shift = 0;    // How far it goes to another colour when seen from the side, from 0 to 1
+	double ShiftDeg = 0; // To which one, around the colour circle
+	double Pale = 0;     // And how pale that one is
+};
+
+namespace CabPaint
+{
+	// Those that can be bought, in the order of the file.
+	CABCONTENT_API TArray<FString> Colours(const FCabContent& Content);
+	CABCONTENT_API TArray<FString> Finishes(const FCabContent& Content);
+	// Unset for one that does not exist, as from a pack that was removed.
+	CABCONTENT_API TOptional<FLinearColor> Colour(const FCabContent& Content, const FString& Id);
+	CABCONTENT_API TOptional<FCabFinish> Finish(const FCabContent& Content, const FString& Id);
+}
+
 // One cab as somebody has built it: which one, its upgrades and what is fitted. docs/gameplay/cabs-and-garage.md.
 struct CABCONTENT_API FCabBuild
 {
@@ -15,6 +44,7 @@ struct CABCONTENT_API FCabBuild
 	int32 Tiers[Tracks] = {}; // 0 to 3 each
 	int32 ExtraSlots = 0;
 	TArray<FString> Fitted;   // Accessories
+	FCabLook Look;
 
 	static FCabBuild Stock(const FString& CabId) { FCabBuild Made; Made.Cab = CabId; return Made; }
 	int32 Slots(const FCabCab& Kind) const { return FMath::Min(Kind.SlotsMax, Kind.SlotsStart + ExtraSlots); }

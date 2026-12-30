@@ -62,7 +62,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Step 2.8, first part:** marks, cabs, upgrades, accessories and damage are saved, and come back after quitting. The rules for buying are built and tested.
 - [x] **Step 2.8, second part:** [the garage](../gameplay/cabs-and-garage.md#in-the-garage) mends the cab and sells upgrades, a slot and seven accessories, which all work.
 - [ ] **You:** should a new game start with a bug zapper? By the docs it costs 1,500 marks, so it is no longer on every cab.
-- [ ] **Codex, the rest of step 2.8:** paint, reputation, rank and achievements, buying the other cabs, the other twelve accessories, turning the cab around in the garage, and three save slots with a title screen.
+- [x] **Step 2.8, third part:** the garage is a [screen of its own](../gameplay/cabs-and-garage.md#in-the-garage), with the cab on show, bars that preview each change, and paint.
+- [ ] **Codex, with the art guide:** the rest of the looks: patterns, roof sign, underglow, horn, ornament, seat covers and slogan. Decide what "second paint slot" at driver rank 5 means.
+- [ ] **Codex, the rest of step 2.8:** reputation, rank and achievements, buying the other cabs, the other twelve accessories, and three save slots with a title screen.
 - [ ] **Codex:** changed buttons and mouse speed are still kept in the game's folder, so packaging a new version loses them. Move them beside the saves.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
 - [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.
@@ -78,7 +80,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You, in step 2.3:** fly the Hackney, Wasp and Brick, and crash each one. *Done when they feel different and the damage is where you hit.*
 - [ ] **You, in step 2.3:** the camera cuts off the lowest part of the cab now that it has its real shape. Say if it should sit higher or further back.
 - [ ] **You, in step 2.3:** ram traffic and police on purpose. *Done when it is fun, and worth it now that they hurt the cab less than a wall.*
-- [ ] **Codex, with the garage:** take the Cab button off the pause screen. It is there to compare the cabs.
+- [x] The Cab button is off the pause screen. The cab changes only in the garage. Done on 29 December 2026.
 - [ ] **Codex, after step 2.3:** smoke, sparks, flames and sounds of damage. The dents, holes, lights and the damage outline are built.
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [x] A first pause screen: it stops the game, and has carry on, remap controls and quit. Done on 29 December 2026.

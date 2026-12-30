@@ -129,8 +129,89 @@ def surface(glb, look, which='baseColorTexture'):
     return found
 
 
-def parent(name='M_Vehicle', bumps=None, wear=None):
-    """The material of everything. With bumps and wear, two pictures to begin with, it is the one for places with such maps."""
+REPAINT = """
+float Shade = saturate(max(Worn.r, max(Worn.g, Worn.b)) / max(PaintLight, 0.01));
+float3 Out = lerp(Own, Paint * Shade, Repaint);
+Out = lerp(Out, ShiftTo * Shade, Shift * Side);
+// Rust in patches that stay where they are on the cab
+float Patch = 0, Much = 0.55;
+float3 At = Place * 0.035;
+for (int i = 0; i < 4; ++i)
+{
+    float3 C = floor(At), F = frac(At);
+    F = F * F * (3 - 2 * F);
+    float4 N;
+    float2 Two = float2(0, 1);
+    #define RND(o) frac(sin(dot(C + o, float3(12.9898, 78.233, 37.719))) * 43758.5453)
+    float A = lerp(lerp(RND(Two.xxx), RND(Two.yxx), F.x), lerp(RND(Two.xyx), RND(Two.yyx), F.x), F.y);
+    float B = lerp(lerp(RND(Two.xxy), RND(Two.yxy), F.x), lerp(RND(Two.xyy), RND(Two.yyy), F.x), F.y);
+    #undef RND
+    Patch += Much * lerp(A, B, F.z);
+    Much *= 0.5;
+    At *= 2.3;
+}
+float Rusty = smoothstep(1.0 - 0.65 * Rust, 1.1 - 0.65 * Rust, Patch) * step(0.001, Rust);
+return lerp(Out, lerp(float3(0.10, 0.028, 0.01), float3(0.20, 0.06, 0.015), Patch), Rusty);
+"""
+
+
+def repaint(add, own, worn):
+    """New paint over the colours of the model, as light and dark as they were. With Repaint at 0 nothing changes."""
+    node = add(unreal.MaterialExpressionCustom, -500, code=REPAINT, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    into = {'Own': own, 'Worn': worn}
+    for y, name in enumerate(('Paint', 'ShiftTo')):
+        into[name] = add(unreal.MaterialExpressionVectorParameter, -600 - 150 * y, parameter_name=name, default_value=unreal.LinearColor(1, 1, 1, 1))
+    for y, (name, value) in enumerate((('PaintLight', 1.0), ('Repaint', 0.0), ('Shift', 0.0), ('Rust', 0.0))):
+        into[name] = add(unreal.MaterialExpressionScalarParameter, -900 - 100 * y, parameter_name=name, default_value=value)
+    into['Side'] = add(unreal.MaterialExpressionFresnel, -1300, exponent=1.6, base_reflect_fraction=0.0)
+    into['Place'] = add(unreal.MaterialExpressionTransformPosition, -1400, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD, transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL)
+    EDIT.connect_material_expressions(add(unreal.MaterialExpressionWorldPosition, -1500), '', into['Place'], '')
+    inputs = []
+    for name in into:
+        one = unreal.CustomInput()
+        one.set_editor_property('input_name', name)
+        inputs.append(one)
+    node.set_editor_property('inputs', inputs)
+    for name, source in into.items():
+        if not EDIT.connect_material_expressions(source, '', node, name):
+            raise RuntimeError(f'The paint cannot use {name}')
+    return node
+
+
+def usual_paint(glb, name):
+    """The middle one of the colours that a model has where it is painted."""
+    whole = header(glb)
+    with open(glb, 'rb') as f:
+        data = f.read()
+    start = 28 + struct.unpack('<I', data[12:16])[0]
+    found = []
+    for part in (p for m in whole['meshes'] for p in m['primitives']):
+        if whole['materials'][part['material']]['name'] != name or 'COLOR_0' not in part['attributes']:
+            continue
+        colour = whole['accessors'][part['attributes']['COLOR_0']]
+        view = whole['bufferViews'][colour['bufferView']]
+        kind, size, most = {5126: ('f', 4, 1), 5121: ('B', 1, 255), 5123: ('H', 2, 65535)}[colour['componentType']]
+        step = view.get('byteStride', size * int(colour['type'][3:]))
+        first = start + view.get('byteOffset', 0) + colour.get('byteOffset', 0)
+        found += [tuple(c / most for c in struct.unpack_from('<3' + kind, data, first + i * step)) for i in range(colour['count'])]
+    found.sort(key=max)
+    return found[len(found) // 2] if found else (1, 1, 1)
+
+
+def paintable(glb, name, instance):
+    """Lets the garage paint this part of a cab. It looks the same until then."""
+    there = f'{ROOT}/M_CabPaint'
+    EDIT.set_material_instance_parent(instance, ASSETS.load_asset(there) if ASSETS.does_asset_exist(there) else parent('M_CabPaint', paint=True))
+    look = next(m for m in header(glb)['materials'] if m['name'] == name).get('pbrMetallicRoughness', {})
+    usual = usual_paint(glb, name)
+    EDIT.set_material_instance_scalar_parameter_value(instance, 'PaintLight', max(usual))
+    r, g, b = (u * f for u, f in zip(usual, look.get('baseColorFactor', [1, 1, 1])))
+    EDIT.set_material_instance_vector_parameter_value(instance, 'Paint', unreal.LinearColor(r, g, b, 1))
+
+
+def parent(name='M_Vehicle', bumps=None, wear=None, paint=False):
+    """The material of everything. With bumps and wear, two pictures to begin with, it is the one for places with such maps.
+    With paint, it is the one for the parts of a cab that the garage can paint."""
     path = f'{ROOT}/{name}'
     if ASSETS.does_asset_exist(path):
         material = ASSETS.load_asset(path)  # Changed in place, because every vehicle that is already here uses it
@@ -155,6 +236,8 @@ def parent(name='M_Vehicle', bumps=None, wear=None):
     painted = add(unreal.MaterialExpressionMultiply, 0)
     EDIT.connect_material_expressions(both, '', painted, 'A')
     EDIT.connect_material_expressions(picture, 'RGB', painted, 'B')
+    if paint:
+        painted = repaint(add, painted, worn)
     EDIT.connect_material_property(painted, '', unreal.MaterialProperty.MP_BASE_COLOR)
     for name, y, prop, value in (('Metal', 300, unreal.MaterialProperty.MP_METALLIC, 0.0), ('Rough', 400, unreal.MaterialProperty.MP_ROUGHNESS, 0.5),
                                  ('Specular', 800, unreal.MaterialProperty.MP_SPECULAR, 0.5)):
@@ -211,6 +294,8 @@ def colours(glb, folder, base):
         EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength)
         if one.get('alphaMode') == 'BLEND':
             EDIT.set_material_instance_scalar_parameter_value(instance, 'Thick', 0.18)  # The road behind it must stay easy to see
+        if name.startswith('paint_') and '/Cabs/' in folder:
+            paintable(glb, name, instance)
         ASSETS.save_loaded_asset(instance)
         made[re.sub(r'\W', '_', name)] = instance
     return made
@@ -292,6 +377,16 @@ def main():
     if not asked or not base or 'Specular' not in [str(n) for n in EDIT.get_scalar_parameter_names(base)]:
         base = parent()
     parts = os.path.join(VEHICLES, 'cabs', 'cab_parts')
+    if wanted('paint') and asked:
+        # Only the paint of the cabs that are already here, after a change of the code above
+        parent('M_CabPaint', paint=True)
+        for file in sorted(f for f in os.listdir(os.path.join(parts, 'damage')) if f.endswith('.glb')):
+            for name in (m['name'] for m in header(os.path.join(parts, 'damage', file))['materials'] if m['name'].startswith('paint_')):
+                instance = ASSETS.load_asset(f'{ROOT}/Cabs/{file[:-4]}/Body/MI_{name}')
+                paintable(os.path.join(parts, 'damage', file), name, instance)
+                EDIT.update_material_instance(instance)
+                ASSETS.save_loaded_asset(instance)
+                unreal.log(f'CabImport: {file[:-4]} {name} can be painted')
     for file in sorted(os.listdir(os.path.join(parts, 'damage'))):
         if file.endswith('.glb') and wanted(file[:-4]):
             cab = file[:-4]

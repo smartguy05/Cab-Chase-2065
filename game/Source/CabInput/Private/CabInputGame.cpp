@@ -127,6 +127,11 @@ void ACabPlayerController::DeviceChanged(EInputDeviceConnectionState State, FPla
 		Listing->ReleaseAll();
 		ListChosen();
 	}
+	if (Shopping)
+	{
+		Shopping->ReleaseAll();
+		ShopChosen();
+	}
 	if (!Rules) { return; }
 	Rules->ReleaseAll();
 	if (Rules->WantsToClose()) { CloseRemapScreen(); } // It only waited for the last key to be let go
@@ -180,7 +185,7 @@ void ACabPlayerController::PostProcessInput(const float DeltaTime, const bool bG
 	{
 		// The keys must reach the open screen, whatever took the focus, or nobody could close it
 		const TSharedPtr<FSlateUser> User = GetLocalPlayer() ? GetLocalPlayer()->GetSlateUser() : nullptr;
-		const TSharedPtr<SWidget> Front = Drawn ? StaticCastSharedPtr<SWidget>(Drawn) : PauseDrawn ? StaticCastSharedPtr<SWidget>(PauseDrawn) : CountdownS > 0 ? nullptr : ListDrawn;
+		const TSharedPtr<SWidget> Front = Drawn ? StaticCastSharedPtr<SWidget>(Drawn) : PauseDrawn ? StaticCastSharedPtr<SWidget>(PauseDrawn) : CountdownS > 0 ? nullptr : ShopDrawn ? StaticCastSharedPtr<SWidget>(ShopDrawn) : ListDrawn;
 		if (User && Front && !User->IsWidgetInFocusPath(Front)) { User->SetFocus(Front.ToSharedRef()); }
 		return;
 	}
@@ -240,7 +245,6 @@ void ACabPlayerController::OpenPauseScreen()
 	if (!GetLocalPlayer()->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
 	PauseDrawn = SNew(SCabPauseScreen, Pausing.ToSharedRef()).Title(Controls.Word(TEXT("pause.title")))
 		.Words({ [Word = Controls.Word(TEXT("pause.resume"))] { return Word; }, [Word = Controls.Word(TEXT("set.remap"))] { return Word; },
-			[Weak = TWeakObjectPtr<ACabPlayerController>(this)] { return Weak.IsValid() && Weak->CabWords ? Weak->CabWords() : FString(); },
 			[Word = Controls.Word(TEXT("title.quit"))] { return Word; } })
 		.OnChosen(FSimpleDelegate::CreateUObject(this, &ACabPlayerController::PauseChosen));
 	ShowScreen(PauseDrawn.ToSharedRef());
@@ -265,12 +269,6 @@ void ACabPlayerController::PauseChosen()
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
 		return;
 	}
-	if (*Chosen == ECabPauseRow::Cab)
-	{
-		Pausing->Again();
-		if (NextCab) { NextCab(); }
-		return;
-	}
 	if (*Chosen == ECabPauseRow::Controls)
 	{
 		// The game stays paused behind it, and pause comes back afterwards
@@ -287,7 +285,7 @@ void ACabPlayerController::PauseChosen()
 
 bool ACabPlayerController::OpenList(const FCabListPage& Page, TFunction<void(int32)> InChosen)
 {
-	if (Pausing || Rules || !Input) { return false; }
+	if (Pausing || Rules || Shopping || !Input) { return false; }
 	const TSharedPtr<SWidget> Old = MoveTemp(ListDrawn);
 	const TSharedPtr<FCabListMenu> OldMenu = MoveTemp(Listing);
 	if (Old) { HideScreen(Old); }
@@ -321,6 +319,66 @@ void ACabPlayerController::CloseList(double AfterS)
 	const TSharedPtr<FCabListMenu> OldMenu = MoveTemp(Listing);
 	OnListChosen = nullptr;
 	HideScreen(Old);
+	CountDown(AfterS);
+}
+
+bool ACabPlayerController::OpenShop(const FCabShopPage& Page, TFunction<void(const FCabShopChoice&)> InChosen)
+{
+	if (Pausing || Rules || Listing || !Input) { return false; }
+	OnShopChosen = MoveTemp(InChosen);
+	if (Shopping)
+	{
+		Shopping->SetPage(Page);
+		if (ShopDrawn) { ShopDrawn->Rebuild(); }
+		return true;
+	}
+	if (const TSharedPtr<SWidget> Old = MoveTemp(ListDrawn)) { HideScreen(Old); }
+	CountdownS = 0;
+	Shopping = MakeShared<FCabShopMenu>();
+	Shopping->SetPage(Page);
+	Shopping->SetGamepad(Input->LastDevice() == ECabDevice::Gamepad);
+	Input->ReleaseAll(true);
+	FlushPressedKeys();
+	Before.Reset();
+	SetPause(true, FCanUnpause::CreateWeakLambda(this, [this] { return !IsInScreen(); }));
+	if (!GetLocalPlayer() || !GetLocalPlayer()->ViewportClient || !FSlateApplication::IsInitialized()) { return true; }
+	ShopDrawn = SNew(SCabShopScreen, Shopping.ToSharedRef()).OnChosen(FSimpleDelegate::CreateUObject(this, &ACabPlayerController::ShopChosen));
+	ShowScreen(ShopDrawn.ToSharedRef());
+	return true;
+}
+
+void ACabPlayerController::ShopChosen()
+{
+	while (Shopping)
+	{
+		const TOptional<FCabShopChoice> Chosen = Shopping->Next();
+		if (!Chosen || !OnShopChosen) { return; }
+		const TFunction<void(const FCabShopChoice&)> Tell = OnShopChosen; // It may set the next one
+		Tell(*Chosen);
+	}
+}
+
+void ACabPlayerController::CloseShop(double AfterS)
+{
+	if (!Shopping) { return; }
+	const TSharedPtr<SWidget> Old = MoveTemp(ShopDrawn);
+	const TSharedPtr<FCabShopMenu> OldMenu = MoveTemp(Shopping);
+	OnShopChosen = nullptr;
+	HideScreen(Old);
+	CountDown(AfterS);
+}
+
+TAttribute<EVisibility> ACabPlayerController::HudSeen(const ULocalPlayer* Local)
+{
+	return TAttribute<EVisibility>::CreateLambda([Weak = TWeakObjectPtr<const ULocalPlayer>(Local)]
+	{
+		const ACabPlayerController* Me = Weak.IsValid() ? Cast<ACabPlayerController>(Weak->PlayerController) : nullptr;
+		return Me && Me->Shopping ? EVisibility::Collapsed : EVisibility::HitTestInvisible;
+	});
+}
+
+void ACabPlayerController::CountDown(double AfterS)
+{
 	Before.Reset();
 	if (AfterS <= 0)
 	{

@@ -67,7 +67,7 @@ Lift strength multiplies climbing speed and how quickly a slide is corrected. It
 | **Plumber's Special** | 300 | 420 | 2.6 s | 22 m | 14 m | 0.9 | 2.4 × 1.9 × 5.4 |
 | **The Niner** | 280 | 392 | 3.0 s | 22 m | 14 m | 0.8 | 2.6 × 2.4 × 6.4 |
 
-The developer asked on 29 December 2026 for cabs that differ more, so a point of Acceleration or Handling now counts for more, and they also climb and brake differently. The Hackney is as it was. **Cab** on the pause screen lends you the next one, until the garage can sell them.
+The developer asked on 29 December 2026 for cabs that differ more, so a point of Acceleration or Handling now counts for more, and they also climb and brake differently. The Hackney is as it was.
 
 Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86 metres, which is why nobody takes an alley flat out.
 

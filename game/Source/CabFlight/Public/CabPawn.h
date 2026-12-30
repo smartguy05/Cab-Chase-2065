@@ -33,6 +33,17 @@ struct CABFLIGHT_API FCabCameraNumbers
 	double LookDeg = 0;
 	double FollowS = 0;
 	double ProbeM = 0;
+	// Around a cab on show in the garage
+	double ShowRadii = 0;    // How far away, in times the size of the cab
+	double ShowViewDeg = 0;
+	double ShowAside = 0;    // How far to the right the cab stands, as a share of half the view
+	double ShowFromDeg = 0;  // Where the camera begins, from the nose
+	double ShowAboveDeg = 0;
+	double ShowTurnDegS = 0;
+	double ShowDragDeg = 0;  // For each pixel of the mouse
+	double ShowLowestDeg = 0;
+	double ShowHighestDeg = 0;
+	double ShowExposure = 0; // In stops, darker below 0
 
 	static bool Read(const FCabContent& Content, FCabCameraNumbers& Out, FString& OutProblem);
 };
@@ -90,6 +101,11 @@ public:
 	bool UseCab(const FCabBuild& Build, FString& OutProblem);
 	const FCabBuilt& Built() const { return BuiltNow; }
 	const FCabBuild& Build() const { return BuildNow; }
+
+	// Puts this cab on show instead, with the camera going around it while the game stands still. It changes looks only.
+	// Null ends that.
+	void ShowOff(const FCabBuild* Is);
+	bool IsOnShow() const { return OnShow.IsSet(); }
 
 	const FCabFlightModel* Flight() const { return Model.Get(); }
 	FCabFlightModel* Flight() { return Model.Get(); }
@@ -165,6 +181,10 @@ private:
 	FCabBuild BuildNow;
 	FCabBuilt BuiltNow;
 	bool bHasModel = false;
+	TOptional<FCabBuild> OnShow;
+	FString DressedAs; // The cab whose model it wears
+	double ShowTurn = 0;
+	double ShowAbove = 0;
 	bool bBraking = false;
 	bool bDark = false;
 	bool bHonks = false;
@@ -214,6 +234,9 @@ private:
 	void Show(float DeltaSeconds);
 	void Size();
 	void Dress();
+	void Paint(const FCabLook& Is);
+	void ShowCase(double Seconds);
+	void SeeNow();
 	void ShowDamage(float DeltaSeconds);
 	ECabArea AreaOf(const FVector& UnrealNormal) const;
 	void ShowReadout();

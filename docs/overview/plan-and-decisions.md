@@ -109,6 +109,8 @@
 | D104 | Is there a rival cab company? | Yes, Lost Call Cabs, which copies Last Call and is less liked. A small chance of meeting one of its drivers at a random pickup. For fun only, with no part in the main story. See [the rival cab company](../gameplay/gameplay-systems.md#the-rival-cab-company) |
 | D105 | What do ordinary buildings have for cabs? | Most have parking garages, drop-off places and access to public transit, at several heights in different sections. They can serve as hiding places and pickups. See [garages, drop-offs and transit](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings) |
 | D106 | Why would a player use the lanes? | For charging, comfort and hiding: boost refills twice as fast, passengers relax, and the police lose you in the traffic. Flying outside is not lawful, so Heat does not fall while you are seen. See [lanes](../gameplay/gameplay-systems.md#flying) |
+| D107 | How can lane assist hold on at higher speed? | With an upgrade, the [lane keeper](../gameplay/cabs-and-garage.md#upgrades): three tiers that take curves faster. The last also holds on in a boost |
+| D108 | Where can the cab be changed? | Only [in a garage](../gameplay/cabs-and-garage.md#in-the-garage), on a screen of its own with the cab on show |
 
 Also settled:
 

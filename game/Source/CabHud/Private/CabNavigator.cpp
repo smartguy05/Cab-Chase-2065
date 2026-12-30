@@ -338,6 +338,7 @@ void UCabNavigator::ShowScreen()
 	ULocalPlayer* Local = Player ? Player->GetLocalPlayer() : nullptr;
 	if (Shown || !Local || !Local->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
 	Shown = CabNavigatorScreen::Make(this);
+	Shown->SetVisibility(ACabPlayerController::HudSeen(Local));
 	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Shown.ToSharedRef(), 10);
 	ShownFor = Local;
 }

@@ -58,6 +58,9 @@ namespace CabGarage
 	CABPROGRESS_API ENo TakeOff(FCabProgress& Me, const FString& Id);
 	CABPROGRESS_API int32 RepairCost(const FCabContent& Content, const FCabOwned& Cab);
 	CABPROGRESS_API ENo Repair(const FCabContent& Content, FCabProgress& Me);
+	// One price for any change of paint. Done if it looks like that already.
+	CABPROGRESS_API int32 RepaintCost(const FCabContent& Content);
+	CABPROGRESS_API ENo Repaint(const FCabContent& Content, FCabProgress& Me, const FCabLook& Look);
 	// Only what is always for sale. Reputation, missions and rank open the rest once those are built.
 	CABPROGRESS_API bool IsOpen(const FString& Unlock);
 }

@@ -700,6 +700,7 @@ void UCabJobs::ShowScreen()
 	ULocalPlayer* Local = Player() ? Player()->GetLocalPlayer() : nullptr;
 	if (Shown || !Local || !Local->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
 	Shown = CabJobsScreen::Make(this);
+	Shown->SetVisibility(ACabPlayerController::HudSeen(Local));
 	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Shown.ToSharedRef(), 12);
 	ShownFor = Local;
 }

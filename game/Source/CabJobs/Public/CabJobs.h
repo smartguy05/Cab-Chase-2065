@@ -2,6 +2,7 @@
 
 #include "CabJobModel.h"
 #include "CabProgress.h"
+#include "CabShopScreen.h"
 #include "Components/ActorComponent.h"
 #include "CabJobs.generated.h"
 
@@ -49,7 +50,7 @@ public:
 	void OpenBoard();
 	// The garage that the cab hovers in, by its place. Empty if there is none, or if it is shut to them now.
 	FString GarageNear() const;
-	void OpenGarage(const FString& Text = FString(), int32 Focus = 0);
+	void OpenGarage();
 
 	// started, done and failed.
 	FCabJobEvent OnEvent;
@@ -111,11 +112,30 @@ private:
 	FCabProgress& Owns() const;
 	void Load();
 	void Rebuild(); // The cab as it is now, after a change in the garage
-	void OpenUpgrades(const FString& Text = FString(), int32 Focus = 0);
-	void OpenAccessories(const FString& Text = FString(), int32 Focus = 0);
-	void OpenAccessory(const FString& Id, int32 From);
-	void OpenCabs(const FString& Text = FString(), int32 Focus = 0);
-	void AskToBuy(const FString& Name, int32 Cost, const FCabBuild& Then, TFunction<CabGarage::ENo()> Buy, TFunction<void(const FString&)> Back);
+	// What the player looks at in the garage
+	struct FShop
+	{
+		struct FRow { TFunction<void()> Do; TFunction<void(int32)> Turn; TOptional<FCabBuild> Show; };
+		struct FAsk { FString Name; int32 Cost = 0; FString About; TArray<double> Would; TOptional<FCabBuild> Show; TFunction<CabGarage::ENo()> Buy; int32 From = 0; };
+		int32 Tab = 0;
+		int32 Focus = 0;
+		FString Said;
+		TArray<FRow> Rows;
+		TOptional<FAsk> Ask; // Whether to buy that
+		FCabLook Look;       // The paint they are trying
+	} Shop;
+	using FAddRow = TFunctionRef<void(FCabShopRow Row, TFunction<void()> Do, TOptional<FCabBuild> Show, TFunction<void(int32)> Turn)>;
+	void LeaveGarage();
+	void ShowShop();
+	void ShowRow(int32 Row);
+	void ShopChose(const FCabShopChoice& Chosen);
+	void Changed(CabGarage::ENo Said, int32 Cost);
+	void AskToBuy(FShop::FAsk Ask);
+	void AddCabs(const FAddRow& Add);
+	void AddUpgrades(const FAddRow& Add);
+	void AddAccessories(const FAddRow& Add);
+	void AddPaint(const FAddRow& Add);
+	void AddRepair(const FAddRow& Add);
 
 	void Think(double Seconds);
 	void Work(double Seconds);

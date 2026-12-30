@@ -492,6 +492,7 @@ void UCabWanted::ShowScreen()
 	ULocalPlayer* Local = Player ? Player->GetLocalPlayer() : nullptr;
 	if (Screen || !Local || !Local->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
 	Screen = CabWantedScreen::Make(this);
+	Screen->SetVisibility(ACabPlayerController::HudSeen(Local));
 	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Screen.ToSharedRef(), 11);
 	ScreenFor = Local;
 }

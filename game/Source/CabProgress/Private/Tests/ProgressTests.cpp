@@ -35,6 +35,18 @@ bool FCabGarageTest::RunTest(const FString&)
 	Is(TEXT("Only two buttons"), CabGarage::Fit(*Content, Me, TEXT("pulse_horn")), ENo::TwoButtons);
 	Is(TEXT("One that is always on"), CabGarage::Fit(*Content, Me, TEXT("kickstart_coil")), ENo::Fine);
 
+	FCabLook Look;
+	Is(TEXT("Already so"), CabGarage::Repaint(*Content, Me, Look), ENo::Done);
+	Look.Main = TEXT("night_blue");
+	Look.Finish = TEXT("gloss");
+	const int32 Before = Me.Marks;
+	Is(TEXT("New paint"), CabGarage::Repaint(*Content, Me, Look), ENo::Fine);
+	TestEqual("One price for all of it", Before - Me.Marks, 150);
+	Look.Finish = TEXT("pearlescent");
+	Is(TEXT("Pearl is earned"), CabGarage::Repaint(*Content, Me, Look), ENo::Locked);
+	for (const FString& One : CabPaint::Colours(*Content)) { TestTrue(One, CabPaint::Colour(*Content, One).IsSet() && Content->Text(TEXT("colour.") + One).IsSet()); }
+	for (const FString& One : CabPaint::Finishes(*Content)) { TestTrue(One, CabPaint::Finish(*Content, One).IsSet() && Content->Text(TEXT("finish.") + One).IsSet()); }
+
 	FCabBuilt Built;
 	FString Why;
 	TestTrue("Built", FCabBuilt::Read(*Content, Me.Mine()->Build, Built, Why));
@@ -77,10 +89,16 @@ bool FCabSaveTest::RunTest(const FString&)
 	CabGarage::BuyAccessory(*Content, Me, TEXT("grip_fins"));
 	CabGarage::BuyAccessory(*Content, Me, TEXT("bug_zapper"));
 	CabGarage::Fit(*Content, Me, TEXT("grip_fins"));
+	FCabLook Look;
+	Look.Main = TEXT("teal");
+	Look.Second = TEXT("cream");
+	Look.Finish = TEXT("rust");
+	TestEqual(TEXT("Painted"), (int32)CabGarage::Repaint(*Content, Me, Look), (int32)ENo::Fine);
 	Me.Mine()->Damage = { 1.25, 0, 7.5, 0, 0, 2 };
 	TestTrue("Saved", File.Save(Me));
 	Is(TEXT("Loaded"), File.Load(*Content, Back), EFound::Good);
 	TestEqual("Everything is the same", Back.ToText(), Me.ToText());
+	TestEqual(TEXT("The paint too"), Back.Mine()->Build.Look.Main + Back.Mine()->Build.Look.Second + Back.Mine()->Build.Look.Finish, Look.Main + Look.Second + Look.Finish);
 	TestEqual("The damage too", Back.Mine()->Health(), 100 - 10.75);
 
 	Me.Marks = 77;
@@ -98,7 +116,7 @@ bool FCabSaveTest::RunTest(const FString&)
 	FFileHelper::SaveStringToFile(TEXT("{\"version\": 99, \"cabs\": []}"), *File.Path);
 	Is(TEXT("A newer game's"), File.Load(*Content, Back), EFound::TooNew);
 	// As from a pack that is gone
-	TestTrue("Read", FCabProgress::FromText(TEXT("{\"version\":1,\"driving\":\"extra:barge\",\"marks\":-5,\"later\":{\"a\":1},\"cabs\":[{\"id\":\"extra:barge\",\"paint\":\"pink\"}]}"), *Content, Back) == FCabProgress::ERead::Good);
+	TestTrue("Read", FCabProgress::FromText(TEXT("{\"version\":1,\"driving\":\"extra:barge\",\"marks\":-5,\"later\":{\"a\":1},\"cabs\":[{\"id\":\"extra:barge\",\"aerial\":\"pink\"}]}"), *Content, Back) == FCabProgress::ERead::Good);
 	TestEqual("Something to fly", Back.Driving, FString(TEXT("hackney")));
 	TestEqual("No debts", Back.Marks, 0);
 	const FString Again = Back.ToText();

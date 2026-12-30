@@ -444,7 +444,7 @@ garage.repair_skip,Garage,button,Leave it,,1
 garage.fine,Garage,text,Not a scratch on it.,,1
 garage.burned,Garage,text,The police know this cab. Any new paint will clear it.,,1
 garage.not_yet,Garage,text,Not in the game yet.,"Milestone 1 only, for the four cabs with no model",1
-garage.need_reputation,Garage,text,Get to know the {faction} better first.,,1
+garage.need_reputation,Garage,text,Get to know {faction} better first.,,1
 garage.need_mission,Garage,text,Finish more of the story first.,,1
 garage.need_rank,Garage,text,Reach driver rank {rank} first.,,1
 garage.good,Garage,label,Good,,1
@@ -479,6 +479,32 @@ garage.health,Garage,label,Health,,1
 garage.driving,Garage,label,You drive this one,,1
 garage.most,Garage,label,As good as it gets,,1
 garage.locked,Garage,label,Not for sale,,1
+garage.option,Garage,label,‹ {name} ›,A choice that left and right change,1
+garage.as_it_came,Garage,label,As it came,The paint a cab was sold with,1
+garage.paint_it,Garage,button,Paint it for {cost},,1
+garage.paint.about,Garage,text,"One price, however much of it you change.",,1
+garage.help.gamepad,Garage,text,Right stick: turn the cab. LB and RB: other pages. B: leave.,These buttons never change,1
+garage.help.keyboard,Garage,text,Drag: turn the cab. Q and E: other pages. Esc: leave.,These keys never change,1
+colour.cab_yellow,Garage,label,Cab yellow,,1
+colour.orange,Garage,label,Orange,,1
+colour.tram_red,Garage,label,Tram red,,1
+colour.pink,Garage,label,Pink,,1
+colour.violet,Garage,label,Violet,,1
+colour.night_blue,Garage,label,Night blue,,1
+colour.sky_blue,Garage,label,Sky blue,,1
+colour.teal,Garage,label,Teal,,1
+colour.bottle_green,Garage,label,Bottle green,,1
+colour.lime,Garage,label,Lime,,1
+colour.cream,Garage,label,Cream,,1
+colour.white,Garage,label,White,,1
+colour.grey,Garage,label,Grey,,1
+colour.black,Garage,label,Black,,1
+finish.matte,Garage,label,Matte,,1
+finish.gloss,Garage,label,Gloss,,1
+finish.chrome,Garage,label,Chrome,,1
+finish.rust,Garage,label,Rust,,1
+finish.colour_shift,Garage,label,Colour shift,,1
+finish.pearlescent,Garage,label,Pearlescent,,1
 garage.go,Jobs,button,Guide me to the garage,Under the jobs. Sets the GPS,1
 faction.velvet_table,Garage,label,the Velvet Table,Inside garage.need_reputation,1
 faction.brass_choir,Garage,label,the Brass Choir,Inside garage.need_reputation,1
@@ -549,7 +575,6 @@ failed.wrecked.tick.M18,When it goes wrong,tick,The cab is down. He is all right
 failed.bailed_out.tick.M18,When it goes wrong,tick,He has got out. I do not think he wanted to.,"Plain, because of the night it is",3
 pause.title,Pause,label,Paused,,1
 pause.resume,Pause,button,Carry on,,1
-pause.cab,Pause,button,Cab: {name},Changes to the next cab. Only until the garage can sell them,1
 pause.map,Pause,button,Map,,1
 pause.jobs,Pause,button,Jobs,,1
 pause.restart,Pause,button,Start the job again,,1

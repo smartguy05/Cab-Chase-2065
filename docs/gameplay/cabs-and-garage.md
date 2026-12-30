@@ -10,9 +10,12 @@ There are three separate layers of customisation:
 
 - **Getting in:** hover within 15 m of the middle of a garage, under 10 km/h, with no job and no chase, then press the button for reading a job. The game stops while you look.
 - **Finding it:** "Guide me to the garage" under the jobs sets the GPS to Last Call.
-- **Before you buy,** the screen shows each stat as it is and as it would be. What you buy goes on at once if there is a slot for it.
+- **Only here:** nothing about the cab can be changed anywhere else. The developer asked for this on 29 December 2026.
+- **Your cab is on show** beside the page. The right stick turns it, or drag with the mouse. The shoulder buttons, or Q and E, change the page: cabs, upgrades, accessories, paint and repair.
+- **Before you buy,** the bars show what each choice would change: green for more, red for less, with both numbers. What you buy goes on at once if there is a slot for it.
+- **Paint** goes on while you choose it, and comes off again if you leave the page without paying. Another cab is put on show while its row is chosen.
 - **For sale so far:** all upgrades, the extra slot, and the seven accessories that already do something: Kickstart coil, Long-burn tank, Quick-charge cell, Grip fins, Shock cradle, Scanner lead and Bug zapper. The others are left out until they work.
-- **Other cabs** are listed, with what they need. None can be bought until reputation, rank and the story count. Until then, **Cab** on the pause screen lends you any of them, without upgrades, and lent cabs are not saved.
+- **Other cabs** are listed, with what they need. None can be bought until reputation, rank and the story count. Until then, only the debug menu can put you in one.
 
 ## Cabs
 
@@ -122,5 +125,7 @@ These cannot be bought. They arrive free with [driver rank](exploration-and-prog
 - **Extras:** roof sign, underglow, horn sound, dashboard ornament, seat covers, passenger-door slogan.
 
 **How to get them:** buy them, earn them from fares (Oriel leaves pearl paint, Big Lull a horn that sings), or find them hidden in the city.
+
+**Built so far:** main colour, second colour and finish, for every cab. 14 colours and 5 finishes are for sale. Pearlescent is ready, and waits for Oriel to leave it. A repaint costs 150 marks, however much of it changes, and going back to how the cab came costs the same. The Hackney has no second colour of its own, so there it goes on the patched panel. The colours and finishes are in `paint` in `content/tuning.json`.
 
 Looks do not change stats, so players can choose what they like. Repainting has one practical use: at 150 marks, it clears a **burned** cab so it stops starting jobs at 25 ID.

@@ -1,4 +1,4 @@
-// The garage, as plain lists until the art guide exists. docs/gameplay/cabs-and-garage.md. The rules are in CabProgress.
+// The garage: the cab on show, and a page beside it for each kind of change. Plain until the art guide exists. docs/gameplay/cabs-and-garage.md. The rules are in CabProgress.
 #include "CabCity.h"
 #include "CabHeat.h"
 #include "CabInputGame.h"
@@ -21,30 +21,23 @@ namespace
 	}
 	FString Number(int32 Count) { return FText::AsNumber(Count).ToString(); }
 	FString MarksOf(int32 Count) { return Word(TEXT("common.marks"), { { TEXT("count"), Number(Count) } }); }
-	FString Row(const FString& Name, const FString& State) { return Word(TEXT("garage.row"), { { TEXT("name"), Name }, { TEXT("state"), State } }); }
 
 	const TCHAR* const StatWords[FCabBuild::Stats] = { TEXT("stat.speed"), TEXT("stat.acceleration"), TEXT("stat.handling"), TEXT("stat.toughness"), TEXT("stat.low_profile") };
-	void Stats(const FCabCab& Cab, int32 (&Out)[FCabBuild::Stats])
+	constexpr double MostStat = 10, MostLane = 3;
+	// What the bars of the screen show of a cab: its stats, its lane keeper and its health
+	TArray<double> BarsOf(const FCabBuild& Build, double Health)
 	{
-		const int32 All[] = { Cab.Speed, Cab.Acceleration, Cab.Handling, Cab.Toughness, Cab.LowProfile };
-		for (int32 i = 0; i < FCabBuild::Stats; ++i) { Out[i] = All[i]; }
-	}
-	// The stats now, and what they would be with a change
-	void AddStats(FCabListPage& Page, const FCabBuild& Now, const FCabBuild* Then = nullptr)
-	{
-		FCabBuilt Has, Gets;
+		FCabBuilt Has;
 		FString Why;
-		if (!FCabBuilt::Read(*FCabContent::Current(), Now, Has, Why) || !FCabBuilt::Read(*FCabContent::Current(), Then ? *Then : Now, Gets, Why)) { return; }
-		int32 Old[FCabBuild::Stats], New[FCabBuild::Stats];
-		Stats(Has.Cab, Old);
-		Stats(Gets.Cab, New);
-		auto Fact = [&Page](const FString& Name, int32 Is, int32 Would)
-		{
-			Page.Facts.Add({ Name, Is == Would ? FString::FromInt(Is) : Word(TEXT("garage.change"), { { TEXT("old"), FString::FromInt(Is) }, { TEXT("new"), FString::FromInt(Would) } }) });
-		};
-		for (int32 i = 0; i < FCabBuild::Stats; ++i) { Fact(Word(StatWords[i]), Old[i], New[i]); }
-		Fact(Word(TEXT("upgrade.lanes")), Has.LaneTier, Gets.LaneTier);
-		if (Has.LaneTier != Gets.LaneTier) { Page.Text += TEXT("\n") + Word(TEXT("upgrade.lanes.about")); }
+		if (!FCabBuilt::Read(*FCabContent::Current(), Build, Has, Why)) { return {}; }
+		const FCabCab& Cab = Has.Cab;
+		return { (double)Cab.Speed, (double)Cab.Acceleration, (double)Cab.Handling, (double)Cab.Toughness, (double)Cab.LowProfile, (double)Has.LaneTier, Health };
+	}
+	template <typename T> void Step(TArray<T>& All, FString& Now, int32 Way)
+	{
+		All.Insert(FString(), 0); // As it came
+		const int32 At = All.IndexOfByPredicate([&](const FString& One) { return One.Equals(Now); });
+		Now = All[(FMath::Max(0, At) + Way + All.Num()) % All.Num()];
 	}
 	// Those that do nothing yet are not for sale
 	bool Works(const FCabItem& Accessory)
@@ -96,201 +89,307 @@ void UCabJobs::Rebuild()
 	UE_LOG(LogCabJobs, Log, TEXT("Garage: driving the %s, health %.0f, fitted %s, %d marks"), *Mine->Build.Cab, Mine->Health(), *FString::Join(Mine->Build.Fitted, TEXT(" and ")), Owns().Marks);
 }
 
-void UCabJobs::OpenGarage(const FString& Text, int32 Focus)
+// The pages, in the order of the tabs
+namespace { enum ETab { Cabs, Upgrades, Accessories, Paint, Repair, Tabs }; }
+
+void UCabJobs::OpenGarage()
 {
-	ACabPlayerController* Me = Player();
-	if (!Me || GarageNear().IsEmpty()) { return; }
+	if (!Player() || GarageNear().IsEmpty()) { return; }
 	Keep(); // How hurt the cab is right now
 	const FCabOwned* Mine = Owns().Mine();
+	if (!Mine || !FCabContent::Current()->Cab(Mine->Build.Cab)) { return; }
+	Shop = FShop();
+	Shop.Tab = Mine->Health() < 100 ? Repair : Upgrades;
+	Shop.Look = Mine->Build.Look;
+	ShowShop();
+}
+
+void UCabJobs::LeaveGarage()
+{
+	Shop = FShop();
+	if (Cab()) { Cab()->ShowOff(nullptr); }
+	if (Player()) { Player()->CloseShop(Numbers.CountdownS); }
+}
+
+// The page as things are now. Whatever changes them calls this again.
+void UCabJobs::ShowShop()
+{
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	const FCabCab* Kind = Mine ? Content->Cab(Mine->Build.Cab) : nullptr;
-	if (!Kind) { return; }
-	FCabListPage Page;
+	const FCabOwned& Mine = *Owns().Mine();
+	FCabShopPage Page;
 	Page.Title = Word(TEXT("garage.title"));
-	Page.Text = Text;
-	Page.Focus = Focus;
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
-	Page.Facts.Add({ Word(TEXT("garage.cab")), Kind->Name });
-	Page.Facts.Add({ Word(TEXT("garage.health")), FString::FromInt(FMath::RoundToInt(Mine->Health())) + TEXT("%") });
-	AddStats(Page, Mine->Build);
-	const int32 Mend = CabGarage::RepairCost(*Content, *Mine);
-	Page.Rows = { Word(TEXT("garage.leave")), Mend > 0 ? Word(TEXT("garage.repair_all"), { { TEXT("cost"), Number(Mend) } }) : Word(TEXT("garage.repair")),
-		Word(TEXT("garage.upgrades")), Word(TEXT("garage.accessories")), Word(TEXT("garage.cabs")) };
-	Me->OpenList(Page, [this](int32 Row)
+	Page.Purse = MarksOf(Owns().Marks);
+	Page.Text = Shop.Said;
+	Page.Tabs = { Word(TEXT("garage.cabs")), Word(TEXT("garage.upgrades")), Word(TEXT("garage.accessories")), Word(TEXT("garage.paint")), Word(TEXT("garage.repair")) };
+	Page.Tab = Shop.Tab;
+	Page.Change = Content->Text(TEXT("garage.change")).Get(FString());
+	Page.GamepadHelp = Word(TEXT("garage.help.gamepad"));
+	Page.KeyboardHelp = Word(TEXT("garage.help.keyboard"));
+	const TArray<double> Has = BarsOf(Mine.Build, Mine.Health());
+	for (int32 i = 0; i < Has.Num(); ++i)
 	{
-		if (Row == 1)
-		{
-			const TSharedRef<const FCabContent> Content = FCabContent::Current();
-			const double Before = Owns().Mine()->Health();
-			const ENo Said = CabGarage::Repair(*Content, Owns());
-			const double After = Owns().Mine()->Health();
-			if (After > Before) { Rebuild(); }
-			const FString Reply = Said == ENo::Done ? Word(TEXT("garage.fine")) : Said == ENo::Fine ? FString()
-				: After > Before ? Word(TEXT("garage.repair_free")) : Refusal(Said, CabGarage::RepairCost(*Content, *Owns().Mine()), Owns().Marks);
-			OpenGarage(Reply, 1);
-		}
-		else if (Row == 2) { OpenUpgrades(); }
-		else if (Row == 3) { OpenAccessories(); }
-		else if (Row == 4) { OpenCabs(); }
-		else { Close(); }
-	});
-}
-
-void UCabJobs::AskToBuy(const FString& Name, int32 Cost, const FCabBuild& Then, TFunction<ENo()> Buy, TFunction<void(const FString&)> Back)
-{
-	FCabListPage Page;
-	Page.Title = Name;
-	Page.Text = Word(TEXT("garage.buy_ask"), { { TEXT("name"), Name }, { TEXT("cost"), Number(Cost) } });
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
-	AddStats(Page, Owns().Mine()->Build, &Then);
-	Page.Rows = { Word(TEXT("garage.yes")), Word(TEXT("garage.no")) };
-	Player()->OpenList(Page, [this, Cost, Buy = MoveTemp(Buy), Back = MoveTemp(Back)](int32 Row)
-	{
-		if (Row != 0) { Back(FString()); return; }
-		const ENo Said = Buy();
-		if (Said == ENo::Fine) { Rebuild(); }
-		Back(Refusal(Said, Cost, Owns().Marks));
-	});
-}
-
-void UCabJobs::OpenUpgrades(const FString& Text, int32 Focus)
-{
-	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	const FCabBuild& Build = Owns().Mine()->Build;
-	const FCabCab* Kind = Content->Cab(Build.Cab);
-	FCabListPage Page;
-	Page.Title = Word(TEXT("garage.upgrades"));
-	Page.Text = Text;
-	Page.Focus = Focus;
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
-	AddStats(Page, Build);
-	for (int32 i = 0; i < FCabBuild::Tracks; ++i)
-	{
-		const int32 Cost = CabGarage::UpgradeCost(*Content, Build, i);
-		Page.Rows.Add(Row(Word(FString(TEXT("upgrade.")) + FCabBuild::TrackName(i)), Cost < 0 ? Word(TEXT("garage.most")) : MarksOf(Cost)));
+		Page.Bars.Add(i < FCabBuild::Stats ? FCabShopBar{ Word(StatWords[i]), Has[i], MostStat } : i == FCabBuild::Stats ? FCabShopBar{ Word(TEXT("upgrade.lanes")), Has[i], MostLane }
+			: FCabShopBar{ Word(TEXT("garage.health")), Has[i], 100, true });
 	}
-	const bool bRoom = Build.Slots(*Kind) < Kind->SlotsMax;
-	Page.Rows.Add(Row(Word(TEXT("garage.slot_buy")), bRoom ? MarksOf(CabGarage::SlotCost(*Content)) : Word(TEXT("garage.most"))));
-	Page.Rows.Add(Word(TEXT("common.back")));
-	Player()->OpenList(Page, [this](int32 Row)
+	Shop.Rows.Reset();
+	auto Add = [this, &Page](FCabShopRow Row, TFunction<void()> Do, TOptional<FCabBuild> Show = {}, TFunction<void(int32)> Turn = nullptr)
 	{
-		const TSharedRef<const FCabContent> Content = FCabContent::Current();
-		const TFunction<void(const FString&)> Back = [this, Row](const FString& Said) { OpenUpgrades(Said, Row); };
-		FCabBuild Then = Owns().Mine()->Build;
-		if (Row >= 0 && Row < FCabBuild::Tracks)
-		{
-			const int32 Cost = CabGarage::UpgradeCost(*Content, Then, Row);
-			if (Cost < 0) { Back(FString()); return; }
-			++Then.Tiers[Row];
-			AskToBuy(Word(FString(TEXT("upgrade.")) + FCabBuild::TrackName(Row)), Cost, Then, [this, Row] { return CabGarage::Upgrade(*FCabContent::Current(), Owns(), Row); }, Back);
-		}
-		else if (Row == FCabBuild::Tracks)
-		{
-			const FCabCab* Kind = Content->Cab(Then.Cab);
-			if (Then.Slots(*Kind) >= Kind->SlotsMax) { Back(FString()); return; }
-			AskToBuy(Word(TEXT("garage.slot_buy")), CabGarage::SlotCost(*Content), Then, [this] { return CabGarage::BuySlot(*FCabContent::Current(), Owns()); }, Back);
-		}
-		else { OpenGarage(FString(), 2); }
-	});
-}
+		Row.bTurns = Turn != nullptr;
+		Page.Rows.Add(MoveTemp(Row));
+		Shop.Rows.Add({ MoveTemp(Do), MoveTemp(Turn), MoveTemp(Show) });
+	};
 
-void UCabJobs::OpenAccessories(const FString& Text, int32 Focus)
-{
-	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	const FCabBuild& Build = Owns().Mine()->Build;
-	FCabListPage Page;
-	Page.Title = Word(TEXT("garage.accessories"));
-	Page.Text = Text;
-	Page.Focus = Focus;
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
-	Page.Facts.Add({ Word(TEXT("garage.accessories")), Word(TEXT("garage.slots"), { { TEXT("done"), FString::FromInt(Build.Fitted.Num()) }, { TEXT("total"), FString::FromInt(Build.Slots(*Content->Cab(Build.Cab))) } }) });
-	TArray<FString> Ids;
-	for (const FCabItem* One : Content->All(TEXT("accessories")))
+	if (Shop.Ask)
 	{
-		const bool bMine = Owns().Accessories.Contains(One->Id);
-		if (!bMine && (!Works(*One) || !CabGarage::IsOpen(One->Text(TEXT("unlock"))))) { continue; }
-		Ids.Add(One->Id);
-		Page.Rows.Add(Row(One->Text(TEXT("name")), Build.Fitted.Contains(One->Id) ? Word(TEXT("garage.fitted")) : bMine ? Word(TEXT("garage.owned")) : MarksOf(FMath::RoundToInt(One->Number(TEXT("price")).Get(0)))));
+		const FShop::FAsk& Ask = *Shop.Ask;
+		Page.Text = Word(TEXT("garage.buy_ask"), { { TEXT("name"), Ask.Name }, { TEXT("cost"), Number(Ask.Cost) } });
+		Add({ Word(TEXT("garage.yes")), MarksOf(Ask.Cost), Ask.About, Ask.Would }, [this]
+		{
+			const FShop::FAsk Asked = *Shop.Ask;
+			Shop.Ask.Reset();
+			Shop.Focus = Asked.From;
+			const ENo Said = Asked.Buy();
+			Changed(Said, Asked.Cost);
+		}, Ask.Show);
+		Add({ Word(TEXT("garage.no")) }, [this]
+		{
+			Shop.Focus = Shop.Ask->From;
+			Shop.Ask.Reset();
+			ShowShop();
+		}, Ask.Show);
+		Page.Focus = Shop.Focus;
 	}
-	Page.Rows.Add(Word(TEXT("common.back")));
-	Player()->OpenList(Page, [this, Ids](int32 Row)
+	else
 	{
-		if (Ids.IsValidIndex(Row)) { OpenAccessory(Ids[Row], Row); }
-		else { OpenGarage(FString(), 3); }
-	});
+		if (Shop.Tab == Cabs) { AddCabs(Add); }
+		else if (Shop.Tab == Upgrades) { AddUpgrades(Add); }
+		else if (Shop.Tab == Accessories) { AddAccessories(Add); }
+		else if (Shop.Tab == Paint) { AddPaint(Add); }
+		else { AddRepair(Add); }
+		Add({ Word(TEXT("garage.leave")) }, [this] { LeaveGarage(); });
+		Page.Focus = Shop.Focus;
+	}
+	Player()->OpenShop(Page, [this](const FCabShopChoice& Chosen) { ShopChose(Chosen); });
+	ShowRow(FMath::Clamp(Page.Focus, 0, Page.Rows.Num() - 1));
 }
 
-void UCabJobs::OpenAccessory(const FString& Id, int32 From)
+// What stands on show while a row is chosen: another cab, or their own with the paint they are trying
+void UCabJobs::ShowRow(int32 Row)
 {
-	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	const FCabItem* Item = Content->Find(TEXT("accessories"), Id);
-	const FCabBuild& Build = Owns().Mine()->Build;
-	const bool bMine = Owns().Accessories.Contains(Id), bFitted = Build.Fitted.Contains(Id);
-	const int32 Cost = FMath::RoundToInt(Item->Number(TEXT("price")).Get(0));
-	FCabBuild Then = Build;
-	if (bFitted) { Then.Fitted.Remove(Id); }
-	else { Then.Fitted.Add(Id); }
-	FCabListPage Page;
-	Page.Title = Item->Text(TEXT("name"));
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
-	Page.Facts.Add({ Word(TEXT("garage.good")), Word(TEXT("accessory.") + Id + TEXT(".good")) });
-	Page.Facts.Add({ Word(TEXT("garage.catch")), Word(TEXT("accessory.") + Id + TEXT(".catch")) });
-	AddStats(Page, Build, &Then);
-	Page.Rows = { bFitted ? Word(TEXT("garage.remove")) : bMine ? Word(TEXT("garage.fit")) : Word(TEXT("garage.buy"), { { TEXT("cost"), Number(Cost) } }), Word(TEXT("common.back")) };
-	Player()->OpenList(Page, [this, Id, From, bMine, bFitted, Cost](int32 Row)
-	{
-		if (Row != 0) { OpenAccessories(FString(), From); return; }
-		const TSharedRef<const FCabContent> Content = FCabContent::Current();
-		ENo Said = bFitted ? CabGarage::TakeOff(Owns(), Id) : bMine ? CabGarage::Fit(*Content, Owns(), Id) : CabGarage::BuyAccessory(*Content, Owns(), Id);
-		// What was just bought goes on at once if there is room
-		if (!bMine && Said == ENo::Fine) { Said = CabGarage::Fit(*Content, Owns(), Id); }
-		Rebuild();
-		OpenAccessories(Refusal(Said, Cost, Owns().Marks), From);
-	});
+	FCabBuild Is = Owns().Mine()->Build;
+	if (Shop.Rows.IsValidIndex(Row) && Shop.Rows[Row].Show) { Is = *Shop.Rows[Row].Show; }
+	else if (Shop.Tab == Paint) { Is.Look = Shop.Look; }
+	Cab()->ShowOff(&Is);
 }
 
-void UCabJobs::OpenCabs(const FString& Text, int32 Focus)
+void UCabJobs::ShopChose(const FCabShopChoice& Chosen)
+{
+	using EKind = FCabShopChoice::EKind;
+	if (Chosen.Kind == EKind::Focus)
+	{
+		Shop.Focus = Chosen.Which;
+		ShowRow(Chosen.Which);
+		return;
+	}
+	if (Chosen.Kind == EKind::Back)
+	{
+		if (!Shop.Ask) { LeaveGarage(); return; }
+		Shop.Focus = Shop.Ask->From;
+		Shop.Ask.Reset();
+		ShowShop();
+		return;
+	}
+	if (Chosen.Kind == EKind::Tab)
+	{
+		Shop.Tab = Chosen.Which;
+		Shop.Focus = 0;
+		Shop.Ask.Reset();
+		Shop.Said.Reset();
+		Shop.Look = Owns().Mine()->Build.Look; // Paint that was not bought comes off again
+		ShowShop();
+		return;
+	}
+	if (!Shop.Rows.IsValidIndex(Chosen.Which)) { return; }
+	const FShop::FRow Row = Shop.Rows[Chosen.Which]; // It may bring other rows
+	Shop.Focus = Chosen.Which;
+	Shop.Said.Reset();
+	if (Chosen.Kind == EKind::Turn) { if (Row.Turn) { Row.Turn(Chosen.Way); } }
+	else if (Row.Do) { Row.Do(); }
+}
+
+// After something was bought, fitted or mended, or was not
+void UCabJobs::Changed(ENo Said, int32 Cost)
+{
+	if (Said == ENo::Fine) { Rebuild(); }
+	Shop.Look = Owns().Mine()->Build.Look;
+	Shop.Said = Refusal(Said, Cost, Owns().Marks);
+	ShowShop();
+}
+
+void UCabJobs::AskToBuy(FShop::FAsk Ask)
+{
+	if (Ask.Cost > Owns().Marks)
+	{
+		Shop.Said = Refusal(ENo::Poor, Ask.Cost, Owns().Marks);
+		ShowShop();
+		return;
+	}
+	Ask.From = Shop.Focus;
+	Shop.Ask = MoveTemp(Ask);
+	Shop.Focus = 0;
+	ShowShop();
+}
+
+void UCabJobs::AddCabs(const FAddRow& Add)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	FCabListPage Page;
-	Page.Title = Word(TEXT("garage.cabs"));
-	Page.Text = Text;
-	Page.Focus = Focus;
-	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
-	TArray<FString> Ids;
 	for (const FCabCab& One : Content->Cabs())
 	{
-		Ids.Add(One.Id);
-		const bool bDriving = Owns().Driving.Equals(One.Id);
-		Page.Rows.Add(Row(One.Name, bDriving ? Word(TEXT("garage.driving")) : Owns().Cab(One.Id) ? Word(TEXT("garage.owned")) : One.Price > 0 ? MarksOf(One.Price) : Word(TEXT("garage.locked"))));
+		const FCabOwned* Mine = Owns().Cab(One.Id);
+		const FCabBuild Build = Mine ? Mine->Build : FCabBuild::Stock(One.Id);
+		const TArray<double> Would = BarsOf(Build, Mine ? Mine->Health() : 100);
+		if (Mine)
+		{
+			const bool bDriving = Owns().Driving.Equals(One.Id);
+			Add({ One.Name, Word(bDriving ? TEXT("garage.driving") : TEXT("garage.owned")), FString(), Would }, [this, Id = One.Id] { Changed(CabGarage::Drive(Owns(), Id), 0); }, Build, nullptr);
+			continue;
+		}
+		if (CabGarage::IsOpen(One.Unlock))
+		{
+			Add({ One.Name, MarksOf(One.Price), FString(), Would }, [this, Name = One.Name, Id = One.Id, Cost = One.Price, Build, Would]
+			{
+				AskToBuy({ Name, Cost, FString(), Would, Build, [this, Id]
+				{
+					const ENo Said = CabGarage::BuyCab(*FCabContent::Current(), Owns(), Id);
+					return Said == ENo::Fine ? CabGarage::Drive(Owns(), Id) : Said;
+				} });
+			}, Build, nullptr);
+			continue;
+		}
+		FString How, What;
+		One.Unlock.Split(TEXT(":"), &How, &What);
+		FString Faction = What, At;
+		What.Split(TEXT(":"), &Faction, &At);
+		const FString Needs = How == TEXT("reputation") ? Word(TEXT("garage.need_reputation"), { { TEXT("faction"), Word(TEXT("faction.") + Faction) } })
+			: How == TEXT("rank") ? Word(TEXT("garage.need_rank"), { { TEXT("rank"), What } }) : Word(TEXT("garage.need_mission"));
+		Add({ One.Name, One.Price > 0 ? MarksOf(One.Price) : Word(TEXT("garage.locked")), Needs, Would }, [this, Needs] { Shop.Said = Needs; ShowShop(); }, Build, nullptr);
 	}
-	Page.Rows.Add(Word(TEXT("common.back")));
-	Player()->OpenList(Page, [this, Ids](int32 Row)
+}
+
+void UCabJobs::AddUpgrades(const FAddRow& Add)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const FCabOwned& Mine = *Owns().Mine();
+	const FCabCab* Kind = Content->Cab(Mine.Build.Cab);
+	for (int32 i = 0; i < FCabBuild::Tracks; ++i)
 	{
-		if (!Ids.IsValidIndex(Row)) { OpenGarage(FString(), 4); return; }
-		const TSharedRef<const FCabContent> Content = FCabContent::Current();
-		const FCabCab* Kind = Content->Cab(Ids[Row]);
-		if (Owns().Cab(Kind->Id))
+		const FString Name = Word(FString(TEXT("upgrade.")) + FCabBuild::TrackName(i)), About = i == FCabBuild::LaneKeeper ? Word(TEXT("upgrade.lanes.about")) : FString();
+		const int32 Cost = CabGarage::UpgradeCost(*Content, Mine.Build, i);
+		if (Cost < 0)
 		{
-			CabGarage::Drive(Owns(), Kind->Id);
-			Rebuild();
-			OpenCabs(FString(), Row);
-			return;
+			Add({ Name, Word(TEXT("garage.most")), About }, nullptr, {}, nullptr);
+			continue;
 		}
-		if (!CabGarage::IsOpen(Kind->Unlock))
+		FCabBuild Then = Mine.Build;
+		++Then.Tiers[i];
+		const TArray<double> Would = BarsOf(Then, Mine.Health());
+		Add({ Name, MarksOf(Cost), About, Would }, [=, this] { AskToBuy({ Name, Cost, About, Would, {}, [this, i] { return CabGarage::Upgrade(*FCabContent::Current(), Owns(), i); } }); }, {}, nullptr);
+	}
+	const FString Name = Word(TEXT("garage.slot_buy")), About = Word(TEXT("garage.slots"), { { TEXT("done"), FString::FromInt(Mine.Build.Fitted.Num()) }, { TEXT("total"), FString::FromInt(Mine.Build.Slots(*Kind)) } });
+	if (Mine.Build.Slots(*Kind) >= Kind->SlotsMax) { Add({ Name, Word(TEXT("garage.most")), About }, nullptr, {}, nullptr); return; }
+	const int32 Cost = CabGarage::SlotCost(*Content);
+	Add({ Name, MarksOf(Cost), About }, [=, this] { AskToBuy({ Name, Cost, About, {}, {}, [this] { return CabGarage::BuySlot(*FCabContent::Current(), Owns()); } }); }, {}, nullptr);
+}
+
+void UCabJobs::AddAccessories(const FAddRow& Add)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const FCabOwned& Mine = *Owns().Mine();
+	const FString Slots = Word(TEXT("garage.slots"), { { TEXT("done"), FString::FromInt(Mine.Build.Fitted.Num()) }, { TEXT("total"), FString::FromInt(Mine.Build.Slots(*Content->Cab(Mine.Build.Cab))) } });
+	for (const FCabItem* One : Content->All(TEXT("accessories")))
+	{
+		const FString Id = One->Id, Name = One->Text(TEXT("name"));
+		const bool bMine = Owns().Accessories.Contains(Id), bFitted = Mine.Build.Fitted.Contains(Id);
+		if (!bMine && (!Works(*One) || !CabGarage::IsOpen(One->Text(TEXT("unlock"))))) { continue; }
+		const FString About = Slots + TEXT("\n") + Word(TEXT("garage.good")) + TEXT(": ") + Word(TEXT("accessory.") + Id + TEXT(".good")) + TEXT("\n") + Word(TEXT("garage.catch")) + TEXT(": ") + Word(TEXT("accessory.") + Id + TEXT(".catch"));
+		FCabBuild Then = Mine.Build;
+		if (bFitted) { Then.Fitted.Remove(Id); }
+		else { Then.Fitted.Add(Id); }
+		const TArray<double> Would = BarsOf(Then, Mine.Health());
+		if (bMine)
 		{
-			FString How, What;
-			Kind->Unlock.Split(TEXT(":"), &How, &What);
-			FString Faction = What, At;
-			What.Split(TEXT(":"), &Faction, &At);
-			OpenCabs(How == TEXT("reputation") ? Word(TEXT("garage.need_reputation"), { { TEXT("faction"), Word(TEXT("faction.") + Faction) } })
-				: How == TEXT("rank") ? Word(TEXT("garage.need_rank"), { { TEXT("rank"), What } }) : Word(TEXT("garage.need_mission")), Row);
-			return;
+			Add({ Name, Word(bFitted ? TEXT("garage.fitted") : TEXT("garage.owned")), About, Would }, [this, Id, bFitted]
+			{
+				Changed(bFitted ? CabGarage::TakeOff(Owns(), Id) : CabGarage::Fit(*FCabContent::Current(), Owns(), Id), 0);
+			}, {}, nullptr);
+			continue;
 		}
-		AskToBuy(Kind->Name, Kind->Price, FCabBuild::Stock(Kind->Id), [this, Id = Kind->Id]
+		const int32 Cost = FMath::RoundToInt(One->Number(TEXT("price")).Get(0));
+		Add({ Name, MarksOf(Cost), About, Would }, [=, this]
 		{
-			const ENo Said = CabGarage::BuyCab(*FCabContent::Current(), Owns(), Id);
-			return Said == ENo::Fine ? CabGarage::Drive(Owns(), Id) : Said;
-		}, [this, Row](const FString& Said) { OpenCabs(Said, Row); });
-	});
+			AskToBuy({ Name, Cost, About, Would, {}, [this, Id]
+			{
+				const TSharedRef<const FCabContent> Content = FCabContent::Current();
+				ENo Said = CabGarage::BuyAccessory(*Content, Owns(), Id);
+				if (Said != ENo::Fine) { return Said; }
+				Said = CabGarage::Fit(*Content, Owns(), Id); // At once, if there is room
+				if (Said != ENo::Fine) { Rebuild(); }
+				return Said;
+			} });
+		}, {}, nullptr);
+	}
+}
+
+void UCabJobs::AddPaint(const FAddRow& Add)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const FString About = Word(TEXT("garage.paint.about"));
+	auto Option = [&](const TCHAR* Label, const TCHAR* Start, FString FCabLook::* Part, TFunction<TArray<FString>()> All)
+	{
+		const FString& Is = Shop.Look.*Part;
+		const FString Called = Is.IsEmpty() ? Word(TEXT("garage.as_it_came")) : Word(Start + Is);
+		FCabShopRow Row{ Word(Label), Word(TEXT("garage.option"), { { TEXT("name"), Called } }), About };
+		if (Part != &FCabLook::Finish) { Row.Swatch = CabPaint::Colour(*Content, Is); }
+		const TFunction<void(int32)> Turn = [this, Part, All](int32 Way)
+		{
+			TArray<FString> Names = All();
+			Step(Names, Shop.Look.*Part, Way);
+			ShowShop();
+		};
+		Add(MoveTemp(Row), [Turn] { Turn(1); }, {}, Turn);
+	};
+	auto Colours = [] { return CabPaint::Colours(*FCabContent::Current()); };
+	Option(TEXT("paint.base"), TEXT("colour."), &FCabLook::Main, Colours);
+	Option(TEXT("paint.second"), TEXT("colour."), &FCabLook::Second, Colours);
+	Option(TEXT("paint.finish"), TEXT("finish."), &FCabLook::Finish, [] { return CabPaint::Finishes(*FCabContent::Current()); });
+	const int32 Cost = CabGarage::RepaintCost(*Content);
+	const bool bNew = !(Shop.Look == Owns().Mine()->Build.Look);
+	Add({ bNew ? Word(TEXT("garage.paint_it"), { { TEXT("cost"), Number(Cost) } }) : Word(TEXT("garage.paint")), bNew ? FString() : Word(TEXT("garage.owned")), About }, [this, Cost, bNew]
+	{
+		if (!bNew) { return; }
+		const FCabLook Tried = Shop.Look;
+		Changed(CabGarage::Repaint(*FCabContent::Current(), Owns(), Tried), Cost);
+		// Too dear, but they may look on
+		if (!(Owns().Mine()->Build.Look == Tried)) { Shop.Look = Tried; ShowShop(); }
+	}, {}, nullptr);
+}
+
+void UCabJobs::AddRepair(const FAddRow& Add)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const FCabOwned& Mine = *Owns().Mine();
+	const int32 Cost = CabGarage::RepairCost(*Content, Mine);
+	if (Mine.Health() >= 100)
+	{
+		Add({ Word(TEXT("garage.repair")), FString(), Word(TEXT("garage.fine")) }, nullptr, {}, nullptr);
+		return;
+	}
+	Add({ Word(TEXT("garage.repair_all"), { { TEXT("cost"), Number(Cost) } }), FString(), FString(), BarsOf(Mine.Build, 100) }, [this, Cost]
+	{
+		const double Before = Owns().Mine()->Health();
+		const ENo Said = CabGarage::Repair(*FCabContent::Current(), Owns());
+		const bool bPatched = Said != ENo::Fine && Owns().Mine()->Health() > Before;
+		Changed(bPatched ? ENo::Fine : Said, Cost);
+		if (bPatched) { Shop.Said = Word(TEXT("garage.repair_free")); ShowShop(); }
+	}, {}, nullptr);
 }

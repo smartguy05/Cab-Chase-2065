@@ -2,6 +2,7 @@
 
 #include "CabListScreen.h"
 #include "CabPlayerInput.h"
+#include "CabShopScreen.h"
 #include "GameFramework/PlayerController.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "CabInputGame.generated.h"
@@ -63,11 +64,8 @@ public:
 	FCabPauseMenu* PauseMenu() const { return Pausing.Get(); }
 	// Does what was chosen on the pause screen, if anything was.
 	void PauseChosen();
-	// Trying another cab from the pause screen, until the garage is built. Whoever flies the cab sets these.
-	TFunction<FString()> CabWords;
-	TFunction<void()> NextCab;
 	// A screen has this player's keys.
-	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid() || Listing.IsValid() || CountdownS > 0; }
+	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid() || Listing.IsValid() || Shopping.IsValid() || CountdownS > 0; }
 
 	// Stops the game for everybody in it and shows this page. Chosen gets the row, or FCabListMenu::Back. The page stays until
 	// another one is opened or CloseList is called. False if another screen is open.
@@ -76,6 +74,15 @@ public:
 	void CloseList(double AfterS = 0);
 	FCabListMenu* ListMenu() const { return Listing.Get(); }
 	void ListChosen();
+
+	// The same for a page beside something on show. Chosen hears of everything the player does there, and may open the next page
+	// over this one. False if another screen is open.
+	bool OpenShop(const FCabShopPage& Page, TFunction<void(const FCabShopChoice&)> InChosen);
+	void CloseShop(double AfterS = 0);
+	FCabShopMenu* ShopMenu() const { return Shopping.Get(); }
+	void ShopChosen();
+	// Hidden while that player looks at something on show, for whatever stands on their part of the screen.
+	static TAttribute<EVisibility> HudSeen(const ULocalPlayer* Local);
 
 	void OpenRemapScreen();
 	void CloseRemapScreen();
@@ -102,10 +109,14 @@ private:
 	TSharedPtr<FCabListMenu> Listing;
 	TSharedPtr<SWidget> ListDrawn; // Or the countdown after it
 	TFunction<void(int32)> OnListChosen;
+	TSharedPtr<FCabShopMenu> Shopping;
+	TSharedPtr<SCabShopScreen> ShopDrawn;
+	TFunction<void(const FCabShopChoice&)> OnShopChosen;
 	double CountdownS = 0;
 	bool bBackToPause = false; // Remap controls was opened from there
 
 	UCabInputHost* Host() const;
+	void CountDown(double Seconds);
 	int32 PlayerIndex() const;
 	void UseChoices();
 	void ShowScreen(const TSharedRef<SWidget>& Screen);

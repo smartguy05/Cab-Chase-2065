@@ -53,3 +53,50 @@ double FCabBuilt::Changed(FStringView Effect, double Usual) const
 	const FChange* Change = Changes.FindByPredicate([&](const FChange& One) { return FStringView(One.Effect).Equals(Effect); });
 	return Change ? (Usual + Change->Add) * FMath::Max(0.0, 1 + Change->Share) : Usual;
 }
+
+// ---- Paint
+
+namespace
+{
+	TArray<FString> NamesUnder(const FCabContent& Content, const FString& Start)
+	{
+		TArray<FString> Out;
+		for (const FString& Path : Content.TuningPaths())
+		{
+			FString Name = Path, Rest;
+			if (!Name.RemoveFromStart(Start)) { continue; }
+			FString First;
+			Out.AddUnique(Name.Split(TEXT("."), &First, &Rest) ? First : Name);
+		}
+		return Out;
+	}
+}
+
+TArray<FString> CabPaint::Colours(const FCabContent& Content) { return NamesUnder(Content, TEXT("paint.colours.")); }
+
+TArray<FString> CabPaint::Finishes(const FCabContent& Content)
+{
+	TArray<FString> Out = NamesUnder(Content, TEXT("paint.finishes."));
+	Out.RemoveAll([&](const FString& One) { return Content.TuningFlag(TEXT("paint.finishes.") + One + TEXT(".earned")).Get(false); });
+	return Out;
+}
+
+TOptional<FLinearColor> CabPaint::Colour(const FCabContent& Content, const FString& Id)
+{
+	const TArray<double> Found = Id.IsEmpty() ? TArray<double>() : Content.TuningList(TEXT("paint.colours.") + Id);
+	return Found.Num() == 3 ? FLinearColor(Found[0], Found[1], Found[2]) : TOptional<FLinearColor>();
+}
+
+TOptional<FCabFinish> CabPaint::Finish(const FCabContent& Content, const FString& Id)
+{
+	auto Number = [&](const TCHAR* Name) { return Content.Tuning(TEXT("paint.finishes.") + Id + TEXT(".") + Name); };
+	if (Id.IsEmpty() || !Number(TEXT("rough"))) { return {}; }
+	FCabFinish Out;
+	Out.Metal = Number(TEXT("metal")).Get(0);
+	Out.Rough = Number(TEXT("rough")).Get(1);
+	Out.Rust = Number(TEXT("rust")).Get(0);
+	Out.Shift = Number(TEXT("shift")).Get(0);
+	Out.ShiftDeg = Number(TEXT("shift_deg")).Get(0);
+	Out.Pale = Number(TEXT("pale")).Get(0);
+	return Out;
+}

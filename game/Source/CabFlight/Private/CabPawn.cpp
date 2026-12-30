@@ -81,6 +81,16 @@ bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out,
 	T.LookDeg = C(TEXT("look_deg"));
 	T.FollowS = C(TEXT("follow_s"));
 	T.ProbeM = C(TEXT("probe_m"));
+	T.ShowRadii = C(TEXT("show_radii"));
+	T.ShowViewDeg = C(TEXT("show_view_deg"));
+	T.ShowAside = C(TEXT("show_aside"));
+	T.ShowFromDeg = C(TEXT("show_from_deg"));
+	T.ShowAboveDeg = C(TEXT("show_above_deg"));
+	T.ShowTurnDegS = C(TEXT("show_turn_deg_s"));
+	T.ShowDragDeg = C(TEXT("show_drag_deg"));
+	T.ShowLowestDeg = C(TEXT("show_lowest_deg"));
+	T.ShowHighestDeg = C(TEXT("show_highest_deg"));
+	T.ShowExposure = C(TEXT("show_exposure"));
 	if (!Missing.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
@@ -225,13 +235,17 @@ bool ACabPawn::UseCab(const FCabBuild& Build, FString& OutProblem)
 // Puts on the model of the cab, from Content/Vehicles, which tools/import_vehicles.sh makes.
 void ACabPawn::Dress()
 {
-	const FString Folder = TEXT("/Game/Vehicles/Cabs/") + CabNow;
-	USkeletalMesh* Whole = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("%s/Body/SK_%s.SK_%s"), *Folder, *CabNow, *CabNow), nullptr, LOAD_NoWarn | LOAD_Quiet);
-	UStaticMesh* Fare = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("%s/Sign/SM_%s_sign.SM_%s_sign"), *Folder, *CabNow, *CabNow), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	const FCabBuild& Is = OnShow ? *OnShow : BuildNow;
+	DressedAs = Is.Cab;
+	const FString Folder = TEXT("/Game/Vehicles/Cabs/") + DressedAs;
+	USkeletalMesh* Whole = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("%s/Body/SK_%s.SK_%s"), *Folder, *DressedAs, *DressedAs), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UStaticMesh* Fare = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("%s/Sign/SM_%s_sign.SM_%s_sign"), *Folder, *DressedAs, *DressedAs), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	bHasModel = Whole != nullptr;
+	if (!bHasModel) { UE_LOG(LogCabFlight, Warning, TEXT("There is no model in %s"), *Folder); }
 	Skin->EmptyOverrideMaterials();
 	Sign->EmptyOverrideMaterials();
 	Skin->SetSkeletalMeshAsset(Whole);
+	Skin->ClearMorphTargets();
 	Sign->SetStaticMesh(Fare);
 	Body->SetVisibility(!bHasModel);
 	Nose->SetVisibility(!bHasModel);
@@ -258,6 +272,107 @@ void ACabPawn::Dress()
 	};
 	Light(*Skin);
 	Light(*Sign);
+	Paint(Is.Look);
+}
+
+// On the parts whose material takes new paint, which import_vehicles.py makes. The second colour also goes on a patched panel.
+void ACabPawn::Paint(const FCabLook& Is)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const TOptional<FCabFinish> Finish = CabPaint::Finish(*Content, Is.Finish);
+	for (const FName Slot : Skin->GetMaterialSlotNames())
+	{
+		const FString Name = Slot.ToString().ToLower();
+		if (!Name.StartsWith(TEXT("paint_"))) { continue; }
+		UMaterialInstanceDynamic* On = Skin->CreateDynamicMaterialInstance(Skin->GetMaterialIndex(Slot));
+		if (!On) { continue; }
+		On->ClearParameterValues(); // As it came
+		const TOptional<FLinearColor> Colour = CabPaint::Colour(*Content, Name == TEXT("paint_main") ? Is.Main : Is.Second);
+		FLinearColor Now = FLinearColor::White;
+		if (Colour)
+		{
+			Now = *Colour;
+			On->SetVectorParameterValue(TEXT("Paint"), Now);
+			On->SetScalarParameterValue(TEXT("Repaint"), 1);
+		}
+		else { On->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Paint")), Now); }
+		if (!Finish) { continue; }
+		On->SetScalarParameterValue(TEXT("Metal"), Finish->Metal);
+		On->SetScalarParameterValue(TEXT("Rough"), Finish->Rough);
+		On->SetScalarParameterValue(TEXT("Rust"), Finish->Rust);
+		On->SetScalarParameterValue(TEXT("Shift"), Finish->Shift);
+		FLinearColor Other = Now.LinearRGBToHSV();
+		// Grey has no colour to turn, so it borrows some
+		if (Finish->Shift > 0) { Other.G = FMath::Max(Other.G, 0.6f); Other.B = FMath::Max(Other.B, 0.35f); }
+		Other.R = FMath::Fmod(Other.R + (float)Finish->ShiftDeg, 360.f);
+		Other = FMath::Lerp(Other.HSVToLinearRGB(), FLinearColor::White, (float)Finish->Pale);
+		On->SetVectorParameterValue(TEXT("ShiftTo"), Other);
+	}
+}
+
+void ACabPawn::ShowOff(const FCabBuild* Is)
+{
+	const bool bWas = OnShow.IsSet();
+	if (!Is)
+	{
+		OnShow.Reset();
+		SetTickableWhenPaused(false);
+		Skin->SetTickableWhenPaused(false);
+		if (!bWas) { return; }
+		Camera->PostProcessSettings.bOverride_AutoExposureBias = false;
+		Dress();
+		bAimed = false;
+		if (Model) { ShowDamage(0); Show(0); }
+		SeeNow();
+		return;
+	}
+	OnShow = *Is;
+	if (!bWas)
+	{
+		ShowTurn = CameraNumbers.ShowFromDeg;
+		ShowAbove = CameraNumbers.ShowAboveDeg;
+		SetTickableWhenPaused(true);
+		// Or the sun on light paint hides which colour it is
+		Camera->PostProcessSettings.bOverride_AutoExposureBias = true;
+		Camera->PostProcessSettings.AutoExposureBias = CameraNumbers.ShowExposure;
+		Skin->SetTickableWhenPaused(true);
+		// It stands level, however it hovered
+		Look->SetRelativeTransform(FTransform::Identity);
+	}
+	if (DressedAs.Equals(Is->Cab)) { Paint(Is->Look); }
+	else { Dress(); }
+}
+
+// Unreal leaves the player's view as it is while the game stands still.
+void ACabPawn::SeeNow()
+{
+	if (APlayerController* Player = Cast<APlayerController>(GetController())) { Player->UpdateCameraManager(0); }
+}
+
+// The game stands still, and the player walks around the cab with the right stick or the mouse.
+void ACabPawn::ShowCase(double Seconds)
+{
+	ShowDamage(0);
+	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
+	if (FCabShopMenu* Menu = Player ? Player->ShopMenu() : nullptr)
+	{
+		const FVector2D Moved = Menu->TurnStick() * CameraNumbers.ShowTurnDegS * Seconds + Menu->TakeDragged() * FVector2D(1, 1) * CameraNumbers.ShowDragDeg;
+		ShowTurn = FMath::UnwindDegrees(ShowTurn - Moved.X);
+		ShowAbove = FMath::Clamp(ShowAbove + Moved.Y, CameraNumbers.ShowLowestDeg, CameraNumbers.ShowHighestDeg);
+	}
+	const double Radius = bHasModel ? Skin->CalcBounds(FTransform::Identity).SphereRadius : Box->GetScaledBoxExtent().Size();
+	const FRotator Towards(-ShowAbove, GetActorRotation().Yaw + ShowTurn + 180, 0);
+	const FVector Cab3 = GetActorLocation();
+	FVector Place = Cab3 - Towards.Vector() * Radius * CameraNumbers.ShowRadii;
+	FHitResult Wall;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabShow), false, this);
+	if (GetWorld()->SweepSingleByChannel(Wall, Cab3, Place, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(CameraNumbers.ProbeM * CabUnits::CmPerM), Params)) { Place = Wall.Location; }
+	// In the middle of what the page leaves free: the view goes to the left, so the cab goes to the right
+	const double Aside = FMath::Tan(FMath::DegreesToRadians(CameraNumbers.ShowViewDeg / 2)) * CameraNumbers.ShowAside * FVector::Dist(Place, Cab3);
+	Place -= FRotationMatrix(Towards).GetUnitAxis(EAxis::Y) * Aside;
+	Camera->SetWorldLocationAndRotation(Place, Towards);
+	Camera->SetFieldOfView(CameraNumbers.ShowViewDeg);
+	SeeNow();
 }
 
 // The place on the cab that met a surface, from the way the surface faces.
@@ -279,7 +394,8 @@ void ACabPawn::ShowDamage(float DeltaSeconds)
 {
 	SinceHurtS += DeltaSeconds;
 	if (!bHasModel) { return; }
-	if (ShownHealth != Hurt->Health())
+	if (!DressedAs.Equals(CabNow)) {} // Another cab on show is whole
+	else if (ShownHealth != Hurt->Health())
 	{
 		ShownHealth = Hurt->Health();
 		Hurt->ForEachShape([this](FName Shape, double Weight) { Skin->SetMorphTarget(Shape, Weight); });
@@ -386,25 +502,6 @@ void ACabPawn::PossessedBy(AController* NewController)
 	Super::PossessedBy(NewController);
 	// The controller reads the buttons first, so each step flies with this frame's
 	if (NewController) { AddTickPrerequisiteActor(NewController); }
-	if (ACabPlayerController* Player = Cast<ACabPlayerController>(NewController))
-	{
-		const TWeakObjectPtr<ACabPawn> Weak(this);
-		Player->CabWords = [Weak]
-		{
-			const TSharedRef<const FCabContent> Content = FCabContent::Current();
-			const FCabCab* One = Weak.IsValid() ? Content->Cab(Weak->CabNow) : nullptr;
-			return One ? Content->Fill(Content->Text(TEXT("pause.cab")).Get(FString()), { { TEXT("name"), One->Name } }) : FString();
-		};
-		Player->NextCab = [Weak]
-		{
-			const TSharedRef<const FCabContent> Content = FCabContent::Current();
-			const auto& All = Content->Cabs();
-			if (!Weak.IsValid() || All.IsEmpty()) { return; }
-			const int32 Is = All.IndexOfByPredicate([&](const FCabCab& One) { return One.Id == Weak->CabNow; });
-			FString Why;
-			if (!Weak->UseCab(All[(Is + 1) % All.Num()].Id, Why)) { UE_LOG(LogCabFlight, Warning, TEXT("%s"), *Why); }
-		};
-	}
 	ShowReadout();
 }
 
@@ -477,6 +574,11 @@ void ACabPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Model) { return; }
+	if (OnShow)
+	{
+		ShowCase(FApp::GetDeltaTime());
+		return;
+	}
 	FCabFlightInput In = ReadInput();
 	ReadPointer(DeltaSeconds);
 	bHonks = In.bHonk && !Hurt->IsWrecked();
@@ -880,7 +982,7 @@ void ACabPawn::ShowReadout()
 			})
 		]
 	];
-	Readout = SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
+	Readout = SNew(SOverlay).Visibility(ACabPlayerController::HudSeen(Local))
 		+ SOverlay::Slot()[SNew(SCabPointMark, this)]
 		+ SOverlay::Slot()[Speed]
 		+ SOverlay::Slot()[Numbers];

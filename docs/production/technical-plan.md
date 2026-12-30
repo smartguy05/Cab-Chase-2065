@@ -304,7 +304,7 @@ A save holds: format version, Dell's look and voice, story progress, marks, expe
 
 Each save keeps the previous copy in case one is damaged. Older formats are upgraded when loaded.
 
-**Built so far,** in `Source/CabProgress`: slot 1 only, with marks, jobs done, time played, the cabs with their upgrades, fitted parts and damage, and the accessories. It is read when the game starts, and written after every job, fine and bill, and on leaving.
+**Built so far,** in `Source/CabProgress`: slot 1 only, with marks, jobs done, time played, the cabs with their upgrades, fitted parts, paint and damage, and the accessories. It is read when the game starts, and written after every job, fine and bill, and on leaving.
 
 - **Where:** `CabChase2165/Saves/slot1.json` in the computer's folder for settings (`~/.config/Epic` on Linux). It is outside the game's folder, because packaging a new version empties that.
 - **A damaged file** is put aside, never deleted, and the copy before it is used. A save from a newer version is left alone, and nothing is saved over it.
