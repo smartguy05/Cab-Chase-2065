@@ -89,15 +89,23 @@ That is 170 short pieces, before the extras. The first 66 average about 6 second
 | **Google Lyria**, by API | Claude can run it in batches on your computer | Reported at about $0.08 a try. Five tries for each song is about $24 | Probably. Read Google's terms first |
 | **ElevenLabs Music**, by API | As above | Reported at $0.15 a minute. Five tries at three minutes each is about $135 | Careful. Reports say "studio games" need a special agreement. Ask before using it |
 | **ACE-Step 1.5**, on your computer | As above | Free | MIT licence. Untested on your graphics card |
+| **ACE Music V1 Flash**, on your computer | Its own app, by hand or in batches. Newer than ACE-Step | Free | Probably, but read [its licence](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE) first. See below |
 
 **Plan:** make the same three songs with Suno, Lyria and ACE-Step, one each for Noodle Heights 88, Lantern Bass and Halo Classical. Pick the winner by ear. Different stations can use different tools, which would also help them sound different.
+
+**ACE Music V1 Flash** came out in December 2026 and is not in the plan yet. It is a candidate for the same test.
+
+- **Good for us:** length, speed, key and metre are settings, not hints. It can redo one bad part of a song and keep the rest.
+- **Your graphics card is the doubt.** Its makers say 8 GB is enough, but measured that on NVIDIA. The smallest AMD cards they list are newer than yours and have 16 GB on Linux.
+- **Licence, as reported and not yet read by us:** you own what you make, and selling is allowed. Above $500,000 a year you need a separate licence. A product that uses the model must link to ACE Music. Whether that covers a game that only contains finished songs is not clear, so a line in the credits is the safe choice.
+- **Do not use its cover feature** for the game. It needs extra models that are for non-commercial use only.
 
 **The prompts** are in `content/music.json`: 78 tracks, 51 for Act 1 and 27 for the four stations that open later, each with a style, speed, key, length and any words. The music prompt page in `review-site/music/` words them for each tool. They name no real artists or songs. First draft, not tried in any tool.
 
 - **Every station has six songs.** Halo Classical's first is the one from the music test.
 - **Some host lines belong beside one song,** such as "That was a piece for strings". They play only just before or after it. The pairs are `beside_songs` in `content/radio.json`.
 - **Two songs are held back** (`song_times` in `content/radio.json`). Halo Classical's loud one, "All the Doors Shut", plays only between mission 14 and the ending. The Drip's "Something Goes Past" never plays in missions 15 and 18, because it could be mistaken for the Sweeper. If one is playing when its time ends, the station fades to another song.
-- **Prompts never name an unwanted sound,** because some tools then add it. Suno has a box for sounds to leave out. The other three do not, in the kind of request we use, so listen for them and throw the take away.
+- **Prompts never name an unwanted sound,** because some tools then add it. Suno has a box for sounds to leave out. The others do not, in the kind of request we use, so listen for them and throw the take away.
 - **Old World Radio's songs never joke about the city.** They were recorded before it existed, and that is the joke. One of them names the place where [mission 18's door](../story/missions/act-4.md) is, and nobody mentions it.
 - **The Drip has no electrical hum,** because a hum that stops is a warning in mission 13.
 - **Singers are not characters.** If a singing voice sounds like somebody in the cast, make another. The one exception is Big Lull, who should sound like himself.
