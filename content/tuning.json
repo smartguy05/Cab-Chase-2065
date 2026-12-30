@@ -190,19 +190,19 @@
     "below_kmh": 150,
     "percent": [
      3,
-     20
+     12
     ]
    },
    {
     "below_kmh": null,
     "percent": [
-     20,
-     40
+     12,
+     25
     ]
    }
   ],
   "full_at_kmh": 250,
-  "cap": 40,
+  "cap": 25,
   "vehicle_share": 0.4,
   "same_crash_s": 0.5,
   "scrape_per_s": 1,
@@ -384,10 +384,26 @@
   "offence_after_s": 3
  },
  "lane_markers": {
-  "edge_every_m": 25,
-  "arrow_every_m": 100,
+  "edge_every_m": 15,
+  "arrow_every_m": 60,
   "junction_sign_before_m": 150,
-  "fade_in_m": 300
+  "fade_in_m": 900,
+  "edge_light_m": [
+   6,
+   0.35,
+   0.25
+  ],
+  "arrow_light_m": [
+   4,
+   0.5,
+   0.25
+  ],
+  "working_share": {
+   "halo": 1,
+   "glassline": 1,
+   "middles": 0.9,
+   "shade": 0.6
+  }
  },
  "wanted_billboards": {
   "from_heat_level": 3,

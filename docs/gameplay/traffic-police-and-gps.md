@@ -108,15 +108,15 @@ First draft, not tested. Holograms floating in the air show where the lanes are 
 
 | Marker | What it looks like | Where |
 |---|---|---|
-| **Edge lights** | A thin dashed line of light along each side of the lane | Every 25 m |
-| **Direction arrows** | Chevrons in the middle of the lane, pulsing the way traffic flows | Every 100 m |
+| **Edge lights** | A thin dashed line of light along each side of the lane | Every 15 m |
+| **Direction arrows** | Chevrons in the middle of the lane, pulsing the way traffic flows | Every 60 m |
 | **Gates** | A floating frame you fly through, with the speed limit and the lane's destination | At the start of a lane and after each junction |
 | **Junction signs** | Floating boards with arrows and district names | 150 m before a junction |
 
 - **Two-way lanes** have a dividing line. You keep right, and the arrows on your own side point away from you. Coming at you the wrong way, they turn into a red cross, a shape as well as a colour.
 - **Leaving a lane** makes the edge light flicker as you cross it. That is the same moment it becomes an offence.
 - **Closed lanes** show crosses instead of arrows, and roadblocks do the same.
-- **They fade in** from about 300 m, and never hide traffic or walls. They glow in fog and rain, which is when you need them most.
+- **They fade in** from about 900 m, so that you can see where the roads are from far off, and never hide traffic or walls. They glow in fog and rain, which is when you need them most.
 - **The GPS ribbon stays different:** one solid line in the player's own colour, drawn over the lane markers.
 
 | Layer | What the markers are like |
@@ -124,7 +124,7 @@ First draft, not tested. Holograms floating in the air show where the lanes are 
 | **Halo** | Fine, pale and tasteful. Almost apologetic |
 | **Glassline** | Crisp, complete and perfectly aligned |
 | **Middles** | Bright, some flickering, some knocked crooked, with a few home-made signs |
-| **Shade** | Mostly dead. The working ones have been moved, and some of them lie |
+| **Shade** | Four in ten are dead. Some of the others have been moved, and some of them lie |
 | **Sump** | None. There are no lanes |
 
 - **Only official lanes have them.** An alley, chute or shortcut never does, so no markers means nobody will help you and nobody is counting.
@@ -284,7 +284,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **Five wrong turns in a row** silence the voice. It speaks again after 20 seconds on the route.
 - **Arriving** is said within 300 m, and arrived within 15 m.
 - **Lane assist with the mouse** first held only a cab that was already in its lane, and any move of the mouse let go. The developer hardly noticed it, so it now works as in [lane assist](flight-feel.md#lane-assist). Not tested yet.
-- **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 7 in 10 are dead.
+- **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 4 in 10 are dead. The first version was hard to see away from the big junctions, so on 30 December 2026 they became bigger, brighter and closer together.
 
 Not built yet: streams of lights beyond 800 m, delivery drones, every sound except the horns, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
 

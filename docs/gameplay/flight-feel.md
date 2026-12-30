@@ -171,10 +171,12 @@ Alleys must show the next turn at least 1.5 seconds ahead at 100 km/h, which is 
 |---|---|
 | Under 30 km/h | None. A scrape costs 1% a second |
 | 30–80 | 0–3% |
-| 80–150 | 3–20% |
-| Over 150 | 20–40%, the most a single crash can do |
+| 80–150 | 3–12% |
+| Over 150 | 12–25%, the most a single crash can do. It is reached at 250 km/h |
 
 **Slow crashes hurt little.** The developer asked for that on 29 December 2026. It was 3 to 8% below 80 km/h, so a few careless bumps cost as much as one real crash.
+
+**Fast crashes were made milder too,** on 30 December 2026, because the developer exploded too easily: "this isn't an arcade game". They cost 20 to 40% before, so three or four wrecked a Hackney. Now it takes about six at 200 km/h.
 
 **Vehicles hurt less than walls.** The developer wants to crash into cars on purpose, and to knock them into buildings. Traffic and police do 40% of the damage in this table, because they give way. Giants and freight locks count as walls. What happens to the other one is in [knocking vehicles about](traffic-police-and-gps.md#knocking-vehicles-about).
 

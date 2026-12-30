@@ -93,7 +93,7 @@ bool FCabPawnDamageTest::RunTest(const FString&)
 		TestTrue("The Hackney has its own model", Head.Cab->HasModel());
 		Head.Fly(2);
 		const FCabDamageModel& Hurt = *Head.Cab->Damage();
-		TestTrue("Over 150 km/h costs 20% or more", Hurt.Health() <= 80 && Hurt.Health() > 55);
+		TestTrue("Over 150 km/h costs 12 to 25%", Hurt.Health() <= 88 && Hurt.Health() >= 75);
 		TestEqual("All of it at the front", Hurt.At(ECabArea::Front), 100 - Hurt.Health(), 0.01);
 	}
 	{

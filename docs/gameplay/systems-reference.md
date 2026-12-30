@@ -424,4 +424,4 @@ Accessories that cost health never take the cab below 1%.
 
 **Mood multipliers** for every fare are in `content/fares.json`.
 
-**Crash damage** rises evenly inside each speed band, and reaches the 40% limit at 250 km/h. Hitting a vehicle that gives way does 40% of it.
+**Crash damage** rises evenly inside each speed band, and reaches the 25% limit at 250 km/h. Hitting a vehicle that gives way does 40% of it.

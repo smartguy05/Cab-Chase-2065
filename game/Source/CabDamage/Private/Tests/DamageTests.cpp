@@ -18,7 +18,7 @@ namespace
 	}
 }
 
-// flight-feel.md, Crashes: the bands, rising evenly inside each, and 40% at the most.
+// flight-feel.md, Crashes: the bands, rising evenly inside each, and 25% at the most.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDamageBandsTest, "CabChase.CabDamage.Crash.CostsWhatTheTableSays", Flags)
 bool FCabDamageBandsTest::RunTest(const FString&)
 {
@@ -27,9 +27,9 @@ bool FCabDamageBandsTest::RunTest(const FString&)
 	TestEqual("30 km/h", N.Percent(30), 0.0, 0.001);
 	TestEqual("Half way through a band", N.Percent(55), 1.5, 0.001);
 	TestEqual("80 km/h", N.Percent(80), 3.0, 0.001);
-	TestEqual("150 km/h", N.Percent(150), 20.0, 0.001);
-	TestEqual("250 km/h", N.Percent(250), 40.0, 0.001);
-	TestEqual("and never more", N.Percent(500), 40.0, 0.001);
+	TestEqual("150 km/h", N.Percent(150), 12.0, 0.001);
+	TestEqual("250 km/h", N.Percent(250), 25.0, 0.001);
+	TestEqual("and never more", N.Percent(500), 25.0, 0.001);
 	return true;
 }
 
@@ -37,13 +37,13 @@ bool FCabDamageBandsTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDamageToughnessTest, "CabChase.CabDamage.Crash.DependsOnTheCab", Flags)
 bool FCabDamageToughnessTest::RunTest(const FString&)
 {
-	for (const TPair<const TCHAR*, double> Cab : { TPair<const TCHAR*, double>(TEXT("hackney"), 20), { TEXT("wasp"), 26 }, { TEXT("brick"), 12 } })
+	for (const TPair<const TCHAR*, double> Cab : { TPair<const TCHAR*, double>(TEXT("hackney"), 12), { TEXT("wasp"), 15.6 }, { TEXT("brick"), 7.2 } })
 	{
 		FCabDamageModel Model(NumbersOf(*this, Cab.Key));
 		TestEqual(FString(Cab.Key) + TEXT(" at 150 km/h"), Model.Crash(150, ECabArea::Front), Cab.Value, 0.001);
 		TestEqual("Health goes down by that", Model.Health(), 100 - Cab.Value, 0.001);
 	}
-	TestEqual("Easy", FCabDamageModel(NumbersOf(*this, TEXT("hackney"), TEXT("easy"))).Crash(150, ECabArea::Front), 14.0, 0.001);
+	TestEqual("Easy", FCabDamageModel(NumbersOf(*this, TEXT("hackney"), TEXT("easy"))).Crash(150, ECabArea::Front), 8.4, 0.001);
 	FCabDamageNumbers None;
 	FString Why;
 	TestFalse("An unknown cab is refused", FCabDamageNumbers::Read(*FCabContent::Current(), TEXT("tram"), TEXT("standard"), None, Why));

@@ -6,6 +6,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/PostProcessComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -383,6 +384,82 @@ void ACabGreyTowers::Do(const FCabBlockLoader::FJob& Job)
 	}
 }
 
+// docs/world/city.md, Day, night and weather: it thickens all the way down, and gets darker. Height decides, so each player sees their own.
+static void BuildSmog(UWorld& World, const FActorSpawnParameters& Mine)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	auto SeeM = [&](const TCHAR* Place) { return Content->Tuning(FString(TEXT("view_distance_m.")) + Place).Get(0); };
+	auto TopM = [&](const TCHAR* Layer)
+	{
+		for (const FCabItem* One : Content->All(TEXT("map/districts/layers")))
+		{
+			const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
+			if (One->Id == Layer && One->Fields && One->Fields->TryGetArrayField(TEXT("floors"), Floors) && Floors->Num() == 2) { return (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
+		}
+		return 0.0;
+	};
+	const double SumpTop = TopM(TEXT("sump")), ShadeTop = TopM(TEXT("shade")), MiddlesTop = TopM(TEXT("middles")), CityTop = TopM(TEXT("halo"));
+	const double AtGround = SeeM(TEXT("sump")), AtSump = SeeM(TEXT("shade_bottom")), AtMiddles = SeeM(TEXT("glassline_bottom"));
+	if (SumpTop <= 0 || ShadeTop <= SumpTop || MiddlesTop <= ShadeTop || CityTop <= MiddlesTop || AtGround <= 0 || AtSump <= AtGround || AtMiddles <= AtSump)
+	{
+		UE_LOG(LogCabGrey, Error, TEXT("There is no smog: a number of view_distance_m or a layer of the map is missing"));
+		return;
+	}
+	// The engine lets 2^-(density / 1000 x ln 2 x cm) of the light through. At the distance somebody can see, a twentieth is left.
+	auto DensityFor = [](double M) { return FMath::Log2(20.0) / FMath::Loge(2.0) * 1000 / (M * CabUnits::CmPerM); };
+	auto Falloff = [](double Times, double OverM) { return FMath::Log2(Times) * 1000 / (OverM * CabUnits::CmPerM); };
+	const double Thins = Falloff(AtMiddles / AtSump, MiddlesTop - SumpTop); // From the bottom of the Glassline to the bottom of the Shade
+	const double SumpThins = Falloff(8, SumpTop); // The Sump's own smog lies on the ground, and is almost gone at its top
+	// How thick it is somewhere else, so many metres higher
+	auto Higher = [](double Density, double Thin, double ByM) { return Density * FMath::Pow(2.0, -Thin / 1000 * ByM * CabUnits::CmPerM); };
+	const double Ground = Higher(DensityFor(AtMiddles), Thins, -MiddlesTop);
+	// Both are set at the top of the city. The engine takes a camera more than 655 m above either as if it were no higher than that
+	if (AExponentialHeightFog* Haze = World.SpawnActor<AExponentialHeightFog>(CabUnits::ToUnreal(FVector(0, 0, CityTop)), FRotator::ZeroRotator, Mine))
+	{
+		UExponentialHeightFogComponent& Fog = *Haze->GetComponent();
+		Fog.SetFogDensity(Higher(DensityFor(AtMiddles), Thins, CityTop - MiddlesTop));
+		Fog.SetFogHeightFalloff(Thins);
+		FExponentialHeightFogData Low;
+		Low.FogDensity = Higher(FMath::Max(0.0, DensityFor(AtGround) - Ground), SumpThins, CityTop);
+		Low.FogHeightFalloff = SumpThins;
+		Low.FogHeightOffset = 0;
+		Fog.SetSecondFogData(Low);
+		Fog.SetStartDistance(1500.f); // Never on the cab itself
+		Fog.SetFogMaxOpacity(1.f);
+		Fog.SetSkyAtmosphereAmbientContributionColorScale(FLinearColor(0.85f, 0.66f, 0.45f)); // Dirt, not sky
+	}
+	// Darker and browner on the way down
+	struct FGloom { double TopM, FadeM; float Exposure; FLinearColor Tint; };
+	for (const FGloom& One : { FGloom{ ShadeTop, 400, -0.7f, FLinearColor(0.88f, 0.92f, 0.86f) }, FGloom{ SumpTop, 200, -1.f, FLinearColor(1.f, 0.78f, 0.5f) } })
+	{
+		AActor* Gloom = World.SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, Mine);
+		if (!Gloom) { continue; }
+		constexpr double WideM = 6000, BelowM = 1000;
+		// The blend lies outside the box, so the box begins that much lower
+		const double Top = One.TopM - One.FadeM;
+		UBoxComponent* Room = NewObject<UBoxComponent>(Gloom);
+		Room->SetMobility(EComponentMobility::Movable);
+		Room->SetBoxExtent(FVector(WideM, WideM, (Top + BelowM) / 2) * CabUnits::CmPerM);
+		// The engine measures how far a camera is from its body, so it has one, which stops nothing
+		Room->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Room->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Room->SetGenerateOverlapEvents(false);
+		Gloom->SetRootComponent(Room);
+		Room->RegisterComponent();
+		Gloom->SetActorLocation(CabUnits::ToUnreal(FVector(0, 0, (Top - BelowM) / 2)));
+		UPostProcessComponent* Look = NewObject<UPostProcessComponent>(Gloom);
+		Look->bUnbound = false;
+		Look->BlendRadius = One.FadeM * CabUnits::CmPerM;
+		Look->Priority = One.TopM < ShadeTop ? 2 : 1;
+		Look->Settings.bOverride_AutoExposureBias = true;
+		Look->Settings.AutoExposureBias = One.Exposure;
+		Look->Settings.bOverride_SceneColorTint = true;
+		Look->Settings.SceneColorTint = One.Tint;
+		Look->SetupAttachment(Room);
+		Look->RegisterComponent();
+	}
+}
+
 void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 {
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -537,11 +614,6 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 		Look->Settings.bOverride_LumenSkylightLeaking = true;
 		Look->Settings.LumenSkylightLeaking = 0.06f;
 	}
-	if (AExponentialHeightFog* Haze = World->SpawnActor<AExponentialHeightFog>(CabUnits::ToUnreal(District.Start - FVector(0, 0, 300)), FRotator::ZeroRotator, Mine))
-	{
-		Haze->GetComponent()->SetFogDensity(0.008f); // Thicker, and walls in the shade are lost in it while their roofs seem to float
-		Haze->GetComponent()->SetFogHeightFalloff(0.002f);
-		Haze->GetComponent()->SetStartDistance(8000.f); // High up it would lie on the cab itself
-	}
+	BuildSmog(*World, Mine);
 	UE_LOG(LogCabGrey, Display, TEXT("Built %d grey blocks"), Count());
 }

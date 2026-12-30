@@ -369,18 +369,21 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 	constexpr double ColumnM = 12; // and of a column
 	const double FadeM = Content->Tuning(TEXT("lane_markers.fade_in_m")).Get(0);
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
-	if (EdgeM <= 0 || ArrowM <= 0 || FadeM <= 0 || !Paint)
+	const TArray<double> EdgeBar = Content->TuningList(TEXT("lane_markers.edge_light_m")), ArrowBar = Content->TuningList(TEXT("lane_markers.arrow_light_m"));
+	if (EdgeM <= 0 || ArrowM <= 0 || FadeM <= 0 || EdgeBar.Num() != 3 || ArrowBar.Num() != 3 || !Paint)
 	{
 		UE_LOG(LogCabTraffic, Error, TEXT("There are no lane markers: a number of lane_markers or the material M_Vehicle is missing"));
 		return;
 	}
-	// What the lights of each layer are like. The Shade's are mostly dead, and the Sump has no lanes
+	const FVector EdgeSize(EdgeBar[0], EdgeBar[1], EdgeBar[2]), ArrowSize(ArrowBar[0], ArrowBar[1], ArrowBar[2]);
+	auto Working = [&](const TCHAR* Layer) { return Content->Tuning(FString(TEXT("lane_markers.working_share.")) + Layer).Get(1); };
+	// What the lights of each layer are like. Many of the Shade's are dead, and the Sump has no lanes
 	struct FLook { const TCHAR* Layer; FLinearColor Colour; float Power; double Working; };
-	static const FLook Looks[] = {
-		{ TEXT("halo"), FLinearColor(1.f, 0.93f, 0.75f), 1.2f, 1 },
-		{ TEXT("glassline"), FLinearColor(0.25f, 0.85f, 1.f), 2.5f, 1 },
-		{ TEXT("middles"), FLinearColor(1.f, 0.55f, 0.1f), 3.f, 0.9 },
-		{ TEXT("shade"), FLinearColor(0.3f, 1.f, 0.45f), 1.5f, 0.3 },
+	const FLook Looks[] = {
+		{ TEXT("halo"), FLinearColor(1.f, 0.93f, 0.75f), 4.f, Working(TEXT("halo")) },
+		{ TEXT("glassline"), FLinearColor(0.25f, 0.85f, 1.f), 6.f, Working(TEXT("glassline")) },
+		{ TEXT("middles"), FLinearColor(1.f, 0.55f, 0.1f), 7.f, Working(TEXT("middles")) },
+		{ TEXT("shade"), FLinearColor(0.3f, 1.f, 0.45f), 5.f, Working(TEXT("shade")) },
 		// The ways between two levels look the same everywhere, and all their lights work
 		{ TEXT("climb"), FLinearColor(0.75f, 0.35f, 1.f), 3.f, 1 },
 		{ TEXT("sink"), FLinearColor(1.f, 0.3f, 0.45f), 3.f, 1 } };
@@ -427,9 +430,9 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 					FVector Way;
 					const FVector Middle = CabLane::Spot(Line, Back == 0, Back ? Length - Along : Along, &Way) - FVector(0, 0, Line.HeightM / 2), Right = CabLane::Right(Way);
 					const double Half = Line.bOneWay ? Line.WidthM / 2 : Line.WidthM / 4;
-					if (Random.FRand() < Look.Working) { Bar(Middle + Right * Half, Way, FVector(3, 0.12, 0.12)); }
-					if (Line.bOneWay && Random.FRand() < Look.Working) { Bar(Middle - Right * Half, Way, FVector(3, 0.12, 0.12)); }
-					if (!Line.bOneWay && FMath::Abs(Middle.Z - Other) > 0.5 && Random.FRand() < Look.Working) { Bar(Middle - Right * Half, Way, FVector(1.2, 0.08, 0.08)); }
+					if (Random.FRand() < Look.Working) { Bar(Middle + Right * Half, Way, EdgeSize); }
+					if (Line.bOneWay && Random.FRand() < Look.Working) { Bar(Middle - Right * Half, Way, EdgeSize); }
+					if (!Line.bOneWay && FMath::Abs(Middle.Z - Other) > 0.5 && Random.FRand() < Look.Working) { Bar(Middle - Right * Half, Way, EdgeSize * 0.5); }
 					Other = Middle.Z;
 				}
 			}
@@ -442,7 +445,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 					const FVector Middle = CabLane::Spot(Line, Back == 0, Back ? Length - Along : Along, &Way) - FVector(0, 0, Line.HeightM / 2), Right = CabLane::Right(Way);
 					if (Random.FRand() >= Look.Working) { continue; }
 					// A chevron lying flat below the lane, its tip where the traffic goes
-					for (const double Side : { -1.0, 1.0 }) { Bar(Middle + Right * Side * 0.7, (Way - Right * Side).GetSafeNormal(), FVector(2.2, 0.18, 0.1)); }
+					for (const double Side : { -1.0, 1.0 }) { Bar(Middle + Right * Side * ArrowSize.X * 0.32, (Way - Right * Side).GetSafeNormal(), ArrowSize); }
 				}
 			}
 		}
@@ -468,7 +471,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 						for (const double Side : { -0.5, 0.5 })
 						{
 							// Along the side of the road that this turn is for
-							if (Random.FRand() < Look.Working) { Bar(Middle + CabLane::Right(Way) * (CabLane::AsideM(A) + A.WidthM / 2 * Side) - FVector(0, 0, A.HeightM / 2), Way, FVector(4, 0.16, 0.12)); }
+							if (Random.FRand() < Look.Working) { Bar(Middle + CabLane::Right(Way) * (CabLane::AsideM(A) + A.WidthM / 2 * Side) - FVector(0, 0, A.HeightM / 2), Way, FVector(4, 0.3, 0.2)); }
 						}
 					}
 				}
