@@ -282,6 +282,13 @@ title.load,Title and saves,button,Load,,1
 title.two,Title and saves,button,Two players,,1
 title.settings,Title and saves,button,Settings,,1
 title.quit,Title and saves,button,Quit,,1
+title.game,Title and saves,label,Cab Chase 2165,The name of the game,1
+title.back,Title and saves,button,Back,,1
+title.which_new,Title and saves,text,Where should the new game go?,,1
+title.which_load,Title and saves,text,Which game?,,1
+title.slot_free,Title and saves,label,"Rank {rank}, {count} jobs, {hours} hours",Until a mission is finished,1
+title.slot_new,Title and saves,label,From a newer version of the game,,1
+title.slot_bad,Title and saves,label,This game cannot be read,,1
 title.press,Title and saves,label,Press any button,,1
 title.slot,Title and saves,label,Slot {number},,1
 title.slot_empty,Title and saves,label,Empty,,1
@@ -608,6 +615,7 @@ pause.progress,Pause,button,How you're doing,,1
 pause.jobs,Pause,button,Jobs,,1
 pause.restart,Pause,button,Start the job again,,1
 pause.help,Pause,button,How to fly,,1
+pause.to_title,Pause,button,Title screen,Saves first,1
 pause.settings,Pause,button,Settings,,1
 pause.leave,Pause,button,Leave the job,,1
 pause.leave_ask,Pause,text,"Leave this job? You won't be paid, and you can take it again later.",,1

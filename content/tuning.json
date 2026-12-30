@@ -1694,5 +1694,13 @@
    ]
   },
   "panel_out_m": 2.88
+ },
+ "title": {
+  "up_m": 9,
+  "down_deg": 3,
+  "view_deg": 75,
+  "pan_deg": 9,
+  "pan_s": 70,
+  "fade_s": 1.2
  }
 }

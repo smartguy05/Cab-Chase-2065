@@ -151,7 +151,7 @@ Every local player has an `ACabPlayerController`, in `Source/CabInput/Public/Cab
 
 | Thing | Where |
 |---|---|
-| The players' choices | `Saved/Settings/controls.json`. Delete it to start again |
+| The players' choices | `controls.json`, beside the folder of the saves. Delete it to start again. Films and tests use `Saved/Settings/controls.json` |
 | Whether the controls could be read | The log lines that begin with `LogCabInput` |
 | Which directions an action has | `PartsOf` in `CabControls.cpp`. A new action with directions needs a line there |
 

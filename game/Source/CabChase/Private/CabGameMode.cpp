@@ -13,6 +13,9 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 namespace
 {
@@ -106,6 +109,16 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 		if (!UCabJobs::Of(Cab))
 		{
 			UCabJobs* Jobs = NewObject<UCabJobs>(Cab, TEXT("Jobs"));
+			// Films, tests and anything unattended begin at once, unless they ask for the title
+			FString Script;
+			Jobs->bAtTitle = Index == 0 && (FParse::Param(FCommandLine::Get(), TEXT("CabTitle"))
+				|| !(GIsAutomationTesting || IsRunningCommandlet() || FApp::IsUnattended() || GIsEditor || FParse::Value(FCommandLine::Get(), TEXT("-CabScript="), Script)));
+			Jobs->OnBegin.AddWeakLambda(this, [Index](ACabPawn* Mine)
+			{
+				const FCabGreyDistrict* Here = FCabGreyDistrict::Current();
+				Mine->PutAt(Here->StartFor(Index), Here->StartHeading);
+				PutInLane(*Mine, Index);
+			});
 			Jobs->RegisterComponent();
 			Jobs->OnTow.AddWeakLambda(this, [Index](ACabPawn* Towed)
 			{

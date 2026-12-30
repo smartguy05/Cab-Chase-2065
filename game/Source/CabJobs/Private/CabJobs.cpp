@@ -11,6 +11,7 @@
 #include "CabPawn.h"
 #include "CabUnits.h"
 #include "CabWanted.h"
+#include "Kismet/GameplayStatics.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Framework/Application/SlateApplication.h"
@@ -70,9 +71,7 @@ void UCabJobs::BeginPlay()
 		return;
 	}
 	bReady = true;
-	Load();
-	// Or they wonder why a new flight begins with a hurt cab
-	if (const FCabDamageModel* Hurt = Cab()->Damage(); Hurt && FMath::RoundToInt(Hurt->Health()) < 100) { News.Add(Word(TEXT("flight.still_hurt"))); }
+	Arrive();
 	Pinned = MakeUnique<FCabJobBoard>(Numbers, Finder, FMath::Rand());
 	CallInS = Numbers.TrialFirstS;
 	RefreshInS = Numbers.RefreshS;
@@ -138,12 +137,21 @@ FCabProgress& UCabJobs::Owns() const
 	return *Alone;
 }
 
+void UCabJobs::Arrive()
+{
+	Load();
+	News.Reset();
+	// Or they wonder why a new flight begins with a hurt cab
+	if (const FCabDamageModel* Hurt = Cab()->Damage(); Hurt && FMath::RoundToInt(Hurt->Health()) < 100) { News.Add(Word(TEXT("flight.still_hurt"))); }
+}
+
 void UCabJobs::Load()
 {
 	const FCabOwned* Mine = Owns().Mine();
 	FString Problem;
 	if (!Mine || !Cab()->UseCab(Mine->Build, Problem)) { UE_LOG(LogCabJobs, Error, TEXT("The saved cab cannot fly: %s"), *Problem); return; }
 	FCabDamageModel* Hurt = Cab()->Damage();
+	if (Hurt) { Hurt->RepairTo(100); } // It may have been another save's cab
 	// Never so hurt that it would explode at once
 	if (!Hurt || Mine->Health() < 1) { return; }
 	for (int32 i = 0; i < FMath::Min(CabDamage::Areas, Mine->Damage.Num()); ++i) { Hurt->Take(Mine->Damage[i], (ECabArea)i); }
@@ -165,7 +173,7 @@ void UCabJobs::Keep()
 
 void UCabJobs::EndPlay(const EEndPlayReason::Type Reason)
 {
-	if (bReady) { Keep(); }
+	if (bReady && !bAtTitle) { Keep(); }
 	HideScreen();
 	if (ACabPawn* Mine = Cab())
 	{
@@ -676,9 +684,14 @@ void UCabJobs::ShowFailed(FName Why, const FString& Cost)
 void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self)
 {
 	Super::TickComponent(DeltaSeconds, Kind, Self);
-	Owns().PlayedS += DeltaSeconds;
 	const UCabCity* City = UCabCity::Of(this);
+	if (!bAtTitle) { Owns().PlayedS += DeltaSeconds; }
 	if (!bReady || !Cab() || !Cab()->Flight() || !City || !City->IsOpen()) { return; }
+	if (bAtTitle)
+	{
+		StayAtTitle(DeltaSeconds);
+		return;
+	}
 	ShowScreen();
 	RemarkInS -= DeltaSeconds;
 	NoticeS -= DeltaSeconds;
@@ -692,6 +705,11 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 		}
 	}
 	if (Player() && !Player()->OnProgress.IsBoundToObject(this)) { Player()->OnProgress.BindUObject(this, &UCabJobs::OpenProgress); }
+	if (Player() && !Player()->OnTitle.IsBoundToObject(this))
+	{
+		// The city opens again from the beginning. EndPlay saves
+		Player()->OnTitle.BindWeakLambda(this, [this] { UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this))); });
+	}
 	if (Player() && !Player()->OnMap.IsBoundToObject(this)) { Player()->OnMap.BindUObject(this, &UCabJobs::OpenMap); }
 	WatchDeeds(DeltaSeconds);
 	Explore(DeltaSeconds);

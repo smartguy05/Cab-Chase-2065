@@ -66,6 +66,7 @@ public:
 	void PauseChosen();
 	// Shows what this player has done, in place of the pause screen. Whoever knows it says so here, and opens pause again afterwards.
 	FSimpleDelegate OnProgress;
+	FSimpleDelegate OnTitle; // Saves, and goes back to the title screen
 	FSimpleDelegate OnMap; // The same for the city map
 	// The player's own buttons for an action, on both devices.
 	TSet<FKey> KeysOf(FName Action) const;
@@ -90,8 +91,8 @@ public:
 	static TAttribute<EVisibility> HudSeen(const ULocalPlayer* Local);
 
 	// The same for a screen that somebody else draws. It takes every key while it is open. LetGo is called when keys may have come up
-	// without a word, as with a gamepad that was unplugged. False if another screen is open.
-	bool OpenOwn(const TSharedRef<SWidget>& Screen, const FSimpleDelegate& LetGo);
+	// without a word, as with a gamepad that was unplugged. Without bStops the game goes on behind it. False if another screen is open.
+	bool OpenOwn(const TSharedRef<SWidget>& Screen, const FSimpleDelegate& LetGo, bool bStops = true);
 	void CloseOwn();
 
 	void OpenRemapScreen();

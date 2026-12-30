@@ -4,6 +4,7 @@
 
 #include "CabDeeds.h"
 #include "CabSaves.h"
+#include "Engine/GameInstance.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -186,6 +187,40 @@ bool FCabDeedsTest::RunTest(const FString&)
 	for (const FCabItem* One : Content->All(TEXT("map/districts/districts"))) { TestFalse("Not all", Has(TEXT("local"))); Now.District = One->Id; Run(0.1); }
 	TestTrue("All 13", Has(TEXT("local")) && Me.Districts.Num() == 13);
 	for (const FString& One : Earned) { TestNotNull(*One, Content->Find(TEXT("achievements"), One)); }
+	return true;
+}
+
+// screens.md, Starting a new game: three slots that know nothing of each other.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSlotsTest, "CabChase.CabProgress.ThreeSlotsStayApart", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FCabSlotsTest::RunTest(const FString&)
+{
+	const FString Folder = FPaths::ProjectSavedDir() / TEXT("SlotTest");
+	IFileManager& Files = IFileManager::Get();
+	Files.DeleteDirectory(*Folder, false, true);
+	UCabSaves* Saves = NewObject<UCabSaves>(NewObject<UGameInstance>(GetTransientPackage()));
+	Saves->UseFolder(Folder);
+	TestEqual("Nothing to go on with", Saves->Newest(), 0);
+	Saves->Use(1, true);
+	Saves->Player(0).Marks = 111;
+	Saves->Player(0).JobsDone = 4;
+	Saves->Save();
+	Saves->Use(3, true);
+	TestEqual("A new game has no marks", Saves->Player(0).Marks, 0);
+	Saves->Player(0).Marks = 333;
+	Saves->Save();
+	Files.SetTimeStamp(*(Folder / TEXT("slot1.json")), FDateTime::UtcNow() - FTimespan::FromHours(2));
+	Files.SetTimeStamp(*(Folder / TEXT("slot1.json.previous")), FDateTime::UtcNow() - FTimespan::FromHours(3));
+	TestEqual("The last one played", Saves->Newest(), 3);
+	TestTrue("The second is free", Saves->Look(2).State == FCabSaveFile::EFound::Nothing);
+	TestEqual("What the first one says", Saves->Look(1).JobsDone, 4);
+	Saves->Use(1, false);
+	TestEqual("The first is as it was", Saves->Player(0).Marks, 111);
+	Saves->Use(1, true);
+	TestEqual("Started again", Saves->Look(1).JobsDone, 0);
+	TestTrue("What was there is kept aside", Files.FileExists(*(Folder / TEXT("slot1.json.replaced"))));
+	FFileHelper::SaveStringToFile(TEXT("nonsense"), *(Folder / TEXT("slot1.json")));
+	TestFalse("and does not come back if the new one is damaged", Saves->Look(1).IsGood());
+	Files.DeleteDirectory(*Folder, false, true);
 	return true;
 }
 

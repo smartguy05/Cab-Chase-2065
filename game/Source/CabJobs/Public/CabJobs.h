@@ -9,6 +9,8 @@
 #include "CabJobs.generated.h"
 
 class ACabPawn;
+class ACameraActor;
+class SCabTitleScreen;
 class ACabPlayerController;
 class SWidget;
 class UCabJobs;
@@ -76,6 +78,10 @@ public:
 	double TimeLeftS() const;                    // Below 0 if nothing is timed
 	bool IsNearPlace() const;
 
+	// Set before it begins: the title screen comes first, and nothing else happens until a game is chosen there.
+	bool bAtTitle = false;
+	TMulticastDelegate<void(ACabPawn*)> OnBegin; // Puts the cab where a game starts
+
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self) override;
@@ -134,6 +140,18 @@ private:
 	double RepairEach() const;
 	FCabProgress& Owns() const;
 	void Load();
+	void Arrive(); // Load, and what they are told about it
+	void StayAtTitle(double Seconds);
+	void OpenTitle();
+	void TitleMain();
+	void TitleSlots(bool bNew);
+	void Begin(int32 Slot, bool bNew);
+	TWeakPtr<SCabTitleScreen> Title;
+	UPROPERTY()
+	TObjectPtr<ACameraActor> TitleView;
+	FVector TitlePlace = FVector::ZeroVector;
+	double TitleHeading = 0;
+	double TitleS = 0;
 	void Rebuild(); // The cab as it is now, after a change in the garage
 	// What the player looks at in the garage
 	struct FShop

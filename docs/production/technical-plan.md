@@ -304,13 +304,13 @@ Everything else that is wrong switches off the whole pack, not a part of it. The
 
 Three slots, plus an automatic save after every job, purchase and checkpoint.
 
-A save holds: format version, Dell's look and voice, story progress, marks, experience, reputation, cabs with upgrades, paint and damage, accessories, open layers, discovered routes and hiding places, hidden things found, bulletins heard, achievements, statistics, clock and weather, and the current checkpoint. Settings and controls are stored separately for each computer. The players' buttons are in `Saved/Settings/controls.json`.
+A save holds: format version, Dell's look and voice, story progress, marks, experience, reputation, cabs with upgrades, paint and damage, accessories, open layers, discovered routes and hiding places, hidden things found, bulletins heard, achievements, statistics, clock and weather, and the current checkpoint. Settings and controls are stored separately for each computer. The players' buttons are in `controls.json`, beside the folder of the saves.
 
 Each save keeps the previous copy in case one is damaged. Older formats are upgraded when loaded.
 
-**Built so far,** in `Source/CabProgress`: slot 1 only, with marks, jobs done, time played, the cabs with their upgrades, fitted parts, paint and damage, and the accessories. Also experience, reputation, achievements, what counts towards them, the places found and the stops of the GPS. It is read when the game starts, and written after every job, fine and bill, and on leaving.
+**Built so far,** in `Source/CabProgress`: three slots, each with marks, jobs done, time played, the cabs with their upgrades, fitted parts, paint and damage, and the accessories. Also experience, reputation, achievements, what counts towards them, the places found and the stops of the GPS. A slot is chosen on the [title screen](../gameplay/screens.md#title), and written after every job, fine and bill, and on leaving.
 
-- **Where:** `CabChase2165/Saves/slot1.json` in the computer's folder for settings (`~/.config/Epic` on Linux). It is outside the game's folder, because packaging a new version empties that.
+- **Where:** `CabChase2165/Saves/slot1.json` to `slot3.json` in the computer's folder for settings (`~/.config/Epic` on Linux). It is outside the game's folder, because packaging a new version empties that.
 - **A damaged file** is put aside, never deleted, and the copy before it is used. A save from a newer version is left alone, and nothing is saved over it.
 - **What the game does not know** stays in the file, such as the cab of a pack that was removed.
 - **Only the first player** is saved. A second player starts afresh each time.

@@ -240,6 +240,7 @@ void ACabPlayerController::OpenPauseScreen()
 	PauseDrawn = SNew(SCabPauseScreen, Pausing.ToSharedRef()).Title(Controls.Word(TEXT("pause.title")))
 		.Words({ [Word = Controls.Word(TEXT("pause.resume"))] { return Word; }, [Word = Controls.Word(TEXT("pause.map"))] { return Word; }, [Word = Controls.Word(TEXT("pause.progress"))] { return Word; },
 			[Word = Controls.Word(TEXT("set.remap"))] { return Word; },
+			[Word = Controls.Word(TEXT("pause.to_title"))] { return Word; },
 			[Word = Controls.Word(TEXT("title.quit"))] { return Word; } })
 		.OnChosen(FSimpleDelegate::CreateUObject(this, &ACabPlayerController::PauseChosen));
 	ShowScreen(PauseDrawn.ToSharedRef());
@@ -262,6 +263,12 @@ void ACabPlayerController::PauseChosen()
 	if (*Chosen == ECabPauseRow::Quit)
 	{
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
+		return;
+	}
+	if (*Chosen == ECabPauseRow::Title && OnTitle.IsBound())
+	{
+		ClosePauseScreen();
+		OnTitle.Execute();
 		return;
 	}
 	if (*Chosen == ECabPauseRow::Map && OnMap.IsBound())
@@ -375,7 +382,7 @@ void ACabPlayerController::CloseShop()
 	SetPause(false);
 }
 
-bool ACabPlayerController::OpenOwn(const TSharedRef<SWidget>& Screen, const FSimpleDelegate& LetGo)
+bool ACabPlayerController::OpenOwn(const TSharedRef<SWidget>& Screen, const FSimpleDelegate& LetGo, bool bStops)
 {
 	if (IsInScreen() || !Input || !GetLocalPlayer() || !GetLocalPlayer()->ViewportClient || !FSlateApplication::IsInitialized()) { return false; }
 	OwnDrawn = Screen;
@@ -383,7 +390,7 @@ bool ACabPlayerController::OpenOwn(const TSharedRef<SWidget>& Screen, const FSim
 	Input->ReleaseAll(true);
 	FlushPressedKeys();
 	Before.Reset();
-	SetPause(true, FCanUnpause::CreateWeakLambda(this, [this] { return !IsInScreen(); }));
+	if (bStops) { SetPause(true, FCanUnpause::CreateWeakLambda(this, [this] { return !IsInScreen(); })); }
 	ShowScreen(Screen);
 	return true;
 }

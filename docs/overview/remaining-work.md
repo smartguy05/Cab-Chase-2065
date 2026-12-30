@@ -73,8 +73,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Traffic has homes, work and pleasure, is heaviest in the Middles, sends its trucks and buses through the Shade, and goes on as streams of lights in the distance.
 - [x] Headlights, switched with Y on a gamepad or L. Flying without them is no offence yet: that waits for night and weather.
 - [ ] Adverts along the lifts, billboards that move, easter eggs that follow the story, delivery drones.
-- [ ] **Codex, the rest of step 2.8:** the other twelve accessories, three save slots with a title screen, and the button choices beside the saves.
-- [ ] **Codex:** changed buttons and mouse speed are still kept in the game's folder, so packaging a new version loses them. Move them beside the saves.
+- [x] The [title screen](../gameplay/screens.md#title) with three save slots. The button choices are kept beside the saves.
+- [ ] **Codex, the rest of step 2.8:** the other twelve accessories.
+- [ ] The rest of the title screen: two players, settings, Dell's look and voice, how hard, and a warning about flashing lights once there are settings to soften them.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
 - [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.
 - [ ] **Codex:** measure loading again with the first real buildings, which come from the disk, and with two players. The five real models of Noodle Heights are still loaded all the time.

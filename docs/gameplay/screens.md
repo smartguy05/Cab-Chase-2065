@@ -45,7 +45,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 
 | Screen | What it does |
 |---|---|
-| **Title** | Continue, new game, load, two players, settings, quit |
+| **Title** | Continue, new game, load, two players, settings, quit. See [below](#title) |
 | **Job offer** | World paused. Fare, quirk, bonus once you know it, pickup, drop-off, route on a small map, pay, expected police interest. Accept, decline, save for later |
 | **Job board** | Six offers, the story mission, sort by pay, faction or layer. Shows the favour you hold, a switch to use it, and which jobs it would not help. Small text under mission 18's card says that it is the last one, and how many records you have found |
 | **City map** | One layer at a time, with a side view of the whole city. Garages, jobs, stops, landmarks, and what you have found. Sets the GPS. See [below](#city-map) |
@@ -55,7 +55,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Case file** | Line 9 Records, to read or hear |
 | **Bulletins** | Important radio news to replay |
 | **Progress** | Rank, achievements, hidden sets, reputation |
-| **Pause** | Resume, map, restart, settings, leave. For now: carry on, change buttons (Remap controls) and quit. The whole game stops, for every player in it, until everybody who paused is done |
+| **Pause** | Resume, map, restart, settings, leave. For now: carry on, map, progress, change buttons (Remap controls), title screen and quit. The whole game stops, for every player in it, until everybody who paused is done |
 | **Settings** | Controls, picture, sound, language and subtitles, comfort, GPS, difficulty |
 | **Remap controls** | List of actions, press to change, warning on clashes, reset, separate layouts for each device |
 | **Stills** | Story pictures with subtitles. Pause, skip |
@@ -93,6 +93,18 @@ First draft, not tested. The rules for buttons are in [changing the buttons](gam
 - Reset asks first, and only changes the device being shown.
 - Every change is saved and works at once. In split screen each player opens their own, in their own half.
 - **It opens from the pause screen,** and goes back there.
+
+## Title
+
+Built on 30 December 2026. Not tested by the developer yet.
+
+- **The living city is behind it,** with its traffic, seen from just above the street where the game begins. The view turns slowly.
+- **Continue** comes first and says which game it is. It is the one that was played last.
+- **Three slots,** each with rank, jobs and hours. Starting a new game over an old one asks first. The old one is put aside as a file and never deleted, but only the last one for each slot is kept.
+- **A game that cannot be read** says so, and can only be started over. One from a newer version of the game cannot be chosen or replaced.
+- **From the pause screen** you can go back to the title. That saves first.
+- Films, tests and anything unattended skip it. `-CabTitle` shows it there too.
+- **Not built yet:** two players, settings apart from the buttons, credits, the choice of Dell's look and voice, how hard the game is, and the warning about flashing lights. That warning promises settings that do not exist yet.
 
 ## Starting a new game
 

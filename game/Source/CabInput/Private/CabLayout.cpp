@@ -4,6 +4,10 @@
 #include "Algo/AnyOf.h"
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformProcess.h"
+#include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -301,5 +305,14 @@ bool FCabControlSettings::Load(const FString& Path, FString& OutMessage)
 
 FString FCabControlSettings::DefaultPath()
 {
-	return FPaths::ProjectSavedDir() / TEXT("Settings/controls.json");
+	const FString Old = FPaths::ProjectSavedDir() / TEXT("Settings/controls.json");
+	FString Saves, Script;
+	// Beside the saves of the same flight. Tests and films never touch what somebody chose
+	if (FParse::Value(FCommandLine::Get(), TEXT("-CabSaves="), Saves)) { return FPaths::ConvertRelativePathToFull(Saves) / TEXT("controls.json"); }
+	if (GIsAutomationTesting || IsRunningCommandlet() || FApp::IsUnattended() || FParse::Value(FCommandLine::Get(), TEXT("-CabScript="), Script)) { return Old; }
+	// Outside the game's folder, which a new version empties. What was chosen before it moved comes along
+	const FString Path = FString(FPlatformProcess::UserSettingsDir()) / TEXT("CabChase2165/controls.json");
+	IFileManager& Files = IFileManager::Get();
+	if (!Files.FileExists(*Path) && !Files.FileExists(*BesideIt(Path)) && Files.FileExists(*Old)) { Files.Copy(*Path, *Old); }
+	return Path;
 }
