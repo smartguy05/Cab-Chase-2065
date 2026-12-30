@@ -10,6 +10,7 @@ struct FCabListPage
 	FString Text;
 	TArray<TPair<FString, FString>> Facts;
 	TArray<FString> Rows; // At least one
+	int32 Focus = 0;      // The row to begin on
 };
 
 // The rules of such a screen, without drawing anything. Always the same keys, like the pause screen.
@@ -17,7 +18,7 @@ class CABINPUT_API FCabListMenu
 {
 public:
 	static constexpr int32 Back = -1;
-	explicit FCabListMenu(int32 InRows) : Rows(FMath::Max(1, InRows)) {}
+	explicit FCabListMenu(int32 InRows, int32 Focus = 0) : Rows(FMath::Max(1, InRows)), Focused(FMath::Clamp(Focus, 0, Rows - 1)) {}
 
 	int32 Focus() const { return Focused; }
 	void Down(FKey Key, bool bRepeat = false);
@@ -29,7 +30,7 @@ public:
 
 private:
 	int32 Rows;
-	int32 Focused = 0;
+	int32 Focused;
 	TSet<FKey> Held;
 	TOptional<int32> Chosen;
 };

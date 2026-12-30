@@ -201,8 +201,8 @@ FCabSuspect UCabWanted::Suspect() const
 	Out.Place = State.Place;
 	Out.Velocity = State.Velocity();
 	Out.SizeM = Pawn->Flight()->Numbers().SizeM;
-	const FCabCab* Kind = FCabContent::Current()->Cab(Pawn->Flight()->Numbers().Cab);
-	Out.LowProfile = (Kind ? Kind->LowProfile : 5) + (Pawn->Damage() ? Pawn->Damage()->Stage().LowProfile : 0);
+	Out.LowProfile = Pawn->Built().Cab.LowProfile + (Pawn->Damage() ? Pawn->Damage()->Stage().LowProfile : 0);
+	Out.DroneIdTimes = Pawn->Built().Changed(TEXT("gate_drone_id"), 1);
 	Out.bDark = Pawn->IsDark() && Zapper.LitS <= 0; // The flash can be seen from far away
 	Out.DarkS = DarkS;
 	Out.bHidden = bHidden;
@@ -253,14 +253,31 @@ bool FCabZapperNumbers::Read(const FCabContent& Content, FCabZapperNumbers& Out,
 	return true;
 }
 
-// cabs-and-garage.md, Accessories: the bug zapper. Every cab has one until the garage can fit them, in step 2.8.
+// cabs-and-garage.md, Accessories: which of the two buttons sets it off, 1 or 2. 0 if it is not fitted.
+int32 UCabWanted::ZapperButton() const
+{
+	const ACabPawn* Pawn = Cab();
+	int32 Button = 0;
+	for (const FString& Id : Pawn ? Pawn->Build().Fitted : TArray<FString>())
+	{
+		const FCabItem* Item = FCabContent::Current()->Find(TEXT("accessories"), Id);
+		if (!Item || Item->Text(TEXT("type")) != TEXT("active")) { continue; }
+		++Button;
+		if (Id == TEXT("bug_zapper")) { return Button; }
+	}
+	return 0;
+}
+
 void UCabWanted::UseZapper(double Seconds)
 {
 	Zapper.WaitS = FMath::Max(0.0, Zapper.WaitS - Seconds);
 	Zapper.LitS = FMath::Max(0.0, Zapper.LitS - Seconds);
 	const ACabPawn* Pawn = Cab();
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(Pawn->GetController());
-	if (!Zaps.IsSet() || !Player || Zapper.WaitS > 0 || !Player->CabEvents().ContainsByPredicate([](const FCabInputEvent& Event) { return Event.bStarted && Event.Action == "accessory_1"; })) { return; }
+	const int32 Button = ZapperButton();
+	if (!Zaps.IsSet() || !Button || !Player || Zapper.WaitS > 0) { return; }
+	const FName Action = Button == 1 ? FName("accessory_1") : FName("accessory_2");
+	if (!Player->CabEvents().ContainsByPredicate([Action](const FCabInputEvent& Event) { return Event.bStarted && Event.Action == Action; })) { return; }
 	Zapper.WaitS = Zaps.RechargeS;
 	Zapper.LitS = Zaps.LitS;
 	bEverZapped = true;
@@ -272,7 +289,7 @@ bool UCabWanted::IsDroneNear() const
 {
 	const FCabPoliceModel* Model = Law() ? Law()->Model() : nullptr;
 	const ACabPawn* Pawn = Cab();
-	return Model && Zaps.IsSet() && Pawn && Pawn->Flight() && Model->Units().ContainsByPredicate([&](const FCabPoliceUnit& One)
+	return Model && Zaps.IsSet() && ZapperButton() && Pawn && Pawn->Flight() && Model->Units().ContainsByPredicate([&](const FCabPoliceUnit& One)
 	{
 		return One.Kind == ECabUnit::Drip && One.Duty != ECabDuty::Disabled && One.StunS <= 0 && FVector::Dist(One.Place, Pawn->Flight()->State.Place) < Zaps.ReachM;
 	});
@@ -357,7 +374,7 @@ bool UCabWanted::Watch(double Seconds)
 		if (Wait <= 0)
 		{
 			Wait = Senses.CameraAgainS;
-			Hunted->AddId(Senses.CameraId);
+			Hunted->AddId(Cab()->Built().Changed(TEXT("camera_id"), Senses.CameraId));
 		}
 	}
 	const UCabCity* City = UCabCity::Of(this);
@@ -383,7 +400,7 @@ bool UCabWanted::Watch(double Seconds)
 		{
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
 			Police->GateScanned(i);
-			Hunted->AddId(Senses.GateId);
+			Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId));
 		}
 		else { UE_LOG(LogCabWanted, Log, TEXT("Something was between the cab and the gate")); }
 	}

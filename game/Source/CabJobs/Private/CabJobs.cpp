@@ -15,7 +15,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Framework/Application/SlateApplication.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogCabJobs, Log, All);
+DEFINE_LOG_CATEGORY(LogCabJobs);
 
 namespace
 {
@@ -251,7 +251,7 @@ double UCabJobs::TimeLeftS() const { return Now && Now->IsAboard() && Now->Job()
 // How to do what is asked for now, in this player's own buttons.
 FString UCabJobs::Prompt() const
 {
-	const TCHAR* Id = Offer() ? TEXT("job_offer") : !bEverPickedUp && Now && Now->Step() && Now->Step()->Type == "pickup" && IsNearPlace() ? TEXT("hover")
+	const TCHAR* Id = !GarageNear().IsEmpty() ? TEXT("garage") : Offer() ? TEXT("job_offer") : !bEverPickedUp && Now && Now->Step() && Now->Step()->Type == "pickup" && IsNearPlace() ? TEXT("hover")
 		: Now && Now->Step() && Now->Step()->Type == "visit_all" && Now->Job().Stops.Num() - Now->StopsDone() > 1 ? TEXT("next_stop") : nullptr;
 	const ACabPlayerController* Me = Player();
 	const FCabItem* Found = Id ? FCabContent::Current()->Find(TEXT("prompts/prompts"), Id) : nullptr;
@@ -341,6 +341,7 @@ void UCabJobs::Work(double Seconds)
 		Step.bOrderly = Police->IsOrderly();
 	}
 	Step.CrashLost = CrashLost;
+	Step.ShakeTimes = Cab()->Built().Changed(TEXT("passenger_shake"), 1);
 	Step.bHardDrop = State.bDropping && !bWasDropping;
 	Step.NearMisses = Cab()->NearMisses() - NearMissesBefore;
 	CrashLost = 0;
@@ -542,10 +543,16 @@ void UCabJobs::OpenBoard()
 	{
 		Page.Rows.Add(Word(TEXT("job.row"), { { TEXT("title"), One.Title }, { TEXT("pay"), MarksOf(One.Pay) }, { TEXT("km"), FString::Printf(TEXT("%.1f"), One.Km) } }));
 	}
+	Page.Rows.Add(Word(TEXT("garage.go")));
 	Page.Rows.Add(Word(TEXT("pause.resume")));
 	Me->OpenList(Page, [this, Listed](int32 Row)
 	{
 		if (Listed.IsValidIndex(Row)) { ShowJob(Listed[Row], Row); }
+		else if (Row == Listed.Num())
+		{
+			if (Navigator()) { Navigator()->GoTo(TEXT("last_call")); }
+			Close();
+		}
 		else { Close(); }
 	});
 }
@@ -669,7 +676,8 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 			if (!Event.bStarted) { continue; }
 			if (Event.Action == "assist")
 			{
-				if (Waiting) { OpenOffer(); }
+				if (!GarageNear().IsEmpty()) { OpenGarage(); }
+				else if (Waiting) { OpenOffer(); }
 				else if (Now && Now->Step() && Now->Step()->Type == "visit_all") { Now->NextStop(); }
 			}
 			else if (Event.Action == "city_map") { OpenBoard(); }

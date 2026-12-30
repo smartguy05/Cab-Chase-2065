@@ -6,6 +6,14 @@ There are three separate layers of customisation:
 2. **Accessories** are optional gadgets in limited slots, swapped freely between jobs.
 3. **Looks** are paint and decoration.
 
+## In the garage
+
+- **Getting in:** hover within 15 m of the middle of a garage, under 10 km/h, with no job and no chase, then press the button for reading a job. The game stops while you look.
+- **Finding it:** "Guide me to the garage" under the jobs sets the GPS to Last Call.
+- **Before you buy,** the screen shows each stat as it is and as it would be. What you buy goes on at once if there is a slot for it.
+- **For sale so far:** all upgrades, the extra slot, and the seven accessories that already do something: Kickstart coil, Long-burn tank, Quick-charge cell, Grip fins, Shock cradle, Scanner lead and Bug zapper. The others are left out until they work.
+- **Other cabs** are listed, with what they need. None can be bought until reputation, rank and the story count. Until then, **Cab** on the pause screen lends you any of them, without upgrades, and lent cabs are not saved.
+
 ## Cabs
 
 Stats run from 1 to 10. **Low profile** is how little attention the cab attracts. Higher means scans and witnesses work at shorter range.

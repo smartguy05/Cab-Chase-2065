@@ -212,6 +212,12 @@
    "when": "first_offer"
   },
   {
+   "id": "garage",
+   "text": "{assist} to see what Ozzie can do for your cab.",
+   "done": "Opens the garage",
+   "when": "first_garage"
+  },
+  {
    "id": "job_board",
    "text": "{city_map} to see the map and all your jobs. The next story mission waits there too.",
    "done": "Opens the job board",

@@ -60,7 +60,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, still missing from jobs:** passengers that can be seen, their mirror and voices, asking them for help, heavy and trackable cargo, faction jobs, favours, experience, sorting the board, and the map beside the board.
 - [x] **Step 2.7 is built:** the grey city loads in parts around each player. Falling from the Glassline to the Shade has no pauses, [as measured](../production/technical-plan.md#city-loading).
 - [x] **Step 2.8, first part:** marks, cabs, upgrades, accessories and damage are saved, and come back after quitting. The rules for buying are built and tested.
-- [ ] **Codex, the rest of step 2.8:** the garage screen, accessories that do something, paint, reputation, rank, achievements, and three save slots with a title screen.
+- [x] **Step 2.8, second part:** [the garage](../gameplay/cabs-and-garage.md#in-the-garage) mends the cab and sells upgrades, a slot and seven accessories, which all work.
+- [ ] **You:** should a new game start with a bug zapper? By the docs it costs 1,500 marks, so it is no longer on every cab.
+- [ ] **Codex, the rest of step 2.8:** paint, reputation, rank and achievements, buying the other cabs, the other twelve accessories, turning the cab around in the garage, and three save slots with a title screen.
 - [ ] **Codex:** changed buttons and mouse speed are still kept in the game's folder, so packaging a new version loses them. Move them beside the saves.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
 - [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.

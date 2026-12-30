@@ -89,6 +89,7 @@ public:
 	// The same with its upgrades and accessories.
 	bool UseCab(const FCabBuild& Build, FString& OutProblem);
 	const FCabBuilt& Built() const { return BuiltNow; }
+	const FCabBuild& Build() const { return BuildNow; }
 
 	const FCabFlightModel* Flight() const { return Model.Get(); }
 	FCabFlightModel* Flight() { return Model.Get(); }
@@ -161,6 +162,7 @@ private:
 	TUniquePtr<FCabFlightModel> Model;
 	TUniquePtr<FCabDamageModel> Hurt;
 	FString CabNow;
+	FCabBuild BuildNow;
 	FCabBuilt BuiltNow;
 	bool bHasModel = false;
 	bool bBraking = false;

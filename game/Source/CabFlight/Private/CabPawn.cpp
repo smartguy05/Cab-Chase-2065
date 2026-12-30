@@ -188,7 +188,8 @@ void ACabPawn::BeginPlay()
 	bCanPoint = FCabPointNumbers::Read(*FCabContent::Current(), PointNumbers, Problem);
 	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly by pointing: %s"), *Problem); }
 	Horn.Fit(RootComponent);
-	if (!UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
+	// Its parts begin before it does, and one of them may already have put the player's own cab here
+	if (CabNow.IsEmpty() && !UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
 }
 
 bool ACabPawn::UseCab(const FString& CabId, FString& OutProblem) { return UseCab(FCabBuild::Stock(CabId), OutProblem); }
@@ -211,10 +212,13 @@ bool ACabPawn::UseCab(const FCabBuild& Build, FString& OutProblem)
 		Model->State.Nose = Model->State.Travel = -GetActorRotation().Yaw;
 	}
 	CabNow = Build.Cab;
+	BuildNow = FCabBuild(Build);
 	BuiltNow = MoveTemp(Made);
 	Dress();
 	Size();
-	UE_LOG(LogCabFlight, Display, TEXT("Flying the %s%s"), *CabNow, bHasModel ? TEXT("") : TEXT(", without its model"));
+	const FCabCab& Is = BuiltNow.Cab;
+	UE_LOG(LogCabFlight, Display, TEXT("Flying the %s%s, stats %d %d %d %d %d%s%s"), *CabNow, bHasModel ? TEXT("") : TEXT(", without its model"),
+		Is.Speed, Is.Acceleration, Is.Handling, Is.Toughness, Is.LowProfile, BuildNow.Fitted.Num() ? TEXT(", with ") : TEXT(""), *FString::Join(BuildNow.Fitted, TEXT(" and ")));
 	return true;
 }
 

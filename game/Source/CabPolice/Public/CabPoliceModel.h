@@ -68,6 +68,7 @@ struct FCabSuspect
 	FVector Velocity = FVector::ZeroVector;
 	FVector SizeM = FVector(5, 2, 2);
 	int32 LowProfile = 5;
+	double DroneIdTimes = 1; // As with a scanner lead
 	bool bDark = false;
 	double DarkS = 0;        // How long already
 	bool bHidden = false;

@@ -292,7 +292,7 @@ bool ACabPlayerController::OpenList(const FCabListPage& Page, TFunction<void(int
 	const TSharedPtr<FCabListMenu> OldMenu = MoveTemp(Listing);
 	if (Old) { HideScreen(Old); }
 	CountdownS = 0;
-	Listing = MakeShared<FCabListMenu>(Page.Rows.Num());
+	Listing = MakeShared<FCabListMenu>(Page.Rows.Num(), Page.Focus);
 	OnListChosen = MoveTemp(InChosen);
 	Input->ReleaseAll(true);
 	FlushPressedKeys();

@@ -1,12 +1,12 @@
 #pragma once
 
 #include "CabJobModel.h"
+#include "CabProgress.h"
 #include "Components/ActorComponent.h"
 #include "CabJobs.generated.h"
 
 class ACabPawn;
 class ACabPlayerController;
-class FCabProgress;
 class SWidget;
 class UCabJobs;
 class UCabNavigator;
@@ -14,6 +14,7 @@ class UCabWanted;
 class ULocalPlayer;
 struct FCabListPage;
 
+DECLARE_LOG_CATEGORY_EXTERN(LogCabJobs, Log, All);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FCabJobEvent, UCabJobs*, FName What);
 
 // One player's work: the offers on the radio, the job board, the ride they are on and their marks.
@@ -46,6 +47,9 @@ public:
 
 	void OpenOffer();
 	void OpenBoard();
+	// The garage that the cab hovers in, by its place. Empty if there is none, or if it is shut to them now.
+	FString GarageNear() const;
+	void OpenGarage(const FString& Text = FString(), int32 Focus = 0);
 
 	// started, done and failed.
 	FCabJobEvent OnEvent;
@@ -106,6 +110,12 @@ private:
 	double RepairEach() const;
 	FCabProgress& Owns() const;
 	void Load();
+	void Rebuild(); // The cab as it is now, after a change in the garage
+	void OpenUpgrades(const FString& Text = FString(), int32 Focus = 0);
+	void OpenAccessories(const FString& Text = FString(), int32 Focus = 0);
+	void OpenAccessory(const FString& Id, int32 From);
+	void OpenCabs(const FString& Text = FString(), int32 Focus = 0);
+	void AskToBuy(const FString& Name, int32 Cost, const FCabBuild& Then, TFunction<CabGarage::ENo()> Buy, TFunction<void(const FString&)> Back);
 
 	void Think(double Seconds);
 	void Work(double Seconds);

@@ -391,7 +391,7 @@ Earlier docs described these only in words. All are first guesses.
 | **Decoy sign** | Police chase the fake for 15 seconds |
 | **Grapple line** | Reaches 60 m, ready again after 8 seconds. A miss costs 20% of your speed |
 | **Pulse horn** | Reaches 40 m |
-| **Bug zapper** | Reaches 80 m, through walls too. Until the garage is built, every cab has one |
+| **Bug zapper** | Reaches 80 m, through walls too. Bought and fitted in the garage, like the others |
 | **Echo map** | Outlines openings within 80 m |
 
 Accessories that cost health never take the cab below 1%.

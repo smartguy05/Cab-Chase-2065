@@ -119,7 +119,8 @@ public:
 	bool HasFound(const FString& HideId) const { return Found.Contains(HideId); }
 
 	// From 0 to 1, when it can be used again. Below 0 without one.
-	double ZapperShare() const { return Zaps.IsSet() ? 1 - Zapper.WaitS / Zaps.RechargeS : -1; }
+	int32 ZapperButton() const;
+	double ZapperShare() const { return Zaps.IsSet() && ZapperButton() ? 1 - Zapper.WaitS / Zaps.RechargeS : -1; }
 	bool HasZapped() const { return bEverZapped; }
 	// Close enough to zap.
 	bool IsDroneNear() const;

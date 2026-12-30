@@ -389,11 +389,11 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 		Clock += Seconds;
 		if (Seen.CrashLost > 0)
 		{
-			if (IsCargo()) { Feel(TEXT("crash"), FMath::Min(Numbers.CargoCrashPer * Seen.CrashLost, Numbers.CargoCrashLeast) * CargoCrash); }
-			else { Feel(TEXT("crash"), FMath::Min(Numbers.CrashPer * Seen.CrashLost, Numbers.CrashLeast)); }
+			if (IsCargo()) { Feel(TEXT("crash"), FMath::Min(Numbers.CargoCrashPer * Seen.CrashLost, Numbers.CargoCrashLeast) * CargoCrash * Seen.ShakeTimes); }
+			else { Feel(TEXT("crash"), FMath::Min(Numbers.CrashPer * Seen.CrashLost, Numbers.CrashLeast) * Seen.ShakeTimes); }
 			Events.Add(Now + TEXT(",crash"));
 		}
-		if (Seen.bHardDrop) { Feel(TEXT("hard_drop"), IsCargo() ? Numbers.CargoHardDrop * CargoDrop : Numbers.HardDrop); }
+		if (Seen.bHardDrop) { Feel(TEXT("hard_drop"), (IsCargo() ? Numbers.CargoHardDrop * CargoDrop : Numbers.HardDrop) * Seen.ShakeTimes); }
 		if (!IsCargo())
 		{
 			if (Seen.bPursuit) { Feel(TEXT("chased"), Numbers.ChasedPerS * Seconds); }

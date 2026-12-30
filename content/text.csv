@@ -470,6 +470,18 @@ paint.horn,Garage,label,Horn,,1
 paint.ornament,Garage,label,Dashboard,,1
 paint.seats,Garage,label,Seat covers,,1
 paint.slogan,Garage,label,Door slogan,,1
+garage.row,Garage,label,"{name}: {state}",One thing for sale. A row to choose from,1
+garage.change,Garage,label,"{old}, then {new}",A stat before and after a change,1
+garage.cab,Garage,label,Cab,,1
+garage.health,Garage,label,Health,,1
+garage.driving,Garage,label,You drive this one,,1
+garage.most,Garage,label,As good as it gets,,1
+garage.locked,Garage,label,Not for sale,,1
+garage.go,Jobs,button,Guide me to the garage,Under the jobs. Sets the GPS,1
+faction.velvet_table,Garage,label,the Velvet Table,Inside garage.need_reputation,1
+faction.brass_choir,Garage,label,the Brass Choir,Inside garage.need_reputation,1
+faction.understory,Garage,label,the Understory,Inside garage.need_reputation,1
+faction.lowtide,Garage,label,the Lowtide,Inside garage.need_reputation,1
 garage.title_dock,Garage,label,"Last Call Cabs, at the dock",From mission 14 until the ending,3
 results.title,Results,label,Meter,,1
 results.base,Results,label,Fare,,1
@@ -535,7 +547,7 @@ failed.wrecked.tick.M18,When it goes wrong,tick,The cab is down. He is all right
 failed.bailed_out.tick.M18,When it goes wrong,tick,He has got out. I do not think he wanted to.,"Plain, because of the night it is",3
 pause.title,Pause,label,Paused,,1
 pause.resume,Pause,button,Carry on,,1
-pause.cab,Pause,button,Cab: {name},Changes to the next cab. Only until the garage is built,1
+pause.cab,Pause,button,Cab: {name},Changes to the next cab. Only until the garage can sell them,1
 pause.map,Pause,button,Map,,1
 pause.jobs,Pause,button,Jobs,,1
 pause.restart,Pause,button,Start the job again,,1
