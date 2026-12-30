@@ -52,6 +52,7 @@ bool FCabLaneAssistNumbers::Read(const FCabContent& Content, FCabLaneAssistNumbe
 	T.ColumnWithinM = G(TEXT("column_within_m"));
 	T.ColumnCatchMs = G(TEXT("column_catch_kmh")) / 3.6;
 	T.ColumnCatchM = G(TEXT("column_catch_m"));
+	T.ColumnMs2 = G(TEXT("column_ms2"));
 	if (!Missing.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
@@ -97,8 +98,8 @@ bool FCabLaneAssist::StepPointed(const FCabRouteNetwork& Network, const FCabFlig
 	Pointer.bLooks = false;
 	if (bRides && !Pointer.bSteersByKey)
 	{
-		// Looking around in a lift is not leaving it. Before the end it turns back to the way out, and the view with it
-		constexpr double TurnBackM = 60;
+		// Looking around in a lift is not leaving it. The cab turns to the way out by itself, and before the end the view goes back behind it
+		constexpr double TurnBackM = 100;
 		bLooks = (bLooks || !bMouseStill) && RideLeftM > TurnBackM;
 		if (bLooks) { Pointer.bLooks = true; }
 		else
@@ -106,8 +107,8 @@ bool FCabLaneAssist::StepPointed(const FCabRouteNetwork& Network, const FCabFlig
 			Off *= FMath::Exp(-Flight.StepS / FMath::Max(0.01, Numbers.MouseReturnS));
 			Pointer.Heading = FMath::UnwindDegrees(Cab.Nose + Off.X);
 			Pointer.Pitch = Off.Y;
-			Input.Steer = 0;
 		}
+		Input.Steer = 0;
 		if (!Pointer.bClimbsByKey) { Input.Climb = 0; }
 		Input.MostForwardMs = 0;
 		Step(Network, Cab, Flight, Route, Input);
@@ -127,11 +128,7 @@ bool FCabLaneAssist::StepPointed(const FCabRouteNetwork& Network, const FCabFlig
 		if (!Pointer.bSteersByKey) { Input.Steer = 0; }
 		if (!Pointer.bClimbsByKey) { Input.Climb = 0; }
 		Step(Network, Cab, Flight, Route, Input);
-		if (IsHolding())
-		{
-			Pointer.bLooks = bLooks = true;
-			return true;
-		}
+		if (IsHolding()) { return true; }
 	}
 	else if (Off.Size() > Most) { LetGo(); }
 	else if (IsHolding())
@@ -328,7 +325,11 @@ bool FCabLaneAssist::SafeSpeed(const FCabRouteNetwork& Network, const FCabFlight
 	const double Limit = Network.Lines()[Mine.Line].SpeedMs;
 	OutNowMs = OutSignMs = Limit > 0 ? Limit : Flight.BoostTopMs;
 	bOutCurve = false;
-	if (bRides) { return true; } // In a column only the limit counts
+	if (bRides) // In a column only its own speed counts
+	{
+		OutNowMs = OutSignMs = Network.Lines()[Mine.Line].ColumnMs;
+		return true;
+	}
 
 	const double Reach = FMath::Min(FurthestM, Cab.Speed * Cab.Speed / FMath::Max(1.0, Flight.BrakeMs2) + 20);
 	double Along = Mine.Trip().AlongOf(Network, Cab.Place), Flown = 0;
@@ -435,15 +436,16 @@ bool FCabLaneAssist::Ride(const FCabRouteNetwork& Network, const FCabFlightState
 	if (!bInside || Left < ThereM || Off.Size() > (bWas ? Numbers.ColumnCatchM + 6 : Numbers.ColumnWithinM)) { return false; } // Once it is carried, anywhere inside will do
 	bRides = true;
 	RideLeftM = Left;
-	const double Best = Up > 0 ? (Cab.bBoosting ? Flight.BoostClimbMs : Flight.ClimbMs) * Flight.Lift(Cab.Place.Z) : Flight.DiveMs;
-	// No faster than the lane allows, unless it boosts, and gently at the end
-	const double Ms = FMath::Min3(Best, Cab.bBoosting || On.SpeedMs <= 0 ? Best : On.SpeedMs, FMath::Min(2 + Left * 1.2, Free));
-	Input.Climb = Up * (1 - Input.Brake) * Ms / FMath::Max(1.0, Best);
+	// Faster than any cab goes up or down by itself, which is why people use it, and gently at the end
+	const double Ms = FMath::Min3(On.ColumnMs, FMath::Sqrt(4 + 2 * Numbers.ColumnMs2 * FMath::Max(0.0, Left - ThereM)), Free);
+	Input.LiftMs = Up * (1 - Input.Brake) * Ms;
+	Input.LiftMs2 = Numbers.ColumnMs2;
+	Input.Climb = 0;
 	Input.Accelerate = Input.Brake = 0;
 	Input.bLift = true;
 	Input.MostTurnMs = 0.1;
 	Input.Draw += (Off * 1.5).GetClampedToMaxSize(6);
-	if (!bLooks && FMath::Abs(Input.Steer) < 0.05)
+	if (FMath::Abs(Input.Steer) < 0.05)
 	{
 		constexpr double Gain = 3;
 		FVector Out;

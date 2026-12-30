@@ -92,6 +92,7 @@
     "column_within_m": 4,
     "column_catch_kmh": 100,
     "column_catch_m": 22,
+    "column_ms2": 15,
     "upgrade_turn": [
      1,
      1.25,
@@ -120,7 +121,8 @@
    "up_deg_per_s": 40,
    "up_deg": 30,
    "down_deg": 45,
-   "level_within_deg": 5
+   "level_within_deg": 5,
+   "look_deg_per_s": 150
   },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15,
@@ -406,7 +408,7 @@
    "long_m": 12,
    "thick_m": 1.8,
    "outside_m": 6,
-   "moves_ms": 12
+   "moves_ms": 30
   },
   "working_share": {
    "halo": 1,

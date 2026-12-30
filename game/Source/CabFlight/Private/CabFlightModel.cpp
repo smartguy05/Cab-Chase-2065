@@ -361,6 +361,13 @@ void FCabFlightModel::Height(const FCabFlightInput& In, double Dt, double Lift)
 		return;
 	}
 	if (State.bPerched) { Target = FMath::Min(Target, 0.0); }
+	if (In.LiftMs2 > 0)
+	{
+		// Gently off, but quick enough to stop behind somebody
+		const double Most = (FMath::Abs(In.LiftMs) > FMath::Abs(R) ? 1 : 3) * In.LiftMs2 * Dt;
+		R += FMath::Clamp(In.LiftMs - R, -Most, Most);
+		return;
+	}
 	R = CabFlight::Ease(R, Target, Dt, Tuned.ClimbEaseS);
 }
 

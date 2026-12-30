@@ -88,13 +88,13 @@ void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumb
 			OffS = 0;
 			bWasIn |= Fast > Numbers.InLaneMs && FMath::Abs(Along) > 0.7;
 			// Only whoever flies along a lane can speed in it or be on its wrong side. Crossing one is nothing
-			bSpeeding = Line.SpeedMs > 0 && FMath::Abs(Along) > 0.7 && Fast > Line.SpeedMs * Numbers.SpeedingFrom;
+			bSpeeding = Line.SpeedMs > 0 && FMath::Abs(Along) > 0.7 && Fast > Line.LimitMs(Spot.AlongM) * Numbers.SpeedingFrom;
 			const double Side = FVector::DotProduct(Place - Middle, CabLane::Right(Way));
 			const bool bWrong = Fast > Numbers.InLaneMs && (Line.bOneWay ? Along < -0.7 : (Along > 0.7 && Side < -1) || (Along < -0.7 && Side > 1));
 			if (Fast > Numbers.InLaneMs && FMath::Abs(Along) > 0.7 && !bWrong)
 			{
 				SinceS = 0;
-				LimitMs = Line.SpeedMs;
+				LimitMs = Line.LimitMs(Spot.AlongM);
 			}
 			AgainstS = bWrong ? AgainstS + Seconds : 0;
 			bAgainst = AgainstS > Numbers.AgainstS;

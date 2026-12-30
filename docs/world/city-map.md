@@ -60,9 +60,10 @@ Positions are metres east and north of the Drop. Heights are floors.
 **Each has a lane straight up and another straight down.** The developer asked for them on 30 December 2026 in place of the spirals: flying cars can go straight up, so they do. The old names stay, because people in the story use them.
 
 - **A lane leads 150 m level out from the junction,** goes straight up or down, and leads level back to the junction right above or below. The up and down lanes stand on different sides, at least 100 m apart.
+- **They are the fastest way up or down,** at 220 km/h, and `speed_kmh` in `column` says so.
 - **They carry you by themselves,** if [lane assist](../gameplay/flight-feel.md#lane-assist) is on.
 - **Keep an open square of 48 m round each one** free of buildings, all the way up.
-- `column` in `routes.json` says which side each is on, how far out, and how wide its two corners are. `length_m` includes the level parts. The checker keeps them at least 25 m from everything else.
+- `column` in `routes.json` says which side each is on, how far out, how wide its two corners are and how fast it carries. `length_m` includes the level parts. The checker keeps them at least 25 m from everything else.
 
 Nothing official goes into the Sump.
 

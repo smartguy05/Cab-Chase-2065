@@ -94,6 +94,8 @@ struct FCabFlightInput
 	bool bStraightUp = false; // Climbing with a key. Without accelerating, the cab stops going forward and only rises
 	bool bRolls = false; // Something else will stop it at the right place, so letting go hardly slows it
 	double MostForwardMs = 0; // Slows to this for a steep dive. 0 for no limit
+	double LiftMs = 0;     // A lift carries the cab this fast, up above 0. Climb then counts for nothing. 0 outside a lift
+	double LiftMs2 = 0;    // and changes its speed by this in a second
 	double LaneTurn = 1;   // While lane assist holds the cab, it turns this many times as quickly
 	double MostTurnMs = 0; // Slows to this for a tight bend, while lane assist steers. 0 for no limit
 	double Bank = 0;       // How far lane assist banks the cab into a bend, from -1 on its left side to 1. The player's own tilt goes first

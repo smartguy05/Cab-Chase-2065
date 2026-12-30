@@ -26,6 +26,7 @@ bool FCabPointNumbers::Read(const FCabContent& Content, FCabPointNumbers& Out, F
 	T.StickStraight = N(TEXT("flight.stick.straight"), 0.9);
 	T.StickLevelDeg = N(TEXT("flight.stick.level_within_deg"), 30);
 	T.StickUpDegS = N(TEXT("flight.stick.up_deg_per_s"), 720);
+	T.StickLookDegS = N(TEXT("flight.stick.look_deg_per_s"), 720);
 	T.StickPower = N(TEXT("flight.stick.power"), 4);
 	T.StickTakesOver = N(TEXT("flight.stick.takes_over"), 0.9);
 	if (T.DownDeg < T.UpDeg) { Bad.Add(TEXT("flight.mouse.down_deg (below up_deg)")); }
@@ -43,7 +44,7 @@ void FCabPointer::Reset(const FCabFlightState& Cab)
 	Heading = Cab.Nose;
 	Pitch = 0;
 	Around = Push = FVector2D::ZeroVector;
-	bClimbsByKey = bSteersByKey = false;
+	bClimbsByKey = bSteersByKey = bLooks = false;
 }
 
 FVector2D FCabPointer::Move(FVector2D Pixels, bool bLookAround, const FCabFlightState& Cab, const FCabPointNumbers& Point)
@@ -59,7 +60,7 @@ FVector2D FCabPointer::Move(FVector2D Pixels, bool bLookAround, const FCabFlight
 	}
 	Around = FVector2D::ZeroVector;
 	const double Side = CabFlight::TurnBetween(Cab.Nose, Heading), OldPitch = Pitch;
-	const double NewSide = FMath::Clamp(Side + Turn.X, -Point.SideDeg, Point.SideDeg);
+	const double NewSide = bLooks ? Side + Turn.X : FMath::Clamp(Side + Turn.X, -Point.SideDeg, Point.SideDeg);
 	Heading = FMath::UnwindDegrees(Cab.Nose + NewSide);
 	// Falling is straight down whatever you point at, so it only steers
 	if (!Cab.bDropping && !Cab.bCatching) { Pitch = FMath::Clamp(Pitch + Turn.Y, -Point.DownDeg, Point.UpDeg); }
@@ -80,9 +81,9 @@ FVector2D FCabPointer::Stick(FVector2D Held, double Seconds, const FCabFlightSta
 	double NewSide = Side;
 	if (Push.X != 0)
 	{
-		const double Rate = Flight.TurnRate(Cab, Push.X);
+		const double Rate = bLooks ? Point.StickLookDegS : Flight.TurnRate(Cab, Push.X);
 		// What a mouse pointed further away is not pulled back
-		const double Most = FMath::Max(Point.StickLeadDeg, FMath::Abs(Side));
+		const double Most = bLooks ? 360 : FMath::Max(Point.StickLeadDeg, FMath::Abs(Side));
 		NewSide = FMath::Clamp(Side - Push.X * Rate * Seconds, -Most, Most);
 		Heading = FMath::UnwindDegrees(Cab.Nose + NewSide);
 	}
@@ -101,7 +102,7 @@ void FCabPointer::Fly(FCabFlightInput& Input, bool bSteerKey, bool bClimbKey, co
 	else
 	{
 		const double Side = FMath::Clamp(CabFlight::TurnBetween(Cab.Nose, Heading), -Point.SideDeg, Point.SideDeg);
-		Heading = FMath::UnwindDegrees(Cab.Nose + Side);
+		if (!bLooks) { Heading = FMath::UnwindDegrees(Cab.Nose + Side); }
 		// Full turn until it is nearly there, then gently, so that it stops where you point and does not swing past
 		const double Rate = Flight.TurnRate(Cab, -Side);
 		Input.Steer = FMath::Clamp(-Side / FMath::Max(0.01, Rate * FMath::Max(Point.SettleS, Flight.StepS)), -1.0, 1.0);

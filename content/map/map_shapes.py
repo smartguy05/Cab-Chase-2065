@@ -1,7 +1,7 @@
 """The shapes of the lines on the map, for check_map.py and roads.py."""
 import math
 pos = lambda p: (p['x'], p['y'], p['floor'] * 3.5)
-def column(a, b, towards_deg, out_m, turn_m):
+def column(a, b, towards_deg, out_m, turn_m, speed_kmh=0):
     """Level out to the column, straight up or down, and level back to the other point right above or below.
     Both corners are rounded. The game does the same in CabRouteNetwork.cpp."""
     c, s, up = math.cos(math.radians(towards_deg)), math.sin(math.radians(towards_deg)), 1 if b[2] > a[2] else -1

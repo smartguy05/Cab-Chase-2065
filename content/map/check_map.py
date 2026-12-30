@@ -51,7 +51,10 @@ def graph(official, mission=18):
         if max(OPENS[a['layer']], OPENS[b['layer']]) > mission: continue
         for p, q, m, turn in pieces(e):
             for s, t in ((p, q), (q, p))[:1 if e['one_way'] else 2]:
-                if e['official']: v = e['speed_kmh'] / 3.6
+                if 'column' in e:
+                    up = abs(a['floor'] - b['floor']) * 3.5 - 2 * e['column']['turn_m']
+                    v = e['length_m'] / ((e['length_m'] - up) / e['speed_kmh'] + up / e['column']['speed_kmh']) / 3.6
+                elif e['official']: v = e['speed_kmh'] / 3.6
                 else: v = FREE[e['kind']][t['floor'] > s['floor'] + 3]
                 if v: g.setdefault(s['id'], []).append((t['id'], m / v + turn, m, e['id']))
     return g

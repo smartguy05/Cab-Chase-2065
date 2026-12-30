@@ -78,14 +78,14 @@ void UCabNavigator::BeginPlay()
 	Lane = MakeUnique<FCabLaneAssist>(Assist);
 	Lane->MostBehind = [Me = TWeakObjectPtr<UCabNavigator>(this)](const FVector& Place, const FVector& Way)
 	{
-		constexpr double BesideM = 8, KeepM = 11, CloseInS = 1.5; // Between the middles of two vehicles
+		constexpr double BesideM = 8, KeepM = 11, CloseInS = 2.5, FurthestM = 200; // Between the middles of two vehicles
 		double Most = UE_DOUBLE_BIG_NUMBER;
 		const UCabCity* Here = Me.IsValid() ? Me->City() : nullptr;
 		auto Behind = [&](const FVector& Its, const FVector& Velocity)
 		{
 			const FVector To = Its - Place;
 			const double Ahead = FVector::DotProduct(To, Way);
-			if (Ahead <= 0 || Ahead > 80 || (To - Way * Ahead).SizeSquared() > BesideM * BesideM) { return; }
+			if (Ahead <= 0 || Ahead > FurthestM || (To - Way * Ahead).SizeSquared() > BesideM * BesideM) { return; }
 			Most = FMath::Min(Most, FMath::Max(0.0, FVector::DotProduct(Velocity, Way)) + (Ahead - KeepM) / CloseInS);
 		};
 		if (Here && Here->Traffic() && Here->Traffic()->Model()) { for (const FCabTrafficVehicle& One : Here->Traffic()->Model()->Vehicles()) { Behind(One.Place, One.Velocity()); } }

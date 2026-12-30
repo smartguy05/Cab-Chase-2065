@@ -24,7 +24,7 @@ namespace
 	{
 		double Towards = 0, Out = 0, Turn = 0;
 		if (!About.TryGetNumberField(TEXT("towards_deg"), Towards) || !About.TryGetNumberField(TEXT("out_m"), Out) || !About.TryGetNumberField(TEXT("turn_m"), Turn)
-			|| Turn <= 0 || Out <= Turn || FMath::Abs(To.Z - From.Z) <= Turn * 2) { return false; }
+			|| !About.TryGetNumberField(TEXT("speed_kmh"), Line.ColumnMs) || Line.ColumnMs <= 0 || Turn <= 0 || Out <= Turn || FMath::Abs(To.Z - From.Z) <= Turn * 2) { return false; }
 		const FVector Way(FMath::Cos(FMath::DegreesToRadians(Towards)), FMath::Sin(FMath::DegreesToRadians(Towards)), 0);
 		const double Up = To.Z > From.Z ? 1 : -1;
 		constexpr int32 Pieces = 26; // Too fine to feel a bend
@@ -35,6 +35,7 @@ namespace
 			Add(Out - Turn * (1 - FMath::Sin(T)), From.Z + Up * Turn * (1 - FMath::Cos(T)));
 		}
 		Line.ColumnTurnM = Turn;
+		Line.ColumnMs /= 3.6;
 		Line.ColumnFromM = Line.Path.LengthM();
 		for (int32 i = 0; i <= Pieces; ++i)
 		{
@@ -152,8 +153,14 @@ bool FCabRouteNetwork::Read(const FCabContent& Content, FCabRouteNetwork& Out, F
 		const TSharedPtr<FJsonObject>* Column = nullptr;
 		if (Item->Fields->TryGetObjectField(TEXT("column"), Column) && (!Line.bOneWay || !AddColumn(**Column, Made.PointList[*From].Place, Made.PointList[*To].Place, Line)))
 		{
-			OutProblem = FString::Printf(TEXT("The column of the route line %s needs one_way, towards_deg, out_m and turn_m, and room for both corners."), *Item->Id);
+			OutProblem = FString::Printf(TEXT("The column of the route line %s needs one_way, towards_deg, out_m, turn_m and speed_kmh, and room for both corners."), *Item->Id);
 			return false;
+		}
+		Line.AverageMs = Line.SpeedMs;
+		if (Line.IsColumn() && Line.SpeedMs > 0)
+		{
+			const double Whole = Line.Path.LengthM() + FVector::Dist(Line.Path.Places.Last(), Made.PointList[*To].Place), Upright = Line.ColumnToM - Line.ColumnFromM;
+			Line.AverageMs = Whole / ((Whole - Upright) / Line.SpeedMs + Upright / Line.ColumnMs);
 		}
 		const TArray<TSharedPtr<FJsonValue>>* Via = nullptr;
 		if (Item->Fields->TryGetArrayField(TEXT("via"), Via))
@@ -436,7 +443,7 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 			if (Spot.Line == End.Line && (Back ? End.AlongM <= Spot.AlongM : End.AlongM >= Spot.AlongM))
 			{
 				const double At = Back ? FMath::Max(Join, End.AlongM) : FMath::Min(Join, End.AlongM);
-				const double There = Reach(At) + FMath::Abs(End.AlongM - At) / Line.SpeedMs;
+				const double There = Reach(At) + FMath::Abs(End.AlongM - At) / Line.AverageMs;
 				if (There < Quickest)
 				{
 					Quickest = There;
@@ -444,7 +451,7 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 					LastJoinM = At;
 				}
 			}
-			const double Whole = Reach(Join) + (Back ? Join : Length - Join) / Line.SpeedMs;
+			const double Whole = Reach(Join) + (Back ? Join : Length - Join) / Line.AverageMs;
 			JoinM.Add(State, Join);
 			Best[State].Seconds = Whole;
 			Open.HeapPush({ Whole, State }, Sooner);
@@ -485,7 +492,7 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 			const double Base = Here.Seconds + Turn;
 			if (Next == End.Line)
 			{
-				const double There = Base + (State % 2 ? Onto.Path.LengthM() - End.AlongM : End.AlongM) / Onto.SpeedMs;
+				const double There = Base + (State % 2 ? Onto.Path.LengthM() - End.AlongM : End.AlongM) / Onto.AverageMs;
 				// The last line is not finished, so what came before it is kept apart from its own best
 				if (There < Quickest)
 				{
@@ -494,7 +501,7 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 					LastBefore = Now.Value; // Apart, because this line may also be the first
 				}
 			}
-			const double Whole = Base + Onto.Path.LengthM() / Onto.SpeedMs;
+			const double Whole = Base + Onto.Path.LengthM() / Onto.AverageMs;
 			if (!Best[State].bDone && Whole < Best[State].Seconds)
 			{
 				Best[State].Seconds = Whole;
@@ -543,13 +550,13 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 			const double At = Line.IsColumn() ? LegFrom + FMath::Max(0.0, Line.ColumnFromM - Line.ColumnTurnM * UE_DOUBLE_HALF_PI - A) : LegFrom;
 			Out.Turns.Add({ At, Final.Z > First.Z ? FName("climb_to") : FName("descend_to"), FMath::RoundToInt(Final.Z / CabUnits::FloorM) });
 		}
-		Go(First, Line.SpeedMs);
+		Go(First, Line.AverageMs);
 		const TArray<double>& Along = Line.Path.Along;
 		for (int32 k = bBack ? Along.Num() - 1 : 0; Along.IsValidIndex(k); k += bBack ? -1 : 1)
 		{
-			if (Along[k] > FMath::Min(A, B) && Along[k] < FMath::Max(A, B)) { Go(Line.Path.Places[k], Line.SpeedMs); }
+			if (Along[k] > FMath::Min(A, B) && Along[k] < FMath::Max(A, B)) { Go(Line.Path.Places[k], Line.AverageMs); }
 		}
-		Go(Final, Line.SpeedMs);
+		Go(Final, Line.AverageMs);
 		Out.Legs.Add({ States[i] / 2, !bBack, LegFrom, Out.Path.LengthM(), bBack ? Line.Path.LengthM() - A : A });
 	}
 	// From the lane to the place itself. If nothing leads there, the route ends at the lane

@@ -19,6 +19,7 @@ struct CABFLIGHT_API FCabPointNumbers
 	double StickEaseS = 0;    // It starts and stops over this long
 	double StickStraight = 0; // A push this much smaller than the other way is a crooked thumb
 	double StickLevelDeg = 0; // Left this close to level, it levels itself
+	double StickLookDegS = 0; // How fast it turns the view in a lift, where the cab does not follow
 	double StickPower = 1;    // Above 1 is gentler near the middle
 	double StickTakesOver = 0; // How far the left stick must be pushed to fly the cab instead
 
@@ -35,7 +36,7 @@ struct CABFLIGHT_API FCabPointer
 	FVector2D Around = FVector2D::ZeroVector; // Looking around without turning, in degrees. Left and up are positive
 	bool bClimbsByKey = false;
 	bool bSteersByKey = false;
-	bool bLooks = false; // In a lift: the cab turns to where the player looks, and that goes on carrying it
+	bool bLooks = false; // In a lift: only the view turns, all the way round, and the cab goes its own way
 	FVector2D Push = FVector2D::ZeroVector; // Of the right stick, eased
 
 	// Points straight ahead and level.

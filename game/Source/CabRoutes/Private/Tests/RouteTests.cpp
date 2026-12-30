@@ -761,7 +761,7 @@ bool FCabClimbTest::RunTest(const FString&)
 			UE_LOG(LogTemp, Display, TEXT("%s: %s in %.0f s, at most %.1f m from its middle and %.1f m outside it, %.0f m/s"), *Line.Id, bUp ? TEXT("up") : TEXT("down"), Took, Furthest, Before, Fastest);
 			TestTrue(Line.Id + TEXT(" carries the cab to the other level"), Took > 0);
 			TestTrue(Line.Id + TEXT(": it stays inside"), Furthest < Line.WidthM / 2);
-			TestTrue(Line.Id + TEXT(": lawfully"), Fastest < Line.SpeedMs * 1.1);
+			TestTrue(Line.Id + TEXT(": lawfully"), Fastest < Line.ColumnMs * 1.02);
 		}
 	}
 	{
@@ -845,31 +845,40 @@ bool FCabClimbTest::RunTest(const FString&)
 		FCabPointer Mouse;
 		Mouse.Reset(Cab.State);
 		FCabLaneAssist Assist(Map.Assist);
-		double Slowest = 1e9, Turned = 0, WasNose = 0, Steepest = 0, Out = 0;
+		double Slowest = 1e9, Turned = 0, WasNose = 0, Steepest = 0, Out = 0, WasView = Cab.State.Nose, CabTurned = 0, Astray = 0;
+		FVector OutWay;
+		Line.Path.At(Line.Path.LengthM(), &OutWay);
+		const double OutDeg = FMath::RadiansToDegrees(FMath::Atan2(OutWay.Y, OutWay.X));
 		for (double T = 0; T < 80 && !Out; T += Map.Flight.StepS)
 		{
 			// All the way round, a rest, and then up and down
-			const FVector2D DegS(T > 3 && T < 9 ? 80 : 0, T > 12 && T < 13 ? 40 : T > 14 && T < 15 ? -70 : 0);
+			const FVector2D DegS(T > 1 && T < 7 ? 80 : 0, T > 7.5 && T < 8.5 ? 40 : T > 8.5 && T < 9.5 ? -70 : 0);
 			Mouse.Move(FVector2D(-DegS.X, DegS.Y) * Map.Flight.StepS / Point.DegPerPixel, false, Cab.State, Point);
 			FCabFlightInput In;
 			Mouse.Fly(In, false, false, Cab.State, Map.Flight, Point);
 			FCabFlightInput Held = In;
 			const bool bHeld = Assist.StepPointed(Map.Network, Cab.State, Map.Flight, nullptr, Mouse, DegS.IsZero(), Held);
 			const double Off = CabFlight::TurnBetween(Cab.State.Nose, Mouse.Heading);
+			const double WasHeading = Mouse.Heading;
 			WasNose = Cab.State.Nose;
 			Cab.Moved(Cab.State.Place + Cab.Step(bHeld ? Held : In));
 			if (bHeld && !Mouse.bLooks) { Mouse.Heading = FMath::UnwindDegrees(Cab.State.Nose + Off); }
-			if (T > 3 && T < 16)
+			if (T > 1 && T < 7) { Turned += CabFlight::TurnBetween(WasView, WasHeading); }
+			WasView = WasHeading;
+			if (T > 4.5 && T < 10.5)
 			{
 				Slowest = FMath::Min(Slowest, FMath::Abs(Cab.State.Rise));
-				Turned += CabFlight::TurnBetween(WasNose, Cab.State.Nose);
+				CabTurned = FMath::Max(CabTurned, FMath::Abs(CabFlight::TurnBetween(WasNose, Cab.State.Nose)) / Map.Flight.StepS);
+				Astray = FMath::Max(Astray, FMath::Abs(CabFlight::TurnBetween(Cab.State.Nose, OutDeg)));
 				Steepest = FMath::Max(Steepest, FMath::Abs(Mouse.Pitch));
 			}
 			if (FVector::Dist2D(Cab.State.Place, Map.Network.Points()[Line.To].Place) < 80) { Out = T; }
 		}
 		UE_LOG(LogTemp, Display, TEXT("Looking around in a lift: turned %.0f degrees, never slower than %.1f m/s, out after %.0f s"), Turned, Slowest, Out);
-		TestTrue("The view turns", Turned > 270 && Steepest > 25);
-		TestTrue("and the lift goes on", Slowest > Line.SpeedMs * 0.8);
+		TestTrue("The view turns", FMath::Abs(Turned) > 270 && Steepest > 25);
+		TestTrue("and the cab does not, but faces the way out", CabTurned < 5 && Astray < 5);
+		TestTrue("Faster than any cab by itself", Line.ColumnMs > Map.Flight.BoostClimbMs && Line.ColumnMs > Map.Flight.DiveMs);
+		TestTrue("and the lift goes on", Slowest > Line.ColumnMs * 0.8);
 		TestTrue("and lets the cab out at the end", Out > 0);
 	}
 	TestEqual("Five up", Up, 5);

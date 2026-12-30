@@ -375,6 +375,16 @@ FVector FCabPoliceModel::Aim(FCabPoliceUnit& Unit, const FCabRouteNetwork& Netwo
 	if (Unit.Duty == ECabDuty::Patrol || Unit.Duty == ECabDuty::Leave || !Suspect)
 	{
 		OutSpeedMs = Unit.Duty == ECabDuty::Leave ? Lane * 1.5 : Lane;
+		if (FMath::Abs(Unit.Way.Z) > 0.9)
+		{
+			// A lift carries them as fast as everybody else, or they would hold up the cab behind
+			const FCabLaneSpot Spot = Network.Nearest(Unit.Place, [&](int32 One) { return Network.Lines()[One].IsColumn(); }, 15);
+			if (Spot.IsSet())
+			{
+				const FCabRouteLine& Lift = Network.Lines()[Spot.Line];
+				OutSpeedMs = FMath::Max(OutSpeedMs, FMath::Min(Lift.ColumnMs, FMath::Sqrt(OutSpeedMs * OutSpeedMs + Numbers.SpeedUpMs2 * FMath::Max(0.0, Lift.ColumnToM - Spot.AlongM - 40))));
+			}
+		}
 		if (const TOptional<FVector> Next = Along(OutSpeedMs)) { return *Next; }
 		if (Unit.PlanS <= 0)
 		{

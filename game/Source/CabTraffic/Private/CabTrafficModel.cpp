@@ -8,6 +8,7 @@ namespace
 {
 	constexpr double BrakeMs2 = 9;
 	constexpr double PushMs2 = 5;
+	constexpr double LiftMs2 = 15; // In a lane straight up or down, which carries them
 	constexpr double WobbleS = 2;
 	constexpr double SwingDegS = 100;
 	constexpr double RoundDegS = 40; // In a column, to face the way out
@@ -452,7 +453,8 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			}
 			V.HonkedS = Numbers.HonkForS;
 		}
-		double Want = Line.SpeedMs * V.Pace * (V.HonkedS > 0 ? V.HonkPace : 1);
+		const bool bLifted = Line.IsColumn() && V.AlongM > Line.ColumnFromM && V.AlongM < Line.ColumnToM;
+		double Want = Line.LimitMs(V.AlongM) * V.Pace * (V.HonkedS > 0 ? V.HonkPace : 1);
 		// Slowly enough for the next bend, and for the one it is in
 		const double ToEnd = Line.Path.LengthM() - V.AlongM;
 		const FCabRamp& Ahead1 = Network.Ramp({ V.Line, V.bForwards }, { V.Next, V.bNextForwards });
@@ -468,7 +470,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			// Round both corners of a column as slowly as round any other bend
 			const double Slow = FMath::Sqrt(Numbers.TurnMs2 * Line.ColumnTurnM), Corner = Line.ColumnTurnM * UE_DOUBLE_HALF_PI;
 			if (V.AlongM < Line.ColumnFromM) { Want = FMath::Min(Want, Before(Slow, Line.ColumnFromM - Corner - V.AlongM)); }
-			else if (V.AlongM < Line.ColumnToM + Corner) { Want = FMath::Min(Want, Before(Slow, Line.ColumnToM - V.AlongM)); }
+			else if (V.AlongM < Line.ColumnToM + Corner) { Want = FMath::Min(Want, FMath::Sqrt(Slow * Slow + LiftMs2 * 2 * FMath::Max(0.0, Line.ColumnToM - V.AlongM))); }
 		}
 		// A ramp is shorter than the corner that it cuts off
 		const FCabRamp* Under = Ahead1.IsSet() && ToEnd < Ahead1.CutM ? &Ahead1 : Behind1.IsSet() && V.AlongM < Behind1.CutM ? &Behind1 : nullptr;
@@ -543,7 +545,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			}
 		}
 		if (Line.IsColumn() && V.AlongM > Line.ColumnFromM - Line.ColumnTurnM * 3) { AsideWant = 0; } // Upright there is no side to make room on
-		V.SpeedMs = V.SpeedMs < Want ? FMath::Min(Want, V.SpeedMs + PushMs2 * Seconds) : FMath::Max(Want, V.SpeedMs - BrakeMs2 * Seconds);
+		V.SpeedMs = V.SpeedMs < Want ? FMath::Min(Want, V.SpeedMs + (bLifted ? LiftMs2 : PushMs2) * Seconds) : FMath::Max(Want, V.SpeedMs - (bLifted ? LiftMs2 * 2 : BrakeMs2) * Seconds);
 		V.AlongM += V.SpeedMs * Seconds * Counts;
 		V.Aside += (AsideWant - V.Aside) * (1 - FMath::Exp(-Seconds * 3));
 

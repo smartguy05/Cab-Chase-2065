@@ -23,6 +23,7 @@ struct FCabLaneAssistNumbers
 	double ColumnWithinM = 0;  // This close to its middle, the cab only rises or sinks
 	double ColumnCatchMs = 0;  // Whoever is in or beside one, no faster than this, is carried
 	double ColumnCatchM = 0;   // As far as this from its middle
+	double ColumnMs2 = 0;      // How quickly it gets to its speed there and slows again
 	double BankMost = 0;       // How far it banks into a bend, as a share of the cab's side
 
 	static CABROUTES_API bool Read(const FCabContent& Content, FCabLaneAssistNumbers& Out, FString& OutProblem);
@@ -79,7 +80,7 @@ private:
 	double AnsweredSide = 0; // The side of that push, until it is let go: -1 for left, 1 for right
 	bool bRides = false;    // Straight up or down in a column
 	bool bTurnsIn = false;  // Was still steering when a column took it, which is not leaving until the stick is let go
-	bool bLooks = false;    // The player looks around on the way, so the cab turns with them. Until it nears the end
+	bool bLooks = false;    // The player looks around on the way, and the cab does not turn with them. Until it nears the end
 	double RideLeftM = 0;   // To the end of the column
 	FVector2D Shift = FVector2D::ZeroVector; // Inside the lane, for the mouse. Right and up, from -1 to 1
 

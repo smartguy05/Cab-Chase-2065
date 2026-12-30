@@ -15,7 +15,7 @@ The map checker traces every journey and works out its pay. Errands are the exce
 | **Decoy** | Get chased on purpose, keep it up, then vanish | Caught, wrecked | The clock runs only at Heat 40 or more with police in sight. A 60-second chase adds 20 Heat, so expect to end at level 3. [If nobody notices you](../gameplay/systems-reference.md#job-rules), Nana helps |
 | **Rush** | Beat a limit the GPS cannot meet | Also if too late | The checker makes sure the quickest route leaves at least 15% to spare |
 
-**Rush limits** are a share of the official time: 90% inside the Middles, 73 to 78% to and from the Glassline, 55% into the Shade. Shortcuts save far more when they change layer.
+**Rush limits** are a share of the official time: 90% inside the Middles, 73 to 86% to and from the Glassline, 55% into the Shade. Shortcuts save far more when they change layer.
 
 ## Cargo
 

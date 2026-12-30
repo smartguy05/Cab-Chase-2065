@@ -54,7 +54,11 @@ struct FCabRouteLine
 	double ColumnFromM = 0; // Where along the line it is upright,
 	double ColumnToM = 0;   // up to here
 
+	double ColumnMs = 0;    // How fast it lifts everybody there, faster than a cab can climb or dive
+	double AverageMs = 0;   // Over all of it. The same as SpeedMs for any other line
+
 	bool IsColumn() const { return ColumnTurnM > 0; }
+	double LimitMs(double AlongM) const { return IsColumn() && AlongM >= ColumnFromM && AlongM <= ColumnToM ? ColumnMs : SpeedMs; }
 
 	// How much higher than the middle of the line one of its ways is there. AlongM is counted from From.
 	CABROUTES_API double RiseM(bool bForwards, double AlongM) const;
