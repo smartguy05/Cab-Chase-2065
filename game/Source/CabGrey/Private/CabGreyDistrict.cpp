@@ -393,6 +393,37 @@ void ACabGreyTowers::GrowGreenery()
 		Boards.Add(One.Key, Its);
 		Count += One.Value.Num();
 	}
+	// The crowns of trees. Nobody sees through them, and everybody flies through them
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const double Wide = Content->Tuning(TEXT("greenery.cover.crown_wide")).Get(0), From = Content->Tuning(TEXT("greenery.cover.crown_from")).Get(0);
+	TArray<FTransform> Crowns;
+	for (const TPair<FName, TObjectPtr<UInstancedStaticMeshComponent>>& One : Boards)
+	{
+		if (!Look->Tuned().Layers.ContainsByPredicate([&](const FCabLayerLook& Layer) { return Layer.Trees.ContainsByPredicate([&](const TPair<FName, double>& Tree) { return Tree.Key == One.Key; }); })) { continue; }
+		const FBox Tree = One.Value->GetStaticMesh()->GetBoundingBox();
+		const FVector Size = Tree.GetSize(), Crown(Size.X * Wide, Size.Y * Wide, Size.Z * (1 - From));
+		const FVector Middle(Tree.GetCenter().X, Tree.GetCenter().Y, Tree.Max.Z - Crown.Z / 2);
+		for (int32 i = 0; i < One.Value->GetInstanceCount(); ++i)
+		{
+			FTransform At;
+			One.Value->GetInstanceTransform(i, At, true);
+			Crowns.Add(FTransform(FQuat::Identity, Middle, Crown / CabUnits::CmPerM) * At);
+		}
+	}
+	UInstancedStaticMeshComponent* Cover = NewObject<UInstancedStaticMeshComponent>(this, TEXT("Crowns"));
+	Cover->ComponentTags.Add(CabGreyTags::Crown);
+	Cover->SetMobility(EComponentMobility::Static);
+	Cover->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+	Cover->SetVisibility(false);
+	Cover->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Cover->SetCollisionObjectType(ECC_Destructible); // Not a building for whoever looks for a way
+	Cover->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Cover->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Cover->SetCanEverAffectNavigation(false);
+	Cover->SetupAttachment(RootComponent);
+	Cover->RegisterComponent();
+	Cover->AddInstances(Crowns, false, true);
+	Boards.Add(CabGreyTags::Crown, Cover);
 	UE_LOG(LogCabGrey, Display, TEXT("%d plants, benches and lamps in parks and on roofs"), Count);
 }
 
@@ -497,7 +528,14 @@ UInstancedStaticMeshComponent* ACabGreyTowers::Show(int32 Part, const FPiece& Pi
 			Boxes->SetNumCustomDataFloats(WallFloats);
 			if (const TObjectPtr<UMaterialInterface>* Paint = Paints.Find(Piece.Kind)) { Boxes->SetMaterial(0, *Paint); }
 		}
-		else { Boxes->SetAffectDistanceFieldLighting(false); }
+		else
+		{
+			Boxes->SetAffectDistanceFieldLighting(false);
+			// Small parts on a white wall under a high sun would draw long dark smears down it
+			const TSharedPtr<FJsonValue> Flat = FCabContent::Current()->Value(TEXT("tuning"), TEXT("city_look.no_shadow"));
+			const TArray<TSharedPtr<FJsonValue>>* Names = nullptr;
+			if (Flat && Flat->TryGetArray(Names) && Names->ContainsByPredicate([&](const TSharedPtr<FJsonValue>& One) { return FName(One->AsString()) == Piece.Kind; })) { Boxes->SetCastShadow(false); }
+		}
 		Boxes->SetupAttachment(RootComponent);
 		Boxes->RegisterComponent();
 		Made.Add(Boxes);
@@ -627,6 +665,7 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 	if (!FFileHelper::LoadFileToString(Json, *Path)) { UE_LOG(LogCabGrey, Error, TEXT("The grey city was not found: %s"), *Path); }
 	else if (!FCabGreyDistrict::ReadCity(Json, All, Problem)) { UE_LOG(LogCabGrey, Error, TEXT("%s (%s)"), *Problem, *Path); }
 	All.Append(District.Blocks);
+	FCabCityLook::PaintAlike(All);
 	// Where two boxes share a wall both would be drawn, and it flickers. Each is a little thicker than the next, by up to 6 cm
 	for (int32 i = 0; i < All.Num(); ++i) { if (All[i].Kind != "ground") { All[i].Half += FVector(0.06 * FMath::Frac(i * 0.6180339887)); } }
 	TMap<FName, TArray<FTransform>> Places;

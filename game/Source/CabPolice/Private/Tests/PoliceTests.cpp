@@ -2,6 +2,10 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "CabGreyDistrict.h"
+#include "CabLaw.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/World.h"
 #include "CabContent.h"
 #include "CabFlightModel.h"
 #include "CabGreyDistrict.h"
@@ -434,6 +438,37 @@ bool FCabPoliceZapTest::RunTest(const FString&)
 	FCabPoliceModel Cars(S.Numbers, S.Finder, 1);
 	Cars.Put(ECabUnit::Wrench, Us[0].Place - FVector(40, 0, 0), 0, ECabDuty::Chase, 1);
 	TestEqual("A police car does not mind", Cars.Stun(Us[0].Place, Zaps.ReachM, Zaps.StunS), 0);
+	return true;
+}
+
+// gameplay-systems.md, Escaping and hiding: trees are cover.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceTreesTest, "CabChase.CabPolice.Police.DoNotSeeThroughTrees", Flags)
+bool FCabPoliceTreesTest::RunTest(const FString&)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	ACabGreyTowers* Towers = World->SpawnActor<ACabGreyTowers>();
+	Towers->Build(*FCabGreyDistrict::Current());
+	const UCabLaw* Law = World->GetSubsystem<UCabLaw>();
+	TArray<UInstancedStaticMeshComponent*> Parts;
+	Towers->GetComponents(Parts);
+	UInstancedStaticMeshComponent** Crowns = Parts.FindByPredicate([](const UInstancedStaticMeshComponent* One) { return One->ComponentHasTag(CabGreyTags::Crown); });
+	if (TestTrue("There are trees and police", Law && Crowns))
+	{
+		int32 Among = 0, Seen = 0, Many = 0, Far = 0;
+		for (int32 i = 0; i < (*Crowns)->GetInstanceCount(); i += 53)
+		{
+			FTransform At;
+			(*Crowns)->GetInstanceTransform(i, At, true);
+			const FVector In(At.GetLocation().X / 100, -At.GetLocation().Y / 100, At.GetLocation().Z / 100), Above = In + FVector(0, 0, 15);
+			++Many;
+			Seen += Law->Clear(Above, In) || Law->Clear(In, Above);
+			Among += Law->IsInTrees(In);
+			Far += Law->IsInTrees(In + FVector(0, 0, 25));
+		}
+		TestEqual("Seen in a tree", Seen, 0);
+		TestTrue(FString::Printf(TEXT("%d of %d trees have another beside them, and %d hide what is far above"), Among, Many, Far), Among > Many / 3 && Far * 20 < Many);
+	}
+	World->DestroyWorld(false);
 	return true;
 }
 

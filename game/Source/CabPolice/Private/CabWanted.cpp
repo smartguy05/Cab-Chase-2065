@@ -332,6 +332,7 @@ void UCabWanted::LookForHides(double Seconds)
 	}
 	bWasInCrowd = bCrowd;
 	if (Hide.IsNone() && bDark && State.bPerched) { Hide = "ledge"; bWorks = true; }
+	if (Hide.IsNone() && bStill && Law()->IsInTrees(State.Place)) { Hide = "trees"; bWorks = true; }
 	const UCabCity* City = UCabCity::Of(this);
 	if (Hide.IsNone() && City && City->Giants())
 	{

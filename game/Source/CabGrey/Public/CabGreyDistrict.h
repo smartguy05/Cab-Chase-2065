@@ -12,12 +12,18 @@ class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 
 // One plain box of a grey district, in data measurements: x east, y north, z up, in metres.
+namespace CabGreyTags
+{
+	inline const FName Crown = "crown"; // On what stands for the crowns of trees: it blocks sight and nothing else
+}
+
 struct FCabGreyBlock
 {
 	FVector Centre = FVector::ZeroVector;
 	FVector Half = FVector::ZeroVector;
 	double Yaw = 0; // Degrees from east towards north
 	FName Kind;     // tower, wall, cover, ledge, landmark or pinch
+	float Paint = -1; // Which colours it has, from 0 to 1. Below 0 its place decides
 };
 
 // A real model that stands in the grey district, such as a landmark. Metres.

@@ -7,6 +7,8 @@
 #include "CabContent.h"
 #include "CabGreyDistrict.h"
 #include "CabUnits.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Engine/World.h"
 
 namespace
 {
@@ -150,6 +152,54 @@ bool FCabCityLookTest::RunTest(const FString&)
 			}
 		}
 	}
+	return true;
+}
+
+// Blocks that touch are painted alike, and others are not.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabGreyPaintTest, "CabChase.CabGrey.OneBuildingHasOneColour", Flags)
+bool FCabGreyPaintTest::RunTest(const FString&)
+{
+	auto Block = [](double X, double Y, FName Kind) { FCabGreyBlock One; One.Centre = FVector(X, Y, 1600); One.Half = FVector(3, 3, 30); One.Kind = Kind; return One; };
+	TArray<FCabGreyBlock> All = { Block(0, 0, "wall"), Block(2, 5, "wall"), Block(4, 10, "wall"), Block(100, 0, "wall"), Block(5, 0, "tower") };
+	FCabCityLook::PaintAlike(All);
+	auto Colour = [&](int32 i) { return FCabCityLook::WallData(All[i])[2]; };
+	TestEqual("Next to each other", Colour(0), Colour(1));
+	TestEqual("and the one after that", Colour(0), Colour(2));
+	TestNotEqual("One far away", Colour(0), Colour(3));
+	TestNotEqual("A tower keeps its own", Colour(0), Colour(4));
+	return true;
+}
+
+// Nobody sees through a tree, and cabs, traffic and the GPS do not notice it.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabGreyTreesTest, "CabChase.CabGrey.TreesOnlyStopALook", Flags)
+bool FCabGreyTreesTest::RunTest(const FString&)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	ACabGreyTowers* Towers = World->SpawnActor<ACabGreyTowers>();
+	Towers->Build(*FCabGreyDistrict::Current());
+	TArray<UInstancedStaticMeshComponent*> Parts;
+	Towers->GetComponents(Parts);
+	UInstancedStaticMeshComponent** Crowns = Parts.FindByPredicate([](const UInstancedStaticMeshComponent* One) { return One->ComponentHasTag(CabGreyTags::Crown); });
+	if (TestTrue("There are crowns", Crowns && (*Crowns)->GetInstanceCount() > 1000))
+	{
+		int32 Seen = 0, Felt = 0, Walls = 0, Many = 0;
+		for (int32 i = 0; i < (*Crowns)->GetInstanceCount(); i += 97)
+		{
+			FTransform At;
+			(*Crowns)->GetInstanceTransform(i, At, true);
+			// From just above the tree into its middle
+			const FVector To = At.GetLocation(), From = To + FVector(0, 0, At.GetScale3D().Z * 50 + 60);
+			++Many;
+			Seen += !World->LineTraceTestByChannel(From, To, ECC_Visibility);
+			Felt += World->LineTraceTestByChannel(From, To, ECC_Pawn);
+			Walls += World->LineTraceTestByObjectType(From, To, ECC_WorldStatic);
+		}
+		TestEqual(FString::Printf(TEXT("Seen through, of %d"), Many), Seen, 0);
+		TestTrue("A building is felt here, so the rest means something", World->LineTraceTestByObjectType(CabUnits::ToUnreal(FCabGreyDistrict::Current()->Blocks[0].Centre + FVector(0, 0, 400)), CabUnits::ToUnreal(FCabGreyDistrict::Current()->Blocks[0].Centre), ECC_WorldStatic));
+		TestEqual("Felt by a cab", Felt, 0);
+		TestEqual("Taken for a building", Walls, 0);
+	}
+	World->DestroyWorld(false);
 	return true;
 }
 

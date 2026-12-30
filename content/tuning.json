@@ -1722,7 +1722,13 @@
    "away_m": 30,
    "ends_m": 45,
    "long_m": 18
-  }
+  },
+  "no_shadow": [
+   "wall_halo",
+   "stone_course",
+   "balcony_planter",
+   "ivy"
+  ]
  },
  "title": {
   "up_m": 9,
@@ -1806,7 +1812,13 @@
   "bed_every_m2": 240,
   "bench_every_m2": 330,
   "tuft_every_m2": 110,
-  "ivy_share": 0.65
+  "ivy_share": 0.65,
+  "cover": {
+   "crown_wide": 0.85,
+   "crown_from": 0.15,
+   "within_m": 6,
+   "least": 2
+  }
  },
  "trains": {
   "car_m": 22.6,

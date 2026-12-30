@@ -71,9 +71,12 @@ public:
 	const TArray<FCabBillboard>& Billboards() const { return Boards; }
 	// Everything that grows on the parks between the towers and on roofs, in Unreal's measurements. lawn is the grass of a roof, as boxes
 	TMap<FName, TArray<FTransform>> Greenery() const;
+	const FCabCityLookNumbers& Tuned() const { return Numbers; }
 	bool IsBlocked(const FVector& Place) const;
 	// What a wall's material needs to know: its width both ways, a number of its own, and 1 for a loose wall.
 	static TArray<float, TInlineAllocator<4>> WallData(const FCabGreyBlock& Block);
+	// Small blocks that touch are one building, so they get one colour. A stack of thin ones was striped like a deck chair
+	static void PaintAlike(TArray<FCabGreyBlock>& All);
 
 private:
 	FCabCityLookNumbers Numbers;

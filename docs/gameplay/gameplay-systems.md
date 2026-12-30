@@ -178,7 +178,7 @@ Below level 2, Heat falls by 2 per second while you drive lawfully, which means 
 | Bystander tip-off at a messy pickup | +15 |
 | Passenger acting up (see each fare) | varies |
 
-Larger vehicles, smog and steam block scans. A line of trucks is moving cover.
+Larger vehicles, trees, smog and steam block scans. Nobody sees through the crown of a tree, but you fly straight through it. A line of trucks is moving cover.
 
 **At 50, Flagged.** A patrol orders you to pull over for a check.
 - *Comply:* you wait 8 seconds and gain 30 ID. If you are still under 100 they let you go and leave you alone for 60 seconds.
@@ -239,6 +239,7 @@ stateDiagram-v2
 | Crowd, going dark | Shade | Scatters if you arrive too fast |
 | Smog bank | Sump | You cannot see either, it slows you, and flying fast leaves a trail |
 | Underneath a freight hauler | Glassline, Middles | You go where it goes |
+| Among trees, standing still | Parks and roof gardens, mostly high up | None in the Shade and the Sump |
 | Friendly garage | Unlocked through faction reputation | Costs marks |
 
 ## Fares

@@ -107,6 +107,13 @@ Shade only. Drop in within 20 m of the crowd's middle, below 40 km/h, with engin
 
 Arrive faster and the crowd scatters. It gives no cover for the next 20 seconds.
 
+## Hiding among trees
+
+- **The crown of a tree blocks sight** for police units, cameras and gates. You can fly through it.
+- **Stand still with at least 2 crowns within 6 m** and you are in a hiding place. A patrol within 15 m sees you there only if no crown is between you.
+
+The numbers are `greenery.cover` in `content/tuning.json`.
+
 ## When ID starts
 
 ID is not tracked until mission 2, which teaches it. In mission 1 the wanted poster is hidden and gates do nothing.

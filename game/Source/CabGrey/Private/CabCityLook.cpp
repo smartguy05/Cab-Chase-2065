@@ -193,7 +193,38 @@ bool FCabCityLookNumbers::IsOnMural(const FVector& At, double MoreM) const
 
 TArray<float, TInlineAllocator<4>> FCabCityLook::WallData(const FCabGreyBlock& Block)
 {
-	return { float(Block.Half.X * 2), float(Block.Half.Y * 2), float(Pick(IdOf(Block), 1)), Block.Kind == "tower" ? 0.f : 1.f };
+	return { float(Block.Half.X * 2), float(Block.Half.Y * 2), Block.Paint >= 0 ? Block.Paint : float(Pick(IdOf(Block), 1)), Block.Kind == "tower" ? 0.f : 1.f };
+}
+
+void FCabCityLook::PaintAlike(TArray<FCabGreyBlock>& All)
+{
+	// Which one each belongs to. Follow it to the end to find the first of its group
+	TArray<int32> Of;
+	for (int32 i = 0; i < All.Num(); ++i) { Of.Add(i); }
+	auto First = [&](int32 i) { while (Of[i] != i) { i = Of[i] = Of[Of[i]]; } return i; };
+	auto Around = [](const FCabGreyBlock& B)
+	{
+		const double Turn = FMath::DegreesToRadians(B.Yaw), C = FMath::Abs(FMath::Cos(Turn)), S = FMath::Abs(FMath::Sin(Turn));
+		const FVector Reach(B.Half.X * C + B.Half.Y * S + 0.1, B.Half.X * S + B.Half.Y * C + 0.1, B.Half.Z + 0.1);
+		return FBox(B.Centre - Reach, B.Centre + Reach);
+	};
+	constexpr double CellM = 40;
+	TMap<FIntPoint, TArray<int32>> Cells;
+	for (int32 i = 0; i < All.Num(); ++i)
+	{
+		if (All[i].Kind == "tower" || All[i].Kind == "ground" || All[i].Kind == "park") { continue; }
+		const FBox Mine = Around(All[i]);
+		for (int32 X = FMath::FloorToInt32(Mine.Min.X / CellM); X <= FMath::FloorToInt32(Mine.Max.X / CellM); ++X)
+		{
+			for (int32 Y = FMath::FloorToInt32(Mine.Min.Y / CellM); Y <= FMath::FloorToInt32(Mine.Max.Y / CellM); ++Y)
+			{
+				TArray<int32>& Here = Cells.FindOrAdd(FIntPoint(X, Y));
+				for (const int32 Other : Here) { if (First(Other) != First(i) && Mine.Intersect(Around(All[Other]))) { Of[FMath::Max(First(i), First(Other))] = FMath::Min(First(i), First(Other)); } }
+				Here.Add(i);
+			}
+		}
+	}
+	for (int32 i = 0; i < All.Num(); ++i) { if (const int32 One = First(i); One != i) { All[i].Paint = float(Pick(IdOf(All[One]), 1)); } }
 }
 
 FCabCityLook::FCabCityLook(const FCabCityLookNumbers& InNumbers, const TArray<FCabGreyBlock>& InBlocks) : Numbers(InNumbers), Blocks(InBlocks)

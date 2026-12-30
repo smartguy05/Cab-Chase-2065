@@ -97,6 +97,8 @@ public:
 	const FCabWatchPlace* WatchedRoad(const FVector& Near, double AwayM, FVector& OutSpot) const;
 	// Nothing solid between two places, in data measurements.
 	bool Clear(const FVector& From, const FVector& To) const;
+	// Among trees, close enough to be hidden by them
+	bool IsInTrees(const FVector& Place) const;
 	// Draws what each unit can see. For the debug menu.
 	bool bShowSight = false;
 

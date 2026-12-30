@@ -2,6 +2,7 @@
 
 #include "CabCity.h"
 #include "CabContent.h"
+#include "CabGreyDistrict.h"
 #include "CabHeat.h"
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
@@ -12,6 +13,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "DrawDebugHelpers.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -229,7 +231,21 @@ bool UCabLaw::Clear(const FVector& From, const FVector& To) const
 	Params.AddIgnoredActor(Shown);
 	Params.AddIgnoredActor(Watchers); // Or no gate could see out of its own frame
 	for (TActorIterator<ACabPawn> It(GetWorld()); It; ++It) { Params.AddIgnoredActor(*It); }
-	return !GetWorld()->LineTraceTestByChannel(CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), ECC_Pawn, Params);
+	const FVector A = CabUnits::ToUnreal(From), B = CabUnits::ToUnreal(To);
+	// What stops a cab, and the trees, which only stop a look. A line does not notice the tree that it starts in, so look back as well
+	return !GetWorld()->LineTraceTestByChannel(A, B, ECC_Pawn, Params) && !GetWorld()->LineTraceTestByChannel(A, B, ECC_Visibility, Params) && !GetWorld()->LineTraceTestByChannel(B, A, ECC_Visibility, Params);
+}
+
+bool UCabLaw::IsInTrees(const FVector& Place) const
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const double WithinM = Content->Tuning(TEXT("greenery.cover.within_m")).Get(0), Least = Content->Tuning(TEXT("greenery.cover.least")).Get(0);
+	TArray<FOverlapResult> Near;
+	if (WithinM <= 0 || Least < 1) { return false; }
+	GetWorld()->OverlapMultiByObjectType(Near, CabUnits::ToUnreal(Place), FQuat::Identity, ECC_Destructible, FCollisionShape::MakeSphere(WithinM * CabUnits::CmPerM));
+	int32 Trees = 0;
+	for (const FOverlapResult& One : Near) { Trees += One.GetComponent() && One.GetComponent()->ComponentHasTag(CabGreyTags::Crown); }
+	return Trees >= Least;
 }
 
 bool UCabLaw::Open(FString& OutProblem)
