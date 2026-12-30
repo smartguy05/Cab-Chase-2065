@@ -439,7 +439,7 @@
      "tangle_market_gate"
     ]
    ],
-   "limit_share": 0.73,
+   "limit_share": 0.82,
    "min_reputation": 20
   },
   {
@@ -554,7 +554,7 @@
      "shade_shelter"
     ]
    ],
-   "limit_share": 0.55,
+   "limit_share": 0.66,
    "min_reputation": 20
   },
   {
