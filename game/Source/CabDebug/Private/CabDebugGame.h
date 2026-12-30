@@ -43,6 +43,7 @@ private:
 	TArray<FString> Lines; // Of -CabScript, not done yet
 	double WaitS = 0;
 	TArray<double> FilmMs; // Every frame since the script last asked
+	FVector FilmParts = FVector::ZeroVector; // Of the game, of drawing and of the graphics card, together
 	TMap<FKey, float> Held; // Axes of the gamepad that a script holds
 	FTSTicker::FDelegateHandle Ticker;
 	FDelegateHandle Activation;

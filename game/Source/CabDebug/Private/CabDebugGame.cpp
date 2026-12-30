@@ -23,6 +23,8 @@
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "RenderTimer.h"
+#include "DynamicRHI.h"
 #include "UnrealClient.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/CoreDelegates.h"
@@ -536,6 +538,9 @@ void UCabDebugHost::RunScript(double Seconds)
 			int32 Slow = 0;
 			for (const double Ms : FilmMs) { Sum += Ms; Worst = FMath::Max(Worst, Ms); Slow += Ms > SlowMs; }
 			UE_LOG(LogCabDebug, Display, TEXT("CabDebug: %d frames: average %.1f ms, worst %.1f ms, %d over %.0f ms"), FilmMs.Num(), Sum / FMath::Max(1, FilmMs.Num()), Worst, Slow, SlowMs);
+			const double Per = FMath::Max(1, FilmMs.Num());
+			UE_LOG(LogCabDebug, Display, TEXT("CabDebug: of that the game %.1f ms, drawing %.1f ms, the graphics card %.1f ms"), FilmParts.X / Per, FilmParts.Y / Per, FilmParts.Z / Per);
+			FilmParts = FVector::ZeroVector;
 			FilmMs.Reset();
 		}
 		else if (Words[0] == TEXT("fly"))
@@ -623,7 +628,12 @@ bool UCabDebugHost::EveryFrame(float)
 {
 	const double Now = FPlatformTime::Seconds();
 	if (LastFrame > 0) { Times.Add(Now - LastFrame); }
-	if (LastFrame > 0) { FilmMs.Add((Now - LastFrame) * 1000); RunScript(Now - LastFrame); }
+	if (LastFrame > 0)
+	{
+		FilmMs.Add((Now - LastFrame) * 1000);
+		FilmParts += FVector(FPlatformTime::ToMilliseconds(GGameThreadTime), FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
+		RunScript(Now - LastFrame);
+	}
 	LastFrame = Now;
 	for (TPair<int32, FMine>& One : Menus)
 	{
