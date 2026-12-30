@@ -49,6 +49,12 @@ struct FCabRouteLine
 	double HoldM = 0; // It keeps that height for so far from the junction,
 	double EaseM = 0; // and is back at its own height this far away
 	bool bShort = false; // Too short for that
+	// A column between two levels: level out to it, straight up or down, and level back. Its two corners are this wide. 0 for any other line
+	double ColumnTurnM = 0;
+	double ColumnFromM = 0; // Where along the line it is upright,
+	double ColumnToM = 0;   // up to here
+
+	bool IsColumn() const { return ColumnTurnM > 0; }
 
 	// How much higher than the middle of the line one of its ways is there. AlongM is counted from From.
 	CABROUTES_API double RiseM(bool bForwards, double AlongM) const;

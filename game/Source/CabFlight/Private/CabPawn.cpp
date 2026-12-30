@@ -969,7 +969,7 @@ void ACabPawn::ShowReadout()
 	const TSharedRef<SWidget> Speed = SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 125.f, 0.f, 0.f)
 	[
 		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SpeedText(46, [](const FCabFlightState& S) { return FString::FromInt(FMath::RoundToInt(FMath::Abs(S.Kmh()))); })]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SpeedText(46, [](const FCabFlightState& S) { return FString::FromInt(FMath::RoundToInt(FMath::Abs(FMath::Max(FMath::Abs(S.Speed), FMath::Abs(S.Rise)) * 3.6))); })]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, -14.f, 0.f, 0.f)
 		[
 			SpeedText(18, [Weak](const FCabFlightState&)

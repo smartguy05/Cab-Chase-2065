@@ -87,6 +87,8 @@
     "mouse_shift_m": 2,
     "turn_ahead_s": 2.5,
     "bank_most": 0.45,
+    "column_enter_kmh": 35,
+    "column_within_m": 4,
     "upgrade_turn": [
      1,
      1.25,

@@ -19,6 +19,8 @@ struct FCabLaneAssistNumbers
 	double MouseReturnS = 0;   // How soon a smaller move of the mouse is forgotten
 	double MouseShiftM = 0;    // The most that such a move shifts the cab inside its lane
 	double TurnAheadS = 0;     // This long before a bend, a push to its side takes it and is not leaving
+	double ColumnEnterMs = 0;  // As fast as this into a column
+	double ColumnWithinM = 0;  // This close to its middle, the cab only rises or sinks
 	double BankMost = 0;       // How far it banks into a bend, as a share of the cab's side
 
 	static CABROUTES_API bool Read(const FCabContent& Content, FCabLaneAssistNumbers& Out, FString& OutProblem);
@@ -44,6 +46,8 @@ public:
 	explicit FCabLaneAssist(const FCabLaneAssistNumbers& InNumbers) : Numbers(InNumbers) {}
 
 	ECabAssist Setting = ECabAssist::Full;
+	// The most that the cab may do behind whoever is ahead of a place on this way, in metres a second. Only asked for near a column
+	TFunction<double(const FVector& Place, const FVector& Way)> MostBehind;
 
 	// Changes Input for one step. Route is the way of the GPS, or null.
 	void Step(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, FCabFlightInput& Input);
@@ -71,6 +75,7 @@ private:
 	FVector WasAt = FVector::ZeroVector; // In the last step
 	FCabLaneWay Chosen;     // The exit that the player pushed towards. It goes before the one of the GPS
 	double AnsweredSide = 0; // The side of that push, until it is let go: -1 for left, 1 for right
+	bool bRides = false;    // Straight up or down in a column
 	FVector2D Shift = FVector2D::ZeroVector; // Inside the lane, for the mouse. Right and up, from -1 to 1
 
 	// The way of the GPS, or else straight on. Or with a Side, the exit that is most to that side, if there is one.
@@ -80,6 +85,9 @@ private:
 	void Join(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route);
 	// The fastest that this cab gets round a bend which turns it so much for each metre, with this share of its turning.
 	double Dares(const FCabFlightNumbers& Flight, double DegPerM, double Share) const;
+	// In a column between two levels it carries the cab in, straight up or down and out again by itself, behind whoever is ahead. The brake stops it.
+	// False where the cab flies on as in any lane. Before the column it slows down.
+	bool Ride(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, double Along, FCabFlightInput& Input);
 	// Banks into the bend, and slows down for one that is too tight for this speed.
 	void Bend(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, double Along, FCabFlightInput& Input) const;
 };

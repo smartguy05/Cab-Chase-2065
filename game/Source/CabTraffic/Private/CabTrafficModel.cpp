@@ -1,6 +1,7 @@
 #include "CabTrafficModel.h"
 
 #include "CabContent.h"
+#include "CabFlightModel.h"
 #include "CabLaneAssist.h"
 
 namespace
@@ -9,6 +10,8 @@ namespace
 	constexpr double PushMs2 = 5;
 	constexpr double WobbleS = 2;
 	constexpr double SwingDegS = 100;
+	constexpr double RoundDegS = 40; // In a column, to face the way out
+	constexpr double SteepWay = 0.8; // Up or down more than this is a column
 	constexpr double SwerveM = 2.6;
 	constexpr double PullAsideM = 2;
 	constexpr double MergeM = 120; // This far before two ways become one, vehicles look at each other
@@ -20,6 +23,18 @@ namespace
 		double Best = UE_DOUBLE_BIG_NUMBER;
 		for (const FCabTrafficWatcher& One : Watchers) { if (One.bPlayer) { Best = FMath::Min(Best, FVector::Dist(One.Place, Place)); } }
 		return Best;
+	}
+
+	double HeadingFor(const FCabRouteNetwork& Network, const FCabTrafficVehicle& One)
+	{
+		FVector Way = One.Way;
+		if (FMath::Abs(Way.Z) > SteepWay)
+		{
+			const FCabPath& Path = Network.Lines()[One.Line].Path;
+			Path.At(One.bForwards ? Path.LengthM() : 0, &Way);
+			if (!One.bForwards) { Way = -Way; }
+		}
+		return FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
 	}
 }
 
@@ -109,6 +124,12 @@ FVector FCabTrafficModel::Spot(const FCabRouteNetwork& Network, int32 Line, bool
 	return CabLane::Spot(Network.Lines()[Line], bForwards, AlongM, &OutWay);
 }
 
+FVector FCabTrafficVehicle::Nose() const
+{
+	const double Up = FMath::DegreesToRadians(0.5 * FMath::RadiansToDegrees(FMath::Sin(2 * FMath::Asin(FMath::Clamp(Way.Z, -1.0, 1.0))))), Turn = FMath::DegreesToRadians(Heading);
+	return FVector(FMath::Cos(Turn) * FMath::Cos(Up), FMath::Sin(Turn) * FMath::Cos(Up), FMath::Sin(Up));
+}
+
 int32 FCabTrafficModel::KindFor(const FString& Layer)
 {
 	const TArray<TPair<int32, double>>* List = Numbers.Mix.Find(Layer);
@@ -167,6 +188,7 @@ int32 FCabTrafficModel::Put(const FCabRouteNetwork& Network, int32 Kind, int32 L
 	One.Pace = 1 + Random.FRandRange(-1.f, 1.f) * Numbers.SpeedSpread;
 	One.SpeedMs = Network.Lines()[Line].SpeedMs * One.Pace;
 	One.Place = Spot(Network, Line, bForwards, AlongM, One.Way);
+	One.Heading = HeadingFor(Network, One);
 	ChooseNext(Network, One);
 	All.Add(One);
 	return One.Id;
@@ -441,6 +463,13 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		else if (V.Next == V.Line || (V.Next != INDEX_NONE && Network.BendDeg({ V.Line, V.bForwards }, { V.Next, V.bNextForwards }) > 20)) { Want = FMath::Min(Want, Before(Numbers.SharpMs, ToEnd - 10)); }
 		if (Behind1.IsSet() && V.AlongM < Behind1.CutM) { Want = FMath::Min(Want, Dares(Behind1)); }
 		else if (V.Last.IsSet() && !Behind1.IsSet() && V.AlongM < 16 && Network.BendDeg(V.Last, { V.Line, V.bForwards }) > 20) { Want = FMath::Min(Want, Numbers.SharpMs); }
+		if (Line.IsColumn())
+		{
+			// Round both corners of a column as slowly as round any other bend
+			const double Slow = FMath::Sqrt(Numbers.TurnMs2 * Line.ColumnTurnM), Corner = Line.ColumnTurnM * UE_DOUBLE_HALF_PI;
+			if (V.AlongM < Line.ColumnFromM) { Want = FMath::Min(Want, Before(Slow, Line.ColumnFromM - Corner - V.AlongM)); }
+			else if (V.AlongM < Line.ColumnToM + Corner) { Want = FMath::Min(Want, Before(Slow, Line.ColumnToM - V.AlongM)); }
+		}
 		// A ramp is shorter than the corner that it cuts off
 		const FCabRamp* Under = Ahead1.IsSet() && ToEnd < Ahead1.CutM ? &Ahead1 : Behind1.IsSet() && V.AlongM < Behind1.CutM ? &Behind1 : nullptr;
 		const double Counts = Under ? 2 * Under->CutM / Under->LengthM() : 1;
@@ -458,10 +487,10 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 				const FCabTrafficWatcher& Watcher = Watchers[w];
 				const FVector To = Watcher.Place - V.Place;
 				const FVector Right = CabLane::Right(V.Way);
-				const double Along = FVector::DotProduct(To, V.Way), Side = FVector::DotProduct(To, Right), Up = To.Z - V.Way.Z * Along;
+				const double Along = FVector::DotProduct(To, V.Way), Side = FVector::DotProduct(To, Right), Up = (To - V.Way * Along - Right * Side).Size();
 				const FVector Closing = V.Way * V.SpeedMs - Watcher.Velocity;
 				const double ClosingAlong = FVector::DotProduct(Closing, V.Way);
-				const double Longs = (Size.X + Watcher.SizeM.X) / 2, Wides = (Size.Y + Watcher.SizeM.Y) / 2, Highs = (Size.Z + Watcher.SizeM.Z) / 2;
+				const double Longs = (Size.X + Watcher.SizeM.X) / 2, Wides = (Size.Y + Watcher.SizeM.Y) / 2, Highs = FMath::Abs(V.Way.Z) > SteepWay ? Longs : (Size.Z + Watcher.SizeM.Z) / 2; // Upright, its length lies across its way
 				if (Watcher.bSiren && Along < 0 && Along > -100 && FMath::Abs(Side) < 12) { AsideWant = PullAsideM; }
 				// Something in the way is braked for: on its way, which may bend, and not only straight ahead
 				double InWayM = Along > 0 && Along < Longs + 6 && FMath::Abs(Side) < Wides + 0.4 && FMath::Abs(Up) < Highs + 0.4 ? Along : -1;
@@ -478,7 +507,9 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 						const FVector Off = Watcher.Place - Trip.At(Network, V.AlongM + On, ItsWay);
 						const double Past = FVector::DotProduct(Off, ItsWay);
 						if (Past < -1 || Past > 6) { continue; } // More than one step, so that nothing hides between two
-						if (FMath::Abs(FVector::DotProduct(Off, CabLane::Right(ItsWay)) - V.Aside) < Wides + 0.4 && FMath::Abs(Off.Z - ItsWay.Z * Past) < Highs + 0.4) { InWayM = FMath::Max(0.0, On + Past - Slip); break; }
+						const FVector ItsRight = CabLane::Right(ItsWay);
+						const double ItsSide = FVector::DotProduct(Off, ItsRight);
+						if (FMath::Abs(ItsSide - V.Aside) < Wides + 0.4 && (Off - ItsWay * Past - ItsRight * ItsSide).Size() < Highs + 0.4) { InWayM = FMath::Max(0.0, On + Past - Slip); break; }
 					}
 				}
 				if (InWayM >= 0)
@@ -511,6 +542,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 				}
 			}
 		}
+		if (Line.IsColumn() && V.AlongM > Line.ColumnFromM - Line.ColumnTurnM * 3) { AsideWant = 0; } // Upright there is no side to make room on
 		V.SpeedMs = V.SpeedMs < Want ? FMath::Min(Want, V.SpeedMs + PushMs2 * Seconds) : FMath::Max(Want, V.SpeedMs - BrakeMs2 * Seconds);
 		V.AlongM += V.SpeedMs * Seconds * Counts;
 		V.Aside += (AsideWant - V.Aside) * (1 - FMath::Exp(-Seconds * 3));
@@ -549,6 +581,8 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			V.Way = Turn > SwingDegS * Seconds ? FMath::Lerp(V.Way, Want1, SwingDegS * Seconds / Turn).GetSafeNormal(UE_SMALL_NUMBER, AimWay) : Want1;
 		}
 		V.Place += To.GetSafeNormal() * V.SpeedMs * Seconds;
+		const double Round = CabFlight::TurnBetween(V.Heading, HeadingFor(Network, V)), MostRound = (FMath::Abs(V.Way.Z) > SteepWay ? RoundDegS : SwingDegS * 2) * Seconds;
+		V.Heading = FMath::UnwindDegrees(V.Heading + FMath::Clamp(Round, -MostRound, MostRound));
 		// Cutting corners gets ahead of the count along the line, so the two are kept together
 		const double Slip = FVector::DotProduct(V.Place - Here, HereWay);
 		if (FMath::Abs(Slip) > 4) { V.AlongM = FMath::Clamp(V.AlongM + FMath::Clamp(Slip, -1.0, 1.0) * Seconds * 6, 0.0, LengthOf(Network, V.Line)); }

@@ -530,9 +530,9 @@
    "kind": "scanner_gate",
    "layer": "shade",
    "district": null,
-   "x": 1000,
+   "x": 1080,
    "y": 1100,
-   "floor": 350,
+   "floor": 240,
    "line": "SHA_XX_L028"
   },
   {
@@ -541,10 +541,32 @@
    "kind": "scanner_gate",
    "layer": "shade",
    "district": null,
-   "x": -1150,
+   "x": -1230,
    "y": -1000,
-   "floor": 350,
+   "floor": 240,
    "line": "SHA_XX_L029"
+  },
+  {
+   "id": "gate_shade_03",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "shade",
+   "district": null,
+   "x": 1027,
+   "y": 1175,
+   "floor": 240,
+   "line": "MID_XX_L051"
+  },
+  {
+   "id": "gate_shade_04",
+   "name": "Scanner gate",
+   "kind": "scanner_gate",
+   "layer": "shade",
+   "district": null,
+   "x": -1104,
+   "y": -1066,
+   "floor": 240,
+   "line": "MID_XX_L052"
   },
   {
    "id": "landmark_middles_01",

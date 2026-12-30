@@ -74,6 +74,7 @@ struct FCabTrafficVehicle
 	FCabLaneWay Last;        // and the one it came from
 	FVector Place = FVector::ZeroVector;
 	FVector Way = FVector::ForwardVector;
+	double Heading = 0;   // Where its nose points, in degrees. In a column it is not where it goes
 	double Aside = 0;     // Swerving, to the right
 	ECabDriver Driver = ECabDriver::Flying;
 	double StateS = 0;
@@ -89,6 +90,8 @@ struct FCabTrafficVehicle
 	double AwayM = 0;     // From the nearest player
 
 	FCabLaneTrip Trip() const { return { Last, { Line, bForwards }, { Next, bNextForwards } }; }
+	// Up a slope the nose points along it. Straight up or down it stays level, as the player's does
+	CABTRAFFIC_API FVector Nose() const;
 	FVector Velocity() const { return Driver == ECabDriver::Flying ? Way * SpeedMs : Thrown; }
 };
 

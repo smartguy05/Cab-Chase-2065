@@ -16,31 +16,38 @@ from standing import allowed, carry, own, tower
 sys.path.append(str(build.CONTENT/'map'))
 import map_shapes
 
+NET = build.read('map/routes.json')
+
 GROUND_THICK = 2.
 STOP_ROOM = 40  # Metres to each side of a stop in the district that the game flies in
 CELL = 75       # Metres between ordinary towers
 EDGE = 2450
+COLUMN = 24     # Half the open square round a column between two layers
 DROP = 110      # Half the open square round the Drop
 MOST = 800.     # No block is longer
 BEAMS = {'landmark_middles_02': (190,92)}    # Which way a beam leads from a place, and how far
 KINDS = ('tower', 'wall', 'cover', 'ledge', 'landmark', 'pinch', 'ground')
 
 
-def spiral_legs(line):
-    """The road of a spiral ramp as the game flies it, in short straight pieces, with room for ways above and below it."""
-    way = map_shapes.spiral(line['path'][0],line['path'][-1],line['length_m'],**line['spiral'])
-    way = [way[0],*way[1:-3:3],way[-2],way[-1]]
+def column_room(line):
+    """The air that a column between two layers needs: the level ways to and from it, with their heights, and the column itself."""
+    way = map_shapes.path_of(NET)(line)
+    side = math.radians(line['column']['towards_deg'])
+    out = line['column']['out_m']
+    x,y = way[0][0]+out*math.cos(side),way[0][1]+out*math.sin(side)
+    low,high = sorted((way[0][2],way[-1][2]))
     rise = max(abs(v) for ends in line.get('rise_m',{'':[0]}).values() for v in ends)
-    return legs([dict(id=line['id'],kind='lane',width_m=60,height_m=line['height_m']+2*rise+4,path=way)])
+    level = [dict(id=line['id'],kind='lane',width_m=60,height_m=line['height_m']+2*rise+4,path=[p,(x,y,p[2])]) for p in (way[0],way[-1])]
+    return legs(level),Box((x,y,(low+high)/2),(COLUMN,COLUMN,(high-low)/2+30),side*180/math.pi,'clear',line['id'])
 
 
 def keep_clear(home='noodle_heights'):
     buildings = Grid(Box(**b) for b in build.build(home)['blocks'])
-    """Everything that flies, with more room than inside a district: junctions, spirals, locks and the Drop."""
+    """Everything that flies, with more room than inside a district: junctions, columns, locks and the Drop."""
     _,routes,places = build.DATA[:3]
     grid,extra = Grid(),Grid()
-    # The map only gives the foot and the top of a spiral
-    for leg in legs(e for e in routes if 'spiral' not in e):
+    # The map only gives the foot and the top of a column
+    for leg in legs(e for e in routes if 'column' not in e):
         leg.reserve(grid)
     def keep(box):
         grid.add(box)
@@ -49,8 +56,10 @@ def keep_clear(home='noodle_heights'):
     keep(Box((0,0,top/2),(DROP,DROP,top/2),0,'clear','drop'))
     ends = {}
     for e in routes:
-        if 'spiral' in e and e['kind'] != 'air':
-            for leg in spiral_legs(e):
+        if 'column' in e and e['kind'] != 'air':
+            level,shaft = column_room(e)
+            keep(shaft)
+            for leg in level:
                 leg.reserve(grid)
                 leg.reserve(extra)
         elif e['kind'] in ('lane','street','ramp'):
@@ -77,8 +86,8 @@ def keep_clear(home='noodle_heights'):
             mid = ((a['x']+b['x'])/2,(a['y']+b['y'])/2,(min(zs)+max(zs))/2)
             keep(Box(mid,(math.dist((a['x'],a['y']),(b['x'],b['y']))/2,g['wide'],(max(zs)-min(zs))/2+30),
                      math.degrees(math.atan2(b['y']-a['y'],b['x']-a['x'])),'clear',w['id']))
-    lanes = [leg for leg in legs(routes) if leg.canyon and 'spiral' not in leg.route]
-    roads = [leg for leg in legs(e for e in routes if e['kind'] in ('lane','street','ramp') and 'spiral' not in e)]
+    lanes = [leg for leg in legs(routes) if leg.canyon and 'column' not in leg.route]
+    roads = [leg for leg in legs(e for e in routes if e['kind'] in ('lane','street','ramp') and 'column' not in e)]
     around = build.bounds(build.DATA[0][home])
     for p in places:
         at = build.position(p)

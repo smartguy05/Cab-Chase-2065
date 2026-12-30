@@ -15,14 +15,19 @@ SHARP, STRAIGHT = 110, 4  # As ramps.sharp_deg, and what the game does not bend
 def right(d): n = math.hypot(d[0], d[1]); return d[1] / n, -d[0] / n
 def unit(*v): n = math.hypot(*v); return tuple(i / n for i in v)
 def arms(net, path):
-    """For each junction, its official lines: (line, the way out of the junction, how far aside to fly, whether it begins here, how long it is straight)."""
+    """For each junction, its official lines: (line, the way out of the junction, how far aside to fly, whether it begins here, how long it is straight).
+    A line for one way only is flown in its middle."""
     found = collections.defaultdict(list)
     for e in net['lines']:
         if not e['official']: continue
-        p = path(e)
-        found[e['from']].append((e, unit(*(j - i for i, j in zip(p[0], p[1]))), e['width_m'] / 4, True, math.dist(p[0], p[1])))
-        found[e['to']].append((e, unit(*(j - i for i, j in zip(p[-1], p[-2]))), e['width_m'] / 4, False, math.dist(p[-1], p[-2])))
+        p, aside = path(e), 0 if e['one_way'] else e['width_m'] / 4
+        found[e['from']].append((e, unit(*(j - i for i, j in zip(p[0], p[1]))), aside, True, math.dist(p[0], p[1])))
+        found[e['to']].append((e, unit(*(j - i for i, j in zip(p[-1], p[-2]))), aside, False, math.dist(p[-1], p[-2])))
     return found
+def open_ways(A):
+    """Every way over a junction that the lines allow. From one column nobody goes straight back up or down the other."""
+    return [(a, b) for a in range(len(A)) for b in range(len(A)) if a != b and not (A[a][0]['one_way'] and A[a][3]) and not (A[b][0]['one_way'] and not A[b][3])
+            and not ('column' in A[a][0] and 'column' in A[b][0])]
 def bend(arm_in, arm_out):
     a, b = arm_in[1], arm_out[1]
     return math.degrees(math.acos(max(-1, min(1, -sum(i * j for i, j in zip(a, b))))))
@@ -46,7 +51,7 @@ def way_over(a, b, radius):
     return out
 def meetings(A):
     """Pairs of ways over a junction that pass over each other, with their shares there. Ways that begin or end together part or merge instead."""
-    moves = [(a, b) for a in range(len(A)) for b in range(len(A)) if a != b and bend(A[a], A[b]) <= SHARP]
+    moves = [(a, b) for a, b in open_ways(A) if bend(A[a], A[b]) <= SHARP]
     found = collections.defaultdict(set)
     for r in RADII:
         ways = {m: way_over(A[m[0]], A[m[1]], r) for m in moves}
@@ -70,7 +75,7 @@ def in_the_way(A, at, places):
     """Places that a way must not be lifted into: which arm, in or out, and how high over the junction. What already is in a lane stays: gates, haulers."""
     found = []
     for i, (e, d, aside, *_) in enumerate(A):
-        if 'spiral' in e: continue
+        if 'column' in e: continue
         for p in places:
             x, y, z = p['x'] - at[0], p['y'] - at[1], p['floor'] * 3.5 - at[2]
             far, side = x * d[0] + y * d[1], x * right(d)[0] + y * right(d)[1]
@@ -126,7 +131,7 @@ def text(net):
     """As the file is written: small groups of numbers and turns on one line."""
     out = json.dumps(net, indent=1, ensure_ascii=False)
     flat = lambda m: m[1] + json.dumps(json.loads(m[2]), ensure_ascii=False)
-    out = re.sub(r'("(?:spiral|rise_m)": )(\{(?:[^{}]|\{[^{}]*\})*\})', flat, out)
+    out = re.sub(r'("(?:column|rise_m)": )(\{(?:[^{}]|\{[^{}]*\})*\})', flat, out)
     return re.sub(r'(\n  )(\{\s+"id": "[^"]*:[^{}]*\})', flat, out) + '\n'
 def main():
     file = H / 'routes.json'; net = json.loads(file.read_text())
@@ -149,7 +154,7 @@ def main():
         for (e, _, _, begins, _), (inward, outward) in zip(A, L):
             i = 0 if begins else 1
             e['rise_m']['against' if begins else 'with'][i] = inward; e['rise_m']['with' if begins else 'against'][i] = outward
-        net['closed_turns'] += [{'id': f"{name}:{A[a][0]['id']}:{A[b][0]['id']}", 'at': name, 'from': A[a][0]['id'], 'to': A[b][0]['id']} for a, b in sorted(closed)]
+        net['closed_turns'] += [{'id': f"{name}:{A[a][0]['id']}:{A[b][0]['id']}", 'at': name, 'from': A[a][0]['id'], 'to': A[b][0]['id']} for a, b in sorted(closed | {(a, b) for a in range(len(A)) for b in range(len(A)) if 'column' in A[a][0] and 'column' in A[b][0] and not A[a][3] and A[b][3]})]
         blocked = sum(abs(L[i][s] - z) < 8 for i, s, z in in_the_way(A, at[name], places))
         if blocked: print(f'{name}: {blocked} ways pass through a place')
         if bad: print(f'{name}: {bad} ways still meet')

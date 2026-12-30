@@ -87,9 +87,9 @@ def fine(e, step=12):
     return [tuple(s + (t - s) * i / n for s, t in zip(a, b)) for a, b in zip(p, p[1:]) for n in [max(1, int(math.dist(a, b) / step))] for i in range(n)]
 for e in net['lines']:
     if e['kind'] != 'ramp': continue
-    need('spiral' in e, f"{e['id']} needs a spiral")
+    need('column' in e and e['one_way'], f"{e['id']} needs a column, and must be one way")
     way, ends = fine(e), (pos(PT[e['from']]), pos(PT[e['to']]))
-    need(abs(sum(math.dist(a, b) for a, b in zip(way, way[1:] + [ends[1]])) - e['length_m']) < 5, f"{e['id']} has another length than its spiral")
+    need(abs(sum(math.dist(a, b) for a, b in zip(way, way[1:] + [ends[1]])) - e['length_m']) < 5, f"{e['id']} has another length than its column")
     for f in net['lines']:
         if f is e or min(math.dist(pos(PT[f[i]])[:2], ends[0][:2]) for i in ('from', 'to')) > 2500: continue
         meets = {e['from'], e['to']} & {f['from'], f['to']}
@@ -99,7 +99,7 @@ for e in net['lines']:
     a, b = PT[e['from']], PT[e['to']]
     if e['official']:
         need('sump' not in (a['layer'], b['layer']), f"{e['id']} is official but enters the Sump")
-        need(abs(a['floor'] - b['floor']) * 3.5 <= e['length_m'] * .5, f"{e['id']} is too steep")
+        need('column' in e or abs(a['floor'] - b['floor']) * 3.5 <= e['length_m'] * .5, f"{e['id']} is too steep")
     need(e['length_m'] >= math.dist(pos(a), pos(b)) - 1, f"{e['id']} is shorter than a straight line")
     for w in e.get('watched_by', []): need(w in PL, f"{e['id']} is watched by something missing")
 # Every way through a junction has its own height, so that nothing crosses on the level
@@ -107,6 +107,7 @@ closed = {(t['at'], t['from'], t['to']) for t in net['closed_turns']}; shut_ = 0
 for name, A in roads.arms(net, path).items():
     moves, met = roads.meetings(A); L = [roads.levels(e, begins) for e, _, _, begins, _ in A]
     shut = {m for m in moves if (name, A[m[0]][0]['id'], A[m[1]][0]['id']) in closed}; shut_ += len(shut)
+    shut_ += sum((name, a['id'], b['id']) in closed for a, *_ in A for b, *_ in A if 'column' in a and 'column' in b)
     for m, n in roads.too_close(L, met, shut): need(False, f"{name}: from {A[m[0]][0]['id']} to {A[m[1]][0]['id']} meets from {A[n[0]][0]['id']} to {A[n[1]][0]['id']}. Run roads.py")
     for i in range(len(A)): need(any(m[0] == i and m not in shut for m in moves) or not any(m[0] == i for m in moves), f"{name}: no way on from {A[i][0]['id']}")
 need(shut_ == len(closed), 'a closed turn is not a turn. Run roads.py')

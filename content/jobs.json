@@ -439,7 +439,7 @@
      "tangle_market_gate"
     ]
    ],
-   "limit_share": 0.65,
+   "limit_share": 0.73,
    "min_reputation": 20
   },
   {
@@ -554,7 +554,7 @@
      "shade_shelter"
     ]
    ],
-   "limit_share": 0.45,
+   "limit_share": 0.55,
    "min_reputation": 20
   },
   {
@@ -855,7 +855,7 @@
      "passenger_stop_glassline_10"
     ]
    ],
-   "limit_share": 0.75
+   "limit_share": 0.78
   },
   {
    "id": "J31",

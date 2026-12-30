@@ -93,6 +93,11 @@ Each can be set to full, light or off. Full is the default.
 
 First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.json`.
 
+- **Straight up and down between levels:** a [lane up or down](../world/city-map.md#official-ways-between-layers) carries the cab by itself, so nobody has to accelerate there. The developer asked for it on 30 December 2026.
+  - It slows the cab to 35 km/h, lifts it straight up or down at the speed of the traffic, turns it round and takes it out at the other end.
+  - It keeps its distance from the vehicle ahead.
+  - The brake stops the cab. Steering away for a moment, or pushing against the way of the lane, leaves it.
+  - It never takes anybody up or down unasked: only if the GPS leads there, or the player turns or flies into it.
 - **Joining:** fly within 10 m of a lane or of a [curve between two lanes](traffic-police-and-gps.md#ramps), to the side or in height, and within 30 degrees of its direction, and the cab eases itself in over about a second. The edge lights brighten and the controller gives one soft click.
 - **Where several lanes meet,** it picks the one that leads where the cab is already going, not the nearest. A lane of the GPS goes first. If every lane there would turn the cab one way and then back, it waits, and the cab flies straight on until one fits.
 - **Two thin blue lines** ahead of the cab show the way that it follows.
@@ -106,7 +111,7 @@ First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.jso
 - **Choosing another exit:** push the stick more than halfway, or swing the mouse, towards it from about 2.5 seconds before the curves of the junction begin. The cab takes that exit, and it does not count as leaving, however long you hold it. If the GPS wants an exit on that side, it is that one. Pushing against a curve that you are already in leaves it.
 - **It never swings to and fro.** It turns the nose to where the lane points in a moment, and goes back to the middle at a shallow angle. The first version aimed at a place on the lane, and turned about 35 degrees too far after every curve.
 - **In a curve** it banks the cab as far as it needs, up to about 40 degrees, which turns it tighter.
-- **Too fast for a curve,** it slows the cab down in time, and only as much as it must. This is the one time that it touches your speed. Boosting lets go of the lane, so a boost is never slowed, unless the best lane keeper is holding on.
+- **Too fast for a curve,** it slows the cab down in time, and only as much as it must. Apart from the lanes straight up and down, this is the one time that it touches your speed. Boosting lets go of the lane, so a boost is never slowed, unless the best lane keeper is holding on.
 - **Otherwise it only steers.** Speed, braking and avoiding traffic are still yours, and the collision warning still works.
 - **It never joins** the wrong way, a closed lane, or an alley, chute or shortcut. The Sump has no lanes, so it does nothing there.
 - **It means leaving a lane is always your choice,** so the Heat for it always feels fair.

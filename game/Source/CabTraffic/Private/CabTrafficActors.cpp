@@ -142,7 +142,7 @@ void ACabTraffic::Show()
 	}
 	for (const FCabTrafficVehicle& One : All)
 	{
-		FQuat Turn = Facing(One.Way);
+		FQuat Turn = Facing(One.Nose());
 		if (One.Driver == ECabDriver::Wobbling)
 		{
 			// Less and less, after it has crumpled
@@ -366,6 +366,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const double EdgeM = Content->Tuning(TEXT("lane_markers.edge_every_m")).Get(0), ArrowM = Content->Tuning(TEXT("lane_markers.arrow_every_m")).Get(0);
 	constexpr double RampM = 8; // Between the lights of a ramp
+	constexpr double ColumnM = 12; // and of a column
 	const double FadeM = Content->Tuning(TEXT("lane_markers.fade_in_m")).Get(0);
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
 	if (EdgeM <= 0 || ArrowM <= 0 || FadeM <= 0 || !Paint)
@@ -381,20 +382,44 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 		{ TEXT("middles"), FLinearColor(1.f, 0.55f, 0.1f), 3.f, 0.9 },
 		{ TEXT("shade"), FLinearColor(0.3f, 1.f, 0.45f), 1.5f, 0.3 },
 		// The ways between two levels look the same everywhere, and all their lights work
-		{ TEXT("climb"), FLinearColor(0.75f, 0.35f, 1.f), 3.f, 1 } };
+		{ TEXT("climb"), FLinearColor(0.75f, 0.35f, 1.f), 3.f, 1 },
+		{ TEXT("sink"), FLinearColor(1.f, 0.3f, 0.45f), 3.f, 1 } };
+	auto LookOf = [&](const FCabRouteLine& Line) { return Line.IsColumn() ? FString(Line.Path.Places.Last().Z > Line.Path.Places[0].Z ? TEXT("climb") : TEXT("sink")) : Line.Layer; };
 	FRandomStream Random(2165);
 	for (const FLook& Look : Looks)
 	{
 		TArray<FTransform> Bars;
 		auto Bar = [&](const FVector& Middle, const FVector& Way, const FVector& SizeM) { Bars.Add(FTransform(Facing(Way), CabUnits::ToUnreal(Middle), SizeM)); };
-		const bool bClimbs = FCString::Strcmp(Look.Layer, TEXT("climb")) == 0;
 		for (int32 i = 0; i < Network.Lines().Num(); ++i)
 		{
 			const FCabRouteLine& Line = Network.Lines()[i];
-			if (!Line.bOfficial || (Line.Kind == TEXT("ramp") ? !bClimbs : Line.Layer != Look.Layer)) { continue; }
+			if (!Line.bOfficial || LookOf(Line) != Look.Layer) { continue; }
 			const double Length = Line.Path.LengthM();
-			for (double Along = EdgeM; Along < Length - EdgeM / 2; Along += bClimbs ? RampM : EdgeM) // Closer together where it winds
+			if (Line.IsColumn())
 			{
+				// A square shaft of light, with arrows on its sides that show which way it goes
+				FVector Out;
+				Line.Path.At(0, &Out);
+				const FVector Beside = CabLane::Right(Out), Up(0, 0, Line.Path.Places.Last().Z > Line.Path.Places[0].Z ? 1 : -1);
+				const double Half = Line.WidthM / 2;
+				for (double Along = Line.ColumnFromM; Along <= Line.ColumnToM; Along += ColumnM)
+				{
+					const FVector Middle = Line.Path.At(Along);
+					for (const double A : { -Half, Half }) { for (const double B : { -Half, Half }) { Bar(Middle + Out * A + Beside * B, Up, FVector(5, 0.25, 0.25)); } }
+				}
+				for (double Along = Line.ColumnFromM + ColumnM; Along <= Line.ColumnToM; Along += ColumnM * 4)
+				{
+					const FVector Middle = Line.Path.At(Along);
+					for (const FVector& Face : { Out, -Out, Beside, -Beside })
+					{
+						const FVector Across = CabLane::Right(Face);
+						for (const double Side : { -1.0, 1.0 }) { Bar(Middle + Face * Half + Across * Side * 1.6, (Up - Across * Side).GetSafeNormal(), FVector(5, 0.35, 0.35)); }
+					}
+				}
+			}
+			for (double Along = EdgeM; Along < Length - EdgeM / 2; Along += EdgeM)
+			{
+				if (Line.IsColumn() && Along > Line.ColumnFromM && Along < Line.ColumnToM) { continue; }
 				// Each way has its own outer edge. What keeps them apart is drawn for each once their heights differ
 				double Other = UE_DOUBLE_BIG_NUMBER;
 				for (int32 Back = 0; Back < (Line.bOneWay ? 1 : 2); ++Back)
@@ -410,6 +435,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 			}
 			for (double Along = ArrowM; Along < Length - ArrowM / 2; Along += ArrowM)
 			{
+				if (Line.IsColumn() && Along > Line.ColumnFromM && Along < Line.ColumnToM) { continue; }
 				for (int32 Back = 0; Back < (Line.bOneWay ? 1 : 2); ++Back)
 				{
 					FVector Way;
@@ -430,7 +456,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 				{
 					const FCabRouteLine& A = Network.Lines()[a];
 					const FCabRouteLine& B = Network.Lines()[b];
-					if (a == b || !A.bOfficial || !B.bOfficial || (A.Kind == TEXT("ramp") || B.Kind == TEXT("ramp") ? !bClimbs : A.Layer != Look.Layer)) { continue; }
+					if (a == b || !A.bOfficial || !B.bOfficial || LookOf(B.IsColumn() ? B : A) != Look.Layer || (A.bOneWay && A.To != p) || (B.bOneWay && B.From != p)) { continue; }
 					const FCabRamp& Ramp = Network.Ramp({ a, A.To == p }, { b, B.From == p });
 					// A turn that is closed to traffic has no lights
 					if (!Ramp.IsSet() || Ramp.LengthM() < RampM * 2 || Network.IsHard({ a, A.To == p }, { b, B.From == p })) { continue; }

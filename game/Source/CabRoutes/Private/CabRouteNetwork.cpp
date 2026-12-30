@@ -18,28 +18,29 @@ namespace
 		return true;
 	}
 
-	// How roads climb from one level to another: out along a straight, round and round, and back along another.
-	// The length sets how wide it is. content/map/check_map.py does the same.
-	bool AddSpiral(const FJsonObject& About, const FVector& From, const FVector& To, double LengthM, FCabPath& Out)
+	// How roads lead from one level to another: level out to the column, straight up or down, and level back to the point
+	// right above or below. content/map/map_shapes.py does the same.
+	bool AddColumn(const FJsonObject& About, const FVector& From, const FVector& To, FCabRouteLine& Line)
 	{
-		double Towards = 0, Straight = 0, Turns = 0;
-		bool bLeft = false;
-		const double Flat = FMath::Sqrt(FMath::Max(0.0, FMath::Square(LengthM) - FMath::Square(To.Z - From.Z)));
-		if (!About.TryGetNumberField(TEXT("towards_deg"), Towards) || !About.TryGetNumberField(TEXT("straight_m"), Straight) || !About.TryGetNumberField(TEXT("turns"), Turns)
-			|| !About.TryGetBoolField(TEXT("left"), bLeft) || Straight <= 0 || Flat <= Straight * 2) { return false; }
-		double Radius = 80, Whole = 0;
-		for (int32 i = 0; i < 60; ++i)
-		{
-			Whole = UE_DOUBLE_TWO_PI * Turns + UE_DOUBLE_PI + 2 * FMath::Atan(Radius / Straight);
-			Radius = (Flat - 2 * Straight) / Whole;
-		}
-		const double Way = FMath::DegreesToRadians(Towards), Side = bLeft ? 1 : -1;
-		const FVector2D Middle(From.X + Straight * FMath::Cos(Way) - Side * Radius * FMath::Sin(Way), From.Y + Straight * FMath::Sin(Way) + Side * Radius * FMath::Cos(Way));
-		const int32 Pieces = FMath::Max(1, FMath::CeilToInt(FMath::RadiansToDegrees(Whole) / 3.5)); // Too fine to feel a bend
+		double Towards = 0, Out = 0, Turn = 0;
+		if (!About.TryGetNumberField(TEXT("towards_deg"), Towards) || !About.TryGetNumberField(TEXT("out_m"), Out) || !About.TryGetNumberField(TEXT("turn_m"), Turn)
+			|| Turn <= 0 || Out <= Turn || FMath::Abs(To.Z - From.Z) <= Turn * 2) { return false; }
+		const FVector Way(FMath::Cos(FMath::DegreesToRadians(Towards)), FMath::Sin(FMath::DegreesToRadians(Towards)), 0);
+		const double Up = To.Z > From.Z ? 1 : -1;
+		constexpr int32 Pieces = 26; // Too fine to feel a bend
+		auto Add = [&](double Far, double Z) { Line.Path.Add(FVector(From.X, From.Y, Z) + Way * Far); };
 		for (int32 i = 0; i <= Pieces; ++i)
 		{
-			const double Now = Way + Side * Whole * i / Pieces;
-			Out.Add(FVector(Middle.X + Side * Radius * FMath::Sin(Now), Middle.Y - Side * Radius * FMath::Cos(Now), FMath::Lerp(From.Z, To.Z, (Straight + Radius * Whole * i / Pieces) / Flat)));
+			const double T = UE_DOUBLE_HALF_PI * i / Pieces;
+			Add(Out - Turn * (1 - FMath::Sin(T)), From.Z + Up * Turn * (1 - FMath::Cos(T)));
+		}
+		Line.ColumnTurnM = Turn;
+		Line.ColumnFromM = Line.Path.LengthM();
+		for (int32 i = 0; i <= Pieces; ++i)
+		{
+			const double T = UE_DOUBLE_HALF_PI * i / Pieces;
+			Add(Out - Turn * (1 - FMath::Cos(T)), To.Z - Up * Turn * (1 - FMath::Sin(T)));
+			if (i == 0) { Line.ColumnToM = Line.Path.LengthM(); }
 		}
 		return true;
 	}
@@ -148,10 +149,10 @@ bool FCabRouteNetwork::Read(const FCabContent& Content, FCabRouteNetwork& Out, F
 		Line.HeightM = Item->Number(TEXT("height_m")).Get(0);
 		Line.Layer = Made.PointList[*From].Layer;
 		Line.Path.Add(Made.PointList[*From].Place);
-		const TSharedPtr<FJsonObject>* Spiral = nullptr;
-		if (Item->Fields->TryGetObjectField(TEXT("spiral"), Spiral) && !AddSpiral(**Spiral, Made.PointList[*From].Place, Made.PointList[*To].Place, Item->Number(TEXT("length_m")).Get(0), Line.Path))
+		const TSharedPtr<FJsonObject>* Column = nullptr;
+		if (Item->Fields->TryGetObjectField(TEXT("column"), Column) && (!Line.bOneWay || !AddColumn(**Column, Made.PointList[*From].Place, Made.PointList[*To].Place, Line)))
 		{
-			OutProblem = FString::Printf(TEXT("The spiral of the route line %s needs towards_deg, straight_m, turns and left, and must fit in its length."), *Item->Id);
+			OutProblem = FString::Printf(TEXT("The column of the route line %s needs one_way, towards_deg, out_m and turn_m, and room for both corners."), *Item->Id);
 			return false;
 		}
 		const TArray<TSharedPtr<FJsonValue>>* Via = nullptr;
@@ -384,7 +385,9 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 		Out = FCabRoute();
 		Seconds = 0;
 	}
-	const FCabLaneSpot Start = Network.NearestOfficial(From, UE_DOUBLE_BIG_NUMBER, true), End = Network.NearestOfficial(To, UE_DOUBLE_BIG_NUMBER, true);
+	const FCabLaneSpot Start = Network.NearestOfficial(From, UE_DOUBLE_BIG_NUMBER, true), 
+		// Nobody has to go up or down a column only to stop beside it
+		End = Network.Nearest(To, [&](int32 One) { return Network.Lines()[One].bOfficial && Network.IsOpen(One) && !Network.Lines()[One].IsColumn(); }, UE_DOUBLE_BIG_NUMBER, true);
 	if (!Start.IsSet() || !End.IsSet()) { return Out; }
 	const TArray<FCabRouteLine>& Lines = Network.Lines();
 
@@ -416,7 +419,7 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 			FVector Way;
 			Line.Path.At(Spot.AlongM, &Way);
 			if (Back) { Way = -Way; }
-			const double Facing = Heading ? FMath::Abs(CabFlight::TurnBetween(*Heading, HeadingOf(Way))) : 0;
+			const double Facing = Heading && Way.Size2D() > 0.3 ? FMath::Abs(CabFlight::TurnBetween(*Heading, HeadingOf(Way))) : 0;
 			// A lane to the side is joined further on, not square
 			const bool bBeside = Clear && Spot.AwayM > Line.WidthM;
 			const double Shift = bBeside ? FMath::Min(Spot.AwayM, Back ? Spot.AlongM : Length - Spot.AlongM) : 0;
@@ -536,7 +539,9 @@ FCabRoute FCabRouteFinder::Find(const FCabRouteNetwork& Network, const FVector& 
 		const FVector First = Line.Path.At(A), Final = Line.Path.At(B);
 		if (FMath::Abs(Final.Z - First.Z) >= ClimbFromM)
 		{
-			Out.Turns.Add({ LegFrom, Final.Z > First.Z ? FName("climb_to") : FName("descend_to"), FMath::RoundToInt(Final.Z / CabUnits::FloorM) });
+			// At a column it is said for the column itself, not for the road there
+			const double At = Line.IsColumn() ? LegFrom + FMath::Max(0.0, Line.ColumnFromM - Line.ColumnTurnM * UE_DOUBLE_HALF_PI - A) : LegFrom;
+			Out.Turns.Add({ At, Final.Z > First.Z ? FName("climb_to") : FName("descend_to"), FMath::RoundToInt(Final.Z / CabUnits::FloorM) });
 		}
 		Go(First, Line.SpeedMs);
 		const TArray<double>& Along = Line.Path.Along;

@@ -49,9 +49,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You, in step 2.4:** set the GPS from the [debug menu](../../game/README.md#debug-menu), follow it, then ignore it. *Done when you were rerouted, the traffic feels alive and not in the way, and lane assist helps instead of annoying.*
 - [ ] **You, in step 2.5:** choose Start a chase in the [debug menu](../../game/README.md#debug-menu), then get away. *Done when you can say why they chased you and how you escaped, and the police feel dangerous but fair.*
 - [ ] **You, before it is built:** agree the suggestions for [Lost Call Cabs](../gameplay/gameplay-systems.md#the-rival-cab-company): how meetings go, its look and its people. It needs the jobs of step 2.6 to work first.
-- [ ] **You:** try the bug zapper, the ramps and the spirals between levels, all asked for on 29 December 2026. *Done when a drone can be shaken off without being harmless, and no vehicle turns on the spot.*
+- [ ] **You:** try the bug zapper, the ramps and the lanes straight up and down between levels, asked for on 29 and 30 December 2026. *Done when a drone can be shaken off without being harmless, and no vehicle turns on the spot.*
 - [x] [Freight locks](../gameplay/traffic-police-and-gps.md#freight-locks), where giants change level, as stand-ins made of lights.
 - [ ] **Codex:** a real model for the freight locks: the frame, the doors at each level and the cradle.
+- [ ] **Codex:** the five spiral ramp models in `tools/middles/routes/` no longer fit the map. Make a frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers) instead: one piece to stack, a foot and a top, violet for up and red for down.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
 - [ ] **All district building:** give most buildings those garages, drop-offs and transit access, at several heights.

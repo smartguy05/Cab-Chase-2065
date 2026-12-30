@@ -255,7 +255,7 @@ bool UCabLaw::Open(FString& OutProblem)
 		{
 			FCabWatchPlace Gate{ Place, 0, FString(), FString(), City->Network().FindLine(One->Text(TEXT("line"))) };
 			if (Gate.Line == INDEX_NONE) { UE_LOG(LogCabPolice, Warning, TEXT("The gate %s is on no line"), *One->Id); continue; }
-			// On the road itself. The map gives a gate of a spiral as the middle of the spiral
+			// On the road itself
 			const FCabPath& Path = City->Network().Lines()[Gate.Line].Path;
 			Path.Nearest(Place, Gate.AlongM);
 			Gate.Place = Path.At(Gate.AlongM);

@@ -12,7 +12,7 @@ Where everything is. First draft: positions are real and checked by a script, bu
 | `content/map/routes.json` | 214 points joined by 328 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
 | `content/map/roads.py` | Works out the [road heights](#road-heights-at-junctions) |
 | `content/map/freight_ways.json` | Four loops for [giants](#freight-ways), one with locks |
-| `content/map/places.json` | 365 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops, private gardens and hidden things |
+| `content/map/places.json` | 367 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops, private gardens and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
 After any change, run `python3 content/map/check_map.py`. It checks the map and redraws the picture above and the district plans.
@@ -49,15 +49,22 @@ Positions are metres east and north of the Drop. Heights are floors.
 
 ## Official ways between layers
 
-| Ramp | Connects | Where | Length |
+| Name | Connects | Where | Height |
 |---|---|---|---|
-| **Gate Nine** | Glassline to Halo | East | 2.0 km. The only official way in |
-| **Commerce Ramp** | Middles to Glassline | East | 2.4 km |
-| **Sunset Ramp** | Middles to Glassline | West | 2.4 km |
-| **Cooper's Ramp** | Shade to Middles | North-east | 2.3 km |
-| **Low Ramp** | Shade to Middles | South-west | 2.3 km |
+| **Gate Nine** | Glassline to Halo | East | 700 m. The only official way in |
+| **Commerce Ramp** | Middles to Glassline | East | 840 m |
+| **Sunset Ramp** | Middles to Glassline | West | 840 m |
+| **Cooper's Ramp** | Shade to Middles | North-east | 770 m |
+| **Low Ramp** | Shade to Middles | South-west | 770 m |
 
-Ramps are long spirals: out along a straight, two to four times round, and back. `spiral` in `routes.json` says which way each one goes, and its length sets how wide it is. The checker keeps them at least 25 m from everything else. Nothing official goes into the Sump.
+**Each has a lane straight up and another straight down.** The developer asked for them on 30 December 2026 in place of the spirals: flying cars can go straight up, so they do. The old names stay, because people in the story use them.
+
+- **A lane leads 150 m level out from the junction,** goes straight up or down, and leads level back to the junction right above or below. The up and down lanes stand on different sides, at least 100 m apart.
+- **They carry you by themselves,** if [lane assist](../gameplay/flight-feel.md#lane-assist) is on.
+- **Keep an open square of 48 m round each one** free of buildings, all the way up.
+- `column` in `routes.json` says which side each is on, how far out, and how wide its two corners are. `length_m` includes the level parts. The checker keeps them at least 25 m from everything else.
+
+Nothing official goes into the Sump.
 
 ## Road heights at junctions
 
@@ -67,7 +74,7 @@ Ramps are long spirals: out along a straight, two to four times round, and back.
 - **Heights are steps of 6 m,** at most 18 m above or below the floor on the map. Vehicles that pass over each other have at least 5.5 m between their middles.
 - **A road keeps that height for 90 m from the junction,** and is back at the map's floor 200 m away. A road shorter than 400 m keeps one height for each direction all the way.
 - **Straight on stays about level.** The curves between the roads climb or sink.
-- **Some turns are closed to traffic,** where no height was free: 57 in the whole city, never straight on. They have no lights. A player may still take them, and the GPS uses one only when it saves time.
+- **Some turns are closed to traffic,** where no height was free: 60 in the whole city, never straight on. They have no lights. A player may still take them, and the GPS uses one only when it saves time.
 
 **Leave this much room in every district:**
 

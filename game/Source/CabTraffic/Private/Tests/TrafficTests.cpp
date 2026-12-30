@@ -339,14 +339,16 @@ bool FCabTrafficBendTest::RunTest(const FString&)
 	TestTrue("None snaps round", Snaps < Frames / 20000);
 	TestTrue("None jumps", Jumps < Frames / 20000);
 
-	// Up a whole spiral
+	// Up a whole column, with its nose level and turned round to the way out
 	FCabTrafficModel Alone(Street.Numbers, 4);
 	const int32 Climb = Street.Network.FindLine(TEXT("SHA_XX_L029"));
 	const int32 Id = Alone.Put(Street.Network, 0, Climb, true, 40);
+	const double Began = Alone.Find(Id)->Heading;
+	double Steepest = 0, Turned = 0;
 	FCabTrafficWatcher Near;
 	Near.Place = Street.Network.Points()[Street.Network.Lines()[Climb].From].Place + FVector(0, 0, 60);
 	double Highest = 0, Astray = 0;
-	for (int32 i = 0; i < 40 * 60; ++i)
+	for (int32 i = 0; i < 60 * 60; ++i)
 	{
 		Alone.Step(Street.Network, { Near }, 1.0 / 60, Events);
 		const FCabTrafficVehicle* One = Alone.Find(Id);
@@ -355,6 +357,7 @@ bool FCabTrafficBendTest::RunTest(const FString&)
 		Highest = FMath::Max(Highest, One->Place.Z);
 		if (One->Line == Climb)
 		{
+			if (One->Way.Z > 0.99) { Steepest = FMath::Max(Steepest, FMath::Abs(One->Nose().Z)); Turned = FMath::Abs(CabFlight::TurnBetween(Began, One->Heading)); }
 			const FCabRouteLine& Line = Street.Network.Lines()[Climb];
 			Line.Path.Nearest(One->Place, Along);
 			Astray = FMath::Max(Astray, FVector::Dist(One->Place, Line.Path.At(Along) + FVector(0, 0, Line.RiseM(true, Along))));
@@ -362,6 +365,8 @@ bool FCabTrafficBendTest::RunTest(const FString&)
 	}
 	TestTrue("Traffic climbs from level to level", Highest > Near.Place.Z + 100);
 	TestTrue("in its lane", Astray < 9);
+	TestTrue("with its nose level", Steepest < 0.15);
+	TestTrue("and it turns round on the way", Turned > 170);
 	return true;
 }
 

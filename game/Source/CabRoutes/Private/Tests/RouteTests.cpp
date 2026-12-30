@@ -685,7 +685,7 @@ bool FCabRampTest::RunTest(const FString&)
 			Corners += !bHard;
 			if (!bHard) { UE_LOG(LogTemp, Display, TEXT("CORNER to %s: %.0f deg at %s, %s, %s"), *One.Id, Deg, *Route.Path.Places[i - 2].ToCompactString(), *Route.Path.Places[i - 1].ToCompactString(), *Route.Path.Places[i].ToCompactString()); }
 		}
-		for (int32 k = 1; k < Route.Legs.Num(); ++k) { if (FMath::Min(Route.Legs[k - 1].ToM - Route.Legs[k - 1].FromM, Route.Legs[k].ToM - Route.Legs[k].FromM) < 1) { continue; } Sharp += Map.Network.BendDeg({ Route.Legs[k - 1].Line, Route.Legs[k - 1].bForwards }, { Route.Legs[k].Line, Route.Legs[k].bForwards }) > Tuned.SharpDeg; }
+		for (int32 k = 1; k < Route.Legs.Num(); ++k) { if (FMath::Min(Route.Legs[k - 1].ToM - Route.Legs[k - 1].FromM, Route.Legs[k].ToM - Route.Legs[k].FromM) < 1) { continue; } const FCabLaneWay A{ Route.Legs[k - 1].Line, Route.Legs[k - 1].bForwards }, B{ Route.Legs[k].Line, Route.Legs[k].bForwards }; if (Map.Network.BendDeg(A, B) > Tuned.SharpDeg) { ++Sharp; UE_LOG(LogTemp, Display, TEXT("SHARP to %s: %s to %s"), *One.Id, *Map.Network.Lines()[A.Line].Id, *Map.Network.Lines()[B.Line].Id); } }
 		TestTrue("There is a time for every place", Route.SecondsAt.Num() == Route.Path.Places.Num());
 		for (int32 i = 1; i < Route.SecondsAt.Num(); ++i) { if (Route.SecondsAt[i] < Route.SecondsAt[i - 1] - 1e-6) { AddError(TEXT("Time runs backwards")); break; } }
 	}
@@ -695,50 +695,68 @@ bool FCabRampTest::RunTest(const FString&)
 	return true;
 }
 
-// city-map.md, Official ways between layers: long spirals that climb evenly, and that lane assist can follow.
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabClimbTest, "CabChase.CabRoutes.Ramps.SpiralsJoinTheLevels", Flags)
+// city-map.md, Official ways between layers: a lane straight up and one straight down, and lane assist carries the cab from level to level.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabClimbTest, "CabChase.CabRoutes.Columns.CarryBetweenTheLevels", Flags)
 bool FCabClimbTest::RunTest(const FString&)
 {
 	const FMap Map(*this);
 	if (!Map.bReady) { return false; }
-	int32 Climbs = 0;
-	for (const FCabRouteLine& Line : Map.Network.Lines())
+	int32 Up = 0, Down = 0;
+	for (int32 i = 0; i < Map.Network.Lines().Num(); ++i)
 	{
+		const FCabRouteLine& Line = Map.Network.Lines()[i];
 		if (Line.Kind != TEXT("ramp")) { continue; }
-		++Climbs;
-		const double Up = Map.Network.Points()[Line.To].Place.Z - Map.Network.Points()[Line.From].Place.Z;
-		TestTrue(Line.Id + TEXT(" is much longer than it is high"), Line.Path.LengthM() > Up * 2);
-		for (double Along = 10; Along < Line.Path.LengthM(); Along += 50)
+		TestTrue(Line.Id + TEXT(" is a column for one way"), Line.IsColumn() && Line.bOneWay);
+		FVector Way;
+		Line.Path.At((Line.ColumnFromM + Line.ColumnToM) / 2, &Way);
+		TestTrue(Line.Id + TEXT(" is upright"), FMath::Abs(Way.Z) > 0.999);
+		const bool bUp = Way.Z > 0;
+		(bUp ? Up : Down)++;
+
+		// The player accelerates only on the way there. In the second round they brake in the column, and in the third somebody ahead goes slowly
+		for (int32 Round = 0; Round < 3; ++Round)
 		{
-			FVector Way;
-			Line.Path.At(Along, &Way);
-			if (FMath::Abs(Way.Z) > 0.45 || Way.Z < 0.1) { AddError(Line.Id + TEXT(" does not climb evenly")); break; }
+			FCabFlightModel Cab(Map.Flight);
+			Cab.State.Place = CabLane::Spot(Line, true, 10, &Way);
+			Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+			Cab.State.Speed = 80 / 3.6;
+			FCabLaneAssist Assist(Map.Assist);
+			if (Round == 2) { Assist.MostBehind = [](const FVector&, const FVector&) { return 9.0; }; }
+			double Furthest = 0, Fastest = 0, Before = 0, Took = 0;
+			for (double T = 0; T < 80 && !Took; T += Map.Flight.StepS)
+			{
+				FCabFlightInput In;
+				double Along = 0;
+				Line.Path.Nearest(Cab.State.Place, Along);
+				const bool bIn = Along > Line.ColumnFromM && Along < Line.ColumnToM;
+				In.Accelerate = Cab.State.Speed < 80 / 3.6 && Along < Line.ColumnFromM - 60 ? 0.6 : 0;
+				In.Brake = Round == 1 && bIn && T > 20 ? 1 : 0;
+				Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
+				Cab.Moved(Cab.State.Place + Cab.Step(In));
+				const double Off = FVector::Dist(Cab.State.Place, Line.Path.At(Along) + FVector(0, 0, Line.RiseM(true, Along)));
+				if (T > 2 && bIn) { Furthest = FMath::Max(Furthest, FVector::Dist2D(Cab.State.Place, Line.Path.At(Along))); }
+				else if (T > 2) { Before = FMath::Max(Before, Off); }
+				Fastest = FMath::Max(Fastest, FMath::Abs(Cab.State.Rise));
+				if (Along > Line.ColumnToM && FVector::Dist2D(Cab.State.Place, Map.Network.Points()[Line.To].Place) < 80) { Took = T; }
+			}
+			if (Round == 1)
+			{
+				TestTrue(Line.Id + TEXT(": the brake stops it in the column"), !Took && FMath::Abs(Cab.State.Rise) < 1 && FMath::Abs(Cab.State.Speed) < 1);
+				continue;
+			}
+			if (Round == 2)
+			{
+				TestTrue(Line.Id + TEXT(": it stays behind whoever is ahead"), Fastest < 9.5 && Fastest > 8);
+				continue;
+			}
+			UE_LOG(LogTemp, Display, TEXT("%s: %s in %.0f s, at most %.1f m from its middle and %.1f m outside it, %.0f m/s"), *Line.Id, bUp ? TEXT("up") : TEXT("down"), Took, Furthest, Before, Fastest);
+			TestTrue(Line.Id + TEXT(" carries the cab to the other level"), Took > 0);
+			TestTrue(Line.Id + TEXT(": it stays inside"), Furthest < Line.WidthM / 2);
+			TestTrue(Line.Id + TEXT(": lawfully"), Fastest < Line.SpeedMs * 1.1);
 		}
 	}
-	TestEqual("Five of them", Climbs, 5);
-
-	const FCabRouteLine& Low = Map.Network.Lines()[Map.Network.FindLine(TEXT("SHA_XX_L029"))];
-	FVector Way;
-	const FVector Start = CabLane::Spot(Low, true, 30, &Way);
-	FCabFlightModel Cab(Map.Flight);
-	Cab.State.Place = Start;
-	Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
-	Cab.State.Speed = 60 / 3.6;
-	FCabLaneAssist Assist(Map.Assist);
-	double Furthest = 0;
-	for (double T = 0; T < 40; T += Map.Flight.StepS)
-	{
-		FCabFlightInput In;
-		In.Accelerate = Cab.State.Speed < 100 / 3.6 ? 0.5 : 0; // As fast as the traffic there
-		Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
-		Cab.Moved(Cab.State.Place + Cab.Step(In));
-		double Along = 0;
-		Low.Path.Nearest(Cab.State.Place, Along);
-		if (T > 4) { Furthest = FMath::Max(Furthest, FVector::Dist(Cab.State.Place, Low.Path.At(Along) + FVector(0, 0, Low.RiseM(true, Along)))); }
-	}
-	UE_LOG(LogTemp, Display, TEXT("In 40 seconds the cab climbed %.0f m on the spiral, at most %.1f m from its middle, at %.0f km/h"), Cab.State.Place.Z - Start.Z, Furthest, Cab.State.Kmh());
-	TestTrue("It climbs", Cab.State.Place.Z - Start.Z > 200);
-	TestTrue("in its lane", Furthest < Low.WidthM);
+	TestEqual("Five up", Up, 5);
+	TestEqual("and five down", Down, 5);
 	return true;
 }
 
@@ -762,7 +780,7 @@ bool FCabNoCrossingsTest::RunTest(const FString&)
 			{
 				const FCabRouteLine& A = Network.Lines()[a];
 				const FCabRouteLine& B = Network.Lines()[b];
-				if (a == b || !A.bOfficial || !B.bOfficial) { continue; }
+				if (a == b || !A.bOfficial || !B.bOfficial || (A.bOneWay && A.To != p) || (B.bOneWay && B.From != p)) { continue; }
 				FMove Move{ { a, A.To == p }, { b, B.From == p } };
 				if (Network.IsHard(Move.A, Move.B)) { continue; }
 				const FCabLaneTrip Trip{ FCabLaneWay(), Move.A, Move.B };

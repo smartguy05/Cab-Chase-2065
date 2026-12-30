@@ -112,6 +112,7 @@
 | D107 | How can lane assist hold on at higher speed? | With an upgrade, the [lane keeper](../gameplay/cabs-and-garage.md#upgrades): three tiers that take curves faster. The last also holds on in a boost |
 | D108 | Where can the cab be changed? | Only [in a garage](../gameplay/cabs-and-garage.md#in-the-garage), on a screen of its own with the cab on show |
 | D109 | Can a building float? | No. Every building stands on the old ground or on another building, in the Halo too. A road may lead through one if enough is left at the sides to carry it. Asked for by the developer on 29 December 2026. See the [grey city](../../tools/grey_district/README.md#the-whole-city) |
+| D110 | How do roads lead from one level to another? | Lanes [straight up and straight down](../world/city-map.md#official-ways-between-layers), which carry the cab by themselves. No spirals |
 
 Also settled:
 

@@ -5,6 +5,7 @@
 #include "CabInputGame.h"
 #include "CabNavigatorScreen.h"
 #include "CabPawn.h"
+#include "CabTrafficActors.h"
 #include "CabUnits.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/GameViewportClient.h"
@@ -75,6 +76,21 @@ void UCabNavigator::BeginPlay()
 	const double ClearM = Content->Tuning(TEXT("gps.clear_m")).Get(0);
 	Way->Clear = ClearAir(GetOwner(), ClearM);
 	Lane = MakeUnique<FCabLaneAssist>(Assist);
+	Lane->MostBehind = [Me = TWeakObjectPtr<UCabNavigator>(this)](const FVector& Place, const FVector& Way)
+	{
+		constexpr double BesideM = 8, KeepM = 11, CloseInS = 1.5; // Between the middles of two vehicles
+		double Most = UE_DOUBLE_BIG_NUMBER;
+		const UCabCity* Here = Me.IsValid() ? Me->City() : nullptr;
+		if (!Here || !Here->Traffic() || !Here->Traffic()->Model()) { return Most; }
+		for (const FCabTrafficVehicle& One : Here->Traffic()->Model()->Vehicles())
+		{
+			const FVector To = One.Place - Place;
+			const double Ahead = FVector::DotProduct(To, Way);
+			if (Ahead <= 0 || Ahead > 80 || (To - Way * Ahead).SizeSquared() > BesideM * BesideM) { continue; }
+			Most = FMath::Min(Most, FMath::Max(0.0, FVector::DotProduct(One.Velocity(), Way)) + (Ahead - KeepM) / CloseInS);
+		}
+		return Most;
+	};
 	NoticeX = Content->Tuning(TEXT("heat.noticed.speeding_from_x")).Get(1.25);
 	WarnAheadS = Content->Tuning(TEXT("flight.assists.collision_warning_s")).Get(0);
 	GlideDeg = Content->Tuning(TEXT("flight.assists.wall_glide_deg")).Get(0);
