@@ -315,6 +315,8 @@ ANY_NANA_030,nana,office_after,job_done,Everybody's where they should be. Thank 
 ANY_DELL_012,dell,cab,free_flight:stage:4:if:trade,Four hundred people in the morning. Nobody at all now. I like both.,"To themself. At peace, nearly"
 ANY_NANA_031,nana,office_after,board_open:stage:4:if:trade,"It's on the board. Where from, and where to.","Plain. She used to add who for, and why"
 ANY_NANA_032,nana,office,bad_streak:stage:4:if:broadcast,"Come in. Sit down. There's soup. Now, what happened?",Very gentle. She used to say that she was not asking
+ANY_NANA_033,nana,office,tip_off,"Nobody's looking, so I rang them myself. I said you were a menace.",Pleased with herself
+ANY_NANA_034,nana,office_after,tip_off,I've told them where you are. That's what we agreed.,"Plain. She says what she has done, now"
 ANY_DELL_013,dell,record,lunchbox,"He used to offer me half, at the end of the line. I always said I'd eaten.",Quiet. Not as dry as they meant it to be
 ANY_DELL_014,dell,record,drawing,That's me in the hat. I'd know those fingers anywhere.,Dry. It nearly works
 ANY_DELL_015,dell,record,badge,First night in the job. Asked me if the badge was straight. I said it was. It wasn't.,"Fond, and then not able to go on"

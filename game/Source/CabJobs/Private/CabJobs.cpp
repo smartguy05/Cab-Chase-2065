@@ -231,6 +231,7 @@ FString UCabJobs::Goal() const
 	const FCabJob& Job = Now->Job();
 	const FCabJobStep& Step = *Now->Step();
 	if (Now->IsWaitingForPolice()) { return Word(TEXT("goal.job.escape")); }
+	if (Now->IsUnnoticed()) { return Word(TEXT("goal.job.be_noticed")); }
 	const FCabJobPlace* To = Now->Target();
 	// A built game does not keep the capitals of a name as they were written, and words are looked up letter for letter
 	FString Id = TEXT("goal.job.") + Step.Id.ToString().ToLower();
@@ -365,6 +366,12 @@ void UCabJobs::Work(double Seconds)
 			if (Police) { Police->StartChase(FMath::Max(Now->Job().Heat, Now->Job().TwistHeat), Numbers.HotFromM); }
 			continue;
 		}
+		if (One == TEXT("tip"))
+		{
+			Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("tip_off"));
+			if (Police) { Police->StartChase(Numbers.TipHeat, Numbers.HotFromM); }
+			continue;
+		}
 		FString Where, When;
 		One.Split(TEXT(","), &Where, &When);
 		if (When == TEXT("mood_low")) { RemarkInS = 0; Remark(TEXT("mood_low")); }
@@ -387,6 +394,19 @@ void UCabJobs::Work(double Seconds)
 // Shows the way to wherever the ride goes next.
 void UCabJobs::Guide()
 {
+	if (Now->IsUnnoticed())
+	{
+		const UCabLaw* Law = UCabLaw::Of(this);
+		const FCabWatchPlace* Camera = Law ? Law->NearestCamera(Cab()->Flight()->State.Place) : nullptr;
+		// The one it was sent to stays, also when another is nearer on the way
+		if (!Camera || !Navigator() || GoingTo.StartsWith(TEXT("before_"))) { return; }
+		GoingTo = TEXT("before_") + Camera->Id;
+		const double Turn = FMath::DegreesToRadians(Camera->Facing);
+		FVector Before = Camera->Place + FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0) * Numbers.BeforeCameraM;
+		if (!Law->Clear(Camera->Place, Before)) { Before = Camera->Place; }
+		Navigator()->GoTo(GoingTo, Before, Camera->Name);
+		return;
+	}
 	const FCabJobPlace* To = Now->Target();
 	const FString Id = To ? To->Id : FString();
 	if (Id == GoingTo || !Navigator()) { return; }

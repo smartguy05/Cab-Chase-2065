@@ -196,8 +196,8 @@ RULES = {  # part of the script: who may speak, which triggers
     'id': ({'tick'}, {'gate', 'drone', 'camera', 'police_alongside', 'tip_off', 'flagged', 'made'}),
     'cab': ({'tick', 'dell'}, {f'health:{h}' for h in (75, 50, 25, 10)} | {'near_miss', 'hard_drop', 'paid', 'clean_ride', 'burned', 'light_on', 'light_off', 'free_flight', 'escaped', 'memorial', 'memorial:until:M10', 'memorial:since:M10', 'high_view', 'shade_first', 'fog'}),
     'record': ({'dell'}, RECORD_ON), 'returned': ({'dell'}, {'start'}), 'police': ({'foreman'}, {f'heat_level:{n}' for n in range(2, 6)} | {'search', 'search_lights', 'same_hiding_kind', 'search_end', 'roadblock', 'check_order', 'check_ok', 'caught'}),
-    'office': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak'}),
-    'office_after': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak', 'offer', 'offer_help', 'half_time', 'job_done'} | {f'offer:{j}' for j in J}),
+    'office': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak', 'tip_off'}),
+    'office_after': ({'nana'}, {'light_on', 'light_off', 'ordinary_done', 'caught', 'wrecked', 'offer_waiting', 'board_open', 'low_money', 'rank_up', 'bad_streak', 'tip_off', 'offer', 'offer_help', 'half_time', 'job_done'} | {f'offer:{j}' for j in J}),
     'garage': ({'ozzie'}, {'greet', 'repair_light', 'repair_heavy', 'repair_free', 'upgrade', 'paint', 'new_cab'} | {f"buy:{a['id']}" for a in acc} | {f'tip:{t}' for t in (*tune['police']['units'], 'searchlight')}),
     'fare': ({v for f in RIDES for v in f['voices']}, FARE), 'ordinary': (riders, {'hail', 'crash', 'chase', 'quirk', 'arrived'}),
     'gps': (GPS_VOICES, None), 'number': ({'all_gps'}, None)}

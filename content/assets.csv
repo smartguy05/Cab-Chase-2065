@@ -232,7 +232,7 @@ effect_underglow,Underglow,effect,Effects,2.8,can wait,1,look:underglow,"Garage,
 effect_speed,Speed lines and camera shake,effect,Effects,2.D,must,2,,"Boost, falls and hits",Must switch off in the comfort settings,Engine,Own work,to make
 effect_lift-flicker,Lift flicker,effect,Effects,2.D,must,1,,"Mission 4, lift failures",Lights dip and every vehicle drops a little,Engine,Own work,to make
 effect_wet-lens,Lens glow and outline,effect,Effects,2.A,must,2,,Whole picture,The cel-shaded outline and the glow from neon,Engine,Own work,to make
-voice_nana,Nana Quill,voice,Voices,3.4,must,76,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_nana,Nana Quill,voice,Voices,3.4,must,77,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
 voice_dell,Dell Marrow,voice,Voices,3.4,must,108,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_tick,Tick,voice,Voices,3.4,must,103,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,38,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make

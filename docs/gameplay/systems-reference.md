@@ -314,6 +314,7 @@ Everyone can buy other accessories from the start.
 - **A stop comes near** at 40 m. From there the goal says to stop.
 - **The cab helps you stop.** From 80 m, once you stop pushing forward, it brakes in time. From 40 m it is also drawn to the place, up or down too, at up to 12 m/s. Pushing forward, boosting, a hard drop or going dark switches the help off, and so does a pursuit with somebody aboard, or a building in between. Holding the brake there does not back out. The developer found stopping fiddly. `jobs.stop_help`.
 - **A hot passenger** is chased from 130 m away, so you can get moving first.
+- **A decoy** has to be noticed. While nobody is after you, the goal says to break a rule where the police can see it, and the GPS leads to the view of the nearest camera. After 30 seconds without a chase, Nana rings the police herself: Heat 40, and a patrol from 130 m away. The same happens if you lose them too soon. The developer once flew for 4 minutes and nobody came. `jobs.decoy_help`.
 - **Errands:** the GPS shows one stop, and the button for reading a job shows another. Every stop that is left is on the mini-map, and hovering at any of them counts.
 - **Smooth lawful flying** is 10 seconds in a row in a lane, or anywhere in the Sump, with no offence, crash, hard drop or chase. Standing still does not count.
 - **Repairs** are taken off the pay when a job is done, and the cab is whole again.

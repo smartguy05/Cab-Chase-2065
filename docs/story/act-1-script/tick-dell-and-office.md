@@ -140,6 +140,7 @@ Part of the [Act 1 script](README.md).
 | Nana | low money | Ozzie's patched it for nothing. Don't tell him I know. | Gentle |
 | Nana | rank up | They're starting to ask for you by name. That's good. That's mostly good. | Thoughtful |
 | Nana | bad streak | Come in. Sit down. There's soup, and I'm not asking. | Very gentle |
+| Nana | tip off | Nobody's looking, so I rang them myself. I said you were a menace. | Pleased with herself |
 | Ozzie | greet | There she is! And you. Hello to you too. | Cheerful |
 | Ozzie | greet | Before you say anything, I've already forgiven you for the bumper. | Cheerful |
 | Ozzie | greet | Mind the bucket. The bucket's structural. | Quick |

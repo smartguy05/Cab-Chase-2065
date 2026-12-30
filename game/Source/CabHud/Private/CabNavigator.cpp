@@ -135,18 +135,26 @@ void UCabNavigator::EndPlay(const EEndPlayReason::Type Reason)
 bool UCabNavigator::GoTo(const FString& PlaceId)
 {
 	const FCabItem* Place = FCabContent::Current()->Find(TEXT("map/places/places"), PlaceId);
-	if (!Place || !Way) { return false; }
+	if (!Place) { return false; }
 	const TOptional<double> X = Place->Number(TEXT("x")), Y = Place->Number(TEXT("y")), Floor = Place->Number(TEXT("floor"));
 	if (!X || !Y || !Floor) { return false; }
-	Way->GoTo(FVector(*X, *Y, *Floor * CabUnits::FloorM), Place->Text(TEXT("name")));
-	Goal = PlaceId;
+	return GoTo(PlaceId, FVector(*X, *Y, *Floor * CabUnits::FloorM), Place->Text(TEXT("name")));
+}
+
+bool UCabNavigator::GoTo(const FString& Id, const FVector& Place, const FString& Name)
+{
+	if (!Way) { return false; }
+	Way->GoTo(Place, Name);
+	Goal = Id;
+	GoalPlace = Place;
+	GoalName = Name;
 	bThere = false;
 	bOff = false;
 	NextStopS = 0;
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	Words = Content->Fill(Content->Text(TEXT("flight.gps_to")).Get(FString()), { { TEXT("place"), Way->TargetName() } });
 	WordsS = SubtitleS;
-	UE_LOG(LogCabHud, Log, TEXT("GPS: to %s"), *PlaceId);
+	UE_LOG(LogCabHud, Log, TEXT("GPS: to %s"), *Id);
 	return true;
 }
 
@@ -161,7 +169,7 @@ void UCabNavigator::SwitchOff(bool bNow)
 {
 	if (!Way || bNow == bOff) { return; }
 	UE_LOG(LogCabHud, Log, TEXT("GPS: %s"), bNow ? TEXT("off") : TEXT("on"));
-	if (!bNow && !Goal.IsEmpty()) { GoTo(Goal); }
+	if (!bNow && !Goal.IsEmpty()) { GoTo(FString(Goal), FVector(GoalPlace), FString(GoalName)); }
 	bOff = bNow;
 	if (bOff) { Way->Stop(); }
 	Words.Reset();

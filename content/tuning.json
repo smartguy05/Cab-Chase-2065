@@ -925,6 +925,11 @@
   ],
   "better_job_pay": 1.25,
   "chase_level_for_decoy": 2,
+  "decoy_help": {
+   "tip_after_s": 30,
+   "tip_heat": 40,
+   "before_camera_m": 40
+  },
   "story_mission_waits": true,
   "near_m": 40,
   "hot_from_m": 130,

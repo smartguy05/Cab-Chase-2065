@@ -125,8 +125,18 @@ bool FCabJobRideTest::RunTest(const FString&)
 		C.GoTo(C.Job.From, 0.1);
 		C.Run(5);
 		TestEqual("Nothing counts without the police", C.Ride->ChaseLeftS(), C.Job.ChaseS, 0.01);
+		TestTrue("Nobody has noticed them, and it is too early to help", C.Ride->IsUnnoticed() && !C.Had(TEXT("tip")));
+		C.Run(C.Numbers.TipAfterS - 4);
+		TestTrue("Then somebody tells the police", C.Had(TEXT("tip")));
+		C.Events.Reset();
 		C.Now.bSeen = C.Now.bHunted = C.Now.bPursuit = true;
 		C.Now.HeatLevel = 2;
+		C.Run(1);
+		TestFalse("Now they are after them", C.Ride->IsUnnoticed());
+		C.Now.bSeen = C.Now.bPursuit = false;
+		C.Run(C.Numbers.TipAfterS + 1);
+		TestFalse("A search needs no help", C.Had(TEXT("tip")));
+		C.Now.bSeen = C.Now.bPursuit = true;
 		C.Run(C.Job.ChaseS + 0.5);
 		TestTrue("Seen for long enough", C.Ride->Step() && C.Ride->Step()->Type == "escape");
 		C.Now = FCabRideStep();

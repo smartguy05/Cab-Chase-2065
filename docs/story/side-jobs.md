@@ -12,7 +12,7 @@ The map checker traces every journey and works out its pay. Errands are the exce
 | **Quiet ride** | Deliver without the passenger being identified | Also if Made | Two gates in the open is 50 ID and a police check, which makes 80. A third fails it |
 | **Errands** | Three stops in any order, 3 seconds each | Caught, wrecked, bailed out | Choosing the order is the skill. The game does not suggest one |
 | **Package** | Cargo instead of a passenger | Also if the cargo is lost | Below |
-| **Decoy** | Get chased on purpose, keep it up, then vanish | Caught, wrecked | The clock runs only at Heat 40 or more with police in sight. A 60-second chase adds 20 Heat, so expect to end at level 3 |
+| **Decoy** | Get chased on purpose, keep it up, then vanish | Caught, wrecked | The clock runs only at Heat 40 or more with police in sight. A 60-second chase adds 20 Heat, so expect to end at level 3. [If nobody notices you](../gameplay/systems-reference.md#job-rules), Nana helps |
 | **Rush** | Beat a limit the GPS cannot meet | Also if too late | The checker makes sure the quickest route leaves at least 15% to spare |
 
 **Rush limits** are a share of the official time: 90% inside the Middles, 65% from the Glassline, 45% into the Shade. Shortcuts save far more when they change layer.

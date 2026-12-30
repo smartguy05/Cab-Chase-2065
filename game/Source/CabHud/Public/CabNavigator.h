@@ -39,6 +39,8 @@ public:
 	const TOptional<FCabWarning>& Warning() const { return Danger; }
 	// A place of content/map/places.json. False if there is none by that ID.
 	bool GoTo(const FString& PlaceId);
+	// Anywhere else. The ID only has to be different for each.
+	bool GoTo(const FString& Id, const FVector& Place, const FString& Name);
 	// Nowhere to go for now.
 	void GoNowhere();
 	// Off keeps the destination for when it is on again.
@@ -67,7 +69,8 @@ private:
 	double CrashKmh = 0;
 	FString Words;
 	double WordsS = 0;
-	FString Goal;
+	FString Goal, GoalName;
+	FVector GoalPlace = FVector::ZeroVector;
 	bool bOff = false;
 	bool bThere = false;
 	double NextStopS = 0;

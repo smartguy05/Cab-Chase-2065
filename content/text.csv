@@ -37,6 +37,7 @@ goal.job.load,Goals,goal,Collect the cargo,,1
 goal.job.deliver,Goals,goal,Hand it over,,1
 goal.job.dropoff,Goals,goal,"Stop, and let them out",,1
 goal.job.be_seen,Goals,goal,Be chased for {seconds} more seconds,,1
+goal.job.be_noticed,Goals,goal,"Speed, or hit something, where the police can see you",While nobody is after you,1
 goal.job.to_area,Goals,goal,Go and be noticed,,1
 goal.L01.pickup,Goals,goal,Pick up Astrid at the bingo hall,,1
 goal.L01.watch,Goals,goal,Hover by the chute and watch the compactor,,1

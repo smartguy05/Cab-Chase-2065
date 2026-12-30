@@ -249,11 +249,11 @@ bool UCabLaw::Open(FString& OutProblem)
 	{
 		const FString Kind = One->Text(TEXT("kind"));
 		const FVector Place(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
-		if (Kind == TEXT("camera")) { CameraList.Add({ Place, One->Number(TEXT("facing_deg")).Get(0) }); }
+		if (Kind == TEXT("camera")) { CameraList.Add({ Place, One->Number(TEXT("facing_deg")).Get(0), One->Id, One->Text(TEXT("name")) }); }
 		else if (Kind == TEXT("hiding")) { HideList.Add({ One->Id, FName(*One->Text(TEXT("hiding"))), Place }); }
 		else if (Kind == TEXT("scanner_gate"))
 		{
-			FCabWatchPlace Gate{ Place, 0, City->Network().FindLine(One->Text(TEXT("line"))) };
+			FCabWatchPlace Gate{ Place, 0, FString(), FString(), City->Network().FindLine(One->Text(TEXT("line"))) };
 			if (Gate.Line == INDEX_NONE) { UE_LOG(LogCabPolice, Warning, TEXT("The gate %s is on no line"), *One->Id); continue; }
 			// On the road itself. The map gives a gate of a spiral as the middle of the spiral
 			const FCabPath& Path = City->Network().Lines()[Gate.Line].Path;
@@ -320,6 +320,13 @@ bool UCabLaw::Open(FString& OutProblem)
 	});
 	UE_LOG(LogCabPolice, Display, TEXT("The police are ready: %d cameras, %d gates, %d hiding places"), CameraList.Num(), GateList.Num(), HideList.Num());
 	return true;
+}
+
+const FCabWatchPlace* UCabLaw::NearestCamera(const FVector& Place) const
+{
+	const FCabWatchPlace* Best = nullptr;
+	for (const FCabWatchPlace& One : CameraList) { if (!Best || FVector::Dist(One.Place, Place) < FVector::Dist(Best->Place, Place)) { Best = &One; } }
+	return Best;
 }
 
 int32 UCabLaw::Zap(const FVector& Place, double ReachM, double Seconds)

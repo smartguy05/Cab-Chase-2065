@@ -105,6 +105,9 @@ bool FCabJobNumbers::Read(const FCabContent& Content, FCabJobNumbers& Out, FStri
 	T.FinePerLevel = G(TEXT("costs.fine_per_heat_level"));
 	T.FineMostShare = G(TEXT("costs.fine_max_share"));
 	T.PatchedTo = G(TEXT("costs.free_patch_to_health"));
+	T.TipAfterS = G(TEXT("jobs.decoy_help.tip_after_s"));
+	T.TipHeat = G(TEXT("jobs.decoy_help.tip_heat"));
+	T.BeforeCameraM = G(TEXT("jobs.decoy_help.before_camera_m"));
 	T.HotFromM = G(TEXT("jobs.hot_from_m"));
 	T.StopFromM = G(TEXT("jobs.stop_help.from_m"));
 	T.StopBrake = G(TEXT("jobs.stop_help.brake_share"));
@@ -305,8 +308,9 @@ void FCabRide::Fail(FName Reason) { if (!IsOver() && Mine.FailIf.Contains(Reason
 void FCabRide::Begin(int32 Index, TArray<FString>& Events)
 {
 	At = Index;
-	HeldS = StepS = 0;
+	HeldS = StepS = UnnoticedS = 0;
 	bWaiting = false;
+	bUnnoticed = Mine.Steps.IsValidIndex(At) && Mine.Steps[At].Type == "survive";
 	if (!Mine.Steps.IsValidIndex(At))
 	{
 		bDone = true;
@@ -487,6 +491,13 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 			const bool bWasFirst = ChasedS < Mine.ChaseS / 2;
 			ChasedS += Seconds;
 			if (bWasFirst && ChasedS >= Mine.ChaseS / 2) { Events.Add(Now + TEXT(",half_time")); }
+		}
+		bUnnoticed = !Seen.bHunted;
+		UnnoticedS = bUnnoticed ? UnnoticedS + Seconds : 0;
+		if (UnnoticedS >= Numbers.TipAfterS)
+		{
+			UnnoticedS = 0;
+			Events.Add(TEXT("tip"));
 		}
 		if (ChasedS >= Mine.ChaseS) { Finish(Events); }
 	}

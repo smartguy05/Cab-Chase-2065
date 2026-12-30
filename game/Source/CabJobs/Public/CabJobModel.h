@@ -26,6 +26,7 @@ struct CABJOBS_API FCabJobNumbers
 	double FinePerLevel = 0, FineMostShare = 0, PatchedTo = 0;
 	double ArriveM = 0;
 	double StopFromM = 0, StopBrake = 0, StopDrawMs = 0; // How the cab helps to stop at a place
+	double TipAfterS = 0, TipHeat = 0, BeforeCameraM = 0; // How somebody who wants to be chased is helped to it
 	double HotFromM = 0; // How far away the police are when a hot passenger gets in
 	int32 Experience = 0;
 
@@ -158,6 +159,8 @@ public:
 	double HoldShare() const;
 	// It hovers at the place, but nobody gets out during a pursuit.
 	bool IsWaitingForPolice() const { return bWaiting; }
+	// It is time to be chased, but nobody is after them.
+	bool IsUnnoticed() const { return bUnnoticed; }
 	double ChaseLeftS() const { return Mine.ChaseS - ChasedS; }
 
 	bool IsAboard() const { return bAboard; }  // The passenger or the cargo
@@ -166,7 +169,8 @@ public:
 	double RideS() const { return Clock; }     // Since they got in
 	bool WasMade() const { return bMade; }
 
-	// Adds what happened to Events as "step,trigger" for the lines of content/script, and heat when the police should come.
+	// Adds what happened to Events as "step,trigger" for the lines of content/script, heat when the police should come,
+	// and tip when nobody has noticed them for too long.
 	void Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& Events);
 
 	// What it pays. Health is the cab's, and each percent of damage costs RepairEach.
@@ -183,6 +187,8 @@ private:
 	double HeldS = 0;
 	double StepS = 0;
 	double ChasedS = 0;
+	double UnnoticedS = 0;
+	bool bUnnoticed = false;
 	double Clock = 0;
 	double MoodNow = 0;
 	double SmoothS = 0;
