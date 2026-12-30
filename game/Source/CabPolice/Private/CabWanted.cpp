@@ -7,6 +7,7 @@
 #include "CabInputGame.h"
 #include "CabPlayerInput.h"
 #include "CabTrafficActors.h"
+#include "CabNavigator.h"
 #include "CabUnits.h"
 #include "CabWantedScreen.h"
 #include "Engine/GameViewportClient.h"
@@ -426,6 +427,15 @@ void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
 	const UCabCity* City = UCabCity::Of(this);
 	if (!Pawn || !Pawn->Flight() || !Hunted || !City || !Law()) { return; }
 	ShowScreen();
+	if (UCabNavigator* Navigator = UCabNavigator::Of(Pawn); Navigator && !Navigator->Others)
+	{
+		Navigator->Others = [Me = TWeakObjectPtr<UCabWanted>(this)](TFunctionRef<void(const FVector&, const FVector&)> Tell)
+		{
+			const UCabLaw* Police = Me.IsValid() ? Me->Law() : nullptr;
+			if (!Police || !Police->Model()) { return; }
+			for (const FCabPoliceUnit& One : Police->Model()->Units()) { Tell(One.Place, One.Way * One.SpeedMs); }
+		};
+	}
 	// Nobody catches a cab that has just exploded
 	if (Pawn->Damage() && Pawn->Damage()->IsWrecked()) { return; }
 	DarkS = Pawn->IsDark() ? DarkS + Seconds : 0;

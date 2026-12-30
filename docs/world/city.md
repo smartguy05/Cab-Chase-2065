@@ -216,11 +216,11 @@ First draft, not tested. When things get bad enough, the police take over the bi
 
 | Layer | How far you can see, from its top to its bottom |
 |---|---|
-| **Halo** | 5 km or more |
-| **Glassline** | 5 km down to 2 km |
-| **Middles** | 2 km down to 600 m |
-| **Shade** | 600 m down to 200 m |
-| **Sump** | 75 m, closing in quickly as you drop through its top |
+| **Halo** | 30 km: no smog at all, which the developer asked for on 30 December 2026 |
+| **Glassline** | 30 km down to 5 km |
+| **Middles** | 5 km down to 850 m |
+| **Shade** | 850 m down to 165 m |
+| **Sump** | 60 m, closing in quickly as you drop through its top |
 
 The game does this since 30 December 2026, from `view_distance_m` in `content/tuning.json`: haze that thickens evenly on the way down, the smog of the Sump on top of it, and less light and browner colours in the Shade and the Sump. Swirls and drifting banks are not built yet, nor does the smog slow anybody down.
 

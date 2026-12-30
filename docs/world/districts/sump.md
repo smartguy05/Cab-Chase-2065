@@ -4,7 +4,7 @@ Part of the [district sheets](README.md).
 
 ## Finding your way in the smog
 
-You can see [75 metres](../../gameplay/systems-reference.md#smog) down here, so the usual rule of seeing a landmark from every lane cannot work. Three things replace it:
+You can see [60 metres](../../gameplay/systems-reference.md#smog) down here, so the usual rule of seeing a landmark from every lane cannot work. Three things replace it:
 
 - **Lit landmarks show as a coloured glow from 300 metres.** Every named route is in reach of one for its whole length, and the checker enforces it.
 - **Every glow is different,** so one look tells you where you are.

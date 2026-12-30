@@ -252,7 +252,7 @@ The best order takes a rubbish chute between the first two stops. The GPS will n
 - **Bonus:** no crashes during the race, +200.
 - **Opens:** the Drop lesson, **Follow That Famous Cab**, and the Comet goes on sale. Achievements: **Showboat** and **Regulars**.
 - **During the race** there is no Heat, no ID, and nobody else interferes. You must pass every ring, 40 metres wide. Miss one and it waits for you.
-- **In the smog** you see 75 m, which is under 2 seconds at race speed. So the rings glow from 300 m and Tolliver's lights from 150 m.
+- **In the smog** you see 60 m, which is under 2 seconds at race speed. So the rings glow from 300 m and Tolliver's lights from 150 m.
 - **Benny hates this.** Three hard drops cost him 36 mood. He cannot bail out in the middle of the Drop, so at 0 he faints, and there is no tip. He wakes just after Tolliver has kept his word, and cannot faint again.
 - **The talk about Frankie always plays.** At the dock, the drop-off waits until it is over.
 

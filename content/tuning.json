@@ -90,7 +90,8 @@
     "bank_most": 0.45,
     "column_enter_kmh": 35,
     "column_within_m": 4,
-    "column_catch_kmh": 60,
+    "column_catch_kmh": 100,
+    "column_catch_m": 22,
     "upgrade_turn": [
      1,
      1.25,
@@ -422,11 +423,11 @@
   "back_after_m": 800
  },
  "view_distance_m": {
-  "halo_bottom": 5000,
-  "glassline_bottom": 2000,
-  "middles_bottom": 600,
-  "shade_bottom": 200,
-  "sump": 75
+  "halo_bottom": 30000,
+  "glassline_bottom": 5000,
+  "middles_bottom": 850,
+  "shade_bottom": 165,
+  "sump": 60
  },
  "smog": {
   "speed_and_acceleration": 0.7,
@@ -962,7 +963,6 @@
   "board_offers": 6,
   "refresh_min": 10,
   "offer_wait_s": 30,
-  "resume_countdown_s": 3,
   "target_time_extra": 0.1,
   "journey_km": [
    1,

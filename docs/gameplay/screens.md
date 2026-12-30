@@ -67,6 +67,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 The developer asked for it on 30 December 2026: a way to find the garage, set waypoints and see what has been found. View or M opens it, and so do the pause screen and the job board.
 
 - **Always shown:** you, both garages, landmarks and passenger stops. The small ones appear when you zoom in.
+- **Lifts:** every lane straight up or down, with an arrow, on the level where it begins. The list has those of the level the cab is on.
 - **Your work:** where the job goes next, or where each job on the board starts. Choosing one of those opens its card. Story missions join them in step 2.9.
 - **What you have found:** hiding places once you have been within 40 m, and shortcuts once you have flown half of one. A short message says so.
 - **Go there** makes a place the only destination and closes the map. If no place is under the pointer, it sets a marker on the nearest road within 150 m.

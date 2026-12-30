@@ -737,6 +737,19 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 			const double Bump = Unit.Kind == ECabUnit::Snake ? Numbers.PassMs : Unit.bAttacking ? Numbers.NudgeMs : 1;
 			if (FVector::DotProduct(Unit.Way, Across) > 0) { WantMs = FMath::Clamp(FMath::Max(0.0, Theirs) + Bump + FMath::Sqrt(2 * Numbers.SpeedUpMs2 * Gap), 0.0, WantMs); }
 		}
+		if (!After || Unit.Duty == ECabDuty::Patrol || Unit.Duty == ECabDuty::Leave)
+		{
+			// Whoever is after nobody waits behind a cab, as the traffic does, and most of all in a lane straight up or down
+			for (const FCabSuspect& One : Suspects)
+			{
+				const FCabUnitKind& Its = Numbers.Kinds[(int32)Unit.Kind];
+				const FVector Across = One.Place - Unit.Place;
+				const double Ahead = FVector::DotProduct(Across, Unit.Way), Beside = (Across - Unit.Way * Ahead).Size();
+				if (Ahead <= 0 || Beside > (One.SizeM.X + Its.SizeM.X) / 2 + 1) { continue; }
+				const double Gap = FMath::Max(0.0, Ahead - (One.SizeM.X + Its.SizeM.X) / 2 - 4);
+				WantMs = FMath::Min(WantMs, FMath::Max(0.0, FVector::DotProduct(One.Velocity, Unit.Way)) + FMath::Sqrt(2 * Numbers.SpeedUpMs2 * Gap));
+			}
+		}
 		Fly(Unit, World, To, WantMs, Seconds);
 	}
 }

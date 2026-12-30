@@ -499,7 +499,7 @@ FCabListPage UCabJobs::PageOf(const FCabJob& Job) const
 
 void UCabJobs::Close()
 {
-	if (Player()) { Player()->CloseList(Numbers.CountdownS); }
+	if (Player()) { Player()->CloseList(); }
 }
 
 // OnBoard is its place there, or below 0 for one from the radio.

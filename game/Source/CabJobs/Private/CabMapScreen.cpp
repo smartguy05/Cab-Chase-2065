@@ -18,7 +18,7 @@ namespace
 	constexpr double SideWide = 190, PanelWide = 430, RowHigh = 34, RowsFrom = 250, Gap = 16;
 
 	const FLinearColor Back(0.006f, 0.01f, 0.02f, 0.97f), Panel(0.015f, 0.022f, 0.04f, 1.f), Quiet(0.5f, 0.6f, 0.72f, 1.f), Gold(0.95f, 0.65f, 0.1f, 1.f), Magenta(0.95f, 0.2f, 1.f, 1.f),
-		Road(0.42f, 0.54f, 0.68f, 1.f), Way(0.55f, 0.35f, 0.95f, 1.f), Found(0.2f, 0.85f, 0.55f, 1.f), Dark(0.01f, 0.01f, 0.01f, 1.f);
+		Road(0.42f, 0.54f, 0.68f, 1.f), Way(0.55f, 0.35f, 0.95f, 1.f), Found(0.2f, 0.85f, 0.55f, 1.f), Lift(0.3f, 0.95f, 1.f, 1.f), Dark(0.01f, 0.01f, 0.01f, 1.f);
 
 	FString Word(const FString& Id, const TMap<FString, FString>& Values = {})
 	{
@@ -65,9 +65,19 @@ namespace
 		case ECabMapKind::Job: return { FLinearColor(0.25f, 0.7f, 1.f), TEXT("J"), TEXT("map.kind.job") };
 		case ECabMapKind::Hiding: return { Found, TEXT("H"), TEXT("map.kind.hiding") };
 		case ECabMapKind::Landmark: return { FLinearColor(0.9f, 0.9f, 0.9f), TEXT(""), TEXT("map.kind.landmark") };
+		case ECabMapKind::LiftUp: return { Lift, TEXT("+"), TEXT("map.kind.lift") };
+		case ECabMapKind::LiftDown: return { Lift, TEXT("-"), TEXT("map.kind.lift") };
 		case ECabMapKind::Marker: return { Magenta, TEXT(""), TEXT("map.kind.marker") };
 		default: return { Quiet, TEXT(""), TEXT("map.kind.stop") };
 		}
+	}
+	// An arrow up or down for a lift, and the letter for anything else
+	void DrawSign(const FPen& Pen, int32 L, const FVector2D& P, const FLook& Look, ECabMapKind Kind, float Size)
+	{
+		if (Kind != ECabMapKind::LiftUp && Kind != ECabMapKind::LiftDown) { Pen.Middle(L, P, Look.Letter, Size, Dark); return; }
+		const double Up = Kind == ECabMapKind::LiftUp ? -1 : 1, Half = Size * 0.5;
+		Pen.Line(L, { P - FVector2D(0, Up * Half), P + FVector2D(0, Up * Half) }, Dark, 3.f);
+		Pen.Line(L, { P + FVector2D(-Half * 0.8, Up * Half * 0.1), P + FVector2D(0, Up * Half), P + FVector2D(Half * 0.8, Up * Half * 0.1) }, Dark, 3.f);
 	}
 	FBox2D MapBox(const FGeometry& Geometry)
 	{
@@ -151,7 +161,7 @@ int32 SCabMapScreen::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const
 		}
 		Pen.Box(L + 8, P - FVector2D(14, 14), FVector2D(28, 28), Dark);
 		Pen.Box(L + 9, P - FVector2D(12, 12), FVector2D(24, 24), Look.Colour);
-		Pen.Middle(L + 10, P, Look.Letter, 15, Dark);
+		DrawSign(Pen, L + 10, P, Look, One.Kind, 15);
 	}
 	// The player's own stops, with their numbers, joined in their order
 	TArray<FVector2D> Trip = { At(State.Place) };
@@ -231,7 +241,7 @@ int32 SCabMapScreen::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const
 		const bool bNow = Under && Under->Id == One.Id && Under->Kind == One.Kind;
 		if (bNow) { Pen.Box(L + 18, FVector2D(Left - 6, Y), FVector2D(Room + 12, RowHigh - 3), FLinearColor(0.1f, 0.13f, 0.2f, 1.f)); }
 		Pen.Box(L + 19, FVector2D(Left, Y + 4), FVector2D(22, 22), Look.Colour);
-		Pen.Middle(L + 20, FVector2D(Left + 11, Y + 15), Look.Letter, 13, Dark);
+		DrawSign(Pen, L + 20, FVector2D(Left + 11, Y + 15), Look, One.Kind, 13);
 		const FString Far = Metres(FVector::Dist(One.Place, State.Place));
 		const double FarWide = Pen.Size(Far, 13).X;
 		Pen.Text(L + 19, FVector2D(Left + 32, Y + 6), Pen.Fit(One.Name, 13, Room - 44 - FarWide), 13, FLinearColor::White);
@@ -366,6 +376,13 @@ void UCabJobs::OpenMap()
 		else if (Kind != TEXT("stop") && Kind != TEXT("passenger_stop")) { continue; }
 		Places.Add({ One->Id, One->Text(TEXT("name")), One->Text(TEXT("layer")), PlaceOf(*One), Is });
 	}
+	for (const FCabRouteLine& One : City->Network().Lines())
+	{
+		if (!One.IsColumn()) { continue; }
+		const FVector From = One.Path.Places[0], Middle = One.Path.At((One.ColumnFromM + One.ColumnToM) / 2), To = One.Path.Places.Last();
+		const bool bUp = To.Z > From.Z;
+		Places.Add({ One.Id, Word(bUp ? TEXT("map.lift_up") : TEXT("map.lift_down"), { { TEXT("name"), Word(TEXT("layer.") + City->Network().LayerAt(To.Z)) } }), City->Network().LayerAt(From.Z), FVector(Middle.X, Middle.Y, From.Z), bUp ? ECabMapKind::LiftUp : ECabMapKind::LiftDown });
+	}
 	const TSharedRef<FCabMapMenu> Menu = MakeShared<FCabMapMenu>(MapNumbers, City->Network(), MoveTemp(Layers), MoveTemp(Places), Cab()->Flight()->State.Place, Me->KeysOf("city_map"));
 	const TSharedRef<SCabMapScreen> Screen = SNew(SCabMapScreen, Menu, this).OnChosen(FSimpleDelegate::CreateWeakLambda(this, [this, Menu] { MapChose(*Menu); }));
 	if (Me->OpenOwn(Screen, FSimpleDelegate::CreateLambda([Menu] { Menu->ReleaseAll(); }))) { MapShown = Screen; }
@@ -382,7 +399,7 @@ void UCabJobs::MapChose(FCabMapMenu& Menu)
 	auto Leave = [&]
 	{
 		MapShown.Reset();
-		Me->CloseOwn(Numbers.CountdownS);
+		Me->CloseOwn();
 	};
 	switch (Chosen->Kind)
 	{

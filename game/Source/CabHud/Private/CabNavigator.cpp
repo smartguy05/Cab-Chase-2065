@@ -81,14 +81,15 @@ void UCabNavigator::BeginPlay()
 		constexpr double BesideM = 8, KeepM = 11, CloseInS = 1.5; // Between the middles of two vehicles
 		double Most = UE_DOUBLE_BIG_NUMBER;
 		const UCabCity* Here = Me.IsValid() ? Me->City() : nullptr;
-		if (!Here || !Here->Traffic() || !Here->Traffic()->Model()) { return Most; }
-		for (const FCabTrafficVehicle& One : Here->Traffic()->Model()->Vehicles())
+		auto Behind = [&](const FVector& Its, const FVector& Velocity)
 		{
-			const FVector To = One.Place - Place;
+			const FVector To = Its - Place;
 			const double Ahead = FVector::DotProduct(To, Way);
-			if (Ahead <= 0 || Ahead > 80 || (To - Way * Ahead).SizeSquared() > BesideM * BesideM) { continue; }
-			Most = FMath::Min(Most, FMath::Max(0.0, FVector::DotProduct(One.Velocity(), Way)) + (Ahead - KeepM) / CloseInS);
-		}
+			if (Ahead <= 0 || Ahead > 80 || (To - Way * Ahead).SizeSquared() > BesideM * BesideM) { return; }
+			Most = FMath::Min(Most, FMath::Max(0.0, FVector::DotProduct(Velocity, Way)) + (Ahead - KeepM) / CloseInS);
+		};
+		if (Here && Here->Traffic() && Here->Traffic()->Model()) { for (const FCabTrafficVehicle& One : Here->Traffic()->Model()->Vehicles()) { Behind(One.Place, One.Velocity()); } }
+		if (Me.IsValid() && Me->Others) { Me->Others(Behind); }
 		return Most;
 	};
 	NoticeX = Content->Tuning(TEXT("heat.noticed.speeding_from_x")).Get(1.25);

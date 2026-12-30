@@ -70,7 +70,6 @@ bool FCabJobNumbers::Read(const FCabContent& Content, FCabJobNumbers& Out, FStri
 	T.DecoyLevel = G(TEXT("jobs.chase_level_for_decoy"));
 	T.RefreshS = G(TEXT("jobs.refresh_min")) * 60;
 	T.OfferWaitS = G(TEXT("jobs.offer_wait_s"));
-	T.CountdownS = G(TEXT("jobs.resume_countdown_s"));
 	T.TargetExtra = G(TEXT("jobs.target_time_extra"));
 	Pair(TEXT("jobs.journey_km"), T.NearestKm, T.FurthestKm);
 	Pair(TEXT("jobs.radio_offer_every_s"), T.CallFromS, T.CallToS);

@@ -95,11 +95,11 @@ First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.jso
 
 - **Straight up and down between levels:** a [lane up or down](../world/city-map.md#official-ways-between-layers) carries the cab by itself, so nobody has to accelerate there. The developer asked for it on 30 December 2026.
   - It slows the cab to 35 km/h, lifts it straight up or down at the speed of the traffic, turns it round and takes it out at the other end.
-  - It keeps its distance from the vehicle ahead.
+  - It keeps its distance from the vehicle ahead, police too. Traffic and police on patrol wait behind the cab. In a chase the police may still ram it.
   - The brake stops the cab. Steering away for a moment, or pushing against the way of the lane, leaves it.
   - It never takes anybody up or down unasked: only if the GPS leads there, or the player turns or flies into it.
   - **Look around as you like on the way.** The mouse and the right stick turn the cab on the spot, and it goes on rising or sinking. For the last 60 m it turns back to the way out. Steering with the left stick or a key still leaves.
-  - **Anywhere inside the shaft is enough,** whichever way the cab came in and even at a standstill, up to 60 km/h. Whoever crosses it faster is not stopped.
+  - **Anywhere inside the shaft is enough,** whichever way the cab came in and even at a standstill: 22 m from its middle, up to 100 km/h. It takes the cab while it still turns, and wherever the player looks. Whoever crosses it faster is not stopped, nor whoever flies steeply the other way.
 - **Joining:** fly within 10 m of a lane or of a [curve between two lanes](traffic-police-and-gps.md#ramps), to the side or in height, and within 30 degrees of its direction, and the cab eases itself in over about a second. The edge lights brighten and the controller gives one soft click.
 - **Where several lanes meet,** it picks the one that leads where the cab is already going, not the nearest. A lane of the GPS goes first. If every lane there would turn the cab one way and then back, it waits, and the cab flies straight on until one fits.
 - **Two thin blue lines** ahead of the cab show the way that it follows.

@@ -108,7 +108,7 @@ void UCabJobs::LeaveGarage()
 {
 	Shop = FShop();
 	if (Cab()) { Cab()->ShowOff(nullptr); }
-	if (Player()) { Player()->CloseShop(Numbers.CountdownS); }
+	if (Player()) { Player()->CloseShop(); }
 }
 
 // The page as things are now. Whatever changes them calls this again.

@@ -170,23 +170,11 @@ void ACabPlayerController::PostProcessInput(const float DeltaTime, const bool bG
 	Input->Tick(FApp::GetDeltaTime()); // Real time, because a tap is as long in a slowed or paused game
 	Events = Input->TakeEvents();
 
-	if (CountdownS > 0)
-	{
-		CountdownS -= FApp::GetDeltaTime();
-		if (CountdownS <= 0)
-		{
-			CountdownS = 0;
-			const TSharedPtr<SWidget> Old = MoveTemp(ListDrawn);
-			HideScreen(Old);
-			Before.Reset();
-			SetPause(false);
-		}
-	}
 	if (IsInScreen())
 	{
 		// The keys must reach the open screen, whatever took the focus, or nobody could close it
 		const TSharedPtr<FSlateUser> User = GetLocalPlayer() ? GetLocalPlayer()->GetSlateUser() : nullptr;
-		const TSharedPtr<SWidget> Front = Drawn ? StaticCastSharedPtr<SWidget>(Drawn) : PauseDrawn ? StaticCastSharedPtr<SWidget>(PauseDrawn) : CountdownS > 0 ? nullptr : OwnDrawn ? OwnDrawn : ShopDrawn ? StaticCastSharedPtr<SWidget>(ShopDrawn) : ListDrawn;
+		const TSharedPtr<SWidget> Front = Drawn ? StaticCastSharedPtr<SWidget>(Drawn) : PauseDrawn ? StaticCastSharedPtr<SWidget>(PauseDrawn) : OwnDrawn ? OwnDrawn : ShopDrawn ? StaticCastSharedPtr<SWidget>(ShopDrawn) : ListDrawn;
 		if (User && Front && !User->IsWidgetInFocusPath(Front)) { User->SetFocus(Front.ToSharedRef()); }
 		return;
 	}
@@ -308,7 +296,6 @@ bool ACabPlayerController::OpenList(const FCabListPage& Page, TFunction<void(int
 	const TSharedPtr<SWidget> Old = MoveTemp(ListDrawn);
 	const TSharedPtr<FCabListMenu> OldMenu = MoveTemp(Listing);
 	if (Old) { HideScreen(Old); }
-	CountdownS = 0;
 	Listing = MakeShared<FCabListMenu>(Page.Rows.Num(), Page.Focus);
 	OnListChosen = MoveTemp(InChosen);
 	Input->ReleaseAll(true);
@@ -331,14 +318,15 @@ void ACabPlayerController::ListChosen()
 	Tell(*Chosen);
 }
 
-void ACabPlayerController::CloseList(double AfterS)
+void ACabPlayerController::CloseList()
 {
 	if (!Listing) { return; }
 	const TSharedPtr<SWidget> Old = MoveTemp(ListDrawn);
 	const TSharedPtr<FCabListMenu> OldMenu = MoveTemp(Listing);
 	OnListChosen = nullptr;
 	HideScreen(Old);
-	CountDown(AfterS);
+	Before.Reset();
+	SetPause(false);
 }
 
 bool ACabPlayerController::OpenShop(const FCabShopPage& Page, TFunction<void(const FCabShopChoice&)> InChosen)
@@ -352,7 +340,6 @@ bool ACabPlayerController::OpenShop(const FCabShopPage& Page, TFunction<void(con
 		return true;
 	}
 	if (const TSharedPtr<SWidget> Old = MoveTemp(ListDrawn)) { HideScreen(Old); }
-	CountdownS = 0;
 	Shopping = MakeShared<FCabShopMenu>();
 	Shopping->SetPage(Page);
 	Shopping->SetGamepad(Input->LastDevice() == ECabDevice::Gamepad);
@@ -377,14 +364,15 @@ void ACabPlayerController::ShopChosen()
 	}
 }
 
-void ACabPlayerController::CloseShop(double AfterS)
+void ACabPlayerController::CloseShop()
 {
 	if (!Shopping) { return; }
 	const TSharedPtr<SWidget> Old = MoveTemp(ShopDrawn);
 	const TSharedPtr<FCabShopMenu> OldMenu = MoveTemp(Shopping);
 	OnShopChosen = nullptr;
 	HideScreen(Old);
-	CountDown(AfterS);
+	Before.Reset();
+	SetPause(false);
 }
 
 bool ACabPlayerController::OpenOwn(const TSharedRef<SWidget>& Screen, const FSimpleDelegate& LetGo)
@@ -400,13 +388,14 @@ bool ACabPlayerController::OpenOwn(const TSharedRef<SWidget>& Screen, const FSim
 	return true;
 }
 
-void ACabPlayerController::CloseOwn(double AfterS)
+void ACabPlayerController::CloseOwn()
 {
 	if (!OwnDrawn) { return; }
 	const TSharedPtr<SWidget> Old = MoveTemp(OwnDrawn);
 	OwnLetGo.Unbind();
 	HideScreen(Old);
-	CountDown(AfterS);
+	Before.Reset();
+	SetPause(false);
 }
 
 TAttribute<EVisibility> ACabPlayerController::HudSeen(const ULocalPlayer* Local)
@@ -416,28 +405,6 @@ TAttribute<EVisibility> ACabPlayerController::HudSeen(const ULocalPlayer* Local)
 		const ACabPlayerController* Me = Weak.IsValid() ? Cast<ACabPlayerController>(Weak->PlayerController) : nullptr;
 		return Me && (Me->Shopping || Me->OwnDrawn) ? EVisibility::Collapsed : EVisibility::HitTestInvisible;
 	});
-}
-
-void ACabPlayerController::CountDown(double AfterS)
-{
-	Before.Reset();
-	if (AfterS <= 0)
-	{
-		SetPause(false);
-		return;
-	}
-	CountdownS = AfterS;
-	if (!GetLocalPlayer() || !GetLocalPlayer()->ViewportClient || !FSlateApplication::IsInitialized() || !Host()) { return; }
-	const FString Word = Host()->Controls().Word(TEXT("flight.countdown"));
-	const TWeakObjectPtr<ACabPlayerController> Weak(this);
-	ListDrawn = SNew(SBox).Visibility(EVisibility::HitTestInvisible).HAlign(HAlign_Center).VAlign(VAlign_Center)
-	[
-		SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 40)).ShadowOffset(FVector2D(2, 2)).Text_Lambda([Weak, Word]
-		{
-			return Weak.IsValid() ? FText::FromString(Word.Replace(TEXT("{seconds}"), *FString::FromInt(FMath::CeilToInt(Weak->CountdownS)))) : FText::GetEmpty();
-		})
-	];
-	GetLocalPlayer()->ViewportClient->AddViewportWidgetForPlayer(GetLocalPlayer(), ListDrawn.ToSharedRef(), 100);
 }
 
 void ACabPlayerController::OpenRemapScreen()
@@ -481,10 +448,7 @@ void ACabPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 	bBackToPause = false;
 	CloseRemapScreen();
 	ClosePauseScreen();
-	CountdownS = 0;
 	CloseOwn();
 	CloseList();
-	const TSharedPtr<SWidget> Old = MoveTemp(ListDrawn); // The countdown
-	if (Old) { HideScreen(Old); }
 	Super::EndPlay(Reason);
 }

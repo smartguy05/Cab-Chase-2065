@@ -131,6 +131,36 @@ bool FCabPoliceChaseTest::RunTest(const FString&)
 }
 
 // It has to follow a cab around corners, and lose one that it cannot see.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPolicePatrolTest, "CabChase.CabPolice.Police.PatrolsWaitBehindACab", Flags)
+bool FCabPolicePatrolTest::RunTest(const FString&)
+{
+	// The developer: a police car ran into me while I was going down a lift
+	FPoliceScene S(*this);
+	if (!S.bReady) { return false; }
+	for (const double DownMs : { 22.0, 8.0, 0.0 })
+	{
+		const FCabRouteLine& Lift = *S.Network.Lines().FindByPredicate([](const FCabRouteLine& One) { return One.IsColumn() && One.Path.Places.Last().Z < One.Path.Places[0].Z; });
+		FCabPoliceModel Model(S.Numbers, S.Finder, 3);
+		TArray<FCabSuspect> Us = { S.Cab() };
+		Us[0].Place = Lift.Path.At(Lift.ColumnFromM + 60);
+		Us[0].Velocity = FVector(0, 0, -DownMs);
+		Model.Put(ECabUnit::Wrench, Us[0].Place + FVector(1, 0, 55), 0);
+		FCabPoliceUnit& Patrol = const_cast<FCabPoliceUnit&>(Model.Units()[0]);
+		Patrol.Way = FVector(0, 0, -1);
+		Patrol.Path.Add(Patrol.Place + FVector(0, 0, 5));
+		Patrol.Path.Add(Lift.Path.At(Lift.ColumnToM));
+		double Nearest = 1e9;
+		for (double T = 0; T < 5; T += 0.02)
+		{
+			Us[0].Place += Us[0].Velocity * 0.02;
+			Model.Step(S.Network, S.World, Us, 0.02);
+			Nearest = FMath::Min(Nearest, FVector::Dist(Model.Units()[0].Place, Us[0].Place));
+		}
+		TestTrue(FString::Printf(TEXT("It keeps its distance at %.0f m/s: %.1f m"), DownMs, Nearest), Nearest > 5.5);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceFollowTest, "CabChase.CabPolice.Police.FollowRoundCorners", Flags)
 bool FCabPoliceFollowTest::RunTest(const FString&)
 {

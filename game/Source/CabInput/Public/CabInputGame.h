@@ -70,20 +70,20 @@ public:
 	// The player's own buttons for an action, on both devices.
 	TSet<FKey> KeysOf(FName Action) const;
 	// A screen has this player's keys.
-	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid() || Listing.IsValid() || Shopping.IsValid() || OwnDrawn.IsValid() || CountdownS > 0; }
+	bool IsInScreen() const { return Pausing.IsValid() || Rules.IsValid() || Listing.IsValid() || Shopping.IsValid() || OwnDrawn.IsValid(); }
 
 	// Stops the game for everybody in it and shows this page. Chosen gets the row, or FCabListMenu::Back. The page stays until
 	// another one is opened or CloseList is called. False if another screen is open.
 	bool OpenList(const FCabListPage& Page, TFunction<void(int32)> InChosen);
-	// The game goes on after so many seconds, counted down on the screen.
-	void CloseList(double AfterS = 0);
+	// The game goes on at once.
+	void CloseList();
 	FCabListMenu* ListMenu() const { return Listing.Get(); }
 	void ListChosen();
 
 	// The same for a page beside something on show. Chosen hears of everything the player does there, and may open the next page
 	// over this one. False if another screen is open.
 	bool OpenShop(const FCabShopPage& Page, TFunction<void(const FCabShopChoice&)> InChosen);
-	void CloseShop(double AfterS = 0);
+	void CloseShop();
 	FCabShopMenu* ShopMenu() const { return Shopping.Get(); }
 	void ShopChosen();
 	// Hidden while that player looks at something on show, for whatever stands on their part of the screen.
@@ -92,7 +92,7 @@ public:
 	// The same for a screen that somebody else draws. It takes every key while it is open. LetGo is called when keys may have come up
 	// without a word, as with a gamepad that was unplugged. False if another screen is open.
 	bool OpenOwn(const TSharedRef<SWidget>& Screen, const FSimpleDelegate& LetGo);
-	void CloseOwn(double AfterS = 0);
+	void CloseOwn();
 
 	void OpenRemapScreen();
 	void CloseRemapScreen();
@@ -117,18 +117,16 @@ private:
 	TSharedPtr<FCabPauseMenu> Pausing;
 	TSharedPtr<SCabPauseScreen> PauseDrawn;
 	TSharedPtr<FCabListMenu> Listing;
-	TSharedPtr<SWidget> ListDrawn; // Or the countdown after it
+	TSharedPtr<SWidget> ListDrawn;
 	TFunction<void(int32)> OnListChosen;
 	TSharedPtr<FCabShopMenu> Shopping;
 	TSharedPtr<SCabShopScreen> ShopDrawn;
 	TFunction<void(const FCabShopChoice&)> OnShopChosen;
 	TSharedPtr<SWidget> OwnDrawn;
 	FSimpleDelegate OwnLetGo;
-	double CountdownS = 0;
 	bool bBackToPause = false; // Remap controls was opened from there
 
 	UCabInputHost* Host() const;
-	void CountDown(double Seconds);
 	int32 PlayerIndex() const;
 	void UseChoices();
 	void ShowScreen(const TSharedRef<SWidget>& Screen);

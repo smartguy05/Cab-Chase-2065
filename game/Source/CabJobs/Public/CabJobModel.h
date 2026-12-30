@@ -11,7 +11,7 @@ struct CABJOBS_API FCabJobNumbers
 {
 	double HoverM = 0, BelowKmh = 0, HoldS = 0;
 	int32 BoardOffers = 0, SameType = 0, SameFare = 0, NoRepeat = 0, DecoyLevel = 0;
-	double RefreshS = 0, OfferWaitS = 0, CountdownS = 0;
+	double RefreshS = 0, OfferWaitS = 0;
 	double TargetExtra = 0, NearestKm = 0, FurthestKm = 0;
 	double CallFromS = 0, CallToS = 0;
 	// Until the story opens jobs one by one

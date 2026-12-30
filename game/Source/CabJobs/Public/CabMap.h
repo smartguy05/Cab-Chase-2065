@@ -53,7 +53,7 @@ private:
 	double FromM = 0, ToM = 0;
 };
 
-enum class ECabMapKind : uint8 { Garage, Goal, Job, Hiding, Stop, Landmark, Marker };
+enum class ECabMapKind : uint8 { Garage, Goal, Job, Hiding, Stop, Landmark, LiftUp, LiftDown, Marker };
 
 struct FCabMapPlace
 {
@@ -63,6 +63,7 @@ struct FCabMapPlace
 	FVector Place = FVector::ZeroVector;
 	ECabMapKind Kind = ECabMapKind::Stop;
 	int32 Job = -1; // On the board
+	bool IsLift() const { return Kind == ECabMapKind::LiftUp || Kind == ECabMapKind::LiftDown; }
 	bool IsSmall() const { return Kind == ECabMapKind::Stop || Kind == ECabMapKind::Landmark; }
 };
 
@@ -94,7 +95,7 @@ public:
 
 	const TArray<FCabMapLayer>& Layers() const { return LayerList; }
 	const TArray<FCabMapPlace>& Places() const { return PlaceList; }
-	// The ones worth a row of their own, the nearest first. Small ones are not.
+	// The ones worth a row of their own, the nearest first. Small ones are not, nor lifts that begin on another level.
 	const TArray<int32>& Listed() const { return RowList; }
 	int32 Layer() const { return Shown; }
 	double Scale() const { return Zoom; }

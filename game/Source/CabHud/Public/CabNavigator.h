@@ -35,6 +35,8 @@ public:
 	FCabGuide* Guide() { return Way.Get(); }
 	const FCabGuide* Guide() const { return Way.Get(); }
 	FCabLaneAssist* Assist() { return Lane.Get(); }
+	// Tells of everybody else in the air besides the traffic, whom a lane up or down must not carry the cab into.
+	TFunction<void(TFunctionRef<void(const FVector& Place, const FVector& Velocity)> Tell)> Others;
 	bool IsInLane() const { return Lane && Lane->IsHolding(); }
 	const TOptional<FCabWarning>& Warning() const { return Danger; }
 	// A place of content/map/places.json. False if there is none by that ID.

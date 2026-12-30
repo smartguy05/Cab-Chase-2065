@@ -781,6 +781,60 @@ bool FCabClimbTest::RunTest(const FString&)
 		}
 	}
 	{
+		// The developer: they are hard to enter unless you get just the right angle. So from anywhere, at the speed of the traffic, while turning and looking elsewhere
+		FCabPointNumbers Point;
+		FString Why;
+		TestTrue("The numbers of the mouse", FCabPointNumbers::Read(*FCabContent::Current(), Point, Why));
+		int32 Tried = 0, Carried = 0;
+		double Widest = 0;
+		for (const FCabRouteLine& Line : Map.Network.Lines())
+		{
+			if (!Line.IsColumn()) { continue; }
+			const double Goes = Line.Path.Places.Last().Z > Line.Path.Places[0].Z ? 1 : -1;
+			for (int32 From = 0; From < 360; From += 45)
+			{
+				for (const double Kmh : { 20.0, 60.0, 95.0 })
+				{
+					for (const bool bMouse : { true, false })
+					{
+						FCabFlightModel Cab(Map.Flight);
+						const double Turn = FMath::DegreesToRadians(From + 0.0);
+						const FVector Way(FMath::Cos(Turn), FMath::Sin(Turn), 0), Middle = Line.Path.At(FMath::Lerp(Line.ColumnFromM, Line.ColumnToM, 0.15));
+						Cab.State.Place = Middle - Way * 30 + FVector(-Way.Y, Way.X, 0) * 12;
+						Cab.State.Nose = Cab.State.Travel = From;
+						Cab.State.Speed = Kmh / 3.6;
+						FCabPointer Mouse;
+						Mouse.Reset(Cab.State);
+						Mouse.Heading = FMath::UnwindDegrees(From - 25.0);
+						Mouse.Pitch = -Goes * 10;
+						FCabLaneAssist Assist(Map.Assist);
+						const double Start = Cab.State.Place.Z;
+						for (double T = 0; T < 12; T += Map.Flight.StepS)
+						{
+							FCabFlightInput In;
+							if (bMouse) { Mouse.Fly(In, false, false, Cab.State, Map.Flight, Point); }
+							else { In.Steer = T < 1.5 ? 0.7 : 0; }
+							In.Accelerate = FVector::Dist2D(Cab.State.Place, Middle) > 15 && !Assist.IsHolding() ? 0.4 : 0;
+							FCabFlightInput Held = In;
+							bool bHeld = true;
+							if (bMouse) { bHeld = Assist.StepPointed(Map.Network, Cab.State, Map.Flight, nullptr, Mouse, false, Held); }
+							else { Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, Held); }
+							Cab.Moved(Cab.State.Place + Cab.Step(bHeld ? Held : In));
+							if (Assist.IsHolding()) { Widest = FMath::Max(Widest, FVector::Dist2D(Cab.State.Place, Middle)); }
+						}
+						++Tried;
+						const bool bUp = (Cab.State.Place.Z - Start) * Goes > 60;
+						Carried += bUp;
+						if (!bUp && Tried - Carried < 12) { UE_LOG(LogTemp, Display, TEXT("%s from %d at %.0f by %s: %.0f m, %.0f m away"), *Line.Id, From, Kmh, bMouse ? TEXT("mouse") : TEXT("stick"), (Cab.State.Place.Z - Start) * Goes, FVector::Dist2D(Cab.State.Place, Middle)); }
+					}
+				}
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("Entering lifts: %d of %d carried, never further than %.0f m from the middle"), Carried, Tried, Widest);
+		TestTrue("From any side they carry the cab", Carried >= Tried * 0.95);
+		TestTrue("in the room that is kept free", Widest < 24);
+	}
+	{
 		// The developer: looking around in the lift must not stop it, because they need to see where they are
 		const FCabRouteLine& Line = *Map.Network.Lines().FindByPredicate([](const FCabRouteLine& One) { return One.IsColumn(); });
 		FCabPointNumbers Point;

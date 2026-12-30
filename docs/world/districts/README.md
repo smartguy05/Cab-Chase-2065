@@ -27,7 +27,7 @@ One for each district, in `art/mood/`, named `mood_<district>_v01.png`. Made wit
 - **They show how a place feels:** its light, colours, materials and weather.
 - **They do not show where things are.** The map data does that. Where a picture and a sheet disagree, the sheet wins.
 - **They are for whoever builds the district,** and are not used in the game.
-- **In the two Sump pictures you can see much further than 75 metres,** so that the place can be shown at all. In the game the smog closes in.
+- **In the two Sump pictures you can see much further than 60 metres,** so that the place can be shown at all. In the game the smog closes in.
 
 ## Rules every district follows
 

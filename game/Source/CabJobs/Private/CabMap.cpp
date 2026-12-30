@@ -81,7 +81,7 @@ FCabMapMenu::FCabMapMenu(const FCabMapNumbers& InNumbers, const FCabRouteNetwork
 {
 	const FString Here = Network.LayerAt(Cab.Z);
 	Shown = FMath::Max(0, LayerList.IndexOfByPredicate([&](const FCabMapLayer& One) { return One.Id == Here; }));
-	for (int32 i = 0; i < PlaceList.Num(); ++i) { if (!PlaceList[i].IsSmall()) { RowList.Add(i); } }
+	for (int32 i = 0; i < PlaceList.Num(); ++i) { if (!PlaceList[i].IsSmall() && (!PlaceList[i].IsLift() || PlaceList[i].Layer == Here)) { RowList.Add(i); } }
 	// Where the job goes, then the garages, then whatever is near
 	RowList.Sort([&](int32 A, int32 B)
 	{

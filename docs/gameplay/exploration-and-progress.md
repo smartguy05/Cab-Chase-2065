@@ -63,7 +63,7 @@ Switch off the roof light and you are off duty. No fare, no timer, the whole cit
 1. Nana calls on the radio with one line about the job. A small card appears beside the mini-map.
 2. **Press the review button** (D-pad down, or E) and the whole world pauses, so reading cannot cause a crash.
 3. The review screen shows the fare and their quirk, pickup, drop-off, layers crossed, pay, and expected police interest.
-4. **Accept, decline or save for later.** Then a 3-second countdown, and the world starts again exactly as it was.
+4. **Accept, decline or save for later.** Then the world goes on at once, exactly as it was. The developer took out a 3-second countdown on 30 December 2026.
 
 - An offer you do not review waits 30 seconds, then moves to the job board. Nothing is lost by ignoring it.
 - Declining has no penalty.

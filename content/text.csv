@@ -254,7 +254,6 @@ flight.kmh,In flight,label,km/h,Under the large speed number away from the lanes
 flight.limit,In flight,label,Limit {speed} km/h,Under the large speed number in a lane,1
 flight.curve,In flight,label,Curve {speed} km/h,The same before a curve that needs less than the limit,1
 flight.boost,In flight,label,Boost,"Beside its bar. While there is too little to start one, it says flight.recharging",1
-flight.countdown,In flight,label,Starting in {seconds},,1
 flight.found,In flight,label,"Found: {name}, {done} of {total}",,1
 flight.shortcut,In flight,label,New shortcut: {name},,1
 flight.rank_up,In flight,label,Driver rank {rank},,1
@@ -425,6 +424,9 @@ map.kind.job,City map,label,A job starts here,,1
 map.kind.hiding,City map,label,Hiding place,,1
 map.kind.stop,City map,label,Stop,,1
 map.kind.landmark,City map,label,Landmark,,1
+map.kind.lift,City map,label,Lift between levels,,1
+map.lift_up,City map,label,Lift up: {name},,1
+map.lift_down,City map,label,Lift down: {name},,1
 map.kind.marker,City map,label,Your marker,,1
 map.is_stop,City map,label,Stop {number} on your way,,1
 map.full,City map,label,No more than {count} stops,,1

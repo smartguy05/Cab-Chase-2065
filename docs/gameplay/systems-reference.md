@@ -89,7 +89,7 @@ First draft, not tested. Smog never damages the cab. It slows you down, and it g
 
 **Lights that show through it**
 
-In the Sump you can see 75 m. Some lights show further, as a glow without a shape:
+In the Sump you can see 60 m. Some lights show further, as a glow without a shape:
 
 | Light | Seen from |
 |---|---|
@@ -118,7 +118,7 @@ First draft, not tested. They come from the [Act 2 missions](../story/missions/a
 
 - Patches 40 to 80 m across and 60 m tall where lift falls to a fifth, as in the flicker in mission 4. The cab is pulled down at 8 m/s², while steering and boost still work.
 - **The faster you cross, the less you fall:** a 60 m zone costs 11 m of height at 130 km/h, and 29 m at 80 km/h. Lift returns at the far side and the cab catches itself. You can also fly over the top.
-- **You can see one from 75 m,** which is as far as you can see anything in the Sump. In mission 7 Dr. Sorrel warns you from 250 m. Everywhere else, dust and drops hang in the air. Here they fall.
+- **You can see one from 60 m,** which is as far as you can see anything in the Sump. In mission 7 Dr. Sorrel warns you from 250 m. Everywhere else, dust and drops hang in the air. Here they fall.
 - They pull police and traffic down too. The Lift stabiliser cuts the pull by 80%.
 - **Water** counts as something solid. Only your downward speed does damage.
 
