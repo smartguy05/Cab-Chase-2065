@@ -25,6 +25,8 @@ def boxes(t):
     return {'google': [['Prompt', one]],
         'eleven': [['Request body', j({'prompt': one, 'music_length_ms': t['seconds'] * 1000, 'force_instrumental': not sung})]],
         'suno': [['Style box', f"{t['style']} {pace}" + ('' if 'nstrumental' in t['style'] or not rule else ' ' + rule)], ['Exclude box', ', '.join(avoid(t))]] + ([['Lyrics box', t['lyrics']]] if sung else []),
+        'flash': [['Description', t['style'] + ('' if 'nstrumental' in t['style'] or not rule else ' ' + rule)]] + ([['Lyrics', t['lyrics']]] if sung else [])
+            + [['Settings to choose in the app', f"Length: {t['seconds']} seconds\nBPM: {t['bpm']}\nKey: {t['key'].replace(' flat', '♭').replace(' sharp', '#')}\nTime signature: {t.get('beats', 4)}/4"]],
         'ace': [['Request body', j({'prompt': t['style'], 'lyrics': t['lyrics'] or '[Instrumental]', 'bpm': t['bpm'], 'key_scale': key, 'time_signature': str(t.get('beats', 4)), 'audio_duration': t['seconds'], 'audio_format': 'wav', 'batch_size': 2})]]}
 def item(t): return {**{k: t[k] for k in ('id', 'name', 'used_in', 'bpm', 'key', 'note')}, 'length': length(t['seconds']), 'sung': bool(t['lyrics']), 'later': bool(t.get('later')), 'avoid': ', '.join(avoid(t)), 'boxes': boxes(t)}
 T = M['tracks']; out = []
