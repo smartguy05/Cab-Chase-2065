@@ -69,7 +69,7 @@ The developer asked for the second lane on 30 December 2026, once traffic flew i
 
 - **Every road below the Halo has two lanes each way,** 5.2 m apart. The Halo, ramps and the ways between levels have one.
 - **Lights show them:** long ones along the outer edge, short ones between the two lanes, and arrows in each.
-- **Lane assist holds the one that you are in.** Steer across and let go, and it holds the other.
+- **Lane assist holds the one that you are in.** Push towards the other lane for a moment, or swing the mouse a little that way, and the cab [changes to it](flight-feel.md#lane-assist) and stays there.
 - **Both are road for the police,** with the same speed limit, and a scanner gate reaches across all of them.
 
 The numbers are `traffic.rows` and `traffic.row_m` in `content/tuning.json`.

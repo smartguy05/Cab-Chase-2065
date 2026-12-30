@@ -14,6 +14,9 @@ struct FCabLaneAssistNumbers
 	double EaseInS = 0;
 	double LeaveStick = 0;
 	double LeaveHoldS = 0;
+	double ChangeStick = 0;    // A push of this much towards the lane beside changes to it,
+	double ChangeMouseDeg = 0; // or pointing so far that way
+	double ChangeHoldS = 0;    // Going on with it for longer than this after that is leaving
 	double RejoinAfterS = 0;
 	double MouseLeaveDeg = 0;  // Pointing further than this from the cab's nose is leaving
 	double MouseReturnS = 0;   // How soon a smaller move of the mouse is forgotten
@@ -73,6 +76,8 @@ private:
 	int32 Line = INDEX_NONE;
 	bool bForwards = true;
 	int32 Row = 0;          // Which of the lanes beside each other, from the inner one
+	double ChangedSide = 0; // The side of the push that changed lanes, until it is let go: -1 for left, 1 for right
+	double ChangedS = 0;    // and how long ago that was
 	FCabLaneWay Last, Next; // Before and after this line, for the ramps between them
 	double HeldS = 0;
 	double PushedS = 0;
@@ -90,6 +95,10 @@ private:
 	FCabLaneWay NextLine(const FCabRouteNetwork& Network, const FCabRoute* Route, double Side = 0) const;
 	// Whether a push to that side means a turn. If so, it takes that exit.
 	bool Answers(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side);
+	// Changes to the lane on that side, if there is one. True also while that same push goes on for a moment.
+	bool Changes(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side);
+	// The exit on that side, while it can still be reached. Not set if there is none.
+	FCabLaneWay ExitAhead(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side) const;
 	void Join(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route);
 	// The fastest that this cab gets round a bend which turns it so much for each metre, with this share of its turning.
 	double Dares(const FCabFlightNumbers& Flight, double DegPerM, double Share) const;

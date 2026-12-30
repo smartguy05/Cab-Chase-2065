@@ -192,9 +192,10 @@ bool FCabLaneAssistTest::RunTest(const FString&)
 	const double Away = FVector::Dist2D(Cab.State.Place, Lane.Path.At(Along)); // Its height changes near a junction
 	TestEqual("On its own side of the lane", Away, CabLane::AsideM(Lane), 1.0);
 	TestTrue("Going the right way", FMath::Abs(CabFlight::TurnBetween(Cab.State.Travel, Heading)) < 5);
-	Fly(0.3, 1);
+	// To the left, because on the right is another lane to change to
+	Fly(0.3, -1);
 	TestTrue("A short push is not leaving", Assist.IsHolding());
-	Fly(0.3, 1);
+	Fly(0.3, -1);
 	TestFalse("A longer one is", Assist.IsHolding());
 	Fly(1, 0);
 	TestFalse("It does not grab again at once", Assist.IsHolding());
@@ -596,12 +597,23 @@ bool FCabLaneAssistMouseTest::RunTest(const FString&)
 	TestTrue("And points ahead again", Pointed() < 1 && FMath::Abs(Mouse.Pitch) < 1);
 	TestEqual("Back in its place", Aside(), CabLane::AsideM(Lane), 1.0);
 
-	Fly(0.2, FVector2D(-150, 0));
+	Fly(0.2, FVector2D(150, 0)); // To the left, where there is no lane to change to
 	TestFalse("A clear swing leaves at once", Assist.IsHolding());
 	const double Wanted = Mouse.Heading;
 	Fly(1);
 	TestFalse("It does not grab again at once", Assist.IsHolding());
 	TestEqual("The cab went where the player pointed", CabFlight::TurnBetween(Wanted, Cab.State.Nose), 0.0, 2.0);
+
+	// The developer: "I am unable to stick to the outer lane so it makes overtaking difficult."
+	Start(CabLane::AsideM(Lane), 0);
+	Fly(1);
+	Fly(0.2, FVector2D(-120, 0));
+	Fly(4);
+	TestTrue("A swing to the lane beside changes to it", Assist.IsHolding() && Assist.HeldRow() == 1);
+	TestEqual("and stays there", Aside(), CabLane::AsideM(Lane) + Lane.RowAside(1), 1.0);
+	Fly(0.2, FVector2D(120, 0));
+	Fly(4);
+	TestTrue("And back", Assist.IsHolding() && Assist.HeldRow() == 0);
 
 	Start(CabLane::AsideM(Lane), 0);
 	Fly(1);
@@ -979,6 +991,39 @@ bool FCabSecondLaneTest::RunTest(const FString&)
 		}
 	}
 	TestTrue("There are roads with two lanes", Tried == 6);
+	// With the stick or a key: across, stays there, back, and holding on leaves
+	for (const double Push : { 0.4, 1.0 })
+	{
+		const FCabRouteLine& Line = Map.Network.Lines()[Map.Network.FindLine(TEXT("MID_NH_L005"))];
+		FVector Way;
+		FCabFlightModel Cab(Map.Flight);
+		Cab.State.Place = CabLane::Spot(Line, true, 210, &Way);
+		Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+		Cab.State.Speed = 22;
+		FCabLaneAssist Assist(Map.Assist);
+		auto Fly = [&](double Seconds, double Steer)
+		{
+			for (double T = 0; T < Seconds; T += Map.Flight.StepS)
+			{
+				FCabFlightInput In;
+				In.Accelerate = Cab.State.Speed < 24 ? 0.6 : 0;
+				In.Steer = Steer;
+				Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
+				Cab.Moved(Cab.State.Place + Cab.Step(In));
+			}
+		};
+		Fly(1, 0);
+		Fly(0.5, Push);
+		Fly(4, 0);
+		double Along = 0;
+		Line.Path.Nearest(Cab.State.Place, Along);
+		TestTrue("A push changes lanes", Assist.IsHolding() && Assist.HeldRow() == 1);
+		TestEqual("and the cab stays there", FVector::Dist2D(Cab.State.Place, Line.Path.At(Along)), CabLane::AsideM(Line) + Line.RowAside(1), 1.0);
+		Fly(0.5, -Push);
+		Fly(3, 0);
+		TestTrue("And back", Assist.IsHolding() && Assist.HeldRow() == 0);
+		if (Push == 1) { Fly(1.8, 1); TestFalse("Holding on leaves the road", Assist.IsHolding()); }
+	}
 	return true;
 }
 

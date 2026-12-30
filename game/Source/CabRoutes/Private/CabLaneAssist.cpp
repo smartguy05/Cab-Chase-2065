@@ -42,6 +42,9 @@ bool FCabLaneAssistNumbers::Read(const FCabContent& Content, FCabLaneAssistNumbe
 	T.EaseInS = G(TEXT("ease_in_s"));
 	T.LeaveStick = G(TEXT("leave_stick"));
 	T.LeaveHoldS = G(TEXT("leave_hold_s"));
+	T.ChangeStick = G(TEXT("change_stick"));
+	T.ChangeMouseDeg = G(TEXT("change_mouse_deg"));
+	T.ChangeHoldS = G(TEXT("change_hold_s"));
 	T.RejoinAfterS = G(TEXT("rejoin_after_s"));
 	T.MouseLeaveDeg = G(TEXT("mouse_leave_deg"));
 	T.MouseReturnS = G(TEXT("mouse_return_s"));
@@ -86,7 +89,7 @@ void FCabLaneAssist::LetGo()
 	if (Line != INDEX_NONE) { WaitS = Numbers.RejoinAfterS; }
 	Line = INDEX_NONE;
 	Last = Next = Chosen = FCabLaneWay();
-	HeldS = PushedS = AnsweredSide = 0;
+	HeldS = PushedS = AnsweredSide = ChangedSide = 0;
 	bRides = bLooks = bTurnsIn = false;
 }
 
@@ -117,7 +120,9 @@ bool FCabLaneAssist::StepPointed(const FCabRouteNetwork& Network, const FCabFlig
 	bLooks = false;
 	// A swing towards an exit takes it. The pointer waits near the nose meanwhile, or it would leave the lane after the turn
 	if (IsHolding() && FMath::Abs(Off.X) > Most && FMath::Abs(Off.Y) < Most && Answers(Network, Cab, Route, Off.X > 0 ? -1 : 1)) { Off.X = FMath::Clamp(Off.X, -Most * 0.9, Most * 0.9); Off.Y *= 0.4; }
-	if (FMath::Abs(Off.X) < Most * 0.3 && !Pointer.bSteersByKey) { AnsweredSide = 0; }
+	// Towards the lane beside, it changes to that. The pointer stays near the nose meanwhile
+	else if (IsHolding() && FMath::Abs(Off.X) > Numbers.ChangeMouseDeg && FMath::Abs(Off.Y) < Most && Changes(Network, Cab, Route, Off.X > 0 ? -1 : 1)) { Off.X = FMath::Clamp(Off.X, -Most * 0.6, Most * 0.6); }
+	if (FMath::Abs(Off.X) < Most * 0.3 && !Pointer.bSteersByKey) { AnsweredSide = ChangedSide = 0; }
 	// Wherever they look as they come to a column, it takes them. Only pointing steeply the other way is flying past it
 	constexpr double AgainstDeg = 40;
 	const int32 Column = WaitS > 0 ? INDEX_NONE : ColumnHere(Network, Cab);
@@ -187,6 +192,17 @@ FCabLaneWay FCabLaneAssist::NextLine(const FCabRouteNetwork& Network, const FCab
 	return Best;
 }
 
+FCabLaneWay FCabLaneAssist::ExitAhead(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side) const
+{
+	const FCabLaneTrip Trip{ Last, { Line, bForwards }, Next };
+	const double Left = Network.Lines()[Line].Path.LengthM() - Trip.AlongOf(Network, Cab.Place);
+	// Of two, the one of the GPS
+	const FCabLaneWay Exit = NextLine(Network, Route, Side);
+	const double Cut = Exit.IsSet() ? Network.Ramp(Trip.Now, Exit).CutM : 0;
+	// From as far away for a tight curve as for a wide one, because the player does not know which it is
+	return Exit.IsSet() && Left > Cut - 5 && Left < FMath::Max(Cut, Network.RampTuning().GentleM) + FMath::Max(8.0, Cab.Speed) * Numbers.TurnAheadS ? Exit : FCabLaneWay();
+}
+
 bool FCabLaneAssist::Answers(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side)
 {
 	if (AnsweredSide == Side) { return true; } // Still the same push
@@ -195,11 +211,8 @@ bool FCabLaneAssist::Answers(const FCabRouteNetwork& Network, const FCabFlightSt
 	auto Turns = [Side](const FCabRamp& Ramp) { return Ramp.IsSet() && FVector::DotProduct(Ramp.Side, CabLane::Right(Ramp.In)) * Side > 0; };
 	const FCabRamp& Ahead = Network.Ramp(Trip.Now, Next);
 	const FCabRamp& Behind = Network.Ramp(Last, Trip.Now);
-	// An exit to that side, while it can still be reached. Of two, the one of the GPS
-	const FCabLaneWay Exit = NextLine(Network, Route, Side);
-	const double Cut = Exit.IsSet() ? Network.Ramp(Trip.Now, Exit).CutM : 0;
-	// From as far away for a tight curve as for a wide one, because the player does not know which it is
-	if (Exit.IsSet() && Left > Cut - 5 && Left < FMath::Max(Cut, Network.RampTuning().GentleM) + FMath::Max(8.0, Cab.Speed) * Numbers.TurnAheadS)
+	const FCabLaneWay Exit = ExitAhead(Network, Cab, Route, Side);
+	if (Exit.IsSet())
 	{
 		Chosen = Exit;
 		AnsweredSide = Side;
@@ -217,6 +230,17 @@ bool FCabLaneAssist::Answers(const FCabRouteNetwork& Network, const FCabFlightSt
 		return true;
 	}
 	return false;
+}
+
+bool FCabLaneAssist::Changes(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route, double Side)
+{
+	if (ChangedSide == Side) { return ChangedS < Numbers.ChangeHoldS; }
+	const int32 Onto = Row + (Side > 0 ? 1 : -1);
+	if (Onto < 0 || Onto >= Network.Lines()[Line].Rows || ExitAhead(Network, Cab, Route, Side).IsSet()) { return false; }
+	Row = Onto;
+	ChangedSide = Side;
+	ChangedS = 0;
+	return true;
 }
 
 void FCabLaneAssist::Join(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route)
@@ -299,6 +323,7 @@ void FCabLaneAssist::Join(const FCabRouteNetwork& Network, const FCabFlightState
 	if (From.IsSet() && (!Network.Lines()[Onto.Line].IsColumn() || OnRoute(From, Onto))) { Try(Share < 0.5 ? FCabLaneTrip{ {}, From, Onto } : FCabLaneTrip{ From, Onto, {} }, Away, OnRoute(From, Onto)); }
 	if (!Best.Now.IsSet()) { return; } // Straight on, until one fits
 	Last = Best.Last;
+	ChangedSide = 0;
 	Row = RowOf(Best.Now) > 0 ? 1 : 0;
 	Line = Best.Now.Line;
 	bForwards = Best.Now.bForwards;
@@ -524,6 +549,16 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 		}
 	}
 	else if (Shift.IsZero()) { AnsweredSide = 0; }
+	ChangedS += Dt;
+	if (Steers() > Numbers.ChangeStick)
+	{
+		if (Changes(Network, Cab, Route, Input.Steer < 0 ? -1 : 1))
+		{
+			Input.Steer = 0;
+			Push = Goes() ? 0 : FMath::Abs(Input.Climb);
+		}
+	}
+	else if (Shift.IsZero()) { ChangedSide = 0; }
 
 	if (Push > Numbers.LeaveStick)
 	{
