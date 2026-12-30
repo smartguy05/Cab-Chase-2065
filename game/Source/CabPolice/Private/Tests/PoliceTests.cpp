@@ -86,6 +86,8 @@ bool FCabPoliceSeesTest::RunTest(const FString&)
 	TestFalse("and not a cold one", Seen([](FCabSuspect& C) { C.bDark = true; C.DarkS = 6; }, 100, 0, ECabUnit::Drip));
 	TestFalse("Hidden at 20 m", Seen([](FCabSuspect& C) { C.bHidden = true; }, 20));
 	TestTrue("Hidden at 14 m", Seen([](FCabSuspect& C) { C.bHidden = true; }, 14));
+	TestFalse("Lost in the traffic at 130 m", Seen([](FCabSuspect& C) { C.RangeTimes = 0.4; }, 130));
+	TestTrue("and seen at 110 m", Seen([](FCabSuspect& C) { C.RangeTimes = 0.4; }, 110));
 	TestFalse("In smog at 70 m", Seen([](FCabSuspect& C) { C.LimitM = 60; }, 70));
 	const FVector At = S.Cab().Place + FVector(-100, 0, 200);
 	S.Walls.Add(FBox(At - FVector(5, 50, 50), At + FVector(5, 50, 50)));
@@ -202,6 +204,26 @@ bool FCabMannersTest::RunTest(const FString&)
 	int32 Left = 0;
 	for (int32 i = 0; i < 50; ++i) { One.Step(S.Network, N, Middle + FVector(0, 0, 70), Lawful, 0.1); Left += One.bLeft; }
 	TestEqual("Leaving is one offence", Left, 1);
+	TestTrue("Flying outside the lanes is not lawful", One.bRoams && !One.IsLawful() && !One.bInLane);
+	TestTrue("In the lane it is, and calm", After(Mine, Lawful, 3).IsOrderly());
+	TestFalse("The wrong way is not in the lane", After(Theirs, Lawful, 3).bInLane);
+	const FCabLaneManners Hovers = After(Middle + FVector(0, 0, 70), FVector::ZeroVector, 3);
+	TestTrue("Hovering outside is allowed, but no calm ride", Hovers.IsLawful() && !Hovers.IsOrderly());
+	TestTrue("The Sump has no lanes to stay in", After(FVector(Middle.X, Middle.Y, 100), Lawful, 3).IsOrderly());
+
+	const TArray<FVector> Others = { Mine + Way * 20, Mine - Way * 25 };
+	auto Blends = [&](double Share, int32 Count, bool bSeen, double Seconds)
+	{
+		FCabBlend Cover;
+		const FCabLaneManners How = After(Mine, Lawful * Share, 3);
+		for (double T = 0; T < Seconds; T += 0.1) { Cover.Step(N, How, Line.SpeedMs * Share, Mine, MakeArrayView(Others.GetData(), Count), bSeen, false, 0.1); }
+		return Cover.Works(N);
+	};
+	TestTrue("With the traffic, at its speed", Blends(1, 2, false, 4));
+	TestFalse("Not at once", Blends(1, 2, false, 1));
+	TestFalse("Not while they see it", Blends(1, 2, true, 4));
+	TestFalse("Not much too fast", Blends(1.6, 2, false, 4));
+	TestFalse("Not on an empty road", Blends(1, 0, false, 4));
 	return true;
 }
 

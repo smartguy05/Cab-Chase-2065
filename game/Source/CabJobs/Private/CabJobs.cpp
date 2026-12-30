@@ -293,7 +293,7 @@ void UCabJobs::Work(double Seconds)
 		Step.bMade = Heat->IsMade();
 		Step.HeatLevel = Heat->Level();
 		Step.bSeen = Police->IsSeen();
-		Step.bLawful = Police->IsLawful();
+		Step.bOrderly = Police->IsOrderly();
 	}
 	Step.CrashLost = CrashLost;
 	Step.bHardDrop = State.bDropping && !bWasDropping;

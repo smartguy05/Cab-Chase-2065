@@ -183,6 +183,7 @@ void ACabPawn::BeginPlay()
 	}
 	FString Problem;
 	if (!FCabCameraNumbers::Read(*FCabContent::Current(), CameraNumbers, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The camera cannot follow: %s"), *Problem); }
+	LaneRefills = FMath::Max(1.0, FCabContent::Current()->Tuning(TEXT("flight.boost.lane_refill_x")).Get(1));
 	NearMissGivesS = FCabContent::Current()->Tuning(TEXT("flight.boost.near_miss_gives_s")).Get(0);
 	bCanPoint = FCabPointNumbers::Read(*FCabContent::Current(), PointNumbers, Problem);
 	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly by pointing: %s"), *Problem); }
@@ -492,7 +493,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	bDark = In.bDark;
 	bBraking = In.Brake > 0;
 	In.PullDegS = Hurt->Pull();
-	In.BoostRefillTimes = Hurt->Stage().BoostRefillTimes;
+	In.BoostRefillTimes = Hurt->Stage().BoostRefillTimes / (bInLane ? LaneRefills : 1);
 	const int32 Steps = FCabFlightModel::StepsFor(DeltaSeconds, Model->Numbers().StepS, Carry);
 	FCabFlightInput Now = In;
 	if (Steps > 0) { CheckRunInto(); }
@@ -818,7 +819,7 @@ void ACabPawn::ShowReadout()
 					// Said in words too, so that colour is not the only sign
 					const FCabFlightModel* Flight = Weak.IsValid() ? Weak->Model.Get() : nullptr;
 					const bool bWaits = Flight && !Flight->State.bBoosting && Flight->State.BoostLeftS < Flight->Numbers().BoostMinSeconds;
-					return FText::FromString(FCabContent::Current()->Text(bWaits ? TEXT("flight.recharging") : TEXT("flight.boost")).Get(FString()));
+					return FText::FromString(FCabContent::Current()->Text(Weak.IsValid() && Weak->bInLane && Flight && !Flight->State.bBoosting && Flight->State.BoostLeftS < Flight->Numbers().BoostSeconds ? TEXT("flight.recharging_lane") : bWaits ? TEXT("flight.recharging") : TEXT("flight.boost")).Get(FString()));
 				})
 			]
 			+ SHorizontalBox::Slot().AutoWidth()

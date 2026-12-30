@@ -108,6 +108,7 @@
 | D103 | How do you fly without a gamepad? | You [point with the mouse and the cab follows](../gameplay/gameplay-systems.md#flying-with-the-mouse). The keys still work, and keys only is a setting |
 | D104 | Is there a rival cab company? | Yes, Lost Call Cabs, which copies Last Call and is less liked. A small chance of meeting one of its drivers at a random pickup. For fun only, with no part in the main story. See [the rival cab company](../gameplay/gameplay-systems.md#the-rival-cab-company) |
 | D105 | What do ordinary buildings have for cabs? | Most have parking garages, drop-off places and access to public transit, at several heights in different sections. They can serve as hiding places and pickups. See [garages, drop-offs and transit](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings) |
+| D106 | Why would a player use the lanes? | For charging, comfort and hiding: boost refills twice as fast, passengers relax, and the police lose you in the traffic. Flying outside is not lawful, so Heat does not fall while you are seen. See [lanes](../gameplay/gameplay-systems.md#flying) |
 
 Also settled:
 

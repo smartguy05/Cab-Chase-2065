@@ -13,6 +13,7 @@
 #include "Engine/LocalPlayer.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "Misc/ScopeExit.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabWanted, Log, All);
 
@@ -31,6 +32,12 @@ bool FCabWantedNumbers::Read(const FCabContent& Content, FCabWantedNumbers& Out,
 	T.OffLaneS = G(TEXT("heat.noticed.off_lane_s"));
 	T.AgainstS = G(TEXT("heat.noticed.against_after_s"));
 	T.InLaneMs = G(TEXT("heat.noticed.in_lane_from_kmh")) / 3.6;
+	T.LaneGraceS = G(TEXT("heat.noticed.lane_grace_s"));
+	T.BlendM = G(TEXT("escape.blend.within_m"));
+	T.BlendOthers = G(TEXT("escape.blend.others"));
+	T.BlendFromShare = G(TEXT("escape.blend.from_share_of_limit"));
+	T.BlendAfterS = G(TEXT("escape.blend.after_s"));
+	T.BlendRange = G(TEXT("escape.blend.range"));
 	T.HideM = G(TEXT("escape.places.within_m"));
 	T.HideMs = G(TEXT("escape.places.below_kmh")) / 3.6;
 	T.HaulerM = G(TEXT("escape.places.hauler_below_m"));
@@ -55,6 +62,13 @@ bool FCabWantedNumbers::Read(const FCabContent& Content, FCabWantedNumbers& Out,
 void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumbers& Numbers, const FVector& Place, const FVector& Velocity, double Seconds)
 {
 	bSpeeding = bAgainst = bLeft = false;
+	SinceS += Seconds;
+	bNoLanes = Network.LayerAt(Place.Z) == TEXT("sump");
+	ON_SCOPE_EXIT
+	{
+		bInLane = SinceS <= Numbers.LaneGraceS && !bAgainst;
+		bRoams = !bInLane && !bNoLanes && Velocity.Size() > Numbers.InLaneMs;
+	};
 	const FCabLaneSpot Spot = Network.NearestOfficial(Place, 120);
 	const double Fast = Velocity.Size();
 	if (!Spot.IsSet())
@@ -76,13 +90,19 @@ void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumb
 			bSpeeding = Line.SpeedMs > 0 && FMath::Abs(Along) > 0.7 && Fast > Line.SpeedMs * Numbers.SpeedingFrom;
 			const double Side = FVector::DotProduct(Place - Middle, CabLane::Right(Way));
 			const bool bWrong = Fast > Numbers.InLaneMs && (Line.bOneWay ? Along < -0.7 : (Along > 0.7 && Side < -1) || (Along < -0.7 && Side > 1));
+			if (Fast > Numbers.InLaneMs && FMath::Abs(Along) > 0.7 && !bWrong)
+			{
+				SinceS = 0;
+				LimitMs = Line.SpeedMs;
+			}
 			AgainstS = bWrong ? AgainstS + Seconds : 0;
 			bAgainst = AgainstS > Numbers.AgainstS;
 			return;
 		}
 		AgainstS = 0;
 		// Cutting a corner on its ramp is not leaving the road
-		const double Off = FMath::Min(Spot.AwayM, Network.NearestRamp(Place, Network.RampTuning().RadiusM * 2.5));
+		const double Ramp = Network.NearestRamp(Place, Network.RampTuning().RadiusM * 2.5), Off = FMath::Min(Spot.AwayM, Ramp);
+		if (Fast > Numbers.InLaneMs && Ramp <= Line.WidthM / 2) { SinceS = 0; }
 		OffS = Off > Line.WidthM / 2 + Numbers.OffLaneM ? OffS + Seconds : 0;
 	}
 	if (bWasIn && OffS > Numbers.OffLaneS)
@@ -91,6 +111,18 @@ void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumb
 		bWasIn = false;
 	}
 }
+
+void FCabBlend::Step(const FCabWantedNumbers& Numbers, const FCabLaneManners& Manners, double SpeedMs, const FVector& Place, TConstArrayView<FVector> Others, bool bSeen, bool bMade, double Seconds)
+{
+	int32 Near = 0;
+	for (const FVector& One : Others) { Near += FVector::DistSquared(One, Place) < FMath::Square(Numbers.BlendM); }
+	const bool bLikeThem = Manners.bInLane && !Manners.bSpeeding && !Manners.bAgainst && SpeedMs >= Manners.LimitMs * Numbers.BlendFromShare && Near >= Numbers.BlendOthers;
+	if (bSeen || bMade || Manners.bSpeeding || !Manners.bInLane) { ForS = 0; }
+	// A gap in the traffic does not give it away at once
+	else { ForS = FMath::Clamp(ForS + (bLikeThem ? Seconds : -Seconds), 0.0, Numbers.BlendAfterS * 2); }
+}
+
+bool FCabBlend::Works(const FCabWantedNumbers& Numbers) const { return Numbers.BlendAfterS > 0 && ForS >= Numbers.BlendAfterS; }
 
 UCabWanted::UCabWanted() { PrimaryComponentTick.bCanEverTick = false; }
 UCabWanted* UCabWanted::Of(const APawn* Pawn) { return Pawn ? Pawn->FindComponentByClass<UCabWanted>() : nullptr; }
@@ -129,6 +161,7 @@ void UCabWanted::Forget()
 	Zapper = FCabZapper();
 	CaughtForS = 0;
 	Manners = FCabLaneManners();
+	Blend = FCabBlend();
 	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) { Pawn->Script.Reset(); }
 }
 
@@ -173,6 +206,7 @@ FCabSuspect UCabWanted::Suspect() const
 	Out.bDark = Pawn->IsDark() && Zapper.LitS <= 0; // The flash can be seen from far away
 	Out.DarkS = DarkS;
 	Out.bHidden = bHidden;
+	if (Hunted->IsHunted() && IsBlending()) { Out.RangeTimes += Numbers.BlendRange; }
 	Out.Level = Hunted->Level();
 	Out.Hunt = Hunted->Hunt();
 	Out.bChecked = Hunted->IsAskedToStop();
@@ -393,6 +427,15 @@ void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
 	const FCabFlightState& State = Pawn->Flight()->State;
 	Manners.Step(City->Network(), Numbers, State.Place, State.Velocity(), Seconds);
 	bSeen = Watch(Seconds) || Seen.bSeen;
+	Pawn->bInLane = Manners.bInLane;
+	TArray<FVector> Others;
+	if (Hunted->IsHunted() && City->Traffic() && City->Traffic()->Model())
+	{
+		for (const FCabTrafficVehicle& One : City->Traffic()->Model()->Vehicles()) { if (One.AwayM < 300) { Others.Add(One.Place); } }
+	}
+	const bool bWasBlending = IsBlending();
+	Blend.Step(Numbers, Manners, State.Velocity().Size(), State.Place, Others, Seen.bSeen, Hunted->IsMade(), Seconds);
+	if (IsBlending() != bWasBlending && Hunted->IsHunted()) { UE_LOG(LogCabWanted, Log, TEXT("%s"), bWasBlending ? TEXT("No longer lost in the traffic") : TEXT("Lost in the traffic")); }
 	Hunted->AddId(Seen.IdGained);
 	if (bSeen)
 	{
@@ -402,7 +445,7 @@ void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
 	}
 	FCabHeatStep Step;
 	Step.bSeen = Seen.bSeen;
-	Step.bLawful = !Manners.bSpeeding && !Manners.bAgainst;
+	Step.bLawful = Manners.IsLawful();
 	// The Foreman remembers the kind of place. The second time, hiding no longer hurries the search
 	Step.bHidden = bHidden && Used.FindRef(Hide) < 2;
 	Step.bBoxed = Seen.bBoxed;

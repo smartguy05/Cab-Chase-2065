@@ -151,6 +151,7 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 		else if (Heat.BoxedShare() > 0.01) { Id = TEXT("flight.boxed_in"); }
 		else if (Heat.IsAskedToStop()) { Id = Heat.CheckShare() > 0 ? TEXT("flight.checking") : TEXT("flight.pull_over"); }
 		else if (Me.IsHidden() && Heat.Hunt() == ECabHunt::Search) { Id = TEXT("flight.hidden"); }
+		else if (Me.IsBlending() && Heat.IsHunted()) { Id = TEXT("flight.blending"); }
 		else if (Heat.Hunt() == ECabHunt::Search) { Id = TEXT("flight.searching"); }
 		return Id ? Content.Text(Id).Get(FString()) : FString();
 	};

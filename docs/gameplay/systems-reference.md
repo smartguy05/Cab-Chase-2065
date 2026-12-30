@@ -27,6 +27,7 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 | Headlights off, in the dark | −20% for eyes |
 | Headlights off, in smog or steam | Eyes see 45 m instead of 60 m. A searchlight still sees its full 120 m |
 | Going dark | 40 m for eyes. No limit change for heat until 5 seconds pass |
+| In the traffic, once they have lost you | −60%. In a lane, at 60% of its limit or more and not speeding, with 2 others within 150 m, for 2 seconds. A gap of up to 2 seconds in the traffic does not matter. Not if you are Made |
 | In a hiding place | Not seen unless a unit comes within 15 m |
 
 **Witnessed** means at least one watcher can see the cab at the moment of the offence.
@@ -245,7 +246,7 @@ Every fare starts at 70 out of 100.
 | Hard drop | −4 |
 | Being chased, per 10 seconds | −2 |
 | Near miss | +1 |
-| Smooth lawful flying, per 10 seconds | +2 |
+| Smooth lawful flying in a lane, per 10 seconds | +2 |
 | Escaping a pursuit | +10 |
 | Arriving inside the target time | +10 |
 
@@ -314,7 +315,7 @@ Everyone can buy other accessories from the start.
 - **The cab helps you stop.** From 80 m, once you stop pushing forward, it brakes in time. From 40 m it is also drawn to the place, up or down too, at up to 12 m/s. Pushing forward, boosting, a hard drop or going dark switches the help off, and so does a pursuit with somebody aboard, or a building in between. Holding the brake there does not back out. The developer found stopping fiddly. `jobs.stop_help`.
 - **A hot passenger** is chased from 130 m away, so you can get moving first.
 - **Errands:** the GPS shows one stop, and the button for reading a job shows another. Every stop that is left is on the mini-map, and hovering at any of them counts.
-- **Smooth lawful flying** is 10 seconds in a row with no offence, crash, hard drop or chase. Standing still does not count.
+- **Smooth lawful flying** is 10 seconds in a row in a lane, or anywhere in the Sump, with no offence, crash, hard drop or chase. Standing still does not count.
 - **Repairs** are taken off the pay when a job is done, and the cab is whole again.
 
 **Until the story opens jobs one by one** (`jobs.trial` in `content/tuning.json`), the game acts as if missions 1 and 2 were done. It offers J01 to J06 only: nothing for a faction or the help. Nana calls 8 seconds after the start and 12 seconds after each job, so that ten can be played in a row.

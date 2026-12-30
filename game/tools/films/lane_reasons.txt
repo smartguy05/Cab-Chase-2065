@@ -1,0 +1,63 @@
+# Boost comes back in a lane, and a search is lost in the traffic.
+wait 4
+run set_cab hackney
+run gps_to passenger_stop_middles_09
+fly boost=1 accelerate=1
+wait 1.6
+fly brake=1
+wait 1.1
+fly accelerate=0
+wait 0.7
+shot lane_boost
+run set_heat 45
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+shot lane_blend_3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+shot lane_blend_7
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+fly accelerate=1
+wait 1.2
+fly accelerate=0
+wait 3
+quit

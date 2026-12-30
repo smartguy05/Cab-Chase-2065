@@ -117,7 +117,7 @@ struct FCabRideStep
 	bool bPursuit = false;
 	bool bHunted = false; // A pursuit or a search
 	bool bSeen = false;
-	bool bLawful = true;
+	bool bOrderly = true; // Lawful, and in a lane where there are any
 	bool bMade = false;
 	int32 HeatLevel = 0;
 	double CrashLost = 0;  // Percent of health, by a crash in this step

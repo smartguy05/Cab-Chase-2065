@@ -221,6 +221,7 @@ flight.locked_down,In flight,label,Locked down,Heat level 4,1
 flight.everything,In flight,label,Everything,Heat level 5,1
 flight.searching,In flight,label,They're looking for you,,1
 flight.hidden,In flight,label,Hidden,,1
+flight.blending,In flight,label,Lost in the traffic,While the police cannot pick the cab out among others,1
 flight.escaped,In flight,label,Lost them,,1
 flight.pull_over,In flight,label,Police: pull over,,1
 flight.checking,In flight,label,Being checked,,1
@@ -240,6 +241,7 @@ flight.on_duty,In flight,label,For hire,,1
 flight.no_signal,In flight,label,No signal,Radio out of range,1
 flight.uses_left,In flight,label,{count} left,,1
 flight.recharging,In flight,label,Recharging,,1
+flight.recharging_lane,In flight,label,Fast refill,In a lane while the tank is not full,1
 flight.not_while_seen,In flight,label,Not while they can see you,Plate flipper,1
 flight.new_job,In flight,label,New job,,1
 flight.floor,In flight,label,Floor {floor},,1

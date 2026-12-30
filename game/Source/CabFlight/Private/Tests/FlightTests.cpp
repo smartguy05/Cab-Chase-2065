@@ -127,6 +127,13 @@ bool FCabFlightSpeedsTest::RunTest(const FString&)
 	Boost.bBoost = true;
 	Short.Run(Boost, N.StepS);
 	TestTrue("for the next press", Short.State.bBoosting);
+	FCabFlightModel Lane = Flying(N, 0), Air = Flying(N, 0);
+	Lane.State.BoostLeftS = Air.State.BoostLeftS = 0;
+	FCabFlightInput Rests;
+	Air.Run(Rests, 4);
+	Rests.BoostRefillTimes = 0.5;
+	Lane.Run(Rests, 4);
+	TestNearlyEqual("In a lane it comes back twice as fast", Lane.State.BoostLeftS, Air.State.BoostLeftS * 2, 0.02);
 	return true;
 }
 

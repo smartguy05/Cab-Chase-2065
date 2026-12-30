@@ -83,6 +83,13 @@ First draft, not tested. The screen is described in [screens](screens.md#remap-c
 
 **Lanes** are visible streams of traffic at set heights, marked by [floating lights, arrows and signs](traffic-police-and-gps.md#lane-markers). Staying in one at lane speed counts as lawful driving. Leaving one is what gets noticed.
 
+**Why use a lane?** The developer asked, and the answer was too thin. A lane is for charging, comfort and hiding. Open air is for speed, shortcuts and getting away.
+
+- **Boost refills twice as fast** in a lane, because Lift is strongest there. Charge up on the road, then leave it to spend the boost.
+- **Passengers relax.** Only calm flying in a lane cheers them up, so that is where the best tips are.
+- **You blend in.** Once the police have lost you, fly with the traffic at its speed and they notice you from much closer only.
+- **Outside the lanes is not lawful.** It adds no Heat by itself, but Heat does not fall while somebody sees you there. Hovering is fine, and so is the Sump, which has no lanes.
+
 **Lift** is the city-wide field that everything hovers on. It is strong at the top and patchy at the bottom, so the cab feels crisp in the Halo and loose in the Sump. Dead zones make the cab fall until you clear them.
 
 ## Visible damage
@@ -158,7 +165,7 @@ The numbers are `heat.police_crash` in `content/tuning.json`.
 | 4 Locked down | 80–99 | Roadblocks close major routes |
 | 5 Everything | 100 | Attacks from above, and named officers take part |
 
-Below level 2, Heat falls by 2 per second while you drive lawfully or are unseen.
+Below level 2, Heat falls by 2 per second while you drive lawfully, which means in a lane or hovering, or are unseen.
 
 ### What raises ID (0 to 100)
 
@@ -224,6 +231,7 @@ stateDiagram-v2
 
 | Hiding place | Where | Catch |
 |---|---|---|
+| In the traffic of a lane, at its speed | Where there are lanes | Does not hurry the search. Fails if you are Made or fly fast |
 | Join a cab rank | Middles, Glassline | Fails if you are Made |
 | Parking tower | Middles, Glassline, Halo | One exit |
 | Ledge or gantry, going dark | Everywhere | Drones can see engine heat for the first 5 seconds |

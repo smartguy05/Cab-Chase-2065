@@ -20,6 +20,8 @@ struct CABPOLICE_API FCabWantedNumbers
 	double SteamHealthPerS = 0, SteamLeast = 0;
 	double CaughtS = 0;
 	double SmogM = 0;
+	double LaneGraceS = 0;
+	double BlendM = 0, BlendOthers = 0, BlendFromShare = 0, BlendAfterS = 0, BlendRange = 0;
 
 	static bool Read(const FCabContent& Content, FCabWantedNumbers& Out, FString& OutProblem);
 };
@@ -30,13 +32,31 @@ struct CABPOLICE_API FCabLaneManners
 	bool bSpeeding = false;
 	bool bAgainst = false;
 	bool bLeft = false; // In this step only
+	bool bInLane = false; // Flying along one the right way, or a moment ago
+	bool bRoams = false;  // Flying outside them, where there are lanes to use. Hovering is not roaming
+	double LimitMs = 0;   // Of the lane it is in
+
+	bool IsLawful() const { return !bSpeeding && !bAgainst && !bRoams; }
+	// As calm as a ride can be. Where there are no lanes, nobody can expect one.
+	bool IsOrderly() const { return IsLawful() && (bInLane || bNoLanes); }
 
 	void Step(const FCabRouteNetwork& Network, const FCabWantedNumbers& Numbers, const FVector& Place, const FVector& Velocity, double Seconds);
 
 private:
 	double AgainstS = 0;
 	double OffS = 0;
+	double SinceS = 1e9; // Since it last flew along a lane
 	bool bWasIn = false;
+	bool bNoLanes = false;
+};
+
+// Among the traffic, at its speed, a cab is hard to pick out. escape.blend in tuning.json.
+struct CABPOLICE_API FCabBlend
+{
+	double ForS = 0;
+	// Others are where the other vehicles are.
+	void Step(const FCabWantedNumbers& Numbers, const FCabLaneManners& Manners, double SpeedMs, const FVector& Place, TConstArrayView<FVector> Others, bool bSeen, bool bMade, double Seconds);
+	bool Works(const FCabWantedNumbers& Numbers) const;
 };
 
 // The bug zapper, from accessories.csv.
@@ -84,7 +104,11 @@ public:
 	// The patrol starts at most FromM away, or nearer where there is no room.
 	bool StartChase(double AtHeat, double FromM = 60);
 	// Whether it did nothing in this step that the police would mind, seen or not.
-	bool IsLawful() const { return !Manners.bSpeeding && !Manners.bAgainst; }
+	bool IsLawful() const { return Manners.IsLawful(); }
+	// Calm flying in a lane, which passengers like.
+	bool IsOrderly() const { return Manners.IsOrderly(); }
+	// The police have lost it, and it goes with the traffic.
+	bool IsBlending() const { return Blend.Works(Numbers); }
 
 	// Tells the police where this cab is now, as a tip-off does.
 	void TipOff();
@@ -112,6 +136,7 @@ private:
 	FCabWantedNumbers Numbers;
 	FCabPoliceNumbers Senses;
 	FCabLaneManners Manners;
+	FCabBlend Blend;
 	FCabZapperNumbers Zaps;
 	FCabZapper Zapper;
 	bool bEverZapped = false;

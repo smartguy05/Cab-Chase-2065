@@ -216,7 +216,7 @@ FVector FCabFlightModel::Step(const FCabFlightInput& In)
 	}
 	else if (Tuned.BoostRefillSeconds > 0)
 	{
-		State.BoostLeftS = FMath::Min(Tuned.BoostSeconds, State.BoostLeftS + Tuned.BoostSeconds / (Tuned.BoostRefillSeconds * FMath::Max(1.0, In.BoostRefillTimes)) * Dt);
+		State.BoostLeftS = FMath::Min(Tuned.BoostSeconds, State.BoostLeftS + Tuned.BoostSeconds / (Tuned.BoostRefillSeconds * FMath::Max(0.1, In.BoostRefillTimes)) * Dt);
 	}
 
 	Speeds(In, Dt);

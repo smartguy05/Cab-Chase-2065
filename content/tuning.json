@@ -27,7 +27,8 @@
    "refill_seconds": 10,
    "near_miss_gives_s": 0.5,
    "reach_s": 1,
-   "fade_s": 2
+   "fade_s": 2,
+   "lane_refill_x": 2
   },
   "brake_200_to_0_s": 2.5,
   "brake_s_per_handling": -0.15,
@@ -286,7 +287,8 @@
    "off_lane_beyond_m": 10,
    "off_lane_s": 2,
    "against_after_s": 1.5,
-   "in_lane_from_kmh": 30
+   "in_lane_from_kmh": 30,
+   "lane_grace_s": 1
   }
  },
  "id": {
@@ -426,7 +428,14 @@
    "steam_m": 10,
    "found_m": 40
   },
-  "caught_s": 4
+  "caught_s": 4,
+  "blend": {
+   "within_m": 150,
+   "others": 2,
+   "from_share_of_limit": 0.6,
+   "after_s": 2,
+   "range": -0.6
+  }
  },
  "police": {
   "patrols_within_1km": {

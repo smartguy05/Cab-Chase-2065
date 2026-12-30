@@ -98,6 +98,8 @@ public:
 	// Flew close past something fast. It gives some boost back.
 	void NearMiss();
 	int32 NearMisses() const { return NearMissCount; }
+	// Flying along a lane, as whoever knows the lanes says. The boost comes back faster there.
+	bool bInLane = false;
 	// Changes what the player asks for in each step, as lane assist does. Pointer is null unless they fly with the mouse.
 	// Gives whether it holds the cab
 	TFunction<bool(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&, FCabPointer* Pointer, bool bMouseStill)> Assist;
@@ -176,6 +178,7 @@ private:
 	int32 CrashCount = 0;
 	int32 NearMissCount = 0;
 	double NearMissGivesS = 0;
+	double LaneRefills = 1; // Times as fast
 	bool bMouseStill = true;
 	bool bBoostWaiting = false;
 	TSharedPtr<SWidget> Readout;

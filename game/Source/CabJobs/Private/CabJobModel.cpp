@@ -400,7 +400,7 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 			if (Seen.NearMisses > 0) { Feel(TEXT("near_miss"), Numbers.NearMiss * Seen.NearMisses); }
 			if (bWasHunted && !Seen.bHunted) { Feel(TEXT("escape"), Numbers.Escape); }
 			// Standing still is no flying
-			const bool bSmooth = Seen.bLawful && !Seen.bHunted && Seen.CrashLost <= 0 && !Seen.bHardDrop;
+			const bool bSmooth = Seen.bOrderly && !Seen.bHunted && Seen.CrashLost <= 0 && !Seen.bHardDrop;
 			SmoothS = !bSmooth ? 0 : SmoothS + (Seen.Kmh > Numbers.BelowKmh * 2 ? Seconds : 0);
 			if (SmoothS >= 10)
 			{
