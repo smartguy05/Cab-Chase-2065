@@ -60,6 +60,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, still missing from jobs:** passengers that can be seen, their mirror and voices, asking them for help, heavy and trackable cargo, faction jobs, favours, experience, sorting the board, and the map beside the board. Marks are lost when the game closes, until step 2.8 saves them.
 - [x] **Step 2.7 is built:** the grey city loads in parts around each player. Falling from the Glassline to the Shade has no pauses, [as measured](../production/technical-plan.md#city-loading).
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
+- [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.
 - [ ] **Codex:** measure loading again with the first real buildings, which come from the disk, and with two players. The five real models of Noodle Heights are still loaded all the time.
 - [x] The whole city stands in grey, [down to the old ground](../../tools/grey_district/README.md#the-whole-city). The developer asked for that on 29 December 2026. 
 - [ ] **Codex, with day, night and weather:** the smog and darkness of the Shade and the Sump. Daylight still reaches the bottom.

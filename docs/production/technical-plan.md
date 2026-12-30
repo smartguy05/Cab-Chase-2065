@@ -58,7 +58,7 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 - Loading takes at most about 2 ms of a frame. Whatever is missing within 150 m of a cab counts as late, and the log says so.
 - Each split-screen player loads their own surroundings, inside the smaller play area. Two players have only been tested by the rules, not in the running game.
 
-**Measured** in grey blocks on 29 December 2026, falling from the Glassline to the Shade at 1280 × 720 on the developer's computer: 16.7 ms a frame, 19.0 at worst, nothing late. Grey boxes are quick to make. Real buildings also have to come from the disk, so measure again with the first real ones: `tools/films/drop.txt`.
+**Measured** in grey blocks on 29 December 2026, falling from the Glassline to the Shade at 1280 × 720 on the developer's computer: 16.7 ms a frame, 19.0 at worst, nothing late. The packaged game is the same, except that its very first run had one pause of 96 ms. A gamepad was connected at about that moment, and the graphics card's cache was still empty, so either may be the cause. The second run had none. Grey boxes are quick to make. Real buildings also have to come from the disk, so measure again with the first real ones: `tools/films/drop.txt`.
 
 ## Speed budget
 
