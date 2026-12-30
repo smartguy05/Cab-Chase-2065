@@ -105,21 +105,37 @@ Six tram lines meet at Tramway Cross: 2, 3, 4, 6, 7 and 8. A broken stub of Line
 
 ## Freight ways
 
-First draft. Three closed loops for [giants](../gameplay/traffic-police-and-gps.md#giants), one in each layer that has them, and a fourth that joins the layers. They are the wide blue lines on the map. The GPS never uses them, so journey times and pay are the same as before.
+First draft. Closed loops for [giants](../gameplay/traffic-police-and-gps.md#giants): one in the Glassline, two in the Middles, one in the Shade, and one that joins the layers. They are the wide blue lines on the map. The GPS never uses them, so journey times and pay are the same as before.
 
 | Freight way | Layer | Floor | Length | Once round | One passes every | On the Steam Deck |
 |---|---|---|---|---|---|---|
-| **High Freight** | Glassline | 712 | 13.6 km | 20:27 | 2:16 | 4:05 |
-| **Market Freight** | Middles | 485 | 12.6 km | 18:53 | 3:46 | 3:46 |
-| **Low Freight** | Shade | 252 | 11.3 km | 16:58 | 1:53 | 3:23 |
+| **High Freight** | Glassline | 712 | 13.6 km | 20:27 | 1:01 | 2:33 |
+| **Market Freight** | Middles | 485 | 12.6 km | 18:53 | 0:40 | 1:53 |
+| **Return Freight** | Middles | 498 | 12.6 km | 18:53 | 0:40 | 1:53 |
+| **Low Freight** | Shade | 252 | 11.3 km | 16:58 | 0:46 | 2:07 |
 | **Lock Freight** | Shade to Glassline | 252 to 712 | 5.2 km | 10:12 | 5:06 | 10:12 |
 
-- **Most of each loop is the ring road.** Then it turns inwards along main canyons. High Freight passes Ledger Row and Ascendant Plaza, Market Freight passes Tangle Market, and Low Freight passes Pipeworks.
-- **One way only,** so two giants never meet. From above, High Freight and Low Freight go clockwise, and Market Freight goes the other way.
+- **Most of each loop is the ring road.** Then it turns inwards along main canyons. High Freight passes Ledger Row and Ascendant Plaza, Market Freight and Return Freight pass Tangle Market, and Low Freight passes Pipeworks.
+- **One way only,** so two giants never meet. From above, High Freight and Low Freight go clockwise, and Market Freight goes the other way. Return Freight flies the same bends as Market Freight, higher up and in the opposite direction.
 - **They stay clear** of the Drop by 300 m, ramps by 150 m, chutes by 100 m and freight lifts by 40 m. Lanes, alleys, trams and places are checked too.
-- **How many there are** is set so that no spot in the city can have more than 3 within 800 m, or 2 on the Steam Deck. Near the locks it is 5, or 3 on the Steam Deck. That includes spots between two layers.
-- **Lock Freight** is the loop with the [freight locks](../gameplay/traffic-police-and-gps.md#freight-locks), beside the ring road in the south-west. Its ships keep to it, and do not change over to the other three.
+- **How many there are** is set so that no spot in the city can have more than 16 within 800 m, or 7 on the Steam Deck. Near the locks it is 18, or 8 on the Steam Deck. That includes spots between two layers.
+- **Lock Freight** is the loop with the [freight locks](../gameplay/traffic-police-and-gps.md#freight-locks), beside the ring road in the south-west. Its ships keep to it, and do not change over to the others.
 - **When building a canyon,** keep a clear space 60 m wide along the loop, with nothing hanging across it.
+
+## Train lines
+
+First draft. Four closed loops for [trains](../gameplay/traffic-police-and-gps.md#trains), with two tracks each. They are the dashed violet lines on the map, and are in `content/map/train_ways.json`. The names are suggestions.
+
+| Line | Kind | Layer | Floor | Length | Once round | One passes every | On the Steam Deck |
+|---|---|---|---|---|---|---|---|
+| **Garland Line** | Metro | Glassline | 726 | 8.5 km | 3:55 | 0:23 | 0:39 |
+| **Long Haul** | Goods | Middles | 510 | 12.6 km | 10:47 | 1:04 | 2:41 |
+| **Kettle Line** | Metro | Middles | 475 | 8.8 km | 4:49 | 0:24 | 0:48 |
+| **Low Haul** | Goods | Shade | 266 | 6.2 km | 5:18 | 0:39 | 1:19 |
+
+- **Kettle Line passes 65 m from the garage, high above its door.** Long Haul flies above the two freight ways of the Middles.
+- **They stay clear** of lanes, alleys, shafts, lifts, places and freight ways. The checker fails if anything meets.
+- **The [grey city](../../tools/grey_district/README.md#the-whole-city)** keeps both tracks free of buildings. After changing a line, build it again.
 
 ## Does every mission work?
 

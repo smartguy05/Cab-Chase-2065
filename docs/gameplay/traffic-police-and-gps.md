@@ -93,9 +93,9 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 | **Length** | Up to 14 m | 28 to 56 m |
 | **Width and height** | Up to 3.5 × 4 m | 7–14 × 6–16 m |
 | **Speed** | The lane's limit | 40 km/h |
-| **Within 800 m of you** | Hundreds | 3 at most, 5 near the locks. 2 and 3 on the Steam Deck |
+| **Within 800 m of you** | Hundreds | 16 at most, 18 near the locks. 7 and 8 on the Steam Deck |
 
-- **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide [routes on the map](../world/city-map.md#freight-ways), at least 40 m above the lanes of the Glassline, Middles and Shade: round the ring road, and inwards along main canyons at least 60 m wide. In the Middles they fly 87 m above, to clear the tram wires.
+- **Freight ways.** Giants never use lanes, because they do not fit. They have their own wide [routes on the map](../world/city-map.md#freight-ways), at least 40 m above the lanes of the Glassline, Middles and Shade: round the ring road, and inwards along main canyons at least 60 m wide. In the Middles they fly 87 m above, to clear the tram wires, and a second way 46 m higher goes the other way round. Amber lights mark both edges of each way. The developer asked for much more freight on 30 December 2026.
 - **Freight locks** take them from one level to another. See [below](#freight-locks).
 - **They never swerve, and stop only in a lock,** not for you, and not for sirens. A deep horn sounds when you are 5 seconds from hitting one.
 - **Hitting one is like hitting a building.** It does not notice.
@@ -105,6 +105,19 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 - **A moving wall.** They block sight, searchlights and scanners, so putting one between you and the police is a real escape.
 - **Gaps between the cargo** are wide enough to fly through on some of them, for those who dare.
 - **In split screen** both players see the same giants.
+
+### Trains
+
+First draft. The developer asked for them on 30 December 2026: long trains like a subway, on lines of their own, so that the sky is less empty.
+
+- **Two kinds.** *Metro* trains carry people: eight cars, 180 m long, lit windows full of commuters. *Goods* trains have an engine and thirteen container cars, 316 m long.
+- **Four [lines](../world/city-map.md#train-lines),** closed loops with two tracks each. Trains keep right, so two of them pass each other with 5 m of air between.
+- **Blue lights** run under each track. Nothing else uses the lines, and they cross no lane, lift or freight way at the same height.
+- **They never swerve or stop.** A train sounds its horn 4 seconds before it would hit you. Hitting one is like hitting a building that moves.
+- **They fly by the clock,** as giants do, so in split screen both players see the same ones.
+- **Not yet:** stations, passengers to pick up there, their own sound, and the old [trams](../world/city-map.md) that meet at the Star.
+
+The numbers are `trains` in `content/tuning.json`.
 
 ### Freight locks
 

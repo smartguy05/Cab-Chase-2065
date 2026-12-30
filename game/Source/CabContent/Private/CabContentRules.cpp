@@ -54,6 +54,7 @@ namespace
 
 		{TEXT("map/districts/districts"), TEXT("layer"), TEXT("map/districts/layers")},
 		{TEXT("map/freight_ways/ways"), TEXT("layer"), TEXT("map/districts/layers")},
+		{TEXT("map/train_ways/ways"), TEXT("layer"), TEXT("map/districts/layers")},
 		{TEXT("map/places/places"), TEXT("layer"), TEXT("map/districts/layers")},
 		{TEXT("map/places/places"), TEXT("district"), TEXT("map/districts/districts")},
 		{TEXT("map/places/places"), TEXT("name_before.until"), TEXT("missions")},

@@ -7,6 +7,7 @@
 class ACabGiants;
 class ACabLaneMarkers;
 class ACabTraffic;
+class ACabTrains;
 
 // Something for the mini-map, as a line drawing around its middle, so that colour is never the only signal.
 struct FCabBlip
@@ -36,6 +37,7 @@ public:
 	double Clock() const { return ClockS; }
 	ACabTraffic* Traffic() const { return Moving; }
 	ACabGiants* Giants() const { return Ships; }
+	ACabTrains* Trains() const { return Rail; }
 
 	// Whoever has something for the mini-map of a player adds it here. Asked in every frame.
 	TArray<TFunction<void(const APawn* For, TArray<FCabBlip>&)>> Blips;
@@ -51,6 +53,8 @@ private:
 	TObjectPtr<ACabTraffic> Moving;
 	UPROPERTY()
 	TObjectPtr<ACabGiants> Ships;
+	UPROPERTY()
+	TObjectPtr<ACabTrains> Rail;
 	UPROPERTY()
 	TObjectPtr<ACabLaneMarkers> Markers;
 };

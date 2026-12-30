@@ -26,13 +26,15 @@ bool UCabCity::Open(FString& OutProblem)
 	});
 	Moving = GetWorld()->SpawnActor<ACabTraffic>();
 	Ships = GetWorld()->SpawnActor<ACabGiants>();
+	Rail = GetWorld()->SpawnActor<ACabTrains>();
 	Markers = GetWorld()->SpawnActor<ACabLaneMarkers>();
 	FString Problem;
 	// The city can be flown in without them, so a problem with one does not stop the rest
 	if (!Moving->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There is no traffic: %s"), *Problem); }
 	if (!Ships->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no giants: %s"), *Problem); }
+	if (!Rail->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no trains: %s"), *Problem); }
 	Markers->Build(Routes);
-	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d lane lights, %d lights far away"), Routes.Lines().Num(), Ships->Count(), Markers->Count(), Markers->InStreams());
+	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d trains of %d cars, %d lane lights, %d lights far away"), Routes.Lines().Num(), Ships->Count(), Rail->Count(), Rail->Cars(), Markers->Count(), Markers->InStreams());
 	return true;
 }
 
@@ -42,5 +44,6 @@ void UCabCity::Tick(float DeltaSeconds)
 	if (!bOpen) { return; }
 	ClockS += DeltaSeconds;
 	if (Ships) { Ships->Fly(ClockS); }
+	if (Rail) { Rail->Fly(ClockS); }
 	if (Moving) { Moving->Fly(Routes, DeltaSeconds); }
 }

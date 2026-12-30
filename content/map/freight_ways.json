@@ -1,72 +1,7 @@
-{
-"version": 1,
-"note": "Closed loops for giants. Ships fly from bend to bend in the order written, and from the last back to the first. At `locks` they stop and go straight up or down to `to_floor`. A lock stands on the straight piece after bend number `after_bend`, counted from 1.",
-"ways": [
- {"id": "freight_glassline", "name": "High Freight", "layer": "glassline", "floor": 712, "ships": {"desktop": 9, "steam_deck": 5}, "order": ["apiary", "porter"],
-  "bends": [
-   {"x": -139, "y": 1843},
-   {"x": 20, "y": 1751},
-   {"x": 100, "y": 1150},
-   {"x": 598, "y": 610},
-   {"x": 791, "y": 619},
-   {"x": 1253, "y": 1225},
-   {"x": 1401, "y": 1205},
-   {"x": 1900, "y": 0},
-   {"x": 1401, "y": -1205},
-   {"x": 1209, "y": -1280},
-   {"x": 540, "y": -720},
-   {"x": 230, "y": -575},
-   {"x": 0, "y": -790},
-   {"x": 27, "y": -1752},
-   {"x": -139, "y": -1843},
-   {"x": -1344, "y": -1344},
-   {"x": -1900, "y": 0},
-   {"x": -1344, "y": 1344}
-  ]},
- {"id": "freight_middles", "name": "Market Freight", "layer": "middles", "floor": 485, "ships": {"desktop": 5, "steam_deck": 5}, "order": ["quay", "apiary", "ballast", "porter", "cistern"],
-  "bends": [
-   {"x": -139, "y": -1843},
-   {"x": 20, "y": -1751},
-   {"x": 100, "y": -1150},
-   {"x": 469, "y": -576},
-   {"x": 650, "y": -562},
-   {"x": 1244, "y": -1232},
-   {"x": 1401, "y": -1205},
-   {"x": 1900, "y": 0},
-   {"x": 1344, "y": 1344},
-   {"x": 0, "y": 1900},
-   {"x": -1344, "y": 1344},
-   {"x": -1900, "y": 0},
-   {"x": -1344, "y": -1344}
-  ]},
- {"id": "freight_shade", "name": "Low Freight", "layer": "shade", "floor": 252, "ships": {"desktop": 9, "steam_deck": 5}, "order": ["cistern", "quay", "ballast"],
-  "bends": [
-   {"x": 1843, "y": 139},
-   {"x": 1766, "y": -67},
-   {"x": 950, "y": -640},
-   {"x": 300, "y": -1250},
-   {"x": 63, "y": -1764},
-   {"x": -139, "y": -1843},
-   {"x": -1344, "y": -1344},
-   {"x": -1900, "y": 0},
-   {"x": -1344, "y": 1344},
-   {"x": 0, "y": 1900},
-   {"x": 1344, "y": 1344}
-  ]},
- {"id": "freight_locks", "name": "Lock Freight", "layer": "shade", "floor": 252, "ships": {"desktop": 2, "steam_deck": 1}, "order": ["cistern", "quay"],
-  "bends": [
-   {"x": -2050, "y": -623},
-   {"x": -1728, "y": -1267},
-   {"x": -1648, "y": -1294},
-   {"x": -1576, "y": -1258},
-   {"x": -1550, "y": -1177},
-   {"x": -1872, "y": -533},
-   {"x": -1952, "y": -506},
-   {"x": -2024, "y": -542}],
-  "locks": [
-   {"name": "Low Lock", "x": -1965, "y": -793, "to_floor": 485, "after_bend": 1},
-   {"name": "High Lock", "x": -1813, "y": -1097, "to_floor": 712, "after_bend": 1},
-   {"name": "High Lock", "x": -1635, "y": -1007, "to_floor": 485, "after_bend": 5},
-   {"name": "Low Lock", "x": -1787, "y": -703, "to_floor": 252, "after_bend": 5}]}
-]
-}
+{"version": 1, "note": "Closed loops for giants. Ships fly from bend to bend in the order written, and from the last back to the first. At `locks` they stop and go straight up or down to `to_floor`. A lock stands on the straight piece after bend number `after_bend`, counted from 1.", "ways": [
+  {"id": "freight_glassline", "name": "High Freight", "layer": "glassline", "floor": 712, "ships": {"desktop": 20, "steam_deck": 8}, "order": ["apiary", "porter"], "bends": [{"x": -139, "y": 1843}, {"x": 20, "y": 1751}, {"x": 100, "y": 1150}, {"x": 598, "y": 610}, {"x": 791, "y": 619}, {"x": 1253, "y": 1225}, {"x": 1401, "y": 1205}, {"x": 1900, "y": 0}, {"x": 1401, "y": -1205}, {"x": 1209, "y": -1280}, {"x": 540, "y": -720}, {"x": 230, "y": -575}, {"x": 0, "y": -790}, {"x": 27, "y": -1752}, {"x": -139, "y": -1843}, {"x": -1344, "y": -1344}, {"x": -1900, "y": 0}, {"x": -1344, "y": 1344}]},
+  {"id": "freight_middles", "name": "Market Freight", "layer": "middles", "floor": 485, "ships": {"desktop": 28, "steam_deck": 10}, "order": ["quay", "apiary", "ballast", "porter", "cistern"], "bends": [{"x": -139, "y": -1843}, {"x": 20, "y": -1751}, {"x": 100, "y": -1150}, {"x": 469, "y": -576}, {"x": 650, "y": -562}, {"x": 1244, "y": -1232}, {"x": 1401, "y": -1205}, {"x": 1900, "y": 0}, {"x": 1344, "y": 1344}, {"x": 0, "y": 1900}, {"x": -1344, "y": 1344}, {"x": -1900, "y": 0}, {"x": -1344, "y": -1344}]},
+  {"id": "freight_middles_back", "name": "Return Freight", "layer": "middles", "floor": 498, "ships": {"desktop": 28, "steam_deck": 10}, "order": ["porter", "cistern", "apiary", "quay", "ballast"], "bends": [{"x": -1344, "y": -1344}, {"x": -1900, "y": 0}, {"x": -1344, "y": 1344}, {"x": 0, "y": 1900}, {"x": 1344, "y": 1344}, {"x": 1900, "y": 0}, {"x": 1401, "y": -1205}, {"x": 1244, "y": -1232}, {"x": 650, "y": -562}, {"x": 469, "y": -576}, {"x": 100, "y": -1150}, {"x": 20, "y": -1751}, {"x": -139, "y": -1843}]},
+  {"id": "freight_shade", "name": "Low Freight", "layer": "shade", "floor": 252, "ships": {"desktop": 22, "steam_deck": 8}, "order": ["cistern", "quay", "ballast"], "bends": [{"x": 1843, "y": 139}, {"x": 1766, "y": -67}, {"x": 950, "y": -640}, {"x": 300, "y": -1250}, {"x": 63, "y": -1764}, {"x": -139, "y": -1843}, {"x": -1344, "y": -1344}, {"x": -1900, "y": 0}, {"x": -1344, "y": 1344}, {"x": 0, "y": 1900}, {"x": 1344, "y": 1344}]},
+  {"id": "freight_locks", "name": "Lock Freight", "layer": "shade", "floor": 252, "ships": {"desktop": 2, "steam_deck": 1}, "order": ["cistern", "quay"], "bends": [{"x": -2050, "y": -623}, {"x": -1728, "y": -1267}, {"x": -1648, "y": -1294}, {"x": -1576, "y": -1258}, {"x": -1550, "y": -1177}, {"x": -1872, "y": -533}, {"x": -1952, "y": -506}, {"x": -2024, "y": -542}], "locks": [{"name": "Low Lock", "x": -1965, "y": -793, "to_floor": 485, "after_bend": 1}, {"name": "High Lock", "x": -1813, "y": -1097, "to_floor": 712, "after_bend": 1}, {"name": "High Lock", "x": -1635, "y": -1007, "to_floor": 485, "after_bend": 5}, {"name": "Low Lock", "x": -1787, "y": -703, "to_floor": 252, "after_bend": 5}]}
+]}

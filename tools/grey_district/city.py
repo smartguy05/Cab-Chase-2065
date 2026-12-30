@@ -87,6 +87,11 @@ def keep_clear(home='noodle_heights'):
             mid = ((a['x']+b['x'])/2,(a['y']+b['y'])/2,(min(zs)+max(zs))/2)
             keep(Box(mid,(math.dist((a['x'],a['y']),(b['x'],b['y']))/2,g['wide'],(max(zs)-min(zs))/2+30),
                      math.degrees(math.atan2(b['y']-a['y'],b['x']-a['x'])),'clear',w['id']))
+    for e in routes:
+        if e['kind'] == 'train':
+            # A train cuts the corner of a bend, and each car swings out a little
+            for x,y,z in e['path'][:-1]:
+                grid.add(Box((x,y,z),(26,26,e['height_m']/2),0,'clear',e['id']))
     lanes = [leg for leg in legs(routes) if leg.canyon and 'column' not in leg.route]
     roads = [leg for leg in legs(e for e in routes if e['kind'] in ('lane','street','ramp') and 'column' not in e)]
     around = build.bounds(build.DATA[0][home])

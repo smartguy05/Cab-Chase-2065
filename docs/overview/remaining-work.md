@@ -76,6 +76,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The [title screen](../gameplay/screens.md#title) with three save slots. The button choices are kept beside the saves.
 - [x] Graffiti in the Sump, with nine murals to find. In groups, of 54 different pieces.
 - [x] Gardens on roofs and [77 parks](../world/city.md#how-each-layer-looks) between buildings, mostly high up.
+- [x] Four times as much freight, a second freight way in the Middles, and [trains](../gameplay/traffic-police-and-gps.md#trains) on four lines of their own.
+- [ ] Stations for the trains, with passengers, and the six tram lines at the Star.
+- [ ] **You:** agree or change the names of the [train lines](../world/city-map.md#train-lines).
 - [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
 - [ ] The other six sets of [hidden things](../gameplay/exploration-and-progress.md#hidden-things) in the city, with a glint and a sound.

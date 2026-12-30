@@ -99,6 +99,51 @@ private:
 	TArray<TObjectPtr<UStaticMeshComponent>> Hulls;
 };
 
+// Long trains of linked cars on lines of their own, two tracks each. Where one is depends only on the clock.
+UCLASS()
+class CABTRAFFIC_API ACabTrains : public AActor, public ICabObstacle
+{
+	GENERATED_BODY()
+
+public:
+	ACabTrains();
+
+	bool Start(FString& OutProblem);
+	void Fly(double ClockS);
+
+	int32 Count() const { return Trains.Num(); }
+	int32 Cars() const;
+	struct FCar { FVector Place, Facing; };
+	// Where the cars of a train are, in data measurements, from the first to the last
+	void CarsOf(int32 Train, double ClockS, TArray<FCar>& Out) const;
+
+	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
+	virtual FName KindOf(const UPrimitiveComponent* Part) const override { return "giant"; }
+
+private:
+	struct FTrain
+	{
+		int32 Way = 0;
+		int32 Cars = 0;
+		double StartS = 0;
+		bool bBack = false; // On the other track, the other way round
+		double HornAt = -1000;
+		TArray<int32> Models; // For each car, the index of its model
+	};
+	TArray<FCabFreightWay> Ways;
+	TArray<FTrain> Trains;
+	double CarM = 0, TracksM = 0, HornS = 0, HornAgainS = 0;
+	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Shown; // One for each model
+	TArray<FVector> Middles; // Of each model, in Unreal's measurements
+	TArray<FVector> Sizes;
+	// The nearest cars are solid
+	UPROPERTY()
+	TArray<TObjectPtr<UBoxComponent>> Boxes;
+	TArray<FVector> BoxVelocity;
+	int32 ModelFor(const FString& Id, const FVector& SizeM);
+};
+
 // The lights in the air that show where the official lanes are and which way they go.
 UCLASS()
 class CABTRAFFIC_API ACabLaneMarkers : public AActor
@@ -115,6 +160,8 @@ public:
 private:
 	// The traffic too far away to be there: lights that the graphics card moves along the lanes, only beyond the real traffic
 	void BuildStreams(const FCabRouteNetwork& Network);
+	// Along the freight ways and under the tracks of the trains
+	void BuildWays(TFunctionRef<void(const FString&, const TArray<FTransform>&, const FLinearColor&, float)> Make);
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> Streams;
 	UPROPERTY()

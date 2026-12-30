@@ -402,7 +402,7 @@ def main():
     # Other people's cabs. One in ten vehicles is a cab
     if wanted('other_hackney'):
         bring(os.path.join(VEHICLES, 'cabs', 'hackney', 'cab_hackney_body_v01.glb'), f'{ROOT}/Traffic/other_hackney', 'SM_other_hackney', False, base)
-    for pack in ('civic', 'civilian', 'commercial', 'freight', 'highline', 'rivals', 'transit'):
+    for pack in ('civic', 'civilian', 'commercial', 'freight', 'highline', 'metro', 'rivals', 'transit'):
         if not os.path.isdir(os.path.join(VEHICLES, pack, 'vehicles')):
             continue
         for vehicle in sorted(os.listdir(os.path.join(VEHICLES, pack, 'vehicles'))):

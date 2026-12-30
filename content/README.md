@@ -5,7 +5,7 @@ The numbers, words and places the game reads. Made in phase 1. How each file is 
 | File | State |
 |---|---|
 | `cabs.csv`, `accessories.csv`, `fares.json`, `tuning.json`, `achievements.csv` | First draft |
-| `map/` | First draft. See the [city map](../docs/world/city-map.md), including the [freight ways](../docs/world/city-map.md#freight-ways) for giants |
+| `map/` | First draft. See the [city map](../docs/world/city-map.md), including the [freight ways](../docs/world/city-map.md#freight-ways) for giants and the [train lines](../docs/world/city-map.md#train-lines) |
 | `missions/`, `script/` | First draft of all 18 missions, and scripts for all of them. See [Act 1](../docs/story/missions/act-1.md), [Act 2](../docs/story/missions/act-2.md), [Act 3](../docs/story/missions/act-3.md) and [Act 4 missions](../docs/story/missions/act-4.md), and the [Act 2](../docs/story/act-2-script.md), [Act 3](../docs/story/act-3-script.md) and [Act 4 scripts](../docs/story/act-4-script.md) |
 | `jobs.json`, `script/jobs.csv` | First draft. See [side jobs](../docs/story/side-jobs.md) |
 | `lessons.json`, `script/lessons.csv` | First draft of all six lessons. See [route lessons](../docs/gameplay/exploration-and-progress.md#route-lessons) |

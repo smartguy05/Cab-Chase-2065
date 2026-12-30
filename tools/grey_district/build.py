@@ -48,6 +48,12 @@ def lifted(e, path):
     return out
 
 
+def train_room(t, way):
+    """How wide and how high the air is that both tracks of a line need."""
+    _,wide,high = t['kinds'][way['kind']]['size_m']
+    return t['tracks_m']+wide+t['clear_m']['sideways'],high+2*t['clear_m']['above_below']
+
+
 def load():
     districts = read('map/districts.json')['districts']
     net = read('map/routes.json')
@@ -66,6 +72,10 @@ def load():
         g = tuning['giants']
         routes.append(dict(way, path=path+path[:1], kind='freight', one_way=True,
                            width_m=g['narrowest_canyon_m'], height_m=g['largest_m'][1]+2*g['clear_m']['above_below']))
+    for way in read('map/train_ways.json')['ways']:
+        path = [(v['x'],v['y'],way['floor']*FLOOR) for v in way['bends']]
+        wide,high = train_room(tuning['trains'],way)
+        routes.append(dict(way, path=path+path[:1], kind='train', one_way=True, width_m=wide, height_m=high))
     with (CONTENT/'cabs.csv').open(encoding='utf8') as f:
         cabs = {c['id']: c for c in csv.DictReader(f)}
     return ({d['id']:d for d in districts},routes,[p for p in read('map/places.json')['places'] if p.get('set') != 'murals'],     # They are on a wall, and need no room

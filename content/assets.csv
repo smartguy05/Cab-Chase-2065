@@ -329,3 +329,4 @@ sound_screens,Menu sounds,sound,Mission and screen sounds,2.E,must,10,,Every scr
 sound_money,Pay and results,sound,Mission and screen sounds,2.E,must,3,,End of a job,"Meter ticking up, bonus, and a sad small coin","Free-licence library or own recording, FFmpeg",Check each source,to make
 sound_gps,GPS chime,sound,Mission and screen sounds,2.E,must,2,,GPS,"New route, and arrived","Free-licence library or own recording, FFmpeg",Check each source,to make
 kit_greenery,Trees and park furniture,model,Building kits,2.8,must,15,,"Parks, roofs and balconies","Oak, cherry, poplar, cloud pine, palm, hedge, shrub, flower bed, grass, ivy, balcony planter, bench, lamp, fountain, bandstand",Blender,Own work,done
+vehicle_metro,Metro and goods trains,model,Traffic,2.8,must,5,,"Train lines","Metro: front, middle and back car. Goods: engine and container car. 22 m each, linked",Blender,Own work,done

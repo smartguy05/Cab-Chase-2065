@@ -13,8 +13,9 @@ bool FCabFreightWay::Read(const FCabContent& Content, const FCabItem& Item, FCab
 		if (!Found || *Found <= 0) { Missing.Add(Name); }
 		return Found.Get(0);
 	};
-	T.SpeedMs = G(TEXT("giants.speed_kmh")) / 3.6;
-	T.BendM = G(TEXT("giants.turn_radius_m"));
+	// Trains say for themselves how fast they are and how wide they turn
+	T.SpeedMs = Item.Number(TEXT("speed_kmh")).Get(G(TEXT("giants.speed_kmh"))) / 3.6;
+	T.BendM = Item.Number(TEXT("turn_radius_m")).Get(G(TEXT("giants.turn_radius_m")));
 	T.SlowMs2 = G(TEXT("giants.locks.slow_ms2"));
 	T.WaitS = G(TEXT("giants.locks.wait_s"));
 	T.RiseS = G(TEXT("giants.locks.rise_s"));

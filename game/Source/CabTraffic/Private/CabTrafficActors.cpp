@@ -292,6 +292,10 @@ bool ACabGiants::Start(FString& OutProblem)
 
 void ACabGiants::Fly(double ClockS)
 {
+	TArray<FVector> Players;
+	for (TActorIterator<ACabPawn> It(GetWorld()); It; ++It) { Players.Add(It->GetActorLocation()); }
+	constexpr double NearM = 1200;
+	auto Near = [&](const FVector& At) { return Players.IsEmpty() || Players.ContainsByPredicate([&](const FVector& One) { return FVector::DistSquared(One, At) < FMath::Square(NearM * CabUnits::CmPerM); }); };
 	for (UInstancedStaticMeshComponent* One : Arrows) { One->SetRelativeLocation(FShaftArrows().Moved(ClockS, One->GetName().EndsWith(TEXT("Up")) ? 1 : -1)); }
 	for (int32 i = 0; i < Ships.Num(); ++i)
 	{
@@ -305,6 +309,9 @@ void ACabGiants::Fly(double ClockS)
 			Ring->SetVisibility(Lock != INDEX_NONE);
 			if (Lock != INDEX_NONE) { Ring->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place - FVector(0, 0, Ship.SizeM.Z / 2 + 1)), Turn, false, nullptr, ETeleportType::TeleportPhysics); }
 		}
+		// Far away nobody sees a small step, and there are many of them
+		const FVector At = CabUnits::ToUnreal(Ship.Place);
+		if (!Near(At) && (GFrameCounter + i) % 8) { continue; }
 		Hulls[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place) - Turn.RotateVector(Ship.Middle), Turn, false, nullptr, ETeleportType::TeleportPhysics);
 	}
 }
@@ -397,6 +404,203 @@ FVector ACabGiants::VelocityOf(const UPrimitiveComponent* Part) const
 	return Ship != INDEX_NONE ? Ships[Ship].Velocity : FVector::ZeroVector;
 }
 
+// ---- Trains
+
+ACabTrains::ACabTrains() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root")); }
+
+int32 ACabTrains::Cars() const
+{
+	int32 All = 0;
+	for (const FTrain& One : Trains) { All += One.Cars; }
+	return All;
+}
+
+int32 ACabTrains::ModelFor(const FString& Id, const FVector& SizeM)
+{
+	const FString Name = TEXT("Train_") + Id;
+	const int32 Found = Shown.IndexOfByPredicate([&](const TObjectPtr<UInstancedStaticMeshComponent>& One) { return One->GetName() == Name; });
+	if (Found != INDEX_NONE) { return Found; }
+	UStaticMesh* Mesh = ModelOf(Id);
+	if (!Mesh) { UE_LOG(LogCabTraffic, Warning, TEXT("The model of the train car %s was not found, so it is a box"), *Id); }
+	UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *Name);
+	NoTouch(*Many);
+	Many->SetStaticMesh(Mesh ? Mesh : Cube());
+	Many->SetHasPerInstancePrevTransforms(true);
+	Many->SetupAttachment(RootComponent);
+	Many->RegisterComponent();
+	Middles.Add(Mesh ? Mesh->GetBoundingBox().GetCenter() : FVector::ZeroVector);
+	Sizes.Add(Mesh ? Mesh->GetBoundingBox().GetSize() / CabUnits::CmPerM : SizeM);
+	return Shown.Add(Many);
+}
+
+bool ACabTrains::Start(FString& OutProblem)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	TArray<FString> Missing;
+	auto G = [&](const FString& Name)
+	{
+		const TOptional<double> Found = Content->Tuning(TEXT("trains.") + Name);
+		if (!Found || *Found <= 0) { Missing.Add(TEXT("trains.") + Name); }
+		return Found.Get(0);
+	};
+	CarM = G(TEXT("car_m")), TracksM = G(TEXT("tracks_m")), HornS = G(TEXT("horn_s")), HornAgainS = G(TEXT("horn_again_s"));
+	const int32 Solid = FMath::RoundToInt32(G(TEXT("solid")));
+	for (const FCabItem* Item : Content->All(TEXT("map/train_ways/ways")))
+	{
+		FCabFreightWay Way;
+		if (!FCabFreightWay::Read(*Content, *Item, Way, OutProblem)) { return false; }
+		const TSharedPtr<FJsonObject>* Many = nullptr;
+		double Count = 0;
+		const FString Kind = TEXT("trains.kinds.") + Item->Text(TEXT("kind"));
+		const TArray<double> Size = Content->TuningList(Kind + TEXT(".size_m"));
+		const int32 Cars = FMath::RoundToInt32(Item->Number(TEXT("cars")).Get(0));
+		if (Size.Num() != 3 || Cars < 2 || !Item->Fields->TryGetObjectField(TEXT("trains"), Many) || !(*Many)->TryGetNumberField(TEXT("desktop"), Count)) { Missing.Add(Item->Id); continue; }
+		int32 Models[3] = {};
+		const TCHAR* Parts[] = { TEXT(".front"), TEXT(".middle"), TEXT(".back") };
+		for (int32 i = 0; i < 3; ++i)
+		{
+			const TSharedPtr<FJsonValue> Id = Content->Value(TEXT("tuning"), Kind + Parts[i]);
+			if (!Id) { Missing.Add(Kind + Parts[i]); continue; }
+			Models[i] = ModelFor(Id->AsString(), FVector(Size[0], Size[1], Size[2]));
+		}
+		const int32 Index = Ways.Add(Way);
+		for (const bool bBack : { false, true })
+		{
+			for (int32 i = 0; i < FMath::RoundToInt(Count); ++i)
+			{
+				FTrain One;
+				One.Way = Index;
+				One.Cars = Cars;
+				One.bBack = bBack;
+				One.StartS = Way.PeriodS() * (i + (bBack ? 0.5 : 0)) / Count;
+				for (int32 k = 0; k < Cars; ++k) { One.Models.Add(Models[k == 0 ? 0 : k == Cars - 1 ? 2 : 1]); }
+				Trains.Add(One);
+			}
+		}
+	}
+	if (!Missing.IsEmpty())
+	{
+		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
+		Trains.Reset();
+		return false;
+	}
+	TArray<int32> Each;
+	Each.SetNumZeroed(Shown.Num());
+	for (const FTrain& One : Trains) { for (const int32 Model : One.Models) { ++Each[Model]; } }
+	for (int32 i = 0; i < Shown.Num(); ++i)
+	{
+		TArray<FTransform> None;
+		None.Init(FTransform::Identity, Each[i]);
+		Shown[i]->AddInstances(None, false, true);
+	}
+	for (int32 i = 0; i < Solid; ++i)
+	{
+		UBoxComponent* Box = NewObject<UBoxComponent>(this, *FString::Printf(TEXT("Solid_%d"), i));
+		Box->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
+		Box->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+		Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Box->SetCanEverAffectNavigation(false);
+		Box->SetupAttachment(RootComponent);
+		Box->RegisterComponent();
+		Boxes.Add(Box);
+	}
+	BoxVelocity.Init(FVector::ZeroVector, Boxes.Num());
+	Fly(0);
+	return true;
+}
+
+void ACabTrains::CarsOf(int32 Train, double ClockS, TArray<FCar>& Out) const
+{
+	Out.Reset();
+	const FTrain& One = Trains[Train];
+	const FCabFreightWay& Way = Ways[One.Way];
+	auto At = [&](double Time)
+	{
+		FCar Car;
+		FVector Velocity;
+		int32 Lock;
+		Car.Place = Way.At(One.bBack ? -Time : Time, Car.Facing, Velocity, Lock);
+		if (One.bBack) { Car.Facing = -Car.Facing; }
+		Car.Place += CabLane::Right(Car.Facing) * TracksM / 2; // Everybody keeps right
+		return Car;
+	};
+	double Time = One.StartS + ClockS;
+	Out.Add(At(Time));
+	for (int32 k = 1; k < One.Cars; ++k)
+	{
+		// As far behind the one before it as the coupling is long, also in a bend, where the way is shorter on one side
+		double Behind = CarM / Way.Speed();
+		FCar Car = At(Time - Behind);
+		for (int32 i = 0; i < 3; ++i)
+		{
+			Behind += (CarM - FVector::Dist(Car.Place, Out.Last().Place)) / Way.Speed();
+			Car = At(Time - Behind);
+		}
+		Time -= Behind;
+		Out.Add(Car);
+	}
+}
+
+void ACabTrains::Fly(double ClockS)
+{
+	struct FNear { double Away; FVector Place, Facing; double Ms; int32 Model; };
+	TArray<FNear> Close;
+	TArray<FVector> Players;
+	for (TActorIterator<ACabPawn> It(GetWorld()); It; ++It) { Players.Add(CabUnits::FromUnreal(It->GetActorLocation())); }
+	constexpr double SolidM = 250;
+	TArray<TArray<FTransform>> Now;
+	Now.SetNum(Shown.Num());
+	TArray<FCar> Its;
+	for (int32 t = 0; t < Trains.Num(); ++t)
+	{
+		FTrain& One = Trains[t];
+		const double Ms = Ways[One.Way].Speed();
+		CarsOf(t, ClockS, Its);
+		for (int32 k = 0; k < One.Cars; ++k)
+		{
+			const FVector To = Its[k].Facing, Place = Its[k].Place;
+			const int32 Model = One.Models[k];
+			const FQuat Turn = Facing(To);
+			const bool bBox = Shown[Model]->GetStaticMesh() == Cube();
+			Now[Model].Add(FTransform(Turn, CabUnits::ToUnreal(Place) - Turn.RotateVector(Middles[Model]), bBox ? Sizes[Model] : FVector::OneVector));
+			for (const FVector& Player : Players)
+			{
+				const double Away = FVector::Dist(Player, Place);
+				if (Away < SolidM) { Close.Add({ Away, Place, To, Ms, Model }); }
+				// Whoever stands on the track hears it coming
+				const FVector From = Player - Place;
+				const double Ahead = FVector::DotProduct(From, To);
+				if (k == 0 && Ahead > 0 && Ahead < Ms * HornS + Sizes[Model].X && (From - To * Ahead).Size() < Sizes[Model].Y && ClockS - One.HornAt > HornAgainS)
+				{
+					One.HornAt = ClockS;
+					CabHorn::Blast(this, CabUnits::ToUnreal(Place), Sizes[Model].X * 2);
+				}
+			}
+		}
+	}
+	for (int32 i = 0; i < Shown.Num(); ++i) { Shown[i]->BatchUpdateInstancesTransforms(0, Now[i], true, true, false); }
+	Close.Sort([](const FNear& A, const FNear& B) { return A.Away < B.Away; });
+	for (int32 i = 0; i < Boxes.Num(); ++i)
+	{
+		const bool bUsed = Close.IsValidIndex(i);
+		if (bUsed)
+		{
+			const FNear& One = Close[i];
+			Boxes[i]->SetBoxExtent(Sizes[One.Model] / 2 * CabUnits::CmPerM, false);
+			Boxes[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(One.Place), Facing(One.Facing), false, nullptr, ETeleportType::TeleportPhysics);
+			BoxVelocity[i] = One.Facing * One.Ms;
+		}
+		const ECollisionEnabled::Type Want = bUsed ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
+		if (Boxes[i]->GetCollisionEnabled() != Want) { Boxes[i]->SetCollisionEnabled(Want); }
+	}
+}
+
+FVector ACabTrains::VelocityOf(const UPrimitiveComponent* Part) const
+{
+	const int32 Its = Boxes.IndexOfByPredicate([Part](const TObjectPtr<UBoxComponent>& One) { return One == Part; });
+	return Its != INDEX_NONE ? BoxVelocity[Its] : FVector::ZeroVector;
+}
+
 // ---- Lane markers
 
 ACabLaneMarkers::ACabLaneMarkers()
@@ -422,6 +626,37 @@ int32 ACabLaneMarkers::Count() const
 }
 
 int32 ACabLaneMarkers::InStreams() const { return Streams ? Streams->GetInstanceCount() : 0; }
+
+void ACabLaneMarkers::BuildWays(TFunctionRef<void(const FString&, const TArray<FTransform>&, const FLinearColor&, float)> Make)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const TArray<double> Bar = Content->TuningList(TEXT("trains.line_light_m")), Largest = Content->TuningList(TEXT("giants.largest_m"));
+	const double EveryM = Content->Tuning(TEXT("trains.line_every_m")).Get(0), TracksM = Content->Tuning(TEXT("trains.tracks_m")).Get(0), ShipEveryM = Content->Tuning(TEXT("giants.line_every_m")).Get(0);
+	if (Bar.Num() != 3 || Largest.Num() != 3 || EveryM <= 0 || ShipEveryM <= 0) { UE_LOG(LogCabTraffic, Error, TEXT("Freight ways and train lines have no lights: a number is missing")); return; }
+	const FVector Size(Bar[0], Bar[1], Bar[2]);
+	for (const TCHAR* Kind : { TEXT("map/freight_ways/ways"), TEXT("map/train_ways/ways") })
+	{
+		const bool bTrains = FCString::Strstr(Kind, TEXT("train")) != nullptr;
+		TArray<FTransform> Bars;
+		for (const FCabItem* Item : Content->All(Kind))
+		{
+			FCabFreightWay Way;
+			FString Problem;
+			if (!FCabFreightWay::Read(*Content, *Item, Way, Problem) || !Way.Locks().IsEmpty()) { continue; }
+			const double Under = (bTrains ? 5 : Largest[1]) / 2 + 1, Aside = bTrains ? TracksM / 2 : Largest[0] / 2 + 1;
+			const int32 Many = FMath::FloorToInt32(Way.LengthM() / (bTrains ? EveryM : ShipEveryM));
+			for (int32 i = 0; i < Many; ++i)
+			{
+				FVector To, Velocity;
+				int32 Lock;
+				const FVector Middle = Way.At(Way.PeriodS() * i / Many, To, Velocity, Lock) - FVector(0, 0, Under);
+				// Under the middle of each track, or along both edges of a freight way
+				for (const double Side : { -1.0, 1.0 }) { Bars.Add(FTransform(Facing(To), CabUnits::ToUnreal(Middle + CabLane::Right(To) * Side * Aside), Size)); }
+			}
+		}
+		Make(bTrains ? TEXT("TrainLines") : TEXT("FreightLines"), Bars, bTrains ? FLinearColor(0.2f, 0.75f, 1.f) : FLinearColor(1.f, 0.32f, 0.02f), 6.f);
+	}
+}
 
 void ACabLaneMarkers::BuildStreams(const FCabRouteNetwork& Network)
 {
@@ -525,6 +760,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 		Lights.Add(Many);
 		return Many;
 	};
+	BuildWays([&](const FString& Name, const TArray<FTransform>& Bars, const FLinearColor& Colour, float Power) { Make(Name, Bars, Colour, Power); });
 	FRandomStream Random(2165);
 	const FShaftArrows Arrow;
 	TArray<FTransform> Rising, Sinking;

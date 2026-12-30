@@ -23,6 +23,8 @@ public:
 	static bool Read(const FCabContent& Content, const FCabItem& Item, FCabFreightWay& Out, FString& OutProblem);
 
 	double PeriodS() const { return Period; }
+	double Speed() const { return SpeedMs; }
+	double LengthM() const { return Flat.LengthM(); }
 	const TArray<FCabLock>& Locks() const { return LockList; }
 	// Where a ship is, which way it points and how it moves. Lock is the one it is in, or none.
 	FVector At(double TimeS, FVector& OutFacing, FVector& OutVelocity, int32& OutLock) const;

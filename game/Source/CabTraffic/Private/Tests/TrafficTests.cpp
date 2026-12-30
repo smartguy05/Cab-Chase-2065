@@ -452,4 +452,42 @@ bool FCabLocksTest::RunTest(const FString&)
 	return true;
 }
 
+// Each car follows the one before it, the two tracks never touch, and no train runs into the next.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrainsTest, "CabChase.CabTraffic.Trains.CarsFollowEachOther", Flags)
+bool FCabTrainsTest::RunTest(const FString&)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	ACabTrains* Trains = World->SpawnActor<ACabTrains>();
+	FString Problem;
+	TestTrue(TEXT("Trains run ") + Problem, Trains->Start(Problem));
+	TestTrue("Many of them", Trains->Count() > 30 && Trains->Cars() > 300);
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const double CarM = Content->Tuning(TEXT("trains.car_m")).Get(0), WideM = Content->TuningList(TEXT("trains.kinds.metro.size_m"))[1];
+	double Shortest = 1e9, Longest = 0, Sharpest = 1, Nearest = 1e9;
+	for (double Clock = 0; Clock < 300; Clock += 7)
+	{
+		TArray<FVector> Heads, Tails;
+		for (int32 t = 0; t < Trains->Count(); ++t)
+		{
+			TArray<ACabTrains::FCar> Its;
+			Trains->CarsOf(t, Clock, Its);
+			Heads.Add(Its[0].Place);
+			for (int32 k = 1; k < Its.Num(); ++k)
+			{
+				Shortest = FMath::Min(Shortest, FVector::Dist(Its[k - 1].Place, Its[k].Place));
+				Longest = FMath::Max(Longest, FVector::Dist(Its[k - 1].Place, Its[k].Place));
+				Sharpest = FMath::Min(Sharpest, FVector::DotProduct(Its[k - 1].Facing, Its[k].Facing));
+			}
+			Tails.Add(Its.Last().Place);
+		}
+		for (int32 a = 0; a < Heads.Num(); ++a) { for (int32 b = 0; b < Tails.Num(); ++b) { if (a != b) { Nearest = FMath::Min(Nearest, FVector::Dist(Heads[a], Tails[b])); } } }
+	}
+	AddInfo(FString::Printf(TEXT("Between cars %.1f to %.1f m, sharpest %.0f degrees, nearest other train %.1f m"), Shortest, Longest, FMath::RadiansToDegrees(FMath::Acos(Sharpest)), Nearest));
+	TestTrue(FString::Printf(TEXT("Cars neither overlap nor come apart: %.2f to %.2f m"), Shortest, Longest), Shortest > CarM - 0.3 && Longest < CarM + 0.3);
+	TestTrue("and bend a little at a time", Sharpest > 0.85);
+	TestTrue("Trains pass each other with air between", Nearest > WideM + 2);
+	World->DestroyWorld(false);
+	return true;
+}
+
 #endif
