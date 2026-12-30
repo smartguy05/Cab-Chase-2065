@@ -48,7 +48,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Title** | Continue, new game, load, two players, settings, quit |
 | **Job offer** | World paused. Fare, quirk, bonus once you know it, pickup, drop-off, route on a small map, pay, expected police interest. Accept, decline, save for later |
 | **Job board** | Six offers, the story mission, sort by pay, faction or layer. Shows the favour you hold, a switch to use it, and which jobs it would not help. Small text under mission 18's card says that it is the last one, and how many records you have found |
-| **City map** | Opens the job board too, on its second tab, so you can look at jobs from anywhere. One layer at a time, with a side view of the whole city. Markers, discovered shortcuts, hidden thing counts, garages |
+| **City map** | One layer at a time, with a side view of the whole city. Garages, jobs, stops, landmarks, and what you have found. Sets the GPS. See [below](#city-map) |
 | **Garage** | Turn the cab around with the right stick. Tabs for cabs, upgrades, accessories, paint, repair. Shows how a change affects stats before you buy |
 | **Results** | Pay broken down line by line, experience, reputation, the bonus even if you missed it, retry |
 | **Failed** | Why it happened, in Tick's words. Checkpoint, restart, leave |
@@ -60,6 +60,22 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Remap controls** | List of actions, press to change, warning on clashes, reset, separate layouts for each device |
 | **Stills** | Story pictures with subtitles. Pause, skip |
 | **Two-player setup** | Mode, sides, vehicles, play area, handicap, controller check |
+
+
+## City map
+
+The developer asked for it on 30 December 2026: a way to find the garage, set waypoints and see what has been found. View or M opens it, and so do the pause screen and the job board.
+
+- **Always shown:** you, both garages, landmarks and passenger stops. The small ones appear when you zoom in.
+- **Your work:** where the job goes next, or where each job on the board starts. Choosing one of those opens its card. Story missions join them in step 2.9.
+- **What you have found:** hiding places once you have been within 40 m, and shortcuts once you have flown half of one. A short message says so.
+- **Go there** makes a place the only destination and closes the map. If no place is under the pointer, it sets a marker on the nearest road within 150 m.
+- **Add a stop** puts up to 8 places in a row, and does so again to take one out. The GPS leads to them in order, and drops each within 20 m.
+- **Your stops come before the job.** After the last one the GPS leads to the job again. Taking a new job clears them.
+- **Stops and discoveries are saved.**
+- Up and down on the D-pad change the layer, left and right go through the places. The mouse drags and zooms.
+
+Not built: respray booths and hidden things, because neither works yet, and starting a new trip from a passenger stop at rank 12. Numbers are `map` in `content/tuning.json`.
 
 ## Remap controls
 

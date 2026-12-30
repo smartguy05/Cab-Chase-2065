@@ -64,7 +64,7 @@ void UCabJobs::BeginPlay()
 	Super::BeginPlay();
 	FString Problem;
 	FCabRouteFinder Finder;
-	if (!FCabJobNumbers::Read(*FCabContent::Current(), Numbers, Problem) || !FCabRouteFinder::Read(*FCabContent::Current(), Finder, Problem) || !FCabDeeds::Read(*FCabContent::Current(), Deeds, Problem))
+	if (!FCabJobNumbers::Read(*FCabContent::Current(), Numbers, Problem) || !FCabRouteFinder::Read(*FCabContent::Current(), Finder, Problem) || !FCabDeeds::Read(*FCabContent::Current(), Deeds, Problem) || !FCabMapNumbers::Read(*FCabContent::Current(), MapNumbers, Problem))
 	{
 		UE_LOG(LogCabJobs, Error, TEXT("There are no jobs: %s"), *Problem);
 		return;
@@ -282,6 +282,8 @@ bool UCabJobs::Start(const FCabJob& Job)
 	if (!bReady || !Job.IsSet() || !City || !City->IsOpen()) { return false; }
 	const FCabJob Mine = Job; // It may be the one that is waiting
 	EndRide();
+	Owns().Stops.Reset(); // They chose the job, so the GPS leads there
+	Leading.Forget();
 	Waiting.Reset();
 	Pinned->Took(Mine.Id);
 	Now = MakeUnique<FCabRide>(Numbers, Mine, *FCabContent::Current());
@@ -299,6 +301,7 @@ void UCabJobs::EndRide()
 	if (!Now) { return; }
 	Now.Reset();
 	GoingTo.Reset();
+	Leading.Forget(); // Their own stops take over again
 	if (Navigator()) { Navigator()->GoNowhere(); }
 	if (Wanted()) { Wanted()->GateIdTimes = 1; }
 	if (Wanted() && Wanted()->Heat()) { Wanted()->Heat()->Unload(); }
@@ -401,6 +404,7 @@ void UCabJobs::Work(double Seconds)
 // Shows the way to wherever the ride goes next.
 void UCabJobs::Guide()
 {
+	if (Owns().Stops.Num()) { return; }
 	if (Now->IsUnnoticed())
 	{
 		// The one it was sent to stays, also when another is nearer on the way
@@ -557,10 +561,15 @@ void UCabJobs::OpenBoard()
 	{
 		Page.Text = Now->Job().Title;
 		Page.Facts.Add({ Word(TEXT("pause.goal")), Goal() });
-		Page.Rows = { Word(TEXT("pause.resume")), Word(TEXT("pause.leave")) };
+		Page.Rows = { Word(TEXT("pause.resume")), Word(TEXT("map.title")), Word(TEXT("pause.leave")) };
 		Me->OpenList(Page, [this](int32 Row)
 		{
-			if (Row == 1) { AskToLeave(); }
+			if (Row == 2) { AskToLeave(); }
+			else if (Row == 1)
+			{
+				Player()->CloseList();
+				OpenMap();
+			}
 			else { Close(); }
 		});
 		return;
@@ -571,6 +580,7 @@ void UCabJobs::OpenBoard()
 	{
 		Page.Rows.Add(Word(TEXT("job.row"), { { TEXT("title"), One.Title }, { TEXT("pay"), MarksOf(One.Pay) }, { TEXT("km"), FString::Printf(TEXT("%.1f"), One.Km) } }));
 	}
+	Page.Rows.Add(Word(TEXT("map.title")));
 	Page.Rows.Add(Word(TEXT("garage.go")));
 	Page.Rows.Add(Word(TEXT("pause.resume")));
 	Me->OpenList(Page, [this, Listed](int32 Row)
@@ -578,7 +588,12 @@ void UCabJobs::OpenBoard()
 		if (Listed.IsValidIndex(Row)) { ShowJob(Listed[Row], Row); }
 		else if (Row == Listed.Num())
 		{
-			if (Navigator()) { Navigator()->GoTo(TEXT("last_call")); }
+			Player()->CloseList();
+			OpenMap();
+		}
+		else if (Row == Listed.Num() + 1)
+		{
+			GoTo(TEXT("last_call"));
 			Close();
 		}
 		else { Close(); }
@@ -668,7 +683,10 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 		}
 	}
 	if (Player() && !Player()->OnProgress.IsBoundToObject(this)) { Player()->OnProgress.BindUObject(this, &UCabJobs::OpenProgress); }
+	if (Player() && !Player()->OnMap.IsBoundToObject(this)) { Player()->OnMap.BindUObject(this, &UCabJobs::OpenMap); }
 	WatchDeeds(DeltaSeconds);
+	Explore(DeltaSeconds);
+	Follow();
 	WordsS -= DeltaSeconds;
 	if (WordsS <= 0)
 	{
@@ -722,7 +740,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 				else if (Waiting) { OpenOffer(); }
 				else if (Now && Now->Step() && Now->Step()->Type == "visit_all") { Now->NextStop(); }
 			}
-			else if (Event.Action == "city_map") { OpenBoard(); }
+			else if (Event.Action == "city_map") { OpenMap(); }
 			else if (Event.Action == "roof_light")
 			{
 				bForHire = !bForHire;

@@ -11,6 +11,14 @@ struct FCabOwned
 	double Health() const { double Lost = 0; for (const double One : Damage) { Lost += One; } return FMath::Clamp(100 - Lost, 0.0, 100.0); }
 };
 
+// Somewhere the player told the GPS to go.
+struct FCabStop
+{
+	FString Id;
+	FString Name;
+	FVector Place = FVector::ZeroVector;
+};
+
 // Everything the game remembers of one player. It knows nothing of the world or of files.
 // docs/production/technical-plan.md, Saves.
 class CABPROGRESS_API FCabProgress
@@ -28,6 +36,9 @@ public:
 	TMap<FString, int32> Reputation; // Of each faction, from 0 to 100
 	TArray<FString> Missions;     // Those that are finished
 	TArray<FString> Achievements;
+
+	TArray<FString> Shortcuts, HidesFound; // By their IDs on the map
+	TArray<FCabStop> Stops;                // Of the GPS, in order
 
 	// On the way to an achievement
 	int32 CleanJobs = 0;          // In a row, without being recognised

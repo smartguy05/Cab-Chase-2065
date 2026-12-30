@@ -27,7 +27,7 @@ Every trip has a GPS that shows the "correct" way to go. It behaves like a real 
 
 - The GPS never suggests a shaft, chute, alley or freight lift, even one you have used many times.
 - If you take one, it adapts. While you are inside it shows "No road data", then finds a new route when you come out.
-- Once discovered, shortcuts are drawn on the **city map** for you to study, but never in the directions.
+- Once [discovered](screens.md#city-map), shortcuts are drawn on the **city map** for you to study, but never in the directions.
 
 **During a chase** the GPS keeps going. It does not know about roadblocks unless you fit the Police radio accessory.
 

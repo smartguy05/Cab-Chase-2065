@@ -86,7 +86,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, after step 2.3:** smoke, sparks, flames and sounds of damage. The dents, holes, lights and the damage outline are built.
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [x] A first pause screen: it stops the game, and has carry on, remap controls and quit. Done on 29 December 2026.
-- [ ] **Codex:** the rest of the pause screen: map, jobs, restart, how to fly, settings and leave, as each of them exists. Show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
+- [x] **City map,** asked for on 30 December 2026: garages, jobs, stops for the GPS, and the hiding places and shortcuts found.
+- [ ] **Codex:** the rest of the pause screen: jobs, restart, how to fly, settings and leave, as each of them exists. Show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
 - [ ] **Codex, with the pause screen:** pause when a controller is unplugged or the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say. For now, unplugging only lets go of the buttons.
 - [ ] **You, in step 2.1:** build and start the [Windows version](../../game/README.md#windows). *Done when it opens and Esc brings up Remap controls.*
 - [ ] **Codex, before split screen is joined to the game:** keep each player's buttons with the player, not with their place in the list. If player 1 leaves now, player 2 gets player 1's buttons.

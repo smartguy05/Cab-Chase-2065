@@ -110,6 +110,20 @@ FString FCabProgress::ToText() const
 	Out->SetArrayField(TEXT("hides_used"), Strings(HidesUsed));
 	Out->SetArrayField(TEXT("districts"), Strings(Districts));
 	Out->SetArrayField(TEXT("carried"), Strings(Carried));
+	Out->SetArrayField(TEXT("shortcuts"), Strings(Shortcuts));
+	Out->SetArrayField(TEXT("hides_found"), Strings(HidesFound));
+	TArray<TSharedPtr<FJsonValue>> Going;
+	for (const FCabStop& One : Stops)
+	{
+		const TSharedRef<FJsonObject> Stop = MakeShared<FJsonObject>();
+		Stop->SetStringField(TEXT("id"), One.Id);
+		Stop->SetStringField(TEXT("name"), One.Name);
+		Stop->SetNumberField(TEXT("x"), FMath::RoundToDouble(One.Place.X));
+		Stop->SetNumberField(TEXT("y"), FMath::RoundToDouble(One.Place.Y));
+		Stop->SetNumberField(TEXT("z"), FMath::RoundToDouble(One.Place.Z));
+		Going.Add(MakeShared<FJsonValueObject>(Stop));
+	}
+	Out->SetArrayField(TEXT("stops"), Going);
 	TArray<TSharedPtr<FJsonValue>> List;
 	for (const FCabOwned& One : Cabs)
 	{
@@ -157,6 +171,19 @@ FCabProgress::ERead FCabProgress::FromText(const FString& Text, const FCabConten
 	Made.HidesUsed = ReadStrings(*Save, TEXT("hides_used"));
 	Made.Districts = ReadStrings(*Save, TEXT("districts"));
 	Made.Carried = ReadStrings(*Save, TEXT("carried"));
+	Made.Shortcuts = ReadStrings(*Save, TEXT("shortcuts"));
+	Made.HidesFound = ReadStrings(*Save, TEXT("hides_found"));
+	const TArray<TSharedPtr<FJsonValue>>* Going = nullptr;
+	if (Save->TryGetArrayField(TEXT("stops"), Going))
+	{
+		for (const TSharedPtr<FJsonValue>& One : *Going)
+		{
+			const TSharedPtr<FJsonObject>* Stop = nullptr;
+			FCabStop Mine;
+			if (One->TryGetObject(Stop) && (*Stop)->TryGetStringField(TEXT("id"), Mine.Id) && (*Stop)->TryGetStringField(TEXT("name"), Mine.Name) && (*Stop)->TryGetNumberField(TEXT("x"), Mine.Place.X)
+				&& (*Stop)->TryGetNumberField(TEXT("y"), Mine.Place.Y) && (*Stop)->TryGetNumberField(TEXT("z"), Mine.Place.Z) && Mine.Place.GetAbsMax() < 10000) { Made.Stops.Add(Mine); }
+		}
+	}
 	// Nothing that was done before experience counted is lost
 	if (Found < 2) { Made.Earn(Content, FMath::RoundToInt(Made.JobsDone * Content.Tuning(TEXT("experience.side_job")).Get(0))); }
 	const TArray<TSharedPtr<FJsonValue>>* List = nullptr;

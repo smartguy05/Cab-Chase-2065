@@ -25,7 +25,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 | Roof light: on duty or free flight | Hold D-pad up | T |
 | Horn | A | H |
 | Look behind | Hold right stick in | Hold R |
-| City map, with the job board on its second tab | View | M |
+| [City map](screens.md#city-map), and from there the job board | View | M |
 | Pause | Menu | Esc |
 
 **Every control can be remapped**, on both controller and keyboard. The remapping screen warns about clashes, saves separate layouts for each device, and can reset to these defaults. Vertical controls can be inverted, and holds can be changed to toggles. If going dark is made a toggle, headlights move to a double tap of Y. On-screen prompts always show the player's own buttons.

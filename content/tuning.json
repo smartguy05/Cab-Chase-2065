@@ -890,6 +890,21 @@
   "rank_cost_per_rank": 400,
   "max_rank": 20
  },
+ "map": {
+  "stops_most": 8,
+  "arrived_m": 20,
+  "left_m": 100,
+  "snap_m": 150,
+  "hiding_within_m": 40,
+  "shortcut_share": 0.5,
+  "pick_pixels": 26,
+  "zoom_least": 0.17,
+  "zoom_most": 1.2,
+  "zoom_first": 0.4,
+  "names_from": 0.38,
+  "move_pixels": 700,
+  "zoom_times": 3
+ },
  "achievements": {
   "near_misses_in_job": 25,
   "against_traffic_s": 30,

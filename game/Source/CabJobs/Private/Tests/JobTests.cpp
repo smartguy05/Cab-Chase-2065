@@ -4,6 +4,8 @@
 
 #include "CabContent.h"
 #include "CabJobModel.h"
+#include "CabMap.h"
+#include "CabRouteNetwork.h"
 #include "HAL/PlatformTime.h"
 
 namespace
@@ -273,6 +275,75 @@ bool FCabJobBoardTest::RunTest(const FString&)
 	for (int32 i = 0; i < 200; ++i) { Better.Add(Board.Think(*Content, Network, true).Id); }
 	TestTrue("With 20 the better ones come too", Better.Contains(TEXT("J10")) && Better.Contains(TEXT("J11")));
 	TestTrue("Never felt", Slowest < 0.03);
+	return true;
+}
+
+// gameplay-systems.md, City map.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabMapTest, "CabChase.CabJobs.Rules.CityMap", Flags)
+bool FCabMapTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabMapNumbers Numbers;
+	FCabRouteNetwork Network;
+	FString Why;
+	if (!FCabMapNumbers::Read(*Content, Numbers, Why) || !FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
+	const TArray<FCabMapLayer> Layers = { { TEXT("glassline"), TEXT("G"), 2100, 2975, 2450 }, { TEXT("middles"), TEXT("M"), 1225, 2100, 1610 } };
+	const TArray<FCabMapPlace> Places = { { TEXT("stop"), TEXT("A stop"), TEXT("middles"), FVector(110, 0, 1600), ECabMapKind::Stop }, { TEXT("garage"), TEXT("The garage"), TEXT("middles"), FVector(100, 0, 1600), ECabMapKind::Garage },
+		{ TEXT("far"), TEXT("A job"), TEXT("glassline"), FVector(900, 900, 2450), ECabMapKind::Job, 0 } };
+	const FKey Own = EKeys::M;
+	FCabMapMenu Menu(Numbers, Network, Layers, Places, FVector(0, 0, 1600), { Own });
+	auto Tap = [&](FKey Key) { Menu.Down(Key); TestFalse("Not before the key is up", Menu.Next().IsSet()); Menu.Up(Key); return Menu.Next(); };
+	TestEqual("The layer of the cab", Menu.Layer(), 1);
+	TestTrue("North is up", Menu.ToPixels(FVector(0, 100, 0)).Y < 0 && Menu.ToPixels(FVector(100, 0, 0)).X > 0);
+	TestTrue("There and back", Menu.ToMetres(Menu.ToPixels(FVector(30, 40, 0))).Equals(FVector2D(30, 40), 0.01));
+	Menu.Point(Menu.ToPixels(FVector(104, 0, 0)));
+	TestTrue("The garage wins over a stop beside it", Menu.Under() && Menu.Under()->Id == TEXT("garage"));
+	const FVector2D Kept = Menu.ToMetres(Menu.Pointer());
+	Menu.Wheel(2);
+	TestTrue("Zooming keeps what is under the mouse", Menu.ToMetres(Menu.Pointer()).Equals(Kept, 0.01));
+	Menu.Click(false);
+	TOptional<FCabMapChoice> Got = Menu.Next();
+	TestTrue("A click goes there", Got && Got->Kind == FCabMapChoice::EKind::Go && Got->Place.Id == TEXT("garage"));
+	Got = Tap(Own);
+	TestTrue("The button that opened it shuts it", Got && Got->Kind == FCabMapChoice::EKind::Back);
+	TestFalse("The next place", Tap(EKeys::Gamepad_DPad_Right).IsSet());
+	TestTrue("is the garage, before a job", Menu.Under() && Menu.Under()->Id == TEXT("garage"));
+	Tap(EKeys::Gamepad_DPad_Right);
+	TestTrue("and then the job, on its own layer", Menu.Layer() == 0 && Menu.Under() && Menu.Under()->Id == TEXT("far"));
+	Got = Tap(EKeys::Gamepad_FaceButton_Left);
+	TestTrue("X adds it", Got && Got->Kind == FCabMapChoice::EKind::Add && Got->Place.Job == 0);
+	// A marker goes to the road beside it
+	const FCabRouteLine* Road = Network.Lines().FindByPredicate([](const FCabRouteLine& One) { return One.bOfficial && One.Kind == TEXT("lane") && One.Layer == TEXT("middles") && One.Path.LengthM() > 300; });
+	const FVector There = Road->Path.At(Road->Path.LengthM() / 2);
+	FCabMapMenu Other(Numbers, Network, Layers, {}, There, {});
+	Other.Point(FVector2D(8, 8));
+	TestTrue("On a road, at its height", FMath::Abs(Other.Picked().Place.Z - There.Z) < 40 && Network.NearestOfficial(Other.Picked().Place, 200, true).AwayM < 1 && Other.Picked().Kind == ECabMapKind::Marker);
+
+	// The stops, one by one, and then the job again
+	using EDo = FCabStops::EDo;
+	FCabStops Lead;
+	FString Reached;
+	TArray<FCabStop> Stops = { { TEXT("a"), TEXT("A"), FVector(100, 0, 0) }, { TEXT("b"), TEXT("B"), FVector(500, 0, 0) } };
+	auto At = [&](double X, bool bJob) { Reached.Reset(); return Lead.Step(Stops, FVector(X, 0, 0), bJob, Numbers, Reached); };
+	TestTrue("To the first", At(0, true) == EDo::Go && At(50, true) == EDo::Nothing && Stops.Num() == 2);
+	TestTrue("then the second", At(95, true) == EDo::Go && Reached == TEXT("A") && Stops.Num() == 1);
+	TestTrue("then the job", At(495, true) == EDo::Job && Reached == TEXT("B") && Stops.IsEmpty() && At(495, true) == EDo::Nothing);
+	Stops = { { TEXT("a"), TEXT("A"), FVector(100, 0, 0) } };
+	TestTrue("Without a job", At(0, false) == EDo::Go);
+	TestTrue("its mark stays until they leave", At(100, false) == EDo::Nothing && At(150, false) == EDo::Nothing && At(250, false) == EDo::Nowhere);
+	Stops = { { TEXT("a"), TEXT("A"), FVector(100, 0, 0) } };
+	At(0, false);
+	Stops.Reset();
+	TestTrue("Clearing them stops the GPS at once", At(0, false) == EDo::Nowhere);
+
+	// Flying through a shortcut finds it, and crossing it does not
+	const int32 Way = Network.Lines().IndexOfByPredicate([](const FCabRouteLine& One) { return !One.bOfficial && One.Path.LengthM() > 80; });
+	const FCabPath& Path = Network.Lines()[Way].Path;
+	FCabShortcuts Ways;
+	bool bEarly = false, bFound = false;
+	for (double M = 0; M <= Path.LengthM() * 0.3; M += 5) { bEarly |= Ways.Step(Network, Path.At(M), Numbers) == Way; }
+	for (double M = 0; M <= Path.LengthM(); M += 5) { bFound |= Ways.Step(Network, Path.At(M), Numbers) == Way; }
+	TestTrue("Only after enough of it", !bEarly && bFound);
 	return true;
 }
 

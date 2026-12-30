@@ -211,6 +211,9 @@ bool FCabSaveTest::RunTest(const FString&)
 	Me.HidesUsed = { TEXT("ledge") };
 	Me.Districts = { TEXT("crown_terrace") };
 	Me.Carried = { TEXT("benny") };
+	Me.Shortcuts = { TEXT("MID_NH_A01") };
+	Me.HidesFound = { TEXT("hiding_middles_01") };
+	Me.Stops = { { TEXT("last_call"), TEXT("The garage"), FVector(-650, -550, 1592) } };
 	Me.JobsDone = 7;
 	Me.PlayedS = 5400;
 	CabGarage::Upgrade(*Content, Me, 4);

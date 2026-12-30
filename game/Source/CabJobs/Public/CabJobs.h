@@ -2,6 +2,7 @@
 
 #include "CabJobModel.h"
 #include "CabDeeds.h"
+#include "CabMap.h"
 #include "CabProgress.h"
 #include "CabShopScreen.h"
 #include "Components/ActorComponent.h"
@@ -48,6 +49,10 @@ public:
 	void Leave();
 
 	void OpenOffer();
+	void OpenMap();
+	// Sends the GPS to a place of content/map/places.json, and nowhere else first.
+	void GoTo(const FString& PlaceId);
+	const FCabProgress& Progress() const { return Owns(); }
 	void OpenBoard();
 	// The garage that the cab hovers in, by its place. Empty if there is none, or if it is shut to them now.
 	FString GarageNear() const;
@@ -92,6 +97,11 @@ private:
 	int32 MissesCounted = 0;
 	bool CrashedForDeeds = false, bLetGo = false, bEscaped = false;
 	double PlaceInS = 0;
+	FCabMapNumbers MapNumbers;
+	FCabStops Leading;
+	FCabShortcuts Ways;
+	double ExploreInS = 0;
+	TWeakPtr<SWidget> MapShown;
 	bool bWasDropping = false;
 	bool bWasPursued = false;
 	TOptional<int32> CaughtAt; // The Heat level when they were caught
@@ -137,6 +147,9 @@ private:
 	void Announce(const TArray<FString>& Earned);
 	void Reward(const FCabJob& Job, double Mood, double Health, TArray<TPair<FString, FString>>& Facts);
 	void WatchDeeds(double Seconds);
+	void MapChose(FCabMapMenu& Menu);
+	void Follow();
+	void Explore(double Seconds);
 	void LeaveGarage();
 	void ShowShop();
 	void ShowRow(int32 Row);
