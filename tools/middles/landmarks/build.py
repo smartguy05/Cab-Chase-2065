@@ -503,8 +503,9 @@ def stacks():
     finish("Exhaust manifold")
 
 
-{"ladle": ladle, "last_call": lettering, "stacks": stacks}[name]()
-export(name, list(sc.objects), HERE)
-if name == "stacks":
-    plumes(sc)
-bpy.ops.wm.save_as_mainfile(filepath=str(HERE / (name + ".blend")), compress=True)
+if __name__ == "__main__":
+    {"ladle": ladle, "last_call": lettering, "stacks": stacks}[name]()
+    export(name, list(sc.objects), HERE)
+    if name == "stacks":
+        plumes(sc)
+    bpy.ops.wm.save_as_mainfile(filepath=str(HERE / (name + ".blend")), compress=True)

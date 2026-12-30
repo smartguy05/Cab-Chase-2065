@@ -84,35 +84,35 @@ kit_middles,Middles kit,model,Building kits,2.D,must,40,layer:middles,Everywhere
 kit_glassline,Glassline kit,model,Building kits,2.D,must,30,layer:glassline,Floors 600 to 850,"Mirrored glass, steel ribs, white light, clean ledges. The backs of the Gorge boards have homes on them. The count is a guess",Blender,Own work,to make
 kit_shade,Shade kit,model,Building kits,2.D,must,40,layer:shade,Floors 120 to 350,"Wet black walls, pipes of every size, neon, broken signs. The count is a guess",Blender,Own work,to make
 kit_far-towers,Far-away towers,model,Building kits,2.D,must,12,,Anything more than about 800 m away,"Very simple towers with lit windows, for every layer",Blender,Own work,to make
-kit_lane-signs,Lane signs and markers,model,Building kits,2.D,must,10,route:lane,Every official lane,"Floating markers, arrows, speed signs, floor numbers, and one dead-end sign for each district",Blender,Own work,to make
-kit_ramps-shafts,Ramps and shafts,model,Building kits,2.D,must,6,route:ramp route:shaft,Ways between layers,"Spiral ramp pieces, and long shaft walls that look right at falling speed",Blender,Own work,to make
-kit_chutes,Rubbish chute and compactor,model,Building kits,2.D,must,3,route:chute,Mission 3 and the shortcuts,"Chute wall, mouth, and jaws that open for 5 seconds and shut for 3",Blender,Own work,to make
-kit_freight-lift,Freight lift,model,Building kits,2.D,must,1,route:freight_lift,Four lifts,A platform that carries the cab,Blender,Own work,to make
-kit_tram-line,Tram lines and stops,model,Building kits,2.D,must,5,route:tram,Tramway Cross,"Overhead line, posts, platform, shelter, and one broken end",Blender,Own work,to make
-kit_slot,Slot alley pieces,model,Building kits,2.D,must,4,route:slot,Nine alleys,Tight walls that only the narrow can pass,Blender,Own work,to make
-kit_fork,Fork alley pieces,model,Building kits,2.D,must,3,route:fork,Three forks,"Two ways that look alike, and the lamp that tells you",Blender,Own work,to make
-kit_laundry,Laundry run pieces,model,Building kits,2.D,must,4,route:laundry_run,"Laundry Line, Stall Run","Sheets, shirts and awnings that catch on the cab",Blender,Own work,to make
-kit_chimney,Chimney alley pieces,model,Building kits,2.D,must,3,route:chimney,Five climbs,"Straight up, with ledges and pipes",Blender,Own work,to make
-kit_zigzag,Zigzag alley pieces,model,Building kits,2.D,must,3,route:zigzag,Five alleys,"Three corners, with scrapes where Snakes have hit",Blender,Own work,to make
-kit_closing-gap,Closing gaps,model,Building kits,2.D,must,4,route:closing_gap,Five alleys,"Shutters, doors and goods gates, with a light that warns you",Blender,Own work,to make
-kit_street,Side street pieces,model,Building kits,2.D,must,6,route:street,Eleven streets,"Wide gap between buildings, dressed for each layer",Blender,Own work,to make
-kit_pipe,Big Pipe and tunnels,model,Building kits,2.D,must,3,route:pipe route:tunnel,Pipeworks,A pipe wide enough to race in,Blender,Own work,to make
-kit_parking-tower,Parking tower,model,Building kits,2.D,must,1,hiding:parking_tower,Six hiding places,"Open levels, one way out. One for each of two layers, by changing the skin",Blender,Own work,to make
-kit_cab-rank,Cab rank,model,Building kits,2.D,must,1,hiding:cab_rank,Six hiding places,"A line of bays, a sign and a kettle",Blender,Own work,to make
-kit_ledges,Ledges and gantries,model,Building kits,2.D,must,6,hiding:ledge,21 hiding places,A few shapes that a cab can settle on,Blender,Own work,to make
-kit_steam-vent,Steam vent,model,Building kits,2.D,must,2,hiding:steam_vent,Six hiding places in the Shade,Grille and burst pipe. The steam is a separate effect,Blender,Own work,to make
-kit_respray,Respray booth,model,Building kits,2.D,must,1,kind:respray_booth,Nine booths,"One shed and nine signs, from Vic's Panels to Level Best Repairs",Blender,Own work,to make
-kit_passenger-stop,Passenger stop,model,Building kits,2.D,must,3,kind:passenger_stop,33 stops,"Balcony, platform and steps",Blender,Own work,to make
-kit_clutter,Small clutter,model,Building kits,2.D,can wait,20,,Everywhere,"Bins, crates, plants, chairs, vents, bicycles, aerials",Blender,Own work,to make
+kit_lane-signs,Lane signs and markers,model,Building kits,2.D,must,10,route:lane,Every official lane,"Floating markers, arrows, speed signs, floor numbers, and one dead-end sign for each district",Blender,Own work,started
+kit_ramps-shafts,Ramps and shafts,model,Building kits,2.D,must,6,route:ramp route:shaft,Ways between layers,"Spiral ramp pieces, and long shaft walls that look right at falling speed",Blender,Own work,started
+kit_chutes,Rubbish chute and compactor,model,Building kits,2.D,must,3,route:chute,Mission 3 and the shortcuts,"Chute wall, mouth, and jaws that open for 5 seconds and shut for 3",Blender,Own work,started
+kit_freight-lift,Freight lift,model,Building kits,2.D,must,1,route:freight_lift,Four lifts,A platform that carries the cab,Blender,Own work,started
+kit_tram-line,Tram lines and stops,model,Building kits,2.D,must,5,route:tram,Tramway Cross,"Overhead line, posts, platform, shelter, and one broken end",Blender,Own work,started
+kit_slot,Slot alley pieces,model,Building kits,2.D,must,4,route:slot,Nine alleys,Tight walls that only the narrow can pass,Blender,Own work,started
+kit_fork,Fork alley pieces,model,Building kits,2.D,must,3,route:fork,Three forks,"Two ways that look alike, and the lamp that tells you",Blender,Own work,started
+kit_laundry,Laundry run pieces,model,Building kits,2.D,must,4,route:laundry_run,"Laundry Line, Stall Run","Sheets, shirts and awnings that catch on the cab",Blender,Own work,started
+kit_chimney,Chimney alley pieces,model,Building kits,2.D,must,3,route:chimney,Five climbs,"Straight up, with ledges and pipes",Blender,Own work,started
+kit_zigzag,Zigzag alley pieces,model,Building kits,2.D,must,3,route:zigzag,Five alleys,"Three corners, with scrapes where Snakes have hit",Blender,Own work,started
+kit_closing-gap,Closing gaps,model,Building kits,2.D,must,4,route:closing_gap,Five alleys,"Shutters, doors and goods gates, with a light that warns you",Blender,Own work,started
+kit_street,Side street pieces,model,Building kits,2.D,must,6,route:street,Eleven streets,"Wide gap between buildings, dressed for each layer",Blender,Own work,started
+kit_pipe,Big Pipe and tunnels,model,Building kits,2.D,must,3,route:pipe route:tunnel,Pipeworks,A pipe wide enough to race in,Blender,Own work,started
+kit_parking-tower,Parking tower,model,Building kits,2.D,must,1,hiding:parking_tower,Six hiding places,"Open levels, one way out. One for each of two layers, by changing the skin",Blender,Own work,started
+kit_cab-rank,Cab rank,model,Building kits,2.D,must,1,hiding:cab_rank,Six hiding places,"A line of bays, a sign and a kettle",Blender,Own work,started
+kit_ledges,Ledges and gantries,model,Building kits,2.D,must,6,hiding:ledge,21 hiding places,A few shapes that a cab can settle on,Blender,Own work,started
+kit_steam-vent,Steam vent,model,Building kits,2.D,must,2,hiding:steam_vent,Six hiding places in the Shade,Grille and burst pipe. The steam is a separate effect,Blender,Own work,started
+kit_respray,Respray booth,model,Building kits,2.D,must,1,kind:respray_booth,All 13 booths,"One booth and 13 interchangeable signs, one for each district",Blender,Own work,started
+kit_passenger-stop,Passenger stop,model,Building kits,2.D,must,3,kind:passenger_stop,33 stops,"Balcony, platform and steps",Blender,Own work,started
+kit_clutter,Small clutter,model,Building kits,2.D,can wait,20,,Everywhere,"Bins, crates, plants, chairs, vents, bicycles, aerials",Blender,Own work,started
 landmark_ladle,The Ladle,model,Landmarks,3.5,must,1,place:landmark_middles_01,"Noodle Heights, floor 486","A neon ladle forty metres long, pouring neon soup. Always lit, always flickering on the handle",Blender,Own work,started
 landmark_last-call-roof-sign,Last Call roof sign,model,Landmarks,3.5,must,1,place:landmark_middles_02,"Noodle Heights, floor 462",Reads LAST ALL. The C fell off years ago and hit somebody,Blender,Own work,started
 landmark_steam-stacks,The Steam Stacks,model,Landmarks,3.5,must,1,place:landmark_middles_03,"Noodle Heights, floor 500",Twelve kitchen chimneys in a row. Visible from the far side of the layer,Blender,Own work,started
 landmark_big-scale,The Big Scale,model,Landmarks,3.5,must,1,place:landmark_middles_04,"Tangle Market, floor 500",A market scale the size of a house. It has never balanced,Blender,Own work,started
 landmark_lantern-net,The Lantern Net,model,Landmarks,3.5,must,1,place:landmark_middles_05,"Tangle Market, floor 515",Four thousand lamps strung under the top floor,Blender,Own work,started
 landmark_tuna,The Tuna,model,Landmarks,3.5,must,1,place:landmark_middles_06,"Tangle Market, floor 470",A giant painted fish over the seafood stalls. One eye is a camera,Blender,Own work,started
-landmark_star,The Star,model,Landmarks,3.5,must,1,place:landmark_middles_07,"Tramway Cross, floor 480",Six tram lines meeting in mid-air. You can hear it before you see it,Blender,Own work,to make
-landmark_stopped-clock,The stopped clock,model,Landmarks,3.5,must,1,place:landmark_middles_08,"Tramway Cross, floor 490","Stopped at 8:14, the minute Line 9 fell. Nobody will let them fix it",Blender,Own work,to make
-landmark_line-9-memorial,Line 9 memorial,model,Landmarks,3.5,must,1,place:landmark_middles_09,"Tramway Cross, floor 470",Two hundred and twelve lamps. One is always being replaced,Blender,Own work,to make
+landmark_star,The Star,model,Landmarks,3.5,must,1,place:landmark_middles_07,"Tramway Cross, floor 480",Six tram lines meeting in mid-air. You can hear it before you see it,Blender,Own work,started
+landmark_stopped-clock,The stopped clock,model,Landmarks,3.5,must,1,place:landmark_middles_08,"Tramway Cross, floor 490","Stopped at 8:14, the minute Line 9 fell. Nobody will let them fix it",Blender,Own work,started
+landmark_line-9-memorial,Line 9 memorial,model,Landmarks,3.5,must,1,place:landmark_middles_09,"Tramway Cross, floor 470",Two hundred and twelve lamps. One is always being replaced,Blender,Own work,started
 landmark_balance,The Balance,model,Landmarks,3.5,must,1,place:landmark_glassline_01,"Ledger Row, floor 760","Two towers joined by a glass bridge. One is slightly taller, and they argue about it",Blender,Own work,to make
 landmark_ticker,The Ticker,model,Landmarks,3.5,must,1,place:landmark_glassline_02,"Ledger Row, floor 720",Share prices running round a whole block. Watch for LIFT going up after every blackout,Blender,Own work,to make
 landmark_golden-door,The Golden Door,model,Landmarks,3.5,must,1,place:landmark_glassline_03,"Ledger Row, floor 684","Forty metres high, solid gold, and painted on",Blender,Own work,to make
@@ -137,7 +137,7 @@ place_posys-door,Posy's door,model,Places,3.5,must,1,place:posys_door,Her side j
 place_middles-bank,Middles Mutual Bank,model,Places,3.5,must,1,place:bank_middles,Mission 3,"Shut, ringing, with the door open",Blender,Own work,started
 place_tangle-stalls,Tangle Market stalls,model,Places,3.5,must,8,place:tangle_stalls place:tangle_market_gate,Missions 1 and 3,"Eight kinds of stall, hung on cables, plus the north gate. One sells watches",Blender,Own work,started
 place_flats,Front doors of flats,model,Places,3.5,must,3,place:bennys_flat place:marguerites_flat place:shade_shelter,"Missions 1, 2 and 4","Benny's flat, Marguerite's flat, and the sagging shelter that stops creaking",Blender,Own work,to make
-place_tram-platform,Tramway west platform,model,Places,3.5,must,1,place:tram_platform_west,Mission 1,A busy platform with room to hover,Blender,Own work,to make
+place_tram-platform,Tramway west platform,model,Places,3.5,must,1,place:tram_platform_west,Mission 1,A busy platform with room to hover,Blender,Own work,started
 place_choir-hall,Brass Choir rehearsal hall,model,Places,3.5,must,1,place:choir_hall,Mission 4,"Loading door, chairs, music stands, one very large machine",Blender,Own work,to make
 place_paper-tiger,Paper Tiger club front,model,Places,3.5,must,1,place:lantern_row_club,Missions 3 and 4,"The door under the lantern tiger, and its queue",Blender,Own work,to make
 place_middles-stops,Middles stops,model,Places,3.5,must,5,place:noodle_plaza place:nobody_cafe place:bingo_hall place:florist place:memorial,Side jobs,"Plaza, corner café, bingo hall, florist, and the way up to the memorial. Kit pieces with their own signs",Blender,Own work,to make
