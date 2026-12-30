@@ -52,6 +52,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** try the bug zapper, the ramps and the lanes straight up and down between levels, asked for on 29 and 30 December 2026. *Done when a drone can be shaken off without being harmless, and no vehicle turns on the spot.*
 - [x] [Freight locks](../gameplay/traffic-police-and-gps.md#freight-locks), where giants change level, as stand-ins made of lights.
 - [ ] **Codex:** a real model for the freight locks: the frame, the doors at each level and the cradle.
+- [ ] **Codex, with the billboards:** adverts or something like them [along the lanes straight up and down](../world/city.md#video-billboards), so that there is something to see on the ride.
 - [ ] **Codex:** the five spiral ramp models in `tools/middles/routes/` no longer fit the map. Make a frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers) instead: one piece to stack, a foot and a top, violet for up and red for down.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).

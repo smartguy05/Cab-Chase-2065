@@ -619,7 +619,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 				// The lane turns the cab, and where the player points goes with it
 				const double Off = CabFlight::TurnBetween(Model->State.Nose, Pointer.Heading);
 				FlyOneStep(Held);
-				Pointer.Heading = FMath::UnwindDegrees(Model->State.Nose + Off);
+				if (!Pointer.bLooks) { Pointer.Heading = FMath::UnwindDegrees(Model->State.Nose + Off); }
 				continue;
 			}
 		}

@@ -183,6 +183,7 @@ You can tell how far down you are by how much is being sold to you.
   - **The open day says what Roe wrote to Hask** before Line 9. It must look like any other advert, with no marker or remark, even after the letter is found.
 - **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
 - **Words are kept separate from the pictures,** so they stay sharp and can be translated.
+- **Along the [lanes straight up and down](city-map.md#official-ways-between-layers)** there should be adverts, or something like them, to look at on the ride. The developer asked for it on 30 December 2026. They hang outside the open square round each shaft and face it. How many, and what kind, follows the table above. Not built yet: it comes with the first billboards.
 - Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
 
 ### Wanted pictures

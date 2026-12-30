@@ -35,6 +35,7 @@ struct CABFLIGHT_API FCabPointer
 	FVector2D Around = FVector2D::ZeroVector; // Looking around without turning, in degrees. Left and up are positive
 	bool bClimbsByKey = false;
 	bool bSteersByKey = false;
+	bool bLooks = false; // In a lift: the cab turns to where the player looks, and that goes on carrying it
 	FVector2D Push = FVector2D::ZeroVector; // Of the right stick, eased
 
 	// Points straight ahead and level.

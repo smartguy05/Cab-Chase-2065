@@ -780,6 +780,44 @@ bool FCabClimbTest::RunTest(const FString&)
 			for (int32 i = 0; i < 30; ++i) { FCabFlightInput Now = In; Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, Now); Cab.Moved(Cab.State.Place + Cab.Step(Now)); TestFalse(bFast ? TEXT("Crossing fast") : TEXT("Pushing the other way"), Assist.IsHolding()); }
 		}
 	}
+	{
+		// The developer: looking around in the lift must not stop it, because they need to see where they are
+		const FCabRouteLine& Line = *Map.Network.Lines().FindByPredicate([](const FCabRouteLine& One) { return One.IsColumn(); });
+		FCabPointNumbers Point;
+		FString Why;
+		TestTrue("The numbers of the mouse", FCabPointNumbers::Read(*FCabContent::Current(), Point, Why));
+		FCabFlightModel Cab(Map.Flight);
+		Cab.State.Place = Line.Path.At(FMath::Lerp(Line.ColumnFromM, Line.ColumnToM, 0.1));
+		FCabPointer Mouse;
+		Mouse.Reset(Cab.State);
+		FCabLaneAssist Assist(Map.Assist);
+		double Slowest = 1e9, Turned = 0, WasNose = 0, Steepest = 0, Out = 0;
+		for (double T = 0; T < 80 && !Out; T += Map.Flight.StepS)
+		{
+			// All the way round, a rest, and then up and down
+			const FVector2D DegS(T > 3 && T < 9 ? 80 : 0, T > 12 && T < 13 ? 40 : T > 14 && T < 15 ? -70 : 0);
+			Mouse.Move(FVector2D(-DegS.X, DegS.Y) * Map.Flight.StepS / Point.DegPerPixel, false, Cab.State, Point);
+			FCabFlightInput In;
+			Mouse.Fly(In, false, false, Cab.State, Map.Flight, Point);
+			FCabFlightInput Held = In;
+			const bool bHeld = Assist.StepPointed(Map.Network, Cab.State, Map.Flight, nullptr, Mouse, DegS.IsZero(), Held);
+			const double Off = CabFlight::TurnBetween(Cab.State.Nose, Mouse.Heading);
+			WasNose = Cab.State.Nose;
+			Cab.Moved(Cab.State.Place + Cab.Step(bHeld ? Held : In));
+			if (bHeld && !Mouse.bLooks) { Mouse.Heading = FMath::UnwindDegrees(Cab.State.Nose + Off); }
+			if (T > 3 && T < 16)
+			{
+				Slowest = FMath::Min(Slowest, FMath::Abs(Cab.State.Rise));
+				Turned += CabFlight::TurnBetween(WasNose, Cab.State.Nose);
+				Steepest = FMath::Max(Steepest, FMath::Abs(Mouse.Pitch));
+			}
+			if (FVector::Dist2D(Cab.State.Place, Map.Network.Points()[Line.To].Place) < 80) { Out = T; }
+		}
+		UE_LOG(LogTemp, Display, TEXT("Looking around in a lift: turned %.0f degrees, never slower than %.1f m/s, out after %.0f s"), Turned, Slowest, Out);
+		TestTrue("The view turns", Turned > 270 && Steepest > 25);
+		TestTrue("and the lift goes on", Slowest > Line.SpeedMs * 0.8);
+		TestTrue("and lets the cab out at the end", Out > 0);
+	}
 	TestEqual("Five up", Up, 5);
 	TestEqual("and five down", Down, 5);
 	return true;
