@@ -81,6 +81,7 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, const FCabBuilt& Built,
 	const double BoostFade = F(TEXT("boost.fade_s"));
 	T.BrakeMs2 = KmhAt200 / KmhPerMs / FMath::Max(0.5, F(TEXT("brake_200_to_0_s")) + F(TEXT("brake_s_per_handling")) * (Cab->Handling - Hackney->Handling));
 	T.CoastMs2 = F(TEXT("coast_ms2"));
+	T.GlideMs2 = F(TEXT("glide_ms2"));
 	T.ReverseMs = F(TEXT("reverse_kmh")) / KmhPerMs;
 	T.ReverseAfterS = F(TEXT("reverse_after_s"));
 	auto TurnFor = [&F](const FCabCab& One) { return F(TEXT("turn_deg_s.base")) + F(TEXT("turn_deg_s.per_handling")) * One.Handling; };
@@ -309,7 +310,7 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 	else if (Brake <= 0)
 	{
 		// Coasting, and gliding while dark
-		const double Slows = In.bStraightUp && !In.bDark ? Tuned.BrakeMs2 : V > Tuned.TopMs ? FMath::Max(Tuned.CoastMs2, Tuned.BoostFadeMs2) : Tuned.CoastMs2;
+		const double Slows = In.bDark || (In.bRolls && !In.bStraightUp && V <= Tuned.TopMs) ? Tuned.GlideMs2 : In.bStraightUp ? Tuned.BrakeMs2 : V > Tuned.TopMs ? FMath::Max(Tuned.CoastMs2, Tuned.BoostFadeMs2) : Tuned.CoastMs2;
 		V = V > 0 ? FMath::Max(0.0, V - Slows * Dt) : FMath::Min(0.0, V + Slows * Dt);
 	}
 	if (State.DriftCapMs >= 0 && V > State.DriftCapMs) { V = FMath::Max(State.DriftCapMs, V - Tuned.BrakeMs2 * 0.5 * Dt); }

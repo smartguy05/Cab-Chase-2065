@@ -714,12 +714,20 @@ bool FCabClimbTest::RunTest(const FString&)
 		(bUp ? Up : Down)++;
 
 		// The player accelerates only on the way there. In the second round they brake in the column, and in the third somebody ahead goes slowly
-		for (int32 Round = 0; Round < 3; ++Round)
+		// Then they come in from the side, near its edge, and let go of everything or hold the way it goes. In the last they stand at its very beginning
+		for (int32 Round = 0; Round < 6; ++Round)
 		{
 			FCabFlightModel Cab(Map.Flight);
 			Cab.State.Place = CabLane::Spot(Line, true, 10, &Way);
 			Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
 			Cab.State.Speed = 80 / 3.6;
+			if (Round > 2)
+			{
+				Cab.State.Place = Line.Path.At(FMath::Lerp(Line.ColumnFromM, Line.ColumnToM, 0.3)) + FVector(5, 5, 0);
+				if (Round == 5) { Cab.State.Place.Z = CabLane::Spot(Line, true, 100).Z; }
+				Cab.State.Nose = Cab.State.Travel = Cab.State.Nose + 90;
+				Cab.State.Speed = Round == 4 ? 30 / 3.6 : 0;
+			}
 			FCabLaneAssist Assist(Map.Assist);
 			if (Round == 2) { Assist.MostBehind = [](const FVector&, const FVector&) { return 9.0; }; }
 			double Furthest = 0, Fastest = 0, Before = 0, Took = 0;
@@ -731,6 +739,7 @@ bool FCabClimbTest::RunTest(const FString&)
 				const bool bIn = Along > Line.ColumnFromM && Along < Line.ColumnToM;
 				In.Accelerate = Cab.State.Speed < 80 / 3.6 && Along < Line.ColumnFromM - 60 ? 0.6 : 0;
 				In.Brake = Round == 1 && bIn && T > 20 ? 1 : 0;
+				if (Round == 4 && bIn && T < 10) { In.Climb = bUp ? 1 : -1; }
 				Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
 				Cab.Moved(Cab.State.Place + Cab.Step(In));
 				const double Off = FVector::Dist(Cab.State.Place, Line.Path.At(Along) + FVector(0, 0, Line.RiseM(true, Along)));
@@ -753,6 +762,22 @@ bool FCabClimbTest::RunTest(const FString&)
 			TestTrue(Line.Id + TEXT(" carries the cab to the other level"), Took > 0);
 			TestTrue(Line.Id + TEXT(": it stays inside"), Furthest < Line.WidthM / 2);
 			TestTrue(Line.Id + TEXT(": lawfully"), Fastest < Line.SpeedMs * 1.1);
+		}
+	}
+	{
+		// Whoever crosses one fast is not stopped, and whoever pushes the other way is not carried
+		const FCabRouteLine& Line = *Map.Network.Lines().FindByPredicate([](const FCabRouteLine& One) { return One.IsColumn(); });
+		const FVector Middle = Line.Path.At((Line.ColumnFromM + Line.ColumnToM) / 2);
+		for (const bool bFast : { true, false })
+		{
+			FCabFlightModel Cab(Map.Flight);
+			Cab.State.Place = Middle - FVector(bFast ? 12 : 0, 0, 0);
+			Cab.State.Speed = bFast ? 120 / 3.6 : 0;
+			FCabFlightInput In;
+			In.Accelerate = bFast ? 1 : 0;
+			In.Climb = bFast ? 0 : Line.Path.Places.Last().Z > Middle.Z ? -1 : 1;
+			FCabLaneAssist Assist(Map.Assist);
+			for (int32 i = 0; i < 30; ++i) { FCabFlightInput Now = In; Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, Now); Cab.Moved(Cab.State.Place + Cab.Step(Now)); TestFalse(bFast ? TEXT("Crossing fast") : TEXT("Pushing the other way"), Assist.IsHolding()); }
 		}
 	}
 	TestEqual("Five up", Up, 5);

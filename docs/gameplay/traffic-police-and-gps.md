@@ -55,7 +55,7 @@ The developer asked for these: flying cars do not turn on the spot, so roads do 
 - **Traffic slows down for a curve** as much as its width needs.
 - **Where two ways become one,** whoever is nearer goes first, and the other falls in behind.
 - **Cutting a corner along its curve is not leaving the lane,** so the police do not mind.
-- **Between two levels** there are [five pairs of lanes](../world/city-map.md#official-ways-between-layers), one straight up and one straight down. Up is a square shaft of violet lights, down one of red lights, and arrows on all sides show the way. Traffic uses them too, at 80 km/h, with its nose level, and turns round on the way to face the exit.
+- **Between two levels** there are [five pairs of lanes](../world/city-map.md#official-ways-between-layers), one straight up and one straight down. Up is a square shaft of violet lights, down one of red lights. Big arrows on all four sides move the way that it goes. Traffic uses them too, at 80 km/h, with its nose level, and turns round on the way to face the exit.
 
 The numbers are `ramps` in `content/tuning.json`.
 
@@ -95,7 +95,7 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 First draft. The developer's idea: giants are too big for a ramp, so they change level as ships do in a canal.
 
 - **Two locks** beside the ring road, south-west of Noodle Heights: Low Lock between the Shade and the Middles, and High Lock between the Middles and the Glassline.
-- **Two shafts each,** one for ships going up and one for ships going down, marked by tall frames of amber lights.
+- **Two shafts each,** one for ships going up and one for ships going down, marked by tall frames of amber lights, with big amber arrows that move the way it goes. They carry only ships, not cabs.
 - **A ship slows down, stops for 8 seconds, rises or sinks about 800 m in 75 seconds, waits 8 seconds more, and flies on.** A ring of green lights goes with it.
 - **Nothing shuts you in.** You can fly into the frame, beside or under the ship, and ride along. The usual rules for hiding under a giant count there too.
 - **Two ships share the loop,** one on the Steam Deck, and never two in one shaft.

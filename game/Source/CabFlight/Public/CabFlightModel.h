@@ -16,7 +16,8 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double PushMs2 = 0;          // At a standstill. Less near top speed, so 0 to 100 takes the time in the doc
 	double BoostPushMs2 = 0;     // From top speed to boosted top speed
 	double BrakeMs2 = 0;
-	double CoastMs2 = 0;
+	double CoastMs2 = 0; // Neither accelerating nor braking
+	double GlideMs2 = 0; // The same while dark
 	double BoostFadeMs2 = 0;     // Back to top speed after a boost
 	double ReverseMs = 0;
 	double ReverseAfterS = 0;
@@ -91,6 +92,7 @@ struct FCabFlightInput
 	bool bHonk = false;
 	bool bLift = false;       // Going up or down with a trigger or key, not by pointing there. The nose tilts less
 	bool bStraightUp = false; // Climbing with a key. Without accelerating, the cab stops going forward and only rises
+	bool bRolls = false; // Something else will stop it at the right place, so letting go hardly slows it
 	double MostForwardMs = 0; // Slows to this for a steep dive. 0 for no limit
 	double LaneTurn = 1;   // While lane assist holds the cab, it turns this many times as quickly
 	double MostTurnMs = 0; // Slows to this for a tight bend, while lane assist steers. 0 for no limit

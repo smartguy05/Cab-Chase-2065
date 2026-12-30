@@ -21,6 +21,7 @@ struct FCabLaneAssistNumbers
 	double TurnAheadS = 0;     // This long before a bend, a push to its side takes it and is not leaving
 	double ColumnEnterMs = 0;  // As fast as this into a column
 	double ColumnWithinM = 0;  // This close to its middle, the cab only rises or sinks
+	double ColumnCatchMs = 0;  // Whoever is inside one, no faster than this, is carried
 	double BankMost = 0;       // How far it banks into a bend, as a share of the cab's side
 
 	static CABROUTES_API bool Read(const FCabContent& Content, FCabLaneAssistNumbers& Out, FString& OutProblem);
@@ -85,6 +86,8 @@ private:
 	void Join(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabRoute* Route);
 	// The fastest that this cab gets round a bend which turns it so much for each metre, with this share of its turning.
 	double Dares(const FCabFlightNumbers& Flight, double DegPerM, double Share) const;
+	// The column whose shaft the cab is in, if it is slow enough to be carried. INDEX_NONE if there is none.
+	int32 ColumnHere(const FCabRouteNetwork& Network, const FCabFlightState& Cab) const;
 	// In a column between two levels it carries the cab in, straight up or down and out again by itself, behind whoever is ahead. The brake stops it.
 	// False where the cab flies on as in any lane. Before the column it slows down.
 	bool Ride(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, double Along, FCabFlightInput& Input);

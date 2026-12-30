@@ -215,6 +215,38 @@ double ACabTraffic::WeightOf(const UPrimitiveComponent* Part) const
 
 // ---- Giants
 
+namespace
+{
+	// Big arrows on the four sides of a shaft, which move the way that it goes
+	struct FShaftArrows
+	{
+		double EveryM = 0, LongM = 0, ThickM = 0, OutsideM = 0, MovesMs = 0;
+
+		FShaftArrows()
+		{
+			const TSharedRef<const FCabContent> Content = FCabContent::Current();
+			auto G = [&](const TCHAR* Name) { return Content->Tuning(FString(TEXT("lane_markers.column_arrow.")) + Name).Get(0); };
+			EveryM = G(TEXT("every_m")), LongM = G(TEXT("long_m")), ThickM = G(TEXT("thick_m")), OutsideM = G(TEXT("outside_m")), MovesMs = G(TEXT("moves_ms"));
+		}
+		// From is the end where the shaft begins. Up is 1 or -1
+		void Add(TArray<FTransform>& Bars, const FVector& From, double Up, double TallM, const FVector& Out, double HalfOut, double HalfBeside) const
+		{
+			if (EveryM <= 0) { return; }
+			const FVector Beside = CabLane::Right(Out), Rise(0, 0, Up);
+			for (double At = 0; At + EveryM <= TallM; At += EveryM)
+			{
+				for (const TPair<FVector, double>& Face : { TPair<FVector, double>(Out, HalfOut), { -Out, HalfOut }, { Beside, HalfBeside }, { -Beside, HalfBeside } })
+				{
+					const FVector Across = CabLane::Right(Face.Key), Middle = From + Rise * At + Face.Key * (Face.Value + OutsideM);
+					for (const double Side : { -1.0, 1.0 }) { Bars.Add(FTransform(Facing((Rise - Across * Side).GetSafeNormal()), CabUnits::ToUnreal(Middle + Across * Side * LongM * 0.32), FVector(LongM, ThickM, ThickM))); }
+				}
+			}
+		}
+		// How far they have moved by now, in Unreal's measurements. Each reaches the place of the next, and begins again
+		FVector Moved(double Seconds, double Up) const { return FVector(0, 0, EveryM > 0 ? FMath::Fmod(Seconds * MovesMs, EveryM) * Up * CabUnits::CmPerM : 0); }
+	};
+}
+
 ACabGiants::ACabGiants() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root")); }
 
 bool ACabGiants::Start(FString& OutProblem)
@@ -260,6 +292,7 @@ bool ACabGiants::Start(FString& OutProblem)
 
 void ACabGiants::Fly(double ClockS)
 {
+	for (UInstancedStaticMeshComponent* One : Arrows) { One->SetRelativeLocation(FShaftArrows().Moved(ClockS, One->GetName().EndsWith(TEXT("Up")) ? 1 : -1)); }
 	for (int32 i = 0; i < Ships.Num(); ++i)
 	{
 		FShip& Ship = Ships[i];
@@ -326,6 +359,20 @@ void ACabGiants::BuildLocks()
 			}
 		}
 	}
+	Arrows.Reset();
+	const FShaftArrows Arrow;
+	for (const double Up : { 1.0, -1.0 })
+	{
+		TArray<FTransform> Ones;
+		for (const FCabFreightWay& Way : Ways)
+		{
+			for (const FCabLock& Lock : Way.Locks()) { if ((Lock.ToZ > Lock.FromZ) == (Up > 0)) { Arrow.Add(Ones, FVector(Lock.Place.X, Lock.Place.Y, Lock.FromZ), Up, FMath::Abs(Lock.ToZ - Lock.FromZ), Lock.Way, L, W); } }
+		}
+		if (Ones.IsEmpty()) { continue; }
+		UInstancedStaticMeshComponent* Many = Lamps(Up > 0 ? TEXT("LockArrowsUp") : TEXT("LockArrowsDown"), FLinearColor(1.f, 0.45f, 0.05f));
+		Many->AddInstances(Ones, false, true);
+		Arrows.Add(Many);
+	}
 	Rings.SetNum(Ships.Num());
 	if (Bars.IsEmpty()) { return; }
 	LockLights = Lamps(TEXT("LockLights"), FLinearColor(1.f, 0.45f, 0.05f));
@@ -352,7 +399,20 @@ FVector ACabGiants::VelocityOf(const UPrimitiveComponent* Part) const
 
 // ---- Lane markers
 
-ACabLaneMarkers::ACabLaneMarkers() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root")); }
+ACabLaneMarkers::ACabLaneMarkers()
+{
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	PrimaryActorTick.bCanEverTick = true;
+}
+
+void ACabLaneMarkers::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	const FShaftArrows Arrow;
+	const double Now = GetWorld()->GetTimeSeconds();
+	if (ArrowsUp) { ArrowsUp->SetRelativeLocation(Arrow.Moved(Now, 1)); }
+	if (ArrowsDown) { ArrowsDown->SetRelativeLocation(Arrow.Moved(Now, -1)); }
+}
 
 int32 ACabLaneMarkers::Count() const
 {
@@ -388,7 +448,28 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 		{ TEXT("climb"), FLinearColor(0.75f, 0.35f, 1.f), 3.f, 1 },
 		{ TEXT("sink"), FLinearColor(1.f, 0.3f, 0.45f), 3.f, 1 } };
 	auto LookOf = [&](const FCabRouteLine& Line) { return Line.IsColumn() ? FString(Line.Path.Places.Last().Z > Line.Path.Places[0].Z ? TEXT("climb") : TEXT("sink")) : Line.Layer; };
+	auto Make = [&](const FString& Name, const TArray<FTransform>& Bars, const FLinearColor& Colour, float Power) -> UInstancedStaticMeshComponent*
+	{
+		if (Bars.IsEmpty()) { return nullptr; }
+		UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *Name);
+		NoTouch(*Many);
+		Many->SetStaticMesh(Cube());
+		Many->SetCastShadow(false);
+		Many->SetCullDistances(FadeM * 0.8 * CabUnits::CmPerM, FadeM * CabUnits::CmPerM);
+		UMaterialInstanceDynamic* Lamp = UMaterialInstanceDynamic::Create(Paint, this);
+		Lamp->SetVectorParameterValue(TEXT("Colour"), FLinearColor::Black);
+		Lamp->SetVectorParameterValue(TEXT("Glow"), Colour);
+		Lamp->SetScalarParameterValue(TEXT("GlowPower"), Power);
+		Many->SetMaterial(0, Lamp);
+		Many->SetupAttachment(RootComponent);
+		Many->RegisterComponent();
+		Many->AddInstances(Bars, false, true);
+		Lights.Add(Many);
+		return Many;
+	};
 	FRandomStream Random(2165);
+	const FShaftArrows Arrow;
+	TArray<FTransform> Rising, Sinking;
 	for (const FLook& Look : Looks)
 	{
 		TArray<FTransform> Bars;
@@ -410,15 +491,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 					const FVector Middle = Line.Path.At(Along);
 					for (const double A : { -Half, Half }) { for (const double B : { -Half, Half }) { Bar(Middle + Out * A + Beside * B, Up, FVector(5, 0.25, 0.25)); } }
 				}
-				for (double Along = Line.ColumnFromM + ColumnM; Along <= Line.ColumnToM; Along += ColumnM * 4)
-				{
-					const FVector Middle = Line.Path.At(Along);
-					for (const FVector& Face : { Out, -Out, Beside, -Beside })
-					{
-						const FVector Across = CabLane::Right(Face);
-						for (const double Side : { -1.0, 1.0 }) { Bar(Middle + Face * Half + Across * Side * 1.6, (Up - Across * Side).GetSafeNormal(), FVector(5, 0.35, 0.35)); }
-					}
-				}
+				Arrow.Add(Up.Z > 0 ? Rising : Sinking, Line.Path.At(Line.ColumnFromM), Up.Z, Line.ColumnToM - Line.ColumnFromM, Out, Half, Half);
 			}
 			for (double Along = EdgeM; Along < Length - EdgeM / 2; Along += EdgeM)
 			{
@@ -477,20 +550,8 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 				}
 			}
 		}
-		if (Bars.IsEmpty()) { continue; }
-		UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *FString::Printf(TEXT("Lane_%s"), Look.Layer));
-		NoTouch(*Many);
-		Many->SetStaticMesh(Cube());
-		Many->SetCastShadow(false);
-		Many->SetCullDistances(FadeM * 0.8 * CabUnits::CmPerM, FadeM * CabUnits::CmPerM);
-		UMaterialInstanceDynamic* Lamp = UMaterialInstanceDynamic::Create(Paint, this);
-		Lamp->SetVectorParameterValue(TEXT("Colour"), FLinearColor::Black);
-		Lamp->SetVectorParameterValue(TEXT("Glow"), Look.Colour);
-		Lamp->SetScalarParameterValue(TEXT("GlowPower"), Look.Power);
-		Many->SetMaterial(0, Lamp);
-		Many->SetupAttachment(RootComponent);
-		Many->RegisterComponent();
-		Many->AddInstances(Bars, false, true);
-		Lights.Add(Many);
+		Make(FString(TEXT("Lane_")) + Look.Layer, Bars, Look.Colour, Look.Power);
 	}
+	ArrowsUp = Make(TEXT("ColumnArrowsUp"), Rising, FLinearColor(0.3f, 0.03f, 1.f), 4);
+	ArrowsDown = Make(TEXT("ColumnArrowsDown"), Sinking, FLinearColor(1.f, 0.02f, 0.05f), 3);
 }

@@ -56,6 +56,16 @@ namespace
 			for (double T = 0; T < Seconds; T += 1.0 / 60) { Flying->Tick(1.0f / 60); }
 		}
 
+		// The same with a foot on the pedal: never slower than this for long
+		void Keep(double SpeedMs, double Seconds)
+		{
+			for (double T = 0; T < Seconds; T += 0.5)
+			{
+				Cab->Flight()->State.Speed = FMath::Max(Cab->Flight()->State.Speed, SpeedMs);
+				Fly(0.5);
+			}
+		}
+
 		FVector Where() const { return CabUnits::FromUnreal(Cab->GetActorLocation()); }
 	};
 }
@@ -74,7 +84,7 @@ bool FCabPawnWallTest::RunTest(const FString&)
 	}
 	{
 		FWallWorld Glance(200 / 3.6, 80); // Almost alongside, so it meets the wall at 10 degrees
-		Glance.Fly(6);
+		Glance.Keep(200 / 3.6, 6);
 		const double FrontM = Glance.Where().X + Glance.Cab->Flight()->Numbers().SizeM.Y / 2;
 		TestTrue("It reached the wall", FrontM > Glance.WallM - 1.5);
 		TestEqual("A glancing hit is no crash", Glance.Cab->Crashes(), 0);
@@ -98,7 +108,7 @@ bool FCabPawnDamageTest::RunTest(const FString&)
 	}
 	{
 		FWallWorld Glance(200 / 3.6, 80);
-		Glance.Fly(6);
+		Glance.Keep(200 / 3.6, 6);
 		const FCabDamageModel& Hurt = *Glance.Cab->Damage();
 		TestTrue("A scrape costs a little", Hurt.Health() < 100 && Hurt.Health() > 90);
 		TestEqual("on the right, where the wall is", Hurt.At(ECabArea::Right), 100 - Hurt.Health(), 0.01);

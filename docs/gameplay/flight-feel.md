@@ -98,6 +98,7 @@ First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.jso
   - It keeps its distance from the vehicle ahead.
   - The brake stops the cab. Steering away for a moment, or pushing against the way of the lane, leaves it.
   - It never takes anybody up or down unasked: only if the GPS leads there, or the player turns or flies into it.
+  - **Anywhere inside the shaft is enough,** whichever way the cab came in and even at a standstill, up to 60 km/h. Whoever crosses it faster is not stopped.
 - **Joining:** fly within 10 m of a lane or of a [curve between two lanes](traffic-police-and-gps.md#ramps), to the side or in height, and within 30 degrees of its direction, and the cab eases itself in over about a second. The edge lights brighten and the controller gives one soft click.
 - **Where several lanes meet,** it picks the one that leads where the cab is already going, not the nearest. A lane of the GPS goes first. If every lane there would turn the cab one way and then back, it waits, and the cab flies straight on until one fits.
 - **Two thin blue lines** ahead of the cab show the way that it follows.
@@ -228,7 +229,7 @@ If it fails number 5, everything else waits.
 The doc left these open, so the game uses first drafts. All are in `content/tuning.json`, and none is tested by playing yet.
 
 - **Speeding up** is strongest from a standstill and fades towards top speed, so 0 to 100 km/h takes exactly the time above. Boost reaches its own top speed within 1 second. When it ends, the cab is back at its normal top speed in 2 seconds. It used to coast there in ten, so one boost ran into the next.
-- **Letting go** of both triggers slows the cab by 3 m/s each second.
+- **Letting go** of both triggers slows the cab by 9 m/s each second, so 200 km/h is gone in about 6 seconds and 170 m. It was 3 m/s, and the developer found it hard to stop (30 December 2026). The brake is still more than twice as strong. Gliding while dark stays at 3 m/s, and so does rolling up to a stop that the game helps with, or the cab would stop short of it.
 - **Reverse:** hold the brake at a standstill for half a second.
 - **Boost** starts with a press if the meter holds at least 1.5 seconds, and runs until it is empty. It refills in 10 seconds.
 - **Drift:** the 10% of speed goes over about a quarter of a second, and letting go gives it back, as long as that is not above top speed.

@@ -90,6 +90,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> LockLights;
 	UPROPERTY()
+	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Arrows; // Up and down
+	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Rings; // For each ship, or null
 	void BuildLocks();
 	UInstancedStaticMeshComponent* Lamps(const TCHAR* Name, const FLinearColor& Colour);
@@ -106,9 +108,14 @@ class CABTRAFFIC_API ACabLaneMarkers : public AActor
 public:
 	ACabLaneMarkers();
 	void Build(const FCabRouteNetwork& Network);
+	virtual void Tick(float DeltaSeconds) override;
 	int32 Count() const;
 
 private:
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> ArrowsUp; // Of the columns
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> ArrowsDown;
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Lights;
 };

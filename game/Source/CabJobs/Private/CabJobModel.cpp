@@ -368,6 +368,7 @@ void CabStopHelp(const FCabJobNumbers& Numbers, const FVector& Place, const FCab
 	const double Left = !bNear ? Away : bCloser ? Flat.Size() : 0;
 	const double Most = FMath::Max(LeastMs, FMath::Sqrt(2 * Flight.BrakeMs2 * Numbers.StopBrake * Left));
 	Input.MostTurnMs = Input.MostTurnMs > 0 ? FMath::Min(Input.MostTurnMs, Most) : Most;
+	Input.bRolls |= bCloser; // Or it would stop short of the place
 	if (!bNear) { return; }
 	Input.Draw = To.GetClampedToMaxSize(Numbers.StopDrawMs / DrawPerM) * DrawPerM;
 	if (FMath::Abs(Input.Climb) > ClimbsFrom) { Input.Draw.Z = 0; }

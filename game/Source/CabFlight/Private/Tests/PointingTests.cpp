@@ -86,7 +86,7 @@ bool FCabPointTurnTest::RunTest(const FString&)
 			}
 			TestNearlyEqual(What + TEXT("it faces that way"), CabFlight::TurnBetween(170, F.Cab->State.Nose), Left, 0.1);
 			TestTrue(What + TEXT("without swinging past"), Past < 0.01);
-			TestTrue(What + TEXT("no faster than a stick"), F.FastestTurn <= F.N.TurnRate(Speed) + 0.1);
+			TestTrue(What + TEXT("no faster than a stick"), F.FastestTurn <= F.N.TurnRate(FMath::Max(0.0, Speed - F.N.CoastMs2 * F.N.StepS)) + 0.1); // It slows a little inside each step
 			TestNearlyEqual(What + TEXT("and level"), F.Cab->State.Rise, 0.0, 0.01);
 		}
 	}

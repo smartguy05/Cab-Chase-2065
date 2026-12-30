@@ -50,6 +50,7 @@ bool FCabLaneAssistNumbers::Read(const FCabContent& Content, FCabLaneAssistNumbe
 	T.BankMost = G(TEXT("bank_most"));
 	T.ColumnEnterMs = G(TEXT("column_enter_kmh")) / 3.6;
 	T.ColumnWithinM = G(TEXT("column_within_m"));
+	T.ColumnCatchMs = G(TEXT("column_catch_kmh")) / 3.6;
 	if (!Missing.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
@@ -57,6 +58,25 @@ bool FCabLaneAssistNumbers::Read(const FCabContent& Content, FCabLaneAssistNumbe
 	}
 	Out = T;
 	return true;
+}
+
+namespace
+{
+	// 1 for a column that goes up, and -1 for one that goes down
+	double UpOf(const FCabRouteLine& Line) { return Line.Path.Places.Last().Z > Line.Path.Places[0].Z ? 1 : -1; }
+}
+
+int32 FCabLaneAssist::ColumnHere(const FCabRouteNetwork& Network, const FCabFlightState& Cab) const
+{
+	if (FMath::Abs(Cab.Speed) > Numbers.ColumnCatchMs) { return INDEX_NONE; }
+	constexpr double FurthestM = 25, EndM = 10; // Further than from its middle to any side. At its very end there is nowhere left to go
+	const FCabLaneSpot Spot = Network.Nearest(Cab.Place, [&](int32 One) { return Network.Lines()[One].IsColumn() && Network.IsOpen(One); }, FurthestM);
+	if (!Spot.IsSet()) { return INDEX_NONE; }
+	const FCabRouteLine& Its = Network.Lines()[Spot.Line];
+	// Its foot counts too, where the way in bends upright, because that is where people wait for it
+	const FVector Middle = Its.Path.At((Its.ColumnFromM + Its.ColumnToM) / 2);
+	const bool bInside = FVector::Dist2D(Cab.Place, Middle) <= Its.WidthM / 2 && Spot.AlongM >= Its.ColumnFromM - Its.ColumnTurnM * UE_DOUBLE_HALF_PI && Spot.AlongM < Its.ColumnToM - EndM;
+	return bInside ? Spot.Line : INDEX_NONE;
 }
 
 void FCabLaneAssist::LetGo()
@@ -76,6 +96,9 @@ bool FCabLaneAssist::StepPointed(const FCabRouteNetwork& Network, const FCabFlig
 	// A swing towards an exit takes it. The pointer waits near the nose meanwhile, or it would leave the lane after the turn
 	if (IsHolding() && FMath::Abs(Off.X) > Most && FMath::Abs(Off.Y) < Most && Answers(Network, Cab, Route, Off.X > 0 ? -1 : 1)) { Off.X = FMath::Clamp(Off.X, -Most * 0.9, Most * 0.9); Off.Y *= 0.4; }
 	if (FMath::Abs(Off.X) < Most * 0.3 && !Pointer.bSteersByKey) { AnsweredSide = 0; }
+	// Pointing the way that a column goes is not leaving it
+	const int32 Column = bRides ? Line : ColumnHere(Network, Cab);
+	if (Column != INDEX_NONE && Off.Y * UpOf(Network.Lines()[Column]) > 0) { Off.Y = FMath::Clamp(Off.Y, -Most * 0.5, Most * 0.5); Off.X = FMath::Clamp(Off.X, -Most * 2, Most * 2); }
 	if (Off.Size() > Most) { LetGo(); }
 	else if (IsHolding())
 	{
@@ -374,8 +397,8 @@ bool FCabLaneAssist::Ride(const FCabRouteNetwork& Network, const FCabFlightState
 		Input.MostTurnMs = Input.MostTurnMs > 0 ? FMath::Min(Input.MostTurnMs, Most) : Most;
 		Keep(FMath::Min(Numbers.ColumnEnterMs, Most) * 0.9);
 	}
-	const bool bInside = Along > On.ColumnFromM - Corner && Along < On.ColumnToM + Corner;
-	if (!bInside || Left < ThereM || Off.Size() > Numbers.ColumnWithinM * (bWas ? 2 : 1)) { return false; }
+	const bool bInside = Along > On.ColumnFromM - Corner - (bWas ? 2 : 0) && Along < On.ColumnToM + Corner;
+	if (!bInside || Left < ThereM || Off.Size() > (bWas ? On.WidthM / 2 + 3 : Numbers.ColumnWithinM)) { return false; } // Once it is carried, anywhere inside will do
 	bRides = true;
 	const double Best = Up > 0 ? (Cab.bBoosting ? Flight.BoostClimbMs : Flight.ClimbMs) * Flight.Lift(Cab.Place.Z) : Flight.DiveMs;
 	// No faster than the lane allows, unless it boosts, and gently at the end
@@ -418,9 +441,23 @@ void FCabLaneAssist::Step(const FCabRouteNetwork& Network, const FCabFlightState
 	double Push = FMath::Max(FMath::Abs(Input.Steer), Goes() ? 0 : FMath::Abs(Input.Climb));
 	if (Line == INDEX_NONE)
 	{
-		if (WaitS > 0 || Push > Numbers.LeaveStick || Cab.Speed < 5) { return; }
-		Join(Network, Cab, Route);
-		if (Line == INDEX_NONE) { return; }
+		if (WaitS > 0) { return; }
+		// Inside a column it is carried, whichever way it came in and even at a standstill, unless it pushes out or the other way
+		const int32 Column = FMath::Abs(Input.Steer) > Numbers.LeaveStick ? INDEX_NONE : ColumnHere(Network, Cab);
+		if (Column != INDEX_NONE && Input.Climb * UpOf(Network.Lines()[Column]) > -Numbers.LeaveStick)
+		{
+			Last = Next = Chosen = FCabLaneWay();
+			Line = Column;
+			bForwards = bRides = true;
+			HeldS = PushedS = AnsweredSide = 0;
+			Push = Goes() ? FMath::Abs(Input.Steer) : Push;
+		}
+		else
+		{
+			if (Push > Numbers.LeaveStick || Cab.Speed < 5) { return; }
+			Join(Network, Cab, Route);
+			if (Line == INDEX_NONE) { return; }
+		}
 	}
 
 	// Near a junction, a push to one side is a turn and not leaving. It lasts until the stick is let go
