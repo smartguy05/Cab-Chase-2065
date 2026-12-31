@@ -318,6 +318,29 @@ def glow():
     unreal.log('CabImport: M_Glow is ready')
 
 
+def water():
+    """The Falls. Seen from both sides, because a way leads behind them."""
+    made = fresh('M_Water')
+    made.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    made.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+    made.set_editor_property('two_sided', True)
+    away = []
+    for kind, y in ((unreal.MaterialExpressionPixelDepth, 300), (unreal.MaterialExpressionSceneDepth, 400)):
+        less = node(made, unreal.MaterialExpressionMultiply, -800, y, const_b=0.01)
+        EDIT.connect_material_expressions(node(made, kind, -1000, y), '', less, 'A')
+        away.append((less, ''))
+    look = code(made, city_look.WATER, dict(
+        W=(metres(made), ''), U=(node(made, unreal.MaterialExpressionTextureCoordinate, -1000, 100), ''), Far=away[0], Behind=away[1], T=(node(made, unreal.MaterialExpressionTime, -1000, 500), ''),
+        Seed=(node(made, unreal.MaterialExpressionScalarParameter, -1000, 600, parameter_name='Seed', default_value=1), ''),
+        Power=(node(made, unreal.MaterialExpressionScalarParameter, -1000, 700, parameter_name='GlowPower', default_value=1), '')), (('Opacity', 1),))
+    for pin, prop in (('return', unreal.MaterialProperty.MP_EMISSIVE_COLOR), ('Opacity', unreal.MaterialProperty.MP_OPACITY)):
+        if not EDIT.connect_material_property(look, pin, prop):
+            raise RuntimeError(f'M_Water does not give {pin}')
+    EDIT.recompile_material(made)
+    ASSETS.save_loaded_asset(made)
+    unreal.log('CabImport: M_Water is ready')
+
+
 def age(material, source, which):
     """Dirt and broken lights for a piece, by how far down it is."""
     mine = node(material, unreal.MaterialExpressionPerInstanceRandom, -1000, 1500)
@@ -401,7 +424,7 @@ def boards():
 
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'beam', 'glow', 'plate', 'people'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'beam', 'glow', 'water', 'plate', 'people'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
@@ -414,6 +437,8 @@ def main():
         beam()
     if not asked or 'glow' in asked:
         glow()
+    if not asked or 'water' in asked:
+        water()
     if not asked or 'plate' in asked:
         plate()
     person = people() if not asked or 'people' in asked or any(n.startswith('person_') for n in asked) else None

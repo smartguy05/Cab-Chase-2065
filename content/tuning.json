@@ -492,6 +492,18 @@
    "falls_near_m": 40,
    "falls_heard_m": 500,
    "falls_loud": 0.8,
+   "falls_water": {
+    "middle_m": [
+     -1175.5,
+     -150,
+     31.7
+    ],
+    "faces": 180,
+    "wide_m": 57,
+    "top_m": 400,
+    "bright": 1.0,
+    "spray": 16
+   },
    "wheel_turn_s": 90,
    "size_m": {
     "landmark_sump_01": [

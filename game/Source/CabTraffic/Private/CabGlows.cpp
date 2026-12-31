@@ -5,6 +5,7 @@
 #include "CabMoving.h"
 #include "CabUnits.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/StaticMesh.h"
@@ -209,6 +210,50 @@ void ACabGlows::Build()
 		At->SetupAttachment(RootComponent);
 		At->SetWorldLocation(CabUnits::ToUnreal(Falls));
 		At->RegisterComponent();
+		const TArray<double> Foot = Content->TuningList(TEXT("smog.glows.falls_water.middle_m"));
+		UMaterialInterface* Wet = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Water.M_Water"));
+		UMaterialInterface* Mist = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Puff.M_Puff"));
+		UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+		if (Foot.Num() != 3 || !Wet || !Mist || !Plane) { UE_LOG(LogCabGlows, Error, TEXT("The Falls have no water: a number of smog.glows.falls_water or a material is missing")); }
+		else
+		{
+			const FVector Lands(Foot[0], Foot[1], Foot[2]), Out = FRotator(0, G(TEXT("falls_water.faces")), 0).Vector(), Along(-Out.Y, Out.X, 0);
+			const double WideM = G(TEXT("falls_water.wide_m")), TallM = G(TEXT("falls_water.top_m")) - Lands.Z;
+			// Two sheets, one behind the other, that do not fall alike
+			for (int32 i = 0; i < 2; ++i)
+			{
+				UStaticMeshComponent* Sheet = NewObject<UStaticMeshComponent>(this);
+				Sheet->SetStaticMesh(Plane);
+				UMaterialInstanceDynamic* Look = UMaterialInstanceDynamic::Create(Wet, this);
+				Look->SetScalarParameterValue(TEXT("Seed"), i);
+				Look->SetScalarParameterValue(TEXT("GlowPower"), G(TEXT("falls_water.bright")));
+				Sheet->SetMaterial(0, Look);
+				Sheet->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Sheet->SetCastShadow(false);
+				Sheet->SetupAttachment(RootComponent);
+				// The plane lies in its own X and Y. Its Y goes down the fall
+				Sheet->SetWorldTransform(FTransform(FRotationMatrix::MakeFromYZ(FVector(0, 0, -1), FVector(Out.X, -Out.Y, 0)).ToQuat(), CabUnits::ToUnreal(Lands + Out * i * 0.9 + FVector(0, 0, TallM / 2)), FVector(WideM - i * 5, TallM, 1)));
+				Sheet->RegisterComponent();
+			}
+			// Spray where it lands
+			UInstancedStaticMeshComponent* Spray = NewObject<UInstancedStaticMeshComponent>(this);
+			Spray->SetStaticMesh(Ball);
+			Spray->SetMaterial(0, Mist);
+			Spray->SetNumCustomDataFloats(3);
+			Spray->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Spray->SetCastShadow(false);
+			Spray->SetCullDistances(SeenM * CabUnits::CmPerM, SeenM * CabUnits::CmPerM);
+			Spray->SetupAttachment(RootComponent);
+			Spray->RegisterComponent();
+			FRandomStream Random(60);
+			for (int32 i = 0, Most = FMath::RoundToInt32(G(TEXT("falls_water.spray"))); i < Most; ++i)
+			{
+				const double Its = Random.FRandRange(9.f, 17.f);
+				Spray->AddInstance(FTransform(FQuat::Identity, CabUnits::ToUnreal(Lands + Along * ((i + 0.5) / Most - 0.5) * WideM + Out * Random.FRandRange(-1.f, 5.f) + FVector(0, 0, Its * 0.12)), FVector(Its, Its, Its * 0.8)), true);
+				const float About[] = { -1, 0.55f, Random.FRandRange(0.f, 90.f) };
+				Spray->SetCustomData(i, MakeArrayView(About, 3), true);
+			}
+		}
 		Water.Fit(At, TEXT("Falls"), G(TEXT("falls_near_m")), FallsHeardM - G(TEXT("falls_near_m")));
 	}
 	UE_LOG(LogCabGlows, Display, TEXT("%d lit landmarks, and the Falls are heard from %.0f m"), List->Num(), FallsHeardM);

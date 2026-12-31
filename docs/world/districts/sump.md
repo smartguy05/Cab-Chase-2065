@@ -12,7 +12,7 @@ You can see [60 metres](../../gameplay/systems-reference.md#smog) down here, so 
 
 **No landmark glows white, amber or red.** White is a searchlight, amber is the Sweeper, and red is the light it stops at. None of them may ever turn out to be a cinema.
 
-**In the game since 31 December 2026,** as stand-ins until the real landmarks are made: the signs of the Department Store, the Picture House and ON AIR, the lamps of the Car Park, the hermit's window, and the Big Wheel, which turns once in 90 seconds. `tools/grey_district/glows.py` hangs each on the nearest free wall, at most 36 m from its place on the map. The Falls are heard and not seen yet. The numbers are `smog.glows` in `content/tuning.json`. First draft, not tested by playing.
+**In the game since 31 December 2026,** as stand-ins until the real landmarks are made: the signs of the Department Store, the Picture House and ON AIR, the lamps of the Car Park, the hermit's window, and the Big Wheel, which turns once in 90 seconds. `tools/grey_district/glows.py` hangs each on the nearest free wall, at most 36 m from its place on the map. The Falls come 370 metres down the back wall of the Overflow and land in its pool: two sheets of brown water with foam and spray, 57 m wide, with about 6 m of air behind them. You can fly through the water. The numbers are `smog.glows` in `content/tuning.json`. First draft, not tested by playing.
 
 **There are no cameras.** Nobody thought anything down here was worth watching. The gaps are [dead zones](../../gameplay/systems-reference.md#rules-added-for-act-2) instead, drawn as dark rings on the plan.
 
