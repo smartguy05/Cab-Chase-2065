@@ -45,7 +45,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Ordinary passengers](../gameplay/gameplay-systems.md#ordinary-passengers) wave from drop-off places and stations, all eight of Act 1, each with their own trouble. Done on 30 December 2026.
 - [ ] **You:** is the pay of ordinary passengers right? It rises with the distance, and has no bonus for a clean or quick ride. The docs only said 60 to 250 marks.
 - [ ] **Codex:** a regular commuter who comes back and works out what you do. It needs lines.
-- [ ] **Codex:** the prompts for narrow gaps, the respray booth, the radio and off duty, as each of those exists, and those that missions name. A switch for all of them, with the settings screen.
+- [ ] **Codex:** the prompts for narrow gaps, the radio and off duty, as each of those exists, and those that missions name. A switch for all of them, with the settings screen.
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
 - [x] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
 - [ ] **You, in step 2.2:** fly with the [gamepad](../gameplay/gameplay-systems.md#flying-with-a-gamepad) again, now that the right stick points. *Done when it feels as natural as the mouse.*
@@ -64,6 +64,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** the five spiral ramp models in `tools/middles/routes/` no longer fit the map. Make a frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers) instead: one piece to stack, a foot and a top, violet for up and red for down.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
+- [x] The 13 [respray booths](../gameplay/traffic-police-and-gps.md#respray-booths) stand in the city and work. Done on 30 December 2026.
+- [ ] **You:** use one in a chase. Is it easy to find, and is 3 seconds long enough to be exciting?
 - [x] Eight more [accessories](../gameplay/cabs-and-garage.md#accessories) work: Plate flipper, Smoke pot, Decoy sign, Pulse horn, Ejector cushion, Police radio, Ghost lights and Second wind. Done on 30 December 2026.
 - [ ] **You:** try them in a chase. Is one of them so good that nobody would fly without it?
 - [ ] **Codex:** Grapple line, Wall clamp and Echo map, and dead zones with the Lift stabiliser.

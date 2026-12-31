@@ -7,6 +7,7 @@ import math
 import random
 
 import build
+from booths import booths, rooms
 from garages import reached, wall_beside
 from geometry import Box, Grid
 from finds import write as write_finds
@@ -117,9 +118,11 @@ def write(blocks, clear, mouths):
     _,routes,places = build.DATA[:3]
     # Those in garages are not in DATA
     platforms,stands = stations(blocks,routes,mouths)
+    painters = booths(blocks,routes,places,stands+[Box((m[0]+turned(m[3])[0]*8,m[1]+turned(m[3])[1]*8,m[2]),(12,10,7),m[3]) for m in mouths])
+    stands = stands+rooms(painters)
     on_walls = ledges(blocks,clear,mouths,places+build.IN_GARAGES,routes,stands)
     at_stops = piers(blocks,routes,places,stands)
     path = build.HERE.parents[1]/'game'/'Grey'/'ledges.json'
-    path.write_text('{"ledges":[\n'+',\n'.join(map(json.dumps,on_walls))+'\n],"piers":[\n'+',\n'.join(map(json.dumps,at_stops))+'\n],"platforms":[\n'+',\n'.join(map(json.dumps,platforms))+'\n]}\n')
+    path.write_text('{"ledges":[\n'+',\n'.join(map(json.dumps,on_walls))+'\n],"piers":[\n'+',\n'.join(map(json.dumps,at_stops))+'\n],"platforms":[\n'+',\n'.join(map(json.dumps,platforms))+'\n],"booths":[\n'+',\n'.join(map(json.dumps,painters))+'\n]}\n')
     print(len(on_walls),'drop-off places and',len(at_stops),'piers at stops,',len(platforms)//2,'stations')
     write_finds(blocks,mouths,stands,on_walls+at_stops)

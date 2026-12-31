@@ -2,13 +2,17 @@
 
 #if WITH_DEV_AUTOMATION_TESTS
 
+#include "CabBooths.h"
 #include "CabContent.h"
 #include "CabHidden.h"
 #include "CabJobModel.h"
+#include "CabLedges.h"
 #include "CabMap.h"
 #include "CabRouteNetwork.h"
 #include "CabTeacher.h"
+#include "CabUnits.h"
 #include "HAL/PlatformTime.h"
+#include "Misc/PackageName.h"
 
 namespace
 {
@@ -369,6 +373,24 @@ bool FCabFindsTest::RunTest(const FString&)
 }
 
 // docs/gameplay/screens.md, Prompts
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabBoothsTest, "CabChase.CabJobs.Booths.EveryOneStandsSomewhere", Flags)
+bool FCabBoothsTest::RunTest(const FString&)
+{
+	int32 OnMap = 0;
+	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/places/places")))
+	{
+		if (One->Text(TEXT("kind")) != TEXT("respray_booth")) { continue; }
+		++OnMap;
+		const FCabLedge* Its = CabLedges::Booths().FindByPredicate([&](const FCabLedge& Booth) { return Booth.Stop == One->Id; });
+		if (!TestNotNull(One->Id + TEXT(" stands in the city"), Its)) { continue; }
+		const FString Sign = One->Id.Replace(TEXT("respray_booth"), TEXT("booth_sign"));
+		TestTrue(One->Id + TEXT(" has its sign"), FPackageName::DoesPackageExist(FString::Printf(TEXT("/Game/City/Pieces/%s/SM_%s"), *Sign, *Sign)));
+		TestTrue(One->Id + TEXT(" is near its place"), FVector::Dist(ACabBooths::WayIn(*Its), FVector(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * CabUnits::FloorM)) < 60);
+	}
+	TestEqual("As many as the map has", CabLedges::Booths().Num(), OnMap);
+	return OnMap > 0;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTeacherTest, "CabChase.CabJobs.Prompts.OneAtATimeAndNeverAgain", Flags)
 bool FCabTeacherTest::RunTest(const FString&)
 {

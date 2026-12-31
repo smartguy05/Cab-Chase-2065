@@ -29,6 +29,8 @@ namespace CabLedges
 	CABCONTENT_API const TArray<FCabPlatform>& Platforms();
 	// All of the city's, read once. Empty if the file is missing, and then there is a line in the log.
 	CABCONTENT_API const TArray<FCabLedge>& All();
+	// The respray booths. Place is the middle of the front edge of the floor, and Stop is the ID in map/places
+	CABCONTENT_API const TArray<FCabLedge>& Booths();
 	// The pier of a stop, or null
 	CABCONTENT_API const FCabLedge* OfStop(const FString& PlaceId);
 }

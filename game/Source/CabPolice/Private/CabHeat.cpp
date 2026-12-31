@@ -93,7 +93,12 @@ void FCabHeat::SetHeat(double To) { HeatNow = FMath::Clamp(To, 0.0, 100.0); }
 void FCabHeat::SetId(double To)
 {
 	IdNow = FMath::Clamp(To, 0.0, 100.0);
-	if (IdNow < Numbers.FlaggedAt) { bFlagged = false; }
+	if (IdNow < Numbers.FlaggedAt)
+	{
+		// Nobody asks a cab to stop for a face that no longer fits
+		if (bFlagged) { CheckLeftS = CheckedS = 0; }
+		bFlagged = false;
+	}
 	else if (!bFlagged)
 	{
 		bFlagged = true;

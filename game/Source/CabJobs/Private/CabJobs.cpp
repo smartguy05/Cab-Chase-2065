@@ -338,6 +338,7 @@ bool UCabJobs::Start(const FCabJob& Job)
 	NearMissesBefore = Cab()->NearMisses();
 	if (Wanted()) { Wanted()->Refill(); }
 	Deeds.Begin();
+	bPainted = false;
 	GoingTo.Reset();
 	UE_LOG(LogCabJobs, Log, TEXT("%s %s: from %s to %s by %d stops, %.1f km, %d marks, %.0f s, Heat %.0f"), *Mine.Id, *Mine.Title, *Mine.From.Id, *Mine.To.Id, Mine.Stops.Num(), Mine.Km, Mine.Pay, Mine.TargetS, Mine.Heat);
 	OnEvent.Broadcast(this, "started");
@@ -794,6 +795,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	}
 	if (Player() && !Player()->OnMap.IsBoundToObject(this)) { Player()->OnMap.BindUObject(this, &UCabJobs::OpenMap); }
 	WatchDeeds(DeltaSeconds);
+	PaintInBooth(DeltaSeconds);
 	Teach(DeltaSeconds);
 	Explore(DeltaSeconds);
 	Follow();

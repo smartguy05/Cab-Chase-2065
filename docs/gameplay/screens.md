@@ -69,6 +69,7 @@ The developer asked for it on 30 December 2026: a way to find the garage, set wa
 - **Always shown:** you, both garages, landmarks and passenger stops. The small ones appear when you zoom in.
 - **Lifts:** every lane straight up or down, with an arrow, on the level where it begins. The list has those of the level the cab is on.
 - **Your work:** where the job goes next, or where each job on the board starts. Choosing one of those opens its card. Story missions join them in step 2.9.
+- **Respray booths:** a B, from mission 2 on.
 - **What you have found:** hiding places once you have been within 40 m, open [parking garages](traffic-police-and-gps.md#parking-garages) once you have been inside, and shortcuts once you have flown half of one. A short message says so.
 - **Go there** makes a place the only destination and closes the map. If no place is under the pointer, it sets a marker on the nearest road within 150 m.
 - **Add a stop** puts up to 8 places in a row, and does so again to take one out. The GPS leads to them in order, and drops each within 20 m.
@@ -80,7 +81,7 @@ The developer asked for it on 30 December 2026: a way to find the garage, set wa
 - **Stops and discoveries are saved.**
 - Up and down on the D-pad change the layer, left and right go through the places. The mouse drags and zooms.
 
-Not built: respray booths and hidden things, because neither works yet, and starting a new trip from a passenger stop at rank 12. Numbers are `map` in `content/tuning.json`.
+Not built: starting a new trip from a passenger stop at rank 12. Numbers are `map` in `content/tuning.json`.
 
 ## Remap controls
 

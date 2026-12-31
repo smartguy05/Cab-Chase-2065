@@ -3,7 +3,9 @@
 
 #include "CabCity.h"
 #include "CabHidden.h"
+#include "CabBooths.h"
 #include "CabContent.h"
+#include "CabLedges.h"
 #include "CabMouths.h"
 #include "CabDamageModel.h"
 #include "CabGuide.h"
@@ -68,6 +70,7 @@ namespace
 		case ECabMapKind::Goal: return { Magenta, TEXT("!"), TEXT("map.kind.goal") };
 		case ECabMapKind::Job: return { FLinearColor(0.25f, 0.7f, 1.f), TEXT("J"), TEXT("map.kind.job") };
 		case ECabMapKind::Hiding: return { Found, TEXT("H"), TEXT("map.kind.hiding") };
+		case ECabMapKind::Booth: return { Found, TEXT("B"), TEXT("map.kind.booth") };
 		case ECabMapKind::Parking: return { Found, TEXT("P"), TEXT("map.kind.parking") };
 		case ECabMapKind::Hint: return { Gold, TEXT("?"), TEXT("map.kind.hint") };
 		case ECabMapKind::Landmark: return { FLinearColor(0.9f, 0.9f, 0.9f), TEXT(""), TEXT("map.kind.landmark") };
@@ -383,6 +386,15 @@ void UCabJobs::OpenMap()
 		else if (Kind == TEXT("landmark")) { Is = ECabMapKind::Landmark; }
 		else if (Kind != TEXT("stop") && Kind != TEXT("passenger_stop")) { continue; }
 		Places.Add({ One->Id, One->Text(TEXT("name")), One->Text(TEXT("layer")), PlaceOf(*One), Is });
+	}
+	// They open after mission 2, when the police learn to look for faces
+	if (Numbers.TrialMissions >= 2)
+	{
+		for (const FCabLedge& One : CabLedges::Booths())
+		{
+			const FCabItem* Its = Content->Find(TEXT("map/places/places"), One.Stop);
+			if (Its) { Places.Add({ One.Stop, Its->Text(TEXT("name")), Its->Text(TEXT("layer")), ACabBooths::WayIn(One), ECabMapKind::Booth }); }
+		}
 	}
 	for (const FCabHidden& One : CabHidden::All())
 	{

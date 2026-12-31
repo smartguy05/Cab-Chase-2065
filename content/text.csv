@@ -273,6 +273,9 @@ flight.rank_up,In flight,label,Driver rank {rank},,1
 flight.achievement,In flight,label,Achievement: {name},,1
 flight.record,In flight,label,Line 9 Record: {name},,1
 flight.booth_open,In flight,label,Respray booth,,1
+flight.booth_done,In flight,text,Fresh paint. The posters look less like your passenger now.,,1
+flight.booth_nobody,In flight,text,Nobody in the back is wanted. Come back when somebody is.,In a respray booth without a job,1
+flight.booth_unknown,In flight,text,The police don't know your passenger yet. Save the paint for later.,In a respray booth at 0 ID,1
 flight.booth_seen,In flight,text,The booth won't open while the police can see you.,,1
 flight.booth_used,In flight,text,The booth has already seen you once tonight.,Once per job,1
 flight.shake,In flight,label,Shake,The meter in mission 7,3
@@ -443,6 +446,7 @@ map.kind.garage,City map,label,Garage,,1
 map.kind.goal,City map,label,Your job goes here,,1
 map.kind.job,City map,label,A job starts here,,1
 map.kind.hiding,City map,label,Hiding place,,1
+map.kind.booth,City map,label,Respray booth,,1
 map.kind.parking,City map,label,Parking garage,,1
 map.kind.stop,City map,label,Stop,,1
 map.kind.landmark,City map,label,Landmark,,1

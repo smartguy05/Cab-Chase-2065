@@ -97,6 +97,18 @@ From the developer's design note: most buildings have places to get in and out, 
 - **Your passenger is there.** They wait beside the call post, or in the garage, get in while the cab hangs still, and walk away into the building after the ride. Until each has a model of their own they borrow one of the 16 people: `stand_ins` in `content/fares.json`.
 - **They are placed by `tools/grey_district/dropoffs.py`,** which keeps clear of roads, garages and the way of the GPS. The numbers are `dropoffs` in `content/tuning.json`.
 
+### Respray booths
+
+All 13 shops of the [districts](../world/districts/README.md) stand in the city, each with its own sign, on a wall near its place on the map. The rule is in [lowering ID](gameplay-systems.md#lowering-id).
+
+- **Fly in and stop.** Below 10 km/h the sprayers go along the cab and back, which takes 3 seconds. Leave early and nothing happened.
+- **It says why it does nothing:** the police see you, it was used in this job, nobody in the back is wanted, or they do not know your passenger yet. The last one saves your only go.
+- **The police need to see you, not only hunt you.** Its walls block their view, so a booth also works in the middle of a chase.
+- A check that was on its way is called off, because the face no longer fits.
+- **On the [city map](screens.md#city-map)** from mission 2 on, when the police learn to look for faces.
+
+Numbers are `booths` and `id.respray` in `content/tuning.json`.
+
 ### Outside the lanes
 
 The developer asked for this on 30 December 2026: people going home, to work or to the shops. The numbers are `traffic.local` in `content/tuning.json`.

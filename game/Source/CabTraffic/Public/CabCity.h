@@ -4,6 +4,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "CabCity.generated.h"
 
+class ACabBooths;
 class ACabGiants;
 class ACabLaneMarkers;
 class ACabTraffic;
@@ -37,6 +38,7 @@ public:
 	double Clock() const { return ClockS; }
 	ACabTraffic* Traffic() const { return Moving; }
 	ACabGiants* Giants() const { return Ships; }
+	ACabBooths* Booths() const { return Painters; }
 	ACabTrains* Trains() const { return Rail; }
 
 	// Whoever has something for the mini-map of a player adds it here. Asked in every frame.
@@ -57,4 +59,6 @@ private:
 	TObjectPtr<ACabTrains> Rail;
 	UPROPERTY()
 	TObjectPtr<ACabLaneMarkers> Markers;
+	UPROPERTY()
+	TObjectPtr<ACabBooths> Painters;
 };

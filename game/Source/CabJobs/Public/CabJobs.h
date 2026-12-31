@@ -171,6 +171,12 @@ private:
 		FVector Place = FVector::ZeroVector;
 		double Nose = 0, TurnedDeg = 0, ClimbedM = 0, FollowedM = 0, LaneS = 0, IdleS = 0, HotMost = 0, Health = 100;
 	} Taught;
+	// The respray booth they are in. CabPaint.cpp
+	int32 InBooth = -1;
+	double PaintS = 0;
+	bool bPainted = false; // Once for each job
+	FString BoothSaid;
+	void PaintInBooth(double Seconds);
 	int32 TaughtGadget = 0; // Which accessory a prompt is about
 	bool bMapOpened = false;
 	void Teach(double Seconds);

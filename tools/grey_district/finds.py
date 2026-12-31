@@ -7,6 +7,7 @@ import math
 
 import build
 from air_way import air_way
+from booths import rooms
 from geometry import Box, Grid
 
 
@@ -81,6 +82,7 @@ def again():
     city,old = grey('city'),grey('ledges')
     blocks = [Box(tuple(r[:3]),tuple(r[3:6]),r[6],city['kinds'][r[7]]) for r in city['blocks']]+[Box(**b) for b in grey('noodle_heights')['blocks']]
     decks = [Box((r[0],r[1],r[2]+2),(16,62,8),r[3]) for r in old['platforms']]
+    decks += rooms(old['booths'])
     write(blocks,grey('garages')['garages'],decks,old['ledges']+old['piers'])
 
 

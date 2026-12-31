@@ -2469,5 +2469,19 @@
   ]
  },
  "rumble_danger_every": 0.3,
- "rumble_watched_every_s": 0.8
+ "rumble_watched_every_s": 0.8,
+ "booths": {
+  "size_m": [
+   15.8,
+   15.6,
+   8.9
+  ],
+  "free_m": 14,
+  "free_wide_m": 12,
+  "wall_within_m": 44,
+  "below_kmh": 10,
+  "seconds": 3,
+  "far_m": 700,
+  "light_lumens": 1800
+ }
 }

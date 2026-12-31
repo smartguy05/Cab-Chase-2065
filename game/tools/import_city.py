@@ -16,7 +16,7 @@ KIT = os.path.join(lib.REPO, 'tools', 'city_kit')
 LOOK = os.path.join(lib.REPO, 'game', 'Saved', 'CityLook')
 
 PLANTS = ('Oak', 'Cherry', 'Poplar', 'Cloud pine', 'Palm', 'Hedge', 'Shrub', 'Flower bed', 'Meadow tuft', 'Ivy', 'Balcony planter', 'Park bench', 'Park lamp', 'Fountain', 'Bandstand')
-# A name in the game, its model file, and the part of it, if the file is a library of many
+# A name in the game, its model file, and the part of it, if the file is a library of many. Several parts stay where they are to each other
 PIECES = {n: (os.path.join(MID, f'{n}.glb'), None) for n in (
     'flat_clay', 'flat_jade', 'flat_lime', 'balcony', 'awning', 'shutter', 'washing_0', 'washing_1', 'herbs', 'compressor', 'service', 'risers', 'flue', 'blind',
     'lantern', 'bowl_sign', 'streetlamp')}
@@ -30,6 +30,10 @@ PIECES.update({f'stop_{n}': (os.path.join(MID, 'stops', f'{n}.glb'), None) for n
 PEOPLE = ('Hail', 'Office', 'Shopper', 'Student', 'Courier', 'Fitter', 'Rain', 'Runner', 'Vendor', 'Tourist', 'Club', 'Stroll', 'Reader', 'Lunch', 'Listen', 'Rest')
 PIECES.update({f'person_{n.lower()}': (os.path.join(lib.REPO, 'tools', 'people', 'crowd.glb'), n) for n in PEOPLE})
 PIECES.update({f'find_{n}': (os.path.join(lib.REPO, 'tools', 'finds', f'find_{n}.glb'), None) for n in ('dog', 'cat', 'sign', 'booster')})
+PIECES['booth'] = (os.path.join(MID, 'alleys', 'booth.glb'), ('Apron', 'Extraction', 'Intake', 'Track 1', 'Track -1', 'Turntable'))
+PIECES.update({f'booth_spray_{n}': (os.path.join(MID, 'alleys', 'booth.glb'), f'Spray {s}') for n, s in (('left', '-1'), ('right', '1'))})
+PIECES.update({f'booth_sign_{n}': (os.path.join(MID, 'alleys', 'shop_signs.glb'), f'respray_booth_{n}') for n in (
+    [f'{layer}_0{i}' for layer in ('middles', 'glassline', 'shade') for i in (1, 2, 3)] + [f'{layer}_0{i}' for layer in ('sump', 'halo') for i in (1, 2)])})
 PIECES['tram_wreck'] = (os.path.join(MID, 'stops', 'broken_end.glb'), None)
 
 
@@ -317,7 +321,7 @@ def main():
         base = parents(PIECES['wall_sump'][0]) if not asked or 'looks' in asked or not ASSETS.does_asset_exist(there) else ASSETS.load_asset(there)
     for name in names:
         glb, part = PIECES[name]
-        file = lib.only(glb, [part], name, True) if part else glb
+        file = lib.only(glb, list(part), name) if isinstance(part, tuple) else lib.only(glb, [part], name, True) if part else glb
         lib.bring(file, f'{ROOT}/Pieces/{name}', f'SM_{name}', False, person if name.startswith('person_') else base, place='M_CityPlace')
         if part:
             os.remove(file)

@@ -12,7 +12,7 @@ namespace
 {
 	struct FKnown
 	{
-		TArray<FCabLedge> Ledges;
+		TArray<FCabLedge> Ledges, Booths;
 		TArray<FCabPlatform> Platforms;
 	};
 
@@ -40,11 +40,12 @@ namespace
 					Take({ FVector(Row[0]->AsNumber(), Row[1]->AsNumber(), Row[2]->AsNumber()), FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0), Row[3]->AsNumber() }, Row);
 				}
 			};
-			for (const TCHAR* Kind : { TEXT("ledges"), TEXT("piers") })
+			for (const TCHAR* Kind : { TEXT("ledges"), TEXT("piers"), TEXT("booths") })
 			{
+				TArray<FCabLedge>& Into = FCString::Strcmp(Kind, TEXT("booths")) == 0 ? Made.Booths : Made.Ledges;
 				Each(Kind, [&](const FCabLedge& Edge, const TArray<TSharedPtr<FJsonValue>>& Row)
 				{
-					FCabLedge& Its = Made.Ledges.Add_GetRef(Edge);
+					FCabLedge& Its = Into.Add_GetRef(Edge);
 					if (Row.Num() > 5) { Its.WalkM = Row[4]->AsNumber(); Its.Stop = Row[5]->AsString(); Its.bFloats = Row.Num() > 6; }
 				});
 			}
@@ -61,6 +62,7 @@ namespace
 }
 
 const TArray<FCabLedge>& CabLedges::All() { return Read().Ledges; }
+const TArray<FCabLedge>& CabLedges::Booths() { return Read().Booths; }
 const TArray<FCabPlatform>& CabLedges::Platforms() { return Read().Platforms; }
 
 const FCabLedge* CabLedges::OfStop(const FString& PlaceId)

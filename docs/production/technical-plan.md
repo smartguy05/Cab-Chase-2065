@@ -80,9 +80,9 @@ Grey boxes are quick to make. Real buildings also have to come from the disk, so
 | Layer | Before | After | Worst |
 |---|---|---|---|
 | Middles | 35.3 ms | 15.9 ms | 21.0 ms |
-| Glassline | not measured | 13.1 ms | 15.8 ms |
+| Glassline | 30.7 ms | 13.1 ms | 15.8 ms |
 | Halo | 13.8 ms | 9.2 ms | 11.3 ms |
-| Shade | not measured | 14.3 ms | 19.4 ms |
+| Shade | 22.7 ms | 14.3 ms | 19.4 ms |
 | Sump | 23.9 ms | 13.0 ms | 19.8 ms |
 
 - Earlier measurements were at 1280 × 720, so they missed that the graphics card was too slow for a full window.

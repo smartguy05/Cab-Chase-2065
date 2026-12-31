@@ -2836,4 +2836,18 @@
 [-1354.51, -699.82, 2539.8, 65.73, -50, 34.51, "station_aviary_gate", "Aviary Gate", "Garland Line"],
 [642.11, -1004.56, 2539.8, -104.53, 0, 36.51, "station_ascendant_south", "Ascendant South", "Garland Line"],
 [648.89, -978.44, 2539.8, 75.47, 45, 83.51, "station_ascendant_south", "Ascendant South", "Garland Line"]
+],"booths":[
+[-815.5, -818.9, 1535.55, 10, 0, "respray_booth_middles_01"],
+[180.0, -714.1, 1518.05, 270, 0, "respray_booth_middles_02"],
+[726.0, 1056.9, 1535.55, 270, 0, "respray_booth_middles_03"],
+[1120.0, 763.9, 2253.05, 270, 0, "respray_booth_glassline_01"],
+[-250.0, 396.1, 2200.55, 90, 0, "respray_booth_glassline_02"],
+[-203.9, -1144.0, 2323.05, 0, 0, "respray_booth_glassline_03"],
+[420.0, -908.9, 748.05, 90, 0, "respray_booth_shade_01"],
+[51.9, -1000.0, 730.55, 180, 0, "respray_booth_shade_02"],
+[-1050.0, 144.1, 713.05, 90, 0, "respray_booth_shade_03"],
+[565.9, 330.0, 16.05, 180, 0, "respray_booth_sump_01"],
+[-1003.9, -600.0, 34.05, 0, 0, "respray_booth_sump_02"],
+[-90.0, 307.9, 3135.05, 270, 0, "respray_booth_halo_01"],
+[-558.1, -630.0, 3135.05, 180, 0, "respray_booth_halo_02"]
 ]}
