@@ -64,7 +64,7 @@ struct FCabCameraAim
 
 	// Where the camera wants to be. Look is the right stick, from -1 to 1 each way.
 	// With a pointer, it looks where the player points instead of ahead, and swings around the cab to keep it in view.
-	static FCabCameraAim For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, bool bBehind, const FCabPointer* Pointer = nullptr);
+	static FCabCameraAim For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, double TurnedDeg, const FCabPointer* Pointer = nullptr); // TurnedDeg is how far round it looks: 0 ahead, 90 left, 180 behind
 	// Swings the camera around the cab at once, as the mouse does. Degrees, left and up positive.
 	void Swing(FVector2D Degrees);
 };
@@ -279,6 +279,7 @@ private:
 	FCabCameraAim Aimed;
 	bool bAimed = false;
 	bool bWasBehind = false;
+	double TurnedDeg = 180; // While look behind is held
 	double Carry = 0;
 	int32 CrashCount = 0;
 	int32 NearMissCount = 0;

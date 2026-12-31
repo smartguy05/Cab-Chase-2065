@@ -125,7 +125,8 @@
    "up_deg": 30,
    "down_deg": 45,
    "level_within_deg": 5,
-   "look_deg_per_s": 150
+   "look_deg_per_s": 150,
+   "looks_from": 0.5
   },
   "stick_dead_zone": 0.08,
   "keyboard_ease_s": 0.15,

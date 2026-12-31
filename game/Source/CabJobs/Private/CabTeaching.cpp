@@ -36,11 +36,8 @@ FString UCabJobs::PromptText(const FString& Id) const
 	if (!Found || !Host || !Host->IsReady() || !Me->GetLocalPlayer()) { return FString(); }
 	FString Said = Found->Text(TEXT("text"));
 	// controls.csv names the keys, and does not know that the mouse can fly
-	if (Me->Cab()->MouseFlies())
-	{
-		const TSharedPtr<FJsonValue> Mouse = Content->Value(TEXT("prompts"), TEXT("with_mouse.") + Id);
-		if (Mouse) { Said = Mouse->AsString(); }
-	}
+	const TCHAR* const With = Me->Cab()->MouseFlies() ? TEXT("with_mouse.") : Me->Cab()->LastDevice() == ECabDevice::Gamepad ? TEXT("with_gamepad.") : nullptr;
+	if (const TSharedPtr<FJsonValue> Its = With ? Content->Value(TEXT("prompts"), With + Id) : nullptr) { Said = Its->AsString(); }
 	// Whichever accessory it is about, and its button
 	TMap<FString, FString> Names;
 	if (const UCabWanted* Police = Wanted(); Police && Police->Gadgets().IsValidIndex(TaughtGadget))

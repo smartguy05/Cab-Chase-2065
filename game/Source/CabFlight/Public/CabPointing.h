@@ -20,6 +20,7 @@ struct CABFLIGHT_API FCabPointNumbers
 	double StickStraight = 0; // A push this much smaller than the other way is a crooked thumb
 	double StickLevelDeg = 0; // Left this close to level, it levels itself
 	double StickLookDegS = 0; // How fast it turns the view in a lift, where the cab does not follow
+	double StickLooksFrom = 1; // How far the stick must be pushed to choose where to look, while it is held in
 	double StickPower = 1;    // Above 1 is gentler near the middle
 	double StickTakesOver = 0; // How far the left stick must be pushed to fly the cab instead
 

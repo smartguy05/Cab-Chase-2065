@@ -39,6 +39,7 @@ public:
 	bool MouseFlies() const { return Choices.Keyboard.bMouseFlies && Last == ECabDevice::Keyboard; }
 	// Whether this player flies by pointing: with that mouse, or with the right stick.
 	bool Points() const { return MouseFlies() || Last == ECabDevice::Gamepad; }
+	bool StickIsUpsideDown() const { return Choices.Gamepad.bInvertClimb; }
 	// How far the mouse moved in this Tick, in pixels at this player's speed. Right and up are positive, or down if inverted.
 	FVector2D MouseMoved() const { return Moved; }
 	// Since the last call, in order.

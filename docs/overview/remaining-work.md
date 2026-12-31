@@ -49,7 +49,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
 - [x] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
 - [ ] **You, in step 2.2:** fly with the [gamepad](../gameplay/gameplay-systems.md#flying-with-a-gamepad) again, now that the right stick points. *Done when it feels as natural as the mouse.*
-- [ ] **Codex:** a button for looking around without turning on a gamepad.
+- [x] Looking around without turning on a gamepad: hold the right stick in and push it. Done on 31 December 2026.
 - [x] Smoke, sparks, flames and crash sounds for a damaged cab, and real fire, smoke and sound for the explosion. Done on 30 December 2026.
 - [x] Made stand-ins for [engines, wind, damage, sirens and near misses](../audio/radio-voice-and-sound.md#sound-effects). Done on 30 December 2026.
 - [x] Stand-ins for the city round you, with its own sound in each layer, and for whoever passes. Done on 30 December 2026.

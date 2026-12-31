@@ -392,7 +392,7 @@ bool FCabFlightCameraTest::RunTest(const FString&)
 	FCabFlightState Cab;
 	Cab.Nose = 90; // North
 	Cab.Roll = 20;
-	const FCabCameraAim Aim = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false);
+	const FCabCameraAim Aim = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, 0);
 	TestTrue("11 m behind", Aim.Offset.Equals(FVector(0, -11, 3), 1e-6));
 	TestNearlyEqual("A fifth of the lean", Aim.Roll, 4.0, 1e-9);
 	TestNearlyEqual("A 75 degree view", Aim.ViewDeg, 75.0, 1e-9);
@@ -406,7 +406,7 @@ bool FCabFlightCameraTest::RunTest(const FString&)
 		Pointer.Heading = 90;
 		Pointer.Pitch = Pointed;
 		Pointer.bClimbsByKey = true;
-		const FCabCameraAim View = FCabCameraAim::For(Up, N, C, FVector2D::ZeroVector, false, &Pointer);
+		const FCabCameraAim View = FCabCameraAim::For(Up, N, C, FVector2D::ZeroVector, 0, &Pointer);
 		const double Half = FMath::RadiansToDegrees(FMath::Atan(FMath::Tan(FMath::DegreesToRadians(View.ViewDeg / 2)) * 9 / 16));
 		for (const double Along : { -0.5, 0.5 })
 		{
@@ -420,12 +420,12 @@ bool FCabFlightCameraTest::RunTest(const FString&)
 	}
 	Cab.bBoosting = true;
 	Cab.Speed = N.BoostTopMs;
-	TestNearlyEqual("90 with boost", FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false).ViewDeg, 90.0, 1e-9);
+	TestNearlyEqual("90 with boost", FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, 0).ViewDeg, 90.0, 1e-9);
 	Cab.bDropping = true;
-	const FCabCameraAim Drop = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, false);
+	const FCabCameraAim Drop = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, 0);
 	TestNearlyEqual("A hard drop pulls back to 17 m", FVector2D(Drop.Offset.X, Drop.Offset.Y).Size(), 17.0, 1e-6);
 	TestTrue("and looks down", Drop.Pitch < 0);
-	TestNearlyEqual("Looking behind", FMath::Abs(CabFlight::TurnBetween(Cab.Nose, FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, true).Yaw)), 180.0, 1e-6);
+	TestNearlyEqual("Looking behind", FMath::Abs(CabFlight::TurnBetween(Cab.Nose, FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, 180).Yaw)), 180.0, 1e-6);
 	return true;
 }
 

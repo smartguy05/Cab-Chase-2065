@@ -27,6 +27,7 @@ bool FCabPointNumbers::Read(const FCabContent& Content, FCabPointNumbers& Out, F
 	T.StickLevelDeg = N(TEXT("flight.stick.level_within_deg"), 30);
 	T.StickUpDegS = N(TEXT("flight.stick.up_deg_per_s"), 720);
 	T.StickLookDegS = N(TEXT("flight.stick.look_deg_per_s"), 720);
+	T.StickLooksFrom = N(TEXT("flight.stick.looks_from"), 1);
 	T.StickPower = N(TEXT("flight.stick.power"), 4);
 	T.StickTakesOver = N(TEXT("flight.stick.takes_over"), 0.9);
 	if (T.DownDeg < T.UpDeg) { Bad.Add(TEXT("flight.mouse.down_deg (below up_deg)")); }

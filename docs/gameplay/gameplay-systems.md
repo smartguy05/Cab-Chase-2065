@@ -10,7 +10,7 @@ Weighty but forgiving, with a third-person camera behind the cab. The [flight fe
 |---|---|---|
 | Steer | Right stick, or left stick to the sides | Mouse, or A and D |
 | Climb and dive | Right stick, or right and left trigger | Mouse, or Space and Left Ctrl |
-| Look around | Not on a gamepad yet | Hold right click and move the mouse |
+| Look around | Hold right stick in, and push it | Hold right click and move the mouse |
 | Accelerate / brake (full brake hovers) | Left stick up / down | W / S |
 | Boost, while held, 3 seconds from a full tank | Press left stick | Left Shift |
 | Hard drop, the signature escape move | B | F |
@@ -60,7 +60,7 @@ Asked for by the developer on 28 December 2026: the left stick goes forward, bac
 - **The right trigger goes straight up and the left one straight down,** like Space and Left Ctrl. Without the left stick, the cab stops and only rises.
 - **Up and down are swapped on the right stick,** as the developer asked after flying it: push it up to point down, and pull it back to point up. Each player can swap it back on the Remap screen. New players start with `controls.gamepad_upside_down`. The triggers, the left stick and the mouse are not swapped.
 - **The shoulder buttons tilt the cab,** left and right, up to 90 degrees. The developer asked for it on 28 December 2026, to squeeze between vehicles and buildings. See [tilting](flight-feel.md#help-from-the-cab). The accessories had those buttons, and are now a hold of D-pad left or right. A tap there still changes the station.
-- **Looking around without turning** has no button left on a gamepad. Pressing the right stick still looks behind.
+- **Looking around without turning:** hold the right stick in. It looks behind, and pushing it more than halfway while it is held in looks that way instead: left, right or ahead. The cab carries on as it was, and the left stick still flies it. Let go, and the view is back at once. First draft of 31 December 2026, not tested by playing. It took no new button, because none is left.
 - **Numbers** are under `flight.stick` in `content/tuning.json`. A half push gives a third of the speed.
 
 ### Changing the buttons

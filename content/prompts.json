@@ -14,6 +14,9 @@
   "climb": "Point up or down with the mouse. {climb} to go straight up or down.",
   "look": "{free_look} to look around without turning."
  },
+ "with_gamepad": {
+  "look_behind": "{look_behind} to see who's behind you. Push it to look aside."
+ },
  "how_to_fly": {
   "flying": [
    "accelerate",

@@ -107,12 +107,12 @@ bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out,
 	return true;
 }
 
-FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, bool bBehind, const FCabPointer* Pointer)
+FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabCameraNumbers& Camera, FVector2D Look, double TurnedDeg, const FCabPointer* Pointer)
 {
 	FCabCameraAim Aim;
 	const bool bDrop = Cab.bDropping || Cab.bCatching;
 	const double Back = bDrop ? Camera.DropBackM : Camera.BackM;
-	Aim.Yaw = (Pointer ? Pointer->Heading + Pointer->Around.X : Cab.Nose) - FMath::Clamp(Look.X, -1.0, 1.0) * Camera.LookDeg + (bBehind ? 180 : 0);
+	Aim.Yaw = (Pointer ? Pointer->Heading + Pointer->Around.X : Cab.Nose) - FMath::Clamp(Look.X, -1.0, 1.0) * Camera.LookDeg + TurnedDeg;
 	// Tilts towards where the cab is going, and looks down past it in a hard drop
 	const double Climbing = FMath::Clamp(Cab.Rise / FMath::Max(1.0, Flight.ClimbMs), -1.0, 1.0);
 	const double Tilt = !Pointer || Pointer->bClimbsByKey ? Climbing * Camera.TiltDeg : 0;
@@ -120,8 +120,8 @@ FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNum
 	Aim.Pitch += FMath::Clamp(Look.Y, -1.0, 1.0) * LookPitchDeg;
 	Aim.Roll = Cab.Roll * Camera.RollShare;
 	Aim.Offset = -Dir(Aim.Yaw) * Back + FVector(0, 0, Camera.UpM);
-	// Looking behind is always level
-	if (Pointer && !bBehind) { Aim.Swing(FVector2D(0, FMath::Clamp(Pointer->Around.Y + (bDrop ? 0 : Pointer->Pitch), -SteepestViewDeg, SteepestViewDeg))); }
+	// Looking behind or aside is always level
+	if (Pointer && TurnedDeg == 0) { Aim.Swing(FVector2D(0, FMath::Clamp(Pointer->Around.Y + (bDrop ? 0 : Pointer->Pitch), -SteepestViewDeg, SteepestViewDeg))); }
 	// In a climb it goes under the cab instead of only looking up, so that all of the cab stays on the screen
 	// On its side the cab is taller, and needs the same
 	if (!bDrop && (Climbing > 0 || Cab.Tuck > 0))
@@ -699,7 +699,8 @@ void ACabPawn::ReadPointer(double Seconds)
 		// The right stick moves the pointer, which stays where it is left. The left stick steers the cab itself, like keys,
 		// but only if it is clearly pushed that way: a thumb never goes quite straight
 		bSteerKey = FMath::Abs(Cab->Get("steer").Push.X) > PointNumbers.StickTakesOver;
-		Turned += Pointer.Stick(Cab->Get("look").Push, Seconds, Model->State, Model->Numbers(), PointNumbers);
+		// Held in, the stick only looks
+		Turned += Pointer.Stick(Cab->Get("look_behind").bActive ? FVector2D::ZeroVector : Cab->Get("look").Push, Seconds, Model->State, Model->Numbers(), PointNumbers);
 		bMouseStill &= Pointer.Push.IsZero();
 	}
 	// The view goes with the hand at once. Only the cab takes its time
@@ -1156,9 +1157,13 @@ void ACabPawn::Show(float DeltaSeconds)
 		}
 		else { LookAt = Moved; }
 		bBehind = Cab->Get("look_behind").bActive;
+		// With the right stick held in, it looks wherever the stick is pushed. Away from you is ahead. A thumb that only presses it looks behind
+		const FVector2D Push = bBehind && Cab->LastDevice() == ECabDevice::Gamepad ? Cab->Get("look").Push * FVector2D(1, Cab->StickIsUpsideDown() ? -1 : 1) : FVector2D::ZeroVector;
+		const double To = Push.Size() > PointNumbers.StickLooksFrom ? FMath::RadiansToDegrees(FMath::Atan2(-Push.X, Push.Y)) : 180;
+		TurnedDeg = bWasBehind ? TurnedDeg + CabFlight::TurnBetween(TurnedDeg, To) * (1 - FMath::Exp(-DeltaSeconds / FMath::Max(0.001, CameraNumbers.FollowS))) : To;
 	}
 
-	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraAsSet, LookAt, bBehind, bPointing ? &Pointer : nullptr);
+	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraAsSet, LookAt, bBehind ? TurnedDeg : 0, bPointing ? &Pointer : nullptr);
 	// There and back at once, or it would swing through the cab
 	if (!bAimed || bBehind || bWasBehind) { Aimed = Want; bAimed = true; }
 	else

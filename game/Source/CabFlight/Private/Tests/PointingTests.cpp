@@ -188,7 +188,7 @@ bool FCabPointLookTest::RunTest(const FString&)
 {
 	FMouseFlight F;
 	if (!F.Begin(*this, 20)) { return false; }
-	auto View = [&F] { return FCabCameraAim::For(F.Cab->State, F.N, F.C, FVector2D::ZeroVector, false, &F.Mouse); };
+	auto View = [&F] { return FCabCameraAim::For(F.Cab->State, F.N, F.C, FVector2D::ZeroVector, 0, &F.Mouse); };
 	// How far below the middle of the view the cab is, in degrees
 	auto CabBelow = [](const FCabCameraAim& Aim)
 	{
