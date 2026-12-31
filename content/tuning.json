@@ -1983,5 +1983,38 @@
    "people_far_m": 320,
    "far_m": 1100
   }
+ },
+ "finds": {
+  "sets": {
+   "dogs": {
+    "on": "wall",
+    "reach_m": 12,
+    "below_kmh": 90,
+    "takes": true
+   },
+   "cats": {
+    "on": "wall",
+    "reach_m": 12,
+    "below_kmh": 25,
+    "takes": true
+   },
+   "signs": {
+    "on": "wall",
+    "reach_m": 14,
+    "below_kmh": 120,
+    "takes": false
+   },
+   "boosters": {
+    "on": "roof",
+    "reach_m": 14,
+    "below_kmh": 60,
+    "takes": false
+   }
+  },
+  "hover_m": 6,
+  "mast_m": 6,
+  "far_m": 260,
+  "glint_far_m": 140,
+  "glint_every_s": 2.6
  }
 }

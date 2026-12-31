@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CabContent.h"
+#include "CabHidden.h"
 #include "CabJobModel.h"
 #include "CabMap.h"
 #include "CabRouteNetwork.h"
@@ -344,6 +345,25 @@ bool FCabMapTest::RunTest(const FString&)
 	for (double M = 0; M <= Path.LengthM() * 0.3; M += 5) { bEarly |= Ways.Step(Network, Path.At(M), Numbers) == Way; }
 	for (double M = 0; M <= Path.LengthM(); M += 5) { bFound |= Ways.Step(Network, Path.At(M), Numbers) == Way; }
 	TestTrue("Only after enough of it", !bEarly && bFound);
+	return true;
+}
+
+// Every dog, cat, sign and booster of the map has a spot in the city, not far from where the map says
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFindsTest, "CabChase.CabJobs.Finds.EveryOneHasASpot", Flags)
+bool FCabFindsTest::RunTest(const FString&)
+{
+	int32 Asked = 0;
+	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/places/places")))
+	{
+		const FString Set = One->Text(TEXT("set"));
+		if (One->Text(TEXT("kind")) != TEXT("hidden") || !FCabContent::Current()->Tuning(TEXT("finds.sets.") + Set + TEXT(".reach_m"))) { continue; }
+		++Asked;
+		const FCabHidden* Its = CabHidden::All().FindByPredicate([&](const FCabHidden& It) { return It.Id == One->Id; });
+		const FVector Map(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * 3.5);
+		if (TestTrue(One->Id + TEXT(" is there"), Its != nullptr)) { TestTrue(One->Id + TEXT(" is near its place"), FVector::Dist(Its->Place, Map) < 150 && Its->Set == Set); }
+		TestTrue(Set + TEXT(" has words for when one is found"), FCabContent::Current()->Text(TEXT("flight.found.") + Set).IsSet());
+	}
+	TestEqual("All four sets", Asked, 62);
 	return true;
 }
 

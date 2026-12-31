@@ -8,6 +8,7 @@
 #include "Components/ActorComponent.h"
 #include "CabJobs.generated.h"
 
+class ACabFinds;
 class ACabPassenger;
 class ACabPawn;
 class ACameraActor;
@@ -124,6 +125,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<ACabPassenger> Figure; // Who waits, gets in or walks away
 	void ShowPassenger();
+	UPROPERTY()
+	TObjectPtr<ACabFinds> Finds; // The small hidden things that this player can see
 
 	struct FSaying { FString Text; double Seconds = 0; };
 	TArray<FSaying> Queue;
@@ -176,6 +179,7 @@ private:
 	void Reward(const FCabJob& Job, double Mood, double Health, TArray<TPair<FString, FString>>& Facts);
 	void WatchDeeds(double Seconds);
 	void LookForHidden(const FVector& Here);
+	void FoundHidden(const FCabItem& Thing);
 	void Promote(const TArray<int32>& Ranks);
 	void MapChose(FCabMapMenu& Menu);
 	void Follow();

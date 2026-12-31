@@ -86,11 +86,12 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Graffiti in the Sump, with nine murals to find. In groups, of 54 different pieces.
 - [x] Gardens on roofs and [77 parks](../world/city.md#how-each-layer-looks) between buildings, mostly high up.
 - [x] Four times as much freight, a second freight way in the Middles, and [trains](../gameplay/traffic-police-and-gps.md#trains) on four lines of their own.
-- [ ] Stations for the trains, with passengers, and the six tram lines at the Star.
+- [ ] The six tram lines at the Star.
 - [ ] **You:** agree or change the names of the [train lines](../world/city-map.md#train-lines).
 - [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
-- [ ] The other six sets of [hidden things](../gameplay/exploration-and-progress.md#hidden-things) in the city, with a glint and a sound.
+- [x] [Dogs, cats, signs and boosters](../gameplay/exploration-and-progress.md#dogs-cats-signs-and-boosters) to find in the city, with a glint and a sound. Done on 30 December 2026.
+- [ ] The records and the gaps, and what each whole set of hidden things earns.
 - [ ] **Codex, the rest of step 2.8:** the other twelve accessories.
 - [ ] The rest of the title screen: two players, settings, Dell's look and voice, how hard, and a warning about flashing lights once there are settings to soften them.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.

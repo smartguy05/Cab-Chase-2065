@@ -9,6 +9,7 @@ import random
 import build
 from garages import reached, wall_beside
 from geometry import Box, Grid
+from finds import write as write_finds
 from stations import stations
 
 
@@ -109,3 +110,4 @@ def write(blocks, clear, mouths):
     path = build.HERE.parents[1]/'game'/'Grey'/'ledges.json'
     path.write_text('{"ledges":[\n'+',\n'.join(map(json.dumps,on_walls))+'\n],"piers":[\n'+',\n'.join(map(json.dumps,at_stops))+'\n],"platforms":[\n'+',\n'.join(map(json.dumps,platforms))+'\n]}\n')
     print(len(on_walls),'drop-off places and',len(at_stops),'piers at stops,',len(platforms)//2,'stations')
+    write_finds(blocks,mouths,stands,on_walls+at_stops)

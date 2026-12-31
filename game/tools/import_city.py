@@ -29,6 +29,7 @@ PIECES.update({n.lower().replace(' ', '_'): (os.path.join(lib.REPO, 'tools', 'gr
 PIECES.update({f'stop_{n}': (os.path.join(MID, 'stops', f'{n}.glb'), None) for n in ('balcony', 'platform', 'steps', 'tram_platform', 'shelter')})
 PEOPLE = ('Hail', 'Office', 'Shopper', 'Student', 'Courier', 'Fitter', 'Rain', 'Runner', 'Vendor', 'Tourist', 'Club', 'Stroll', 'Reader', 'Lunch', 'Listen', 'Rest')
 PIECES.update({f'person_{n.lower()}': (os.path.join(lib.REPO, 'tools', 'people', 'crowd.glb'), n) for n in PEOPLE})
+PIECES.update({f'find_{n}': (os.path.join(lib.REPO, 'tools', 'finds', f'find_{n}.glb'), None) for n in ('dog', 'cat', 'sign', 'booster')})
 PIECES['tram_wreck'] = (os.path.join(MID, 'stops', 'broken_end.glb'), None)
 
 

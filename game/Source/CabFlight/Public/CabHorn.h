@@ -10,6 +10,8 @@ namespace CabHorn
 {
 	// One short blast somewhere in the city, in Unreal's measurements. Deeper for something bigger.
 	CABFLIGHT_API void Blast(UObject* World, const FVector& Where, double LengthM);
+	// A small bell for a hidden thing that is near, or a brighter one, of three notes, for one that was found
+	CABFLIGHT_API void Chime(UObject* World, const FVector& Where, bool bFound);
 }
 
 // The horn of one cab, which sounds for as long as it is held.

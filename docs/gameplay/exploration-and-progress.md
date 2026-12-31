@@ -115,7 +115,17 @@ Added on 30 December 2026, because the developer wants graffiti to be one of the
 - **Idea for the reward, not decided:** Brolly paints your cab.
 - They are in `content/map/places.json`, with the way they face and their number on the picture sheet. A test checks that each is on a real wall that can be seen.
 
-**These are the first hidden things in the game.** The other six sets are placed on the map and not built yet.
+### Dogs, cats, signs and boosters
+
+These four sets are in the city since 30 December 2026: 62 things. The numbers are `finds` in `content/tuning.json`.
+
+- **Until the real districts are built, each is on the nearest wall or roof** to its place on the map that a cab can get to. The dog and the cat sit on a small shelf, and a booster is a mast with a red lamp.
+- **A turquoise glint every 2.6 seconds** from up to 140 m, with a small bell when you are nearer than about 85 m.
+- **To take one, fly up to it,** within 12 to 14 m. Dogs, signs and boosters allow a fair speed. **Cats want less than 25 km/h.** Dogs and cats jump into the cab. Signs and masts stay where they are.
+- **Each player finds their own,** and sees only what they have not found yet.
+- **Progress lists each set.** The rewards for a whole set are not built yet, and a booster changes nothing until there is a radio.
+
+**Still to come:** Line 9 Records, which wait for the story, and Daredevil Gaps, which are flying challenges.
 
 ### Line 9 Records
 

@@ -61,6 +61,33 @@ void CabHorn::Blast(UObject* World, const FVector& Where, double LengthM)
 	}
 }
 
+void CabHorn::Chime(UObject* World, const FVector& Where, bool bFound)
+{
+	if (!World || !World->GetWorld()) { return; }
+	const TArray<double> Notes = bFound ? TArray<double>{ 1047, 1319, 1568 } : TArray<double>{ 2093 };
+	constexpr double ApartS = 0.09, RingS = 0.7;
+	TArray<int16> Samples;
+	Samples.SetNumZeroed(FMath::RoundToInt((RingS + ApartS * (Notes.Num() - 1)) * Rate));
+	for (int32 i = 0; i < Samples.Num(); ++i)
+	{
+		double Sum = 0;
+		for (int32 k = 0; k < Notes.Num(); ++k)
+		{
+			const double T = double(i) / Rate - k * ApartS;
+			if (T < 0) { continue; }
+			// A bell: the higher tones do not fit the lowest, and die away sooner
+			Sum += FMath::Min(1.0, T / 0.004) * (FMath::Exp(-T * 6) * FMath::Sin(2 * UE_DOUBLE_PI * Notes[k] * T) + 0.4 * FMath::Exp(-T * 11) * FMath::Sin(2 * UE_DOUBLE_PI * Notes[k] * 2.76 * T));
+		}
+		Samples[i] = int16(FMath::Clamp(Sum * (bFound ? 7000 : 3000) * FMath::Min(1.0, double(Samples.Num() - i) / (Rate * 0.05)), -30000.0, 30000.0));
+	}
+	USoundWaveProcedural* Sound = Wave(World);
+	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World)))
+	{
+		Playing->StopDelayed(double(Samples.Num()) / Rate + 0.2);
+	}
+}
+
 void FCabHeldHorn::Fit(USceneComponent* On)
 {
 	UAudioComponent* Horn = NewObject<UAudioComponent>(On->GetOwner(), TEXT("Horn"));

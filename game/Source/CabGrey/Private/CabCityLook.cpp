@@ -1,5 +1,6 @@
 #include "CabCityLook.h"
 
+#include "CabHidden.h"
 #include "CabLedges.h"
 #include "CabMouths.h"
 #include "CabContent.h"
@@ -132,6 +133,7 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		for (const FCabMouth& One : CabMouths::All()) { T.Mouths.FindOrAdd({ FMath::FloorToInt32(One.Place.X / MouthsNearM), FMath::FloorToInt32(One.Place.Y / MouthsNearM) }).Add({ One.Place, One.Yaw, One.bOpen ? 1 : 0 }); }
 		// The middle of the wall behind each drop-off place
 		for (const FCabLedge& One : CabLedges::All()) { if (One.Stop.IsEmpty()) { T.Mouths.FindOrAdd({ FMath::FloorToInt32(One.Place.X / MouthsNearM), FMath::FloorToInt32(One.Place.Y / MouthsNearM) }).Add({ One.At(0, 4, 1), One.Yaw, LedgeMark }); } }
+		for (const FCabHidden& One : CabHidden::All()) { T.Mouths.FindOrAdd({ FMath::FloorToInt32(One.Place.X / MouthsNearM), FMath::FloorToInt32(One.Place.Y / MouthsNearM) }).Add({ One.Place + FVector(0, 0, 1), One.Yaw, LedgeMark }); }
 		// Nothing on the walls inside either
 		const TArray<double> Room = Content.TuningList(TEXT("traffic.garages.room_m"));
 		if (Room.Num() != 3) { Missing.Add(TEXT("traffic.garages.room_m")); } else { T.RoomDeepM = Room[2] + 1; T.RoomHighM = Room[1]; }

@@ -4,6 +4,8 @@
 #include "CabHeat.h"
 #include "CabInputGame.h"
 #include "CabJobs.h"
+#include "CabFinds.h"
+#include "CabHidden.h"
 #include "CabListScreen.h"
 #include "CabPawn.h"
 #include "CabProgress.h"
@@ -74,7 +76,7 @@ void UCabJobs::Promote(const TArray<int32>& Ranks)
 	if (Ranks.Num()) { Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("rank_up")); }
 }
 
-// Hidden things that are seen from in front, with nothing in the way. Only the murals are in the city yet.
+// Murals are found by seeing them from in front, with nothing in the way, and the small things by going there
 void UCabJobs::LookForHidden(const FVector& Here)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
@@ -89,16 +91,30 @@ void UCabJobs::LookForHidden(const FVector& Here)
 		FCollisionQueryParams Skip;
 		Skip.AddIgnoredActor(Cab());
 		if (GetWorld()->LineTraceTestByObjectType(CabUnits::ToUnreal(Here), CabUnits::ToUnreal(There + Out * 0.5), FCollisionObjectQueryParams(ECC_WorldStatic), Skip)) { continue; }
-		TArray<FString> Earned;
-		if (!Deeds.Find(One->Id, Owns(), Earned)) { continue; }
-		const FString Set = Deeds.SetOf(One->Id);
-		UE_LOG(LogCabJobs, Log, TEXT("Found %s"), *One->Id);
-		News.Add(Word(TEXT("flight.found"), { { TEXT("name"), One->Text(TEXT("name")) }, { TEXT("done"), Number(Deeds.FoundIn(Set, Owns())) }, { TEXT("total"), Number(Deeds.InSet(Set)) } }));
-		Announce(Earned);
-		const bool bWhole = Deeds.FoundIn(Set, Owns()) >= Deeds.InSet(Set);
-		Promote(Owns().Earn(*Content, FMath::RoundToInt(Content->Tuning(TEXT("experience.hidden")).Get(0) + (bWhole ? Content->Tuning(TEXT("experience.set")).Get(0) : 0))));
-		Keep();
+		FoundHidden(*One);
 	}
+	if (!Finds)
+	{
+		FActorSpawnParameters How;
+		How.Owner = Cab();
+		Finds = GetWorld()->SpawnActor<ACabFinds>(How);
+	}
+	const FCabHidden* Its = Finds ? Finds->Look(Here, Cab()->Flight()->State.Velocity().Size() * 3.6, Owns().HiddenFound) : nullptr;
+	if (const FCabItem* Item = Its ? Content->Find(TEXT("map/places/places"), Its->Id) : nullptr) { FoundHidden(*Item); }
+}
+
+void UCabJobs::FoundHidden(const FCabItem& Thing)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	TArray<FString> Earned;
+	if (!Deeds.Find(Thing.Id, Owns(), Earned)) { return; }
+	const FString Set = Deeds.SetOf(Thing.Id);
+	UE_LOG(LogCabJobs, Log, TEXT("Found %s"), *Thing.Id);
+	News.Add(Word(TEXT("flight.found.") + Set, { { TEXT("name"), Thing.Text(TEXT("name")) }, { TEXT("done"), Number(Deeds.FoundIn(Set, Owns())) }, { TEXT("total"), Number(Deeds.InSet(Set)) } }));
+	Announce(Earned);
+	const bool bWhole = Deeds.FoundIn(Set, Owns()) >= Deeds.InSet(Set);
+	Promote(Owns().Earn(*Content, FMath::RoundToInt(Content->Tuning(TEXT("experience.hidden")).Get(0) + (bWhole ? Content->Tuning(TEXT("experience.set")).Get(0) : 0))));
+	Keep();
 }
 
 void UCabJobs::WatchDeeds(double Seconds)
@@ -150,7 +166,7 @@ void UCabJobs::OpenProgress()
 	Page.Facts.Add({ Word(TEXT("progress.jobs")), Number(Me.JobsDone) });
 	Page.Facts.Add({ Word(TEXT("progress.achievements")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Me.Achievements.Num()) }, { TEXT("total"), Number(Content->All(TEXT("achievements")).Num()) } }) });
 	Page.Facts.Add({ Word(TEXT("progress.districts")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Me.Districts.Num()) }, { TEXT("total"), Number(Content->All(TEXT("map/districts/districts")).Num()) } }) });
-	Page.Facts.Add({ Word(TEXT("progress.murals")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Deeds.FoundIn(TEXT("murals"), Me)) }, { TEXT("total"), Number(Deeds.InSet(TEXT("murals"))) } }) });
+	for (const TCHAR* Set : { TEXT("dogs"), TEXT("cats"), TEXT("signs"), TEXT("boosters"), TEXT("murals") }) { Page.Facts.Add({ Word(FString(TEXT("progress.")) + Set), Word(TEXT("progress.of"), { { TEXT("done"), Number(Deeds.FoundIn(Set, Me)) }, { TEXT("total"), Number(Deeds.InSet(Set)) } }) }); }
 	Page.Facts.Add({ Word(TEXT("progress.factions")), Word(TEXT("progress.of_hundred")) });
 	for (const TCHAR* One : { TEXT("velvet_table"), TEXT("brass_choir"), TEXT("understory"), TEXT("lowtide") }) { Page.Facts.Add({ Word(FString(TEXT("faction.")) + One), Number(Me.Known(One)) }); }
 	Page.Rows = { Word(TEXT("progress.achievements")), Word(TEXT("common.back")) };

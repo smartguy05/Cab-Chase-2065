@@ -1,6 +1,7 @@
 #include "CabJobs.h"
 
 #include "CabCity.h"
+#include "CabFinds.h"
 #include "CabContent.h"
 #include "CabInputGame.h"
 #include "CabJobsScreen.h"
@@ -177,6 +178,7 @@ void UCabJobs::EndPlay(const EEndPlayReason::Type Reason)
 	if (bReady && !bAtTitle) { Keep(); }
 	HideScreen();
 	if (Figure) { Figure->Destroy(); }
+	if (Finds) { Finds->Destroy(); }
 	if (ACabPawn* Mine = Cab())
 	{
 		Mine->StopHelp = nullptr;

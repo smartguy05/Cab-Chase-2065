@@ -91,7 +91,7 @@ To go back to the defaults, choose reset at the end of the list.
 | `Source/CabLoading/` | Which parts of the city should be there, and in what order (`FCabBlockLoader`), with no world. See [city loading](../docs/production/technical-plan.md#city-loading) |
 | `Source/CabGrey/` | Puts the grey city in the world, with a sun and a sky, and loads its small parts and windows as the players move |
 | `Grey/city.json` | The rest of the [grey city](../tools/grey_district/README.md#the-whole-city), made by `python3 tools/grey_district/city.py` |
-| `Grey/noodle_heights.json` | The grey district, made by [`tools/grey_district`](../tools/grey_district/README.md). To make it again: `python3 tools/grey_district/city.py`. The same run makes `Grey/city.json`, `Grey/garages.json` and `Grey/ledges.json` |
+| `Grey/noodle_heights.json` | The grey district, made by [`tools/grey_district`](../tools/grey_district/README.md). To make it again: `python3 tools/grey_district/city.py`. The same run makes `Grey/city.json`, `Grey/garages.json`, `Grey/ledges.json` and `Grey/finds.json` |
 | `Source/NAME/` | One folder for each other system. Folders that no `Target.cs` file names are not finished |
 
 The first map is Unreal's own empty one, `/Engine/Maps/Entry`.
