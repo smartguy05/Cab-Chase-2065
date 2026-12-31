@@ -266,3 +266,26 @@ STREAM_GLOW = """
 float Towards = dot(normalize(D), normalize(Eye));
 return lerp(float3(1, 0.035, 0.02) * 0.7, float3(1, 0.86, 0.66), smoothstep(-0.15, 0.15, Towards)) * Power;
 """
+
+# Smoke and fire, on a ball. N the way its surface faces, V the way to the eye. Heat 1 for fire, 0 for smoke. Thick 0 to 1. Far in metres
+PUFF = TOOLS + """
+float Face = saturate(dot(N, V));
+float Lump = H.F(float2(N.x + N.z * 0.8, N.y - N.z * 0.7) * 1.7 + float2(Seed * 7.3, Seed * 3.1 - T * 0.5), Seed);
+float Soft = pow(Face, 1.6) * smoothstep(0.18, 0.72, Lump * 0.75 + Face * 0.45);
+// Nothing hangs right before the camera
+Opacity = saturate(Soft * Thick * 2.4) * smoothstep(3, 9, Far);
+float3 Fire = lerp(float3(0.75, 0.05, 0.003), float3(1.0, 0.36, 0.04), saturate(Face * Lump * 2.4 * Heat - 0.15));
+return lerp(float3(0.014, 0.014, 0.016) * (0.4 + 1.3 * Lump), Fire * Power, smoothstep(0.08, 0.6, Heat));
+"""
+
+# Somebody who stands or sits, not quite still. L where on the person, in centimetres. O the middle of the person in the world, in metres. AX and AY their own sides
+PERSON_MOVE = TOOLS + """
+float Mine = H.R(floor(O * 3) + 0.5), Up = L.z / 100, Clock = T * (0.8 + 0.4 * Mine) + Mine * 97;
+// From one leg to the other, and breathing
+float Lean = smoothstep(0.25, 1.7, Up) * 8 * (H.N(float2(Clock * 0.35, 1), 5) - 0.5) * 2;
+float Breath = smoothstep(0.9, 1.35, Up) * 0.6 * sin(Clock * 1.7);
+// Now and then a look to one side
+float Look = (smoothstep(0.55, 0.7, H.N(float2(Clock * 0.3, 7), 9)) - smoothstep(0.55, 0.7, H.N(float2(Clock * 0.3, 19), 11))) * 0.85 * smoothstep(0.95, 1.6, Up);
+float2 Turned = float2(L.x * cos(Look) - L.y * sin(Look), L.x * sin(Look) + L.y * cos(Look)) - L.xy;
+return AX * (Turned.x + Lean) + AY * (Turned.y + Breath);
+"""

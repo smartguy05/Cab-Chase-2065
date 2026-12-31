@@ -209,6 +209,25 @@ def looks():
         Words=(node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1100, parameter_name='Words', texture=white), '')), MORE))
 
 
+def puff():
+    """Smoke and fire of cabs."""
+    made = fresh('M_Puff')
+    made.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    made.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+    far = node(made, unreal.MaterialExpressionMultiply, -800, 900, const_b=0.01)
+    EDIT.connect_material_expressions(node(made, unreal.MaterialExpressionPixelDepth, -1000, 900), '', far, 'A')
+    look = code(made, city_look.PUFF, dict(
+        N=(node(made, unreal.MaterialExpressionVertexNormalWS, -1000, 0), ''), V=(node(made, unreal.MaterialExpressionCameraVectorWS, -1000, 150), ''),
+        Heat=(custom(made, 0, 0, 300), ''), Thick=(custom(made, 1, 0.5, 400), ''), Seed=(custom(made, 2, 1, 500), ''), T=(node(made, unreal.MaterialExpressionTime, -1000, 600), ''),
+        Power=(node(made, unreal.MaterialExpressionScalarParameter, -1000, 700, parameter_name='GlowPower', default_value=1.7), ''), Far=(far, '')), (('Opacity', 1),))
+    for pin, prop in (('return', unreal.MaterialProperty.MP_EMISSIVE_COLOR), ('Opacity', unreal.MaterialProperty.MP_OPACITY)):
+        if not EDIT.connect_material_property(look, pin, prop):
+            raise RuntimeError(f'M_Puff does not give {pin}')
+    EDIT.recompile_material(made)
+    ASSETS.save_loaded_asset(made)
+    unreal.log('CabImport: M_Puff is ready')
+
+
 def age(material, source, which):
     """Dirt and broken lights for a piece, by how far down it is."""
     mine = node(material, unreal.MaterialExpressionPerInstanceRandom, -1000, 1500)
@@ -230,6 +249,41 @@ def parents(glb):
     return base
 
 
+def person_moves(material, source, which):
+    """The paint of a person stays as it is. The person moves a little."""
+    if which == 'paint':
+        kinds, ways = unreal.MaterialPositionTransformSource, unreal.MaterialVectorCoordTransform
+        local = node(material, unreal.MaterialExpressionTransformPosition, -1000, 1500, transform_source_type=kinds.TRANSFORMPOSSOURCE_WORLD, transform_type=kinds.TRANSFORMPOSSOURCE_INSTANCE)
+        EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionWorldPosition, -1200, 1500), '', local, '')
+        middle = node(material, unreal.MaterialExpressionTransformPosition, -1000, 1600, transform_source_type=kinds.TRANSFORMPOSSOURCE_INSTANCE, transform_type=kinds.TRANSFORMPOSSOURCE_WORLD)
+        EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionConstant3Vector, -1200, 1600, constant=unreal.LinearColor(0, 0, 0, 0)), '', middle, '')
+        less = node(material, unreal.MaterialExpressionMultiply, -800, 1600, const_b=0.01)
+        EDIT.connect_material_expressions(middle, '', less, 'A')
+        into = dict(L=(local, ''), O=(less, ''), T=(node(material, unreal.MaterialExpressionTime, -1000, 1900), ''))
+        for name, way, y in (('AX', unreal.LinearColor(1, 0, 0, 0), 1700), ('AY', unreal.LinearColor(0, 1, 0, 0), 1800)):
+            side = node(material, unreal.MaterialExpressionTransform, -1000, y, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE, transform_type=ways.TRANSFORM_WORLD)
+            EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionConstant3Vector, -1200, y, constant=way), '', side, '')
+            into[name] = (side, '')
+        if not EDIT.connect_material_property(code(material, city_look.PERSON_MOVE, into), '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET):
+            raise RuntimeError('M_Person has a loose end')
+    return source
+
+
+def people():
+    """The material of people, and everybody who is already here gets it."""
+    made = lib.parent('M_Person', age=person_moves)
+    done = 0
+    for name in (n for n in PIECES if n.startswith('person_')):
+        for path in ASSETS.list_assets(f'{ROOT}/Pieces/{name}') if ASSETS.does_directory_exist(f'{ROOT}/Pieces/{name}') else []:
+            one = ASSETS.load_asset(path)
+            if isinstance(one, unreal.MaterialInstanceConstant):
+                EDIT.set_material_instance_parent(one, made)
+                ASSETS.save_loaded_asset(one, False)  # Unreal does not see that it changed
+                done += 1
+    unreal.log(f'CabImport: M_Person is ready, for {done} people')
+    return made
+
+
 def boards():
     with open(os.path.join(LOOK, 'billboards.json')) as f:
         about = json.load(f)
@@ -247,13 +301,16 @@ def boards():
 
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'boards'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'people'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
         looks()
     if not asked or 'boards' in asked:
         boards()
+    if not asked or 'puff' in asked:
+        puff()
+    person = people() if not asked or 'people' in asked or any(n.startswith('person_') for n in asked) else None
     names = [n for n in PIECES if not asked or n in asked]
     there = f'{lib.ROOT}/M_CityPiece'
     if names or 'looks' in asked:
@@ -261,7 +318,7 @@ def main():
     for name in names:
         glb, part = PIECES[name]
         file = lib.only(glb, [part], name, True) if part else glb
-        lib.bring(file, f'{ROOT}/Pieces/{name}', f'SM_{name}', False, base, place='M_CityPlace')
+        lib.bring(file, f'{ROOT}/Pieces/{name}', f'SM_{name}', False, person if name.startswith('person_') else base, place='M_CityPlace')
         if part:
             os.remove(file)
     unreal.log('CabImport: all done')

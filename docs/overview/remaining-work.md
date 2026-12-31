@@ -45,7 +45,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
 - [x] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
 - [ ] **You, in step 2.2:** fly with the [gamepad](../gameplay/gameplay-systems.md#flying-with-a-gamepad) again, now that the right stick points. *Done when it feels as natural as the mouse.*
-- [ ] **Codex:** a button for looking around without turning on a gamepad, and real smoke and sound for the explosion.
+- [ ] **Codex:** a button for looking around without turning on a gamepad.
+- [x] Smoke, sparks, flames and crash sounds for a damaged cab, and real fire, smoke and sound for the explosion. Done on 30 December 2026.
+- [ ] The other sounds of damage: a rattle, a coughing thruster and alarms.
 - [ ] **You, in step 2.4:** set the GPS from the [debug menu](../../game/README.md#debug-menu), follow it, then ignore it. *Done when you were rerouted, the traffic feels alive and not in the way, and lane assist helps instead of annoying.*
 - [ ] **You, in step 2.5:** choose Start a chase in the [debug menu](../../game/README.md#debug-menu), then get away. *Done when you can say why they chased you and how you escaped, and the police feel dangerous but fair.*
 - [ ] **You, before it is built:** agree the suggestions for [Lost Call Cabs](../gameplay/gameplay-systems.md#the-rival-cab-company): how meetings go, its look and its people. It needs the jobs of step 2.6 to work first.
@@ -64,7 +66,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Open garages that you have been inside are on the city map, and the GPS leads back to them. Done on 30 December 2026.
 - [x] [Drop-off places](../gameplay/traffic-police-and-gps.md#drop-off-places) on the buildings, with people and cars that stop there, and a pier at most stops. Done on 30 December 2026.
 - [ ] Eight stops have no pier, because no building is near enough or a way is between. They need a deck of their own.
-- [ ] The people on the drop-off places stand still.
+- [x] People shift their weight, breathe and look around, by their own material `M_Person`. Done on 30 December 2026. They do not walk about yet.
 - [x] [Stations](../gameplay/traffic-police-and-gps.md#stations) where metro trains stop and fares wait, and lifts to them in other buildings. Done on 30 December 2026.
 - [ ] **You:** agree the names of the nine stations.
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
@@ -115,7 +117,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] A first pause screen: it stops the game, and has carry on, remap controls and quit. Done on 29 December 2026.
 - [x] **City map,** asked for on 30 December 2026: garages, jobs, stops for the GPS, and the hiding places and shortcuts found.
 - [ ] **Codex:** the rest of the pause screen: jobs, restart, how to fly, settings and leave, as each of them exists. Show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
-- [ ] **Codex, with the pause screen:** pause when a controller is unplugged or the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say. For now, unplugging only lets go of the buttons.
+- [x] The game pauses when the controller of a player who flies with it is unplugged. Done on 30 December 2026.
+- [ ] **Codex, with Steam:** pause when the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say.
 - [ ] **You, in step 2.1:** build and start the [Windows version](../../game/README.md#windows). *Done when it opens and Esc brings up Remap controls.*
 - [ ] **Codex, before split screen is joined to the game:** keep each player's buttons with the player, not with their place in the list. If player 1 leaves now, player 2 gets player 1's buttons.
 - [ ] **Codex:** button pictures for the prompts. They are words until then.

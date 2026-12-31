@@ -2016,5 +2016,14 @@
   "far_m": 260,
   "glint_far_m": 140,
   "glint_every_s": 2.6
+ },
+ "fumes": {
+  "sparks_below": 50,
+  "sparks_every_s": 1.2,
+  "smoke_below": 25,
+  "smoke_per_s": 22,
+  "smoke_thick": 0.8,
+  "flames_below": 10,
+  "flames_per_s": 40
  }
 }

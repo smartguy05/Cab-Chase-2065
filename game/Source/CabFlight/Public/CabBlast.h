@@ -4,11 +4,10 @@
 #include "CabBlast.generated.h"
 
 class UInstancedStaticMeshComponent;
-class UMaterialInstanceDynamic;
 class UPointLightComponent;
 
-// A cab going up: a flash, balls of fire and flying pieces. Shown only, so it pushes nothing.
-// It stands in until there are real effects, with smoke, and is made of Unreal's own shapes.
+// A cab going up: a flash and flying pieces, made of Unreal's own shapes. Shown only, so it pushes nothing.
+// The fire and the smoke are in CabFumes.
 UCLASS()
 class CABFLIGHT_API UCabBlast : public USceneComponent
 {
@@ -24,7 +23,7 @@ public:
 	virtual void TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self) override;
 
 private:
-	enum EPart { Fire, Pieces, Dark, Parts };
+	enum EPart { Pieces, Dark, Parts };
 	struct FBit
 	{
 		FVector Velocity = FVector::ZeroVector;
@@ -35,8 +34,6 @@ private:
 	TArray<FBit> Bits[Parts];
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Shapes;
-	UPROPERTY()
-	TObjectPtr<UMaterialInstanceDynamic> Flame;
 	UPROPERTY()
 	TObjectPtr<UPointLightComponent> Lamp;
 	FVector Middle = FVector::ZeroVector;

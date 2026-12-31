@@ -47,6 +47,16 @@ namespace
 		Made->Attenuation.FalloffDistance = 15000;
 		return Made;
 	}
+
+	void Play(UObject* World, const FVector& Where, const TArray<int16>& Samples)
+	{
+		USoundWaveProcedural* Sound = Wave(World);
+		Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
+		if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World)))
+		{
+			Playing->StopDelayed(double(Samples.Num()) / Rate + 0.2);
+		}
+	}
 }
 
 void CabHorn::Blast(UObject* World, const FVector& Where, double LengthM)
@@ -80,12 +90,45 @@ void CabHorn::Chime(UObject* World, const FVector& Where, bool bFound)
 		}
 		Samples[i] = int16(FMath::Clamp(Sum * (bFound ? 7000 : 3000) * FMath::Min(1.0, double(Samples.Num() - i) / (Rate * 0.05)), -30000.0, 30000.0));
 	}
-	USoundWaveProcedural* Sound = Wave(World);
-	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
-	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World)))
+	Play(World, Where, Samples);
+}
+
+void CabHorn::Thud(UObject* World, const FVector& Where, double Hard)
+{
+	if (!World || !World->GetWorld()) { return; }
+	Hard = FMath::Clamp(Hard, 0.05, 1.0);
+	TArray<int16> Samples;
+	Samples.SetNumZeroed(FMath::RoundToInt((0.25 + 0.55 * Hard) * Rate));
+	double Low = 0, Phase = 0;
+	const double Ring = FMath::FRandRange(310.0, 420.0), Loud = 5000 + 15000 * Hard;
+	for (int32 i = 0; i < Samples.Num(); ++i)
 	{
-		Playing->StopDelayed(double(Samples.Num()) / Rate + 0.2);
+		const double T = double(i) / Rate;
+		// Crumpling, a blow that sinks, and sheet metal that rings
+		Low += (FMath::FRandRange(-1.0, 1.0) - Low) * (0.12 + 0.5 * FMath::Exp(-T * 14));
+		Phase += 2 * UE_DOUBLE_PI * (55 + 90 * FMath::Exp(-T * 18)) / Rate;
+		const double Sum = 1.3 * Low * FMath::Exp(-T * (13 - 7 * Hard)) + 0.9 * FMath::Sin(Phase) * FMath::Exp(-T * 11) + 0.16 * FMath::Exp(-T * 9) * (FMath::Sin(2 * UE_DOUBLE_PI * Ring * T) + FMath::Sin(2 * UE_DOUBLE_PI * Ring * 2.43 * T));
+		Samples[i] = int16(FMath::Tanh(Sum) * Loud * FMath::Min(1.0, double(Samples.Num() - i) / (Rate * 0.04)));
 	}
+	Play(World, Where, Samples);
+}
+
+void CabHorn::Boom(UObject* World, const FVector& Where)
+{
+	if (!World || !World->GetWorld()) { return; }
+	TArray<int16> Samples;
+	Samples.SetNumZeroed(FMath::RoundToInt(2.4 * Rate));
+	double Low = 0, Lower = 0, Phase = 0;
+	for (int32 i = 0; i < Samples.Num(); ++i)
+	{
+		const double T = double(i) / Rate, Noise = FMath::FRandRange(-1.0, 1.0);
+		Low += (Noise - Low) * (0.03 + 0.55 * FMath::Exp(-T * 9));
+		Lower += (Low - Lower) * 0.06;
+		Phase += 2 * UE_DOUBLE_PI * (30 + 75 * FMath::Exp(-T * 6)) / Rate;
+		const double Sum = 2.2 * Low * FMath::Exp(-T * 3.2) + 5 * Lower * FMath::Exp(-T * 1.5) + 1.2 * FMath::Sin(Phase) * FMath::Exp(-T * 3);
+		Samples[i] = int16(FMath::Tanh(Sum) * 24000 * FMath::Min(1.0, double(Samples.Num() - i) / (Rate * 0.3)));
+	}
+	Play(World, Where, Samples);
 }
 
 void FCabHeldHorn::Fit(USceneComponent* On)

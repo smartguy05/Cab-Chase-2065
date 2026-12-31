@@ -239,7 +239,9 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 		if (!Mesh) { UE_LOG(LogCabLedgeActor, Error, TEXT("The model %s is missing"), *One.Key); continue; }
 		const bool bPerson = One.Key.StartsWith(TEXT("person_"));
 		People += bPerson ? One.Value.Num() : 0;
-		Show(One.Key, Mesh, One.Value, bPerson ? PeopleFarM : FarM, false);
+		UInstancedStaticMeshComponent* All = Show(One.Key, Mesh, One.Value, bPerson ? PeopleFarM : FarM, false);
+		// Nobody sees from far away that somebody shifts their weight
+		if (bPerson) { All->SetWorldPositionOffsetDisableDistance(FMath::RoundToInt32(PeopleFarM * 0.4 * CabUnits::CmPerM)); }
 	}
 	UE_LOG(LogCabLedgeActor, Display, TEXT("%d drop-off places and %d stations with %d people, and %d lifts to the trains"), CabLedges::All().Num(), CabLedges::Platforms().Num() / 2, People, Lobbies);
 }

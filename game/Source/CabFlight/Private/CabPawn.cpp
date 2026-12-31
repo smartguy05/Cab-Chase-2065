@@ -3,6 +3,7 @@
 #include "Brushes/SlateColorBrush.h"
 
 #include "CabBlast.h"
+#include "CabFumes.h"
 #include "CabContent.h"
 #include "CabDamageOutline.h"
 #include "CabInputGame.h"
@@ -173,6 +174,8 @@ ACabPawn::ACabPawn()
 	Camera->SetUsingAbsoluteRotation(true);
 	Blast = CreateDefaultSubobject<UCabBlast>(TEXT("Blast"));
 	Blast->SetupAttachment(Box);
+	Fumes = CreateDefaultSubobject<UCabFumes>(TEXT("Fumes"));
+	Fumes->SetupAttachment(Box);
 	Lamps = CreateDefaultSubobject<USpotLightComponent>(TEXT("Lamps"));
 	Lamps->SetupAttachment(Look);
 	Lamps->SetMobility(EComponentMobility::Movable);
@@ -416,9 +419,20 @@ void ACabPawn::NearMiss()
 	if (Model) { Model->AddBoost(NearMissGivesS); }
 }
 
+// Where the damage shows the most: a little inside the side that took the most of it.
+FVector ACabPawn::WorstPlace() const
+{
+	int32 Worst = 0;
+	for (int32 i = 1; i < CabDamage::Areas; ++i) { if (Hurt->At((ECabArea)i) > Hurt->At((ECabArea)Worst)) { Worst = i; } }
+	const FVector Sides[] = { { 0.36, 0, 0.2 }, { -0.36, 0, 0.2 }, { 0, -0.4, 0.1 }, { 0, 0.4, 0.1 }, { 0, 0, 0.45 }, { 0, 0, -0.4 } };
+	return CabUnits::FromUnreal(Look->GetComponentTransform().TransformPosition(Sides[Worst] * Model->Numbers().SizeM * CabUnits::CmPerM));
+}
+
 void ACabPawn::ShowDamage(float DeltaSeconds)
 {
 	SinceHurtS += DeltaSeconds;
+	SinceKnockS += DeltaSeconds;
+	if (!Hurt->IsWrecked()) { Fumes->Hurting(Hurt->Health(), WorstPlace(), Model->State.Velocity(), DeltaSeconds); }
 	if (!bHasModel) { return; }
 	if (!DressedAs.Equals(CabNow)) {} // Another cab on show is whole
 	else if (ShownHealth != Hurt->Health())
@@ -472,6 +486,8 @@ void ACabPawn::Explode()
 	bExploded = true;
 	UE_LOG(LogCabFlight, Log, TEXT("The cab exploded"));
 	if (Blast) { Blast->Start(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity()); }
+	Fumes->Burst(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity());
+	CabHorn::Boom(this, GetActorLocation());
 	Look->SetVisibility(false, true);
 	Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Model->State.Speed = Model->State.Rise = 0;
@@ -726,6 +742,14 @@ bool ACabPawn::Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* P
 		const double Lost = Hurt->Crash(Result.IntoKmh, Area, Theirs > 0);
 		if (Lost > 0) { SinceHurtS = 0; }
 		UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into a %s, on the %s. Health %.0f"), CrashCount, Result.IntoKmh, *Kind.ToString(), CabDamage::Name(Area), Hurt->Health());
+		const double Hard = FMath::Clamp(Result.IntoKmh / 200, 0.0, 1.0);
+		if (SinceKnockS > 0.15)
+		{
+			SinceKnockS = 0;
+			const FVector Half = Model->Numbers().SizeM / 2;
+			Fumes->Knock(CabUnits::FromUnreal(GetActorLocation()) - ToData(Normal) * FMath::Min(Half.X, Half.Y), ToData(Normal), Model->State.Velocity(), Hard);
+			CabHorn::Thud(this, GetActorLocation(), Hard);
+		}
 		OnCrash.Broadcast(this, { Kind, Whose, true, Result.IntoKmh, Lost, Area });
 		return false;
 	}

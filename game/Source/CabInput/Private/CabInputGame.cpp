@@ -114,6 +114,8 @@ void ACabPlayerController::ReceivedPlayer()
 void ACabPlayerController::DeviceChanged(EInputDeviceConnectionState State, FPlatformUserId User, FInputDeviceId)
 {
 	if (State != EInputDeviceConnectionState::Disconnected || !Input || !GetLocalPlayer() || GetLocalPlayer()->GetPlatformUserId() != User) { return; }
+	// Whoever flies with keys and mouse does not miss it
+	const bool bMissed = !IsInScreen() && Input->LastDevice() == ECabDevice::Gamepad;
 	Input->ReleaseAll();
 	FlushPressedKeys();
 	Before.Reset();
@@ -133,6 +135,7 @@ void ACabPlayerController::DeviceChanged(EInputDeviceConnectionState State, FPla
 		ShopChosen();
 	}
 	if (OwnDrawn) { OwnLetGo.ExecuteIfBound(); }
+	if (bMissed) { OpenPauseScreen(); }
 	if (!Rules) { return; }
 	Rules->ReleaseAll();
 	if (Rules->WantsToClose()) { CloseRemapScreen(); } // It only waited for the last key to be let go

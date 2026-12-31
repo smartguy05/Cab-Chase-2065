@@ -9,6 +9,7 @@
 
 class UBoxComponent;
 class UCabBlast;
+class UCabFumes;
 class UCameraComponent;
 class USpotLightComponent;
 class UStaticMeshComponent;
@@ -176,6 +177,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<UCabBlast> Blast;
 	UPROPERTY()
+	TObjectPtr<UCabFumes> Fumes;
+	FVector WorstPlace() const;
+	UPROPERTY()
 	TObjectPtr<USpotLightComponent> Lamps;
 
 	// Everything on the cab that glows, to brighten or go dark
@@ -202,6 +206,7 @@ private:
 	FCabHeldHorn Horn;
 	double ShownHealth = -1;
 	double SinceHurtS = 1e6;
+	double SinceKnockS = 1; // One crash is many small ones
 	double WreckedForS = 0;
 	bool bExploded = false;
 	struct FTrail { FVector Place; double Heading = 0; double At = 0; };

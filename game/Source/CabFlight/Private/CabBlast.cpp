@@ -11,11 +11,10 @@ namespace
 	// Shown only. First draft, not tested
 	constexpr double AllGoneS = 2.9;
 	constexpr double FlashS = 0.45;
-	constexpr float FlashCandelas = 2000;
-	constexpr double FlameGlow = 3.5;
+	constexpr float FlashCandelas = 500; // More, and a wall nearby turns the whole screen white
 	constexpr double FallMs2 = 14;
 	constexpr double KeepsOfSpeed = 0.25;
-	constexpr double DragPerS[] = { 3.5, 0.7, 0.7 };
+	constexpr double DragPerS[] = { 0.7, 0.7 };
 }
 
 UCabBlast::UCabBlast()
@@ -30,13 +29,13 @@ UCabBlast::UCabBlast()
 void UCabBlast::Make()
 {
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
-	const FLinearColor Colours[] = { FLinearColor::Black, FLinearColor(0.55f, 0.38f, 0.04f), FLinearColor(0.02f, 0.02f, 0.02f) };
+	const FLinearColor Colours[] = { FLinearColor(0.55f, 0.38f, 0.04f), FLinearColor(0.02f, 0.02f, 0.02f) };
 	for (int32 i = 0; i < Parts; ++i)
 	{
 		UInstancedStaticMeshComponent* One = NewObject<UInstancedStaticMeshComponent>(this);
-		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, i == Fire ? TEXT("/Engine/BasicShapes/Sphere.Sphere") : TEXT("/Engine/BasicShapes/Cube.Cube")));
+		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
 		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		One->SetCastShadow(i >= Pieces);
+		One->SetCastShadow(true);
 		One->SetUsingAbsoluteLocation(true);
 		One->SetUsingAbsoluteRotation(true);
 		One->SetUsingAbsoluteScale(true);
@@ -44,11 +43,6 @@ void UCabBlast::Make()
 		{
 			UMaterialInstanceDynamic* Its = UMaterialInstanceDynamic::Create(Paint, this);
 			Its->SetVectorParameterValue(TEXT("Colour"), Colours[i]);
-			if (i == Fire)
-			{
-				Its->SetVectorParameterValue(TEXT("Glow"), FLinearColor(1.f, 0.22f, 0.02f));
-				Flame = Its;
-			}
 			One->SetMaterial(0, Its);
 		}
 		One->SetupAttachment(this);
@@ -76,7 +70,6 @@ void UCabBlast::Start(const FVector& PlaceM, const FVector& VelocityMs)
 		for (int32 i = 0; i < Count; ++i) { Bits[Part].Add(One()); }
 	};
 	auto Between = [](double From, double To) { return FMath::FRandRange(From, To); };
-	Fill(Fire, 46, [&] { return FBit{ On + FMath::VRand() * Between(3, 24), FVector(Between(0.8, 3)), FRotator::ZeroRotator, 0.1, Between(0.6, 1.6) }; });
 	auto Piece = [&]
 	{
 		return FBit{ On + FMath::VRand() * Between(10, 28) + FVector(0, 0, 5), FVector(Between(0.3, 1.3), Between(0.2, 0.8), Between(0.05, 0.25)), FRotator(Between(-500, 500), Between(-500, 500), Between(-500, 500)), 0.02, Between(2, AllGoneS) };
@@ -106,7 +99,7 @@ void UCabBlast::Draw()
 			// The air slows it down, and pieces fall
 			const double Went = (1 - FMath::Exp(-DragPerS[i] * ForS)) / DragPerS[i];
 			FVector Place = Middle + One.Velocity * Went;
-			if (i >= Pieces) { Place.Z -= FallMs2 * ForS * ForS / 2; }
+			Place.Z -= FallMs2 * ForS * ForS / 2;
 			const double Grown = FMath::Clamp(ForS / One.GrowS, 0.05, 1.0), Left = FMath::Clamp((One.GoneS - ForS) / (One.GoneS * 0.6), 0.0, 1.0);
 			Now.Add(FTransform((One.Spin * ForS).Quaternion(), CabUnits::ToUnreal(Place), One.SizeM * FMath::Max(0.001, Grown * Left)));
 		}
@@ -117,7 +110,6 @@ void UCabBlast::Draw()
 		}
 		else { Shapes[i]->BatchUpdateInstancesTransforms(0, Now, true, true, true); }
 	}
-	if (Flame) { Flame->SetScalarParameterValue(TEXT("GlowPower"), FlameGlow * FMath::Exp(-ForS * 1.3)); }
 	Lamp->SetIntensity(FlashCandelas * FMath::Square(FMath::Clamp(1 - ForS / FlashS, 0.0, 1.0)));
 }
 

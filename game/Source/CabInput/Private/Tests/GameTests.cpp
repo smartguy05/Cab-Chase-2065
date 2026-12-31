@@ -123,6 +123,11 @@ bool FCabInputGameTest::RunTest(const FString&)
 		Frame();
 		TestTrue(TEXT("Boosting and steering"), Boosts(1) && Players[1]->Cab()->Get("steer").Push.X > 0.5);
 		Unplug();
+		TestTrue(TEXT("The game waits for whoever lost their controller"), Players[1]->PauseMenu() && !Players[0]->PauseMenu() && World->IsPaused());
+		Unplug();
+		TestTrue(TEXT("Once is enough"), Players[1]->PauseMenu() && World->IsPaused());
+		Players[1]->ClosePauseScreen();
+		TestFalse(TEXT("and goes on after"), World->IsPaused());
 		Frame();
 		TestTrue(TEXT("Nothing stays held without a controller"), !Boosts(1) && Players[1]->Cab()->Get("steer").Push.IsZero());
 		TestTrue(TEXT("The other player's is still there"), Players[0]->Cab()->Get("tilt").Value.X < 0);
