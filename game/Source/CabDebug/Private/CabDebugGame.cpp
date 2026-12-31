@@ -1,6 +1,7 @@
 #include "CabDebugGame.h"
 
 #include "CabContent.h"
+#include "ContentStreaming.h"
 #include "CabLedges.h"
 #include "CabTrafficModel.h"
 #include "CabTrafficActors.h"
@@ -459,6 +460,14 @@ void UCabDebugHost::AddFlightCommands()
 		}
 		return { EOut::Done, { FString::Printf(TEXT("%s %.0f%%"), *Word(TEXT("debug.health")), Pawn->Damage()->Health()) } };
 	});
+	Add("next_speedometer", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		if (!Pawn) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		const FString Style = Pawn->NextSpeedStyle().ToString();
+		UE_LOG(LogCabDebug, Display, TEXT("Player %d looks at the speedometer %s"), Player, *Style);
+		return { EOut::Done, { Style } };
+	});
 	Add("repair_cab", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
 	{
 		ACabPawn* Pawn = CabOf(Player);
@@ -513,6 +522,18 @@ bool UCabDebugHost::OnKey(FInputKeyEventArgs& Args)
 	{
 		const FCabDebugResult Said = Registry->Run(TEXT("start_chase"), Player, {});
 		UE_LOG(LogCabDebug, Display, TEXT("Chase button, player %d: %s"), Player, *FString::Join(Said.Lines, TEXT(" ")));
+	}
+	if (Args.Event == IE_Pressed && Args.Key == CabDebug::PictureKey())
+	{
+		const FString File = FPaths::ProjectSavedDir() / TEXT("Seen") / FDateTime::Now().ToString() + TEXT(".png");
+		FScreenshotRequest::RequestScreenshot(File, true, false);
+		UE_LOG(LogCabDebug, Display, TEXT("Picture for the developer: %s"), *FPaths::ConvertRelativePathToFull(File));
+		return true;
+	}
+	if (Args.Event == IE_Pressed && CabDebug::IsStyleKey(Args.Key) && !Menu->IsOpen())
+	{
+		Registry->Run(TEXT("next_speedometer"), Player, {});
+		return true;
 	}
 	const bool bTaken = Menu->HandleKey(Player, Args.Key, Args.Event);
 	// A command may have made somebody leave
@@ -626,9 +647,9 @@ void UCabDebugHost::RunScript(double Seconds)
 		}
 		else if ((Words[0] == TEXT("press") || Words[0] == TEXT("down") || Words[0] == TEXT("up")) && Words.Num() == 2)
 		{
-			// A button of the player's own gamepad: down and up again, or only one of them
+			// A button of the player's own gamepad, or a key: down and up again, or only one of them
 			const FKey Key(*Words[1]);
-			if (!View || !Key.IsValid() || !Key.IsGamepadKey()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: a gamepad has no button called %s"), *Words[1]); }
+			if (!View || !Key.IsValid()) { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: there is no button or key called %s"), *Words[1]); }
 			else if (const ACabPlayerController* Theirs = Cast<ACabPlayerController>(Pawn->GetController()); Theirs && Theirs->IsInScreen())
 			{
 				// An open screen hears of keys in another way
@@ -675,6 +696,32 @@ void UCabDebugHost::RunScript(double Seconds)
 	}
 }
 
+// Unreal writes warnings of its own on the screen, many of them nowhere else. The developer saw a red one on 31 December 2026
+void UCabDebugHost::WatchScreen(double Now)
+{
+	if (Now - PoolLookedAt < 0.5) { return; }
+	PoolLookedAt = Now;
+	auto Say = [this](const FString& Text)
+	{
+		// Without its numbers, or one that counts would be written again and again
+		FString Kind;
+		for (const TCHAR One : Text) { if (!FChar::IsDigit(One)) { Kind.AppendChar(One); } }
+		bool bKnown = false;
+		ScreenSaid.Add(Kind, &bKnown);
+		if (!bKnown) { UE_LOG(LogCabDebug, Warning, TEXT("On the screen: %s"), *Text); }
+	};
+	if (FCoreDelegates::OnGetOnScreenMessages.IsBound())
+	{
+		FCoreDelegates::FSeverityMessageMap Others;
+		FCoreDelegates::OnGetOnScreenMessages.Broadcast(Others);
+		for (const auto& One : Others) { Say(One.Value.ToString()); }
+	}
+	const IRenderAssetStreamingManager& Textures = IStreamingManager::Get().GetTextureStreamingManager();
+	const int64 Mb = 1024 * 1024, Over = Textures.GetMemoryOverBudget() / Mb, Need = Textures.GetRequiredPoolSize() / Mb;
+	if (Over > 0) { Say(FString::Printf(TEXT("the textures need %lld MB more than they may have"), Over)); }
+	if (Need > MostPoolMb + 50) { MostPoolMb = Need; UE_LOG(LogCabDebug, Display, TEXT("The textures want %lld MB of %lld"), Need, Textures.GetPoolSize() / Mb); }
+}
+
 bool UCabDebugHost::EveryFrame(float)
 {
 	const double Now = FPlatformTime::Seconds();
@@ -686,6 +733,7 @@ bool UCabDebugHost::EveryFrame(float)
 		RunScript(Now - LastFrame);
 	}
 	LastFrame = Now;
+	WatchScreen(Now);
 	for (TPair<int32, FMine>& One : Menus)
 	{
 		// A screen takes that player's keys before they get here, and their releases with them

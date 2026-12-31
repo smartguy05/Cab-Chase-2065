@@ -40,6 +40,10 @@ private:
 	TSharedPtr<FCabDebugRegistry> Registry;
 	FCabDebugFrameTimes Times;
 	double LastFrame = 0;
+	double PoolLookedAt = 0;
+	int64 MostPoolMb = -100;
+	TSet<FString> ScreenSaid;
+	void WatchScreen(double Now);
 	TArray<FString> Lines; // Of -CabScript, not done yet
 	double WaitS = 0;
 	TArray<double> FilmMs; // Every frame since the script last asked

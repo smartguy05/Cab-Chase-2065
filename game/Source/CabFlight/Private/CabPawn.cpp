@@ -1478,6 +1478,13 @@ void ACabPawn::ShowReadout()
 	ReadoutFor = Local;
 }
 
+FName ACabPawn::SpeedStyle() const
+{
+	TArray<FString> Styles;
+	FCabContent::Current()->TuningText(TEXT("speedometer.styles")).Get(FString()).TrimQuotes().ParseIntoArrayWS(Styles);
+	return Styles.IsEmpty() ? NAME_None : FName(*Styles[SpeedStyleAt % Styles.Num()]);
+}
+
 void ACabPawn::HideReadout()
 {
 	ULocalPlayer* Local = ReadoutFor.Get();

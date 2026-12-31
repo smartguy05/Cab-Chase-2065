@@ -117,6 +117,8 @@ bool FCabDebugDevicesTest::RunTest(const FString&)
 	const TArray<FKey> Open = CabDebug::KeyboardKeys().Open;
 	TestFalse("And so has the chase", Used.Contains(TEXT("F2")));
 	TestTrue("F2 starts it", CabDebug::IsChaseKey(EKeys::F2));
+	TestFalse("F4 is free for a picture", Used.Contains(CabDebug::PictureKey().GetDisplayName(false).ToString()));
+	TestTrue("F3 is free for the speedometer", !Used.Contains(TEXT("F3")) && CabDebug::IsStyleKey(EKeys::F3));
 	TestTrue("The menu has a key of its own", Open.ContainsByPredicate([&Used](const FKey& Key)
 	{
 		return !Used.Contains(Key.GetDisplayName(false).ToString()) && Key != EKeys::Escape && Key != EKeys::LeftControl;

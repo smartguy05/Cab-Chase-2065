@@ -200,6 +200,7 @@
   "sweep_deg": 220,
   "step_kmh": 50,
   "follow_s": 0.12,
+  "styles": "dial arc meter strip",
   "above_edge": 12
  },
  "damage": {

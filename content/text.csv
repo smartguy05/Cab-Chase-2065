@@ -1003,6 +1003,7 @@ debug.show_flight,Debug menu,label,How the cab is flying,,1
 debug.reset_crashes,Debug menu,label,Count crashes from now,For the flight tests,1
 debug.go_to_start,Debug menu,label,Back to the start,Of the grey district,1
 debug.hurt_cab,Debug menu,label,Damage the cab,,1
+debug.next_speedometer,Debug menu,label,Next speedometer,Only in builds for testing,1
 debug.gps_to,Debug menu,label,Set the GPS,,1
 debug.value.place,Debug menu,label,Place,,1
 debug.repair_cab,Debug menu,label,Repair the cab,,1
@@ -1037,4 +1038,4 @@ debug.reload_failed,Debug menu,text,"The game's own data is broken, so the old d
 debug.frame_average,Debug menu,label,Average,,1
 debug.frame_worst,Debug menu,label,Worst,,1
 debug.no_frames,Debug menu,label,No frames yet,,1
-debug.chase_hint,Debug menu,label,F2: start a chase,Only in builds for testing,1
+debug.chase_hint,Debug menu,label,F2: chase  F3: speedometer  F4: picture,Only in builds for testing,1

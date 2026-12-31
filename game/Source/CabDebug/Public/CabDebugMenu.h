@@ -16,6 +16,10 @@ namespace CabDebug
 	CABDEBUG_API FCabDebugKeys KeyboardKeys();
 	// Starts a chase at once, without the menu. The gamepad's View button is free until there is a city map to open
 	CABDEBUG_API bool IsChaseKey(const FKey& Key);
+	// Shows the next style of the speedometer, until the developer has chosen one
+	CABDEBUG_API bool IsStyleKey(const FKey& Key);
+	// Keeps a picture of the screen, to show something strange
+	CABDEBUG_API FKey PictureKey();
 }
 
 enum class ECabDebugRow : uint8
