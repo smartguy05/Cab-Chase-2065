@@ -268,6 +268,7 @@ flight.found.dogs,In flight,label,"Dog: {name}, {done} of {total}",A nodding dog
 flight.found.cats,In flight,label,"Cat: {name}, {done} of {total}",,1
 flight.found.signs,In flight,label,"Old sign: {name}, {done} of {total}",,1
 flight.found.boosters,In flight,label,"Booster: {name}, {done} of {total}",,1
+flight.found.gaps,In flight,label,"Gap: {name}, {done} of {total}",Flown through a Daredevil Gap,1
 flight.shortcut,In flight,label,New shortcut: {name},,1
 flight.rank_up,In flight,label,Driver rank {rank},,1
 flight.achievement,In flight,label,Achievement: {name},,1
@@ -686,6 +687,7 @@ progress.dogs,Progress and case file,label,Missing Nodding Dogs,,1
 progress.cats,Progress and case file,label,Missing Cats,,1
 progress.signs,Progress and case file,label,Old Street Signs,,1
 progress.boosters,Progress and case file,label,Pirate Boosters,,1
+progress.gaps,Progress and case file,label,Daredevil Gaps,,1
 progress.murals,Progress and case file,label,Murals by Brolly,The painter of nine murals in the Sump,1
 progress.of_hundred,Progress and case file,label,out of 100,Beside progress.factions,1
 progress.earned,Progress and case file,label,Done,Beside an achievement that was earned,1

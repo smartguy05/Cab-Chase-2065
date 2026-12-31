@@ -2231,6 +2231,29 @@
   "sparks_seen_m": 130,
   "spark_size": 2.5
  },
+ "gaps": {
+  "from_kmh": 40,
+  "those": {
+   "hidden_middles_11": {
+    "kind": "slot",
+    "model": "big_scale",
+    "opening_m": [
+     -14,
+     0,
+     9,
+     8,
+     8
+    ]
+   },
+   "hidden_middles_22": {
+    "kind": "trams"
+   },
+   "hidden_sump_18": {
+    "kind": "wheel",
+    "clear_m": 1.1
+   }
+  }
+ },
  "finds": {
   "sets": {
    "dogs": {

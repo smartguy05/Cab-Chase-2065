@@ -9,6 +9,7 @@
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
 #include "CabTrams.h"
+#include "CabGaps.h"
 #include "CabUnits.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -746,6 +747,32 @@ bool FCabDropOffTest::RunTest(const FString&)
 	TestTrue(FString::Printf(TEXT("Many stop there in 40 s: %d"), Stopped.Num()), Stopped.Num() > 20);
 	TestEqual("beside the deck and not in it", OnDeck, 0);
 	TestEqual("and never two at one", Close, 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabGapsTest, "CabChase.CabTraffic.Gaps.OnlyWhoFliesThrough", Flags)
+bool FCabGapsTest::RunTest(const FString&)
+{
+	TestTrue("Through the middle", CabGaps::ThroughSlot(FVector(-1, 0, 0), FVector(1, 0.5, 0), 8, 7));
+	TestTrue("and back", CabGaps::ThroughSlot(FVector(1, 0, 0), FVector(-1, 0, 0), 8, 7));
+	TestFalse("Past the side", CabGaps::ThroughSlot(FVector(-1, 5, 0), FVector(1, 5, 0), 8, 7));
+	TestFalse("Over it", CabGaps::ThroughSlot(FVector(-1, 0, 4), FVector(1, 0, 4), 8, 7));
+	TestFalse("Up to it only", CabGaps::ThroughSlot(FVector(-3, 0, 0), FVector(-1, 0, 0), 8, 7));
+	auto Wheel = [](double Deg, double Far) { const double A = FMath::DegreesToRadians(Deg); const FVector At(0, Far * FMath::Cos(A), Far * FMath::Sin(A)); return CabGaps::BetweenSpokes(At - FVector(1, 0, 0), At + FVector(1, 0, 0), 10, 1, 22, 1.1); };
+	TestTrue("Between two spokes", Wheel(18, 14) && Wheel(-162, 14));
+	TestFalse("Into a spoke", Wheel(36, 14) || Wheel(38, 14));
+	TestFalse("Round the wheel", Wheel(18, 24));
+	TestFalse("Near the hub there is no room", Wheel(18, 3));
+	TestTrue("Between two that go opposite ways", CabGaps::BetweenTwo(FVector(2, -3.5, 0), FVector(-2, -3.5, 0), 18, 3, 7.1));
+	TestFalse("Beside both", CabGaps::BetweenTwo(FVector(2, -3.5, 0), FVector(-2, 10, 0), 18, 3, 7.1));
+	TestFalse("After they have passed", CabGaps::BetweenTwo(FVector(-12, -3.5, 0), FVector(-12, -3.5, 0), 18, 3, 7.1));
+	// Every one in the data is a gap of the map
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_sump_18") })
+	{
+		const FCabItem* Item = Content->Find(TEXT("map/places/places"), Id);
+		TestTrue(FString(Id) + TEXT(" is a gap"), Item && Item->Text(TEXT("set")) == TEXT("gaps") && TArray<FString>{ TEXT("slot"), TEXT("wheel"), TEXT("trams") }.Contains(CabGaps::Word(*Content, Id, TEXT("kind"))));
+	}
 	return true;
 }
 

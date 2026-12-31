@@ -13,4 +13,9 @@ class ACabLandmarks : public AActor
 public:
 	ACabLandmarks();
 	void Build();
+	// Through the opening of this landmark, whose model it is measured in
+	bool Through(const FString& Model, const FVector& FromM, const FVector& ToM, const TArray<double>& Slot) const;
+
+private:
+	TMap<FString, FTransform> Stands;
 };

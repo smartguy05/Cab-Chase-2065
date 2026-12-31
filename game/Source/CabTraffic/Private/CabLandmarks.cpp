@@ -1,6 +1,7 @@
 #include "CabLandmarks.h"
 
 #include "CabContent.h"
+#include "CabGaps.h"
 #include "CabUnits.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -17,6 +18,19 @@
 DEFINE_LOG_CATEGORY_STATIC(LogCabLandmarks, Log, All);
 
 ACabLandmarks::ACabLandmarks() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root")); }
+
+// Slot is the middle, as the model is made, then how wide along its X, and how high
+bool ACabLandmarks::Through(const FString& Model, const FVector& FromM, const FVector& ToM, const TArray<double>& Slot) const
+{
+	const FTransform* Its = Stands.Find(Model);
+	if (!Its || Slot.Num() != 5) { return false; }
+	auto Seen = [&](const FVector& M)
+	{
+		const FVector At = Its->InverseTransformPosition(CabUnits::ToUnreal(M)) / CabUnits::CmPerM;
+		return FVector(-At.Y - Slot[1], At.X - Slot[0], At.Z - Slot[2]);
+	};
+	return CabGaps::ThroughSlot(Seen(FromM), Seen(ToM), Slot[3], Slot[4]);
+}
 
 void ACabLandmarks::Build()
 {
@@ -70,6 +84,7 @@ void ACabLandmarks::Build()
 		Model->SetupAttachment(RootComponent);
 		Model->SetWorldTransform(FTransform(FRotator(0, -Number(Row, 4), 0), At(Row, 1), FVector(Number(Row, 5))));
 		Model->RegisterComponent();
+		Stands.Add(Name, Model->GetComponentTransform());
 		++Models;
 		if (!bSolid) { continue; }
 		// Cabs fly between its parts. Whoever looks for a way, such as the GPS, sees a plain box, which is much quicker

@@ -52,6 +52,8 @@ public:
 	ACabTrams();
 	bool Start(FString& OutProblem);
 	void Fly(double ClockS);
+	// Between two that pass each other
+	bool IsBetween(const FVector& PlaceM) const;
 	int32 Count() const { return Tracks.Lines.Num() * 2 * Together; }
 
 	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
@@ -73,6 +75,7 @@ private:
 	struct { double BellBeforeM = 0, WarnS = 0, WarnAgainS = 0, SparksPerS = 0, SparksSeenM = 0, FasterMs2 = 0; } Loud;
 	double LastS = -1, SparksOwed = 0;
 	TArray<double> WarnedS;
+	double BesideM = 0;
 	FCabBrakeVoice Squeal;
 	FCabLoop Brake;
 	UPROPERTY()

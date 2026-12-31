@@ -5,6 +5,7 @@
 #include "CabInputGame.h"
 #include "CabJobs.h"
 #include "CabFinds.h"
+#include "CabHorn.h"
 #include "CabHidden.h"
 #include "CabListScreen.h"
 #include "CabPawn.h"
@@ -124,6 +125,14 @@ void UCabJobs::WatchDeeds(double Seconds)
 	const FCabHeat* Heat = Police ? Police->Heat() : nullptr;
 	FCabDeedStep Step;
 	Step.Kmh = State.Velocity().Size() * 3.6;
+	for (const FString& Gap : UCabCity::Of(this)->GapsPassed(WasAt, State.Place, Step.Kmh))
+	{
+		const FCabItem* Item = Owns().HiddenFound.Contains(Gap) ? nullptr : FCabContent::Current()->Find(TEXT("map/places/places"), Gap);
+		if (!Item) { continue; }
+		FoundHidden(*Item);
+		CabHorn::Chime(Cab(), Cab()->GetActorLocation(), true);
+	}
+	WasAt = State.Place;
 	Step.NearMisses = Cab()->NearMisses() - MissesCounted;
 	MissesCounted = Cab()->NearMisses();
 	Step.bCrashed = CrashedForDeeds;
@@ -166,7 +175,7 @@ void UCabJobs::OpenProgress()
 	Page.Facts.Add({ Word(TEXT("progress.jobs")), Number(Me.JobsDone) });
 	Page.Facts.Add({ Word(TEXT("progress.achievements")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Me.Achievements.Num()) }, { TEXT("total"), Number(Content->All(TEXT("achievements")).Num()) } }) });
 	Page.Facts.Add({ Word(TEXT("progress.districts")), Word(TEXT("progress.of"), { { TEXT("done"), Number(Me.Districts.Num()) }, { TEXT("total"), Number(Content->All(TEXT("map/districts/districts")).Num()) } }) });
-	for (const TCHAR* Set : { TEXT("dogs"), TEXT("cats"), TEXT("signs"), TEXT("boosters"), TEXT("murals") }) { Page.Facts.Add({ Word(FString(TEXT("progress.")) + Set), Word(TEXT("progress.of"), { { TEXT("done"), Number(Deeds.FoundIn(Set, Me)) }, { TEXT("total"), Number(Deeds.InSet(Set)) } }) }); }
+	for (const TCHAR* Set : { TEXT("dogs"), TEXT("cats"), TEXT("signs"), TEXT("boosters"), TEXT("murals"), TEXT("gaps") }) { Page.Facts.Add({ Word(FString(TEXT("progress.")) + Set), Word(TEXT("progress.of"), { { TEXT("done"), Number(Deeds.FoundIn(Set, Me)) }, { TEXT("total"), Number(Deeds.InSet(Set)) } }) }); }
 	Page.Facts.Add({ Word(TEXT("progress.factions")), Word(TEXT("progress.of_hundred")) });
 	for (const TCHAR* One : { TEXT("velvet_table"), TEXT("brass_choir"), TEXT("understory"), TEXT("lowtide") }) { Page.Facts.Add({ Word(FString(TEXT("faction.")) + One), Number(Me.Known(One)) }); }
 	Page.Rows = { Word(TEXT("progress.achievements")), Word(TEXT("common.back")) };

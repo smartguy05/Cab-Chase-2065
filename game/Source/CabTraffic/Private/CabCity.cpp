@@ -4,6 +4,7 @@
 #include "CabDrones.h"
 #include "CabDust.h"
 #include "CabBooths.h"
+#include "CabGaps.h"
 #include "CabGates.h"
 #include "CabGlows.h"
 #include "CabLandmarks.h"
@@ -12,6 +13,7 @@
 #include "CabTrafficActors.h"
 #include "CabTrams.h"
 #include "CabUnits.h"
+#include "Dom/JsonObject.h"
 #include "Engine/World.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabCity, Log, All);
@@ -53,10 +55,33 @@ bool UCabCity::Open(FString& OutProblem)
 	Painters = GetWorld()->SpawnActor<ACabBooths>();
 	Painters->Build();
 	GetWorld()->SpawnActor<ACabDust>();
-	GetWorld()->SpawnActor<ACabGlows>()->Build();
-	GetWorld()->SpawnActor<ACabLandmarks>()->Build();
+	Lights = GetWorld()->SpawnActor<ACabGlows>();
+	Lights->Build();
+	Sights = GetWorld()->SpawnActor<ACabLandmarks>();
+	Sights->Build();
 	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d trains of %d cars, %d lane lights, %d lights far away"), Routes.Lines().Num(), Ships->Count(), Rail->Count(), Rail->Cars(), Markers->Count(), Markers->InStreams());
 	return true;
+}
+
+TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh) const
+{
+	TArray<FString> Out;
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const TSharedPtr<FJsonValue> All = Content->Value(TEXT("tuning"), TEXT("gaps.those"));
+	const TSharedPtr<FJsonObject>* Those = nullptr;
+	// Nobody flies this far in a frame, so somebody was put there
+	if (!All || !All->TryGetObject(Those) || FVector::Dist(FromM, ToM) > 20) { return Out; }
+	// Whoever creeps through dares nothing. Between trams, it is they who are quick
+	const bool bQuick = Kmh >= Content->Tuning(TEXT("gaps.from_kmh")).Get(0);
+	for (const auto& One : (*Those)->Values)
+	{
+		const FString Id(One.Key), Its = TEXT("gaps.those.") + Id + TEXT("."), Kind = CabGaps::Word(*Content, Id, TEXT("kind"));
+		const bool bDone = Kind == TEXT("slot") ? bQuick && Sights && Sights->Through(CabGaps::Word(*Content, Id, TEXT("model")), FromM, ToM, Content->TuningList(Its + TEXT("opening_m")))
+			: Kind == TEXT("wheel") ? bQuick && Lights && Lights->ThroughWheel(FromM, ToM, Content->Tuning(Its + TEXT("clear_m")).Get(1))
+			: Kind == TEXT("trams") && Trolleys && Trolleys->IsBetween(ToM);
+		if (bDone) { Out.Add(Id); }
+	}
+	return Out;
 }
 
 void UCabCity::Tick(float DeltaSeconds)

@@ -113,7 +113,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
 - [x] [Dogs, cats, signs and boosters](../gameplay/exploration-and-progress.md#dogs-cats-signs-and-boosters) to find in the city, with a glint and a sound. Done on 30 December 2026.
-- [ ] The records and the gaps, and what each whole set of hidden things earns.
+- [x] The first three [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), since 31 December 2026.
+- [ ] The records and the other 15 gaps, each when its building stands, and what each whole set of hidden things earns.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.
 - [ ] The rest of the title screen: two players, and Dell's look and voice.
 - [x] [Softer flashing lights](../gameplay/screens.md#settings), and the warning about them before the title. Done on 30 December 2026.

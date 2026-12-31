@@ -15,11 +15,13 @@ public:
 	ACabGlows();
 	void Build();
 	virtual void Tick(float DeltaSeconds) override;
+	// Through the turning wheel, between two of its spokes
+	bool ThroughWheel(const FVector& FromM, const FVector& ToM, double ClearM) const;
 
 private:
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Wheel; // It never stops, so nobody takes it for a lift that failed
-	double TurnS = 60;
+	double TurnS = 60, WheelM = 0;
 	FVector Falls = FVector::ZeroVector;
 	double FallsHeardM = 0, FallsLoud = 0;
 	FCabLoop Water;

@@ -7,6 +7,8 @@
 class ACabBooths;
 class ACabDrones;
 class ACabGiants;
+class ACabGlows;
+class ACabLandmarks;
 class ACabLaneMarkers;
 class ACabTraffic;
 class ACabTrains;
@@ -42,6 +44,8 @@ public:
 	ACabGiants* Giants() const { return Ships; }
 	ACabBooths* Booths() const { return Painters; }
 	ACabTrains* Trains() const { return Rail; }
+	// The Daredevil Gaps that somebody flew through between these two places. Data metres, asked in every frame
+	TArray<FString> GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh) const;
 
 	// Whoever has something for the mini-map of a player adds it here. Asked in every frame.
 	TArray<TFunction<void(const APawn* For, TArray<FCabBlip>&)>> Blips;
@@ -67,4 +71,8 @@ private:
 	TObjectPtr<ACabBooths> Painters;
 	UPROPERTY()
 	TObjectPtr<ACabDrones> Couriers;
+	UPROPERTY()
+	TObjectPtr<ACabGlows> Lights;
+	UPROPERTY()
+	TObjectPtr<ACabLandmarks> Sights;
 };

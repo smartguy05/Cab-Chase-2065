@@ -1,6 +1,7 @@
 #include "CabGlows.h"
 
 #include "CabContent.h"
+#include "CabGaps.h"
 #include "CabMoving.h"
 #include "CabUnits.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -105,6 +106,7 @@ void ACabGlows::Build()
 			Wheel->RegisterComponent();
 			// In its own plane: X is the axle
 			const double R = Tall / 2;
+			WheelM = R;
 			auto On = [&](double Deg, double Far) { const double A = FMath::DegreesToRadians(Deg); return FVector(0, FMath::Cos(A), FMath::Sin(A)) * Far * CabUnits::CmPerM; };
 			TArray<FTransform> Iron, Legs;
 			const double Each = 360.0 / Bulbs;
@@ -210,6 +212,13 @@ void ACabGlows::Build()
 		Water.Fit(At, TEXT("Falls"), G(TEXT("falls_near_m")), FallsHeardM - G(TEXT("falls_near_m")));
 	}
 	UE_LOG(LogCabGlows, Display, TEXT("%d lit landmarks, and the Falls are heard from %.0f m"), List->Num(), FallsHeardM);
+}
+
+bool ACabGlows::ThroughWheel(const FVector& FromM, const FVector& ToM, double ClearM) const
+{
+	if (!Wheel) { return false; }
+	auto Seen = [&](const FVector& M) { return Wheel->GetComponentTransform().InverseTransformPosition(CabUnits::ToUnreal(M)) / CabUnits::CmPerM; };
+	return CabGaps::BetweenSpokes(Seen(FromM), Seen(ToM), Spokes, 1, WheelM, ClearM);
 }
 
 void ACabGlows::Tick(float DeltaSeconds)

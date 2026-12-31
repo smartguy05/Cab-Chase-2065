@@ -2,7 +2,9 @@
 
 #include "CabContent.h"
 #include "CabFumes.h"
+#include "CabGaps.h"
 #include "CabHorn.h"
+#include "CabLaneAssist.h"
 #include "CabMoving.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
@@ -181,6 +183,7 @@ bool ACabTrams::Start(FString& OutProblem)
 		Line.Plan(G(TEXT("speed_kmh")) * Kmh, G(TEXT("star_kmh")) * Kmh, G(TEXT("star.half_m")), G(TEXT("faster_ms2")), G(TEXT("bend_ms2")), G(TEXT("stop_s")), (Together - 1) * ApartM + SizeM.X + 4);
 		if (Line.HalfS <= 0) { OutProblem = FString::Printf(TEXT("line %d is too short for its trams"), Line.Names[0]); return false; }
 	}
+	BesideM = G(TEXT("tracks_m"));
 	const int32 Solid = FMath::RoundToInt32(G(TEXT("solid")));
 	Loud = { G(TEXT("bell_before_star_m")), G(TEXT("warn_s")), G(TEXT("warn_again_s")), G(TEXT("sparks_per_s")), G(TEXT("sparks_seen_m")), G(TEXT("faster_ms2")) };
 	const double WindowGlow = G(TEXT("window_glow")), LampGlow = G(TEXT("lamp_glow"));
@@ -365,6 +368,29 @@ void ACabTrams::Fly(double ClockS)
 		const ECollisionEnabled::Type Want = bUsed ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
 		if (Boxes[i]->GetCollisionEnabled() != Want) { Boxes[i]->SetCollisionEnabled(Want); }
 	}
+}
+
+bool ACabTrams::IsBetween(const FVector& PlaceM) const
+{
+	if (!Trams || LastS < 0) { return false; }
+	for (int32 i = 0; i < Tracks.Lines.Num(); ++i)
+	{
+		const FCabTramLine& Line = Tracks.Lines[i];
+		TArray<FVector> Seen[2];
+		for (int32 Group = 0; Group < 2; ++Group)
+		{
+			double Way, Ms;
+			const double Along = Line.At(LastS + Line.HalfS * i / Tracks.Lines.Num(), Group, Way, Ms);
+			for (int32 k = 0; k < Together; ++k)
+			{
+				FVector To;
+				const FVector Off = PlaceM - Line.Where(Along + (k - (Together - 1) / 2.0) * ApartM, Way, To) + FVector(0, 0, HangM / 2);
+				Seen[Group].Add(FVector(Off | To, Off | CabLane::Right(To), Off.Z));
+			}
+		}
+		for (const FVector& A : Seen[0]) { for (const FVector& B : Seen[1]) { if (CabGaps::BetweenTwo(A, B, SizeM.X, SizeM.Z, BesideM)) { return true; } } }
+	}
+	return false;
 }
 
 FVector ACabTrams::VelocityOf(const UPrimitiveComponent* Part) const

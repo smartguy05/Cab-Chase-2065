@@ -119,6 +119,7 @@ private:
 	int32 NearMissesBefore = 0;
 	FCabDeeds Deeds;
 	int32 MissesCounted = 0;
+	FVector WasAt = FVector::ZeroVector; // A frame ago, for the Daredevil Gaps
 	bool CrashedForDeeds = false, bLetGo = false, bEscaped = false;
 	double PlaceInS = 0;
 	FCabMapNumbers MapNumbers;
