@@ -482,6 +482,9 @@ def main():
     for name in ('ladle', 'last_call', 'stacks'):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', 'middles', 'landmarks', f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, True)
+    for name in ('stopped_clock', 'line_9_memorial', 'big_scale', 'tuna', 'lantern_net'):
+        if wanted(name):
+            bring(os.path.join(REPO, 'tools', 'middles', 'landmarks', f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'lantern_net')
     # The garage: its walls are plain boxes from solids.json, so the model itself is only to look at
     for name in ('garage', 'office'):
         if wanted(f'last_call_{name}'):

@@ -49,6 +49,8 @@ Orange lamps, wet tiles, washing and steam. Somebody is always cooking.
 
 Eight floors of stalls hung on cables. Canvas, rope, fruit and shouting. Everything sways.
 
+**In the game since 31 December 2026:** the Big Scale, the Tuna over eight stalls that cabs can fly between, and the Lantern Net, which hangs 65 metres from its place on the map because it is 120 metres wide. Lanterns are not solid. Nothing sways yet.
+
 **Used by:** Missions 1, 3, 5 and 8. The chase in mission 3 runs from the north gate, through Rope Walk, into chute 7.
 
 | Landmark | Floor | What it is |
@@ -86,6 +88,8 @@ Eight floors of stalls hung on cables. Canvas, rope, fruit and shouting. Everyth
 ## Tramway Cross
 
 Six lines of trams crossing in open air, sparks, brass and timetables. One line is missing.
+
+**In the game since 31 December 2026:** the Star with its [trams](../../gameplay/traffic-police-and-gps.md#trams), the stopped clock and the memorial, each within 10 metres of its place on the map.
 
 **Used by:** Missions 1, 3, 8, 11, 14 and 16. Cheerful and busy everywhere except round the memorial.
 

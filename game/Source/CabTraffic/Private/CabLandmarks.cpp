@@ -1,0 +1,125 @@
+#include "CabLandmarks.h"
+
+#include "CabContent.h"
+#include "CabUnits.h"
+#include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Dom/JsonObject.h"
+#include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "PhysicsEngine/BodySetup.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogCabLandmarks, Log, All);
+
+ACabLandmarks::ACabLandmarks() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root")); }
+
+void ACabLandmarks::Build()
+{
+	FString Text;
+	TSharedPtr<FJsonObject> Root;
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
+	if (!Cube || !Paint || !FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/landmarks.json"))) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root)
+	{
+		UE_LOG(LogCabLandmarks, Error, TEXT("There are no landmarks: Grey/landmarks.json or a material is missing"));
+		return;
+	}
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const double PeopleFarM = Content->Tuning(TEXT("dropoffs.people_far_m")).Get(0), PiecesFarM = Content->Tuning(TEXT("dropoffs.far_m")).Get(0);
+	auto Number = [](const TArray<TSharedPtr<FJsonValue>>& Row, int32 i) { return Row[i]->AsNumber(); };
+	auto At = [&](const TArray<TSharedPtr<FJsonValue>>& Row, int32 i) { return CabUnits::ToUnreal(FVector(Number(Row, i), Number(Row, i + 1), Number(Row, i + 2))); };
+	auto Many = [&](const FString& Name, UStaticMesh* Mesh, const TArray<FTransform>& Where, double FarM)
+	{
+		UInstancedStaticMeshComponent* All = NewObject<UInstancedStaticMeshComponent>(this, *Name);
+		All->SetStaticMesh(Mesh);
+		All->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		All->SetCanEverAffectNavigation(false);
+		if (FarM > 0) { All->SetCullDistances(FarM * 0.85 * CabUnits::CmPerM, FarM * CabUnits::CmPerM); }
+		All->SetupAttachment(RootComponent);
+		All->RegisterComponent();
+		All->AddInstances(Where, false, true);
+		return All;
+	};
+	auto Lit = [&](const FLinearColor& Colour, float Power)
+	{
+		UMaterialInstanceDynamic* Made = UMaterialInstanceDynamic::Create(Paint, this);
+		Made->SetVectorParameterValue(TEXT("Colour"), Power > 0 ? FLinearColor::Black : Colour);
+		Made->SetVectorParameterValue(TEXT("Glow"), Power > 0 ? Colour : FLinearColor::Black);
+		Made->SetScalarParameterValue(TEXT("GlowPower"), Power);
+		return Made;
+	};
+
+	int32 Models = 0;
+	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("models")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		const FString Name = Row[0]->AsString();
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *Name, *Name, *Name));
+		if (!Mesh) { UE_LOG(LogCabLandmarks, Error, TEXT("The model of %s was not found"), *Name); continue; }
+		UStaticMeshComponent* Model = NewObject<UStaticMeshComponent>(this, *Name);
+		Model->SetStaticMesh(Mesh);
+		// Lanterns give way
+		const bool bSolid = Mesh->GetBodySetup() && Mesh->GetBodySetup()->CollisionTraceFlag == CTF_UseComplexAsSimple;
+		Model->SetCollisionProfileName(bSolid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
+		if (bSolid) { Model->SetCollisionObjectType(ECC_WorldDynamic); }
+		Model->SetupAttachment(RootComponent);
+		Model->SetWorldTransform(FTransform(FRotator(0, -Number(Row, 4), 0), At(Row, 1), FVector(Number(Row, 5))));
+		Model->RegisterComponent();
+		++Models;
+		if (!bSolid) { continue; }
+		// Cabs fly between its parts. Whoever looks for a way, such as the GPS, sees a plain box, which is much quicker
+		const FBox Around = Mesh->GetBoundingBox();
+		UBoxComponent* Whole = NewObject<UBoxComponent>(this, *(TEXT("Whole_") + Name));
+		Whole->SetBoxExtent(Around.GetExtent());
+		Whole->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		Whole->SetCollisionObjectType(ECC_WorldStatic);
+		Whole->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Whole->SetupAttachment(RootComponent);
+		Whole->SetWorldTransform(FTransform(Around.GetCenter()) * Model->GetComponentTransform());
+		Whole->RegisterComponent();
+	}
+
+	TMap<FString, TArray<FTransform>> Pieces, Boxes;
+	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("pieces")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		const FTransform Its(FRotator(0, -Number(Row, 4), 0), At(Row, 1));
+		Pieces.FindOrAdd(Row[0]->AsString()).Add(Its);
+		// Only to bump into: the counter and what is behind it
+		if (Row[0]->AsString().StartsWith(TEXT("stall_"))) { Boxes.FindOrAdd(TEXT("felt")).Add(FTransform(FVector(0, 80, 200)) * Its); Boxes[TEXT("felt")].Last().SetScale3D(FVector(5.2, 4, 4)); }
+	}
+	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("boxes")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		Boxes.FindOrAdd(Row[0]->AsString()).Add(FTransform(FRotator(0, -Number(Row, 4), 0), At(Row, 1), FVector(Number(Row, 5), Number(Row, 6), Number(Row, 7))));
+	}
+	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("ropes")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		const FQuat Turn = FRotator(Number(Row, 4), -Number(Row, 3), 0).Quaternion();
+		const double Long = Number(Row, 5);
+		Boxes.FindOrAdd(TEXT("rope")).Add(FTransform(Turn, At(Row, 0) + Turn.GetForwardVector() * Long / 2 * CabUnits::CmPerM, FVector(Long, 0.14, 0.14)));
+	}
+	for (const TPair<FString, TArray<FTransform>>& One : Pieces)
+	{
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/City/Pieces/%s/SM_%s.SM_%s"), *One.Key, *One.Key, *One.Key));
+		if (!Mesh) { UE_LOG(LogCabLandmarks, Error, TEXT("The model %s is missing"), *One.Key); continue; }
+		const bool bPerson = One.Key.StartsWith(TEXT("person_"));
+		UInstancedStaticMeshComponent* All = Many(One.Key, Mesh, One.Value, bPerson ? PeopleFarM : PiecesFarM);
+		if (bPerson) { All->SetWorldPositionOffsetDisableDistance(FMath::RoundToInt32(PeopleFarM * 0.4 * CabUnits::CmPerM)); }
+	}
+	for (const TPair<FString, TArray<FTransform>>& One : Boxes)
+	{
+		UInstancedStaticMeshComponent* All = Many(TEXT("Box_") + One.Key, Cube, One.Value, 0);
+		const bool bLight = One.Key == TEXT("light");
+		All->SetMaterial(0, bLight ? Lit(FLinearColor(1.f, 0.72f, 0.4f), 1.2f) : Lit(One.Key == TEXT("deck") ? FLinearColor(0.011f, 0.012f, 0.012f) : FLinearColor(0.025f, 0.05f, 0.045f), 0));
+		if (One.Key == TEXT("felt")) { All->SetVisibility(false); }
+		if (!bLight && One.Key != TEXT("rope")) { All->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName); }
+	}
+	UE_LOG(LogCabLandmarks, Display, TEXT("%d landmarks with %d ropes"), Models, Root->GetArrayField(TEXT("ropes")).Num());
+}
