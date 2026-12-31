@@ -5,6 +5,7 @@
 #include "CabContent.h"
 #include "CabGuide.h"
 #include "CabLaneAssist.h"
+#include "CabRoadSign.h"
 #include "CabUnits.h"
 
 namespace
@@ -1033,3 +1034,39 @@ bool FCabSecondLaneTest::RunTest(const FString&)
 }
 
 #endif
+
+// traffic-police-and-gps.md, Lane markers: junction signs.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabRoadSignTest, "CabChase.CabRoutes.Signs.TellWhereWaysLead", Flags)
+bool FCabRoadSignTest::RunTest(const FString&)
+{
+	FCabRouteNetwork Network;
+	FString Why;
+	if (!FCabRouteNetwork::Read(*FCabContent::Current(), Network, Why)) { AddError(Why); return false; }
+	int32 Signs = 0, Known = 0, Plain = 0, Lifts = 0;
+	for (int32 i = 0; i < Network.Lines().Num() * 2; ++i)
+	{
+		const FCabLaneWay Way{ i / 2, i % 2 == 0 };
+		const FCabRouteLine& Line = Network.Lines()[Way.Line];
+		if (!Line.IsRoad() || Line.IsColumn() || (Line.bOneWay && !Way.bForwards)) { continue; }
+		const FCabRoadSign Sign = FCabRoadSign::Before(Network, Way, 1800, 4);
+		if (Sign.Rows.IsEmpty()) { continue; }
+		++Signs;
+		TSet<FString> Names;
+		FString Says;
+		for (const FCabRoadSign::FRow& One : Sign.Rows)
+		{
+			TestFalse(Line.Id + TEXT(": every row has a name"), One.District.IsEmpty() && One.Place.IsEmpty() && !One.Climbs);
+			if (!One.District.IsEmpty()) { TestFalse(Line.Id + TEXT(": a district only once"), Names.Contains(One.District)); Names.Add(One.District); }
+			Known += !One.District.IsEmpty();
+			Plain += One.District.IsEmpty() && !One.Climbs;
+			Lifts += One.Climbs != 0;
+			Says += FString::Printf(TEXT(" | %.0f %s"), One.TurnDeg, One.Climbs ? *FString::Printf(TEXT("%s to %d"), One.Climbs > 0 ? TEXT("up") : TEXT("down"), One.Floor) : One.District.IsEmpty() ? *One.Place : *One.District);
+		}
+		for (int32 r = 1; r < Sign.Rows.Num(); ++r) { TestTrue(TEXT("From left to right"), Sign.Rows[r - 1].TurnDeg >= Sign.Rows[r].TurnDeg); }
+		if (Signs % 25 == 1) { UE_LOG(LogTemp, Display, TEXT("%s%s"), *Line.Id, *Says); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("%d signs: %d districts, %d places, %d up or down"), Signs, Known, Plain, Lifts);
+	TestTrue("Most junctions have one", Signs > 200);
+	TestTrue("and many name a district", Known > Signs / 2);
+	return true;
+}

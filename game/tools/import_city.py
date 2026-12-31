@@ -260,6 +260,36 @@ def beam():
     unreal.log('CabImport: M_Beam is ready')
 
 
+def plate():
+    """What hangs in the air behind words. Seen through, so that no board ever hides traffic or a wall."""
+    made = fresh('M_Plate')
+    made.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    made.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
+    colour = node(made, unreal.MaterialExpressionConstant3Vector, -400, 0, constant=unreal.LinearColor(0.004, 0.008, 0.012, 1))
+    dark = node(made, unreal.MaterialExpressionScalarParameter, -400, 200, parameter_name='Dark', default_value=0.88)
+    ends = unreal.MaterialProperty
+    if not (EDIT.connect_material_property(colour, '', ends.MP_EMISSIVE_COLOR) and EDIT.connect_material_property(dark, '', ends.MP_OPACITY)):
+        raise RuntimeError('M_Plate has a loose end')
+    made.set_editor_property('used_with_instanced_static_meshes', True)
+    EDIT.recompile_material(made)
+    ASSETS.save_loaded_asset(made)
+    unreal.log('CabImport: M_Plate is ready')
+    # Letters that give light, as bright as it takes to read them by day. The engine's own are only lit
+    if ASSETS.does_asset_exist('/Game/City/M_Letters'):
+        ASSETS.delete_asset('/Game/City/M_Letters')
+    letters = ASSETS.duplicate_asset('/Engine/EngineMaterials/DefaultTextMaterialOpaque', '/Game/City/M_Letters')
+    source = EDIT.get_material_property_input_node(letters, ends.MP_BASE_COLOR)
+    out = EDIT.get_material_property_input_node_output_name(letters, ends.MP_BASE_COLOR)
+    letters.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    bright = node(letters, unreal.MaterialExpressionMultiply, -200, 400)
+    power = node(letters, unreal.MaterialExpressionScalarParameter, -400, 500, parameter_name='GlowPower', default_value=2.5)
+    if not (source and EDIT.connect_material_expressions(source, out, bright, 'A') and EDIT.connect_material_expressions(power, '', bright, 'B') and EDIT.connect_material_property(bright, '', ends.MP_EMISSIVE_COLOR)):
+        raise RuntimeError('M_Letters has a loose end')
+    EDIT.recompile_material(letters)
+    ASSETS.save_loaded_asset(letters)
+    unreal.log('CabImport: M_Letters is ready')
+
+
 def age(material, source, which):
     """Dirt and broken lights for a piece, by how far down it is."""
     mine = node(material, unreal.MaterialExpressionPerInstanceRandom, -1000, 1500)
@@ -343,7 +373,7 @@ def boards():
 
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'beam', 'people'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'beam', 'plate', 'people'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
@@ -354,6 +384,8 @@ def main():
         puff()
     if not asked or 'beam' in asked:
         beam()
+    if not asked or 'plate' in asked:
+        plate()
     person = people() if not asked or 'people' in asked or any(n.startswith('person_') for n in asked) else None
     names = [n for n in PIECES if not asked or n in asked]
     there = f'{lib.ROOT}/M_CityPiece'

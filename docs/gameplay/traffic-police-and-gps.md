@@ -229,6 +229,14 @@ First draft, not tested. Holograms floating in the air show where the lanes are 
 - **A lying sign in the Shade** sends you to a dead end or a gang toll. The GPS is never fooled, and each one can be recognised by its hand-painted arrow.
 - **Settings:** full, light (edges and arrows only) or off.
 
+**Junction signs are built** since 31 December 2026, about 330 of them. First draft, not tested by playing. The numbers are `lane_markers.junction_sign` in `content/tuning.json`.
+
+- **Each is a see-through board** just above the lane, with up to four ways from left to right. It leaves out turns that are too sharp to fly.
+- **A way has the name of the first district on it,** within 1.8 km. If there is none, or another row has it already, it has the name of the next ramp or ring. A lift says "Floor 530" beside two arrowheads up or down.
+- **No sign** stands where there is only one way to go on, or before the end of a very short lane.
+- **In the lower layers** as many are dead as other markers are, and some hang crooked.
+- **A lying sign** has the right names, but the arrows are swapped and painted in thick orange strokes. It leads the wrong way, not yet to a gang toll. There are 6 now, all in the Shade.
+
 ## Police numbers
 
 **On patrol, within 1 km of the player, when nothing is wrong**
@@ -384,7 +392,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **Lane assist with the mouse** first held only a cab that was already in its lane, and any move of the mouse let go. The developer hardly noticed it, so it now works as in [lane assist](flight-feel.md#lane-assist). Not tested yet.
 - **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 4 in 10 are dead. The first version was hard to see away from the big junctions, so on 30 December 2026 they became bigger, brighter and closer together.
 
-Not built yet: every sound except the horns, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
+Not built yet: gates, sounds of the lanes, crosses on closed lanes (no official lane is closed so far, so they come with the first mission that closes one), the GPS voices (their words are shown instead), and the settings for all of these.
 
 ## Filled in while building step 2.5
 

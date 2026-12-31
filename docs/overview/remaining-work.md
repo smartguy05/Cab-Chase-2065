@@ -121,7 +121,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, with day, night and weather:** drifting banks in the smog. It [slows the cab and keeps its trail](../gameplay/systems-reference.md#smog) since 31 December 2026, and the police notice the trail.
 - [x] The Last Call garage stands in Noodle Heights as a real model that you can fly into. Its screen comes with step 2.8.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
-- [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, gates, junction signs, lying signs and sounds.
+- [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: gates, crosses and sounds. Junction signs and lying signs are done since 31 December 2026. A few signs may stick into a wall: say where if you see one.
 - [x] A script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, in one place in each layer: `game/tools/measure_speed.sh`. Done on 30 December 2026.
 - [ ] Run it on the Steam Deck.
 - [x] [Settings](../gameplay/screens.md#settings): picture, sound, comfort, flying help, GPS and difficulty, from the pause screen and the title. Done on 30 December 2026.
