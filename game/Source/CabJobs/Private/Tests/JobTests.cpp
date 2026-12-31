@@ -420,7 +420,7 @@ bool FCabMapTest::RunTest(const FString&)
 	TestTrue("then the job", At(495, true) == EDo::Job && Reached == TEXT("B") && Stops.IsEmpty() && At(495, true) == EDo::Nothing);
 	Stops = { { TEXT("a"), TEXT("A"), FVector(100, 0, 0) } };
 	TestTrue("Without a job", At(0, false) == EDo::Go);
-	TestTrue("its mark stays until they leave", At(100, false) == EDo::Nothing && At(150, false) == EDo::Nothing && At(250, false) == EDo::Nowhere);
+	TestTrue("the GPS lets go once they are there", At(50, false) == EDo::Nothing && At(95, false) == EDo::Nowhere && Reached == TEXT("A") && At(95, false) == EDo::Nothing);
 	Stops = { { TEXT("a"), TEXT("A"), FVector(100, 0, 0) } };
 	At(0, false);
 	Stops.Reset();

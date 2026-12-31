@@ -16,7 +16,6 @@ bool FCabMapNumbers::Read(const FCabContent& Content, FCabMapNumbers& Out, FStri
 	FCabMapNumbers T;
 	T.StopsMost = FMath::RoundToInt(G(TEXT("stops_most")));
 	T.ArrivedM = G(TEXT("arrived_m"));
-	T.LeftM = G(TEXT("left_m"));
 	T.SnapM = G(TEXT("snap_m"));
 	T.HidingWithinM = G(TEXT("hiding_within_m"));
 	T.ShortcutShare = G(TEXT("shortcut_share"));
@@ -43,19 +42,15 @@ FCabStops::EDo FCabStops::Step(TArray<FCabStop>& Stops, const FVector& Cab, bool
 	if (Stops.Num() && FVector::Dist(Stops[0].Place, Cab) <= Numbers.ArrivedM)
 	{
 		Reached = Stops[0].Name;
-		if (Stops.Num() == 1) { LastPlace = Stops[0].Place; }
 		Stops.RemoveAt(0);
 	}
 	if (Stops.Num())
 	{
-		LastPlace.Reset();
 		if (To == Stops[0].Id) { return EDo::Nothing; }
 		To = Stops[0].Id;
 		return EDo::Go;
 	}
 	if (To.IsEmpty()) { return EDo::Nothing; }
-	// The mark stays on the last one until they leave, so that they can see where to stop
-	if (!bJob && LastPlace && FVector::Dist(*LastPlace, Cab) < Numbers.LeftM) { return EDo::Nothing; }
 	Forget();
 	return bJob ? EDo::Job : EDo::Nowhere;
 }

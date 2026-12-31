@@ -464,6 +464,7 @@ map.kind.parking,City map,label,Parking garage,,1
 map.kind.stop,City map,label,Stop,,1
 map.kind.landmark,City map,label,Landmark,,1
 map.kind.lift,City map,label,Lift between levels,,1
+map.kind.chute,City map,label,Rubbish chute,,1
 map.lift_up,City map,label,Lift up: {name},,1
 map.lift_down,City map,label,Lift down: {name},,1
 map.kind.hint,City map,label,A passenger told you about it,,1

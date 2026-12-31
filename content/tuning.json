@@ -1205,7 +1205,10 @@
  "map": {
   "stops_most": 8,
   "arrived_m": 20,
-  "left_m": 100,
+  "chutes": [
+   "MID_TM_L008"
+  ],
+  "chute_above_m": 8,
   "snap_m": 150,
   "hiding_within_m": 40,
   "shortcut_share": 0.5,
@@ -2252,6 +2255,17 @@
  "heart": {
   "beat_s": 4,
   "stroke_m": 4
+ },
+ "chute_sign": {
+  "lamp_power": 1.6,
+  "frame_m": 3.2,
+  "aside_m": 5.5,
+  "arrows": 3,
+  "first_m": 4,
+  "each_m": 4,
+  "arm_m": 3.4,
+  "thick_m": 0.6,
+  "runs_s": 1.2
  },
  "compactor": {
   "open_s": 5,

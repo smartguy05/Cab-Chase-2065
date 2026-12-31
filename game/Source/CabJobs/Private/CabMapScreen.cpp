@@ -76,6 +76,7 @@ namespace
 		case ECabMapKind::Landmark: return { FLinearColor(0.9f, 0.9f, 0.9f), TEXT(""), TEXT("map.kind.landmark") };
 		case ECabMapKind::LiftUp: return { Lift, TEXT("+"), TEXT("map.kind.lift") };
 		case ECabMapKind::LiftDown: return { Lift, TEXT("-"), TEXT("map.kind.lift") };
+		case ECabMapKind::Chute: return { Found, TEXT("C"), TEXT("map.kind.chute") };
 		case ECabMapKind::Marker: return { Magenta, TEXT(""), TEXT("map.kind.marker") };
 		default: return { Quiet, TEXT(""), TEXT("map.kind.stop") };
 		}
@@ -527,6 +528,17 @@ void UCabJobs::OpenMap()
 		const FVector From = One.Path.Places[0], Middle = One.Path.At((One.ColumnFromM + One.ColumnToM) / 2), To = One.Path.Places.Last();
 		const bool bUp = To.Z > From.Z;
 		Places.Add({ One.Id, Word(bUp ? TEXT("map.lift_up") : TEXT("map.lift_down"), { { TEXT("name"), Word(TEXT("layer.") + City->Network().LayerAt(To.Z)) } }), City->Network().LayerAt(From.Z), FVector(Middle.X, Middle.Y, From.Z), bUp ? ECabMapKind::LiftUp : ECabMapKind::LiftDown });
+	}
+	// The chutes that are built. Nobody finds a hole in a dark corner of the market by chance
+	if (const TSharedPtr<FJsonValue> Chutes = Content->Value(TEXT("tuning"), TEXT("map.chutes")); Chutes && Chutes->Type == EJson::Array)
+	{
+		for (const TSharedPtr<FJsonValue>& Its : Chutes->AsArray())
+		{
+			const FCabRouteLine* One = City->Network().Lines().FindByPredicate([&](const FCabRouteLine& Line) { return Line.Id == Its->AsString(); });
+			if (!One) { continue; }
+			const FVector Mouth = One->Path.Places[0] + FVector(0, 0, Content->Tuning(TEXT("map.chute_above_m")).Get(0));
+			Places.Add({ One->Id, One->Name, City->Network().LayerAt(Mouth.Z), Mouth, ECabMapKind::Chute });
+		}
 	}
 	const TSharedRef<FCabMapMenu> Menu = MakeShared<FCabMapMenu>(MapNumbers, City->Network(), MoveTemp(Layers), MoveTemp(Places), Cab()->Flight()->State.Place, Me->KeysOf("city_map"));
 	const TSharedRef<SCabMapScreen> Screen = SNew(SCabMapScreen, Menu, this).OnChosen(FSimpleDelegate::CreateWeakLambda(this, [this, Menu] { MapChose(*Menu); }));

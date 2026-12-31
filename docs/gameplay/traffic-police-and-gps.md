@@ -94,7 +94,7 @@ From the developer's design note: most buildings have places to get in and out, 
 - **People wait on them,** 16 different ones, standing or on the bench. Most are in the Middles and fewest in the Sump. They do not move yet, and nothing happens if you honk at them.
 - **Cars stop there.** Four of five that fly [outside the lanes](#outside-the-lanes) stop beside a ledge instead of a wall, one car at each.
 - **70 of 77 stops have a pier.** One of them, at Roe's terrace, floats on engines with a cabin at its end, because no building is near. The other seven stops lie on a lane or right beside one, so they have none. A pier's deck ends 3.2 m from where the cab hovers, and a walkway leads to the building. Traffic leaves the piers to you.
-- **Your passenger is there.** They wait beside the call post, or in the garage, get in while the cab hangs still, and walk away into the building after the ride. Until each has a model of their own they borrow one of the 16 people: `stand_ins` in `content/fares.json`.
+- **Your passenger is there.** They wait beside the call post, or in the garage, get in while the cab hangs still, and walk away into the building after the ride. Until each has a model of their own they borrow one of the 16 people: `stand_ins` in `content/fares.json`. Only those who stand: the four who sit (`reader`, `lunch`, `listen`, `rest`) would walk away sitting.
 - **They are placed by `tools/grey_district/dropoffs.py`,** which keeps clear of roads, garages and the way of the GPS. The numbers are `dropoffs` in `content/tuning.json`.
 
 ### Respray booths

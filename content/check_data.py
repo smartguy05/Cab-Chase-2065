@@ -47,6 +47,9 @@ for a in acc:
     r = next(table('gameplay/cabs-and-garage.md', a['name']))
     need(num(r[3]) == int(a['price']) if a['unlock'].split(':')[0] != 'rank' else r[1] == a['unlock'][5:], f"{a['id']}: price or rank differs from cabs-and-garage.md")
 EVENTS = {'crash', 'hard_drop', 'chased', 'near_miss', 'smooth'}
+for who, figures in fares['stand_ins'].items(): need(not set(figures) & {'reader', 'lunch', 'listen', 'rest'}, f'{who}: a passenger who sits would walk away sitting')
+ROUTE_IDS = {r['id'] for r in load('map/routes.json')['lines']}
+for c in tune['map']['chutes']: need(c in ROUTE_IDS, f'map.chutes: no route {c}')
 RIDES = fares['fares'] + fares['help']  # everyone who can be a passenger in a job
 for f in RIDES + fares['ordinary_passengers']: need(set(f['mood_multipliers']) <= EVENTS, f"{f['id']}: unknown mood event")
 for f in RIDES:

@@ -69,10 +69,11 @@ The developer asked for it on 30 December 2026: a way to find the garage, set wa
 - **Always shown:** you, both garages, landmarks and passenger stops. The small ones appear when you zoom in.
 - **Lifts:** every lane straight up or down, with an arrow, on the level where it begins. The list has those of the level the cab is on.
 - **Your work:** where the job goes next, or where each job on the board starts. Choosing one of those opens its card. Story missions join them in step 2.9.
+- **Rubbish chutes:** a C at the opening of each chute that is built, for now only Chute 7. The developer could not find it (31 December 2026). The GPS leads to just above the opening, not through it.
 - **Respray booths:** a B, from mission 2 on.
 - **What you have found:** hiding places once you have been within 40 m, open [parking garages](traffic-police-and-gps.md#parking-garages) once you have been inside, and shortcuts once you have flown half of one. A short message says so.
 - **Go there** makes a place the only destination and closes the map. If no place is under the pointer, it sets a marker on the nearest road within 150 m.
-- **Add a stop** puts up to 8 places in a row, and does so again to take one out. The GPS leads to them in order, and drops each within 20 m.
+- **Add a stop** puts up to 8 places in a row, and does so again to take one out. The GPS leads to them in order, and drops each within 20 m. After the last one it goes off at once: the developer asked for that on 31 December 2026, as a mark on a place that you have reached only confuses.
 - **Your stops come before the job.** After the last one the GPS leads to the job again. Taking a new job clears them.
 - **Tow home:** T or RB, or the job board. Ozzie tows the cab to the garage at once, because the city is large. The developer asked for it on 30 December 2026.
   - It is free, and asks once first.

@@ -440,6 +440,8 @@ Accessories that cost health never take the cab below 1%.
 
 **Compactors** in every rubbish chute open for 5 seconds and shut for 3. Hitting a shut one is an ordinary crash. In the game since 31 December 2026 in Chute 7, 40 m below its mouth: a frame of lamps is green while it is open, and red from a second before it shuts. The jaws never close on a cab that is already between them. The numbers are `compactor` in `content/tuning.json`.
 
+**The way into a chute is lit:** a green frame around the opening, and on two sides three green arrows that light up one after another, downward. The developer could not find Chute 7 without them. The numbers are `chute_sign`.
+
 **Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.
 
 **Ordinary passengers:** there are eight, and a ninth who waits in the [Sump](../world/districts/sump.md#who-waits-here) after the ending. On that ride Nana, Tick and Dell say nothing at all, from the hail until 10 seconds after the drop-off: no remark on the fare, the pay or the flying, and no job offers. Those lines are dropped, not saved for later. The GPS, the radio and the police carry on. The Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.

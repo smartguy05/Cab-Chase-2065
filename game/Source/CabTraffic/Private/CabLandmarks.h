@@ -40,6 +40,11 @@ private:
 	// The compactor in Chute 7: two jaws, what they are for whoever hits them, and lamps
 	void BuildPress(const FTransform& Where);
 	void MovePress();
+	// A lit frame on the rim of a chute, and arrows beside it that run down
+	void BuildSign(const FTransform& Rim);
+	UPROPERTY()
+	TArray<TObjectPtr<UMaterialInstanceDynamic>> ArrowLamps; // The top one first
+	double SignS = 0, SignPower = 0, SignRunsS = 1;
 	UPROPERTY()
 	TObjectPtr<USceneComponent> PressAt;
 	UPROPERTY()

@@ -10,7 +10,6 @@ struct FCabMapNumbers
 {
 	int32 StopsMost = 0;
 	double ArrivedM = 0;      // From a stop, in any direction
-	double LeftM = 0;         // The GPS lets go of the last stop once the cab is this far from it again
 	double SnapM = 0;         // A marker this close to a road is put on it
 	double HidingWithinM = 0; // A hiding place this close is found
 	FVector RoomM = FVector::ZeroVector; // Of an open parking garage. Being inside finds it
@@ -35,11 +34,10 @@ public:
 	// Go leads to the first of Stops. Reached is the name of one that the cab just came to, which is no longer in Stops.
 	EDo Step(TArray<FCabStop>& Stops, const FVector& Cab, bool bJob, const FCabMapNumbers& Numbers, FString& Reached);
 	// Something else took the GPS.
-	void Forget() { To.Reset(); LastPlace.Reset(); }
+	void Forget() { To.Reset(); }
 
 private:
 	FString To;
-	TOptional<FVector> LastPlace; // The last one, which they reached and are still near
 };
 
 // Notices the ways that are on no GPS, while the cab flies through them.
@@ -54,7 +52,7 @@ private:
 	double FromM = 0, ToM = 0;
 };
 
-enum class ECabMapKind : uint8 { Garage, Goal, Job, Hiding, Booth, Parking, Hint, Stop, Landmark, LiftUp, LiftDown, Marker };
+enum class ECabMapKind : uint8 { Garage, Goal, Job, Hiding, Booth, Parking, Hint, Stop, Landmark, LiftUp, LiftDown, Chute, Marker };
 
 struct FCabMapPlace
 {

@@ -79,9 +79,9 @@ TArray<TPair<FString, FVector>> UCabCity::GapMarks() const
 		else if (Kind == TEXT("trams") && Trolleys) { At = Trolleys->WaitingPlace(); }
 		else if (Kind == TEXT("into"))
 		{
-			// Where the first way begins, for whoever is still up there
+			// Over the hole where the first way begins. Inside of it nobody would see the mark
 			const FString First = CabGaps::Word(*Content, Id, TEXT("from"));
-			if (const FCabRouteLine* Line = Routes.Lines().FindByPredicate([&](const FCabRouteLine& Its) { return Its.Id == First; })) { At = Line->Path.At(Content->Tuning(TEXT("gaps.mark_in_m")).Get(0)); }
+			if (const FCabRouteLine* Line = Routes.Lines().FindByPredicate([&](const FCabRouteLine& Its) { return Its.Id == First; })) { At = Line->Path.Places[0] + FVector(0, 0, Content->Tuning(TEXT("map.chute_above_m")).Get(0)); }
 		}
 		else if (Kind == TEXT("way"))
 		{

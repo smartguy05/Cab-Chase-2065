@@ -78,6 +78,63 @@ void ACabLandmarks::BuildPress(const FTransform& Where)
 	MovePress();
 }
 
+void ACabLandmarks::BuildSign(const FTransform& Rim)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	auto P = [&](const TCHAR* Name) { return Content->Tuning(FString(TEXT("chute_sign.")) + Name).Get(0); };
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
+	if (!Cube || !Paint) { return; }
+	SignPower = P(TEXT("lamp_power")), SignRunsS = FMath::Max(0.1, P(TEXT("runs_s")));
+	auto Lamp = [&]
+	{
+		UMaterialInstanceDynamic* Its = UMaterialInstanceDynamic::Create(Paint, this);
+		Its->SetVectorParameterValue(TEXT("Colour"), FLinearColor::Black);
+		Its->SetVectorParameterValue(TEXT("Glow"), CabSignals::Good());
+		Its->SetScalarParameterValue(TEXT("GlowPower"), SignPower);
+		return Its;
+	};
+	// Metres from the middle of the rim. The cube is a metre
+	auto Bar = [&](UMaterialInterface* Its, const FVector& AtM, const FRotator& Turn, const FVector& SizeM)
+	{
+		UStaticMeshComponent* One = NewObject<UStaticMeshComponent>(this);
+		One->SetStaticMesh(Cube);
+		One->SetMaterial(0, Its);
+		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		One->SetCastShadow(false);
+		One->SetupAttachment(RootComponent);
+		One->SetWorldTransform(FTransform(Turn, Rim.GetLocation() + AtM * CabUnits::CmPerM, SizeM));
+		One->RegisterComponent();
+	};
+	const double Frame = P(TEXT("frame_m")), Aside = P(TEXT("aside_m")), First = P(TEXT("first_m")), Each = P(TEXT("each_m")), Arm = P(TEXT("arm_m")), Thick = P(TEXT("thick_m"));
+	UMaterialInterface* Edge = Lamp();
+	for (const double Side : { -1.0, 1.0 })
+	{
+		Bar(Edge, FVector(Side * Frame, 0, 0.6), FRotator::ZeroRotator, FVector(Thick / 2, Frame * 2, Thick / 2));
+		Bar(Edge, FVector(0, Side * Frame, 0.6), FRotator::ZeroRotator, FVector(Frame * 2, Thick / 2, Thick / 2));
+	}
+	const int32 Count = FMath::RoundToInt32(P(TEXT("arrows")));
+	for (int32 i = 0; i < Count; ++i)
+	{
+		UMaterialInstanceDynamic* Its = Lamp();
+		ArrowLamps.Add(Its);
+		const double Tip = First + Each * (Count - 1 - i), Reach = Arm / 2 * UE_DOUBLE_INV_SQRT_2;
+		for (const double Side : { -1.0, 1.0 })
+		{
+			// Two that cross, so that it is an arrow from everywhere
+			for (const double Yaw : { 0.0, 90.0 })
+			{
+				for (const double Half : { -1.0, 1.0 })
+				{
+					const FVector Out = FRotator(0, Yaw, 0).RotateVector(FVector(0, Half * Reach, Reach));
+					Bar(Its, FVector(Side * Aside, Side * Aside, Tip) + Out, (FQuat(FRotator(0, Yaw, 0)) * FRotationMatrix::MakeFromXZ(FVector::ForwardVector, FVector(0, Half, 1)).ToQuat()).Rotator(), FVector(Thick, Thick, Arm));
+				}
+			}
+		}
+	}
+	SetActorTickEnabled(true);
+}
+
 void ACabLandmarks::MovePress()
 {
 	const double Shut = Press.Shut(PressS);
@@ -107,6 +164,13 @@ void ACabLandmarks::MovePress()
 void ACabLandmarks::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	SignS += DeltaSeconds;
+	for (int32 i = 0; i < ArrowLamps.Num(); ++i)
+	{
+		// Brightest one after another, from the top down. None ever goes out
+		const double Since = FMath::Frac(SignS / SignRunsS - double(i) / ArrowLamps.Num());
+		ArrowLamps[i]->SetScalarParameterValue(TEXT("GlowPower"), SignPower * (0.25 + 0.75 * FMath::Square(1 - Since)));
+	}
 	if (PressAt)
 	{
 		PressS += DeltaSeconds;
@@ -245,6 +309,7 @@ void ACabLandmarks::Build()
 		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *One.Key, *One.Key, *One.Key));
 		if (!Mesh) { UE_LOG(LogCabLandmarks, Error, TEXT("The model of %s was not found"), *One.Key); continue; }
 		if (One.Key == TEXT("press")) { BuildPress(One.Value[0]); }
+		if (One.Key == TEXT("rim")) { for (const FTransform& Its : One.Value) { BuildSign(Its); } }
 		UInstancedStaticMeshComponent* All = Many(TEXT("Pipe_") + One.Key, Mesh, One.Value, 0);
 		if (One.Key == TEXT("duct") || One.Key == TEXT("rim") || One.Key == TEXT("press")) { continue; } // The walls stand for them
 		All->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
