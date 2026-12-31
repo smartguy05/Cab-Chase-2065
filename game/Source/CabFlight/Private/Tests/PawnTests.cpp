@@ -249,7 +249,7 @@ bool FCabChuteTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTubeTest, "CabChase.CabFlight.Cab.IsCarriedThroughChutesAndPipes", Flags)
 bool FCabTubeTest::RunTest(const FString&)
 {
-	for (const FVector& From : { FVector::ZeroVector, FVector(-6, 12, -4), FVector(-2.8, 7, -10), FVector(3, 3, -14) })
+	for (const FVector& From : { FVector::ZeroVector, FVector(-6, 12, -4), FVector(-2.8, 7, -10), FVector(3, 3, -14), FVector(4.5, 1, -17) })
 	{
 		// The opening is 20 m below, and beside the cab, which comes down as fast as it can
 		FWallWorld In(0, 40);
@@ -266,7 +266,7 @@ bool FCabTubeTest::RunTest(const FString&)
 		bool bShut = true;
 		In.Cab->Tube = [&](const FVector& Place, double, bool bNose, FCabTube& Out)
 		{
-			const FVector Top = In.Start + FVector(0, 6, -20);
+			const FVector Top = In.Start + FVector(0, 6, -21); // The walls stand up a little around it
 			if (Place.Z < Top.Z - 165) { return false; }
 			Out = FCabTube();
 			Out.bChute = true;
@@ -281,7 +281,7 @@ bool FCabTubeTest::RunTest(const FString&)
 		Down.Climb = -1;
 		In.Cab->Script = Down;
 		In.Fly(8);
-		TestTrue(FString::Printf(TEXT("It waits before what is shut: %.1f m down"), In.Start.Z - 20 - In.Where().Z), FMath::IsNearlyEqual(In.Start.Z - 20 - In.Where().Z, 51, 3));
+		TestTrue(FString::Printf(TEXT("It waits before what is shut: %.1f m down"), In.Start.Z - 21 - In.Where().Z), FMath::IsNearlyEqual(In.Start.Z - 21 - In.Where().Z, 51, 3));
 		TestTrue("in the middle, nose down", FMath::Abs(In.Where().Y - 6) < 0.6 && FMath::Abs(In.Where().X) < 0.6 && In.Cab->Flight()->State.Pitch < -80);
 		bShut = false;
 		In.Fly(7);

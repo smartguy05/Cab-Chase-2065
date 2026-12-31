@@ -56,7 +56,10 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 			if (!bCaught) { return false; }
 			bOver = Off.Size() < N.WithinM * (bOver ? 2 : 1);
 			S.Speed *= FMath::Exp(-4 * Dt);
-			Aside((Off * 3).GetClampedToMaxSize(N.AlignMs) - Level(S.Velocity()));
+			// The rim stands up around the opening, so whoever is low beside it goes up first
+			constexpr double RimM = 4, FreeM = 2;
+			const double Over = Off.Size() < N.WithinM * 2 ? 1 : FMath::Clamp((Above - RimM) / FreeM, 0.0, 1.0);
+			Aside((Off * 3).GetClampedToMaxSize(N.AlignMs) * Over - Level(S.Velocity()));
 			TurnTo(Heading(Tube.Out), 0.4);
 			In.LiftMs = bOver ? -N.EnterMs : FMath::Clamp((N.HoverM - Above) * 2, -N.AlignMs, N.AlignMs / 2);
 			In.LiftMs2 = 60;
