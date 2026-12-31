@@ -93,6 +93,7 @@ void UCabNavigator::BeginPlay()
 		return Most;
 	};
 	NoticeX = Content->Tuning(TEXT("heat.noticed.speeding_from_x")).Get(1.25);
+	PulseEvery = Content->Tuning(TEXT("rumble_danger_every")).Get(0.3);
 	WarnAheadS = Content->Tuning(TEXT("flight.assists.collision_warning_s")).Get(0);
 	GlideDeg = Content->Tuning(TEXT("flight.assists.wall_glide_deg")).Get(0);
 
@@ -361,6 +362,13 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 		}
 	}
 	LookAhead();
+	PulseS -= DeltaSeconds;
+	if (Danger && PulseS <= 0)
+	{
+		// Quicker as it comes closer, on the side where it is
+		PulseS = FMath::Max(0.12, Danger->InS * PulseEvery);
+		CastChecked<ACabPawn>(GetOwner())->Rumble().Tap("danger", 1, Danger->Towards.Y);
+	}
 	SignS -= DeltaSeconds;
 	if (SignS <= 0 && Lane)
 	{

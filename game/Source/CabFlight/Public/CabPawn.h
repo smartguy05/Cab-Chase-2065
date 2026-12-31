@@ -5,6 +5,7 @@
 #include "CabPointing.h"
 #include "GameFramework/Pawn.h"
 #include "CabHorn.h"
+#include "CabRumble.h"
 #include "CabVoices.h"
 #include "CabPawn.generated.h"
 
@@ -121,6 +122,8 @@ public:
 	FCabPawnHitEvent OnCrash;
 	// Flew close past something fast. It gives some boost back.
 	void NearMiss();
+	// What this player feels in their controller. Anybody may add to it.
+	FCabRumble& Rumble() { return Shakes; }
 	int32 NearMisses() const { return NearMissCount; }
 	// Flying along a lane, as whoever knows the lanes says. The boost comes back faster there.
 	bool bInLane = false;
@@ -247,6 +250,11 @@ private:
 	FCabFlightInput ReadInput();
 	void ReadPointer(double Seconds);
 	void Explode();
+	FCabRumble Shakes;
+	uint64 HeavyMotor = 0, LightMotor = 0; // Unreal's own numbers for what is felt now
+	double ShakesTimes = 1;                // What the player set
+	bool bHeldLane = false;
+	void Feel(double Seconds);
 	void Unexplode();
 	void Remember(double Seconds);
 	void FlyOneStep(const FCabFlightInput& Input);

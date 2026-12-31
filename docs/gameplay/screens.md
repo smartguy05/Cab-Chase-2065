@@ -108,13 +108,13 @@ Built on 30 December 2026. Not tested by the developer yet. It opens from the pa
 | **Controls** | [Remap controls](#remap-controls) |
 | **Picture** | Full screen, resolution, overall quality, frame limit, brightness |
 | **Sound** | Everything. Voices, music and radio get their own when they exist |
-| **Comfort** | Camera lean, keep the view one width, a steady dot in the middle |
+| **Comfort** | Camera lean, keep the view one width, a steady dot in the middle, controller rumble |
 | **Flying help** | [Hold the lane](flight-feel.md#lane-assist), crash warning, slide along walls, tip through narrow gaps, steady after a hit, show how to do things |
 | **GPS** | The line in the air: full, faint or off |
 | **Difficulty** | Easy ride, standard, hard fare. It can change at any time, even in a chase |
 
 - **Full screen** has no border and fills the desktop. The resolution setting is how many lines are drawn, so a large screen does not slow the game down.
-- **Not built yet:** language, subtitles, colour-blind colours, softer flashing lights, camera shake (there is none), levelling out by itself, rumble, the GPS voice, the size of the small map, and the size and parts of the display.
+- **Not built yet:** language, subtitles, colour-blind colours, softer flashing lights, camera shake (there is none), levelling out by itself, the GPS voice, the size of the small map, and the size and parts of the display.
 
 The list, its choices and its starts are `settings` in `content/tuning.json`. What was chosen is saved beside the buttons, and only what somebody changed.
 

@@ -142,6 +142,7 @@ public:
 
 private:
 	TUniquePtr<FCabHeat> Hunted;
+	double FeltS = 0; // Until a camera is felt again
 	int32 SetAs = INDEX_NONE; // What the player set, when it was read last
 	FCabWantedNumbers Numbers;
 	FCabPoliceNumbers Senses;

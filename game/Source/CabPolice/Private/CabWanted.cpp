@@ -387,6 +387,12 @@ bool UCabWanted::Watch(double Seconds)
 			Hunted->AddId(Cab()->Built().Changed(TEXT("camera_id"), Senses.CameraId));
 		}
 	}
+	FeltS -= Seconds;
+	if (bCamera && FeltS <= 0)
+	{
+		FeltS = FCabContent::Current()->Tuning(TEXT("rumble_watched_every_s")).Get(0.8);
+		CastChecked<ACabPawn>(GetOwner())->Rumble().Tap("watched");
+	}
 	const UCabCity* City = UCabCity::Of(this);
 	GateSide.SetNumZeroed(Police->Gates().Num());
 	for (int32 i = 0; i < Police->Gates().Num(); ++i)
@@ -410,6 +416,7 @@ bool UCabWanted::Watch(double Seconds)
 		{
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
 			Police->GateScanned(i);
+			CastChecked<ACabPawn>(GetOwner())->Rumble().Tap("scanned");
 			Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId) * GateIdTimes);
 		}
 		else { UE_LOG(LogCabWanted, Log, TEXT("Something was between the cab and the gate")); }

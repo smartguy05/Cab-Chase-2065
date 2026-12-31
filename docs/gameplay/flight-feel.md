@@ -212,7 +212,13 @@ Impact speed counts only the part of your speed going *into* the wall, so a glan
 - Stick dead zone of 8%, adjustable. The Manba One's Hall effect sticks may allow less.
 - Small stick movements steer gently, and the last third does most of the turning.
 - Triggers are gradual, so half pressed is half power.
-- **Rumble** says useful things: a light hum near lane edges, a pulse when a scanner is close, a thud for damage on the side that was hit.
+- **Rumble** says useful things. Built on 30 December 2026, not felt by anybody yet. The numbers are `rumble` in `content/tuning.json`: the heavy motor on the left, the light one on the right, and how long.
+  - **A crash:** a thud, stronger on the side that was hit. A scrape buzzes, and an explosion shakes for almost a second.
+  - **About to hit something:** pulses that quicken, on its side. It goes with the [collision warning](#collision-warning).
+  - **Lanes:** one light click when the lane takes the cab, and a heavy one when it lets go.
+  - **Police:** a soft pulse while a camera sees you, and a sharp one when a gate scans you.
+  - **A near miss** flicks, and a boost hums.
+  - It stays still for whoever flies with keys, and in a pause. Full, light or off is in the [settings](screens.md#settings), under Comfort.
 - Keyboard steering eases in over 0.15 seconds, because keys are all or nothing.
 
 ## Testing it
@@ -260,4 +266,4 @@ First drafts, not tested by playing. The numbers are under `damage` in `content/
 
 **Lights:** thrusters brighten in a boost, tail lights when braking, all go out when you go dark, and a bent roof sign flickers.
 
-Not built yet: lane assist and the collision warning, which need the route network of step 2.4; rumble; smog; and passengers.
+Not built yet: lane assist and the collision warning, which need the route network of step 2.4; smog; and passengers.

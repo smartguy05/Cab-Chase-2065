@@ -115,7 +115,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Settings](../gameplay/screens.md#settings): picture, sound, comfort, flying help, GPS and difficulty, from the pause screen and the title. Done on 30 December 2026.
 - [ ] The rest of the settings, once there is something to set: softer flashing lights first, then colours, subtitles and voices.
 - [ ] **You:** try the settings, above all quality and frame limit on the Steam Deck.
-- [ ] Rumble, from the [flight doc](../gameplay/flight-feel.md#controller).
+- [x] [Rumble](../gameplay/flight-feel.md#controller). Done on 30 December 2026.
+- [ ] **You:** feel the rumble with your controller. Too much, too little, or on the wrong side?
 - [x] **Codex:** the cabs are yellow boxes. Bring in the models from `tools/vehicles/cabs/` before step 2.3, where you compare the three cabs.
 - [ ] **You, in step 2.3:** fly the Hackney, Wasp and Brick, and crash each one. *Done when they feel different and the damage is where you hit.*
 - [ ] **You, in step 2.3:** the camera cuts off the lowest part of the cab now that it has its real shape. Say if it should sit higher or further back.

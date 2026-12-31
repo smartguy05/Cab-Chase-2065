@@ -226,6 +226,7 @@ void ACabPawn::BeginPlay()
 		if (One->Id == "shade") { DarkBelowM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 		if (One->Id == "sump") { SumpTopM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 	}
+	if (!Shakes.Read(*FCabContent::Current())) { UE_LOG(LogCabFlight, Error, TEXT("Nothing can be felt in the controller, because rumble is not whole")); }
 	if (LampsM <= 0 || LampsSmogM <= 0 || LampsDipM <= 0 || DarkBelowM <= 0) { UE_LOG(LogCabFlight, Error, TEXT("The headlights have no reach, or nowhere is dark")); }
 	// Its parts begin before it does, and one of them may already have put the player's own cab here
 	if (CabNow.IsEmpty() && !UseCab(FirstCab, Problem)) { UE_LOG(LogCabFlight, Error, TEXT("The cab cannot fly: %s"), *Problem); }
@@ -421,6 +422,7 @@ void ACabPawn::NearMiss()
 	++NearMissCount;
 	if (Model) { Model->AddBoost(NearMissGivesS); }
 	CabVoices::Whoosh(this, GetActorLocation());
+	Shakes.Tap("near_miss");
 }
 
 // Where the damage shows the most: a little inside the side that took the most of it.
@@ -492,6 +494,7 @@ void ACabPawn::Explode()
 	if (Blast) { Blast->Start(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity()); }
 	Fumes->Burst(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity());
 	CabHorn::Boom(this, GetActorLocation());
+	Shakes.Tap("explode");
 	Look->SetVisibility(false, true);
 	Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Model->State.Speed = Model->State.Rise = 0;
@@ -631,6 +634,7 @@ void ACabPawn::UseSettings()
 	if (ACabPlayerController::OptionOf(this, "view_width") > 0) { CameraAsSet.BoostViewDeg = CameraAsSet.ViewDeg; }
 	bTucks = ACabPlayerController::OptionOf(this, "tuck") > 0;
 	bDot = ACabPlayerController::OptionOf(this, "dot") > 0;
+	ShakesTimes = ACabPlayerController::OptionOf(this, "vibration") / 2;
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	FCabFlightNumbers Numbers = Model->Numbers();
 	FCabDamageNumbers DamageNumbers;
@@ -646,6 +650,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!Model) { return; }
 	UseSettings();
+	if (!OnShow) { Feel(DeltaSeconds); }
 	if (OnShow)
 	{
 		Engine.Stop();
@@ -681,6 +686,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	In.BoostRefillTimes = Hurt->Stage().BoostRefillTimes / (bInLane ? LaneRefills : 1);
 	const int32 Steps = FCabFlightModel::StepsFor(DeltaSeconds, Model->Numbers().StepS, Carry);
 	FCabFlightInput Now = In;
+	bool bHolds = Steps == 0 && bHeldLane;
 	if (Steps > 0) { CheckRunInto(); }
 	for (int32 i = 0; i < Steps; ++i)
 	{
@@ -690,6 +696,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 			FCabFlightInput Held = Now;
 			if (Assist && Assist(Model->State, Model->Numbers(), Held, &Pointer, bMouseStill))
 			{
+				bHolds = true;
 				// The lane turns the cab, and where the player points goes with it
 				const double Off = CabFlight::TurnBetween(Model->State.Nose, Pointer.Heading);
 				FlyOneStep(Held);
@@ -700,13 +707,15 @@ void ACabPawn::Tick(float DeltaSeconds)
 		else if (Assist)
 		{
 			FCabFlightInput Held = Now;
-			Assist(Model->State, Model->Numbers(), Held, nullptr, true);
+			bHolds = Assist(Model->State, Model->Numbers(), Held, nullptr, true);
 			FlyOneStep(Held);
 			continue;
 		}
 		FlyOneStep(Now);
 	}
 	if (Steps > 0) { bBoostWaiting = false; }
+	if (bHolds != bHeldLane) { Shakes.Tap(bHolds ? FName("lane_on") : FName("lane_off")); }
+	bHeldLane = bHolds;
 	CheckTuck();
 	if (In.bDark) { CheckLedge(); }
 	ShowDamage(DeltaSeconds);
@@ -724,6 +733,30 @@ void ACabPawn::Tick(float DeltaSeconds)
 	const bool bWall = GetWorld()->LineTraceSingleByObjectType(Wall, Eye, Eye + Ahead * LampsDipM * CabUnits::CmPerM, FCollisionObjectQueryParams(ECC_WorldStatic));
 	LampsNow = FMath::FInterpTo(LampsNow, bWall ? FMath::Clamp(FMath::Pow(Wall.Distance / CabUnits::CmPerM / LampsDipM, 2.1), 0.01, 1.0) : 1.0, GetWorld()->GetDeltaSeconds(), 8.0);
 	Lamps->SetIntensity(LampCandelas * LampsNow);
+}
+
+void ACabPawn::Feel(double Seconds)
+{
+	if (Model->State.bBoosting && !Hurt->IsWrecked()) { Shakes.Hold("boost"); }
+	const FVector2D Now = Shakes.Step(Seconds) * ShakesTimes;
+	ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
+	// Whoever flies with keys may have a controller lying on the table
+	const bool bHeld = Player && Player->Cab() && Player->Cab()->LastDevice() == ECabDevice::Gamepad;
+	auto Turn = [&](uint64& Motor, double Much, bool bHeavy)
+	{
+		if (Much > 0.01 && bHeld)
+		{
+			const EDynamicForceFeedbackAction::Type Does = Motor ? EDynamicForceFeedbackAction::Update : EDynamicForceFeedbackAction::Start;
+			Motor = Player->PlayDynamicForceFeedback(Much, -1, bHeavy, !bHeavy, bHeavy, !bHeavy, Does, Motor);
+		}
+		else if (Motor)
+		{
+			if (Player) { Player->PlayDynamicForceFeedback(0, 0, bHeavy, !bHeavy, bHeavy, !bHeavy, EDynamicForceFeedbackAction::Stop, Motor); }
+			Motor = 0;
+		}
+	};
+	Turn(HeavyMotor, Now.X, true);
+	Turn(LightMotor, Now.Y, false);
 }
 
 void ACabPawn::Sound(const FCabFlightInput& In)
@@ -788,11 +821,13 @@ bool ACabPawn::Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* P
 			const FVector Half = Model->Numbers().SizeM / 2;
 			Fumes->Knock(CabUnits::FromUnreal(GetActorLocation()) - ToData(Normal) * FMath::Min(Half.X, Half.Y), ToData(Normal), Model->State.Velocity(), Hard);
 			CabHorn::Thud(this, GetActorLocation(), Hard);
+			Shakes.Tap("crash", 0.35 + 0.65 * Hard, -FVector::DotProduct(GetActorRightVector(), Normal));
 		}
 		OnCrash.Broadcast(this, { Kind, Whose, true, Result.IntoKmh, Lost, Area });
 		return false;
 	}
 	if (Result.IntoKmh <= 0) { return false; }
+	if (Result.IntoKmh > 3) { Shakes.Tap("scrape", 1, -FVector::DotProduct(GetActorRightVector(), Normal)); }
 	// However many surfaces it touches in one step
 	if (!bAlreadyScraped && Hurt->Scrape(Model->Numbers().StepS, Model->State.Velocity().Size() * 3.6, AreaOf(Normal)) > 0) { SinceHurtS = 0; }
 	return true;
