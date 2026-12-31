@@ -67,7 +67,7 @@ First draft. The player can switch them at any time, and the engine keeps runnin
 
 ## Smog
 
-First draft. Smog never damages the cab. It slows you down, and it gives you away if you rush. Built on 31 December 2026 for the whole Sump, the only smog so far. Still missing: the trails of police and traffic, and the other lights that show through it.
+First draft. Smog never damages the cab. It slows you down, and it gives you away if you rush. Built on 31 December 2026 for the whole Sump, the only smog so far. Still missing: the other lights that show through it.
 
 **Slowing**
 
@@ -86,7 +86,7 @@ First draft. Smog never damages the cab. It slows you down, and it gives you awa
 - Between 40 and 150 km/h, both grow evenly. A trail lasts 4 seconds, then closes.
 - **Noticing a trail is not seeing you.** It adds no Heat or ID and does not end a search. The unit goes to look where the trail was, and turns its [searchlight](traffic-police-and-gps.md#searchlights) that way.
 - It needs a clear line, like any sighting, but smog does not shorten it.
-- Police and traffic leave trails too, so you can read theirs.
+- Police and traffic leave trails too, so you can read theirs. The eight nearest within 90 m of a player show, thinner than your own.
 
 **Lights that show through it**
 

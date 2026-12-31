@@ -483,7 +483,12 @@
    "full_kmh": 150,
    "noticed_from_m": 60,
    "noticed_full_m": 150,
-   "lasts_s": 4
+   "lasts_s": 4,
+   "others": {
+    "within_m": 90,
+    "most": 8,
+    "thick": 0.65
+   }
   }
  },
  "escape": {

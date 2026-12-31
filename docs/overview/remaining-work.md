@@ -134,7 +134,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You, in step 2.3:** the camera cuts off the lowest part of the cab now that it has its real shape. Say if it should sit higher or further back.
 - [ ] **You, in step 2.3:** ram traffic and police on purpose. *Done when it is fun, and worth it now that they hurt the cab less than a wall.*
 - [x] The Cab button is off the pause screen. The cab changes only in the garage. Done on 29 December 2026.
-- [ ] **Codex, after step 2.3:** smoke, sparks, flames and sounds of damage. The dents, holes, lights and the damage outline are built.
+- [x] Smoke, sparks, flames and sounds of damage, with the dents, holes, lights and the damage outline. Done on 30 December 2026.
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [x] A first pause screen: it stops the game, and has carry on, remap controls and quit. Done on 29 December 2026.
 - [x] **City map,** asked for on 30 December 2026: garages, jobs, stops for the GPS, and the hiding places and shortcuts found.

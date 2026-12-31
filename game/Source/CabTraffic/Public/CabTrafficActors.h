@@ -38,6 +38,10 @@ public:
 	virtual void WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FVector& Push, double Share, bool bCrash) override;
 
 private:
+	// The smog that traffic and police tear open near a player
+	void Stir(const TArray<FCabTrafficWatcher>& Watchers, double Seconds);
+	UPROPERTY()
+	TObjectPtr<class UCabFumes> Smog;
 	static constexpr int32 MostBlasts = 3; // At once
 	UPROPERTY()
 	TArray<TObjectPtr<UCabBlast>> Blasts;

@@ -5,6 +5,8 @@
 #include "CabHorn.h"
 #include "CabLaneAssist.h"
 #include "CabPawn.h"
+#include "CabFumes.h"
+#include "CabSmog.h"
 #include "CabUnits.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -134,6 +136,35 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 	}
 	Show();
 	Sound(Watchers);
+	Stir(Watchers, DeltaSeconds);
+}
+
+// systems-reference.md, Smog
+void ACabTraffic::Stir(const TArray<FCabTrafficWatcher>& Watchers, double Seconds)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	auto G = [&](const TCHAR* Name) { return Content->Tuning(FString(TEXT("smog.trail.others.")) + Name).Get(0); };
+	const double WithinM = G(TEXT("within_m"));
+	struct FOne { FVector Place, Velocity; double AwayM = 0, HalfM = 0; };
+	TArray<FOne> Near;
+	auto Ask = [&](const FVector& Place, const FVector& Velocity, double HalfM)
+	{
+		double Away = WithinM;
+		if (!CabSmog::In(Place)) { return; }
+		for (const FCabTrafficWatcher& Player : Watchers) { if (Player.bPlayer) { Away = FMath::Min(Away, FVector::Dist(Player.Place, Place)); } }
+		if (Away < WithinM && CabSmog::Trail(Velocity.Size()) >= 0) { Near.Add({ Place, Velocity, Away, HalfM }); }
+	};
+	for (const FCabTrafficWatcher& One : Watchers) { if (!One.bPlayer) { Ask(One.Place, One.Velocity, One.SizeM.X / 2); } }
+	for (const FCabTrafficVehicle& One : Vehicles->Vehicles()) { if (One.AwayM < WithinM) { Ask(One.Place, One.Velocity(), Vehicles->Tuned().Kinds[One.Kind].SizeM.X / 2); } }
+	Near.Sort([](const FOne& A, const FOne& B) { return A.AwayM < B.AwayM; });
+	Near.SetNum(FMath::Min(Near.Num(), FMath::RoundToInt32(G(TEXT("most")))));
+	if (Near.Num() && !Smog)
+	{
+		Smog = NewObject<UCabFumes>(this);
+		Smog->SetupAttachment(RootComponent);
+		Smog->RegisterComponent();
+	}
+	for (const FOne& One : Near) { Smog->Stir(One.Place - One.Velocity.GetSafeNormal() * (One.HalfM + 1), One.Velocity, CabSmog::Trail(One.Velocity.Size()), Seconds * G(TEXT("thick"))); }
 }
 
 void ACabTraffic::Sound(const TArray<FCabTrafficWatcher>& Watchers)
