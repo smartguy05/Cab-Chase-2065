@@ -2,6 +2,7 @@
 
 #include "CabCity.h"
 #include "CabContent.h"
+#include "CabMouths.h"
 #include "CabLaneAssist.h"
 #include "CabLaw.h"
 #include "CabInputGame.h"
@@ -39,6 +40,8 @@ bool FCabWantedNumbers::Read(const FCabContent& Content, FCabWantedNumbers& Out,
 	T.BlendFromShare = G(TEXT("escape.blend.from_share_of_limit"));
 	T.BlendAfterS = G(TEXT("escape.blend.after_s"));
 	T.BlendRange = G(TEXT("escape.blend.range"));
+	const TArray<double> Room = Content.TuningList(TEXT("traffic.garages.room_m"));
+	if (Room.Num() == 3) { T.RoomM = FVector(Room[0], Room[1], Room[2]); } else { Missing.Add(TEXT("traffic.garages.room_m")); }
 	T.HideM = G(TEXT("escape.places.within_m"));
 	T.HideMs = G(TEXT("escape.places.below_kmh")) / 3.6;
 	T.HaulerM = G(TEXT("escape.places.hauler_below_m"));
@@ -333,6 +336,7 @@ void UCabWanted::LookForHides(double Seconds)
 	}
 	bWasInCrowd = bCrowd;
 	if (Hide.IsNone() && bDark && State.bPerched) { Hide = "ledge"; bWorks = true; }
+	if (Hide.IsNone() && bStill && CabMouths::IsInside(State.Place, Numbers.RoomM)) { Hide = "parking_tower"; bWorks = true; }
 	if (Hide.IsNone() && bStill && Law()->IsInTrees(State.Place)) { Hide = "trees"; bWorks = true; }
 	const UCabCity* City = UCabCity::Of(this);
 	if (Hide.IsNone() && City && City->Giants())

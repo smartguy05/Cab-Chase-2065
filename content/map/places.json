@@ -1259,6 +1259,50 @@
    "floor": 460
   },
   {
+   "id": "passenger_stop_middles_14",
+   "name": "Soup Spoon garage",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -891.7,
+   "y": -313.1,
+   "floor": 469,
+   "in_garage": true
+  },
+  {
+   "id": "passenger_stop_middles_15",
+   "name": "Exact Change garage",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -984.5,
+   "y": -467.6,
+   "floor": 465,
+   "in_garage": true
+  },
+  {
+   "id": "passenger_stop_middles_16",
+   "name": "Lost Ticket garage",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 844.6,
+   "y": -137.7,
+   "floor": 462,
+   "in_garage": true
+  },
+  {
+   "id": "passenger_stop_middles_17",
+   "name": "Long Stay garage",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": -85.5,
+   "y": 551.9,
+   "floor": 519,
+   "in_garage": true
+  },
+  {
    "id": "respray_booth_middles_03",
    "name": "Depot paint shop",
    "kind": "respray_booth",
@@ -2129,6 +2173,17 @@
    "floor": 720
   },
   {
+   "id": "passenger_stop_glassline_13",
+   "name": "Executive Level garage",
+   "kind": "passenger_stop",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": 583.7,
+   "y": -924.3,
+   "floor": 690,
+   "in_garage": true
+  },
+  {
    "id": "respray_booth_glassline_03",
    "name": "Vehicle Compliance Annex, unofficial",
    "kind": "respray_booth",
@@ -2851,6 +2906,39 @@
    "x": -880,
    "y": 680,
    "floor": 240
+  },
+  {
+   "id": "passenger_stop_shade_10",
+   "name": "Drip Level garage",
+   "kind": "passenger_stop",
+   "layer": "shade",
+   "district": "pipeworks",
+   "x": 835.7,
+   "y": -258.6,
+   "floor": 248,
+   "in_garage": true
+  },
+  {
+   "id": "passenger_stop_shade_11",
+   "name": "Mind Your Head garage",
+   "kind": "passenger_stop",
+   "layer": "shade",
+   "district": "lantern_row",
+   "x": 38.6,
+   "y": -653.9,
+   "floor": 247,
+   "in_garage": true
+  },
+  {
+   "id": "passenger_stop_shade_12",
+   "name": "Uphill garage",
+   "kind": "passenger_stop",
+   "layer": "shade",
+   "district": "slant",
+   "x": -461.5,
+   "y": 173.5,
+   "floor": 233,
+   "in_garage": true
   },
   {
    "id": "respray_booth_shade_03",

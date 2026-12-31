@@ -24,11 +24,21 @@ const TArray<FCabMouth>& CabMouths::All()
 		for (const TSharedPtr<FJsonValue>& One : *List)
 		{
 			const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
-			if (Row.Num() != 4) { continue; }
+			if (Row.Num() < 4) { continue; }
 			const double Turn = FMath::DegreesToRadians(Row[3]->AsNumber());
-			Made.Add({ FVector(Row[0]->AsNumber(), Row[1]->AsNumber(), Row[2]->AsNumber()), FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0), Row[3]->AsNumber() });
+			Made.Add({ FVector(Row[0]->AsNumber(), Row[1]->AsNumber(), Row[2]->AsNumber()), FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0), Row[3]->AsNumber(), Row.Num() > 4 });
 		}
 		return Made;
 	}();
 	return Known;
+}
+
+bool CabMouths::IsInside(const FVector& Place, const FVector& RoomM)
+{
+	return All().ContainsByPredicate([&](const FCabMouth& One)
+	{
+		const FVector Off = Place - One.Place;
+		const double In = -FVector::DotProduct(Off, One.Out);
+		return One.bOpen && In > 0 && In < RoomM.Z && FMath::Abs(Off.Z) < RoomM.Y / 2 && FMath::Abs(FVector::DotProduct(Off, FVector(-One.Out.Y, One.Out.X, 0))) < RoomM.X / 2;
+	});
 }

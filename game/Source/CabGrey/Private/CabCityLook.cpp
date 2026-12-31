@@ -127,7 +127,10 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 	{
 		T.MouthWideM = Mouth[0] + 2;
 		T.MouthHighM = Mouth[1] + 2;
-		for (const FCabMouth& One : CabMouths::All()) { T.Mouths.FindOrAdd({ FMath::FloorToInt32(One.Place.X / MouthsNearM), FMath::FloorToInt32(One.Place.Y / MouthsNearM) }).Add({ One.Place, One.Yaw }); }
+		for (const FCabMouth& One : CabMouths::All()) { T.Mouths.FindOrAdd({ FMath::FloorToInt32(One.Place.X / MouthsNearM), FMath::FloorToInt32(One.Place.Y / MouthsNearM) }).Add({ One.Place, One.Yaw, One.bOpen ? 1 : 0 }); }
+		// Nothing on the walls inside either
+		const TArray<double> Room = Content.TuningList(TEXT("traffic.garages.room_m"));
+		if (Room.Num() != 3) { Missing.Add(TEXT("traffic.garages.room_m")); } else { T.RoomDeepM = Room[2] + 1; T.RoomHighM = Room[1]; }
 	}
 	T.Heaps = FMath::RoundToInt32(G(TEXT("litter.heaps")));
 	double Few = 0, Many = 0;
@@ -204,7 +207,7 @@ bool FCabCityLookNumbers::IsOnMural(const FVector& At, double MoreM) const
 			if (Here && Here->ContainsByPredicate([&](const FMural& One)
 			{
 				const FVector2D Off = FVector2D(At - One.Place).GetRotated(-One.Yaw);
-				return FMath::Abs(Off.X) < 4 && FMath::Abs(Off.Y) < MouthWideM / 2 + MoreM && FMath::Abs(At.Z - One.Place.Z) < MouthHighM / 2 + MoreM;
+				return Off.X < 4 && Off.X > (One.Picture ? -RoomDeepM : -4) && FMath::Abs(Off.Y) < MouthWideM / 2 + MoreM && FMath::Abs(At.Z - One.Place.Z) < MouthHighM / 2 + MoreM;
 			})) { return true; }
 		}
 	}
@@ -417,11 +420,29 @@ void FCabCityLook::HangBillboards()
 	}
 }
 
+bool FCabCityLook::IsGarageFloor(const FCabGreyBlock& Block) const
+{
+	const double Top = Block.Centre.Z + Block.Half.Z, Reach = FMath::Max(Block.Half.X, Block.Half.Y) * 1.5;
+	for (int32 X = FMath::FloorToInt32((Block.Centre.X - Reach) / MouthsNearM); X <= FMath::FloorToInt32((Block.Centre.X + Reach) / MouthsNearM); ++X)
+	{
+		for (int32 Y = FMath::FloorToInt32((Block.Centre.Y - Reach) / MouthsNearM); Y <= FMath::FloorToInt32((Block.Centre.Y + Reach) / MouthsNearM); ++Y)
+		{
+			const TArray<FCabCityLookNumbers::FMural>* Here = Numbers.Mouths.Find({ X, Y });
+			if (Here && Here->ContainsByPredicate([&](const FCabCityLookNumbers::FMural& One)
+			{
+				const FVector2D Off = FVector2D(One.Place - Block.Centre).GetRotated(-Block.Yaw);
+				return One.Picture && FMath::Abs(One.Place.Z - Numbers.RoomHighM / 2 - Top) < 0.2 && FMath::Abs(Off.X) < Block.Half.X + 0.5 && FMath::Abs(Off.Y) < Block.Half.Y + 0.5;
+			})) { return true; }
+		}
+	}
+	return false;
+}
+
 bool FCabCityLook::HasGarden(const FCabGreyBlock& Block) const
 {
 	const double Top = Block.Centre.Z + Block.Half.Z;
 	const FCabLayerLook* Layer = Numbers.LayerAt(Top - 0.1);
-	return Block.Kind == "tower" && Layer && FMath::Min(Block.Half.X, Block.Half.Y) > 6 && Pick(IdOf(Block), 61) < Layer->RoofGardens && !IsBlocked(FVector(Block.Centre.X, Block.Centre.Y, Top + 1.5));
+	return Block.Kind == "tower" && Layer && FMath::Min(Block.Half.X, Block.Half.Y) > 6 && Pick(IdOf(Block), 61) < Layer->RoofGardens && !IsGarageFloor(Block) && !IsBlocked(FVector(Block.Centre.X, Block.Centre.Y, Top + 1.5));
 }
 
 TMap<FName, TArray<FTransform>> FCabCityLook::Greenery() const
@@ -661,7 +682,7 @@ TMap<FName, TArray<FTransform>> FCabCityLook::PiecesIn(const FBox& Part) const
 		// ---- On its roof
 		if (High < Part.Min.Z || High >= Part.Max.Z) { continue; }
 		const FCabLayerLook* Layer = Numbers.LayerAt(High - 0.1);
-		if (HasGarden(B) || !Layer || Layer->Roofs.IsEmpty() || Layer->RoofEveryM2 <= 0) { continue; }
+		if (HasGarden(B) || IsGarageFloor(B) || !Layer || Layer->Roofs.IsEmpty() || Layer->RoofEveryM2 <= 0) { continue; }
 		const int32 Many = FMath::Min(40, FMath::FloorToInt32(4 * B.Half.X * B.Half.Y / Layer->RoofEveryM2));
 		for (int32 k = 0; k < Many; ++k)
 		{

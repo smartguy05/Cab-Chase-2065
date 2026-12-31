@@ -59,7 +59,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] A job offer that comes in at the garage shows the words of the garage on its card, because both use the same button
 - [x] Most buildings along a road have [parking garages](../gameplay/traffic-police-and-gps.md#parking-garages) that traffic comes out of and goes into, and there are [more levels of road](../world/city-map.md#more-levels-of-road). Done on 30 December 2026.
 - [ ] **You:** agree the names Upper Middles, Lower Middles and the Underroad.
-- [ ] **All district building:** make some of those garages open to the player, to hide or to pick somebody up, and add drop-offs and transit access, at several heights.
+- [x] About 490 of the parking garages are open: hide there, or pick somebody up in eight of them. Done on 30 December 2026.
+- [ ] **You:** agree the names of the eight pickup garages, in `places.json` under `in_garage`.
+- [ ] Open garages that you have found are not on the city map yet.
+- [ ] **All district building:** add drop-offs and transit access, at several heights.
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
 - [x] **Street cameras:** 14 of the 27 were turned or moved a little, so that 23 now watch a road. The other four belong where they are: North gate, Trader parking, The Golden Door and the roof of the Needle.
 - [ ] **You:** play ten jobs in a row. Step 2.6 is done when that is fun without any story.

@@ -75,7 +75,8 @@ bool ACabTraffic::Start(FString& OutProblem)
 	}
 	BoxVehicle.Init(0, Boxes.Num());
 	Vehicles = MakeUnique<FCabTrafficModel>(Numbers, FMath::Rand());
-	Vehicles->Mouths = CabMouths::All();
+	// Traffic vanishes in a garage, so not in one that a player can look into
+	Vehicles->Mouths = CabMouths::All().FilterByPredicate([](const FCabMouth& One) { return !One.bOpen; });
 	Vehicles->Sweep = [this](const FVector& From, const FVector& To, const FVector& SizeM, const FVector& Way, FVector& OutNormal)
 	{
 		FHitResult Wall;
@@ -667,26 +668,63 @@ void ACabLaneMarkers::BuildMouths(const FCabRouteNetwork& Network)
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const TArray<double> Size = Content->TuningList(TEXT("traffic.garages.mouth_m"));
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
-	if (Size.Num() != 3 || !Paint) { UE_LOG(LogCabTraffic, Error, TEXT("Parking garages have no mouths: a number or the material M_Vehicle is missing")); return; }
+	const TArray<double> Room = Content->TuningList(TEXT("traffic.garages.room_m"));
+	if (Size.Num() != 3 || Room.Num() != 3 || !Paint) { UE_LOG(LogCabTraffic, Error, TEXT("Parking garages have no mouths: a number or the material M_Vehicle is missing")); return; }
 	const double Wide = Size[0], High = Size[1], Deep = Size[2];
 	constexpr double Thick = 0.8, Lamp = 0.18, FarM = 1200;
-	enum { Frame, Dark, White, Way, Sign, Kinds };
+	enum { Frame, Dark, Wall, White, Way, Sign, Open, Kinds };
 	TArray<FTransform> Parts[Kinds];
 	FRandomStream Random(77);
+	// What stands in the open ones: small cars of that layer
+	TMap<int32, TArray<FTransform>> Parked;
+	FCabTrafficNumbers Traffic;
+	FString Problem;
+	if (!FCabTrafficNumbers::Read(*Content, false, Traffic, Problem)) { UE_LOG(LogCabTraffic, Error, TEXT("No cars are parked in the garages: %s"), *Problem); }
+	int32 Opened = 0;
 	for (const FCabMouth& One : CabMouths::All())
 	{
 		const FVector Side = CabLane::Right(One.Out);
 		// Metres out of the wall, to the right as it looks out, and up
 		auto Box = [&](int32 Kind, double Out, double Right, double Up, const FVector& Its) { Parts[Kind].Add(FTransform(Facing(One.Out), CabUnits::ToUnreal(One.Place + One.Out * Out + Side * Right + FVector(0, 0, Up)), Its)); };
-		Box(Dark, 0.12, 0, 0, FVector(0.2, Wide, High));
+		if (!One.bOpen) { Box(Dark, 0.12, 0, 0, FVector(0.2, Wide, High)); }
 		for (const double To : { -1.0, 1.0 })
 		{
 			Box(Frame, Deep / 2, To * (Wide + Thick) / 2, 0, FVector(Deep, Thick, High + Thick * 2));
 			Box(Frame, Deep / 2, 0, To * (High + Thick) / 2, FVector(Deep, Wide, Thick));
 		}
-		Box(Frame, Deep * 0.4, 0, 0, FVector(Deep * 0.8, 0.5, High)); // Between in and out
+		if (!One.bOpen) { Box(Frame, Deep * 0.4, 0, 0, FVector(Deep * 0.8, 0.5, High)); } // Between in and out
 		const double Working = Content->Tuning(TEXT("lane_markers.working_share.") + Network.LayerAt(One.Place.Z)).Get(1);
 		auto Works = [&] { return Random.FRand() < Working; };
+		if (One.bOpen)
+		{
+			++Opened;
+			const double RoomW = Room[0], RoomH = Room[1], In = Room[2];
+			// Plain walls over those of the building, whose windows would show
+			for (const double To : { -1.0, 1.0 })
+			{
+				Box(Wall, -In / 2, To * (RoomW / 2 - 0.06), 0, FVector(In, 0.1, RoomH));
+				Box(Wall, -In / 2, 0, To * (RoomH / 2 - 0.06), FVector(In, RoomW, 0.1));
+				for (const double At : { 0.2, 0.5, 0.8 }) { if (Works()) { Box(White, -In * At, To * RoomW / 4, RoomH / 2 - 0.2, FVector(3, 0.25, 0.12)); } }
+			}
+			Box(Wall, -In + 0.06, 0, 0, FVector(0.1, RoomW, RoomH));
+			// This one always works, or nobody would find the garage
+			Box(Open, Deep + 0.05, 0, High / 2 + Thick / 2, FVector(0.2, Wide, 0.5));
+			// Bays along the back wall. The middle stays free to turn round
+			for (int32 Bay = -2; Bay <= 1; ++Bay) { Box(White, -In + 3, Bay * 3.6 + 3.6, -RoomH / 2 + 0.03, FVector(5.5, 0.08, 0.04)); }
+			const TArray<FCabTrafficKind>& Cars = Traffic.Kinds;
+			TArray<int32> Small;
+			const FString Layer = Network.LayerAt(One.Place.Z);
+			if (const TArray<TPair<int32, double>>* Mix = Traffic.Mix.Find(Layer)) { for (const TPair<int32, double>& Some : *Mix) { if (Cars[Some.Key].SizeM.X < 6 && Cars[Some.Key].SizeM.Y < 3.2 && ModelOf(Cars[Some.Key].Id)) { Small.Add(Some.Key); } } }
+			for (const double Bay : { -5.4, 5.4 })
+			{
+				if (Small.IsEmpty() || Random.FRand() > 0.7) { continue; }
+				const int32 Which = Small[Random.RandRange(0, Small.Num() - 1)];
+				const FBox Around = ModelOf(Cars[Which].Id)->GetBoundingBox();
+				const FQuat Turned = Facing(One.Out);
+				const FVector Stands = CabUnits::ToUnreal(One.Place + One.Out * (-In + 0.6 + Cars[Which].SizeM.X / 2) + Side * Bay + FVector(0, 0, -RoomH / 2 + 0.15 + Cars[Which].SizeM.Z / 2));
+				Parked.FindOrAdd(Which).Add(FTransform(Turned, Stands - Turned.RotateVector(Around.GetCenter())));
+			}
+		}
 		// Lamps under its roof, a line along the floor of each side: green where they go in, red where they come out
 		for (const double To : { -1.0, 1.0 })
 		{
@@ -704,7 +742,7 @@ void ACabLaneMarkers::BuildMouths(const FCabRouteNetwork& Network)
 			Box(White, Out, -0.75, Foot + 2.2, FVector(0.2, Bar, 1.6));
 		}
 	}
-	const FLinearColor Colours[Kinds] = { FLinearColor(0.035f, 0.03f, 0.028f), FLinearColor(0.004f, 0.004f, 0.005f), FLinearColor(1.f, 0.8f, 0.5f), FLinearColor(0.1f, 1.f, 0.3f), FLinearColor(1.f, 0.12f, 0.06f) };
+	const FLinearColor Colours[Kinds] = { FLinearColor(0.035f, 0.03f, 0.028f), FLinearColor(0.004f, 0.004f, 0.005f), FLinearColor(0.12f, 0.115f, 0.1f), FLinearColor(1.f, 0.8f, 0.5f), FLinearColor(0.1f, 1.f, 0.3f), FLinearColor(1.f, 0.12f, 0.06f), FLinearColor(0.08f, 0.35f, 1.f) };
 	for (int32 i = 0; i < Kinds; ++i)
 	{
 		UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *FString::Printf(TEXT("Mouths_%d"), i));
@@ -727,7 +765,18 @@ void ACabLaneMarkers::BuildMouths(const FCabRouteNetwork& Network)
 		Many->RegisterComponent();
 		Many->AddInstances(Parts[i], false, true);
 	}
-	UE_LOG(LogCabTraffic, Display, TEXT("%d parking garages have a mouth"), CabMouths::All().Num());
+	for (const TPair<int32, TArray<FTransform>>& Some : Parked)
+	{
+		UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *FString::Printf(TEXT("Parked_%s"), *Traffic.Kinds[Some.Key].Id));
+		Many->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+		Many->SetCanEverAffectNavigation(false);
+		Many->SetStaticMesh(ModelOf(Traffic.Kinds[Some.Key].Id));
+		Many->SetCullDistances(200 * CabUnits::CmPerM, 250 * CabUnits::CmPerM);
+		Many->SetupAttachment(RootComponent);
+		Many->RegisterComponent();
+		Many->AddInstances(Some.Value, false, true);
+	}
+	UE_LOG(LogCabTraffic, Display, TEXT("%d parking garages have a mouth, and %d are open"), CabMouths::All().Num(), Opened);
 }
 
 void ACabLaneMarkers::BuildStreams(const FCabRouteNetwork& Network)

@@ -580,4 +580,22 @@ bool FCabTrafficGarageTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabOpenGarageTest, "CabChase.CabTraffic.Garages.OpenOnesHideYou", Flags)
+bool FCabOpenGarageTest::RunTest(const FString&)
+{
+	const TArray<double> Room = FCabContent::Current()->TuningList(TEXT("traffic.garages.room_m"));
+	if (!TestEqual("The size of a room", Room.Num(), 3)) { return false; }
+	const FVector RoomM(Room[0], Room[1], Room[2]);
+	int32 Open = 0, Wrong = 0;
+	for (const FCabMouth& One : CabMouths::All())
+	{
+		Open += One.bOpen;
+		Wrong += CabMouths::IsInside(One.Place - One.Out * 6, RoomM) != One.bOpen || CabMouths::IsInside(One.Place + One.Out * 2, RoomM);
+	}
+	TestTrue("Many are open", Open > 200);
+	TestTrue("Most are not", Open < CabMouths::All().Num() / 3);
+	TestEqual("Inside is only behind the wall of an open one", Wrong, 0);
+	return true;
+}
+
 #endif

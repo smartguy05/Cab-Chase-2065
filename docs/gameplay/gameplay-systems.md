@@ -233,7 +233,7 @@ stateDiagram-v2
 |---|---|---|
 | In the traffic of a lane, at its speed | Where there are lanes | Does not hurry the search. Fails if you are Made or fly fast |
 | Join a cab rank | Middles, Glassline | Fails if you are Made |
-| Parking tower | Middles, Glassline, Halo | One exit |
+| Parking tower, or an [open parking garage](traffic-police-and-gps.md#parking-garages) | Middles, Glassline, Halo. Garages everywhere | One exit |
 | Ledge or gantry, going dark | Everywhere | Drones can see engine heat for the first 5 seconds |
 | Steam vent | Shade | Slowly damages the cab |
 | Crowd, going dark | Shade | Scatters if you arrive too fast |

@@ -40,7 +40,7 @@ struct CABGREY_API FCabCityLookNumbers
 	double MuralM = 0;
 	// The mouths of parking garages need the same, by the square of the map that they are in
 	TMap<FIntPoint, TArray<FMural>> Mouths;
-	double MouthWideM = 0, MouthHighM = 0;
+	double MouthWideM = 0, MouthHighM = 0, RoomDeepM = 0, RoomHighM = 0; // Picture is 1 where a mouth is open
 	bool IsOnMural(const FVector& At, double MoreM) const; // Or on such a mouth
 	TArray<FArea> BoardsIn; // Districts with more billboards than their layer
 	int32 Heaps = 0, HeapLow = 0, HeapHigh = 0, Loose = 0;
@@ -95,6 +95,7 @@ private:
 	void HangBillboards();
 	void HangBesideLifts();
 	bool HasGarden(const FCabGreyBlock& Block) const;
+	bool IsGarageFloor(const FCabGreyBlock& Block) const; // Its top is the floor of an open garage and no roof
 	void Plant(const FCabGreyBlock& Under, bool bPark, TMap<FName, TArray<FTransform>>& Out) const;
 	void AddBoard(const FCabBillboard& Board);
 	void Litter(const FBox& Part, TMap<FName, TArray<FTransform>>& Out) const;

@@ -17,6 +17,7 @@ struct CABPOLICE_API FCabWantedNumbers
 {
 	double SpeedingFrom = 0, OffLaneM = 0, OffLaneS = 0, AgainstS = 0, InLaneMs = 0;
 	double HideM = 0, HideMs = 0, HaulerM = 0, SteamM = 0, CrowdM = 0, CrowdMs = 0, CrowdScatterS = 0, FoundM = 0;
+	FVector RoomM = FVector::ZeroVector; // Of an open parking garage: wide, high and deep
 	double SteamHealthPerS = 0, SteamLeast = 0;
 	double CaughtS = 0;
 	double SmogM = 0;

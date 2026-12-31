@@ -12,7 +12,7 @@ Where everything is. First draft: positions are real and checked by a script, bu
 | `content/map/routes.json` | 269 points joined by 459 lines: lanes, streets, alleys, ramps, shafts, lifts, chutes, trams |
 | `content/map/roads.py` | Works out the [road heights](#road-heights-at-junctions) |
 | `content/map/freight_ways.json` | Four loops for [giants](#freight-ways), one with locks |
-| `content/map/places.json` | 367 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops, private gardens and hidden things |
+| `content/map/places.json` | 384 places: stops, garages, scanner gates, landmarks, hiding places, dead zones, cameras, respray booths, passenger stops, private gardens and hidden things |
 | `content/map/mission_trips.json` | Provisional stops for all 18 missions, used for checking |
 
 After any change, run `python3 content/map/check_map.py`. It checks the map and redraws the picture above and the district plans.

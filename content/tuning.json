@@ -913,7 +913,13 @@
    "most_in_a_building": 6,
    "inside_m": 9,
    "each_every_s": 4,
-   "goes_in": 0.75
+   "goes_in": 0.75,
+   "room_m": [
+    15,
+    7,
+    24
+   ],
+   "open_apart_m": 130
   }
  },
  "gps": {

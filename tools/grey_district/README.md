@@ -58,7 +58,7 @@ python3 tools/grey_district/city.py
 
 This writes `game/Grey/city.json`: every block of the city except those of Noodle Heights, which keeps its own file. Run it again after the map changes.
 
-It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../../docs/gameplay/traffic-police-and-gps.md#parking-garages), as x, y, z and the direction out of the wall. `garages.py` finds the places for them.
+It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../../docs/gameplay/traffic-police-and-gps.md#parking-garages), as x, y, z and the direction out of the wall, with a 1 behind those that are open. It cuts the rooms of those into the buildings, and so it writes the file of Noodle Heights again too. `garages.py` finds the places for them.
 
 - **All 13 districts,** as this tool builds them one at a time.
 - **Nothing floats.** Every tower goes down to the old ground at floor 0, in the Halo too. A tower from a higher district may run through a lower one. The tool stops if anything stands on nothing.
@@ -75,6 +75,6 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 ## For the Unreal step
 
-The game flies in Noodle Heights from a copy of its `blocks.json`, in `game/Grey/`. Copy it again after the map changes.
+The game flies in Noodle Heights from its own file in `game/Grey/`. `city.py` writes it, with the open parking garages cut into it. Do not copy `blocks.json` there, because it has no garages.
 
 `blocks.json` lists every block: centre, half sizes and turn (`yaw`), in metres, with x east, y north and z up. Unreal uses centimetres, and north is minus Y. So multiply by 100, then change the sign of y and of the turn. The `.glb` file holds the same blocks for other programs.

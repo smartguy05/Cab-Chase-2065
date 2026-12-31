@@ -218,7 +218,13 @@ def write(home='noodle_heights'):
     blocks = generate(home)
     clear,extra = keep_clear()
     check(blocks,clear,extra)
-    write_garages(blocks+[Box(**b) for b in build.build(home)['blocks']],clear)
+    scene = build.build(home)
+    blocks = write_garages(blocks+[Box(**dict(b,source='home '+b['source'])) for b in scene['blocks']],clear)
+    # The district with its own file gets its garages too
+    mine = [b for b in blocks if b.source.startswith('home ')]
+    blocks = [b for b in blocks if not b.source.startswith('home ')]
+    scene['blocks'] = [dict(b.record(),source=b.source[5:]) for b in mine]
+    (build.HERE.parents[1]/'game'/'Grey'/(home+'.json')).write_text(json.dumps(scene,separators=(',',':'),allow_nan=False))
     # Unreal tests everything longer than a kilometre each time that anybody looks for a way, so nothing is
     whole,blocks = blocks,[]
     for b in whole:

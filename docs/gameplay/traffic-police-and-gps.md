@@ -80,8 +80,11 @@ The developer asked for them on 30 December 2026: in most buildings, with lots o
 
 - **About 3,000 mouths** in the walls along every road and level, up to six in one building. Each has a frame that stands 5 m out, lamps, a P above it, a green line where vehicles go in and a red one where they come out. In the Shade and the Sump many of the lamps are dead.
 - **Vehicles come out about every four seconds** and join the lane on that side when there is a gap. Three of four who leave a lane go into a garage, if one is near on their right.
-- **Only traffic goes in.** Behind the dark opening is the solid building. Garages that a player can fly into, to hide or pick somebody up, are planned.
-- **They are placed by `tools/grey_district/garages.py`,** which keeps free air in front of each. The numbers are `traffic.garages` in `content/tuning.json`.
+- **About 490 are open,** and a **blue line** over the opening marks them. That line always works, in the Sump too. The room behind is 15 m wide, 7 m high and 24 m deep, with lamps and a parked car or two. They are at least 130 m apart, at every height.
+- **Standing still inside is hiding,** by the rule for a [parking tower](gameplay-systems.md#escaping-and-hiding). There is one way out.
+- **Passengers wait in eight of them** (`in_garage` in `places.json`): three layers, all within reach of the GPS. The names are suggestions.
+- **Traffic uses only the closed ones,** because it vanishes behind the dark opening.
+- **They are placed by `tools/grey_district/garages.py`,** which keeps free air in front of each and cuts the rooms into the buildings. The numbers are `traffic.garages` in `content/tuning.json`.
 
 ### Outside the lanes
 
