@@ -43,6 +43,17 @@ void ACabLandmarks::Build()
 		UE_LOG(LogCabLandmarks, Error, TEXT("There are no landmarks: Grey/landmarks.json or a material is missing"));
 		return;
 	}
+	// The platforms of the trams are made of the same parts
+	TArray<TSharedPtr<FJsonObject>> Files = { Root };
+	TSharedPtr<FJsonObject> Ends;
+	if (FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/platforms.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Ends) && Ends) { Files.Add(Ends); }
+	else { UE_LOG(LogCabLandmarks, Error, TEXT("There are no tram platforms: Grey/platforms.json is missing")); }
+	auto Rows = [&](const TCHAR* Name)
+	{
+		TArray<TSharedPtr<FJsonValue>> Out;
+		for (const TSharedPtr<FJsonObject>& One : Files) { Out.Append(One->GetArrayField(Name)); }
+		return Out;
+	};
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const double PeopleFarM = Content->Tuning(TEXT("dropoffs.people_far_m")).Get(0), PiecesFarM = Content->Tuning(TEXT("dropoffs.far_m")).Get(0);
 	auto Number = [](const TArray<TSharedPtr<FJsonValue>>& Row, int32 i) { return Row[i]->AsNumber(); };
@@ -100,7 +111,7 @@ void ACabLandmarks::Build()
 	}
 
 	TMap<FString, TArray<FTransform>> Pieces, Boxes;
-	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("pieces")))
+	for (const TSharedPtr<FJsonValue>& One : Rows(TEXT("pieces")))
 	{
 		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
 		const FTransform Its(FRotator(0, -Number(Row, 4), 0), At(Row, 1));
@@ -108,12 +119,12 @@ void ACabLandmarks::Build()
 		// Only to bump into: the counter and what is behind it
 		if (Row[0]->AsString().StartsWith(TEXT("stall_"))) { Boxes.FindOrAdd(TEXT("felt")).Add(FTransform(FVector(0, 80, 200)) * Its); Boxes[TEXT("felt")].Last().SetScale3D(FVector(5.2, 4, 4)); }
 	}
-	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("boxes")))
+	for (const TSharedPtr<FJsonValue>& One : Rows(TEXT("boxes")))
 	{
 		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
 		Boxes.FindOrAdd(Row[0]->AsString()).Add(FTransform(FRotator(0, -Number(Row, 4), 0), At(Row, 1), FVector(Number(Row, 5), Number(Row, 6), Number(Row, 7))));
 	}
-	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("ropes")))
+	for (const TSharedPtr<FJsonValue>& One : Rows(TEXT("ropes")))
 	{
 		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
 		const FQuat Turn = FRotator(Number(Row, 4), -Number(Row, 3), 0).Quaternion();

@@ -109,7 +109,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The six [tram lines at the Star](../gameplay/traffic-police-and-gps.md#trams), since 31 December 2026.
 - [x] Trams: bell, brake and sparks.
 - [x] The broken rail of Line 9, and its gap through the hole behind it.
-- [ ] Trams: platforms at the ends, and the timed gap of *Between the Trams*.
+- [x] Trams: platforms at the six ends, with shelters and people.
+- [ ] Trams: the timed gap of *Between the Trams*.
 - [ ] **You:** agree or change the names of the [train lines](../world/city-map.md#train-lines).
 - [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
