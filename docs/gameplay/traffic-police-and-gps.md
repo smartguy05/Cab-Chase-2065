@@ -404,7 +404,9 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **Lane assist with the mouse** first held only a cab that was already in its lane, and any move of the mouse let go. The developer hardly noticed it, so it now works as in [lane assist](flight-feel.md#lane-assist). Not tested yet.
 - **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 4 in 10 are dead. The first version was hard to see away from the big junctions, so on 30 December 2026 they became bigger, brighter and closer together.
 
-Not built yet: gates, sounds of the lanes, crosses on closed lanes (no official lane is closed so far, so they come with the first mission that closes one), the GPS voices (their words are shown instead), and the settings for all of these.
+Gates have been in the game since 31 December 2026: 522 frames, 60 metres after each junction, with the disc of the limit and the next district or place, or the floor on a level without districts. Their lamps have the colour of the layer, and die in the Shade and the Sump like the lane lights. They are only light, so nobody can crash into one. The numbers are `lane_markers.gate`. First draft, not tested by playing.
+
+Not built yet: sounds of the lanes, crosses on closed lanes (no official lane is closed so far, so they come with the first mission that closes one), the GPS voices (their words are shown instead), and the settings for all of these.
 
 ## Filled in while building step 2.5
 

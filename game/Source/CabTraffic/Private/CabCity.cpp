@@ -4,6 +4,7 @@
 #include "CabDrones.h"
 #include "CabDust.h"
 #include "CabBooths.h"
+#include "CabGates.h"
 #include "CabGlows.h"
 #include "CabLandmarks.h"
 #include "CabLedgeActor.h"
@@ -47,6 +48,7 @@ bool UCabCity::Open(FString& OutProblem)
 	if (!Couriers->Start(*Ships, Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no delivery drones: %s"), *Problem); }
 	Markers->Build(Routes);
 	GetWorld()->SpawnActor<ACabSigns>()->Build(Routes);
+	GetWorld()->SpawnActor<ACabGates>()->Build(Routes);
 	GetWorld()->SpawnActor<ACabLedges>()->Build(Routes);
 	Painters = GetWorld()->SpawnActor<ACabBooths>();
 	Painters->Build();

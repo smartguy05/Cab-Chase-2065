@@ -413,6 +413,13 @@
   "edge_every_m": 15,
   "arrow_every_m": 60,
   "junction_sign_before_m": 150,
+  "gate": {
+   "after_m": 60,
+   "shortest_m": 260,
+   "board_m": 1.9,
+   "letters_m": 1.4,
+   "far_m": 450
+  },
   "junction_sign": {
    "wide_m": 14,
    "row_m": 2.1,

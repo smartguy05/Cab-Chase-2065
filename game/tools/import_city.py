@@ -36,6 +36,7 @@ PIECES.update({f'booth_sign_{n}': (os.path.join(MID, 'alleys', 'shop_signs.glb')
     [f'{layer}_0{i}' for layer in ('middles', 'glassline', 'shade') for i in (1, 2, 3)] + [f'{layer}_0{i}' for layer in ('sump', 'halo') for i in (1, 2)])})
 PIECES['tram_rail'] = (os.path.join(MID, 'stops', 'overhead.glb'), None)
 PIECES.update({f'stall_{n}': (os.path.join(MID, 'market', f'{n}.glb'), None) for n in ('fish', 'pots', 'fruit', 'flowers', 'spices', 'lamps', 'watches', 'radios')})
+PIECES.update({n.lower().replace(' ', '_'): (os.path.join(MID, 'routes', 'signs.glb'), n) for n in ('Lane frame', 'Limit 80', 'Limit 110', 'Limit 140')})
 PIECES['star'] = (os.path.join(MID, 'landmarks', 'star.glb'), None)
 PIECES['tram_wreck'] = (os.path.join(MID, 'stops', 'broken_end.glb'), None)
 
