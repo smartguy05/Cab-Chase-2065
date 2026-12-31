@@ -205,17 +205,24 @@ def looks():
     EDIT.recompile_material(stream)
     ASSETS.save_loaded_asset(stream)
     unreal.log('CabImport: M_Stream is ready')
+    board_paint(white)
+
+
+def board_paint():
+    """The paint of billboards. Which of them the police use is in a table, WantedTable, by the number of the board."""
+    white = ASSETS.load_asset('/Engine/EngineResources/WhiteSquareTexture')
     board = fresh('M_Board')
     two = node(board, unreal.MaterialExpressionAppendVector, -800, 500)
     EDIT.connect_material_expressions(custom(board, 2, 20, 500), '', two, 'A')
     EDIT.connect_material_expressions(custom(board, 3, 14, 600), '', two, 'B')
     finish(board, code(board, city_look.BOARD, dict(
-        UV=(node(board, unreal.MaterialExpressionTextureCoordinate, -1000, 0), ''), State=(custom(board, 0, 0, 300), ''), Wanted=(custom(board, 4, 0, 350), ''), Seed=(custom(board, 1, 0.5, 400), ''), Shape=(two, ''), Px=(pixel(board), ''),
+        UV=(node(board, unreal.MaterialExpressionTextureCoordinate, -1000, 0), ''), State=(custom(board, 0, 0, 300), ''), Board=(custom(board, 4, 0, 350), ''), Seed=(custom(board, 1, 0.5, 400), ''), Shape=(two, ''), Px=(pixel(board), ''),
         T=(node(board, unreal.MaterialExpressionTime, -1000, 700), ''), Power=(node(board, unreal.MaterialExpressionScalarParameter, -1000, 800, parameter_name='Power', default_value=2.2), ''),
         **{f'InkColour{n}': (node(board, unreal.MaterialExpressionVectorParameter, -1000, 900, parameter_name=f'InkColour{n}', default_value=unreal.LinearColor(1, 1, 1, 1)), '') for n in ('', '2')},
         **{f'{kind}{n}': (node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1000, parameter_name=f'{kind}{n}', texture=white), '') for kind in ('Picture', 'Words') for n in ('', '2')},
         CabLight=(node(board, unreal.MaterialExpressionVectorParameter, -1000, 1200, parameter_name='CabLight', default_value=unreal.LinearColor(0, 0, 1, 0)), ''),
-        **{kind: (node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1300, parameter_name=kind, texture=white), '') for kind in ('CabPaint', 'CabWay', 'WantedWords')}), MORE))
+        **{kind: (node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1300, parameter_name=kind, texture=white), '') for kind in ('CabPaint', 'CabWay', 'WantedWords')},
+        WantedTable=(node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1400, parameter_name='WantedTable', texture=ASSETS.load_asset('/Engine/EngineResources/Black')), '')), MORE))
 
 
 def puff():
@@ -424,11 +431,13 @@ def boards():
 
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'beam', 'glow', 'water', 'plate', 'people'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'board_paint', 'boards', 'puff', 'beam', 'glow', 'water', 'plate', 'people'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
         looks()
+    if not asked or 'looks' in asked or 'board_paint' in asked:
+        board_paint()
     if not asked or 'boards' in asked:
         boards()
     if not asked or 'puff' in asked:

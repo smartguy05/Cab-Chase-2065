@@ -155,6 +155,19 @@ Layers open one at a time as the story goes on. The city is still one seamless p
 
 You can see into closed layers from the start, which is half the fun of finally getting there.
 
+## The edge of the city
+
+The developer's idea of 31 December 2026. Not built yet. It ends the world in a way that belongs to it, with nothing invisible to fly into.
+
+- **The lift grid ends where the city ends.** Vehicles stay in the air only inside it. Beyond it they fall.
+- **A wall goes round the city, with huge fans.** They blow the gas away, the same as in the Sump, so it does not come in from outside.
+- **Wrecks are piled up along the wall:** everybody who tried to fly out.
+- **A large warning hangs in the air,** like a hologram, and shows when you come close. It is the last moment to turn back.
+- **If you go on, you lose lift** and crash into the pile, unless you manage to pull back in.
+- **Very large airships** may land on the top layers. They carry people and goods to other places, because no vehicle of the city can.
+
+**Still open:** how far from the edge the warning shows and the lift fades, whether the police follow you there, what lies outside, and whether the airships can be used in a job or for hiding.
+
 ## Alley types
 
 A reusable set of building blocks for level design:

@@ -138,7 +138,7 @@ First draft, not tested.
 
 ### Speed colours
 
-The developer asked on 29 December 2026 for a way to know the speed limit, to be able to stick to the lanes. The large number in the speedometer has these colours while the cab is in a lane, and the rim of the dial shows where each begins:
+The developer asked on 29 December 2026 for a way to know the speed limit, to be able to stick to the lanes. The large number in the speedometer has these colours while the cab is in a lane, and the lights around it show where each begins:
 
 | Colour | Speed | Means |
 |---|---|---|

@@ -330,7 +330,7 @@ Everyone can buy other accessories from the start. A job that you leave costs no
 - **Smooth lawful flying** is 10 seconds in a row in a lane, or anywhere in the Sump, with no offence, crash, hard drop or chase. Standing still does not count.
 - **Repairs** are taken off the pay when a job is done, and the cab is whole again.
 
-**Until the story opens jobs one by one** (`jobs.trial` in `content/tuning.json`), the game acts as if missions 1 and 2 were done. It offers J01 to J09, and J10 and J11 with 20 reputation. So only the Velvet Table can be got to know yet, and nothing comes from the help. Nana calls 8 seconds after the start and 12 seconds after each job, so that ten can be played in a row.
+**Until the story opens jobs one by one** (`jobs.trial` in `content/tuning.json`), the game acts as if missions 1 to 11 were done. It was 1 and 2 until the developer found too little variety, on 31 December 2026. So it offers 22 jobs, and four more with 20 reputation: J01 to J26 without J23, and Posy's J28. The other jobs of the help wait until their passengers are built. Four factions can be got to know. Nana calls 8 seconds after the start and 12 seconds after each job, so that ten can be played in a row.
 
 ## Private gardens
 

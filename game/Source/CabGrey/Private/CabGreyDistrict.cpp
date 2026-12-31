@@ -17,6 +17,7 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -40,7 +41,8 @@ namespace
 	// Boxes at least this long belong to the outline of the city, which can always be seen
 	constexpr double OutlineM = 40;
 	constexpr int32 WallFloats = 4;
-	constexpr int32 BoardFloats = 5; // The last says since when the police use it
+	constexpr int32 BoardFloats = 5; // The last is its number, for the table that says since when the police use it
+	constexpr int32 TableWide = 64; // As in M_Board
 	constexpr int32 MostMaking = 6; // Parts of the city that are worked out at the same time
 	constexpr double ThinkEveryS = 0.1, SayEveryS = 5;
 
@@ -293,9 +295,16 @@ void ACabGreyTowers::PlanLoading(const TArray<FCabGreyBlock>& All)
 
 void ACabGreyTowers::SetWanted(int32 Board, bool bOn)
 {
-	const TObjectPtr<UInstancedStaticMeshComponent>* Sheets = BoardAt.IsValidIndex(Board) ? Boards.Find(BoardAt[Board].Key) : nullptr;
+	if (!WantedTable || !BoardAt.IsValidIndex(Board)) { return; }
 	const float Now = FMath::Max(0.01f, float(GetWorld()->GetTimeSeconds()));
-	if (Sheets && *Sheets) { (*Sheets)->SetCustomDataValue(BoardAt[Board].Value, BoardFloats - 1, bOn ? Now : -Now, true); }
+	// The paint reads it from a table. A change of the billboards themselves makes Unreal do the light of the whole city anew, 150 ms each time
+	FUpdateTextureRegion2D* Where = new FUpdateTextureRegion2D(Board % TableWide, Board / TableWide, 0, 0, 1, 1);
+	float* What = new float(bOn ? Now : -Now);
+	WantedTable->UpdateTextureRegions(0, 1, Where, sizeof(float), sizeof(float), reinterpret_cast<uint8*>(What), [](uint8* Data, const FUpdateTextureRegion2D* Region)
+	{
+		delete reinterpret_cast<float*>(Data);
+		delete Region;
+	});
 }
 
 void ACabGreyTowers::SetWantedPicture(UTexture* Paint, UTexture* Way, const FVector& Light)
@@ -331,11 +340,18 @@ void ACabGreyTowers::HangBoards()
 		FPiece& Piece = All.FindOrAdd(Looks.Adverts[One.Advert].Id);
 		BoardAt.Add({ Looks.Adverts[One.Advert].Id, Piece.Boxes.Num() });
 		Piece.Boxes.Add(FTransform(FRotationMatrix::MakeFromXZ(FVector(0, -1, 0), FVector(1, 0, 0)).ToQuat(), FVector::ZeroVector, FVector(One.WideM, One.HighM, 1)) * Front);
-		Piece.Data.Append({ float(One.State), One.Seed, float(One.WideM), float(One.HighM), 0.f });
+		Piece.Data.Append({ float(One.State), One.Seed, float(One.WideM), float(One.HighM), float(BoardAt.Num() - 1) });
 		// Its case reaches back to the wall
 		constexpr double DeepM = 1.05, RimM = 0.35;
 		All[NAME_None].Boxes.Add(FTransform(FQuat::Identity, FVector(-DeepM / 2 - 0.04, 0, 0) * CabUnits::CmPerM, FVector(DeepM, One.WideM + RimM * 2, One.HighM + RimM * 2)) * Front);
 	}
+	WantedTable = UTexture2D::CreateTransient(TableWide, FMath::Max(1, FMath::DivideAndRoundUp(BoardAt.Num(), TableWide)), PF_R32_FLOAT);
+	WantedTable->SRGB = false;
+	WantedTable->Filter = TF_Nearest;
+	FTexture2DMipMap& Level = WantedTable->GetPlatformData()->Mips[0];
+	FMemory::Memzero(Level.BulkData.Lock(LOCK_READ_WRITE), Level.BulkData.GetBulkDataSize());
+	Level.BulkData.Unlock();
+	WantedTable->UpdateResource();
 	for (const TPair<FName, FPiece>& One : All)
 	{
 		const bool bCase = One.Key.IsNone();
@@ -353,6 +369,13 @@ void ACabGreyTowers::HangBoards()
 		if (!Paint) { UE_LOG(LogCabGrey, Error, TEXT("There is no picture for the billboard %s"), *One.Key.ToString()); continue; }
 		UInstancedStaticMeshComponent* Sheets = NewObject<UInstancedStaticMeshComponent>(this);
 		Sheets->SetMobility(EComponentMobility::Static);
+		// The wanted pictures need a paint that can change. Changed only when the chase begins, all of the city would wait for it
+		if (!bCase)
+		{
+			UMaterialInstanceDynamic* Own = UMaterialInstanceDynamic::Create(Paint, this);
+			Own->SetTextureParameterValue(TEXT("WantedTable"), WantedTable);
+			Paint = Own;
+		}
 		Sheets->SetStaticMesh(bCase ? Cube : Sheet);
 		Sheets->SetMaterial(0, Paint);
 		Sheets->SetCollisionEnabled(ECollisionEnabled::NoCollision);

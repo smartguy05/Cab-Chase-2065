@@ -27,11 +27,6 @@ bool CabDebug::IsChaseKey(const FKey& Key)
 	return Key == EKeys::F2; // View on the gamepad opens the jobs
 }
 
-bool CabDebug::IsStyleKey(const FKey& Key)
-{
-	return Key == EKeys::F3;
-}
-
 FKey CabDebug::PictureKey() { return EKeys::F4; }
 
 FCabDebugKeys CabDebug::KeyboardKeys()

@@ -132,6 +132,7 @@ private:
 	TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
 	UPROPERTY()
 	TMap<FName, TObjectPtr<UInstancedStaticMeshComponent>> Boards;
+	UPROPERTY(Transient) TObjectPtr<class UTexture2D> WantedTable; // Since when the police use each billboard, below 0 for no more
 	TArray<TPair<FName, int32>> BoardAt; // For each billboard, its sheets and its place among them
 	UInstancedStaticMeshComponent* Show(int32 Part, const FPiece& Piece);
 	void HangBoards();

@@ -172,7 +172,7 @@ Only in builds for testing, never in Shipping. Each player has their own, in the
 | Do it | A | Enter |
 | Back | B | Esc |
 
-Without the menu, F2 starts a chase, F3 shows the next style of the [speedometer](../docs/gameplay/screens.md#in-flight), and F4 keeps a picture of the screen in `Saved/Seen`, to show something strange. The warnings that Unreal writes on the screen are in the log as "On the screen", as far as Unreal lets the game read them.
+Without the menu, F2 starts a chase, and F4 keeps a picture of the screen in `Saved/Seen`, to show something strange. The warnings that Unreal writes on the screen are in the log as "On the screen", as far as Unreal lets the game read them.
 
 The first row chooses which player the commands act on. Left and right change a value, and go faster if you hold them. The first stick you press still sounds the horn or looks behind. If you give F1 to an action, it still opens the menu.
 

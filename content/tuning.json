@@ -197,10 +197,11 @@
  },
  "speedometer": {
   "radius": 100,
-  "sweep_deg": 220,
+  "sweep_deg": 150,
   "step_kmh": 50,
   "follow_s": 0.12,
-  "styles": "dial arc meter strip",
+  "lights": 40,
+  "shade": 0.13,
   "above_edge": 12
  },
  "damage": {
@@ -1297,7 +1298,7 @@
    "draw_ms": 12
   },
   "trial": {
-   "missions": 2,
+   "missions": 11,
    "first_offer_s": 8,
    "next_offer_s": 12
   },

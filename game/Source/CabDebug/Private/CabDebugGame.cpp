@@ -43,6 +43,13 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabDebug, Log, All);
 namespace
 {
 	constexpr double ChaseHeat = 50; // Level 2, where a chase starts
+	// Unreal hides its own warnings in a picture that it is asked for, and those are what the picture may be about
+	void TakePicture(const FString& File)
+	{
+		FScreenshotRequest::RequestScreenshot(File, true, false);
+		GAreScreenMessagesEnabled = true;
+	}
+
 	constexpr double SlowMs = 33.4;  // Two frames at 60 a second, which can be felt
 }
 
@@ -460,14 +467,6 @@ void UCabDebugHost::AddFlightCommands()
 		}
 		return { EOut::Done, { FString::Printf(TEXT("%s %.0f%%"), *Word(TEXT("debug.health")), Pawn->Damage()->Health()) } };
 	});
-	Add("next_speedometer", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
-	{
-		ACabPawn* Pawn = CabOf(Player);
-		if (!Pawn) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
-		const FString Style = Pawn->NextSpeedStyle().ToString();
-		UE_LOG(LogCabDebug, Display, TEXT("Player %d looks at the speedometer %s"), Player, *Style);
-		return { EOut::Done, { Style } };
-	});
 	Add("repair_cab", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
 	{
 		ACabPawn* Pawn = CabOf(Player);
@@ -526,13 +525,8 @@ bool UCabDebugHost::OnKey(FInputKeyEventArgs& Args)
 	if (Args.Event == IE_Pressed && Args.Key == CabDebug::PictureKey())
 	{
 		const FString File = FPaths::ProjectSavedDir() / TEXT("Seen") / FDateTime::Now().ToString() + TEXT(".png");
-		FScreenshotRequest::RequestScreenshot(File, true, false);
+		TakePicture(File);
 		UE_LOG(LogCabDebug, Display, TEXT("Picture for the developer: %s"), *FPaths::ConvertRelativePathToFull(File));
-		return true;
-	}
-	if (Args.Event == IE_Pressed && CabDebug::IsStyleKey(Args.Key) && !Menu->IsOpen())
-	{
-		Registry->Run(TEXT("next_speedometer"), Player, {});
 		return true;
 	}
 	const bool bTaken = Menu->HandleKey(Player, Args.Key, Args.Event);
@@ -590,7 +584,7 @@ void UCabDebugHost::RunScript(double Seconds)
 		else if (Words[0] == TEXT("quit")) { FPlatformMisc::RequestExit(false); }
 		else if (Words[0] == TEXT("shot") && Words.Num() == 2)
 		{
-			FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Shots") / Words[1] + TEXT(".png")), true, false);
+			TakePicture(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Shots") / Words[1] + TEXT(".png")));
 			WaitS = 0.2; // It is taken at the end of a frame
 		}
 		else if (Words[0] == TEXT("goal") && Words.Num() == 3)
@@ -718,6 +712,7 @@ void UCabDebugHost::WatchScreen(double Now)
 	}
 	const IRenderAssetStreamingManager& Textures = IStreamingManager::Get().GetTextureStreamingManager();
 	const int64 Mb = 1024 * 1024, Over = Textures.GetMemoryOverBudget() / Mb, Need = Textures.GetRequiredPoolSize() / Mb;
+	if (const UWorld* World = GetGameInstance()->GetWorld(); World && World->NumLightingUnbuiltObjects > 0) { Say(FString::Printf(TEXT("%d objects without built light"), World->NumLightingUnbuiltObjects)); }
 	if (Over > 0) { Say(FString::Printf(TEXT("the textures need %lld MB more than they may have"), Over)); }
 	if (Need > MostPoolMb + 50) { MostPoolMb = Need; UE_LOG(LogCabDebug, Display, TEXT("The textures want %lld MB of %lld"), Need, Textures.GetPoolSize() / Mb); }
 }
@@ -730,6 +725,11 @@ bool UCabDebugHost::EveryFrame(float)
 	{
 		FilmMs.Add((Now - LastFrame) * 1000);
 		FilmParts += FVector(FPlatformTime::ToMilliseconds(GGameThreadTime), FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
+		if (const double Ms = FilmMs.Last(); Ms > 60 && Now - SlowSaidAt > 0.2)
+		{
+			SlowSaidAt = Now;
+			UE_LOG(LogCabDebug, Display, TEXT("Slow frame: %.0f ms. The game %.0f, drawing %.0f, the graphics card %.0f"), Ms, FPlatformTime::ToMilliseconds(GGameThreadTime), FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
+		}
 		RunScript(Now - LastFrame);
 	}
 	LastFrame = Now;

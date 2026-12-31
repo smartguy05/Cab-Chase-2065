@@ -41,6 +41,7 @@ private:
 	FCabDebugFrameTimes Times;
 	double LastFrame = 0;
 	double PoolLookedAt = 0;
+	double SlowSaidAt = 0;
 	int64 MostPoolMb = -100;
 	TSet<FString> ScreenSaid;
 	void WatchScreen(double Now);

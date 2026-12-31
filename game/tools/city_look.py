@@ -190,6 +190,7 @@ float Ink = U.y < 1 - Strip ? 0 : Side < 0.5 ? Words.SampleGrad(WordsSampler, At
 Pic = lerp(Pic, Side < 0.5 ? InkColour : InkColour2, Ink) * (1 - Gone) * Seam;
 // The police take it over: panel after panel turns into a picture of the cab, and later back. Wanted is when that began, below 0 for back
 float2 Panel = floor(UV * max(1, round(Shape / 2.5)));
+const float Wanted = WantedTable.Load(int3(int(Board + 0.5) % 64, int(Board + 0.5) / 64, 0)).r;
 if (Wanted != 0)
 {
     float Share = saturate((T - abs(Wanted)) / 1.4);

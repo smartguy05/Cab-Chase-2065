@@ -157,10 +157,6 @@ public:
 	TFunction<bool(const FVector& Place, double Ms, bool bOnNose, FCabTube& Out)> Tube;
 	// Unset away from the lanes. Whoever knows the lanes keeps it right.
 	TOptional<FCabSpeedSign> SpeedSign;
-	// Which of speedometer.styles this cab shows, and the one after it
-	FName SpeedStyle() const;
-	FName NextSpeedStyle() { ++SpeedStyleAt; return SpeedStyle(); }
-	int32 SpeedStyleAt = 0;
 	bool IsInTube() const { return bRidden; } // Carried through a chute or a pipe
 	bool FliesByPointing() const { return bPointing; }
 	bool IsDark() const { return bDark; }

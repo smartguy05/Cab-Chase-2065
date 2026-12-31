@@ -27,7 +27,7 @@ Layout and behaviour for every screen. Final art comes later.
 | **Heat ring** | Six segments. Flashes red and blue in a pursuit. Becomes a countdown during a search | When above 0, or on a job |
 | **Wanted poster** | Passenger portrait, from blurred to clear | On a criminal job |
 | **Mirror and mood** | Passenger reacting | With a passenger |
-| **Speed** | A dial in the middle at the bottom, under the cab, with a needle, the speed as a large number, and the limit under it. In a lane its rim is [green, yellow and red](flight-feel.md#speed-colours). It ends at the cab's own top speed with a boost, so a fall can go past it. **Being chosen:** the developer is not sure of this style (31 December 2026), so test builds have four, and F3 shows the next: the dial, a bow of lights, a taxi meter with rolling digits, and a flat scale that slides past a mark | Always |
+| **Speed** | In the middle at the bottom, under the cab: the speed as a large number, in a bow of lights that fills up, with the limit under it. In a lane the lights are [green, yellow and red](flight-feel.md#speed-colours). The bow ends at the cab's own top speed with a boost, so a fall can go past it. A soft shade lies behind it for bright roofs. The developer chose it out of four on 31 December 2026 | Always |
 | **Boost** | Bar | Always |
 | **Damage** | The cab that you fly, seen from above, in its real shape. Its six areas turn red and their edges crumple. The line around it is the underside | When damaged, or for 5 seconds after a hit |
 | **Accessories** | Icon, uses left, recharge | When fitted |

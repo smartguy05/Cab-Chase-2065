@@ -359,7 +359,7 @@ bool FCabJobBoardTest::RunTest(const FString&)
 		TestTrue("What was just done is not called out again", One.Id != TEXT("J03"));
 		++i;
 	}
-	TestTrue("Every template comes up, but none that needs reputation", Kinds.Num() == 10 && Kinds.Contains(TEXT("J28")) && !Kinds.Contains(TEXT("J10")));
+	TestTrue("Every template comes up, but none that needs reputation", Kinds.Num() == 22 && Kinds.Contains(TEXT("J28")) && !Kinds.Contains(TEXT("J10")));
 	Board.Reputation.Add(TEXT("velvet_table"), 20);
 	TSet<FString> Better;
 	for (int32 i = 0; i < 200; ++i) { Better.Add(Board.Think(*Content, Network, true).Id); }
