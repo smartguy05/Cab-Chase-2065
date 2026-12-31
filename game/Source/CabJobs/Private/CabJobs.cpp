@@ -6,6 +6,7 @@
 #include "CabInputGame.h"
 #include "CabJobsScreen.h"
 #include "CabLaw.h"
+#include "CabMapScreen.h"
 #include "CabSaves.h"
 #include "CabNavigator.h"
 #include "CabObstacle.h"
@@ -613,6 +614,7 @@ FCabListPage UCabJobs::PageOf(const FCabJob& Job) const
 	FCabListPage Page;
 	Page.Title = Job.Title;
 	Page.Text = Word(TEXT("type.") + Job.Type);
+	Page.Aside = [this, Job](TFunction<int32()>) -> TSharedRef<SWidget> { return SNew(SCabJobMap, this).Job([Job]() -> const FCabJob* { return &Job; }); };
 	auto Fact = [&](const TCHAR* Label, const FString& Value) { if (!Value.IsEmpty()) { Page.Facts.Add({ Word(Label), Value }); } };
 	Fact(TEXT("job.fare"), FareName(Job.Fare));
 	Fact(TEXT("job.from"), Job.From.Name);
@@ -739,6 +741,11 @@ void UCabJobs::OpenBoard(bool bAtSort)
 		if (!One.Faction.IsEmpty()) { Notes.Last() += TEXT(" ") + Word(TEXT("job.for"), { { TEXT("name"), Word(TEXT("faction.") + One.Faction) } }); }
 		Page.Rows.Add(Word(TEXT("job.row"), { { TEXT("title"), One.Title }, { TEXT("pay"), MarksOf(One.Offered()) }, { TEXT("km"), FString::Printf(TEXT("%.1f"), One.Km) } }));
 	}
+	Page.Aside = [this, Listed, Order](TFunction<int32()> Focus) -> TSharedRef<SWidget>
+	{
+		// One that is not a job shows nothing
+		return SNew(SCabJobMap, this).Job([Listed, Order, Focus]() -> const FCabJob* { const int32 Row = Focus(); return Order.IsValidIndex(Row) ? &Listed[Order[Row]] : nullptr; });
+	};
 	Page.Note = [Notes](int32 Row) { return Notes.IsValidIndex(Row) ? Notes[Row] : FString(); };
 	static const TCHAR* const Sorts[] = { TEXT("job.sort_pay"), TEXT("job.sort_faction"), TEXT("job.sort_layer") };
 	static_assert(UE_ARRAY_COUNT(Sorts) == (int32)ECabJobSort::Count);

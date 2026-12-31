@@ -16,6 +16,9 @@ struct FCabListPage
 	TArray<TFunction<FString()>> Values;
 	TFunction<void(int32 Row, int32 By, bool bRound)> Change;
 	TFunction<FString(int32 Row)> Note; // A few words below about the row in front
+	// Something to see beside the list, where there is room. It is told how to ask which row is in front
+	TFunction<TSharedRef<SWidget>(TFunction<int32()> Focus)> Aside;
+	double AsideWide = 560;
 };
 
 // The rules of such a screen, without drawing anything. Always the same keys, like the pause screen.

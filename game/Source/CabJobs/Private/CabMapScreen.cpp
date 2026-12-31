@@ -270,6 +270,122 @@ int32 SCabMapScreen::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const
 	return L + 22;
 }
 
+// ---- One job on a small map
+
+void SCabJobMap::Construct(const FArguments& Args, const UCabJobs* InFor)
+{
+	Job = Args._Job;
+	For = InFor;
+	ForceVolatile(true);
+}
+
+int32 SCabJobMap::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const FSlateRect&, FSlateWindowElementList& Out, int32 L, const FWidgetStyle&, bool) const
+{
+	const UCabJobs* Me = For.Get();
+	const ACabPawn* Cab = Me ? Cast<ACabPawn>(Me->GetOwner()) : nullptr;
+	const UCabCity* City = UCabCity::Of(Me);
+	const FVector2D Size = Geometry.GetLocalSize();
+	const FPen Pen{ Out, Geometry };
+	Pen.Box(L, FVector2D::ZeroVector, Size, FLinearColor(0.01f, 0.015f, 0.03f, 0.92f));
+	const FCabJob* Its = Job ? Job() : nullptr;
+	if (!Its || !Cab || !Cab->Flight() || !City) { return L; }
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const FCabFlightState& State = Cab->Flight()->State;
+	const FCabRouteNetwork& Network = City->Network();
+	constexpr double LevelsWide = 96, LegendHigh = 78, Edge = 56;
+	const FBox2D Map(FVector2D(0, 0), FVector2D(Size.X - LevelsWide, Size.Y - LegendHigh));
+
+	struct FMark { FVector Place; FString Name; FString Sign; FLinearColor Colour; };
+	TArray<FMark> Marks = { { Its->From.Place, Its->From.Name, TEXT("1"), FLinearColor(0.25f, 0.7f, 1.f) } };
+	for (const FCabJobPlace& One : Its->Stops) { Marks.Add({ One.Place, One.Name, FString::FromInt(Marks.Num() + 1), Gold }); }
+	if (Its->HasEnd()) { Marks.Add({ Its->To.Place, Its->To.Name, FString::FromInt(Marks.Num() + 1), Magenta }); }
+	FBox2D All(ForceInit);
+	All += FVector2D(State.Place);
+	for (const FMark& One : Marks) { All += FVector2D(One.Place); }
+	const FVector2D Centre = All.GetCenter();
+	const double Zoom = FMath::Min3((Map.GetSize().X - Edge * 2) / FMath::Max(1.0, All.GetSize().X), (Map.GetSize().Y - Edge * 2) / FMath::Max(1.0, All.GetSize().Y), 0.35);
+	auto At = [&](const FVector& Place) { return Map.GetCenter() + FVector2D(Place.X - Centre.X, Centre.Y - Place.Y) * Zoom; };
+
+	Out.PushClip(FSlateClippingZone(Geometry.MakeChild(Map.GetSize(), FSlateLayoutTransform(Map.Min))));
+	// The roads of the level where it starts
+	const FString Layer = Network.LayerAt(Its->From.Place.Z);
+	double LowM = 0, HighM = 0;
+	TArray<TTuple<FString, double, double>> Levels;
+	for (const FCabItem* One : Content->All(TEXT("map/districts/layers")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
+		if (!One->Fields->TryGetArrayField(TEXT("floors"), Floors) || Floors->Num() != 2) { continue; }
+		Levels.Emplace(Word(TEXT("layer.") + One->Id), (*Floors)[0]->AsNumber() * CabUnits::FloorM, (*Floors)[1]->AsNumber() * CabUnits::FloorM);
+		if (One->Id == Layer) { LowM = Levels.Last().Get<1>(); HighM = Levels.Last().Get<2>(); }
+	}
+	for (const FCabItem* One : Content->All(TEXT("map/districts/districts")))
+	{
+		if (One->Text(TEXT("layer")) != Layer) { continue; }
+		const FVector2D Wide(One->Number(TEXT("size_x")).Get(0), One->Number(TEXT("size_y")).Get(0));
+		const FVector2D Corner = At(FVector(One->Number(TEXT("x")).Get(0) - Wide.X / 2, One->Number(TEXT("y")).Get(0) + Wide.Y / 2, 0));
+		Pen.Box(L + 1, Corner, Wide * Zoom, FLinearColor(0.03f, 0.05f, 0.09f, 1.f));
+		Pen.Text(L + 3, Corner + FVector2D(8, 5), One->Text(TEXT("name")), 11, FLinearColor(0.45f, 0.55f, 0.7f, 0.9f));
+	}
+	for (int32 i = 0; i < Network.Lines().Num(); ++i)
+	{
+		const FCabRouteLine& One = Network.Lines()[i];
+		if (!One.bOfficial || !Network.IsOpen(i) || One.Around.Max.Z < LowM || One.Around.Min.Z > HighM) { continue; }
+		TArray<FVector2D> Points;
+		for (const FVector& Place : One.Path.Places) { Points.Add(At(Place)); }
+		Pen.Line(L + 2, Points, One.Kind == TEXT("lane") ? FLinearColor(0.25f, 0.33f, 0.43f, 1.f) : Way, 2.f);
+	}
+	// To the start, and then the job itself, with a tip where it goes
+	Pen.Line(L + 4, { At(State.Place), At(Marks[0].Place) }, FLinearColor(1.f, 1.f, 1.f, 0.35f), 2.f);
+	for (int32 i = 1; i < Marks.Num(); ++i)
+	{
+		const FVector2D A = At(Marks[i - 1].Place), B = At(Marks[i].Place), Goes = (B - A).GetSafeNormal(), Beside(-Goes.Y, Goes.X), Tip = (A + B) / 2 + Goes * 7;
+		Pen.Line(L + 5, { A, B }, FLinearColor::White, 3.f);
+		if ((B - A).Size() > 60) { Pen.Line(L + 5, { Tip - Goes * 14 + Beside * 9, Tip, Tip - Goes * 14 - Beside * 9 }, FLinearColor::White, 3.f); }
+	}
+	auto Sign = [&](const FVector2D& P, const FMark& One, double Half)
+	{
+		Pen.Box(L + 7, P - FVector2D(Half + 2, Half + 2), FVector2D(Half + 2, Half + 2) * 2, Dark);
+		Pen.Box(L + 8, P - FVector2D(Half, Half), FVector2D(Half, Half) * 2, One.Colour);
+		Pen.Middle(L + 9, P, One.Sign, FMath::RoundToInt32(Half * 1.15), Dark);
+	};
+	for (const FMark& One : Marks) { Sign(At(One.Place), One, 12); }
+	auto Cabin = [&](const FVector2D& P, double Turn)
+	{
+		const FVector2D Ahead(FMath::Cos(Turn), -FMath::Sin(Turn)), Right(-Ahead.Y, Ahead.X);
+		const TArray<FVector2D> Arrow = { P + Ahead * 14, P - Ahead * 9 + Right * 9, P - Ahead * 4, P - Ahead * 9 - Right * 9, P + Ahead * 14 };
+		Pen.Line(L + 10, Arrow, Dark, 7.f);
+		Pen.Line(L + 11, Arrow, FLinearColor::White, 3.f);
+	};
+	Cabin(At(State.Place), FMath::DegreesToRadians(State.Nose));
+	Out.PopClip();
+
+	// How high each is
+	const double Left = Map.Max.X, High = Map.GetSize().Y - 24;
+	auto Y = [&](double Z) { return 12 + High * (1 - FMath::Clamp(Z / (1000 * CabUnits::FloorM), 0.0, 1.0)); };
+	for (const auto& One : Levels)
+	{
+		const double Top = Y(One.Get<2>()), Low = Y(One.Get<1>());
+		Pen.Box(L + 6, FVector2D(Left + 8, Top + 1), FVector2D(LevelsWide - 16, Low - Top - 2), FLinearColor(0.05f, 0.075f, 0.12f, 1.f));
+		Pen.Text(L + 7, FVector2D(Left + 13, Top + 4), One.Get<0>(), 9, Quiet);
+	}
+	Cabin(FVector2D(Left + 24, Y(State.Place.Z)), 0);
+	for (int32 i = 0; i < Marks.Num(); ++i) { Sign(FVector2D(Left + LevelsWide - 22 - (i % 2 == 0 && Marks.Num() > 1 ? 20 : 0), Y(Marks[i].Place.Z)), Marks[i], 8); }
+
+	// Which is which. Only the first and the last have room for a name
+	for (int32 i = 0; i < 2; ++i)
+	{
+		if (i == 1 && Marks.Num() < 2) { continue; }
+		const FMark& One = i ? Marks.Last() : Marks[0];
+		const double Row = Map.Max.Y + 10 + i * 32;
+		const FString Floor = Word(TEXT("flight.floor"), { { TEXT("floor"), FString::FromInt(FMath::RoundToInt32(One.Place.Z / CabUnits::FloorM)) } });
+		const double FloorWide = Pen.Size(Floor, 14).X;
+		Sign(FVector2D(24, Row + 11), One, 10);
+		Pen.Text(L + 7, FVector2D(44, Row), Pen.Fit(One.Name, 14, Size.X - 44 - 32 - FloorWide), 14, FLinearColor::White);
+		Pen.Text(L + 7, FVector2D(Size.X - 16 - FloorWide, Row), Floor, 14, Quiet);
+	}
+	return L + 11;
+}
+
 // The one who hears of it may close this screen
 void SCabMapScreen::After()
 {

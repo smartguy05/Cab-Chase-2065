@@ -1,9 +1,27 @@
 #pragma once
 
+#include "CabJobModel.h"
 #include "CabMap.h"
 #include "Widgets/SCompoundWidget.h"
 
 class UCabJobs;
+
+// One job on a small map, beside the board and on its card: where it starts and ends, and where the cab is. Never in front of anything.
+class SCabJobMap : public SLeafWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SCabJobMap) {}
+		SLATE_ARGUMENT(TFunction<const FCabJob*()>, Job) // Asked in every frame, for the one in front. None is fine
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& Args, const UCabJobs* InFor);
+	virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(560, 620); }
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geometry, const FSlateRect& Culling, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bEnabled) const override;
+
+private:
+	TFunction<const FCabJob*()> Job;
+	TWeakObjectPtr<const UCabJobs> For;
+};
 
 // Draws the city map over the whole part of the screen of one player. docs/gameplay/screens.md, City map.
 class SCabMapScreen : public SLeafWidget

@@ -124,11 +124,23 @@ void SCabListScreen::Construct(const FArguments& Args, TSharedRef<FCabListMenu> 
 			]
 		];
 	}
+	constexpr float ListWide = 760;
+	TSharedRef<SWidget> Beside = SNullWidget::NullWidget;
+	if (Page.Aside)
+	{
+		// Half a screen has no room for it
+		const float Needs = ListWide + Page.AsideWide + 40;
+		Beside = SNew(SBox).WidthOverride(Page.AsideWide)
+			.Visibility_Lambda([Weak, Needs] { const TSharedPtr<SCabListScreen> Self = Weak.Pin(); return Self && Self->GetTickSpaceGeometry().GetLocalSize().X >= Needs ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[Page.Aside([InMenu] { return InMenu->Focus(); })];
+	}
 	ChildSlot
 	[
 		SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
 		[
-			SNew(SBox).WidthOverride(760.f)[SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.01f, 0.015f, 0.03f, 0.92f)).Padding(34.f)[List]]
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(ListWide)[SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.01f, 0.015f, 0.03f, 0.92f)).Padding(34.f)[List]]]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[Beside]
 		]
 	];
 }
