@@ -5,6 +5,7 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "CabMoving.h"
 
 namespace
 {
@@ -33,6 +34,7 @@ void UCabBlast::Make()
 	for (int32 i = 0; i < Parts; ++i)
 	{
 		UInstancedStaticMeshComponent* One = NewObject<UInstancedStaticMeshComponent>(this);
+		CabMoves(*One);
 		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
 		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		One->SetCastShadow(true);

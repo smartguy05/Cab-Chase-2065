@@ -13,6 +13,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "CabMoving.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabTraffic, Log, All);
 
@@ -47,6 +48,7 @@ bool ACabTraffic::Start(FString& OutProblem)
 		UStaticMesh* Mesh = ModelOf(Kind.Id);
 		FVector Middle = FVector::ZeroVector, Scale = FVector::OneVector;
 		UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *(TEXT("Traffic_") + Kind.Id));
+		CabMoves(*Many);
 		NoTouch(*Many);
 		Many->SetupAttachment(RootComponent);
 		if (Mesh)
@@ -305,6 +307,7 @@ bool ACabGiants::Start(FString& OutProblem)
 				continue;
 			}
 			UStaticMeshComponent* Hull = NewObject<UStaticMeshComponent>(this, *FString::Printf(TEXT("%s_%d"), *Item->Id, i));
+			CabMoves(*Hull);
 			Hull->SetStaticMesh(Mesh);
 			Hull->SetCollisionProfileName(UCollisionProfile::BlockAllDynamic_ProfileName);
 			Hull->SetCanEverAffectNavigation(false);
@@ -353,6 +356,7 @@ void ACabGiants::Fly(double ClockS)
 UInstancedStaticMeshComponent* ACabGiants::Lamps(const TCHAR* Name, const FLinearColor& Colour)
 {
 	UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, Name);
+	CabMoves(*Many);
 	NoTouch(*Many);
 	Many->SetStaticMesh(Cube());
 	Many->SetCastShadow(false);
@@ -453,6 +457,7 @@ int32 ACabTrains::ModelFor(const FString& Id, const FVector& SizeM)
 	UStaticMesh* Mesh = ModelOf(Id);
 	if (!Mesh) { UE_LOG(LogCabTraffic, Warning, TEXT("The model of the train car %s was not found, so it is a box"), *Id); }
 	UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *Name);
+	CabMoves(*Many);
 	NoTouch(*Many);
 	Many->SetStaticMesh(Mesh ? Mesh : Cube());
 	Many->SetHasPerInstancePrevTransforms(true);
@@ -860,6 +865,7 @@ void ACabLaneMarkers::BuildStreams(const FCabRouteNetwork& Network)
 		}
 	}
 	Streams = NewObject<UInstancedStaticMeshComponent>(this, TEXT("Streams"));
+	CabMoves(*Streams);
 	NoTouch(*Streams);
 	Streams->SetStaticMesh(Cube());
 	Streams->SetCastShadow(false);
@@ -910,6 +916,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 	{
 		if (Bars.IsEmpty()) { return nullptr; }
 		UInstancedStaticMeshComponent* Many = NewObject<UInstancedStaticMeshComponent>(this, *Name);
+		CabMoves(*Many);
 		NoTouch(*Many);
 		Many->SetStaticMesh(Cube());
 		Many->SetCastShadow(false);

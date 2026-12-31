@@ -18,6 +18,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "CabMoving.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabPolice, Log, All);
 
@@ -57,6 +58,7 @@ ACabPoliceUnits::FBody ACabPoliceUnits::Build(const FCabPoliceUnit& Unit, const 
 	auto Light = [&](const TCHAR* Shape, const FVector& At, const FVector& Of, const FLinearColor& Colour) -> UStaticMeshComponent*
 	{
 		UStaticMeshComponent* One = NewObject<UStaticMeshComponent>(this);
+		CabMoves(*One);
 		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Engine/BasicShapes/%s.%s"), Shape, Shape)));
 		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		One->SetCanEverAffectNavigation(false);
@@ -77,6 +79,7 @@ ACabPoliceUnits::FBody ACabPoliceUnits::Build(const FCabPoliceUnit& Unit, const 
 		return One;
 	};
 	UStaticMeshComponent* Look = NewObject<UStaticMeshComponent>(this);
+	CabMoves(*Look);
 	Look->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Look->SetCanEverAffectNavigation(false);
 	Look->SetupAttachment(Box);
@@ -216,6 +219,7 @@ void ACabPoliceUnits::Flash(const FVector& Place, double ReachM, double ClockS)
 	if (!Sparks)
 	{
 		Sparks = NewObject<UInstancedStaticMeshComponent>(this);
+		CabMoves(*Sparks);
 		Sparks->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
 		Sparks->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Sparks->SetCanEverAffectNavigation(false);

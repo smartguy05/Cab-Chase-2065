@@ -75,6 +75,21 @@ Grey boxes are quick to make. Real buildings also have to come from the disk, so
 | Game memory | 8 GB | 6 GB |
 | Size on disk | Under 40 GB | Under 40 GB |
 
+**Measured in the packaged game** on 30 December 2026, at 1920 × 1080 on the developer's computer, with `game/tools/measure_speed.sh`:
+
+| Layer | Before | After | Worst |
+|---|---|---|---|
+| Middles | 35.3 ms | 15.9 ms | 21.0 ms |
+| Glassline | not measured | 13.1 ms | 15.8 ms |
+| Halo | 13.8 ms | 9.2 ms | 11.3 ms |
+| Shade | not measured | 14.3 ms | 19.4 ms |
+| Sump | 23.9 ms | 13.0 ms | 19.8 ms |
+
+- Earlier measurements were at 1280 × 720, so they missed that the graphics card was too slow for a full window.
+- **What moves does not bounce light.** Unreal took new pictures of every vehicle's sides in every frame, which cost 12 ms. Anything new that moves must call `CabMoves`.
+- **The picture is drawn at 810 lines** and enlarged by Unreal's own upscaling. Bounced light is one level lower than Unreal's best, and shadows are a little softer. Side by side it is hard to tell. "Best" and more lines are in the [settings](../gameplay/screens.md#settings).
+- Coarser shapes far away would save half a millisecond more, but curtains then turn into bottles.
+
 Flight runs at a fixed 60 steps a second whatever the frame rate, so the cab handles the same everywhere.
 
 ## Data files

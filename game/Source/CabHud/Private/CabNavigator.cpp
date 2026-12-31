@@ -15,6 +15,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "CabMoving.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabHud, Log, All);
 
@@ -119,6 +120,7 @@ void UCabNavigator::BeginPlay()
 UInstancedStaticMeshComponent* UCabNavigator::MakeStrip(const TCHAR* Called, const FLinearColor& Glow, float Power)
 {
 	UInstancedStaticMeshComponent* Strip = NewObject<UInstancedStaticMeshComponent>(GetOwner(), Called);
+	CabMoves(*Strip);
 	Strip->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
 	Strip->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	Strip->SetCastShadow(false);

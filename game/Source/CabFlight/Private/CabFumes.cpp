@@ -5,6 +5,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "CabMoving.h"
 
 namespace
 {
@@ -32,6 +33,7 @@ bool UCabFumes::Make()
 	auto Part = [this](const TCHAR* Shape, UMaterialInterface* Its, int32 Floats)
 	{
 		UInstancedStaticMeshComponent* One = NewObject<UInstancedStaticMeshComponent>(this);
+		CabMoves(*One);
 		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, Shape));
 		One->SetMaterial(0, Its);
 		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);

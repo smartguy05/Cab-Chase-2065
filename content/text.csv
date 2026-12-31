@@ -692,6 +692,7 @@ set.faint,Settings,label,Faint,,1
 set.low,Settings,label,Low,,1
 set.medium,Settings,label,Medium,,1
 set.high,Settings,label,High,,1
+set.best,Settings,label,Best,For strong computers,1
 set.back,Settings,button,Back,,1
 set.about.fullscreen,Settings,text,"The resolution stays, so it does not get slower.",,1
 set.about.resolution,Settings,text,How many lines the game draws. Fewer is faster and less sharp.,,1

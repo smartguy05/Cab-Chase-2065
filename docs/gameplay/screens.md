@@ -113,7 +113,7 @@ Built on 30 December 2026. Not tested by the developer yet. It opens from the pa
 | **GPS** | The line in the air: full, faint or off |
 | **Difficulty** | Easy ride, standard, hard fare. It can change at any time, even in a chase |
 
-- **Full screen** has no border and fills the desktop. The resolution setting is how many lines are drawn, so a large screen does not slow the game down.
+- **Full screen** has no border and fills the desktop. The resolution setting is how many lines are drawn, so a large screen does not slow the game down. It starts at 810, which keeps the developer's computer at [60 frames a second](../production/technical-plan.md#speed-budget).
 - **Not built yet:** language, subtitles, colour-blind colours, softer flashing lights, camera shake (there is none), levelling out by itself, the GPS voice, the size of the small map, and the size and parts of the display.
 
 The list, its choices and its starts are `settings` in `content/tuning.json`. What was chosen is saved beside the buttons, and only what somebody changed.

@@ -2107,9 +2107,11 @@
      {
       "set": "resolution",
       "shared": true,
-      "start": 1080,
+      "start": 810,
       "values": [
+       540,
        720,
+       810,
        900,
        1080,
        1440,
@@ -2123,12 +2125,14 @@
       "values": [
        1,
        2,
-       3
+       3,
+       4
       ],
       "words": [
        "set.low",
        "set.medium",
-       "set.high"
+       "set.high",
+       "set.best"
       ]
      },
      {
@@ -2350,9 +2354,11 @@
    "ViewDistance": [
     2,
     3,
+    3,
     3
    ],
    "AntiAliasing": [
+    2,
     2,
     3,
     3
@@ -2360,14 +2366,17 @@
    "Shadow": [
     1,
     2,
+    3,
     3
    ],
    "GlobalIllumination": [
     2,
     2,
+    2,
     3
    ],
    "Reflection": [
+    1,
     2,
     2,
     3
@@ -2375,25 +2384,30 @@
    "PostProcess": [
     1,
     2,
+    3,
     3
    ],
    "Texture": [
     2,
+    3,
     3,
     3
    ],
    "Effects": [
     1,
     2,
+    3,
     3
    ],
    "Foliage": [
     1,
     2,
+    3,
     3
    ],
    "Shading": [
     2,
+    3,
     3,
     3
    ]

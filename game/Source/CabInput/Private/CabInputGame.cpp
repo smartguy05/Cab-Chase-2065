@@ -148,10 +148,11 @@ void UCabInputHost::UseShared()
 	UseLoudness();
 	if (!GEngine || !FApp::CanEverRender()) { return; }
 	if (const TOptional<double> Bright = OptionSet(All, "brightness")) { GEngine->DisplayGamma = 2.2 * *Bright / 100; }
-	if (const TOptional<double> Level = OptionSet(All, "preset"))
 	{
+		// Always, because our levels are not Unreal's
+		const double Level = Option(All, "preset");
 		Scalability::FQualityLevels Now = Scalability::GetQualityLevels();
-		const int32 At = FMath::RoundToInt(*Level) - 1;
+		const int32 At = FMath::RoundToInt(Level) - 1;
 		auto Of = [&](const TCHAR* Name, int32 Old) { const TArray<double>* Its = Options.Quality.Find(Name); return Its && Its->IsValidIndex(At) ? FMath::RoundToInt((*Its)[At]) : Old; };
 		Now.SetViewDistanceQuality(Of(TEXT("ViewDistance"), Now.ViewDistanceQuality));
 		Now.SetAntiAliasingQuality(Of(TEXT("AntiAliasing"), Now.AntiAliasingQuality));
@@ -186,7 +187,7 @@ void UCabInputHost::UseResolution()
 {
 	const UGameViewportClient* View = GetGameInstance() ? GetGameInstance()->GetGameViewportClient() : nullptr;
 	IConsoleVariable* Share = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
-	if (!View || !View->Viewport || !Share || (!OptionSet(FCabControlSettings::Shared, "resolution") && !OptionSet(FCabControlSettings::Shared, "fullscreen"))) { return; }
+	if (!View || !View->Viewport || !Share) { return; }
 	const int32 High = View->Viewport->GetSizeXY().Y;
 	if (High > 0) { Share->Set((float)FMath::Clamp(100 * Option(FCabControlSettings::Shared, "resolution") / High, 25.0, 100.0), ECVF_SetByGameSetting); }
 }

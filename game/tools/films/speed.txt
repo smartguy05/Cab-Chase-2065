@@ -6,24 +6,29 @@ wait 5
 frames
 wait 10
 frames
-place 300 -900 2100 90
+shot speed_middles
+place -1900 -1250 2510 70
 wait 5
 frames
 wait 10
 frames
+shot speed_glassline
 place 0 -700 3300 90
 wait 5
 frames
 wait 10
 frames
-place -400 300 800 0
+shot speed_halo
+place 487 1162 700 -120
 wait 5
 frames
 wait 10
 frames
+shot speed_shade
 place 300 0 230 90
 wait 5
 frames
 wait 10
 frames
+shot speed_sump
 quit
