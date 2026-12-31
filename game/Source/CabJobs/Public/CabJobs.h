@@ -148,6 +148,12 @@ private:
 	bool LeftBehind();
 	void TookOrdinary();
 	void ShowQuirk();
+	// What the passenger can do for them, and whether they were asked. CabHelp.cpp
+	bool bHelped = false;
+	double GunS = 0; // How long Anders has waited
+	bool CanAsk() const;
+	void Ask();
+	void AnyShots(double Seconds);
 	void FeelWeight(); // The cab flies as whoever or whatever is in it makes it
 	void Remember();
 	void PaidByOrdinary();

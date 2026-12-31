@@ -117,6 +117,7 @@ void UCabJobs::Teach(double Seconds)
 		const bool bZapper = Handy != INDEX_NONE && Police->Gadgets()[Handy].Id == TEXT("bug_zapper");
 		Lesson(TEXT("bug_zapper"), bHunted && bZapper, Police->HasUsed(TEXT("bug_zapper")));
 		Lesson(TEXT("accessory"), Handy != INDEX_NONE && !bZapper, Police->HasUsedAny());
+		Lesson(TEXT("assist"), CanAsk(), bHelped);
 		Lesson(TEXT("made"), Heat->IsMade() && !bPainted, bPainted);
 		Lesson(TEXT("break_sight"), Heat->Hunt() == ECabHunt::Pursuit, T.bPursued && Heat->Hunt() == ECabHunt::Search);
 		Lesson(TEXT("hiding"), Heat->Hunt() == ECabHunt::Search, bHunted && Police->IsHidden());

@@ -388,6 +388,53 @@ bool UCabWanted::SetOff(const FCabGadget& One)
 	return true;
 }
 
+int32 UCabWanted::Pursuer(double ReachM, bool bWhoSees) const
+{
+	const ACabPawn* Pawn = Cab();
+	const FCabPoliceModel* Model = Law() ? Law()->Model() : nullptr;
+	return Model && Pawn && Pawn->Flight() && Hunted && Hunted->IsHunted() && !bCaught ? Model->Nearest((int32)GetUniqueID(), Pawn->Flight()->State.Place, Suspect().SizeM.X, ReachM, bWhoSees) : 0;
+}
+
+// systems-reference.md, Fares in numbers.
+bool UCabWanted::CanHelp(const FString& Kind, const TMap<FString, double>& Values) const
+{
+	if (Kind == TEXT("throw_jewel")) { return Pursuer(MAX_dbl, true) != 0; }
+	if (Kind == TEXT("shove")) { return Pursuer(Values.FindRef(TEXT("range_m")), false) != 0; }
+	return Kind == TEXT("smoke_bomb") && Hunted && !bCaught && Hunted->Hunt() == ECabHunt::Pursuit && bSeen && SmokeS <= 0;
+}
+
+bool UCabWanted::Help(const FString& Kind, const TMap<FString, double>& Values)
+{
+	if (!CanHelp(Kind, Values)) { return false; }
+	ACabPawn* Pawn = CastChecked<ACabPawn>(GetOwner());
+	const FCabFlightState& State = Pawn->Flight()->State;
+	if (Kind == TEXT("throw_jewel")) { Law()->Model()->Tempt(Pursuer(MAX_dbl, true), State.Place, -State.Velocity().GetSafeNormal() * 4 + FVector(0, 0, 4), Values.FindRef(TEXT("seconds"))); }
+	else if (Kind == TEXT("shove"))
+	{
+		const int32 Who = Pursuer(Values.FindRef(TEXT("range_m")), false);
+		const FVector Away = (Law()->Model()->Find(Who)->Place - State.Place).GetSafeNormal();
+		Law()->Model()->Shove(Who, Away * Values.FindRef(TEXT("push_ms")));
+		CabVoices::Thump(this, Pawn->GetActorLocation());
+	}
+	else
+	{
+		SmokeS = Values.FindRef(TEXT("block_sight_seconds"));
+		Pawn->Smoke(SmokeS);
+	}
+	return true;
+}
+
+bool UCabWanted::Shoot(double ReachM, double AddsHeat)
+{
+	const int32 Who = Pursuer(ReachM, false);
+	const FCabPoliceUnit* It = Who ? Law()->Model()->Find(Who) : nullptr;
+	if (!It || !Law()->Clear(Cab()->Flight()->State.Place, It->Place)) { return false; }
+	Law()->Struck(It->Place);
+	Law()->Model()->Disable(Who);
+	Hunted->SetHeat(Hunted->Heat() + AddsHeat);
+	return true;
+}
+
 void UCabWanted::UseGadgets(double Seconds)
 {
 	const ACabPawn* Pawn = Cab();

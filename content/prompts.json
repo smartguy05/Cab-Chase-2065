@@ -329,7 +329,6 @@
   {
    "id": "dead_zones",
    "text": "Where the dust falls, there's hardly any lift. Cross quickly, or fly over.",
-   "when": "first_dead_zone_near",
    "done": "Crosses one"
   },
   {

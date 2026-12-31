@@ -318,7 +318,7 @@ Everyone can buy other accessories from the start. A job that you leave costs no
 
 - **Pickup:** hover within 15 m of the marker, under 10 km/h, for 1 second.
 - **Drop-off:** the same. Not possible during a pursuit, unless the mission says so.
-- **Passenger assist:** once per job.
+- **Passenger assist:** once per job. It is not spent where it would do nothing: the game says "Not now". [How the first ones work](#fares-in-numbers).
 - **Target time** for side jobs: official route at lane speed, plus 10%. Rush jobs have their own limit.
 - **Types, cargo and what gets offered** are in the [side jobs doc](../story/side-jobs.md).
 - **The job board** holds six offers and refreshes when you finish one or after 10 minutes. Nana does not call with a job that you have just taken.
@@ -410,6 +410,13 @@ Earlier docs described these only in words. All are first guesses.
 Accessories that cost health never take the cab below 1%.
 
 ## Fares in numbers
+
+**Built since 31 December 2026:** Benny, Oriel, the Twins and Big Lull, with everything in the table. First drafts, not played yet:
+
+- **Oriel's jewel** needs a unit that sees the cab. The nearest one flies down after it and sees nobody for those 10 seconds. If it was the only one, the chase becomes a search.
+- **The Twins' smoke** hides from behind only, like the Smoke pot.
+- **Anders** counts his 45 seconds only during a chase from Heat level 2, then waits for a clear shot at a unit within 120 m. The first shot comes after 45 seconds too.
+- **Big Lull's shove** throws the unit away at 30 m/s, and it needs 2 seconds to steady itself. A wall behind it hurts it, as after a ramming.
 
 | Fare | Quirk | Assist |
 |---|---|---|

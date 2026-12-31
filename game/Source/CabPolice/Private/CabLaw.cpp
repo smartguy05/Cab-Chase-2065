@@ -137,6 +137,7 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		Sparks->ClearInstances();
 		if (All.Num()) { Sparks->AddInstances(All, false, true); }
 	}
+	Glitter(Model, ClockS);
 	Sound(Model);
 	for (int32 i = Bodies.Num() - 1; i >= 0; --i)
 	{
@@ -222,6 +223,42 @@ void ACabPoliceUnits::Shine(FBody& Body, const FCabPoliceUnit& Unit, const FCabP
 	const FVector Back(-Unit.Beam.X, Unit.Beam.Y, -Unit.Beam.Z);
 	Beam->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(Back).ToQuat(), CabUnits::ToUnreal(From + Unit.Beam * LongM / 2), FVector(WideM, WideM, LongM)));
 	if (UMaterialInstanceDynamic* Shine = Cast<UMaterialInstanceDynamic>(Beam->GetMaterial(0))) { Shine->SetScalarParameterValue(TEXT("Long"), LongM); }
+}
+
+// What Oriel threw, until nobody looks for it any more.
+void ACabPoliceUnits::Glitter(const FCabPoliceModel& Model, double ClockS)
+{
+	TArray<FTransform> All;
+	for (const FCabPoliceUnit& One : Model.Units())
+	{
+		if (One.LureS <= 0 || One.Duty == ECabDuty::Disabled) { continue; }
+		// It turns as it falls, and catches the light. Larger than life, or nobody would see it
+		const double Big = CabSofter::Lights() ? 0.7 : 0.55 + 0.25 * FMath::Sin(ClockS * 11);
+		All.Add(FTransform(FRotator(45 + ClockS * 140, ClockS * 220, 45), CabUnits::ToUnreal(One.Lure), FVector(Big)));
+	}
+	if (!Jewels)
+	{
+		if (All.IsEmpty()) { return; }
+		Jewels = NewObject<UInstancedStaticMeshComponent>(this);
+		CabMoves(*Jewels);
+		Jewels->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		Jewels->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Jewels->SetCanEverAffectNavigation(false);
+		Jewels->SetCastShadow(false);
+		Jewels->SetupAttachment(RootComponent);
+		Jewels->RegisterComponent();
+		if (UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle")))
+		{
+			UMaterialInstanceDynamic* Its = UMaterialInstanceDynamic::Create(Paint, this);
+			const FLinearColor Colour(1.f, 0.25f, 0.75f);
+			Its->SetVectorParameterValue(TEXT("Colour"), Colour);
+			Its->SetVectorParameterValue(TEXT("Glow"), Colour);
+			Its->SetScalarParameterValue(TEXT("GlowPower"), 40.f);
+			Jewels->SetMaterial(0, Its);
+		}
+	}
+	Jewels->ClearInstances();
+	if (All.Num()) { Jewels->AddInstances(All, false, true); }
 }
 
 void ACabPoliceUnits::Sound(const FCabPoliceModel& Model)
@@ -483,6 +520,13 @@ int32 UCabLaw::Zap(const FVector& Place, double ReachM, double Seconds)
 {
 	if (Shown) { Shown->Flash(Place, ReachM, ClockS); }
 	return Units ? Units->Stun(Place, ReachM, Seconds) : 0;
+}
+
+void UCabLaw::Struck(const FVector& Place)
+{
+	constexpr double RingM = 7;
+	if (Shown) { Shown->Flash(Place, RingM, ClockS); }
+	CabVoices::Thump(this, CabUnits::ToUnreal(Place));
 }
 
 int32 UCabLaw::Stall(const FVector& Place, double ReachM, double Seconds)

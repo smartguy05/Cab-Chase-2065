@@ -122,6 +122,11 @@ public:
 	double WorkingShare(const FCabGadget& One) const;
 	bool HasUsed(const FString& Id) const { return EverUsed.Contains(Id); }
 	bool HasUsedAny() const { return EverUsed.Num() > 0; }
+	// What their passenger can do for them, once in a job, by "assist" in fares.json. False if it would be wasted now.
+	bool CanHelp(const FString& Kind, const TMap<FString, double>& Values) const;
+	bool Help(const FString& Kind, const TMap<FString, double>& Values);
+	// Anders stops one that is this near and in sight. False if there is none.
+	bool Shoot(double ReachM, double AddsHeat);
 	// Everything as new, at the start of a job and in the garage.
 	void Refill();
 
@@ -181,6 +186,7 @@ private:
 	void UseGadgets(double Seconds);
 	bool SetOff(const FCabGadget& One);
 	bool IsUnitNear(double WithinM, bool bDronesOnly) const;
+	int32 Pursuer(double ReachM, bool bWhoSees) const;
 	void Crashed(ACabPawn* Pawn, const FCabPawnHit& Hit);
 	void ShowScreen();
 	void HideScreen();

@@ -229,6 +229,48 @@ int32 FCabPoliceModel::Stun(const FVector& Place, double ReachM, double Seconds,
 	return Count;
 }
 
+int32 FCabPoliceModel::Nearest(int32 Suspect, const FVector& Place, double LongM, double ReachM, bool bWhoSees) const
+{
+	int32 Best = 0;
+	for (const FCabPoliceUnit& One : All)
+	{
+		if (One.Suspect != Suspect || One.Duty == ECabDuty::Disabled || One.StunS > 0 || One.LureS > 0 || (bWhoSees && !One.bSees)) { continue; }
+		const double Gap = FVector::Dist(One.Place, Place) - (LongM + Numbers.Kinds[(int32)One.Kind].SizeM.X) / 2;
+		if (Gap <= ReachM) { ReachM = Gap; Best = One.Id; }
+	}
+	return Best;
+}
+
+void FCabPoliceModel::Tempt(int32 Id, const FVector& Place, const FVector& Ms, double Seconds)
+{
+	FCabPoliceUnit* One = All.FindByPredicate([Id](const FCabPoliceUnit& Unit) { return Unit.Id == Id; });
+	if (!One) { return; }
+	One->LureS = Seconds;
+	One->Lure = Place;
+	One->LureMs = Ms;
+	One->bSees = One->bPassing = One->bAttacking = false;
+	One->Path = FCabPath();
+}
+
+void FCabPoliceModel::Shove(int32 Id, const FVector& Ms)
+{
+	constexpr double SwayS = 2;
+	FCabPoliceUnit* One = All.FindByPredicate([Id](const FCabPoliceUnit& Unit) { return Unit.Id == Id; });
+	if (!One) { return; }
+	One->Thrown += Ms;
+	One->SpeedMs *= 0.2;
+	One->StunS = FMath::Max(One->StunS, SwayS); // Until it has hold of itself again
+}
+
+void FCabPoliceModel::Disable(int32 Id)
+{
+	FCabPoliceUnit* One = All.FindByPredicate([Id](const FCabPoliceUnit& Unit) { return Unit.Id == Id; });
+	if (!One || One->Duty == ECabDuty::Disabled) { return; }
+	One->Hits = FMath::Max(One->Hits, Numbers.Kinds[(int32)One->Kind].HitsToDisable);
+	One->Duty = ECabDuty::Disabled;
+	One->DutyS = 0;
+}
+
 TOptional<FVector> FCabPoliceModel::LastSeen(int32 Suspect) const
 {
 	const FKnown* Knows = Known.Find(Suspect);
@@ -713,7 +755,7 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 		{
 			if (Unit.Duty == ECabDuty::Disabled) { continue; }
 			const double Away = FVector::Dist(Unit.Place, One.Place);
-			if (Away > 500 || Unit.StunS > 0 || !Sees(Unit, One, World))
+			if (Away > 500 || Unit.StunS > 0 || Unit.LureS > 0 || !Sees(Unit, One, World))
 			{
 				if (Unit.Suspect == One.Id) { Unit.bSees = false; }
 				continue;
@@ -798,6 +840,19 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 			Unit.Suspect = 0;
 			Unit.Duty = ECabDuty::Leave;
 			Unit.Path = FCabPath();
+		}
+		if (Unit.LureS > 0)
+		{
+			// It falls until something stops it, and the police go after it
+			constexpr double FastestMs = 15, AsideM = 8;
+			Unit.LureS = FMath::Max(0.0, Unit.LureS - Seconds);
+			Unit.LureMs = FVector(Unit.LureMs.X, Unit.LureMs.Y, FMath::Max(-FastestMs, Unit.LureMs.Z - 9.8 * Seconds));
+			const FVector Next = Unit.Lure + Unit.LureMs * Seconds;
+			if (World.Clear(Unit.Lure, Next + Unit.LureMs.GetSafeNormal())) { Unit.Lure = Next; }
+			else { Unit.LureMs = FVector::ZeroVector; }
+			const double Gap = FMath::Max(0.0, FVector::Dist(Unit.Place, Unit.Lure) - AsideM);
+			Fly(Unit, World, Unit.Lure, FMath::Min(Numbers.Kinds[(int32)Unit.Kind].TopMs, FMath::Sqrt(2 * Numbers.SpeedUpMs2 * Gap)), Seconds);
+			continue;
 		}
 		double WantMs = 0;
 		const FVector To = Aim(Unit, Network, World, After, Seconds, WantMs);

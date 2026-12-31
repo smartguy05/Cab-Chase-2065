@@ -122,7 +122,8 @@
     "every_s": 45,
     "units_disabled": 1,
     "heat": 10,
-    "needs_heat_level": 2
+    "needs_heat_level": 2,
+    "range_m": 120
    },
    "assist": "smoke_bomb",
    "assist_values": {
@@ -151,7 +152,8 @@
    "assist": "shove",
    "assist_values": {
     "units": 1,
-    "range_m": 6
+    "range_m": 6,
+    "push_ms": 30
    },
    "mood_multipliers": {
     "near_miss": 2

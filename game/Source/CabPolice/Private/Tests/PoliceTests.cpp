@@ -528,6 +528,54 @@ bool FCabPoliceZapTest::RunTest(const FString&)
 	return true;
 }
 
+// systems-reference.md, Fares in numbers.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceHelpTest, "CabChase.CabPolice.Police.PassengersDealWithOne", Flags)
+bool FCabPoliceHelpTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	if (!S.bReady) { return false; }
+	TArray<FCabSuspect> Us = { S.Cab() };
+	Us[0].Place += FVector(0, 0, 200);
+	Us[0].Level = 2;
+	Us[0].Hunt = ECabHunt::Pursuit;
+	const FVector Here = Us[0].Place;
+	const double Long = Us[0].SizeM.X;
+	const int32 Near = S.Model->Put(ECabUnit::Wrench, Here - FVector(20, 0, 0), 0, ECabDuty::Chase, 1);
+	const int32 Far = S.Model->Put(ECabUnit::Wrench, Here - FVector(60, 0, 0), 0, ECabDuty::Chase, 1);
+	S.Model->Put(ECabUnit::Wrench, Here + FVector(0, 9, 0), 0);
+	S.Model->Step(S.Network, S.World, Us, 0.03);
+	TestEqual("The nearest that is after them", S.Model->Nearest(1, Here, Long, 500, true), Near);
+	TestEqual("Nobody is within reach of a shove", S.Model->Nearest(1, Here, Long, 6, false), 0);
+
+	S.Model->Tempt(Near, Here, FVector(0, 0, 4), 10);
+	TestEqual("The next one is another", S.Model->Nearest(1, Here, Long, 500, true), Far);
+	double Saw = 0, Least = 1e9;
+	for (double T = 0; T < 9.8; T += 0.03)
+	{
+		S.Model->Step(S.Network, S.World, Us, 0.03);
+		const FCabPoliceUnit& One = *S.Model->Find(Near);
+		Saw += One.bSees ? 0.03 : 0;
+		Least = FMath::Min(Least, FVector::Dist(One.Place, One.Lure));
+	}
+	TestTrue("It has eyes for the jewel only", Saw == 0);
+	TestTrue(FString::Printf(TEXT("and follows it down: %.0f m below, %.0f m from it"), Here.Z - S.Model->Find(Near)->Place.Z, Least), S.Model->Find(Near)->Place.Z < Here.Z - 60 && Least < 20);
+	for (double T = 0; T < 1; T += 0.03) { S.Model->Step(S.Network, S.World, Us, 0.03); }
+	TestTrue("Then it remembers its work", S.Model->Find(Near)->LureS <= 0 && S.Model->Find(Near)->Duty != ECabDuty::Disabled);
+
+	S.Model->Clear();
+	const int32 Beside = S.Model->Put(ECabUnit::Wrench, Here + FVector(0, 8, 0), 0, ECabDuty::Chase, 1);
+	S.Model->Step(S.Network, S.World, Us, 0.03);
+	TestEqual("This one is", S.Model->Nearest(1, Here, Long, 6, false), Beside);
+	S.Model->Shove(Beside, FVector(0, 30, 0));
+	for (double T = 0; T < 0.5; T += 0.03) { S.Model->Step(S.Network, S.World, Us, 0.03); }
+	for (double T = 0; T < 0.5; T += 0.03) { S.Model->Step(S.Network, S.World, Us, 0.03); }
+	TestTrue(FString::Printf(TEXT("Out of the way: %s, still %s"), *(S.Model->Find(Beside)->Place - Here).ToString(), *S.Model->Find(Beside)->Thrown.ToString()), S.Model->Find(Beside)->Place.Y - Here.Y > 14);
+	S.Model->Disable(Beside);
+	TestTrue("Shot", S.Model->Find(Beside)->Duty == ECabDuty::Disabled);
+	TestEqual("and no more use to anybody", S.Model->Nearest(1, Here, Long, 500, false), 0);
+	return true;
+}
+
 // cabs-and-garage.md, Accessories: smoke hides from behind only, ghost lights fool drones only, and a pulse stops everybody.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceGadgetsTest, "CabChase.CabPolice.Police.AccessoriesWork", Flags)
 bool FCabPoliceGadgetsTest::RunTest(const FString&)

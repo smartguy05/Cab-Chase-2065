@@ -47,10 +47,13 @@ private:
 	// Those that are close enough to be heard. Which kind it is can be told without looking
 	struct FSiren { int32 Unit = 0; FCabLoop Loop; FCabSirenVoice Voice; };
 	FSiren Sirens[4];
+	void Glitter(const FCabPoliceModel& Model, double ClockS);
 	void Sound(const FCabPoliceModel& Model);
 	void Shine(FBody& Body, const FCabPoliceUnit& Unit, const FCabPoliceNumbers& Numbers);
 	struct FRing { FVector Place = FVector::ZeroVector; double ReachM = 0, FromS = 0; };
 	TArray<FRing> Rings;
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> Jewels;
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> Sparks;
 
@@ -94,6 +97,8 @@ public:
 	int32 Zap(const FVector& Place, double ReachM, double Seconds);
 	// The same for everything that flies there: police and traffic.
 	int32 Stall(const FVector& Place, double ReachM, double Seconds);
+	// Something hit one of them there. Only for the look and the sound of it.
+	void Struck(const FVector& Place);
 	// Only for the look of them. What it does to a player is in UCabWanted.
 	void CameraSaw(int32 Camera, const FVector& Place) { CameraList[Camera].SawS = ClockS; CameraList[Camera].SawAt = Place; }
 	void GateScanned(int32 Gate) { GateList[Gate].SawS = ClockS; }

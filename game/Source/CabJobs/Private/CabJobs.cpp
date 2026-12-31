@@ -340,7 +340,8 @@ bool UCabJobs::Start(const FCabJob& Job)
 	NearMissesBefore = Cab()->NearMisses();
 	if (Wanted()) { Wanted()->Refill(); }
 	Deeds.Begin();
-	bPainted = false;
+	bPainted = bHelped = false;
+	GunS = 0;
 	GoingTo.Reset();
 	UE_LOG(LogCabJobs, Log, TEXT("%s %s: from %s to %s by %d stops, %.1f km, %d marks, %.0f s, Heat %.0f"), *Mine.Id, *Mine.Title, *Mine.From.Id, *Mine.To.Id, Mine.Stops.Num(), Mine.Km, Mine.Pay, Mine.TargetS, Mine.Heat);
 	OnEvent.Broadcast(this, "started");
@@ -430,6 +431,7 @@ void UCabJobs::Work(double Seconds)
 		Step.bSeen = Police->IsSeen();
 		Step.bOrderly = Police->IsOrderly();
 	}
+	AnyShots(Seconds);
 	Step.CrashLost = CrashLost;
 	Step.ShakeTimes = Cab()->Built().Changed(TEXT("passenger_shake"), 1);
 	Step.bHardDrop = State.bDropping && !bWasDropping;
@@ -488,6 +490,7 @@ void UCabJobs::Work(double Seconds)
 		}
 		FeelWeight();
 		if (Now->Job().bOrdinary) { TookOrdinary(); }
+		else if (const FCabItem* Fare = Now->HasPassenger() ? FCabContent::Current()->Find(TEXT("fares/fares"), Now->Job().Fare) : nullptr; Fare && !Fare->Text(TEXT("assist")).IsEmpty()) { Tell(Word(TEXT("assist.") + Fare->Id)); }
 	}
 	if (Now->IsDone() && bPassenger && Now->Job().HasEnd() && Figure) { Figure->Leave(Now->Job().To.Id, Now->Job().To.Place, State.Place); }
 	else { ShowPassenger(); }
@@ -614,6 +617,8 @@ FCabListPage UCabJobs::PageOf(const FCabJob& Job) const
 	Fact(TEXT("job.police"), Word(Job.Heat > 0 ? TEXT("job.police.hot") : Job.Type == TEXT("quiet_ride") || Job.Type == TEXT("decoy") || Job.Type == TEXT("errands") ? TEXT("job.police.some") : TEXT("job.police.quiet")));
 	if (!Job.Cargo.IsEmpty()) { Fact(TEXT("job.cargo"), Word(TEXT("cargo.") + Job.Cargo)); }
 	if (!Job.Fare.IsEmpty()) { Fact(TEXT("job.quirk"), Word(TEXT("quirk.") + Job.Fare)); }
+	const FCabItem* Fare = Job.bOrdinary ? nullptr : FCabContent::Current()->Find(TEXT("fares/fares"), Job.Fare);
+	if (Fare && !Fare->Text(TEXT("assist")).IsEmpty()) { Fact(TEXT("job.assist"), Word(TEXT("assist.") + Job.Fare)); }
 	return Page;
 }
 
@@ -908,7 +913,9 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 			{
 				if (!GarageNear().IsEmpty()) { OpenGarage(); }
 				else if (Waiting) { OpenOffer(); }
+				else if (CanAsk()) { Ask(); }
 				else if (Now && Now->Step() && Now->Step()->Type == "visit_all") { Now->NextStop(); }
+				else { Ask(); }
 			}
 			else if (Event.Action == "city_map") { OpenMap(); }
 			else if (Event.Action == "roof_light")

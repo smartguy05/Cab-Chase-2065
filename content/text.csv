@@ -348,6 +348,8 @@ job.police.some,Jobs,label,Interested,,1
 job.police.hot,Jobs,label,Already chasing,,1
 job.quirk,Jobs,label,Watch out for,,1
 job.assist,Jobs,label,Can help by,,1
+job.assist_no,Jobs,text,Not now. It would be wasted.,,1
+job.assist_used,Jobs,text,They have helped you once already.,,1
 job.cargo,Jobs,label,Cargo,,1
 job.accept,Jobs,button,Take it,,1
 job.decline,Jobs,button,No thanks,,1

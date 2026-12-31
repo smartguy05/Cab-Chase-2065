@@ -130,6 +130,9 @@ struct FCabPoliceUnit
 	bool bPassing = false;
 	double StunS = 0;     // Of a drone: it hangs there and sees nothing for this long
 
+	double LureS = 0;     // It goes after something shiny for this long, and sees nobody
+	FVector Lure = FVector::ZeroVector, LureMs = FVector::ZeroVector; // Where that is, and how it falls
+
 	double FallsMs = 0;   // In a dead zone, on top of its own speed
 	FVector Thrown = FVector::ZeroVector; // On top of its own speed, after a cab rammed it
 
@@ -157,6 +160,12 @@ public:
 	int32 Stun(const FVector& Place, double ReachM, double Seconds, bool bAll = false); // All, or drones only
 	// Pushes them away from a place, at this speed.
 	void Scatter(const FVector& Place, double ReachM, double Ms);
+	// The nearest that is after this cab and can still do something, with at most ReachM between the two. 0 is nobody.
+	int32 Nearest(int32 Suspect, const FVector& Place, double LongM, double ReachM, bool bWhoSees) const;
+	// What a passenger does to it: something shiny that falls away, a push, or the end of it
+	void Tempt(int32 Id, const FVector& Place, const FVector& Ms, double Seconds);
+	void Shove(int32 Id, const FVector& Ms);
+	void Disable(int32 Id);
 	// Where the police think this cab is. Nothing if they never saw it.
 	TOptional<FVector> LastSeen(int32 Suspect) const;
 	int32 Put(ECabUnit Kind, const FVector& Place, double Heading, ECabDuty Duty = ECabDuty::Patrol, int32 Suspect = 0);
