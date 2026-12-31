@@ -38,6 +38,7 @@ public:
 	TArray<FString> Achievements;
 
 	TArray<FString> Shortcuts, HidesFound, HiddenFound; // By their IDs on the map
+	TArray<FString> ParkingFound; // Open parking garages, by FCabMouth::Id
 	TArray<FCabStop> Stops;                // Of the GPS, in order
 
 	// On the way to an achievement

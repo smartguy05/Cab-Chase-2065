@@ -18,6 +18,7 @@ class UCabNavigator;
 class UCabWanted;
 class ULocalPlayer;
 struct FCabListPage;
+struct FCabMouth;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogCabJobs, Log, All);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FCabJobEvent, UCabJobs*, FName What);
@@ -175,6 +176,7 @@ private:
 	void MapChose(FCabMapMenu& Menu);
 	void Follow();
 	void Explore(double Seconds);
+	FString NameOf(const FCabMouth& Garage) const;
 	void LeaveGarage();
 	void ShowShop();
 	void ShowRow(int32 Row);

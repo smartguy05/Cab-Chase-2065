@@ -13,6 +13,7 @@ struct FCabMapNumbers
 	double LeftM = 0;         // The GPS lets go of the last stop once the cab is this far from it again
 	double SnapM = 0;         // A marker this close to a road is put on it
 	double HidingWithinM = 0; // A hiding place this close is found
+	FVector RoomM = FVector::ZeroVector; // Of an open parking garage. Being inside finds it
 	double ShortcutShare = 0; // As much of a shortcut has to be flown to find it
 	double PickPixels = 0;    // How near the pointer has to be to a place
 	double ZoomLeast = 0;     // Pixels for each metre
@@ -53,7 +54,7 @@ private:
 	double FromM = 0, ToM = 0;
 };
 
-enum class ECabMapKind : uint8 { Garage, Goal, Job, Hiding, Stop, Landmark, LiftUp, LiftDown, Marker };
+enum class ECabMapKind : uint8 { Garage, Goal, Job, Hiding, Parking, Stop, Landmark, LiftUp, LiftDown, Marker };
 
 struct FCabMapPlace
 {

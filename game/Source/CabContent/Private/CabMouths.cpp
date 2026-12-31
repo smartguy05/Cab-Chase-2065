@@ -33,9 +33,9 @@ const TArray<FCabMouth>& CabMouths::All()
 	return Known;
 }
 
-bool CabMouths::IsInside(const FVector& Place, const FVector& RoomM)
+const FCabMouth* CabMouths::Within(const FVector& Place, const FVector& RoomM)
 {
-	return All().ContainsByPredicate([&](const FCabMouth& One)
+	return All().FindByPredicate([&](const FCabMouth& One)
 	{
 		const FVector Off = Place - One.Place;
 		const double In = -FVector::DotProduct(Off, One.Out);

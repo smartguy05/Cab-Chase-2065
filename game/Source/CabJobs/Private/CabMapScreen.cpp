@@ -3,6 +3,7 @@
 
 #include "CabCity.h"
 #include "CabContent.h"
+#include "CabMouths.h"
 #include "CabDamageModel.h"
 #include "CabGuide.h"
 #include "CabInputGame.h"
@@ -66,6 +67,7 @@ namespace
 		case ECabMapKind::Goal: return { Magenta, TEXT("!"), TEXT("map.kind.goal") };
 		case ECabMapKind::Job: return { FLinearColor(0.25f, 0.7f, 1.f), TEXT("J"), TEXT("map.kind.job") };
 		case ECabMapKind::Hiding: return { Found, TEXT("H"), TEXT("map.kind.hiding") };
+		case ECabMapKind::Parking: return { Found, TEXT("P"), TEXT("map.kind.parking") };
 		case ECabMapKind::Landmark: return { FLinearColor(0.9f, 0.9f, 0.9f), TEXT(""), TEXT("map.kind.landmark") };
 		case ECabMapKind::LiftUp: return { Lift, TEXT("+"), TEXT("map.kind.lift") };
 		case ECabMapKind::LiftDown: return { Lift, TEXT("-"), TEXT("map.kind.lift") };
@@ -253,6 +255,7 @@ int32 SCabMapScreen::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const
 	Word(Menu->OnGamepad() ? TEXT("map.keys_gamepad") : TEXT("map.keys_keyboard")).ParseIntoArray(Keys, TEXT(". "));
 	double Y = Size.Y - 24 - Keys.Num() * 26;
 	const int32 Ways = Mine.Shortcuts.Num();
+	Pen.Text(L + 18, FVector2D(Left, Y - 66), Word(TEXT("map.found_parking"), { { TEXT("count"), FString::FromInt(Mine.ParkingFound.Num()) } }), 13, Found);
 	Pen.Text(L + 18, FVector2D(Left, Y - 44), Word(TEXT("map.found"), { { TEXT("done"), FString::FromInt(Mine.HidesFound.Num()) }, { TEXT("count"), FString::FromInt(Ways) } }), 13, Found);
 	for (const FString& One : Keys)
 	{
@@ -377,6 +380,11 @@ void UCabJobs::OpenMap()
 		else if (Kind == TEXT("landmark")) { Is = ECabMapKind::Landmark; }
 		else if (Kind != TEXT("stop") && Kind != TEXT("passenger_stop")) { continue; }
 		Places.Add({ One->Id, One->Text(TEXT("name")), One->Text(TEXT("layer")), PlaceOf(*One), Is });
+	}
+	for (const FCabMouth& One : CabMouths::All())
+	{
+		// A little way in, so that the GPS leads through the opening
+		if (One.bOpen && Mine.ParkingFound.Contains(One.Id())) { Places.Add({ One.Id(), NameOf(One), City->Network().LayerAt(One.Place.Z), One.Place - One.Out * 4, ECabMapKind::Parking }); }
 	}
 	for (const FCabRouteLine& One : City->Network().Lines())
 	{
@@ -507,6 +515,17 @@ void UCabJobs::Follow()
 	else if (Do == FCabStops::EDo::Nowhere) { Navigator()->GoNowhere(); }
 }
 
+// The few that passengers wait in have a name of their own
+FString UCabJobs::NameOf(const FCabMouth& Garage) const
+{
+	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/places/places")))
+	{
+		bool bIn = false;
+		if (One->Fields->TryGetBoolField(TEXT("in_garage"), bIn) && bIn && CabMouths::Within(PlaceOf(*One), MapNumbers.RoomM) == &Garage) { return One->Text(TEXT("name")); }
+	}
+	return Word(TEXT("map.parking"), { { TEXT("floor"), FString::FromInt(FMath::RoundToInt(Garage.Place.Z / CabUnits::FloorM)) } });
+}
+
 // Places that nobody tells them about go on the map once they have been there
 void UCabJobs::Explore(double Seconds)
 {
@@ -526,6 +545,7 @@ void UCabJobs::Explore(double Seconds)
 	{
 		if (One->Text(TEXT("kind")) == TEXT("hiding") && FVector::Dist(PlaceOf(*One), Here) <= MapNumbers.HidingWithinM) { Find(Owns().HidesFound, One->Id, TEXT("flight.found_hiding"), One->Text(TEXT("name"))); }
 	}
+	if (const FCabMouth* In = CabMouths::Within(Here, MapNumbers.RoomM)) { Find(Owns().ParkingFound, In->Id(), TEXT("flight.found_parking"), NameOf(*In)); }
 	LookForHidden(Here);
 	const int32 Line = Ways.Step(Network, Here, MapNumbers);
 	if (Line != INDEX_NONE) { Find(Owns().Shortcuts, Network.Lines()[Line].Id, TEXT("flight.found_shortcut"), Network.Lines()[Line].Name); }

@@ -61,7 +61,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** agree the names Upper Middles, Lower Middles and the Underroad.
 - [x] About 490 of the parking garages are open: hide there, or pick somebody up in eight of them. Done on 30 December 2026.
 - [ ] **You:** agree the names of the eight pickup garages, in `places.json` under `in_garage`.
-- [ ] Open garages that you have found are not on the city map yet.
+- [x] Open garages that you have been inside are on the city map, and the GPS leads back to them. Done on 30 December 2026.
 - [ ] **All district building:** add drop-offs and transit access, at several heights.
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
 - [x] **Street cameras:** 14 of the 27 were turned or moved a little, so that 23 now watch a road. The other four belong where they are: North gate, Trader parking, The Golden Door and the roof of the Needle.

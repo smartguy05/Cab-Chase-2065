@@ -113,6 +113,7 @@ FString FCabProgress::ToText() const
 	Out->SetArrayField(TEXT("shortcuts"), Strings(Shortcuts));
 	Out->SetArrayField(TEXT("hides_found"), Strings(HidesFound));
 	Out->SetArrayField(TEXT("hidden_found"), Strings(HiddenFound));
+	Out->SetArrayField(TEXT("parking_found"), Strings(ParkingFound));
 	TArray<TSharedPtr<FJsonValue>> Going;
 	for (const FCabStop& One : Stops)
 	{
@@ -175,6 +176,7 @@ FCabProgress::ERead FCabProgress::FromText(const FString& Text, const FCabConten
 	Made.Shortcuts = ReadStrings(*Save, TEXT("shortcuts"));
 	Made.HidesFound = ReadStrings(*Save, TEXT("hides_found"));
 	Made.HiddenFound = ReadStrings(*Save, TEXT("hidden_found"));
+	Made.ParkingFound = ReadStrings(*Save, TEXT("parking_found"));
 	const TArray<TSharedPtr<FJsonValue>>* Going = nullptr;
 	if (Save->TryGetArrayField(TEXT("stops"), Going))
 	{

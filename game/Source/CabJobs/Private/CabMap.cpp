@@ -27,6 +27,8 @@ bool FCabMapNumbers::Read(const FCabContent& Content, FCabMapNumbers& Out, FStri
 	T.NamesFrom = G(TEXT("names_from"));
 	T.MovePixels = G(TEXT("move_pixels"));
 	T.ZoomTimes = G(TEXT("zoom_times"));
+	const TArray<double> Room = Content.TuningList(TEXT("traffic.garages.room_m"));
+	if (Room.Num() == 3) { T.RoomM = FVector(Room[0], Room[1], Room[2]); } else { Missing.Add(TEXT("traffic.garages.room_m")); }
 	if (!Missing.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));

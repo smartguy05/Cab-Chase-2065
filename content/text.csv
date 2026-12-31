@@ -238,6 +238,7 @@ flight.gps_to,In flight,label,Next stop: {place},What the GPS shows when it has 
 flight.gps_far,In flight,label,{metres} m,"Straight there, without a route",1
 flight.stop_reached,In flight,label,You reached {place},A stop that the player set on the map,1
 flight.found_hiding,In flight,label,Hiding place found: {name},"It is on the map from now on",1
+flight.found_parking,In flight,label,Parking garage found: {name},"It is on the map from now on",1
 flight.found_shortcut,In flight,label,Shortcut found: {name},"It is on the map from now on",1
 flight.in_lane,In flight,label,Holding the lane,While lane assist steers,1
 flight.off_duty,In flight,label,Off duty,,1
@@ -432,6 +433,7 @@ map.kind.garage,City map,label,Garage,,1
 map.kind.goal,City map,label,Your job goes here,,1
 map.kind.job,City map,label,A job starts here,,1
 map.kind.hiding,City map,label,Hiding place,,1
+map.kind.parking,City map,label,Parking garage,,1
 map.kind.stop,City map,label,Stop,,1
 map.kind.landmark,City map,label,Landmark,,1
 map.kind.lift,City map,label,Lift between levels,,1
@@ -440,6 +442,8 @@ map.lift_down,City map,label,Lift down: {name},,1
 map.kind.marker,City map,label,Your marker,,1
 map.is_stop,City map,label,Stop {number} on your way,,1
 map.full,City map,label,No more than {count} stops,,1
+map.parking,City map,label,"Parking garage, floor {floor}","One without a name of its own",1
+map.found_parking,City map,label,Parking garages found: {count},,1
 map.found,City map,label,"{done} hideouts, {count} shortcuts found",,1
 map.keys_gamepad,City map,text,"A: go there. X: add or remove a stop. Y: garage. Menu: clear the stops. LB: jobs. RB: tow home. Left and right: next place. Up and down: layer",One line for each sentence,1
 map.keys_keyboard,City map,text,"Click: go there. Right click: add or remove a stop. G: garage. C: clear the stops. J: jobs. T: tow home. Tab: next place. Wheel: zoom",One line for each sentence,1
