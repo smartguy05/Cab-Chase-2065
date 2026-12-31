@@ -73,7 +73,7 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `trams.py` lays the tram tracks and hangs up the Star, and writes `game/Grey/trams.json`. Run it after `city.py`, if the city has changed.
 
-`landmarks.py` puts the landmarks that have a real model on decks and ropes near their places on the map, takes away the grey cubes that stood for them, and writes `game/Grey/landmarks.json`. Run it last, after `city.py` and `trams.py`, because `city.py` puts the cubes back. It takes 4 minutes. To add a landmark, import its model with `game/tools/import_vehicles.sh` and give it a line in `LANDMARKS`.
+`landmarks.py` puts the landmarks that have a real model on decks and ropes near their places on the map, takes away the grey cubes that stood for them, and writes `game/Grey/landmarks.json`. Run it last, after `city.py` and `trams.py`, because `city.py` puts the cubes back. It takes 4 minutes. It also moves the hidden things that belong on one of them, such as the dog on the pan of the Big Scale. To add a landmark, import its model with `game/tools/import_vehicles.sh` and give it a line in `LANDMARKS`.
 
 `glows.py` finds walls for the lit landmarks of the Sump and writes `game/Grey/glows.json`. Run it after `city.py`, if the city has changed.
 

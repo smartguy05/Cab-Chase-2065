@@ -27,6 +27,12 @@ LANDMARKS = {
                                 ropes=[(x,s*1.2,19.5,s) for x in (-6,6) for s in (-1,1)]),
     'landmark_middles_05': dict(model='lantern_net',box=(-60.3,60.3,-45.5,45.5,-8.2,4),before=0,ropes=[(s*60,y,4,s) for s in (-1,1) for y in (-45,-15,15,45)],scales=(1,.8,.65,.5,.4)),
 }
+# Hidden things that belong on a landmark: which one, where on it, and the way they look, in degrees from the landmark's own x
+SEATS = {
+    'hidden_middles_08': ('big_scale',(-12.3,3,4.97),-90),
+    'hidden_middles_10': ('tuna',(-9,4.4,.14-13.5),90),
+    'hidden_middles_12': ('stopped_clock',(0,6,.14),-90),
+}
 # Those that are placed elsewhere
 ELSEWHERE = {'landmark_middles_07'}
 
@@ -134,6 +140,19 @@ def without_cubes(places):
     print(f'{len(gone)} cubes and {len(also)} beams taken away')
 
 
+def seats():
+    """Moves the hidden things onto the landmarks that their names speak of. finds.py put them on a wall near by."""
+    path = build.HERE.parents[1]/'game'/'Grey'/'finds.json'
+    stand = {m[0]:m for m in grey('landmarks')['models']}
+    rows = grey('finds')['finds']
+    for row in rows:
+        if row[0] in SEATS:
+            model,spot,look = SEATS[row[0]]
+            _,x,y,z,yaw,_ = stand[model]
+            row[1:] = [round(v,2) for v in (*turned((x,y,z),yaw,*spot),(yaw+look)%360)]
+    path.write_text('{"finds":[\n'+',\n'.join(map(json.dumps,rows))+'\n]}\n')
+
+
 def main():
     rng = random.Random('landmarks')
     places = {p['id']:p for p in build.read('map/places.json')['places']}
@@ -191,6 +210,7 @@ def main():
                     break
     text = '{'+',\n'.join(f'"{k}":[\n'+',\n'.join(json.dumps(q,separators=(',',':')) for q in rows)+'\n]' for k,rows in out.items())+'}\n'
     (build.HERE.parents[1]/'game'/'Grey'/'landmarks.json').write_text(text)
+    seats()
 
 
 if __name__ == '__main__':
