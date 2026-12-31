@@ -1,0 +1,131 @@
+#include "CabPassenger.h"
+
+#include "CabContent.h"
+#include "CabLedges.h"
+#include "CabMouths.h"
+#include "CabUnits.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+
+namespace
+{
+	constexpr double WalkMs = 1.5, BesideM = 0.75;
+	constexpr double GetsUp = 0.1; // This much of the stop they wait until the cab hangs still
+	constexpr double ReachM = 5.5;
+	constexpr double DoorBelowM = 0.6; // From the middle of the cab to its floor
+}
+
+ACabPassenger::ACabPassenger()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+	for (int32 i = 0; i < 2; ++i)
+	{
+		UStaticMeshComponent* One = CreateDefaultSubobject<UStaticMeshComponent>(*FString::Printf(TEXT("Body_%d"), i));
+		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		One->SetCanEverAffectNavigation(false);
+		One->SetupAttachment(RootComponent);
+		Bodies.Add(One);
+	}
+	SetActorHiddenInGame(true);
+}
+
+void ACabPassenger::Dress(const FCabItem* Fare)
+{
+	const FString Who = Fare ? Fare->Id : FString();
+	if (Who == Dressed && Bodies[0]->GetStaticMesh()) { return; }
+	Dressed = Who;
+	TArray<FString> Figures;
+	if (const TSharedPtr<FJsonValue> List = FCabContent::Current()->Value(TEXT("fares"), TEXT("stand_ins.") + Who); List && List->Type == EJson::Array)
+	{
+		for (const TSharedPtr<FJsonValue>& One : List->AsArray()) { Figures.Add(One->AsString()); }
+	}
+	if (Figures.IsEmpty()) { Figures.Add(TEXT("hail")); }
+	for (int32 i = 0; i < Bodies.Num(); ++i)
+	{
+		const FString Name = Figures.IsValidIndex(i) ? TEXT("person_") + Figures[i] : FString();
+		Bodies[i]->SetStaticMesh(Name.IsEmpty() ? nullptr : LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/City/Pieces/%s/SM_%s.SM_%s"), *Name, *Name, *Name)));
+		Bodies[i]->SetRelativeLocation(FVector(i * 85, i * 25, 0));
+	}
+}
+
+void ACabPassenger::Hide()
+{
+	bShown = false;
+	WalkedM = -1;
+	SetActorHiddenInGame(true);
+}
+
+void ACabPassenger::Stand(const FVector& Foot, const FVector& Looks)
+{
+	bShown = true;
+	SetActorHiddenInGame(false);
+	// A model looks at its own -Y, which comes in as Unreal's +Y
+	const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Looks.Y, Looks.X));
+	SetActorLocationAndRotation(CabUnits::ToUnreal(Foot), FRotator(0, -Yaw - 90, 0));
+}
+
+bool ACabPassenger::Find(const FString& PlaceId, const FVector& Place)
+{
+	Way.Reset();
+	if (const FCabLedge* Pier = CabLedges::OfStop(PlaceId))
+	{
+		// Beside the call post, round it to the stairs, and up to the walkway
+		Way = { Pier->At(-2.7, BesideM, 0.03), Pier->At(-1.4, 1.5, 0.03), Pier->At(0, 1.9, 0.03), Pier->At(0, 4, 1.29), Pier->At(0, 4 + Pier->WalkM, 1.29) };
+		return true;
+	}
+	const TArray<double> Room = FCabContent::Current()->TuningList(TEXT("traffic.garages.room_m"));
+	const FCabMouth* Garage = Room.Num() == 3 ? CabMouths::Within(Place, FVector(Room[0], Room[1], Room[2])) : nullptr;
+	if (!Garage) { return false; }
+	const FVector Side(-Garage->Out.Y, Garage->Out.X, 0), Floor = Garage->Place - FVector(0, 0, Room[1] / 2 - 0.08);
+	const double In = -FVector::DotProduct(Place - Garage->Place, Garage->Out);
+	Way = { Floor - Garage->Out * In + Side * 3.4, Floor - Garage->Out * (In + 5) + Side * (Room[0] / 2 - 1), Floor - Garage->Out * (Room[2] - 1) + Side * (Room[0] / 2 - 1) };
+	return true;
+}
+
+bool ACabPassenger::WaitAt(const FString& PlaceId, const FVector& Place)
+{
+	if (!Find(PlaceId, Place)) { Hide(); return false; }
+	SetActorScale3D(FVector::OneVector);
+	WalkedM = -1;
+	const FVector To = Place - Way[0];
+	Stand(Way[0], FVector(To.X, To.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector));
+	return true;
+}
+
+void ACabPassenger::Board(double Share, const FVector& Cab)
+{
+	if (!bShown || Way.IsEmpty()) { return; }
+	const double In = FMath::SmoothStep(0.0, 1.0, FMath::Clamp((Share - GetsUp) / (1 - GetsUp), 0.0, 1.0));
+	const FVector To = Cab - FVector(0, 0, DoorBelowM) - Way[0];
+	// Nobody jumps that far. They get in at the edge while the cab is still being drawn up
+	const FVector Door = Way[0] + To.GetClampedToMaxSize(ReachM);
+	Stand(FMath::Lerp(Way[0], Door, In), FVector(To.X, To.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector));
+	SetActorScale3D(FVector(1 - 0.35 * In)); // Bends to get in
+}
+
+void ACabPassenger::Leave(const FString& PlaceId, const FVector& Place, const FVector& Cab)
+{
+	if (!Find(PlaceId, Place)) { Hide(); return; }
+	SetActorScale3D(FVector::OneVector);
+	Way.Insert(Cab - FVector(0, 0, DoorBelowM), 0);
+	WalkedM = 0;
+	Stand(Way[0], (Way[1] - Way[0]).GetSafeNormal2D());
+}
+
+void ACabPassenger::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (WalkedM < 0) { return; }
+	WalkedM += WalkMs * DeltaSeconds;
+	double Left = WalkedM;
+	for (int32 i = 1; i < Way.Num(); ++i)
+	{
+		const double Long = FVector::Dist(Way[i - 1], Way[i]);
+		if (Left > Long) { Left -= Long; continue; }
+		// A little up and down with each step
+		Stand(FMath::Lerp(Way[i - 1], Way[i], Left / FMath::Max(0.01, Long)) + FVector(0, 0, 0.05 * FMath::Abs(FMath::Sin(WalkedM * 4))), (Way[i] - Way[i - 1]).GetSafeNormal2D());
+		return;
+	}
+	Hide();
+}

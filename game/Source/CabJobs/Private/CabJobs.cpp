@@ -8,6 +8,7 @@
 #include "CabSaves.h"
 #include "CabNavigator.h"
 #include "CabObstacle.h"
+#include "CabPassenger.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
 #include "CabWanted.h"
@@ -175,6 +176,7 @@ void UCabJobs::EndPlay(const EEndPlayReason::Type Reason)
 {
 	if (bReady && !bAtTitle) { Keep(); }
 	HideScreen();
+	if (Figure) { Figure->Destroy(); }
 	if (ACabPawn* Mine = Cab())
 	{
 		Mine->StopHelp = nullptr;
@@ -309,6 +311,7 @@ bool UCabJobs::Start(const FCabJob& Job)
 void UCabJobs::EndRide()
 {
 	if (!Now) { return; }
+	if (Figure && !Now->IsDone()) { Figure->Hide(); }
 	Now.Reset();
 	GoingTo.Reset();
 	Leading.Forget(); // Their own stops take over again
@@ -364,7 +367,7 @@ void UCabJobs::Work(double Seconds)
 	CrashLost = 0;
 	NearMissesBefore = Cab()->NearMisses();
 	bWasDropping = State.bDropping;
-	const bool bWasAboard = Now->IsAboard();
+	const bool bWasAboard = Now->IsAboard(), bPassenger = Now->HasPassenger();
 	if (Now->HasPassenger() && Heat)
 	{
 		if (Step.bHardDrop) { Remark(TEXT("hard_drop")); Scream(); }
@@ -406,9 +409,30 @@ void UCabJobs::Work(double Seconds)
 			Police->Heat()->bTracksId = Numbers.TrialMissions >= 2; // The police learn to look for faces in mission 2
 		}
 	}
+	if (Now->IsDone() && bPassenger && Now->Job().HasEnd() && Figure) { Figure->Leave(Now->Job().To.Id, Now->Job().To.Place, State.Place); }
+	else { ShowPassenger(); }
 	if (Now->IsDone()) { ShowResults(); }
 	else if (!Now->Failed().IsNone()) { ShowFailed(Now->Failed(), FString()); }
 	else { Guide(); }
+}
+
+void UCabJobs::ShowPassenger()
+{
+	const FCabJobStep* Step = Now->Step();
+	const bool bWaits = Step && !Now->IsAboard() && Now->Job().Cargo.IsEmpty() && !Now->Job().Fare.IsEmpty() && Now->Target() && Now->Target()->Id == Now->Job().From.Id;
+	if (!bWaits)
+	{
+		if (Figure) { Figure->Hide(); }
+		return;
+	}
+	if (!Figure)
+	{
+		Figure = GetWorld()->SpawnActor<ACabPassenger>();
+		if (!Figure) { return; }
+	}
+	Figure->Dress(FCabContent::Current()->Find(TEXT("fares/fares"), Now->Job().Fare));
+	const FCabJobPlace& From = Now->Job().From;
+	if (Figure->WaitAt(From.Id, From.Place) && Step->Type == "pickup") { Figure->Board(Now->HoldShare(), Cab()->Flight()->State.Place); }
 }
 
 // Shows the way to wherever the ride goes next.

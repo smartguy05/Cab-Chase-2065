@@ -47,6 +47,22 @@
   "terrace_host": "The Terrace",
   "tramline_host": "Tramline"
  },
+ "stand_ins": {
+  "benny": ["stroll"],
+  "oriel": ["club"],
+  "lindqvist_twins": ["student", "runner"],
+  "big_lull": ["fitter"],
+  "sixpence": ["courier"],
+  "father_grin": ["stroll"],
+  "dr_sorrel": ["office"],
+  "marguerite": ["shopper"],
+  "wren": ["tourist"],
+  "nobody": ["rain"],
+  "pell": ["office"],
+  "hask": ["rain"],
+  "nana": ["shopper"],
+  "varga": ["office"]
+ },
  "fares": [
   {
    "id": "benny",

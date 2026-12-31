@@ -8,6 +8,7 @@
 #include "Components/ActorComponent.h"
 #include "CabJobs.generated.h"
 
+class ACabPassenger;
 class ACabPawn;
 class ACameraActor;
 class SCabTitleScreen;
@@ -120,6 +121,9 @@ private:
 	bool bCaughtOver = false;
 	bool bWreckOver = false;
 	FString GoingTo;
+	UPROPERTY()
+	TObjectPtr<ACabPassenger> Figure; // Who waits, gets in or walks away
+	void ShowPassenger();
 
 	struct FSaying { FString Text; double Seconds = 0; };
 	TArray<FSaying> Queue;

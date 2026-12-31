@@ -94,6 +94,7 @@ From the developer's design note: most buildings have places to get in and out, 
 - **People wait on them,** 16 different ones, standing or on the bench. Most are in the Middles and fewest in the Sump. They do not move yet, and nothing happens if you honk at them.
 - **Cars stop there.** Four of five that fly [outside the lanes](#outside-the-lanes) stop beside a ledge instead of a wall, one car at each.
 - **Every stop has a pier,** if a building is near enough: 69 of 77. Its deck ends 3.2 m from where the cab hovers, and a walkway leads to the building. Traffic leaves the piers to you.
+- **Your passenger is there.** They wait beside the call post, or in the garage, get in while the cab hangs still, and walk away into the building after the ride. Until each has a model of their own they borrow one of the 16 people: `stand_ins` in `content/fares.json`.
 - **They are placed by `tools/grey_district/dropoffs.py`,** which keeps clear of roads, garages and the way of the GPS. The numbers are `dropoffs` in `content/tuning.json`.
 
 ### Outside the lanes

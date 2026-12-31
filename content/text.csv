@@ -319,6 +319,7 @@ difficulty.hard,New game,label,Hard fare,,1
 difficulty.hard.about,New game,text,The police notice more and search for longer. Crashes hurt.,,1
 difficulty.note,New game,text,Change it whenever you like. It doesn't affect your pay or achievements.,,1
 job.title,Jobs,label,Job offer,,1
+job.after_garage,Jobs,label,Leave the garage to read this job,"On the card of an offer, because the garage uses the same button",1
 job.board,Jobs,label,Jobs,,1
 job.story,Jobs,label,Story,,1
 job.from,Jobs,label,From,,1

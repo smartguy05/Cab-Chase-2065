@@ -1,6 +1,7 @@
 #include "CabDebugGame.h"
 
 #include "CabContent.h"
+#include "CabLedges.h"
 #include "CabTrafficModel.h"
 #include "CabTrafficActors.h"
 #include "CabCity.h"
@@ -529,6 +530,14 @@ void UCabDebugHost::RunScript(double Seconds)
 		{
 			FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("Shots") / Words[1] + TEXT(".png")), true, false);
 			WaitS = 0.2; // It is taken at the end of a frame
+		}
+		else if (Words[0] == TEXT("goal") && Words.Num() == 3)
+		{
+			// Where the job goes next, so many metres before the stop, turned so far from looking at its pier
+			const UCabJobs* Jobs = UCabJobs::Of(Pawn);
+			const FCabJobPlace* To = Jobs && Jobs->Ride() ? Jobs->Ride()->Target() : nullptr;
+			const FCabLedge* Pier = To ? CabLedges::OfStop(To->Id) : nullptr;
+			if (To) { Pawn->PutAt(To->Place + (Pier ? Pier->Out : FVector::ZeroVector) * FCString::Atod(*Words[1]), (Pier ? Pier->Yaw + 180 : 0) + FCString::Atod(*Words[2])); }
 		}
 		else if (Words[0] == TEXT("place") && Words.Num() == 5) { Pawn->PutAt(FVector(FCString::Atod(*Words[1]), FCString::Atod(*Words[2]), FCString::Atod(*Words[3])), FCString::Atod(*Words[4])); }
 		else if (Words[0] == TEXT("frames"))
