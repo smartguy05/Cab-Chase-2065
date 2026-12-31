@@ -562,6 +562,15 @@ finish.chrome,Garage,label,Chrome,,1
 finish.rust,Garage,label,Rust,,1
 finish.colour_shift,Garage,label,Colour shift,,1
 finish.pearlescent,Garage,label,Pearlescent,,1
+pattern.checks,Garage,label,Checks,,1
+pattern.stripes,Garage,label,Stripes,,1
+pattern.flames,Garage,label,Flames,,1
+pattern.circuit,Garage,label,Circuit,,1
+pattern.rain_streaks,Garage,label,Rain streaks,,1
+horn.freighter,Garage,label,Freighter,A horn,1
+horn.tram_bell,Garage,label,Tram bell,A horn,1
+horn.duck,Garage,label,Duck,A horn,1
+horn.singing,Garage,label,Singing,"A horn, which Big Lull leaves behind",1
 garage.go,Jobs,button,Guide me to the garage,Under the jobs. Sets the GPS,1
 tow.go,Jobs,button,Tow home,Back to the garage at once. Under the jobs and on the city map,1
 tow.ask,Jobs,text,Ozzie comes with the truck and tows the cab back to the garage. No charge.,,1

@@ -14,6 +14,7 @@
 #include "CabUnits.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -38,6 +39,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabFlight, Log, All);
 namespace
 {
 	constexpr double LampCandelas = 40000, LampFadesX = 1.6; // The light runs out a little further away than anybody can see by it
+	constexpr float UnderCandelas = 2500; // The light of an underglow
 	const TCHAR* const FirstCab = TEXT("hackney");
 	// Until the settings screen has a choice
 	// Shown only. First draft, not tested
@@ -189,6 +191,14 @@ ACabPawn::ACabPawn()
 	Lamps->SetOuterConeAngle(52);
 	Lamps->SetSourceRadius(40);
 	Lamps->SetVisibility(false);
+	UnderLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("UnderLight"));
+	UnderLight->SetupAttachment(Look);
+	UnderLight->SetMobility(EComponentMobility::Movable);
+	UnderLight->SetIntensityUnits(ELightUnits::Candelas);
+	UnderLight->SetIntensity(UnderCandelas);
+	UnderLight->SetAttenuationRadius(900);
+	UnderLight->SetCastShadows(false);
+	UnderLight->SetVisibility(false);
 }
 
 bool ACabPawn::IsInTheDark() const { return Model && Model->State.Place.Z < DarkBelowM; }
@@ -333,6 +343,22 @@ void ACabPawn::Paint(const FCabLook& Is)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const TOptional<FCabFinish> Finish = CabPaint::Finish(*Content, Is.Finish);
+	const TOptional<FCabPattern> Pattern = CabPaint::Pattern(*Content, Is.Pattern);
+	Horn.Use(Is.Horn);
+	const TOptional<FLinearColor> Under = CabPaint::Colour(*Content, Is.Glow);
+	for (const FGlow& One : Glows)
+	{
+		UMaterialInstanceDynamic* Its = One.Slot == "glow_thruster" ? One.Paint.Get() : nullptr;
+		if (!Its) { continue; }
+		Its->ClearParameterValues();
+		if (Under) { Its->SetVectorParameterValue(TEXT("Glow"), *Under * (1 / FMath::Max(0.05f, Under->GetMax()))); }
+	}
+	UnderLight->SetVisibility(Under.IsSet());
+	if (Under)
+	{
+		UnderLight->SetLightColor(*Under * (1 / FMath::Max(0.05f, Under->GetMax())));
+		UnderLight->SetRelativeLocation(FVector(0, 0, -Box->GetScaledBoxExtent().Z - 60));
+	}
 	for (const FName Slot : Skin->GetMaterialSlotNames())
 	{
 		const FString Name = Slot.ToString().ToLower();
@@ -349,6 +375,17 @@ void ACabPawn::Paint(const FCabLook& Is)
 			On->SetScalarParameterValue(TEXT("Repaint"), 1);
 		}
 		else { On->GetVectorParameterValue(FHashedMaterialParameterInfo(TEXT("Paint")), Now); }
+		if (Pattern && Name == TEXT("paint_main"))
+		{
+			// In the second colour, or in one that shows on the first
+			const FLinearColor Ink = CabPaint::Colour(*Content, Is.Second).Get(Now.GetLuminance() > 0.12f ? FLinearColor(0.008f, 0.008f, 0.01f) : FLinearColor(0.8f, 0.78f, 0.72f));
+			const FBoxSphereBounds Around = Skin->GetSkeletalMeshAsset()->GetBounds();
+			On->SetVectorParameterValue(TEXT("Ink"), Ink);
+			On->SetVectorParameterValue(TEXT("Middle"), FLinearColor(Around.Origin));
+			On->SetVectorParameterValue(TEXT("Half"), FLinearColor(Around.BoxExtent));
+			On->SetScalarParameterValue(TEXT("Pattern"), Pattern->Kind);
+			On->SetScalarParameterValue(TEXT("PatternCm"), Pattern->SizeCm);
+		}
 		if (!Finish) { continue; }
 		On->SetScalarParameterValue(TEXT("Metal"), Finish->Metal);
 		On->SetScalarParameterValue(TEXT("Rough"), Finish->Rough);

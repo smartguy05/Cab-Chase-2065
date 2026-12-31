@@ -44,6 +44,13 @@ bool FCabGarageTest::RunTest(const FString&)
 	const int32 Before = Me.Marks;
 	Is(TEXT("New paint"), CabGarage::Repaint(*Content, Me, Look), ENo::Fine);
 	TestEqual("One price for all of it", Before - Me.Marks, 150);
+	{
+		FCabLook Sings = Look;
+		Sings.Horn = TEXT("singing");
+		TestFalse(TEXT("The horn that sings is not for sale"), CabPaint::Horns(*FCabContent::Current()).Contains(Sings.Horn));
+		TestTrue(TEXT("but it can be heard"), CabPaint::Horn(*FCabContent::Current(), Sings.Horn).IsSet());
+		TestEqual(TEXT("Patterns for sale"), CabPaint::Patterns(*FCabContent::Current()).Num(), 5);
+	}
 	Look.Finish = TEXT("pearlescent");
 	Is(TEXT("Pearl is earned"), CabGarage::Repaint(*Content, Me, Look), ENo::Locked);
 	for (const FString& One : CabPaint::Colours(*Content)) { TestTrue(One, CabPaint::Colour(*Content, One).IsSet() && Content->Text(TEXT("colour.") + One).IsSet()); }
@@ -275,12 +282,15 @@ bool FCabSaveTest::RunTest(const FString&)
 	Look.Main = TEXT("teal");
 	Look.Second = TEXT("cream");
 	Look.Finish = TEXT("rust");
+	Look.Pattern = TEXT("flames");
+	Look.Glow = TEXT("pink");
+	Look.Horn = TEXT("duck");
 	TestEqual(TEXT("Painted"), (int32)CabGarage::Repaint(*Content, Me, Look), (int32)ENo::Fine);
 	Me.Mine()->Damage = { 1.25, 0, 7.5, 0, 0, 2 };
 	TestTrue("Saved", File.Save(Me));
 	Is(TEXT("Loaded"), File.Load(*Content, Back), EFound::Good);
 	TestEqual("Everything is the same", Back.ToText(), Me.ToText());
-	TestEqual(TEXT("The paint too"), Back.Mine()->Build.Look.Main + Back.Mine()->Build.Look.Second + Back.Mine()->Build.Look.Finish, Look.Main + Look.Second + Look.Finish);
+	TestTrue(TEXT("The paint too, with the pattern, the glow and the horn"), Back.Mine()->Build.Look == Look);
 	TestEqual("The damage too", Back.Mine()->Health(), 100 - 10.75);
 
 	Me.Marks = 77;

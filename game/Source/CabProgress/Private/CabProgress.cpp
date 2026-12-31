@@ -140,9 +140,7 @@ FString FCabProgress::ToText() const
 		Cab->SetNumberField(TEXT("extra_slots"), One.Build.ExtraSlots);
 		Cab->SetArrayField(TEXT("fitted"), Strings(One.Build.Fitted));
 		const TSharedRef<FJsonObject> Paint = MakeShared<FJsonObject>();
-		Paint->SetStringField(TEXT("main"), One.Build.Look.Main);
-		Paint->SetStringField(TEXT("second"), One.Build.Look.Second);
-		Paint->SetStringField(TEXT("finish"), One.Build.Look.Finish);
+		for (const FCabLook::FPart& Part : FCabLook::Parts()) { Paint->SetStringField(Part.Name, One.Build.Look.*Part.Is); }
 		Cab->SetObjectField(TEXT("paint"), Paint);
 		TArray<TSharedPtr<FJsonValue>> Damage;
 		for (const double Lost : One.Damage) { Damage.Add(MakeShared<FJsonValueNumber>(FMath::RoundToDouble(Lost * 100) / 100)); }
@@ -215,9 +213,7 @@ FCabProgress::ERead FCabProgress::FromText(const FString& Text, const FCabConten
 		const TSharedPtr<FJsonObject>* Paint = nullptr;
 		if ((*Cab)->TryGetObjectField(TEXT("paint"), Paint))
 		{
-			(*Paint)->TryGetStringField(TEXT("main"), Mine.Build.Look.Main);
-			(*Paint)->TryGetStringField(TEXT("second"), Mine.Build.Look.Second);
-			(*Paint)->TryGetStringField(TEXT("finish"), Mine.Build.Look.Finish);
+			for (const FCabLook::FPart& Part : FCabLook::Parts()) { (*Paint)->TryGetStringField(Part.Name, Mine.Build.Look.*Part.Is); }
 		}
 		const TArray<TSharedPtr<FJsonValue>>* Damage = nullptr;
 		if ((*Cab)->TryGetArrayField(TEXT("damage"), Damage))
@@ -400,7 +396,8 @@ ENo CabGarage::Repaint(const FCabContent& Content, FCabProgress& Me, const FCabL
 	const TArray<FString> Colours = CabPaint::Colours(Content), Finishes = CabPaint::Finishes(Content);
 	auto Sold = [](const TArray<FString>& All, const FString& New, const FString& Old) { return New.IsEmpty() || New.Equals(Old) || All.Contains(New); };
 	const FCabLook& Old = Mine->Build.Look;
-	if (!Sold(Colours, Look.Main, Old.Main) || !Sold(Colours, Look.Second, Old.Second) || !Sold(Finishes, Look.Finish, Old.Finish)) { return ENo::Locked; }
+	if (!Sold(Colours, Look.Main, Old.Main) || !Sold(Colours, Look.Second, Old.Second) || !Sold(Finishes, Look.Finish, Old.Finish)
+		|| !Sold(CabPaint::Patterns(Content), Look.Pattern, Old.Pattern) || !Sold(Colours, Look.Glow, Old.Glow) || !Sold(CabPaint::Horns(Content), Look.Horn, Old.Horn)) { return ENo::Locked; }
 	const ENo Paid = Pay(Me, RepaintCost(Content, Me));
 	if (Paid == ENo::Fine) { Mine->Build.Look = Look; }
 	return Paid;

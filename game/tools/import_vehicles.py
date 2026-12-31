@@ -135,6 +135,55 @@ def surface(glb, look, which='baseColorTexture'):
 REPAINT = """
 float Shade = saturate(max(Worn.r, max(Worn.g, Worn.b)) / max(PaintLight, 0.01));
 float3 Out = lerp(Own, Paint * Shade, Repaint);
+// A pattern over it. From one side over the roof to the other, V runs on without a break
+if (Pattern > 0.5)
+{
+    float3 P = Place - Middle;
+    float U = P.x, V = P.z - abs(P.y), Soft = max(fwidth(U) + fwidth(V), 0.05), On = 0, Cm = PatternCm;
+    #define LINE(d) (1 - smoothstep(-Soft * 0.5, Soft * 0.5, d))
+    #define ONE(a) frac(sin(dot(a, float2(127.1, 311.7))) * 43758.5453)
+    if (Pattern < 1.5)
+    {
+        // Checks
+        float2 Q = float2(U, V) / Cm, Near = abs(frac(Q) - 0.5);
+        float Which = fmod(abs(floor(Q.x) + floor(Q.y)), 2);
+        On = Which;
+    }
+    else if (Pattern < 2.5)
+    {
+        // Two stripes from the nose over the roof to the tail
+        On = LINE(abs(abs(P.y) - Cm * 0.95) - Cm * 0.5);
+    }
+    else if (Pattern < 3.5)
+    {
+        // Flames that begin at the nose. Each tongue has its own length
+        float Row = V / Cm + 0.35 * sin(U * 0.035) + 0.2 * sin(U * 0.09 + 2), Cell = floor(Row), In = abs(frac(Row) - 0.5) * 2;
+        float Long = Half.x * (0.55 + 0.95 * ONE(float2(Cell, 3)));
+        On = LINE((Half.x - U) - Long * (1 - pow(In, 1.7)) - Half.x * 0.22);
+    }
+    else if (Pattern < 4.5)
+    {
+        // Tracks of a circuit, with a pad where one ends
+        float2 Q = float2(U, V) / Cm, Cell = floor(Q), F = (frac(Q) - 0.5) * Cm;
+        float Right = ONE(Cell + 0.5), Left = ONE(Cell + float2(-0.5, 0.5)), Up = ONE(Cell + float2(0.5, 77.5)), Down = ONE(Cell + float2(0.5, 76.5));
+        float D = 1e3, Ends = 0;
+        if (Right > 0.45) { D = min(D, max(abs(F.y), -F.x)); Ends += 1; }
+        if (Left > 0.45) { D = min(D, max(abs(F.y), F.x)); Ends += 1; }
+        if (Up > 0.55) { D = min(D, max(abs(F.x), -F.y)); Ends += 1; }
+        if (Down > 0.55) { D = min(D, max(abs(F.x), F.y)); Ends += 1; }
+        On = LINE(D - Cm * 0.055);
+        if (Ends == 1) On = max(On, LINE(abs(length(F) - Cm * 0.16) - Cm * 0.05));
+    }
+    else
+    {
+        // Rain that ran down and left its traces
+        float Row = floor(U / Cm), In = abs(frac(U / Cm) - 0.5) * 2, Own2 = ONE(float2(Row, 9)), Along = frac(V / (Cm * (9 + 9 * Own2)) + ONE(float2(Row, 5)));
+        On = step(0.35, Own2) * LINE((In - 0.75 * sqrt(saturate(Along * 1.6)) * step(Along, 0.62)) * Cm * 0.5);
+    }
+    #undef LINE
+    #undef ONE
+    Out = lerp(Out, Ink * Shade, saturate(On));
+}
 Out = lerp(Out, ShiftTo * Shade, Shift * Side);
 // Rust in patches that stay where they are on the cab
 float Patch = 0, Much = 0.55;
@@ -162,9 +211,9 @@ def repaint(add, own, worn):
     """New paint over the colours of the model, as light and dark as they were. With Repaint at 0 nothing changes."""
     node = add(unreal.MaterialExpressionCustom, -500, code=REPAINT, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
     into = {'Own': own, 'Worn': worn}
-    for y, name in enumerate(('Paint', 'ShiftTo')):
+    for y, name in enumerate(('Paint', 'ShiftTo', 'Ink', 'Middle', 'Half')):
         into[name] = add(unreal.MaterialExpressionVectorParameter, -600 - 150 * y, parameter_name=name, default_value=unreal.LinearColor(1, 1, 1, 1))
-    for y, (name, value) in enumerate((('PaintLight', 1.0), ('Repaint', 0.0), ('Shift', 0.0), ('Rust', 0.0))):
+    for y, (name, value) in enumerate((('PaintLight', 1.0), ('Repaint', 0.0), ('Shift', 0.0), ('Rust', 0.0), ('Pattern', 0.0), ('PatternCm', 20.0))):
         into[name] = add(unreal.MaterialExpressionScalarParameter, -900 - 100 * y, parameter_name=name, default_value=value)
     into['Side'] = add(unreal.MaterialExpressionFresnel, -1300, exponent=1.6, base_reflect_fraction=0.0)
     into['Place'] = add(unreal.MaterialExpressionTransformPosition, -1400, transform_source_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_WORLD, transform_type=unreal.MaterialPositionTransformSource.TRANSFORMPOSSOURCE_LOCAL)

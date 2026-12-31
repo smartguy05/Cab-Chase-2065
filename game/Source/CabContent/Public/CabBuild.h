@@ -3,12 +3,17 @@
 #include "CabContent.h"
 
 // How a cab is painted, by the names in tuning.json, paint. Empty means as it came.
-struct FCabLook
+struct CABCONTENT_API FCabLook
 {
 	FString Main;
 	FString Second;
 	FString Finish;
-	bool operator==(const FCabLook& Other) const { return Main.Equals(Other.Main) && Second.Equals(Other.Second) && Finish.Equals(Other.Finish); }
+	FString Pattern; // In the second colour, over the first
+	FString Glow;    // A colour, under the cab
+	FString Horn;
+	struct FPart { const TCHAR* Name; FString FCabLook::* Is; };
+	static TConstArrayView<FPart> Parts(); // With their names in a save
+	bool operator==(const FCabLook& Other) const;
 };
 
 struct FCabFinish
@@ -21,14 +26,28 @@ struct FCabFinish
 	double Pale = 0;     // And how pale that one is
 };
 
+struct FCabPattern { int32 Kind = 0; double SizeCm = 0; }; // The kinds are in tools/import_vehicles.py
+
+// Chords that follow each other for as long as a horn is held.
+struct FCabTune
+{
+	TArray<double> Low, High; // In hertz
+	double EachS = 1;
+	double LengthS() const { return Low.Num() * EachS; }
+};
+
 namespace CabPaint
 {
 	// Those that can be bought, in the order of the file.
 	CABCONTENT_API TArray<FString> Colours(const FCabContent& Content);
 	CABCONTENT_API TArray<FString> Finishes(const FCabContent& Content);
+	CABCONTENT_API TArray<FString> Patterns(const FCabContent& Content);
+	CABCONTENT_API TArray<FString> Horns(const FCabContent& Content);
 	// Unset for one that does not exist, as from a pack that was removed.
 	CABCONTENT_API TOptional<FLinearColor> Colour(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabFinish> Finish(const FCabContent& Content, const FString& Id);
+	CABCONTENT_API TOptional<FCabPattern> Pattern(const FCabContent& Content, const FString& Id);
+	CABCONTENT_API TOptional<FCabTune> Horn(const FCabContent& Content, const FString& Id);
 }
 
 // One cab as somebody has built it: which one, its upgrades and what is fitted. docs/gameplay/cabs-and-garage.md.

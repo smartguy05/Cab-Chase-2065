@@ -1,5 +1,6 @@
 #include "CabHorn.h"
 
+#include "CabContent.h"
 #include "Components/AudioComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundAttenuation.h"
@@ -24,7 +25,11 @@ namespace
 		return Made;
 	}
 
-	void Fill(USoundWaveProcedural& Into, double Hz, double FromS, double Seconds, bool bEnds)
+	FCabTune Usual(double Hz) { return { { Hz }, { Hz * Third }, 1 }; }
+
+	FCabTune TuneOf(const FString& Id) { return CabPaint::Horn(*FCabContent::Current(), Id).Get(Usual(CabHz)); }
+
+	void Fill(USoundWaveProcedural& Into, const FCabTune& Tune, double FromS, double Seconds, bool bEnds)
 	{
 		TArray<int16> Samples;
 		Samples.SetNumUninitialized(FMath::Max(1, FMath::RoundToInt(Seconds * Rate)));
@@ -35,7 +40,14 @@ namespace
 			auto Note = [T](double Its) { double Sum = 0; for (int32 k = 1; k <= 5; ++k) { Sum += FMath::Sin(2 * UE_DOUBLE_PI * Its * k * T) / k; } return Sum; };
 			double Loud = FMath::Min(1.0, T / 0.015);
 			if (bEnds) { Loud *= FMath::Min(1.0, double(Samples.Num() - i) / (Rate * 0.06)); }
-			Samples[i] = int16(FMath::Tanh((Note(Hz) + Note(Hz * Third)) * 0.8) * Loud * 9000);
+			const int32 Chord = FMath::FloorToInt32(T / Tune.EachS) % Tune.Low.Num();
+			if (Tune.Low.Num() > 1)
+			{
+				// Or each change of chord would click
+				const double In = FMath::Fmod(T, Tune.EachS);
+				Loud *= FMath::Min(1.0, FMath::Min(In, Tune.EachS - In) / 0.008);
+			}
+			Samples[i] = int16(FMath::Tanh((Note(Tune.Low[Chord]) + Note(Tune.High[Chord])) * 0.8) * Loud * 9000);
 		}
 		Into.QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
 	}
@@ -64,11 +76,21 @@ void CabHorn::Blast(UObject* World, const FVector& Where, double LengthM)
 	if (!World || !World->GetWorld()) { return; }
 	USoundWaveProcedural* Sound = Wave(World);
 	// A van is a little deeper than a cab, and a bus much deeper. No two are quite the same
-	Fill(*Sound, CabHz * FMath::Clamp(5.2 / FMath::Max(1.0, LengthM), 0.4, 1.3) * FMath::FRandRange(0.92, 1.08), 0, BlastS, true);
+	Fill(*Sound, Usual(CabHz * FMath::Clamp(5.2 / FMath::Max(1.0, LengthM), 0.4, 1.3) * FMath::FRandRange(0.92, 1.08)), 0, BlastS, true);
 	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World)))
 	{
 		Playing->StopDelayed(BlastS + 0.2); // Or it would wait for more
 	}
+}
+
+void CabHorn::Try(UObject* World, const FString& Id)
+{
+	if (!World || !World->GetWorld()) { return; }
+	const FCabTune Tune = TuneOf(Id);
+	USoundWaveProcedural* Sound = Wave(World);
+	const double Seconds = FMath::Clamp(Tune.LengthS(), BlastS, 1.4);
+	Fill(*Sound, Tune, 0, Seconds, true);
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSound2D(World, Sound, 0.7f)) { Playing->bIsUISound = true; Playing->StopDelayed(Seconds + 0.2); }
 }
 
 void CabHorn::Chime(UObject* World, const FVector& Where, bool bFound)
@@ -131,8 +153,11 @@ void CabHorn::Boom(UObject* World, const FVector& Where)
 	Play(World, Where, Samples);
 }
 
+void FCabHeldHorn::Use(const FString& Id) { Tune = TuneOf(Id); }
+
 void FCabHeldHorn::Fit(USceneComponent* On)
 {
+	Use(FString());
 	UAudioComponent* Horn = NewObject<UAudioComponent>(On->GetOwner(), TEXT("Horn"));
 	Horn->bAutoActivate = false;
 	Horn->bAutoDestroy = false;
@@ -160,7 +185,7 @@ void FCabHeldHorn::Hold(bool bDown)
 	USoundWaveProcedural* Sound = CastChecked<USoundWaveProcedural>(Horn->Sound);
 	while (Sound->GetAvailableAudioByteCount() < AheadS * Rate * sizeof(int16))
 	{
-		Fill(*Sound, CabHz, MadeS, AheadS, false);
+		Fill(*Sound, Tune, MadeS, AheadS, false);
 		MadeS += AheadS;
 	}
 	if (!bSounds) { Horn->Play(); }

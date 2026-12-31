@@ -74,11 +74,42 @@ namespace
 
 TArray<FString> CabPaint::Colours(const FCabContent& Content) { return NamesUnder(Content, TEXT("paint.colours.")); }
 
-TArray<FString> CabPaint::Finishes(const FCabContent& Content)
+// What somebody leaves behind in the cab cannot be bought.
+static TArray<FString> SoldUnder(const FCabContent& Content, const FString& Under)
 {
-	TArray<FString> Out = NamesUnder(Content, TEXT("paint.finishes."));
-	Out.RemoveAll([&](const FString& One) { return Content.TuningFlag(TEXT("paint.finishes.") + One + TEXT(".earned")).Get(false); });
+	TArray<FString> Out = NamesUnder(Content, Under);
+	Out.RemoveAll([&](const FString& One) { return Content.TuningFlag(Under + One + TEXT(".earned")).Get(false); });
 	return Out;
+}
+
+TArray<FString> CabPaint::Finishes(const FCabContent& Content) { return SoldUnder(Content, TEXT("paint.finishes.")); }
+TArray<FString> CabPaint::Patterns(const FCabContent& Content) { return SoldUnder(Content, TEXT("paint.patterns.")); }
+TArray<FString> CabPaint::Horns(const FCabContent& Content) { return SoldUnder(Content, TEXT("paint.horns.")); }
+
+TConstArrayView<FCabLook::FPart> FCabLook::Parts()
+{
+	static const FPart All[] = { { TEXT("main"), &FCabLook::Main }, { TEXT("second"), &FCabLook::Second }, { TEXT("finish"), &FCabLook::Finish }, { TEXT("pattern"), &FCabLook::Pattern }, { TEXT("glow"), &FCabLook::Glow }, { TEXT("horn"), &FCabLook::Horn } };
+	return All;
+}
+
+bool FCabLook::operator==(const FCabLook& Other) const
+{
+	for (const FPart& One : Parts()) { if (!(this->*One.Is).Equals(Other.*One.Is)) { return false; } }
+	return true;
+}
+
+TOptional<FCabPattern> CabPaint::Pattern(const FCabContent& Content, const FString& Id)
+{
+	const TOptional<double> Kind = Id.IsEmpty() ? TOptional<double>() : Content.Tuning(TEXT("paint.patterns.") + Id + TEXT(".kind"));
+	return Kind ? FCabPattern{ FMath::RoundToInt32(*Kind), Content.Tuning(TEXT("paint.patterns.") + Id + TEXT(".size_cm")).Get(20) } : TOptional<FCabPattern>();
+}
+
+TOptional<FCabTune> CabPaint::Horn(const FCabContent& Content, const FString& Id)
+{
+	if (Id.IsEmpty()) { return {}; }
+	const FString In = TEXT("paint.horns.") + Id;
+	FCabTune Out{ Content.TuningList(In + TEXT(".low")), Content.TuningList(In + TEXT(".high")), FMath::Max(0.05, Content.Tuning(In + TEXT(".each_s")).Get(1)) };
+	return Out.Low.Num() && Out.Low.Num() == Out.High.Num() ? Out : TOptional<FCabTune>();
 }
 
 TOptional<FLinearColor> CabPaint::Colour(const FCabContent& Content, const FString& Id)

@@ -1564,6 +1564,81 @@
     0.015
    ]
   },
+  "patterns": {
+   "checks": {
+    "kind": 1,
+    "size_cm": 30
+   },
+   "stripes": {
+    "kind": 2,
+    "size_cm": 22
+   },
+   "flames": {
+    "kind": 3,
+    "size_cm": 24
+   },
+   "circuit": {
+    "kind": 4,
+    "size_cm": 26
+   },
+   "rain_streaks": {
+    "kind": 5,
+    "size_cm": 7
+   }
+  },
+  "horns": {
+   "freighter": {
+    "low": [
+     98
+    ],
+    "high": [
+     123.5
+    ],
+    "each_s": 1
+   },
+   "tram_bell": {
+    "low": [
+     784,
+     988
+    ],
+    "high": [
+     1568,
+     1976
+    ],
+    "each_s": 0.16
+   },
+   "duck": {
+    "low": [
+     233,
+     196
+    ],
+    "high": [
+     466,
+     370
+    ],
+    "each_s": 0.14
+   },
+   "singing": {
+    "low": [
+     392,
+     440,
+     494,
+     587,
+     494,
+     440
+    ],
+    "high": [
+     494,
+     554,
+     587,
+     740,
+     587,
+     554
+    ],
+    "each_s": 0.2,
+    "earned": true
+   }
+  },
   "finishes": {
    "matte": {
     "metal": 0,

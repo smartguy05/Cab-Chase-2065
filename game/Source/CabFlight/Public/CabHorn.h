@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CoreMinimal.h"
+#include "CabBuild.h"
 
 class UAudioComponent;
 class USceneComponent;
@@ -12,6 +12,8 @@ namespace CabHorn
 	CABFLIGHT_API void Blast(UObject* World, const FVector& Where, double LengthM);
 	// A small bell for a hidden thing that is near, or a brighter one, of three notes, for one that was found
 	CABFLIGHT_API void Chime(UObject* World, const FVector& Where, bool bFound);
+	// How this horn from the garage sounds, once through, for whoever chooses it. Empty for the usual one.
+	CABFLIGHT_API void Try(UObject* World, const FString& Id);
 	// Metal on something hard, from a knock at 0 to a heavy crash at 1. And a cab that explodes
 	CABFLIGHT_API void Thud(UObject* World, const FVector& Where, double Hard);
 	CABFLIGHT_API void Boom(UObject* World, const FVector& Where);
@@ -23,9 +25,11 @@ class FCabHeldHorn
 public:
 	void Fit(USceneComponent* On);
 	void Hold(bool bDown); // In every frame
+	void Use(const FString& Id); // One of the garage, or empty for the usual one
 
 private:
 	TWeakObjectPtr<UAudioComponent> Part; // The cab owns it
+	FCabTune Tune;
 	double MadeS = 0; // How much of this blast has been made
 	bool bSounds = false;
 };

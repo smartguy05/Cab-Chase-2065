@@ -321,6 +321,8 @@ private:
 	void Show(float DeltaSeconds);
 	void Size();
 	void Dress();
+	UPROPERTY()
+	TObjectPtr<class UPointLightComponent> UnderLight;
 	void Paint(const FCabLook& Is);
 	void ShowCase(double Seconds);
 	void SeeNow();
