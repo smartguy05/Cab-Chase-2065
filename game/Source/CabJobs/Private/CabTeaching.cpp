@@ -132,7 +132,7 @@ void UCabJobs::Teach(double Seconds)
 	}
 	// Nothing new for somebody who hides and waits, and one thing at a time in that place
 	const bool bHidesStill = Police && Police->IsHidden() && Kmh < 10 && Heat && bHunted;
-	Teacher->Step(Seconds, Due, !Words.IsEmpty() || Queue.Num() > 0 || bHidesStill || Player()->IsInScreen() || !Label().IsEmpty() || Cab()->Damage()->IsWrecked(), Learned);
+	Teacher->Step(Seconds, Due, !Words.IsEmpty() || Queue.Num() > 0 || bHidesStill || Player()->IsInScreen() || ACabPlayerController::OptionOf(Cab(), "prompts") <= 0 || !Label().IsEmpty() || Cab()->Damage()->IsWrecked(), Learned);
 }
 
 // "How to fly", from the pause screen: every prompt that can be needed, to read again.

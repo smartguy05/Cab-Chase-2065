@@ -61,6 +61,9 @@ namespace CabRemap
 //     "keyboard": { "buttons": { "boost": "LeftShift" }, "toggled": [], "invert_climb": false,
 //                  "mouse_flies": true, "mouse_speed": 1 } } } }
 //
+// Beside "players", "options" holds what they set: "all" for the whole computer, and "0", "1" for each of them. Only what somebody
+// chose is in it, so a better start in a new version reaches everybody else.
+//
 // An update, or a pack that comes or goes, may change the controls. So this is not damage:
 // - An action the file lacks gets its default, and one the game lacks is left out.
 // - Two actions that may no longer share a button: one keeps it, and the other gets its default, or a free button.
@@ -77,6 +80,10 @@ public:
 	// Starts with the defaults the first time a player is asked for.
 	FCabPlayerControls& Player(int32 Index);
 	void Reset(int32 PlayerIndex, ECabDevice Device);
+
+	// What was set, by its id in settings of tuning.json. Everybody's own, or Shared
+	static constexpr int32 Shared = -1;
+	TMap<int32, TMap<FName, double>> Options;
 
 	FString ToText() const;
 	// False if damaged. OutMessage is then ready to show, from problem.controls in text.csv.

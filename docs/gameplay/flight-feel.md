@@ -196,7 +196,7 @@ Impact speed counts only the part of your speed going *into* the wall, so a glan
 - Tilts towards where you are going when you climb or dive. In a climb it also moves under the cab, so the whole cab stays on the screen. It does the same, a little, when the cab is on its side.
 - In a hard drop it pulls back to 17 metres and looks down past the cab.
 - Pulls in close in alleys, and never passes through walls. Traffic and police do not count as walls: they used to push it right up to the cab in a chase.
-- **Comfort options:** fixed view width, no shake, less tilt, and a steady dot in the centre of the screen.
+- **Comfort options:** fixed view width, no shake, less tilt, and a steady dot in the centre of the screen. All but shake, which does not exist, are in the [settings](screens.md#settings).
 
 ## Passengers and cargo
 
@@ -254,10 +254,10 @@ First drafts, not tested by playing. The numbers are under `damage` in `content/
 - **A scrape** costs health only above 30 km/h. Toughness lowers it like any other damage.
 - **Below 25% health** the cab turns by 2 degrees a second towards its worse side, once it is moving.
 - **A wreck explodes.** The developer found sinking with its lights out dull. After 3 seconds the cab is back where it was a second before the explosion, stopped and whole. If something is in the way there now, it takes the nearest older place with 2 metres of room, and the start of the district if there is none. The police forget it. You pay for the [repair](systems-reference.md#money), or Ozzie patches the cab to 60% if you cannot. It goes up in a flash, fire that turns into smoke, sparks, flying pieces and a boom.
-- **Difficulty** is always standard until the settings screen has a choice.
+- **Difficulty** is standard until the player changes it in the [settings](screens.md#settings).
 
 **Smoke, sparks and flames** come from the side that took the most damage: sparks now and then below 50% health, smoke below 25%, flames below 10%. A crash throws sparks and thuds, more of both the harder it is. The numbers are `fumes` in `content/tuning.json`. The rattle, the coughing thruster and the alarms are not built.
 
 **Lights:** thrusters brighten in a boost, tail lights when braking, all go out when you go dark, and a bent roof sign flickers.
 
-Not built yet: lane assist and the collision warning, which need the route network of step 2.4; rumble; the comfort options, which need a settings screen; smog; and passengers.
+Not built yet: lane assist and the collision warning, which need the route network of step 2.4; rumble; smog; and passengers.

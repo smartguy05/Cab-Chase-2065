@@ -4,10 +4,15 @@
 #include "CabInputMapping.h"
 #include "CabPauseScreen.h"
 #include "CabRemapScreen.h"
+#include "AudioDevice.h"
 #include "Dom/JsonObject.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
+#include "GameFramework/GameUserSettings.h"
+#include "HAL/IConsoleManager.h"
+#include "Scalability.h"
+#include "UnrealClient.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedPlayerInput.h"
 #include "Framework/Application/SlateApplication.h"
@@ -67,7 +72,10 @@ void UCabInputHost::Initialize(FSubsystemCollectionBase& Collection)
 		UE_LOG(LogCabInput, Error, TEXT("Our own controls cannot be used: %s"), *Problem);
 		return;
 	}
+	if (!FCabOptionList::Read(*FCabContent::Current(), Options, Problem)) { UE_LOG(LogCabInput, Error, TEXT("Nothing can be set: %s"), *Problem); }
 	Settings = MakeUnique<FCabControlSettings>(Actions);
+	Resized = FViewport::ViewportResizedEvent.AddWeakLambda(this, [this](FViewport*, uint32) { UseResolution(); });
+	Loaded = FCoreUObjectDelegates::PostLoadMapWithWorld.AddWeakLambda(this, [this](UWorld*) { UseLoudness(); }); // Unreal goes back to full when it loads
 	UseFile(FCabControlSettings::DefaultPath());
 	UE_LOG(LogCabInput, Display, TEXT("The controls are ready: %d actions, %d buttons to choose for each device"), Actions.Actions().Num(), Actions.Slots().Num());
 }
@@ -78,6 +86,109 @@ void UCabInputHost::UseFile(const FString& Path)
 	File = Path;
 	Message.Empty();
 	if (!Settings->Load(File, Message)) { UE_LOG(LogCabInput, Warning, TEXT("%s (%s)"), *Message, *File); }
+	++Version;
+	UseShared();
+}
+
+void UCabInputHost::Deinitialize()
+{
+	FViewport::ViewportResizedEvent.Remove(Resized);
+	FCoreUObjectDelegates::PostLoadMapWithWorld.Remove(Loaded);
+	Super::Deinitialize();
+}
+
+TOptional<double> UCabInputHost::OptionSet(int32 Player, FName Id) const
+{
+	const FCabOption* One = Options.Find(Id);
+	const TMap<FName, double>* Mine = One && Settings ? Settings->Options.Find(One->bShared ? FCabControlSettings::Shared : Player) : nullptr;
+	const double* Value = Mine ? Mine->Find(Id) : nullptr;
+	return Value ? One->Sound(*Value) : TOptional<double>();
+}
+
+double UCabInputHost::Option(int32 Player, FName Id) const
+{
+	const FCabOption* One = Options.Find(Id);
+	return OptionSet(Player, Id).Get(One ? One->Start : 0);
+}
+
+void UCabInputHost::SetOption(int32 Player, FName Id, double Value)
+{
+	const FCabOption* One = Options.Find(Id);
+	if (!One || !Settings) { return; }
+	Settings->Options.FindOrAdd(One->bShared ? FCabControlSettings::Shared : Player).Add(Id, One->Sound(Value));
+	++Version;
+	Save();
+	if (One->bShared) { UseShared(); }
+}
+
+void UCabInputHost::ResetOptions(int32 Player, FName Page)
+{
+	const FCabOptionPage* Its = Options.Pages.FindByPredicate([Page](const FCabOptionPage& One) { return One.Id == Page; });
+	if (!Its || !Settings) { return; }
+	// Set to its start while it is used, and then forgotten
+	for (const FCabOption& One : Its->Options) { Settings->Options.FindOrAdd(One.bShared ? FCabControlSettings::Shared : Player).Add(One.Id, One.Start); }
+	UseShared();
+	for (const FCabOption& One : Its->Options) { Settings->Options.FindOrAdd(One.bShared ? FCabControlSettings::Shared : Player).Remove(One.Id); }
+	++Version;
+	Save();
+}
+
+void UCabInputHost::UseLoudness()
+{
+	if (const TOptional<double> Loud = OptionSet(FCabControlSettings::Shared, "volume_all"))
+	{
+		// Ears count in steps of times, not of plus
+		if (FAudioDevice* Device = GEngine ? GEngine->GetMainAudioDeviceRaw() : nullptr) { Device->SetTransientPrimaryVolume(FMath::Square(*Loud / 100)); }
+	}
+}
+
+void UCabInputHost::UseShared()
+{
+	const int32 All = FCabControlSettings::Shared;
+	UseLoudness();
+	if (!GEngine || !FApp::CanEverRender()) { return; }
+	if (const TOptional<double> Bright = OptionSet(All, "brightness")) { GEngine->DisplayGamma = 2.2 * *Bright / 100; }
+	if (const TOptional<double> Level = OptionSet(All, "preset"))
+	{
+		Scalability::FQualityLevels Now = Scalability::GetQualityLevels();
+		const int32 At = FMath::RoundToInt(*Level) - 1;
+		auto Of = [&](const TCHAR* Name, int32 Old) { const TArray<double>* Its = Options.Quality.Find(Name); return Its && Its->IsValidIndex(At) ? FMath::RoundToInt((*Its)[At]) : Old; };
+		Now.SetViewDistanceQuality(Of(TEXT("ViewDistance"), Now.ViewDistanceQuality));
+		Now.SetAntiAliasingQuality(Of(TEXT("AntiAliasing"), Now.AntiAliasingQuality));
+		Now.SetShadowQuality(Of(TEXT("Shadow"), Now.ShadowQuality));
+		Now.SetGlobalIlluminationQuality(Of(TEXT("GlobalIllumination"), Now.GlobalIlluminationQuality));
+		Now.SetReflectionQuality(Of(TEXT("Reflection"), Now.ReflectionQuality));
+		Now.SetPostProcessQuality(Of(TEXT("PostProcess"), Now.PostProcessQuality));
+		Now.SetTextureQuality(Of(TEXT("Texture"), Now.TextureQuality));
+		Now.SetEffectsQuality(Of(TEXT("Effects"), Now.EffectsQuality));
+		Now.SetFoliageQuality(Of(TEXT("Foliage"), Now.FoliageQuality));
+		Now.SetShadingQuality(Of(TEXT("Shading"), Now.ShadingQuality));
+		Scalability::SetQualityLevels(Now);
+	}
+	if (UGameUserSettings* Picture = GEngine->GetGameUserSettings())
+	{
+		if (const TOptional<double> Most = OptionSet(All, "frame_limit")) { Picture->SetFrameRateLimit(*Most); GEngine->SetMaxFPS(*Most); }
+		const TOptional<double> Whole = OptionSet(All, "fullscreen");
+		const EWindowMode::Type Want = Whole && *Whole > 0 ? EWindowMode::WindowedFullscreen : EWindowMode::Windowed;
+		if (Whole && Picture->GetFullscreenMode() != Want)
+		{
+			// Without a border it is the desktop's own size, so nothing can go black
+			Picture->SetFullscreenMode(Want);
+			Picture->SetScreenResolution(Want == EWindowMode::Windowed ? FIntPoint(1920, 1080) : Picture->GetDesktopResolution());
+			Picture->ApplyResolutionSettings(false);
+		}
+	}
+	UseResolution();
+}
+
+// The window may be larger than what is drawn. Unreal's own upscaling makes up the rest.
+void UCabInputHost::UseResolution()
+{
+	const UGameViewportClient* View = GetGameInstance() ? GetGameInstance()->GetGameViewportClient() : nullptr;
+	IConsoleVariable* Share = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
+	if (!View || !View->Viewport || !Share || (!OptionSet(FCabControlSettings::Shared, "resolution") && !OptionSet(FCabControlSettings::Shared, "fullscreen"))) { return; }
+	const int32 High = View->Viewport->GetSizeXY().Y;
+	if (High > 0) { Share->Set((float)FMath::Clamp(100 * Option(FCabControlSettings::Shared, "resolution") / High, 25.0, 100.0), ECVF_SetByGameSetting); }
 }
 
 FString UCabInputHost::Save() const
@@ -243,7 +354,7 @@ void ACabPlayerController::OpenPauseScreen(bool bControllerGone)
 	PauseDrawn = SNew(SCabPauseScreen, Pausing.ToSharedRef()).Title(Controls.Word(bControllerGone ? TEXT("pause.controller") : TEXT("pause.title")))
 		.Words({ [Word = Controls.Word(TEXT("pause.resume"))] { return Word; }, [Word = Controls.Word(TEXT("pause.map"))] { return Word; }, [Word = Controls.Word(TEXT("pause.progress"))] { return Word; },
 			[Word = Controls.Word(TEXT("pause.help"))] { return Word; },
-			[Word = Controls.Word(TEXT("set.remap"))] { return Word; },
+			[Word = Controls.Word(TEXT("pause.settings"))] { return Word; },
 			[Word = Controls.Word(TEXT("pause.to_title"))] { return Word; },
 			[Word = Controls.Word(TEXT("title.quit"))] { return Word; } })
 		.OnChosen(FSimpleDelegate::CreateUObject(this, &ACabPlayerController::PauseChosen));
@@ -293,15 +404,13 @@ void ACabPlayerController::PauseChosen()
 		OnHelp.Execute();
 		return;
 	}
-	if (*Chosen == ECabPauseRow::Controls)
+	if (*Chosen == ECabPauseRow::Settings)
 	{
 		// The game stays paused behind it, and pause comes back afterwards
 		const TSharedPtr<SCabPauseScreen> Old = MoveTemp(PauseDrawn);
 		const TSharedPtr<FCabPauseMenu> OldMenu = MoveTemp(Pausing);
 		HideScreen(Old);
-		OpenRemapScreen();
-		bBackToPause = Rules.IsValid();
-		if (!Rules) { SetPause(false); }
+		OpenSettings([this] { OpenPauseScreen(); });
 		return;
 	}
 	ClosePauseScreen();
@@ -314,6 +423,8 @@ bool ACabPlayerController::OpenList(const FCabListPage& Page, TFunction<void(int
 	const TSharedPtr<FCabListMenu> OldMenu = MoveTemp(Listing);
 	if (Old) { HideScreen(Old); }
 	Listing = MakeShared<FCabListMenu>(Page.Rows.Num(), Page.Focus);
+	for (int32 i = 0; i < Page.Values.Num(); ++i) { if (Page.Values[i]) { Listing->Sets.Add(i); } }
+	Listing->Change = Page.Change;
 	OnListChosen = MoveTemp(InChosen);
 	Input->ReleaseAll(true);
 	FlushPressedKeys();
@@ -335,14 +446,19 @@ void ACabPlayerController::ListChosen()
 	Tell(*Chosen);
 }
 
-void ACabPlayerController::CloseList()
+void ACabPlayerController::HideList()
 {
-	if (!Listing) { return; }
 	const TSharedPtr<SWidget> Old = MoveTemp(ListDrawn);
 	const TSharedPtr<FCabListMenu> OldMenu = MoveTemp(Listing);
 	OnListChosen = nullptr;
 	HideScreen(Old);
 	Before.Reset();
+}
+
+void ACabPlayerController::CloseList()
+{
+	if (!Listing) { return; }
+	HideList();
 	SetPause(false);
 }
 
@@ -452,17 +568,125 @@ void ACabPlayerController::CloseRemapScreen()
 	const TSharedPtr<SCabRemapScreen> Old = MoveTemp(Drawn);
 	const TSharedPtr<FCabRemapScreen> OldRules = MoveTemp(Rules);
 	HideScreen(Old);
-	if (bBackToPause)
+	if (const TFunction<void()> Then = MoveTemp(AfterRemap)) { AfterRemap = nullptr; Then(); }
+}
+
+double ACabPlayerController::OptionOf(const APawn* Pawn, FName Id)
+{
+	const ACabPlayerController* Me = Pawn ? Cast<ACabPlayerController>(Pawn->GetController()) : nullptr;
+	const UGameInstance* Game = Pawn ? Pawn->GetGameInstance() : nullptr;
+	const UCabInputHost* Shared = Game ? Game->GetSubsystem<UCabInputHost>() : nullptr;
+	if (Shared) { return Shared->Option(Me ? Me->PlayerIndex() : INDEX_NONE, Id); }
+	// A world without a game, as in a test
+	static const FCabOptionList Starts = [] { FCabOptionList Made; FString Problem; FCabOptionList::Read(*FCabContent::Current(), Made, Problem); return Made; }();
+	const FCabOption* One = Starts.Find(Id);
+	return One ? One->Start : 0;
+}
+
+int32 ACabPlayerController::OptionsVersion(const APawn* Pawn)
+{
+	const UGameInstance* Game = Pawn ? Pawn->GetGameInstance() : nullptr;
+	const UCabInputHost* Shared = Game ? Game->GetSubsystem<UCabInputHost>() : nullptr;
+	// The same cab may get its player later
+	return Shared ? Shared->OptionsVersion() * 2 + (Pawn->GetController() ? 1 : 0) : 0;
+}
+
+void ACabPlayerController::OpenSettings(TFunction<void()> Then)
+{
+	AfterSettings = MoveTemp(Then);
+	OpenSettingsPage(NAME_None);
+	if (!Listing) { SettingsLeft(); }
+}
+
+void ACabPlayerController::SettingsLeft()
+{
+	const TFunction<void()> Then = MoveTemp(AfterSettings);
+	AfterSettings = nullptr;
+	if (Listing) { CloseList(); }
+	else { SetPause(false); }
+	if (Then) { Then(); }
+}
+
+void ACabPlayerController::OpenSettingsPage(FName Which, int32 Focus)
+{
+	UCabInputHost* Shared = Host();
+	if (!Shared) { return; }
+	const FCabControls& Words = Shared->Controls();
+	const TArray<FCabOptionPage>& Pages = Shared->OptionList().Pages;
+	FCabListPage Page;
+	Page.Focus = Focus;
+	const int32 At = Pages.IndexOfByPredicate([Which](const FCabOptionPage& One) { return One.Id == Which; });
+	if (At == INDEX_NONE)
 	{
-		bBackToPause = false;
-		OpenPauseScreen();
+		Page.Title = Words.Word(TEXT("pause.settings"));
+		Page.Rows.Add(Words.Word(TEXT("set.controls")));
+		for (const FCabOptionPage& One : Pages) { Page.Rows.Add(Words.Word(TEXT("set.") + One.Id.ToString())); }
+		Page.Rows.Add(Words.Word(TEXT("set.back")));
+		OpenList(Page, [this, Pages](int32 Row)
+		{
+			if (Row == 0)
+			{
+				const TFunction<void()> Then = AfterSettings;
+				AfterSettings = nullptr;
+				HideList();
+				OpenRemapScreen();
+				AfterRemap = [this, Then] { OpenSettings(Then); };
+				if (!Rules) { AfterRemap = nullptr; SetPause(false); if (Then) { Then(); } }
+				return;
+			}
+			if (Pages.IsValidIndex(Row - 1)) { OpenSettingsPage(Pages[Row - 1].Id); }
+			else { SettingsLeft(); }
+		});
+		return;
 	}
+	const TArray<FCabOption> Options = Pages[At].Options;
+	const int32 Me = PlayerIndex();
+	Page.Title = Words.Word(TEXT("set.") + Which.ToString());
+	for (const FCabOption& One : Options)
+	{
+		Page.Rows.Add(Words.Word(TEXT("set.") + One.Id.ToString()));
+		Page.Values.Add([Shared, One, Me] { return One.Says(Shared->Option(Me, One.Id)); });
+	}
+	Page.Rows.Add(Words.Word(TEXT("set.reset")));
+	Page.Rows.Add(Words.Word(TEXT("set.back")));
+	Page.Change = [Shared, Options, Me](int32 Row, int32 By, bool bRound)
+	{
+		if (Options.IsValidIndex(Row)) { Shared->SetOption(Me, Options[Row].Id, Options[Row].Next(Shared->Option(Me, Options[Row].Id), By, bRound)); }
+	};
+	TArray<FString> About;
+	for (const FCabOption& One : Options)
+	{
+		// Unreal may know the same name with a capital letter
+		const TOptional<FString> Its = FCabContent::Current()->Text(TEXT("set.about.") + One.Id.ToString().ToLower());
+		About.Add(Its.Get(FString()));
+	}
+	Page.Note = [Shared, Options, About, Me](int32 Row)
+	{
+		if (!Options.IsValidIndex(Row)) { return FString(); }
+		const FString Its = Options[Row].Tells(Shared->Option(Me, Options[Row].Id));
+		return Its.IsEmpty() ? About[Row] : Its;
+	};
+	OpenList(Page, [this, Which, At, Many = Options.Num()](int32 Row)
+	{
+		if (Row != Many) { OpenSettingsPage(NAME_None, At + 1); return; }
+		const UCabInputHost* Its = Host();
+		FCabListPage Ask;
+		Ask.Title = Its->Controls().Word(TEXT("set.reset"));
+		Ask.Text = Its->Controls().Word(TEXT("set.reset_ask"));
+		Ask.Rows = { Its->Controls().Word(TEXT("set.back")), Its->Controls().Word(TEXT("set.reset")) };
+		OpenList(Ask, [this, Which, Many](int32 Answer)
+		{
+			if (Answer == 1) { Host()->ResetOptions(PlayerIndex(), Which); }
+			OpenSettingsPage(Which, Many);
+		});
+	});
 }
 
 void ACabPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
 	if (UGameInstance* Game = GetGameInstance()) { Game->OnInputDeviceConnectionChange.RemoveAll(this); }
-	bBackToPause = false;
+	AfterRemap = nullptr;
+	AfterSettings = nullptr;
 	CloseRemapScreen();
 	ClosePauseScreen();
 	CloseOwn();

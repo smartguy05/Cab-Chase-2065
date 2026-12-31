@@ -689,6 +689,24 @@ set.off,Settings,label,Off,,1
 set.full,Settings,label,Full,,1
 set.light,Settings,label,Light,,1
 set.faint,Settings,label,Faint,,1
+set.low,Settings,label,Low,,1
+set.medium,Settings,label,Medium,,1
+set.high,Settings,label,High,,1
+set.back,Settings,button,Back,,1
+set.about.fullscreen,Settings,text,"The resolution stays, so it does not get slower.",,1
+set.about.resolution,Settings,text,How many lines the game draws. Fewer is faster and less sharp.,,1
+set.about.preset,Settings,text,"Shadows, light and smoke. Lower is faster.",,1
+set.about.frame_limit,Settings,text,"Pictures in a second, at most.",,1
+set.about.lean,Settings,text,How far the view leans with the cab.,,1
+set.about.view_width,Settings,text,"On: the view does not widen when you go fast.",,1
+set.about.dot,Settings,text,Something to rest your eyes on.,,1
+set.about.lane_assist,Settings,text,"Light holds you in a lane but does not pull you in. Off leaves the steering to you.",,1
+set.about.collision,Settings,text,A mark on the side of whatever you are about to hit.,,1
+set.about.wall_glide,Settings,text,"Off: brushing a wall counts as a crash.",,1
+set.about.tuck,Settings,text,"On: the cab goes on its side by itself where it does not fit flat.",,1
+set.about.catch,Settings,text,The cab settles more quickly after a crash.,,1
+set.about.prompts,Settings,text,"The hints on buttons. How to fly on the pause screen always has them.",,1
+set.about.gps_line,Settings,text,"The GPS still talks, and the small map still shows the way.",,1
 set.reset,Settings,button,Put it all back,,1
 set.reset_ask,Settings,text,Put every setting on this page back to how it was at first?,,1
 set.keep_ask,Settings,text,Keep these picture settings? They go back in {seconds} seconds.,,1

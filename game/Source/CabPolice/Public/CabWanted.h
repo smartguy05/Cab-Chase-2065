@@ -142,6 +142,7 @@ public:
 
 private:
 	TUniquePtr<FCabHeat> Hunted;
+	int32 SetAs = INDEX_NONE; // What the player set, when it was read last
 	FCabWantedNumbers Numbers;
 	FCabPoliceNumbers Senses;
 	FCabLaneManners Manners;

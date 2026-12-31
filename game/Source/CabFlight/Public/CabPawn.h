@@ -152,6 +152,7 @@ public:
 	bool PutBack();
 	// Where the player points with the mouse or right stick, as a place far ahead in the world. None if nothing should be shown.
 	TOptional<FVector> PointsAt() const;
+	bool HasSteadyDot() const { return bDot && !OnShow; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -218,6 +219,11 @@ private:
 	double TrailS = 0;
 	double TrailClockS = 0;
 	FCabCameraNumbers CameraNumbers;
+	FCabCameraNumbers CameraAsSet; // The same as the player set it
+	int32 SetAs = INDEX_NONE;      // What UseSettings used last
+	bool bTucks = true, bDot = false;
+	// What this player set about the camera, the flying help and how hard it is. Cheap unless something changed
+	void UseSettings();
 	FCabCameraAim Aimed;
 	bool bAimed = false;
 	bool bWasBehind = false;

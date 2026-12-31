@@ -101,7 +101,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Dogs, cats, signs and boosters](../gameplay/exploration-and-progress.md#dogs-cats-signs-and-boosters) to find in the city, with a glint and a sound. Done on 30 December 2026.
 - [ ] The records and the gaps, and what each whole set of hidden things earns.
 - [ ] **Codex, the rest of step 2.8:** the other twelve accessories.
-- [ ] The rest of the title screen: two players, settings, Dell's look and voice, how hard, and a warning about flashing lights once there are settings to soften them.
+- [ ] The rest of the title screen: two players, Dell's look and voice, how hard, and a warning about flashing lights once there are settings to soften them.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
 - [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.
 - [ ] **Codex:** measure loading again with the first real buildings, which come from the disk, and with two players. The five real models of Noodle Heights are still loaded all the time.
@@ -112,7 +112,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
 - [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, drones, gates, junction signs, lying signs and sounds.
 - [ ] **Codex:** a script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, on this computer and on the Steam Deck. `tools/films/lanes.txt` shows the average, but from the editor.
-- [ ] **Codex, with the settings screen:** the camera's comfort options and rumble, from the [flight doc](../gameplay/flight-feel.md#camera). Neither is built.
+- [x] [Settings](../gameplay/screens.md#settings): picture, sound, comfort, flying help, GPS and difficulty, from the pause screen and the title. Done on 30 December 2026.
+- [ ] The rest of the settings, once there is something to set: softer flashing lights first, then colours, subtitles and voices.
+- [ ] **You:** try the settings, above all quality and frame limit on the Steam Deck.
+- [ ] Rumble, from the [flight doc](../gameplay/flight-feel.md#controller).
 - [x] **Codex:** the cabs are yellow boxes. Bring in the models from `tools/vehicles/cabs/` before step 2.3, where you compare the three cabs.
 - [ ] **You, in step 2.3:** fly the Hackney, Wasp and Brick, and crash each one. *Done when they feel different and the damage is where you hit.*
 - [ ] **You, in step 2.3:** the camera cuts off the lowest part of the cab now that it has its real shape. Say if it should sit higher or further back.

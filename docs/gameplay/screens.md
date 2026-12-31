@@ -55,8 +55,8 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Case file** | Line 9 Records, to read or hear |
 | **Bulletins** | Important radio news to replay |
 | **Progress** | Rank, achievements, hidden sets, reputation |
-| **Pause** | Resume, map, restart, settings, leave. For now: carry on, map, progress, change buttons (Remap controls), title screen and quit. The whole game stops, for every player in it, until everybody who paused is done |
-| **Settings** | Controls, picture, sound, language and subtitles, comfort, GPS, difficulty |
+| **Pause** | Resume, map, restart, settings, leave. For now: carry on, map, progress, how to fly, settings, title screen and quit. The whole game stops, for every player in it, until everybody who paused is done |
+| **Settings** | Controls, picture, sound, language and subtitles, comfort, GPS, difficulty. See [below](#settings) |
 | **Remap controls** | List of actions, press to change, warning on clashes, reset, separate layouts for each device |
 | **Stills** | Story pictures with subtitles. Pause, skip |
 | **Two-player setup** | Mode, sides, vehicles, play area, handicap, controller check |
@@ -92,7 +92,31 @@ First draft, not tested. The rules for buttons are in [changing the buttons](gam
 - If the button is taken, the screen names what uses it and offers to swap. If a swap is not possible, it says so.
 - Reset asks first, and only changes the device being shown.
 - Every change is saved and works at once. In split screen each player opens their own, in their own half.
-- **It opens from the pause screen,** and goes back there.
+- **It opens from the settings,** under Controls, and goes back there.
+
+## Settings
+
+Built on 30 December 2026. Not tested by the developer yet. It opens from the pause screen and from the title.
+
+- **Left and right change a setting,** and it works at once. A, Enter or a click goes to the next choice. A few words below say what it does.
+- **Only settings that do something are shown.** The rest of the words wait in `content/text.csv`.
+- **Picture and sound belong to the computer.** Everything else is each player's own, also in split screen.
+- **Put it all back** asks first, and only changes that page.
+
+| Page | What is there |
+|---|---|
+| **Controls** | [Remap controls](#remap-controls) |
+| **Picture** | Full screen, resolution, overall quality, frame limit, brightness |
+| **Sound** | Everything. Voices, music and radio get their own when they exist |
+| **Comfort** | Camera lean, keep the view one width, a steady dot in the middle |
+| **Flying help** | [Hold the lane](flight-feel.md#lane-assist), crash warning, slide along walls, tip through narrow gaps, steady after a hit, show how to do things |
+| **GPS** | The line in the air: full, faint or off |
+| **Difficulty** | Easy ride, standard, hard fare. It can change at any time, even in a chase |
+
+- **Full screen** has no border and fills the desktop. The resolution setting is how many lines are drawn, so a large screen does not slow the game down.
+- **Not built yet:** language, subtitles, colour-blind colours, softer flashing lights, camera shake (there is none), levelling out by itself, rumble, the GPS voice, the size of the small map, and the size and parts of the display.
+
+The list, its choices and its starts are `settings` in `content/tuning.json`. What was chosen is saved beside the buttons, and only what somebody changed.
 
 ## Title
 
@@ -104,7 +128,7 @@ Built on 30 December 2026. Not tested by the developer yet.
 - **A game that cannot be read** says so, and can only be started over. One from a newer version of the game cannot be chosen or replaced.
 - **From the pause screen** you can go back to the title. That saves first.
 - Films, tests and anything unattended skip it. `-CabTitle` shows it there too.
-- **Not built yet:** two players, settings apart from the buttons, credits, the choice of Dell's look and voice, how hard the game is, and the warning about flashing lights. That warning promises settings that do not exist yet.
+- **Not built yet:** two players, credits, the choice of Dell's look and voice, how hard the game is (it is in the settings), and the warning about flashing lights. That warning promises a softer setting that does not exist yet.
 
 ## Starting a new game
 

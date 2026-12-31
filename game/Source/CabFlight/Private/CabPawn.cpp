@@ -37,7 +37,6 @@ namespace
 	constexpr double LampCandelas = 40000, LampFadesX = 1.6; // The light runs out a little further away than anybody can see by it
 	const TCHAR* const FirstCab = TEXT("hackney");
 	// Until the settings screen has a choice
-	const TCHAR* const Difficulty = TEXT("standard");
 	// Shown only. First draft, not tested
 	constexpr double MouseLookPerPixel = 1.0 / 300;
 	constexpr double MouseLookBackS = 0.6;
@@ -241,7 +240,9 @@ bool ACabPawn::UseCab(const FCabBuild& Build, FString& OutProblem)
 	FCabDamageNumbers DamageNumbers;
 	if (!FCabBuilt::Read(*FCabContent::Current(), Build, Made, OutProblem)) { return false; }
 	if (!FCabFlightNumbers::Read(*FCabContent::Current(), Made, Numbers, OutProblem)) { return false; }
-	if (!FCabDamageNumbers::Read(*FCabContent::Current(), Made.Cab, Difficulty, DamageNumbers, OutProblem)) { return false; }
+	if (!FCabDamageNumbers::Read(*FCabContent::Current(), Made.Cab, FCabDamageNumbers::Hardness(ACabPlayerController::OptionOf(this, "difficulty")), DamageNumbers, OutProblem)) { return false; }
+	if (ACabPlayerController::OptionOf(this, "wall_glide") <= 0) { Numbers.WallGlideDeg = 0; }
+	if (ACabPlayerController::OptionOf(this, "catch") <= 0) { Numbers.SteadyAfterHitS = 0; }
 	if (Hurt) { Hurt->SetNumbers(DamageNumbers); }
 	else { Hurt = MakeUnique<FCabDamageModel>(DamageNumbers); }
 	if (Model) { Model->SetNumbers(Numbers); }
@@ -620,10 +621,31 @@ void ACabPawn::ReadPointer(double Seconds)
 	if (bAimed && !Cab->Get("look_behind").bActive) { Aimed.Swing(Turned); }
 }
 
+void ACabPawn::UseSettings()
+{
+	const int32 Now = ACabPlayerController::OptionsVersion(this);
+	if (Now == SetAs || !Model) { return; }
+	SetAs = Now;
+	CameraAsSet = CameraNumbers;
+	CameraAsSet.RollShare *= ACabPlayerController::OptionOf(this, "lean") / 2;
+	if (ACabPlayerController::OptionOf(this, "view_width") > 0) { CameraAsSet.BoostViewDeg = CameraAsSet.ViewDeg; }
+	bTucks = ACabPlayerController::OptionOf(this, "tuck") > 0;
+	bDot = ACabPlayerController::OptionOf(this, "dot") > 0;
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabFlightNumbers Numbers = Model->Numbers();
+	FCabDamageNumbers DamageNumbers;
+	FString Problem;
+	Numbers.WallGlideDeg = ACabPlayerController::OptionOf(this, "wall_glide") > 0 ? Content->Tuning(TEXT("flight.assists.wall_glide_deg")).Get(0) : 0;
+	Numbers.SteadyAfterHitS = ACabPlayerController::OptionOf(this, "catch") > 0 ? Content->Tuning(TEXT("flight.assists.steady_after_hit_s")).Get(0) : 0;
+	Model->SetNumbers(Numbers);
+	if (FCabDamageNumbers::Read(*Content, BuiltNow.Cab, FCabDamageNumbers::Hardness(ACabPlayerController::OptionOf(this, "difficulty")), DamageNumbers, Problem)) { Hurt->SetNumbers(DamageNumbers); }
+}
+
 void ACabPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Model) { return; }
+	UseSettings();
 	if (OnShow)
 	{
 		Engine.Stop();
@@ -827,7 +849,7 @@ void ACabPawn::CheckTuck()
 	auto BlockedAside = [&](const FVector& Shift) { return World->SweepTestByChannel(From + Shift, To + Shift, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params); };
 	const bool bGapAhead = Blocked(Flat, To) && !Blocked(OnSide, To) && BlockedAside(Aside) && BlockedAside(-Aside);
 	// Once on its side, it stays there until there is room to level out, whoever tilted it
-	Model->WantTuck(bGapAhead || (bOnSide && !Room(Flat)));
+	Model->WantTuck((bGapAhead && bTucks) || (bOnSide && !Room(Flat)));
 	const bool bNow = Model->State.Tuck > 0.5;
 	if (bNow == bOnSide) { return; }
 	if (const FVector* Move = Room(bNow ? OnSide : Flat))
@@ -893,7 +915,7 @@ void ACabPawn::Show(float DeltaSeconds)
 		bBehind = Cab->Get("look_behind").bActive;
 	}
 
-	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraNumbers, LookAt, bBehind, bPointing ? &Pointer : nullptr);
+	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraAsSet, LookAt, bBehind, bPointing ? &Pointer : nullptr);
 	// There and back at once, or it would swing through the cab
 	if (!bAimed || bBehind || bWasBehind) { Aimed = Want; bAimed = true; }
 	else
@@ -952,6 +974,16 @@ namespace
 		{
 			const ACabPawn* Me = Cab.Get();
 			const APlayerController* Player = Me ? Cast<APlayerController>(Me->GetController()) : nullptr;
+			if (Me && Me->HasSteadyDot())
+			{
+				// In the middle of the picture, whatever the cab does
+				const FVector2D Size(Geometry.GetLocalSize());
+				const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
+				for (const auto& [Wide, Colour] : { TPair<double, FLinearColor>(8, FLinearColor(0, 0, 0, 0.6f)), TPair<double, FLinearColor>(4, FLinearColor::White) })
+				{
+					FSlateDrawElement::MakeBox(Out, Layer++, Geometry.ToPaintGeometry(FVector2D(Wide, Wide), FSlateLayoutTransform(Size / 2 - FVector2D(Wide, Wide) / 2)), White, ESlateDrawEffect::None, Colour);
+				}
+			}
 			const TOptional<FVector> Place = Me ? Me->PointsAt() : TOptional<FVector>();
 			FVector2D Pixel;
 			int32 Wide = 0, High = 0;

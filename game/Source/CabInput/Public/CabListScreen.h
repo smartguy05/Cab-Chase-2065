@@ -12,6 +12,10 @@ struct FCabListPage
 	TArray<TPair<FString, FString>> Facts;
 	TArray<FString> Rows; // At least one
 	int32 Focus = 0;      // The row to begin on
+	// For a row that is set right there, by left and right: its value now. The others are chosen. Fewer than the rows is fine
+	TArray<TFunction<FString()>> Values;
+	TFunction<void(int32 Row, int32 By, bool bRound)> Change;
+	TFunction<FString(int32 Row)> Note; // A few words below about the row in front
 };
 
 // The rules of such a screen, without drawing anything. Always the same keys, like the pause screen.
@@ -21,10 +25,14 @@ public:
 	static constexpr int32 Back = -1;
 	explicit FCabListMenu(int32 InRows, int32 Focus = 0) : Rows(FMath::Max(1, InRows)), Focused(FMath::Clamp(Focus, 0, Rows - 1)) {}
 
+	// Which rows are set by left and right, and who does it. Accept goes to the next value, and round to the first
+	TSet<int32> Sets;
+	TFunction<void(int32 Row, int32 By, bool bRound)> Change;
+
 	int32 Focus() const { return Focused; }
 	void Down(FKey Key, bool bRepeat = false);
 	void Up(FKey Key) { Held.Remove(Key); }
-	void Click(int32 Row) { Focused = Row; Chosen = Row; }
+	void Click(int32 Row, int32 By = 0);
 	void ReleaseAll() { Held.Reset(); }
 	// What was chosen, once every key is up, or the game would take the end of the press as its own.
 	TOptional<int32> Choice() const { return Held.IsEmpty() ? Chosen : TOptional<int32>(); }

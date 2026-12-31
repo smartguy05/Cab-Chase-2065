@@ -240,6 +240,14 @@ FString FCabControlSettings::ToText() const
 	}
 	All->SetNumberField(TEXT("version"), 1);
 	All->SetObjectField(TEXT("players"), Everybody);
+	const TSharedRef<FJsonObject> Set = MakeShared<FJsonObject>();
+	for (const TPair<int32, TMap<FName, double>>& Pair : Options)
+	{
+		const TSharedRef<FJsonObject> One = MakeShared<FJsonObject>();
+		for (const TPair<FName, double>& Its : Pair.Value) { One->SetNumberField(Its.Key.ToString(), Its.Value); }
+		if (Pair.Value.Num() > 0) { Set->SetObjectField(Pair.Key == Shared ? FString(TEXT("all")) : FString::FromInt(Pair.Key), One); }
+	}
+	All->SetObjectField(TEXT("options"), Set);
 	FString Text;
 	FJsonSerializer::Serialize(All, TJsonWriterFactory<>::Create(&Text));
 	return Text;
@@ -248,7 +256,8 @@ FString FCabControlSettings::ToText() const
 bool FCabControlSettings::FromText(const FString& Text, FString& OutMessage)
 {
 	TMap<int32, FCabPlayerControls> Read;
-	auto ReadAll = [this, &Text, &Read]()
+	TMap<int32, TMap<FName, double>> Set;
+	auto ReadAll = [this, &Text, &Read, &Set]()
 	{
 		TSharedPtr<FJsonObject> All;
 		if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), All) || !All) { return false; }
@@ -269,10 +278,25 @@ bool FCabControlSettings::FromText(const FString& Text, FString& OutMessage)
 				if (Layout && (!Layout->TryGetObject(Fields) || !ReadLayout(*Controls, Device, **Fields, Mine.For(Device)))) { return false; }
 			}
 		}
+		const TSharedPtr<FJsonObject>* Given = nullptr;
+		if (!All->TryGetObjectField(TEXT("options"), Given)) { return true; } // From before there were any
+		for (const auto& Pair : (*Given)->Values)
+		{
+			const FString Name(Pair.Key.ToView());
+			const TSharedPtr<FJsonObject>* One = nullptr;
+			if ((Name != TEXT("all") && !Name.IsNumeric()) || !Pair.Value || !Pair.Value->TryGetObject(One)) { return false; }
+			TMap<FName, double>& Mine = Set.Add(Name == TEXT("all") ? Shared : FCString::Atoi(*Name));
+			for (const auto& Its : (*One)->Values)
+			{
+				if (!Its.Value || Its.Value->Type != EJson::Number) { return false; }
+				Mine.Add(FName(Its.Key.ToView()), Its.Value->AsNumber());
+			}
+		}
 		return true;
 	};
 	const bool bRead = ReadAll();
 	Players = bRead ? MoveTemp(Read) : TMap<int32, FCabPlayerControls>();
+	Options = bRead ? MoveTemp(Set) : TMap<int32, TMap<FName, double>>();
 	if (!bRead) { OutMessage = Controls->Word(TEXT("problem.controls")); }
 	return bRead;
 }
@@ -296,6 +320,7 @@ bool FCabControlSettings::Load(const FString& Path, FString& OutMessage)
 	if (!IFileManager::Get().FileExists(*From))
 	{
 		Players.Reset();
+		Options.Reset();
 		return true;
 	}
 	FString Text; // Stays empty if it cannot be read, which FromText takes as damage

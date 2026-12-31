@@ -16,9 +16,23 @@ void FCabListMenu::Down(FKey Key, bool bRepeat)
 		Focused = (Focused + (Does == ECabMenuKey::Down ? 1 : Rows - 1)) % Rows;
 		return;
 	}
+	const bool bSets = Sets.Contains(Focused) && Change;
+	if (Does == ECabMenuKey::Left || Does == ECabMenuKey::Right)
+	{
+		if (bSets) { Change(Focused, Does == ECabMenuKey::Right ? 1 : -1, false); }
+		return;
+	}
 	if (bRepeat || (Does != ECabMenuKey::Back && Does != ECabMenuKey::Accept)) { return; }
+	if (Does == ECabMenuKey::Accept && bSets) { Change(Focused, 1, true); return; }
 	Held.Add(Key);
 	Chosen = Does == ECabMenuKey::Back ? Back : Focused;
+}
+
+void FCabListMenu::Click(int32 Row, int32 By)
+{
+	Focused = Row;
+	if (Sets.Contains(Row) && Change) { Change(Row, By ? By : 1, By == 0); }
+	else { Chosen = Row; }
 }
 
 // Plain, like the pause screen, until the art guide exists
@@ -51,6 +65,27 @@ void SCabListScreen::Construct(const FArguments& Args, TSharedRef<FCabListMenu> 
 	for (int32 i = 0; i < Page.Rows.Num(); ++i)
 	{
 		const TSharedRef<FCabListMenu> Mine = InMenu;
+		const TFunction<FString()> Value = Page.Values.IsValidIndex(i) ? Page.Values[i] : nullptr;
+		const auto Ink = [Mine, i, Dark] { return FSlateColor(Mine->Focus() == i ? Dark : FLinearColor::White); };
+		TSharedRef<SWidget> Inside = SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 19)).Text(FText::FromString(Page.Rows[i])).ColorAndOpacity_Lambda(Ink);
+		if (Value)
+		{
+			auto Arrow = [&](const TCHAR* Sign, int32 By)
+			{
+				return SNew(SButton).IsFocusable(false).ButtonStyle(FCoreStyle::Get(), "NoBorder").ContentPadding(FMargin(12.f, 4.f)).VAlign(VAlign_Center)
+					.OnClicked_Lambda([Mine, i, By] { Mine->Click(i, By); return FReply::Handled(); })
+					[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 19)).Text(FText::FromString(Sign)).ColorAndOpacity_Lambda(Ink)];
+			};
+			Inside = SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(18.f, 0.f)[Inside]
+				+ SHorizontalBox::Slot().AutoWidth()[Arrow(TEXT("<"), -1)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					SNew(SBox).WidthOverride(130.f).HAlign(HAlign_Center)
+					[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 19)).ColorAndOpacity_Lambda(Ink).Text_Lambda([Value] { return FText::FromString(Value()); })]
+				]
+				+ SHorizontalBox::Slot().AutoWidth()[Arrow(TEXT(">"), 1)];
+		}
 		List->AddSlot().AutoHeight().Padding(0.f, 4.f)
 		[
 			SNew(SBox).HeightOverride(48.f)
@@ -67,13 +102,24 @@ void SCabListScreen::Construct(const FArguments& Args, TSharedRef<FCabListMenu> 
 					return FReply::Handled();
 				})
 				[
-					SNew(SBorder).BorderImage(White).HAlign(HAlign_Center).VAlign(VAlign_Center)
+					SNew(SBorder).BorderImage(White).HAlign(Value ? HAlign_Fill : HAlign_Center).VAlign(VAlign_Center)
 					.BorderBackgroundColor_Lambda([Mine, i, Chosen] { return Mine->Focus() == i ? Chosen : FLinearColor(0.06f, 0.08f, 0.12f, 1.f); })
 					[
-						SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 19)).Text(FText::FromString(Page.Rows[i]))
-						.ColorAndOpacity_Lambda([Mine, i, Dark] { return FSlateColor(Mine->Focus() == i ? Dark : FLinearColor::White); })
+						Inside
 					]
 				]
+			]
+		];
+	}
+	if (Page.Note)
+	{
+		// Room for two lines, so that nothing jumps when they change
+		List->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)
+		[
+			SNew(SBox).HeightOverride(56.f)
+			[
+				SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ColorAndOpacity(Quiet).WrapTextAt(680.f)
+				.Text_Lambda([InMenu, Note = Page.Note] { return FText::FromString(Note(InMenu->Focus())); })
 			]
 		];
 	}

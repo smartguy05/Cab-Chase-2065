@@ -2,6 +2,7 @@
 
 #include "CabCity.h"
 #include "CabContent.h"
+#include "CabDamageModel.h"
 #include "CabMouths.h"
 #include "CabLaneAssist.h"
 #include "CabLaw.h"
@@ -142,8 +143,7 @@ void UCabWanted::BeginPlay()
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	FString Problem;
 	FCabHeatNumbers Heats;
-	// Until a new game can be started, everybody plays on standard
-	if (!FCabHeatNumbers::Read(*Content, TEXT("standard"), Heats, Problem) || !FCabWantedNumbers::Read(*Content, Numbers, Problem) || !FCabPoliceNumbers::Read(*Content, Senses, Problem))
+	if (!FCabHeatNumbers::Read(*Content, FCabDamageNumbers::Hardness(ACabPlayerController::OptionOf(Cab(), "difficulty")), Heats, Problem) || !FCabWantedNumbers::Read(*Content, Numbers, Problem) || !FCabPoliceNumbers::Read(*Content, Senses, Problem))
 	{
 		UE_LOG(LogCabWanted, Error, TEXT("The police cannot want this cab: %s"), *Problem);
 		return;
@@ -488,6 +488,14 @@ void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
 	Step.bPatrolNear = Seen.bPatrolNear;
 	Step.Kmh = State.Velocity().Size() * 3.6;
 	TArray<FName> Events;
+	if (const int32 Now = ACabPlayerController::OptionsVersion(Cab()); Now != SetAs)
+	{
+		// The player may change how hard it is in the middle of a chase
+		SetAs = Now;
+		FCabHeatNumbers Heats;
+		FString Problem;
+		if (FCabHeatNumbers::Read(*FCabContent::Current(), FCabDamageNumbers::Hardness(ACabPlayerController::OptionOf(Cab(), "difficulty")), Heats, Problem)) { Hunted->SetNumbers(Heats); }
+	}
 	Hunted->Step(Step, Seconds, Events);
 	for (const FName One : Events)
 	{

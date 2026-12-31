@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CabListScreen.h"
+#include "CabOptions.h"
 #include "CabPlayerInput.h"
 #include "CabShopScreen.h"
 #include "GameFramework/PlayerController.h"
@@ -23,6 +24,7 @@ class CABINPUT_API UCabInputHost : public UGameInstanceSubsystem
 
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
 
 	// False if even our own content cannot be used. Then nothing can be controlled, and the log says why.
 	bool IsReady() const { return Settings.IsValid(); }
@@ -33,6 +35,16 @@ public:
 	FString Save() const;
 	// Reads the choices from another place, and saves them there from now on. For tests.
 	void UseFile(const FString& Path);
+	// What a player set, or how it starts. Empty if that player never set it.
+	double Option(int32 Player, FName Id) const;
+	TOptional<double> OptionSet(int32 Player, FName Id) const;
+	// Works at once, and is saved.
+	void SetOption(int32 Player, FName Id, double Value);
+	void ResetOptions(int32 Player, FName Page);
+	const FCabOptionList& OptionList() const { return Options; }
+	// Goes up whenever anything is set.
+	int32 OptionsVersion() const { return Version; }
+
 	// Something to tell the player about the file, once. Empty if there is nothing.
 	FString TakeMessage() { return MoveTemp(Message); }
 
@@ -42,6 +54,13 @@ public:
 private:
 	FCabControls Actions;
 	TUniquePtr<FCabControlSettings> Settings; // Points at Actions
+	FCabOptionList Options;
+	int32 Version = 1;
+	FDelegateHandle Resized, Loaded;
+	// Loudness and picture belong to the whole computer. Only what somebody set is touched
+	void UseShared();
+	void UseLoudness();
+	void UseResolution();
 	FString File;
 	FString Message;
 };
@@ -96,6 +115,14 @@ public:
 	bool OpenOwn(const TSharedRef<SWidget>& Screen, const FSimpleDelegate& LetGo, bool bStops = true);
 	void CloseOwn();
 
+	// The settings, over whatever stopped the game. Then runs when they are left, and may open another screen.
+	void OpenSettings(TFunction<void()> Then);
+	void OpenSettingsPage(FName Page, int32 Focus = 0);
+	// What the player of this cab set for themselves, or how it starts for whoever has no player.
+	static double OptionOf(const APawn* Pawn, FName Id);
+	// Changes whenever OptionOf may give something else.
+	static int32 OptionsVersion(const APawn* Pawn);
+
 	void OpenRemapScreen();
 	void CloseRemapScreen();
 	// The rules of the open screen, or null.
@@ -126,7 +153,10 @@ private:
 	TFunction<void(const FCabShopChoice&)> OnShopChosen;
 	TSharedPtr<SWidget> OwnDrawn;
 	FSimpleDelegate OwnLetGo;
-	bool bBackToPause = false; // Remap controls was opened from there
+	TFunction<void()> AfterRemap;
+	TFunction<void()> AfterSettings;
+	void SettingsLeft();
+	void HideList(); // The game stays stopped
 
 	UCabInputHost* Host() const;
 	int32 PlayerIndex() const;

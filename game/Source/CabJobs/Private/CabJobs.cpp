@@ -305,7 +305,7 @@ FString UCabJobs::Label() const
 FString UCabJobs::Prompt() const
 {
 	const FString Fixed = Label();
-	return PromptText(Fixed.IsEmpty() && Teacher ? Teacher->Showing() : Fixed);
+	return PromptText(Fixed.IsEmpty() && Teacher && ACabPlayerController::OptionOf(Cab(), "prompts") > 0 ? Teacher->Showing() : Fixed);
 }
 
 // ---- The ride

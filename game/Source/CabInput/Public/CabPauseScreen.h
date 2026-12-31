@@ -3,7 +3,7 @@
 #include "InputCoreTypes.h"
 #include "Widgets/SCompoundWidget.h"
 
-enum class ECabPauseRow : uint8 { Resume, Map, Progress, Help, Controls, Title, Quit };
+enum class ECabPauseRow : uint8 { Resume, Map, Progress, Help, Settings, Title, Quit };
 
 // The rules of the pause screen, for the player who paused, without drawing anything. Always the same keys, like the Remap controls screen.
 class CABINPUT_API FCabPauseMenu

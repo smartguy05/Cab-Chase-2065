@@ -1,6 +1,7 @@
 #include "InputTestTools.h"
 #include "CabInputGame.h"
 #include "CabPauseScreen.h"
+#include "CabContent.h"
 #include "CabRemapScreen.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
@@ -96,6 +97,55 @@ bool FCabInputGameTest::RunTest(const FString&)
 		Players[1]->OpenPauseScreen();
 		for (int32 i = 0; i < 4; ++i) { Tap(EKeys::Gamepad_DPad_Down); }
 		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		// docs/gameplay/screens.md, Settings
+		TestTrue(TEXT("The settings open from there, and the game stays stopped"), Players[1]->ListMenu() && !Players[1]->PauseMenu() && World->IsPaused());
+		auto Pick = [&](FKey Which)
+		{
+			if (!Players[1]->ListMenu()) { return; }
+			Players[1]->ListMenu()->Down(Which);
+			Players[1]->ListMenu()->Up(Which);
+			Players[1]->ListChosen();
+		};
+		const TArray<FCabOptionPage>& Pages = Host->OptionList().Pages;
+		const int32 Comfort = Pages.IndexOfByPredicate([](const FCabOptionPage& One) { return One.Id == "comfort"; });
+		if (TestTrue(TEXT("There is a page for comfort"), Pages.IsValidIndex(Comfort)))
+		{
+			for (int32 i = 0; i <= Comfort; ++i) { Pick(EKeys::Gamepad_DPad_Down); }
+			Pick(EKeys::Gamepad_FaceButton_Bottom);
+			for (const FCabOptionPage& Page : Pages)
+			{
+				for (const FCabOption& One : Page.Options)
+				{
+					const FString About = FCabContent::Current()->Text(TEXT("set.about.") + One.Id.ToString().ToLower()).Get(FString());
+					TestTrue(*FString::Printf(TEXT("%s says what it does"), *One.Id.ToString()), One.Id == "brightness" || One.Id == "volume_all" || One.About.Num() || !About.IsEmpty());
+				}
+			}
+			const int32 Was = Host->OptionsVersion();
+			TestEqual(TEXT("The view leans at first"), Host->Option(1, "lean"), 2.0);
+			Pick(EKeys::Gamepad_DPad_Right);
+			Pick(EKeys::Gamepad_DPad_Right);
+			Pick(EKeys::Gamepad_DPad_Right);
+			TestEqual(TEXT("Right goes to the last and stops"), Host->Option(1, "lean"), 0.0);
+			TestEqual(TEXT("That is this player's own"), Host->Option(0, "lean"), 2.0);
+			TestTrue(TEXT("and everybody who uses it can tell"), Host->OptionsVersion() > Was);
+			Pick(EKeys::Gamepad_FaceButton_Bottom);
+			TestEqual(TEXT("Accept goes round"), Host->Option(1, "lean"), 2.0);
+			Pick(EKeys::Gamepad_DPad_Left);
+			Pick(EKeys::Gamepad_DPad_Right);
+			Host->UseFile(File);
+			TestEqual(TEXT("It was saved"), Host->OptionSet(1, "lean").Get(-1), 1.0);
+			for (int32 i = 0; i < Pages[Comfort].Options.Num(); ++i) { Pick(EKeys::Gamepad_DPad_Down); }
+			Pick(EKeys::Gamepad_FaceButton_Bottom); // Put it all back
+			Pick(EKeys::Gamepad_DPad_Down);
+			Pick(EKeys::Gamepad_FaceButton_Bottom);
+			TestFalse(TEXT("Put back, it is as if it was never set"), Host->OptionSet(1, "lean").IsSet());
+			Pick(EKeys::Gamepad_FaceButton_Right);
+			for (int32 i = 0; i <= Comfort; ++i) { Pick(EKeys::Gamepad_DPad_Up); }
+			Host->SetOption(1, "volume_all", 40);
+			TestEqual(TEXT("How loud it is belongs to everybody"), Host->Option(0, "volume_all"), 40.0);
+			Host->ResetOptions(0, "sound");
+		}
+		Pick(EKeys::Gamepad_FaceButton_Bottom);
 		TestTrue(TEXT("Remap controls opens from there, and the game stays stopped"), Players[1]->RemapScreen() && World->IsPaused());
 		if (Players[1]->RemapScreen())
 		{
@@ -106,6 +156,8 @@ bool FCabInputGameTest::RunTest(const FString&)
 			TestFalse(TEXT("Nothing flies the cab while the screen is open"), Boosts(1));
 			Key(1, EKeys::Gamepad_LeftShoulder, false);
 			Players[1]->CloseRemapScreen();
+			TestTrue(TEXT("Back to the settings"), Players[1]->ListMenu() && World->IsPaused());
+			Pick(EKeys::Gamepad_FaceButton_Right);
 			TestTrue(TEXT("Back to pause"), Players[1]->PauseMenu() && World->IsPaused());
 			Players[1]->ClosePauseScreen();
 			TestFalse(TEXT("and on"), World->IsPaused());

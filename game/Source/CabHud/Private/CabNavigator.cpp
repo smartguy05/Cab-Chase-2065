@@ -240,7 +240,7 @@ void UCabNavigator::LookAhead()
 	Danger.Reset();
 	const ACabPawn* Pawn = Cab();
 	const FCabFlightModel* Flight = Pawn->Flight();
-	if (Pawn->IsDark() || !Flight) { return; }
+	if (Pawn->IsDark() || !Flight || !bWarns) { return; }
 	const FVector Velocity = Flight->State.Velocity();
 	if (Velocity.Size() * 3.6 < Flight->Numbers().CrashFromKmh) { return; }
 	const FVector From = Pawn->GetActorLocation(), To = From + CabUnits::ToUnreal(Velocity * WarnAheadS);
@@ -263,7 +263,7 @@ void UCabNavigator::DrawRibbon()
 			Pieces.Add(FTransform(FRotationMatrix::MakeFromX(FVector(Along.X, -Along.Y, Along.Z)).ToQuat(), CabUnits::ToUnreal(Middle), SizeM));
 		};
 		const FCabRoute& Route = Way->Route();
-		if (Route.IsSet() && Way->State() == ECabGuideState::OnRoute)
+		if (Route.IsSet() && Way->State() == ECabGuideState::OnRoute && LineAs > 0)
 		{
 			// It goes along the lane that the cab holds, if that is on the route
 			const FCabRouteNetwork& Network = City()->Network();
@@ -281,7 +281,7 @@ void UCabNavigator::DrawRibbon()
 			{
 				FVector Along;
 				const FVector Middle = Route.Path.At(At, &Along);
-				Piece(Middle + CabLane::Right(Along) * (3 + AsideAt(At)) - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * 0.6, 0.8, 0.08));
+				Piece(Middle + CabLane::Right(Along) * (3 + AsideAt(At)) - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * (LineAs > 1 ? 0.6 : 0.15), LineAs > 1 ? 0.8 : 0.4, 0.08));
 			}
 		}
 		// A beam marks the place itself from far away
@@ -330,6 +330,13 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 	if (!Pawn || !Pawn->Flight() || !Here || !Here->IsOpen() || !Way) { return; }
 	ShowScreen();
 	const FCabFlightState& State = Pawn->Flight()->State;
+	if (const int32 Now = ACabPlayerController::OptionsVersion(Pawn); Now != SetAs)
+	{
+		SetAs = Now;
+		if (Lane) { Lane->Setting = (ECabAssist)FMath::RoundToInt(ACabPlayerController::OptionOf(Pawn, "lane_assist")); }
+		bWarns = ACabPlayerController::OptionOf(Pawn, "collision") > 0;
+		LineAs = FMath::RoundToInt(ACabPlayerController::OptionOf(Pawn, "gps_line"));
+	}
 	if (const ACabPlayerController* Player = Cast<ACabPlayerController>(Pawn->GetController()))
 	{
 		for (const FCabInputEvent& Event : Player->CabEvents()) { if (Event.bStarted && Event.Action == "gps") { SwitchOff(!bOff); } }

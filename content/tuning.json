@@ -2077,5 +2077,304 @@
   "alarm_below": 10,
   "siren_near_m": 25,
   "siren_far_m": 320
+ },
+ "settings": {
+  "pages": [
+   {
+    "page": "picture",
+    "options": [
+     {
+      "set": "fullscreen",
+      "shared": true,
+      "start": 0,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "resolution",
+      "shared": true,
+      "start": 1080,
+      "values": [
+       720,
+       900,
+       1080,
+       1440,
+       2160
+      ]
+     },
+     {
+      "set": "preset",
+      "shared": true,
+      "start": 3,
+      "values": [
+       1,
+       2,
+       3
+      ],
+      "words": [
+       "set.low",
+       "set.medium",
+       "set.high"
+      ]
+     },
+     {
+      "set": "frame_limit",
+      "shared": true,
+      "start": 60,
+      "values": [
+       30,
+       40,
+       60,
+       90,
+       120
+      ]
+     },
+     {
+      "set": "brightness",
+      "shared": true,
+      "start": 100,
+      "least": 60,
+      "most": 140,
+      "step": 5
+     }
+    ]
+   },
+   {
+    "page": "sound",
+    "options": [
+     {
+      "set": "volume_all",
+      "shared": true,
+      "start": 100,
+      "least": 0,
+      "most": 100,
+      "step": 5
+     }
+    ]
+   },
+   {
+    "page": "comfort",
+    "options": [
+     {
+      "set": "lean",
+      "start": 2,
+      "values": [
+       2,
+       1,
+       0
+      ],
+      "words": [
+       "set.full",
+       "set.light",
+       "set.off"
+      ]
+     },
+     {
+      "set": "view_width",
+      "start": 0,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "dot",
+      "start": 0,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     }
+    ]
+   },
+   {
+    "page": "help",
+    "options": [
+     {
+      "set": "lane_assist",
+      "start": 2,
+      "values": [
+       2,
+       1,
+       0
+      ],
+      "words": [
+       "set.full",
+       "set.light",
+       "set.off"
+      ]
+     },
+     {
+      "set": "collision",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "wall_glide",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "tuck",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "catch",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "prompts",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     }
+    ]
+   },
+   {
+    "page": "gps",
+    "options": [
+     {
+      "set": "gps_line",
+      "start": 2,
+      "values": [
+       2,
+       1,
+       0
+      ],
+      "words": [
+       "set.full",
+       "set.faint",
+       "set.off"
+      ]
+     }
+    ]
+   },
+   {
+    "page": "difficulty",
+    "options": [
+     {
+      "set": "difficulty",
+      "start": 1,
+      "values": [
+       0,
+       1,
+       2
+      ],
+      "words": [
+       "difficulty.easy",
+       "difficulty.standard",
+       "difficulty.hard"
+      ],
+      "about": [
+       "difficulty.easy.about",
+       "difficulty.standard.about",
+       "difficulty.hard.about"
+      ]
+     }
+    ]
+   }
+  ],
+  "quality": {
+   "ViewDistance": [
+    2,
+    3,
+    3
+   ],
+   "AntiAliasing": [
+    2,
+    3,
+    3
+   ],
+   "Shadow": [
+    1,
+    2,
+    3
+   ],
+   "GlobalIllumination": [
+    2,
+    2,
+    3
+   ],
+   "Reflection": [
+    2,
+    2,
+    3
+   ],
+   "PostProcess": [
+    1,
+    2,
+    3
+   ],
+   "Texture": [
+    2,
+    3,
+    3
+   ],
+   "Effects": [
+    1,
+    2,
+    3
+   ],
+   "Foliage": [
+    1,
+    2,
+    3
+   ],
+   "Shading": [
+    2,
+    3,
+    3
+   ]
+  }
  }
 }

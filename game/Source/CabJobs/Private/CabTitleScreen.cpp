@@ -165,11 +165,11 @@ void UCabJobs::TitleMain()
 	}
 	Page.Rows.Add({ Word(TEXT("title.new")), {}, [this] { TitleSlots(true); } });
 	if (Newest > 0) { Page.Rows.Add({ Word(TEXT("title.load")), {}, [this] { TitleSlots(false); } }); }
-	Page.Rows.Add({ Word(TEXT("set.remap")), {}, [this]
+	Page.Rows.Add({ Word(TEXT("title.settings")), {}, [this]
 	{
 		// The title comes back by itself once that screen is shut
 		Player()->CloseOwn();
-		Player()->OpenRemapScreen();
+		Player()->OpenSettings(nullptr);
 	} });
 	Page.Rows.Add({ Word(TEXT("title.quit")), {}, [this] { UKismetSystemLibrary::QuitGame(this, Player(), EQuitPreference::Quit, false); } });
 	Screen->Open(Page);

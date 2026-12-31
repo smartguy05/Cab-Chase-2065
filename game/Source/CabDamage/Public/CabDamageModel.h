@@ -45,6 +45,8 @@ struct CABDAMAGE_API FCabDamageNumbers
 	TArray<FShape> Shapes;
 
 	// False, with the reason, if the cab or one of its numbers is missing.
+	// The name in tuning.json of what the player set
+	static FStringView Hardness(double Set) { return Set < 0.5 ? TEXTVIEW("easy") : Set > 1.5 ? TEXTVIEW("hard") : TEXTVIEW("standard"); }
 	static bool Read(const FCabContent& Content, FStringView CabId, FStringView Difficulty, FCabDamageNumbers& Out, FString& OutProblem);
 	static bool Read(const FCabContent& Content, const FCabCab& Cab, FStringView Difficulty, FCabDamageNumbers& Out, FString& OutProblem);
 

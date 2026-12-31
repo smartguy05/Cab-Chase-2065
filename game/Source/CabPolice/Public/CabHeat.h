@@ -51,6 +51,8 @@ public:
 	explicit FCabHeat(const FCabHeatNumbers& InNumbers) : Numbers(InNumbers) {}
 
 	const FCabHeatNumbers& Tuned() const { return Numbers; }
+	// What has happened stays
+	void SetNumbers(const FCabHeatNumbers& InNumbers) { Numbers = InNumbers; }
 	double Heat() const { return HeatNow; }
 	double Id() const { return IdNow; }
 	int32 Level() const; // 0 to 5

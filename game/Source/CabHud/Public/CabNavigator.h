@@ -63,6 +63,9 @@ private:
 	TUniquePtr<FCabGuide> Way;
 	TUniquePtr<FCabLaneAssist> Lane;
 	TOptional<FCabWarning> Danger;
+	// What the player set
+	int32 SetAs = INDEX_NONE, LineAs = 2;
+	bool bWarns = true;
 	double WarnAheadS = 0;
 	static constexpr double SignEveryS = 0.1;
 	double SignS = 0;
