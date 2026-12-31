@@ -430,6 +430,13 @@ Accessories that cost health never take the cab below 1%.
 
 **Ordinary passengers:** there are eight, and a ninth who waits in the [Sump](../world/districts/sump.md#who-waits-here) after the ending. On that ride Nana, Tick and Dell say nothing at all, from the hail until 10 seconds after the drop-off: no remark on the fare, the pay or the flying, and no job offers. Those lines are dropped, not saved for later. The GPS, the radio and the police carry on. The Nervous flyer calls the police if mood falls below 30. The Chatterbox gives a hint if mood reaches 80.
 
+- **Pay** rises evenly with the distance, from 60 marks at 1 km to 250 at 10 km, plus the tip for mood. The Student always pays 60. There is no bonus for a clean, quick or unscratched ride, and no repairs are taken off.
+- **Only the Commuter has a clock.** Being on time adds to the mood, and so to the tip.
+- **The Shopper's bags** make the cab climb 15% slower. **The Off-duty officer** makes every offence count as seen, in every place.
+- **The Student** forgets the address once, when half of the way is done, and wants to go to another stop. The pay stays.
+- **The Tourist's photos** add their 5 ID when the next criminal fare gets in.
+- **If they get out, or you are caught or wrecked,** they pay nothing. The usual fine and repairs apply.
+
 **Mood multipliers** for every fare are in `content/fares.json`.
 
 **Crash damage** rises evenly inside each speed band, and reaches the 25% limit at 250 km/h. Hitting a vehicle that gives way does 40% of it.

@@ -117,6 +117,7 @@ void UCabJobs::Teach(double Seconds)
 		T.bLightsOff = !Cab()->HasLightsOn() && !Cab()->IsDark();
 		const FString Near = Finds ? Finds->NearestSet(State.Place, NearThingM, NearCatM, Owns().HiddenFound) : FString();
 		Lesson(TEXT("cat"), Near == TEXT("cats"), Deeds.FoundIn(TEXT("cats"), Owns()) > 0);
+		Lesson(TEXT("ordinary"), Hailing.IsSet() && !Now, bHailMet);
 		Lesson(TEXT("hidden"), !Near.IsEmpty(), Owns().HiddenFound.Num() > 0);
 		// ---- Then how to fly, one thing after another
 		const FCabFlightNumbers& Its = Cab()->Flight()->Numbers();

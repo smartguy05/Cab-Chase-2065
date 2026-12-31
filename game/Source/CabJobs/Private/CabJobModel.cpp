@@ -113,6 +113,14 @@ bool FCabJobNumbers::Read(const FCabContent& Content, FCabJobNumbers& Out, FStri
 	T.StopDrawMs = G(TEXT("jobs.stop_help.draw_ms"));
 	T.ArriveM = G(TEXT("jobs.near_m"));
 	T.Experience = G(TEXT("experience.side_job"));
+	Pair(TEXT("pay.ordinary"), T.OrdinaryLeast, T.OrdinaryMost);
+	T.HailFromM = G(TEXT("jobs.hail.from_m"));
+	T.HailWithinM = G(TEXT("jobs.hail.within_m"));
+	T.HailUpM = G(TEXT("jobs.hail.up_m"));
+	T.HailGoneM = G(TEXT("jobs.hail.gone_m"));
+	T.HailStaysS = G(TEXT("jobs.hail.stays_s"));
+	T.HailQuirkS = G(TEXT("jobs.hail.quirk_after_s"));
+	Pair(TEXT("jobs.hail.every_s"), T.HailFromS, T.HailToS);
 	for (const TCHAR* Layer : { TEXT("halo"), TEXT("glassline"), TEXT("middles"), TEXT("shade"), TEXT("sump") }) { T.LayerBonus.Add(Layer, G(*(FString(TEXT("pay.layer_bonus.")) + Layer))); }
 	for (const TCHAR* Type : { TEXT("getaway"), TEXT("quiet_ride"), TEXT("errands"), TEXT("package"), TEXT("rush"), TEXT("decoy") }) { T.TypeTimes.Add(Type, G(*(FString(TEXT("pay.job_types.")) + Type))); }
 	if (!Missing.IsEmpty())
@@ -259,12 +267,79 @@ FCabJob FCabJobBoard::ThinkOf(const FCabContent& Content, const FCabRouteNetwork
 	return Job;
 }
 
+FCabJob FCabJobBoard::ThinkOrdinary(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJobPlace& From)
+{
+	TArray<const FCabItem*> Can;
+	const TArray<const FCabItem*> All = Content.All(TEXT("fares/ordinary_passengers"));
+	for (int32 Kept = FMath::Max(0, All.Num() / 2); Can.IsEmpty() && Kept >= 0; --Kept)
+	{
+		for (const FCabItem* One : All)
+		{
+			const int32 Last = Met.FindLast(One->Id);
+			if (FCString::Atoi(*One->Text(TEXT("opens_after")).RightChop(1)) > Numbers.TrialMissions || !Words(*One, TEXT("waits_at")).IsEmpty() || (Last != INDEX_NONE && Met.Num() - Last <= Kept)) { continue; }
+			Can.Add(One);
+		}
+	}
+	FCabJob Job;
+	if (Can.IsEmpty()) { return Job; }
+	const FCabItem& Who = *Can[Dice.RandHelper(Can.Num())];
+	Job.bOrdinary = true;
+	Job.Type = TEXT("ordinary");
+	Job.Fare = Who.Id;
+	Job.Title = Who.Text(TEXT("name"));
+	Job.From = From;
+	Job.To = OtherEnd(Content, Network, Job, From.Place, Job.OfficialS, Job.Km);
+	if (!Job.HasEnd()) { return FCabJob(); }
+	const TSharedPtr<FJsonObject>* Its = nullptr;
+	bool bTimed = false, bCheap = false;
+	if (Who.Fields->TryGetObjectField(TEXT("values"), Its))
+	{
+		(*Its)->TryGetBoolField(TEXT("expects_target_time"), bTimed);
+		(*Its)->TryGetBoolField(TEXT("pays_least"), bCheap);
+	}
+	if (bTimed) { Job.TargetS = Job.OfficialS * (1 + Numbers.TargetExtra); }
+	const double Far = FMath::Clamp((Job.Km - Numbers.NearestKm) / FMath::Max(0.1, Numbers.FurthestKm - Numbers.NearestKm), 0.0, 1.0);
+	Job.Pay = bCheap ? Numbers.OrdinaryLeast : FMath::RoundToInt(FMath::Lerp(Numbers.OrdinaryLeast, Numbers.OrdinaryMost, Far) / 5) * 5;
+	auto Step = [&](FName Id, FName Type, bool bAtStart) { FCabJobStep& One = Job.Steps.AddDefaulted_GetRef(); One.Id = Id; One.Type = Type; One.bAtStart = bAtStart; };
+	Step("pickup", "pickup", true);
+	Step("drive", "reach", false);
+	Step("dropoff", "dropoff", false);
+	Job.FailIf = { "busted", "wrecked", "bailed_out" };
+	Job.Id = TEXT("ordinary");
+	Met.Add(Who.Id);
+	if (Met.Num() > 20) { Met.RemoveAt(0); }
+	return Job;
+}
+
+FCabJobPlace FCabJobBoard::OtherEnd(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJob& Job, const FVector& Here, double& OutSeconds, double& OutKm)
+{
+	// Nobody respectable goes to the Sump
+	TArray<FString> Ends = Pool(Content, { TEXT("stops:middles"), TEXT("stops:glassline"), TEXT("stops:shade"), TEXT("stops:halo") });
+	FCabJobPlace To;
+	Ends.Remove(Job.From.Id);
+	Ends.Remove(Job.To.Id);
+	// Those that are too far away even in a straight line need no search
+	Ends.RemoveAll([&](const FString& One) { FCabJobPlace At; return !PlaceOf(Content, One, At) || FVector::Dist(At.Place, Here) > Numbers.FurthestKm * 700 || FVector::Dist(At.Place, Here) < Numbers.NearestKm * 500; });
+	if (Ends.IsEmpty() || !PlaceOf(Content, Ends[Dice.RandHelper(Ends.Num())], To)) { return FCabJobPlace(); }
+	const FCabRoute Route = Finder.Find(Network, Here, {}, To.Place);
+	const double Km = Route.IsSet() ? Route.Path.LengthM() / 1000 : 0;
+	if (Km < Numbers.NearestKm || Km > Numbers.FurthestKm) { return FCabJobPlace(); }
+	OutSeconds = Route.Seconds();
+	OutKm = Km;
+	return To;
+}
+
 FCabRide::FCabRide(const FCabJobNumbers& InNumbers, const FCabJob& InJob, const FCabContent& Content) : Numbers(InNumbers), Mine(InJob)
 {
 	MoodNow = IsCargo() ? Numbers.CargoStart : Numbers.MoodStart;
-	if (const FCabItem* Fare = Content.Find(TEXT("fares/fares"), Mine.Fare))
+	if (const FCabItem* Fare = Content.Find(Mine.bOrdinary ? TEXT("fares/ordinary_passengers") : TEXT("fares/fares"), Mine.Fare))
 	{
 		const TSharedPtr<FJsonObject>* Its = nullptr;
+		if (Mine.bOrdinary)
+		{
+			Hard = Fare->Text(TEXT("complication"));
+			if (Fare->Fields->TryGetObjectField(TEXT("values"), Its)) { for (const auto& One : (*Its)->Values) { if (One.Value->Type == EJson::Number) { HardValues.Add(FString(One.Key), One.Value->AsNumber()); } } }
+		}
 		if (Fare->Fields->TryGetObjectField(TEXT("mood_multipliers"), Its)) { for (const auto& One : (*Its)->Values) { Times.Add(FString(One.Key), One.Value->AsNumber()); } }
 	}
 	if (IsCargo())
@@ -295,6 +370,26 @@ void FCabRide::NextStop()
 		const int32 One = (Next + i) % Mine.Stops.Num();
 		if (!Done.Contains(One)) { Next = One; return; }
 	}
+}
+
+void FCabRide::ChangeEnd(const FCabJobPlace& To, double MoreS)
+{
+	Mine.To = To;
+	if (Mine.TargetS > 0) { Mine.TargetS = Clock + MoreS * (1 + Numbers.TargetExtra); }
+}
+
+// systems-reference.md, Ordinary passengers. When what makes them hard shows, once in a ride.
+bool FCabRide::ShowsQuirk(const FCabRideStep& Seen) const
+{
+	const bool bLater = Clock > Numbers.HailQuirkS;
+	const bool bFlies = Seen.Kmh > Numbers.BelowKmh * 2;
+	if (Hard == TEXT("calls_police")) { return MoodNow < HardValue(TEXT("below_mood")); }
+	if (Hard == TEXT("gives_hint")) { return MoodNow >= HardValue(TEXT("at_mood")); }
+	if (Hard == TEXT("quotes_route")) { return bLater && bFlies && !Seen.bOrderly; }
+	if (Hard == TEXT("always_witness")) { return Seen.CrashLost > 0 || (bLater && bFlies && !Seen.bOrderly); }
+	if (Hard == TEXT("ruined_by_bumps")) { return bLater && MoodNow > Numbers.MoodStart; }
+	if (Hard == TEXT("forgets_address")) { return bLater && FVector::Dist(Seen.Place, Mine.To.Place) < FVector::Dist(Mine.From.Place, Mine.To.Place) / 2; }
+	return bLater && Hard != TEXT("none");
 }
 
 double FCabRide::HoldShare() const
@@ -421,6 +516,11 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 			bWarned = true;
 			Events.Add(Now + (IsCargo() ? TEXT(",cargo_low") : TEXT(",mood_low")));
 		}
+		if (Mine.bOrdinary && !bQuirked && Mine.Steps[At].Id != "dropoff" && ShowsQuirk(Seen))
+		{
+			bQuirked = true;
+			Events.Add(TEXT("quirk"));
+		}
 		if (MoodNow <= 0) { Fail(IsCargo() ? "cargo_lost" : "bailed_out"); }
 		if (Mine.LimitS > 0)
 		{
@@ -513,6 +613,14 @@ TArray<FCabPayLine> FCabRide::Pay(double Health, double RepairEach, int32& OutTo
 	const double Base = Mine.Pay;
 	auto Add = [&](FName Words, double Marks) { if (const int32 Whole = FMath::RoundToInt(Marks)) { Out.Add({ Words, Whole }); } };
 	Add("base", Base);
+	if (Mine.bOrdinary)
+	{
+		// They pay for the ride and how it was. The rest is for people who know what sort of cab this is
+		Add("tip", MoodNow / 100 * Numbers.MostTip * Base);
+		OutTotal = 0;
+		for (const FCabPayLine& One : Out) { OutTotal += One.Marks; }
+		return Out;
+	}
 	const bool bEmpty = Mine.Fare.IsEmpty() && !IsCargo(); // A decoy
 	if (!bEmpty && !bMade) { Add("clean", Base * Numbers.Clean); }
 	if (!bEmpty && bOnTime) { Add("quick", Base * Numbers.Quick); }

@@ -362,12 +362,19 @@ void UCabDebugHost::AddFlightCommands()
 		if (!Jobs || !Jobs->Start(Values[0].Choice)) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
+	Add("wave", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		UCabJobs* Jobs = UCabJobs::Of(CabOf(Player));
+		if (!Jobs || Jobs->Ride()) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		Jobs->HailSoon();
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
 	// Straight to where the ride goes next, standing still, so that a whole job can be tried in a minute
 	Add("go_to_goal", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
 	{
 		ACabPawn* Pawn = CabOf(Player);
 		const UCabJobs* Jobs = UCabJobs::Of(Pawn);
-		const FCabJobPlace* To = Jobs && Jobs->Ride() ? Jobs->Ride()->Target() : nullptr;
+		const FCabJobPlace* To = Jobs && Jobs->Ride() ? Jobs->Ride()->Target() : Jobs && Jobs->Waver() ? &Jobs->Waver()->From : nullptr;
 		if (!To) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
 		Pawn->PutAt(To->Place, Pawn->Flight()->State.Nose);
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
@@ -535,8 +542,9 @@ void UCabDebugHost::RunScript(double Seconds)
 		{
 			// Where the job goes next, so many metres before the stop, turned so far from looking at its pier
 			const UCabJobs* Jobs = UCabJobs::Of(Pawn);
-			const FCabJobPlace* To = Jobs && Jobs->Ride() ? Jobs->Ride()->Target() : nullptr;
+			const FCabJobPlace* To = Jobs && Jobs->Ride() ? Jobs->Ride()->Target() : Jobs && Jobs->Waver() ? &Jobs->Waver()->From : nullptr;
 			const FCabLedge* Pier = To ? CabLedges::OfStop(To->Id) : nullptr;
+			if (To && !Pier) { Pier = CabLedges::All().FindByPredicate([&](const FCabLedge& One) { return FVector::Dist(One.Place, To->Place) < 5; }); }
 			if (To) { Pawn->PutAt(To->Place + (Pier ? Pier->Out : FVector::ZeroVector) * FCString::Atod(*Words[1]), (Pier ? Pier->Yaw + 180 : 0) + FCString::Atod(*Words[2])); }
 		}
 		else if (Words[0] == TEXT("place") && Words.Num() == 5) { Pawn->PutAt(FVector(FCString::Atod(*Words[1]), FCString::Atod(*Words[2]), FCString::Atod(*Words[3])), FCString::Atod(*Words[4])); }

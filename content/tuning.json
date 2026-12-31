@@ -1166,6 +1166,18 @@
    "missions": 2,
    "first_offer_s": 8,
    "next_offer_s": 12
+  },
+  "hail": {
+   "from_m": 90,
+   "within_m": 260,
+   "up_m": 60,
+   "gone_m": 420,
+   "stays_s": 120,
+   "every_s": [
+    20,
+    45
+   ],
+   "quirk_after_s": 12
   }
  },
  "difficulty": {

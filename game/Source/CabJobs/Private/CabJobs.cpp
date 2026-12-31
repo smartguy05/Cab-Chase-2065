@@ -40,6 +40,7 @@ namespace
 	FString FareName(const FString& Id)
 	{
 		const FCabItem* Fare = FCabContent::Current()->Find(TEXT("fares/fares"), Id);
+		if (!Fare) { Fare = FCabContent::Current()->Find(TEXT("fares/ordinary_passengers"), Id); }
 		return Fare ? Fare->Text(TEXT("name")) : FString();
 	}
 }
@@ -48,6 +49,12 @@ UCabJobs::UCabJobs()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.TickGroup = TG_PostPhysics;
+}
+
+const FCabItem* UCabJobs::FareItem(const FString& Id)
+{
+	const FCabItem* Fare = FCabContent::Current()->Find(TEXT("fares/fares"), Id);
+	return Fare ? Fare : FCabContent::Current()->Find(TEXT("fares/ordinary_passengers"), Id);
 }
 
 UCabJobs* UCabJobs::Of(const APawn* Pawn) { return Pawn ? Pawn->FindComponentByClass<UCabJobs>() : nullptr; }
@@ -78,17 +85,21 @@ void UCabJobs::BeginPlay()
 	Arrive();
 	Pinned = MakeUnique<FCabJobBoard>(Numbers, Finder, FMath::Rand());
 	CallInS = Numbers.TrialFirstS;
+	HailInS = Numbers.HailFromS;
 	RefreshInS = Numbers.RefreshS;
 	ACabPawn* Mine = Cab();
 	Mine->OnCrash.AddUObject(this, &UCabJobs::Crashed);
 	Mine->StopHelp = [Weak = TWeakObjectPtr<const UCabJobs>(this)](const FCabFlightState& State, const FCabFlightNumbers& Flight, FCabFlightInput& Input)
 	{
 		const UCabJobs* Me = Weak.Get();
-		if (!Me || !Me->Now) { return; }
+		if (!Me || (!Me->Now && !Me->Hailing)) { return; }
+		if (!Me->Now && FVector::Dist(Me->Hailing->From.Place, State.Place) > Me->Numbers.ArriveM) { return; } // They may only be flying past
+		// Somebody heavy, or with far too many bags
+		if (Input.Climb > 0 && Me->Now && Me->Now->IsAboard()) { Input.Climb *= 1 + Me->Now->HardValue(TEXT("climb")); }
 		// Nobody gets out during a pursuit, so there is nothing to stop for
 		const UCabWanted* Police = Me->Wanted();
-		if (Me->Now->IsAboard() && Police && Police->Heat() && Police->Heat()->Hunt() == ECabHunt::Pursuit) { return; }
-		const TOptional<FVector> Place = Me->Now->StopPlace(State.Place);
+		if (Me->Now && Me->Now->IsAboard() && Police && Police->Heat() && Police->Heat()->Hunt() == ECabHunt::Pursuit) { return; }
+		const TOptional<FVector> Place = Me->Now ? Me->Now->StopPlace(State.Place) : TOptional<FVector>(Me->Hailing->From.Place);
 		if (!Place || FVector::Dist(*Place, State.Place) > Me->Numbers.StopFromM) { return; }
 		// Never against a wall that stands between. Traffic moves on
 		FHitResult Wall;
@@ -108,6 +119,14 @@ void UCabJobs::BeginPlay()
 		// The stops of a round that are left, because their order is up to the player
 		City->Blips.Add([Weak = TWeakObjectPtr<const UCabJobs>(this)](const APawn* For, TArray<FCabBlip>& Out)
 		{
+			if (Weak.IsValid() && Weak->GetOwner() == For && Weak->Waver() && !Weak->Ride())
+			{
+				FCabBlip One;
+				One.Place = Weak->Waver()->From.Place;
+				One.Shape = { { 0, -5 }, { 4, 3 }, { -4, 3 }, { 0, -5 } };
+				One.Colour = FLinearColor(1.f, 0.6f, 0.1f);
+				Out.Add(One);
+			}
 			const FCabRide* Its = Weak.IsValid() && Weak->GetOwner() == For ? Weak->Ride() : nullptr;
 			if (!Its || !Its->Step() || Its->Step()->Type != "visit_all") { return; }
 			for (int32 i = 0; i < Its->Job().Stops.Num(); ++i)
@@ -224,7 +243,8 @@ void UCabJobs::Say(const FString& File, const FString& Prefix, const FString& St
 	if (!Best) { return; }
 	++Heard.FindOrAdd(Best->Id);
 	const TSharedPtr<FJsonValue> Name = Content->Value(TEXT("fares"), TEXT("subtitle_names.") + Best->Text(TEXT("speaker")));
-	const FString Text = (Name ? Name->AsString() + TEXT(": ") : FString()) + Best->Text(TEXT("text"));
+	const FString Speaks = Name ? Name->AsString() : FareName(Best->Text(TEXT("speaker")));
+	const FString Text = (Speaks.IsEmpty() ? FString() : Speaks + TEXT(": ")) + Best->Text(TEXT("text"));
 	// Long enough to read, until the voices are recorded
 	Queue.Add({ Text, FMath::Max(3.0, 1.5 + Text.Len() * 0.05) });
 }
@@ -232,6 +252,14 @@ void UCabJobs::Say(const FString& File, const FString& Prefix, const FString& St
 void UCabJobs::Remark(const TCHAR* Trigger)
 {
 	if (!Now || !Now->HasPassenger() || RemarkInS > 0) { return; }
+	if (Now->Job().bOrdinary)
+	{
+		const FString When = Trigger;
+		if (When != TEXT("crash") && When != TEXT("chase")) { return; }
+		RemarkInS = RemarkEveryS;
+		Say(TEXT("script/passengers.csv"), TEXT("PAS_") + Now->Job().Fare.ToUpper() + TEXT("_"), TEXT("ordinary"), When);
+		return;
+	}
 	RemarkInS = RemarkEveryS;
 	Say(TEXT("script/common.csv"), TEXT("ANY_") + Now->Job().Fare.ToUpper() + TEXT("_"), TEXT("fare"), Trigger);
 }
@@ -250,6 +278,7 @@ FString UCabJobs::Goal() const
 	if (Now->IsWaitingForPolice()) { return Word(TEXT("goal.job.escape")); }
 	if (Now->IsUnnoticed()) { return Word(TEXT("goal.job.be_noticed")); }
 	const FCabJobPlace* To = Now->Target();
+	if (Job.bOrdinary && Step.Id == "drive") { return Word(TEXT("goal.ordinary.drive"), { { TEXT("place"), To ? To->Name : FString() } }); }
 	// A built game does not keep the capitals of a name as they were written, and words are looked up letter for letter
 	FString Id = TEXT("goal.job.") + Step.Id.ToString().ToLower();
 	if (Step.Id == "drive" && !Job.Cargo.IsEmpty()) { Id = TEXT("goal.job.drive_cargo"); }
@@ -298,6 +327,7 @@ bool UCabJobs::Start(const FCabJob& Job)
 	const UCabCity* City = UCabCity::Of(this);
 	if (!bReady || !Job.IsSet() || !City || !City->IsOpen()) { return false; }
 	const FCabJob Mine = Job; // It may be the one that is waiting
+	StopHailing(false);
 	EndRide();
 	Owns().Stops.Reset(); // They chose the job, so the GPS leads there
 	Leading.Forget();
@@ -321,7 +351,9 @@ void UCabJobs::EndRide()
 	GoingTo.Reset();
 	Leading.Forget(); // Their own stops take over again
 	if (Navigator()) { Navigator()->GoNowhere(); }
-	if (Wanted()) { Wanted()->GateIdTimes = 1; }
+	if (Wanted()) { Wanted()->GateIdTimes = 1; Wanted()->bAlwaysWitnessed = false; }
+	bForgot = false;
+	StopHailing(false);
 	if (Wanted() && Wanted()->Heat()) { Wanted()->Heat()->Unload(); }
 	CallInS = Numbers.TrialNextS;
 }
@@ -350,6 +382,8 @@ void UCabJobs::Scream()
 
 void UCabJobs::Work(double Seconds)
 {
+	if (LeftBehind()) { return; }
+	if (bForgot && (ForgotInS -= Seconds) <= 0) { ForgotInS = ThinkEveryS; Remember(); }
 	UCabWanted* Police = Wanted();
 	const FCabFlightState& State = Cab()->Flight()->State;
 	const FCabHeat* Heat = Police ? Police->Heat() : nullptr;
@@ -390,6 +424,7 @@ void UCabJobs::Work(double Seconds)
 			if (Police) { Police->StartChase(FMath::Max(Now->Job().Heat, Now->Job().TwistHeat), Numbers.HotFromM); }
 			continue;
 		}
+		if (One == TEXT("quirk")) { ShowQuirk(); continue; }
 		if (One == TEXT("tip"))
 		{
 			Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("tip_off"));
@@ -398,6 +433,7 @@ void UCabJobs::Work(double Seconds)
 		}
 		FString Where, When;
 		One.Split(TEXT(","), &Where, &When);
+		if (Now->Job().bOrdinary) { continue; }
 		if (When == TEXT("mood_low")) { RemarkInS = 0; Remark(TEXT("mood_low")); }
 		else { Say(TEXT("script/jobs.csv"), Now->Job().Id + TEXT("_"), Where, When); }
 	}
@@ -411,14 +447,30 @@ void UCabJobs::Work(double Seconds)
 			const TSharedPtr<FJsonObject>* Values = nullptr;
 			if (!Fare || !Fare->Fields->TryGetObjectField(TEXT("quirk_values"), Values) || !(*Values)->TryGetNumberField(TEXT("gate_id_multiplier"), Police->GateIdTimes)) { Police->GateIdTimes = 1; }
 			Police->Heat()->Unload();
-			Police->Heat()->bTracksId = Numbers.TrialMissions >= 2; // The police learn to look for faces in mission 2
+			// The police learn to look for faces in mission 2, and never look for ordinary ones
+			Police->Heat()->bTracksId = Numbers.TrialMissions >= 2 && !Now->Job().bOrdinary;
+			if (Police->Heat()->bTracksId && Owns().Photos > 0)
+			{
+				Police->Heat()->AddId(Owns().Photos);
+				Owns().Photos = 0;
+			}
 		}
+		if (Now->Job().bOrdinary) { TookOrdinary(); }
 	}
 	if (Now->IsDone() && bPassenger && Now->Job().HasEnd() && Figure) { Figure->Leave(Now->Job().To.Id, Now->Job().To.Place, State.Place); }
 	else { ShowPassenger(); }
 	if (Now->IsDone()) { ShowResults(); }
 	else if (!Now->Failed().IsNone()) { ShowFailed(Now->Failed(), FString()); }
 	else { Guide(); }
+}
+
+bool UCabJobs::MakeFigure()
+{
+	if (Figure) { return true; }
+	FActorSpawnParameters How;
+	How.Owner = Cab(); // The light above them is only for this player
+	Figure = GetWorld()->SpawnActor<ACabPassenger>(How);
+	return Figure != nullptr;
 }
 
 void UCabJobs::ShowPassenger()
@@ -430,12 +482,9 @@ void UCabJobs::ShowPassenger()
 		if (Figure) { Figure->Hide(); }
 		return;
 	}
-	if (!Figure)
-	{
-		Figure = GetWorld()->SpawnActor<ACabPassenger>();
-		if (!Figure) { return; }
-	}
-	Figure->Dress(FCabContent::Current()->Find(TEXT("fares/fares"), Now->Job().Fare));
+	if (!MakeFigure()) { return; }
+	Figure->Dress(FareItem(Now->Job().Fare));
+	Figure->Wave(false);
 	const FCabJobPlace& From = Now->Job().From;
 	if (Figure->WaitAt(From.Id, From.Place) && Step->Type == "pickup") { Figure->Board(Now->HoldShare(), Cab()->Flight()->State.Place); }
 }
@@ -650,6 +699,7 @@ void UCabJobs::OpenBoard()
 
 void UCabJobs::ShowResults()
 {
+	if (Now->Job().bOrdinary) { PaidByOrdinary(); return; }
 	const FCabJob Job = Now->Job();
 	FCabDamageModel* Hurt = Cab()->Damage();
 	int32 Total = 0;
@@ -688,6 +738,7 @@ void UCabJobs::ShowResults()
 
 void UCabJobs::ShowFailed(FName Why, const FString& Cost)
 {
+	if (Now->Job().bOrdinary) { LostOrdinary(Why, Cost); return; }
 	const FCabJob Job = Now->Job();
 	UE_LOG(LogCabJobs, Log, TEXT("Failed %s: %s"), *Job.Id, *Why.ToString().ToLower());
 	EndRide();
@@ -810,6 +861,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	Think(DeltaSeconds);
 	const FCabDamageModel* Hurt = Cab()->Damage();
 	const bool bStopped = (Hurt && Hurt->IsWrecked()) || (Wanted() && Wanted()->Heat() && Wanted()->Heat()->Hunt() == ECabHunt::Caught);
+	if (!bStopped) { Hail(DeltaSeconds); }
 	if (Now && !bStopped) { Work(DeltaSeconds); }
 }
 

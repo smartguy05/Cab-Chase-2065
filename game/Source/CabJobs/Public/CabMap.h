@@ -54,7 +54,7 @@ private:
 	double FromM = 0, ToM = 0;
 };
 
-enum class ECabMapKind : uint8 { Garage, Goal, Job, Hiding, Parking, Stop, Landmark, LiftUp, LiftDown, Marker };
+enum class ECabMapKind : uint8 { Garage, Goal, Job, Hiding, Parking, Hint, Stop, Landmark, LiftUp, LiftDown, Marker };
 
 struct FCabMapPlace
 {

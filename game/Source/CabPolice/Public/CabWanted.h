@@ -111,6 +111,8 @@ public:
 	bool IsAgainstTraffic() const { return Manners.bAgainst; }
 	// Some passengers make a gate look twice.
 	double GateIdTimes = 1;
+	// Some are the police, on their way home: everything it does counts as seen.
+	bool bAlwaysWitnessed = false;
 	// Calm flying in a lane, which passengers like.
 	bool IsOrderly() const { return Manners.IsOrderly(); }
 	// The police have lost it, and it goes with the traffic.

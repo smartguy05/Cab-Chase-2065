@@ -2,6 +2,7 @@
 #include "CabMapScreen.h"
 
 #include "CabCity.h"
+#include "CabHidden.h"
 #include "CabContent.h"
 #include "CabMouths.h"
 #include "CabDamageModel.h"
@@ -68,6 +69,7 @@ namespace
 		case ECabMapKind::Job: return { FLinearColor(0.25f, 0.7f, 1.f), TEXT("J"), TEXT("map.kind.job") };
 		case ECabMapKind::Hiding: return { Found, TEXT("H"), TEXT("map.kind.hiding") };
 		case ECabMapKind::Parking: return { Found, TEXT("P"), TEXT("map.kind.parking") };
+		case ECabMapKind::Hint: return { Gold, TEXT("?"), TEXT("map.kind.hint") };
 		case ECabMapKind::Landmark: return { FLinearColor(0.9f, 0.9f, 0.9f), TEXT(""), TEXT("map.kind.landmark") };
 		case ECabMapKind::LiftUp: return { Lift, TEXT("+"), TEXT("map.kind.lift") };
 		case ECabMapKind::LiftDown: return { Lift, TEXT("-"), TEXT("map.kind.lift") };
@@ -381,6 +383,10 @@ void UCabJobs::OpenMap()
 		else if (Kind == TEXT("landmark")) { Is = ECabMapKind::Landmark; }
 		else if (Kind != TEXT("stop") && Kind != TEXT("passenger_stop")) { continue; }
 		Places.Add({ One->Id, One->Text(TEXT("name")), One->Text(TEXT("layer")), PlaceOf(*One), Is });
+	}
+	for (const FCabHidden& One : CabHidden::All())
+	{
+		if (Mine.Hints.Contains(One.Id) && !Mine.HiddenFound.Contains(One.Id)) { Places.Add({ One.Id, Word(TEXT("map.hint")), City->Network().LayerAt(One.Place.Z), One.Place + One.Out * 8, ECabMapKind::Hint }); }
 	}
 	for (const FCabMouth& One : CabMouths::All())
 	{

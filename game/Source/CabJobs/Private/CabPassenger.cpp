@@ -4,8 +4,10 @@
 #include "CabLedges.h"
 #include "CabMouths.h"
 #include "CabUnits.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 namespace
 {
@@ -49,10 +51,38 @@ void ACabPassenger::Dress(const FCabItem* Fare)
 	}
 }
 
+void ACabPassenger::Wave(bool bOn)
+{
+	if (!Lamp)
+	{
+		if (!bOn) { return; }
+		UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
+		Lamp = NewObject<UInstancedStaticMeshComponent>(this);
+		Lamp->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		UMaterialInstanceDynamic* Light = UMaterialInstanceDynamic::Create(Paint, this);
+		Light->SetVectorParameterValue(TEXT("Colour"), FLinearColor::Black);
+		Light->SetVectorParameterValue(TEXT("Glow"), FLinearColor(1.f, 0.3f, 0.01f));
+		Light->SetScalarParameterValue(TEXT("GlowPower"), 3.5);
+		Lamp->SetMaterial(0, Light);
+		Lamp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Lamp->SetOnlyOwnerSee(true);
+		Lamp->SetCastShadow(false);
+		Lamp->SetupAttachment(RootComponent);
+		Lamp->SetUsingAbsoluteLocation(true);
+		Lamp->SetUsingAbsoluteRotation(true);
+		Lamp->SetUsingAbsoluteScale(true);
+		Lamp->RegisterComponent();
+		// An arrow that points down at them. It turns to the player, so it is flat
+		for (const double Side : { -1.0, 1.0 }) { Lamp->AddInstance(FTransform(FRotator(0, 0, Side * 45), FVector(0, Side * 26, 26), FVector(0.03, 0.2, 0.85))); }
+	}
+	Lamp->SetVisibility(bOn);
+}
+
 void ACabPassenger::Hide()
 {
 	bShown = false;
 	WalkedM = -1;
+	Wave(false);
 	SetActorHiddenInGame(true);
 }
 
@@ -85,6 +115,13 @@ bool ACabPassenger::Find(const FString& PlaceId, const FVector& Place)
 		else { Way.Add(One.Edge.At(Left, 6.4, 0.03)); }
 		return true;
 	}
+	for (const FCabLedge& One : CabLedges::All())
+	{
+		if (FVector::DistSquared(One.Place, Place) > 5 * 5) { continue; }
+		// Along the deck to the lit door
+		Way = { One.At(-2.7, BesideM, 0.03), One.At(-1.4, 1.5, 0.03), One.At(0, 1.9, 0.03), One.At(0, 3.9, 0.03) };
+		return true;
+	}
 	const TArray<double> Room = FCabContent::Current()->TuningList(TEXT("traffic.garages.room_m"));
 	const FCabMouth* Garage = Room.Num() == 3 ? CabMouths::Within(Place, FVector(Room[0], Room[1], Room[2])) : nullptr;
 	if (!Garage) { return false; }
@@ -96,7 +133,9 @@ bool ACabPassenger::Find(const FString& PlaceId, const FVector& Place)
 
 bool ACabPassenger::WaitAt(const FString& PlaceId, const FVector& Place)
 {
-	if (!Find(PlaceId, Place)) { Hide(); return false; }
+	// There are thousands of places to look through
+	if ((!bShown || WalkedM >= 0 || WaitsFor != Place) && !Find(PlaceId, Place)) { Hide(); return false; }
+	WaitsFor = Place;
 	SetActorScale3D(FVector::OneVector);
 	WalkedM = -1;
 	const FVector To = Place - Way[0];
@@ -127,6 +166,13 @@ void ACabPassenger::Leave(const FString& PlaceId, const FVector& Place, const FV
 void ACabPassenger::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (Lamp && Lamp->IsVisible() && GetOwner())
+	{
+		const FVector Eye = GetOwner()->GetActorLocation(), At = GetActorLocation();
+		const double Large = FMath::Clamp(FVector::Dist(Eye, At) / CabUnits::CmPerM / 15, 0.8, 14.0);
+		const double Bob = 12 * FMath::Sin(GetWorld()->GetTimeSeconds() * 5);
+		Lamp->SetWorldTransform(FTransform(FRotator(0, (Eye - At).Rotation().Yaw, 0), At + FVector(0, 0, 300 + Bob * Large), FVector(Large)));
+	}
 	if (WalkedM < 0) { return; }
 	WalkedM += WalkMs * DeltaSeconds;
 	double Left = WalkedM;

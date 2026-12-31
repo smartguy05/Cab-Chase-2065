@@ -412,4 +412,86 @@ bool FCabTeacherTest::RunTest(const FString&)
 	return true;
 }
 
+// gameplay-systems.md, Ordinary passengers.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabOrdinaryTest, "CabChase.CabJobs.Ordinary.EachHasTheirOwnTrouble", Flags)
+bool FCabOrdinaryTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabJobNumbers Numbers;
+	FString Why;
+	FCabRouteFinder Finder;
+	FCabRouteNetwork Network;
+	if (!FCabJobNumbers::Read(*Content, Numbers, Why) || !FCabRouteFinder::Read(*Content, Finder, Why) || !FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
+	FCabJobBoard Board(Numbers, Finder, 11);
+	const FCabItem* Stop = Content->Find(TEXT("map/places/places"), TEXT("noodle_plaza"));
+	if (!TestNotNull("The plaza", Stop)) { return false; }
+	const FCabJobPlace From{ TEXT("hail"), TEXT("Here"), TEXT("middles"), FVector(*Stop->Number(TEXT("x")), *Stop->Number(TEXT("y")), *Stop->Number(TEXT("floor")) * 3.5) };
+	TMap<FString, FCabJob> Met;
+	double Slowest = 0;
+	for (int32 i = 0; i < 300 && Met.Num() < 8; ++i)
+	{
+		const double Began = FPlatformTime::Seconds();
+		const FCabJob One = Board.ThinkOrdinary(*Content, Network, From);
+		Slowest = FMath::Max(Slowest, FPlatformTime::Seconds() - Began);
+		if (!One.IsSet()) { continue; }
+		TestTrue(One.Fare + TEXT(" pays 60 to 250"), One.Pay >= 60 && One.Pay <= 250);
+		TestFalse(One.Fare + TEXT(" does not go to the Sump"), One.To.Layer == TEXT("sump"));
+		Met.Add(One.Fare, One);
+	}
+	TestEqual("All eight wave, and nobody from the Sump", Met.Num(), 8);
+	TestFalse("Nobody waits at the bus stop yet", Met.Contains(TEXT("bus_stop")));
+	AddInfo(FString::Printf(TEXT("The slowest took %.1f ms"), Slowest * 1000));
+	if (Met.Num() < 8) { return false; }
+	auto Begin = [&](const TCHAR* Who, TArray<FString>& Events, FCabRideStep& Seen)
+	{
+		TUniquePtr<FCabRide> Ride = MakeUnique<FCabRide>(Numbers, Met[Who], *Content);
+		Seen = FCabRideStep();
+		Seen.Place = From.Place;
+		for (int32 i = 0; i < 80; ++i) { Ride->Step(Seen, 1.0 / 60, Events); }
+		TestTrue(FString(Who) + TEXT(" gets in"), Ride->IsAboard());
+		return Ride;
+	};
+	auto Fly = [](FCabRide& Ride, FCabRideStep& Seen, double Seconds, TArray<FString>& Events) { for (int32 i = 0; i < Seconds * 20; ++i) { Ride.Step(Seen, 0.05, Events); Seen.CrashLost = 0; Seen.bHardDrop = false; } };
+	{
+		TArray<FString> Events;
+		FCabRideStep Seen;
+		TUniquePtr<FCabRide> Ride = Begin(TEXT("nervous_flyer"), Events, Seen);
+		for (int32 i = 0; i < 4; ++i) { Seen.bHardDrop = true; Fly(*Ride, Seen, 1, Events); }
+		TestTrue("Four hard drops, and the nervous flyer rings the police once", Events.FilterByPredicate([](const FString& One) { return One == TEXT("quirk"); }).Num() == 1);
+		TestEqual("With 20 Heat", Ride->HardValue(TEXT("heat")), 20.0);
+	}
+	{
+		TArray<FString> Events;
+		FCabRideStep Seen;
+		TUniquePtr<FCabRide> Ride = Begin(TEXT("chatterbox"), Events, Seen);
+		Seen.Kmh = 100;
+		Fly(*Ride, Seen, 40, Events);
+		TestFalse("Nothing is told yet", Events.Contains(TEXT("quirk")));
+		Fly(*Ride, Seen, 20, Events);
+		TestTrue("A happy chatterbox gives something away", Events.Contains(TEXT("quirk")) && Ride->Mood() >= 80);
+	}
+	{
+		TArray<FString> Events;
+		FCabRideStep Seen;
+		TUniquePtr<FCabRide> Ride = Begin(TEXT("student"), Events, Seen);
+		const FCabJob Job = Ride->Job();
+		Seen.Kmh = 100;
+		Fly(*Ride, Seen, 20, Events);
+		TestFalse("The student sleeps", Events.Contains(TEXT("quirk")));
+		Seen.Place = FMath::Lerp(Job.From.Place, Job.To.Place, 0.6);
+		Fly(*Ride, Seen, 0.2, Events);
+		TestTrue("And has forgotten the address when half of the way is done", Events.Contains(TEXT("quirk")));
+		Ride->ChangeEnd(From, 60);
+		TestEqual("So it goes somewhere else", Ride->Target()->Id, From.Id);
+		TestEqual("For very little", Job.Pay, 60);
+		Seen.Kmh = 0;
+		Seen.Place = From.Place;
+		Fly(*Ride, Seen, 3, Events);
+		int32 Total = 0;
+		const TArray<FCabPayLine> Lines = Ride->Pay(40, 9, Total);
+		TestTrue("Paid for the ride and the mood, and never less for a hurt cab", Ride->IsDone() && Lines.Num() == 2 && Total > Job.Pay && Total <= Job.Pay * 1.2 + 1);
+	}
+	return true;
+}
+
 #endif

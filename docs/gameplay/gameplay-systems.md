@@ -275,7 +275,15 @@ With the roof light on, ordinary people wave you down from balconies, platforms 
 - **They react.** A chase with an ordinary passenger on board is terrifying for them, and a few love it.
 - **None of them wait in the Sump.** After the ending, [one person does](../world/districts/sump.md#who-waits-here).
 - **Picking one up is optional.** Fly past and nothing happens.
-- Some come back. A regular commuter slowly works out what you do for a living.
+- Some come back. A regular commuter slowly works out what you do for a living. Not built yet.
+
+**How it works in the game,** built on 30 December 2026, with the numbers in `jobs.hail` of `content/tuning.json`:
+
+- **One person at a time waves,** at a [drop-off place](traffic-police-and-gps.md#drop-off-places) or a station that you can see ahead, 90 to 260 m away. An amber arrow hangs above them, and a small one is on your map. Only you see it.
+- **Nobody waves** while the roof light is off, during a job, or while the police are after you.
+- **Stop beside them** and they get in. They go to a stop, 1 to 10 km away by road. What Nana had just offered goes to the job board.
+- **Paid at the door:** a notice, and no page of results. What they pay and what goes wrong is in the [systems reference](systems-reference.md#fares-in-numbers).
+- **The Chatterbox's secret** is a question mark on the city map until you find the thing.
 
 ### The rival cab company
 

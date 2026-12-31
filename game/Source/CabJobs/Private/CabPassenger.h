@@ -3,6 +3,7 @@
 #include "GameFramework/Actor.h"
 #include "CabPassenger.generated.h"
 
+class UInstancedStaticMeshComponent;
 class UStaticMeshComponent;
 struct FCabItem;
 
@@ -18,6 +19,8 @@ public:
 	void Dress(const FCabItem* Fare);
 	bool IsShown() const { return bShown; }
 	void Hide();
+	// A light above them that only the owner's player sees, as large from far away as from near
+	void Wave(bool bOn);
 	// Beside the place where the cab stops, on the pier or in the garage there. False if there is nothing to stand on.
 	bool WaitAt(const FString& PlaceId, const FVector& Place);
 	// How far in they are, from 0 at the stop to 1 in the cab
@@ -32,6 +35,9 @@ private:
 	FString Dressed;
 	bool bShown = false;
 	TArray<FVector> Way; // The ground under them, from the cab's side to the door
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> Lamp;
+	FVector WaitsFor = FVector::ZeroVector; // The place that Way was made for
 	double WalkedM = -1; // Below 0 while nobody walks away
 
 	bool Find(const FString& PlaceId, const FVector& Place);

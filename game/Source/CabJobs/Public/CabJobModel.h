@@ -29,6 +29,9 @@ struct CABJOBS_API FCabJobNumbers
 	double TipAfterS = 0, TipHeat = 0, BeforeCameraM = 0; // How somebody who wants to be chased is helped to it
 	double HotFromM = 0; // How far away the police are when a hot passenger gets in
 	int32 Experience = 0;
+	// Ordinary people who wave
+	double OrdinaryLeast = 0, OrdinaryMost = 0;
+	double HailFromM = 0, HailWithinM = 0, HailUpM = 0, HailGoneM = 0, HailStaysS = 0, HailFromS = 0, HailToS = 0, HailQuirkS = 0;
 
 	static bool Read(const FCabContent& Content, FCabJobNumbers& Out, FString& OutProblem);
 };
@@ -71,6 +74,7 @@ struct FCabJob
 	double TargetS = 0;    // For the quick bonus
 	double LimitS = 0;     // Rush only. Later than this fails
 	int32 Pay = 0;
+	bool bOrdinary = false; // Somebody who waved. They have no idea what sort of cab this is
 
 	bool IsSet() const { return !Id.IsEmpty(); }
 	bool HasEnd() const { return !To.Id.IsEmpty(); }
@@ -87,6 +91,10 @@ public:
 	FCabJob Think(const FCabContent& Content, const FCabRouteNetwork& Network, bool bForRadio = false);
 	// The same for one template, whatever stands on the board.
 	FCabJob ThinkOf(const FCabContent& Content, const FCabRouteNetwork& Network, const FString& TemplateId);
+	// Somebody at From who wants to go to a stop. One try looks for one journey only.
+	FCabJob ThinkOrdinary(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJobPlace& From);
+	// Where somebody goes who has remembered the address wrong. Not set if this try did not work out. Seconds is what the way takes.
+	FCabJobPlace OtherEnd(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJob& Job, const FVector& Here, double& OutSeconds, double& OutKm);
 	void Pin(const FCabJob& Job) { Pinned.Add(Job); }
 	// Somebody took it, from wherever, so it is not called out again soon.
 	void Took(const FString& Id) { Called.Remove(Id); Called.Add(Id); }
@@ -106,7 +114,7 @@ private:
 	FCabRouteFinder Finder;
 	FRandomStream Dice;
 	TArray<FCabJob> Pinned;
-	TArray<FString> Recent, Called;
+	TArray<FString> Recent, Called, Met;
 };
 
 // Helps a cab to stop at a place: it brakes in time, and is drawn the last metres, up or down too.
@@ -156,6 +164,8 @@ public:
 	TOptional<FVector> StopPlace(const FVector& Where) const;
 	// Of the stops that are left, the GPS shows this one. The order is up to the player.
 	void NextStop();
+	// They want to go somewhere else after all.
+	void ChangeEnd(const FCabJobPlace& To, double MoreS);
 	int32 StopsDone() const { return Done.Num(); }
 	bool IsStopDone(int32 Stop) const { return Done.Contains(Stop); }
 	// From 0 to 1, while the cab hovers at the place.
@@ -172,7 +182,12 @@ public:
 	double RideS() const { return Clock; }     // Since they got in
 	bool WasMade() const { return bMade; }
 
+	// Of an ordinary passenger: what makes the ride hard.
+	const FString& Complication() const { return Hard; }
+	double HardValue(const TCHAR* Name) const { return HardValues.FindRef(Name); }
+
 	// Adds what happened to Events as "step,trigger" for the lines of content/script, heat when the police should come,
+	// quirk once when an ordinary passenger's complication shows,
 	// and tip when nobody has noticed them for too long.
 	void Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& Events);
 
@@ -184,6 +199,10 @@ private:
 	FCabJob Mine;
 	TMap<FString, double> Times; // The fare's own mood multipliers
 	double CargoCrash = 1, CargoDrop = 1;
+	FString Hard;
+	TMap<FString, double> HardValues;
+	bool bQuirked = false;
+	bool ShowsQuirk(const FCabRideStep& Seen) const;
 	int32 At = -1;
 	int32 Next = 0; // The stop that the GPS shows
 	TSet<int32> Done;

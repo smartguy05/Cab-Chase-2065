@@ -38,6 +38,8 @@ public:
 	static UCabJobs* Of(const APawn* Pawn);
 
 	const FCabRide* Ride() const { return Now.Get(); }
+	// A fare or an ordinary passenger, by ID. Null for cargo
+	static const struct FCabItem* FareItem(const FString& Id);
 	// Announced on the radio, and not yet read. Null if there is none.
 	const FCabJob* Offer() const { return Waiting.IsSet() ? &Waiting.GetValue() : nullptr; }
 	const FCabJobBoard* Board() const { return Pinned.Get(); }
@@ -46,6 +48,9 @@ public:
 	// Writes down how the cab is, and saves. After every job and purchase.
 	void Keep();
 	bool IsForHire() const { return bForHire; }
+	// Who waves at the cab now, or null
+	const FCabJob* Waver() const { return Hailing.IsSet() ? &Hailing.GetValue() : nullptr; }
+	void HailSoon() { StopHailing(true); } // For the debug menu
 	const FCabJobNumbers& Tuned() const { return Numbers; }
 
 	// Begins at once, whatever else there was. False if the city is not open.
@@ -129,6 +134,22 @@ private:
 	UPROPERTY()
 	TObjectPtr<ACabPassenger> Figure; // Who waits, gets in or walks away
 	void ShowPassenger();
+	bool MakeFigure();
+	// Somebody ordinary who waves now. CabHail.cpp
+	TOptional<FCabJob> Hailing;
+	double HailInS = 0, HailedS = 0, HailLeastM = 0;
+	bool bHailMet = false; // Picked somebody up, or flew past
+	double ForgotInS = 0;
+	bool bForgot = false;  // The passenger thinks about where they live
+	void Hail(double Seconds);
+	FCabJob SomebodyNear();
+	void StopHailing(bool bSoonAnother);
+	bool LeftBehind();
+	void TookOrdinary();
+	void ShowQuirk();
+	void Remember();
+	void PaidByOrdinary();
+	void LostOrdinary(FName Why, const FString& Cost);
 	UPROPERTY()
 	TObjectPtr<ACabFinds> Finds; // The small hidden things that this player can see
 

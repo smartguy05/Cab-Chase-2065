@@ -427,7 +427,7 @@ void UCabWanted::Crashed(ACabPawn* Pawn, const FCabPawnHit& Hit)
 		const ACabPoliceUnits* Them = Cast<ACabPoliceUnits>(Hit.What.Get());
 		if (Them && Hit.Area == ECabArea::Front) { Hunted->HitPolice(Hit.IntoKmh, Object); }
 	}
-	else if (bSeen) { Hunted->Offence(Hit.Kind == "building" ? "hit_property" : "hit_vehicle", 0, Object); }
+	else if (bSeen || bAlwaysWitnessed) { Hunted->Offence(Hit.Kind == "building" ? "hit_property" : "hit_vehicle", 0, Object); }
 }
 
 void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
@@ -473,7 +473,7 @@ void UCabWanted::Told(const FCabSuspect& Seen, double Seconds)
 	Blend.Step(Numbers, Manners, State.Velocity().Size(), State.Place, Others, Seen.bSeen, Hunted->IsMade(), Seconds);
 	if (IsBlending() != bWasBlending && Hunted->IsHunted()) { UE_LOG(LogCabWanted, Log, TEXT("%s"), bWasBlending ? TEXT("No longer lost in the traffic") : TEXT("Lost in the traffic")); }
 	Hunted->AddId(Seen.IdGained);
-	if (bSeen)
+	if (bSeen || bAlwaysWitnessed)
 	{
 		if (Manners.bLeft) { Hunted->Offence("leave_lane"); }
 		if (Manners.bSpeeding) { Hunted->Offence("speeding_per_s", Seconds); }

@@ -37,8 +37,7 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 	const TSharedRef<SWidget> Mood = Plate(Aboard, SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Text(17, [](const UCabJobs& Me, const FCabContent& Content)
 		{
-			const FCabJob& Job = Me.Ride()->Job();
-			const FCabItem* Fare = Content.Find(TEXT("fares/fares"), Job.Fare);
+			const FCabItem* Fare = UCabJobs::FareItem(Me.Ride()->Job().Fare);
 			return Fare ? Fare->Text(TEXT("name")) : Content.Text(TEXT("job.cargo")).Get(FString());
 		})]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 5.f)

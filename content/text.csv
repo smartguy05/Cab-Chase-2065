@@ -39,6 +39,8 @@ goal.job.dropoff,Goals,goal,"Stop, and let them out",,1
 goal.job.be_seen,Goals,goal,Be chased for {seconds} more seconds,,1
 goal.job.be_noticed,Goals,goal,"Speed, or hit something, where the police can see you",While nobody is after you,1
 goal.job.to_area,Goals,goal,Go and be noticed,,1
+goal.ordinary.drive,Goals,goal,Take your passenger to {place},An ordinary passenger,1
+goal.ordinary.here,Goals,label,Somebody who wants a cab,,1
 goal.L01.pickup,Goals,goal,Pick up Astrid at the bingo hall,,1
 goal.L01.watch,Goals,goal,Hover by the chute and watch the compactor,,1
 goal.L01.chute,Goals,goal,Go down when it opens,,1
@@ -240,6 +242,9 @@ flight.stop_reached,In flight,label,You reached {place},A stop that the player s
 flight.found_hiding,In flight,label,Hiding place found: {name},"It is on the map from now on",1
 flight.found_parking,In flight,label,Parking garage found: {name},"It is on the map from now on",1
 flight.found_shortcut,In flight,label,Shortcut found: {name},"It is on the map from now on",1
+flight.paid,In flight,label,Your passenger paid {count} marks,An ordinary passenger paid,1
+flight.new_address,In flight,label,"Not there, they say. They mean {place}",The student forgot the address,1
+flight.hint,In flight,label,A passenger told you a secret. See the map,It is on the city map from now on,1
 flight.in_lane,In flight,label,Holding the lane,While lane assist steers,1
 flight.off_duty,In flight,label,Off duty,,1
 flight.on_duty,In flight,label,For hire,,1
@@ -444,6 +449,8 @@ map.kind.landmark,City map,label,Landmark,,1
 map.kind.lift,City map,label,Lift between levels,,1
 map.lift_up,City map,label,Lift up: {name},,1
 map.lift_down,City map,label,Lift down: {name},,1
+map.kind.hint,City map,label,A passenger told you about it,,1
+map.hint,City map,label,Something hidden,,1
 map.kind.marker,City map,label,Your marker,,1
 map.is_stop,City map,label,Stop {number} on your way,,1
 map.full,City map,label,No more than {count} stops,,1
@@ -930,6 +937,7 @@ debug.reload,Debug menu,label,Read the data again,,1
 debug.show_layout,Debug menu,label,Buttons now,,1
 debug.show_frame_time,Debug menu,label,Frame time,,1
 debug.start_job,Debug menu,label,Start a job,,1
+debug.wave,Debug menu,label,Somebody waves soon,,1
 debug.value.job,Debug menu,label,Job,,1
 debug.go_to_goal,Debug menu,label,Go to the goal,"Straight to the next place of the job, standing still",1
 debug.set_cab,Debug menu,label,Change the cab,"Keeps its place and speed, for comparing cabs",1

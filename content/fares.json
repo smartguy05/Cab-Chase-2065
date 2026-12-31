@@ -61,7 +61,15 @@
   "pell": ["office"],
   "hask": ["rain"],
   "nana": ["shopper"],
-  "varga": ["office"]
+  "varga": ["office"],
+  "commuter": ["office"],
+  "tourist": ["tourist"],
+  "newlyweds": ["club", "stroll"],
+  "shopper": ["shopper"],
+  "student": ["student"],
+  "nervous_flyer": ["reader"],
+  "off_duty_officer": ["rain"],
+  "chatterbox": ["hail"]
  },
  "fares": [
   {
@@ -518,7 +526,8 @@
    "name": "Student",
    "complication": "forgets_address",
    "values": {
-    "changes": 1
+    "changes": 1,
+    "pays_least": true
    },
    "mood_multipliers": {}
   },

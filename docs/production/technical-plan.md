@@ -228,7 +228,7 @@ A mission can stop at a junction from `routes.json` as well as at a place.
 
 `keeps_on_board` in a favour keeps that job on the board while you hold it, and drops its `min_reputation`.
 
-**Ordinary passengers** can have `opens_after`, the mission after which they appear, and `waits_at`, the only stops where they wait. `nobody_remarks` turns off the automatic lines of everyone listed in `dialogue.nobody_remarks` in `content/tuning.json`.
+**Ordinary passengers** with `pays_least` in their `values` always pay the lowest amount. They can have `opens_after`, the mission after which they appear, and `waits_at`, the only stops where they wait. `nobody_remarks` turns off the automatic lines of everyone listed in `dialogue.nobody_remarks` in `content/tuning.json`.
 
 **The help** are in `content/fares.json` under `help`, in the same form as fares, so a job can carry them. Their favours and `base_share` are in `content/tuning.json`. The favour a player holds is part of the save.
 

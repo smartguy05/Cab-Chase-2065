@@ -176,7 +176,7 @@ The first row chooses which player the commands act on. Left and right change a 
 
 - **Running one:** Enter or A opens a line that has values. Change them, then press it again. A line without values runs at once.
 - **Start a chase** puts a patrol right behind the cab at 50 Heat. F2 does it without the menu, and the screen says so while nobody chases you. View on the gamepad, or M, opens the jobs.
-- **Start a job** takes any template, and **Go to the goal** puts the cab at its next place. `tools/films/jobs.txt` and `jobs_failed.txt` use both.
+- **Start a job** takes any template, and **Go to the goal** puts the cab at its next place. **Somebody waves soon** brings an ordinary passenger, and then the goal is where they stand. `tools/films/jobs.txt` and `jobs_failed.txt` use both.
 - **Commands that say "not built yet"** do nothing. They wait for their system.
 - **To add a command,** write it in `UCabDebugHost::Initialize`, in `Source/CabDebug/Private/CabDebugGame.cpp`, with `Registry->Add`. Use the ID that is already in the list, such as `set_heat`. Its words go in `content/text.csv`, as `debug.set_heat`. Add your module to `CabDebug.Build.cs`, never the other way round, because Shipping builds do not have CabDebug.
 - **Read the data again** does not change the buttons, or the numbers in the `controls` block. They change when the game starts again. Neither does the order of packs.

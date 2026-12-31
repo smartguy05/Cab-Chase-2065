@@ -42,7 +42,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Codex, in step 2.2:** [flying with the mouse](../gameplay/gameplay-systems.md#flying-with-the-mouse). Change `controls.csv` in the same commit, because the game reads its buttons from there.
 - [x] **You, in step 2.2:** fly with the mouse and say how quickly the cab should follow it, and whether the mouse speed is right. *Done when it feels natural.*
 - [x] [Prompts](../gameplay/screens.md#prompts) that teach the controls when they are needed, and "How to fly" on the pause screen to read them again. Done on 30 December 2026.
-- [ ] **Codex:** the prompts for narrow gaps, the respray booth, ordinary passengers, the radio and off duty, as each of those exists, and those that missions name. A switch for all of them, with the settings screen.
+- [x] [Ordinary passengers](../gameplay/gameplay-systems.md#ordinary-passengers) wave from drop-off places and stations, all eight of Act 1, each with their own trouble. Done on 30 December 2026.
+- [ ] **You:** is the pay of ordinary passengers right? It rises with the distance, and has no bonus for a clean or quick ride. The docs only said 60 to 250 marks.
+- [ ] **Codex:** a regular commuter who comes back and works out what you do. It needs lines.
+- [ ] **Codex:** the prompts for narrow gaps, the respray booth, the radio and off duty, as each of those exists, and those that missions name. A switch for all of them, with the settings screen.
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
 - [x] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
 - [ ] **You, in step 2.2:** fly with the [gamepad](../gameplay/gameplay-systems.md#flying-with-a-gamepad) again, now that the right stick points. *Done when it feels as natural as the mouse.*
