@@ -120,6 +120,7 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 		const TArray<TSharedPtr<FJsonValue>>* CabIds = nullptr;
 		if (Cabs1 && Cabs1->TryGetArray(CabIds)) { for (const TSharedPtr<FJsonValue>& One : *CabIds) { CabKinds.Add(T.Kinds.Add({ One->AsString() })); } }
 		if (CabKinds.IsEmpty()) { Missing.Add(TEXT("traffic.cabs")); }
+		else { T.CabKind = CabKinds[0]; }
 		for (const auto& Layer : (*Layers)->Values)
 		{
 			TArray<TPair<int32, double>>& List = T.Mix.Add(FString(Layer.Key));
@@ -400,6 +401,18 @@ void FCabTrafficModel::Hit(int32 Id, const FVector& Push, double Share)
 	One->SpeedMs = 0;
 }
 
+int32 FCabTrafficModel::Stall(const FVector& Place, double ReachM, double Seconds)
+{
+	int32 Count = 0;
+	for (FCabTrafficVehicle& One : All)
+	{
+		if (FVector::Dist(One.Place, Place) > ReachM) { continue; }
+		One.StalledS = Seconds;
+		++Count;
+	}
+	return Count;
+}
+
 void FCabTrafficModel::Shove(int32 Id, const FVector& Push, double Share)
 {
 	FCabTrafficVehicle* One = All.FindByPredicate([Id](const FCabTrafficVehicle& V) { return V.Id == Id; });
@@ -548,6 +561,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		FCabTrafficVehicle& V = All[i];
 		V.StateS += Seconds;
 		V.HornS = FMath::Max(0.0, V.HornS - Seconds);
+		V.StalledS = FMath::Max(0.0, V.StalledS - Seconds);
 		V.NearMissS = FMath::Max(0.0, V.NearMissS - Seconds);
 		const FVector Size = Numbers.Kinds[V.Kind].SizeM;
 		const double Away = NearestPlayer(Watchers, V.Place);
@@ -556,6 +570,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 
 		if (V.Driver == ECabDriver::Local)
 		{
+			if (V.StalledS > 0) { continue; }
 			StepLocal(Network, V, Watchers, Seconds);
 			continue;
 		}
@@ -596,6 +611,12 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		}
 		const bool bLifted = Line.IsColumn() && V.AlongM > Line.ColumnFromM && V.AlongM < Line.ColumnToM;
 		double Want = Line.LimitMs(V.AlongM) * V.Pace * (V.HonkedS > 0 ? V.HonkPace : 1);
+		if (V.StalledS > 0)
+		{
+			constexpr double StallMs2 = 40;
+			Want = 0;
+			V.SpeedMs = FMath::Max(0.0, V.SpeedMs - StallMs2 * Seconds);
+		}
 		// Slowly enough for the next bend, and for the one it is in
 		const double ToEnd = Line.Path.LengthM() - V.AlongM;
 		const FCabRamp& Ahead1 = Network.Ramp({ V.Line, V.bForwards }, { V.Next, V.bNextForwards });

@@ -65,6 +65,7 @@ public:
 	double SearchAllS() const { return SearchAll; }
 	double UnseenS() const { return Unseen; }
 	double BoxedShare() const { return Boxed; } // The ring that fills around the cab
+	void BreakFree() { Boxed = 0; }
 
 	// Only while a criminal is in the back, and from mission 2 on.
 	bool bTracksId = false;

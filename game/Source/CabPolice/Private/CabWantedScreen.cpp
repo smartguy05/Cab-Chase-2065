@@ -155,29 +155,33 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 		else if (Heat.Hunt() == ECabHunt::Search) { Id = TEXT("flight.searching"); }
 		return Id ? Content.Text(Id).Get(FString()) : FString();
 	};
-	// Its name and button when ready, and a bar that fills when not. Brighter when there is a drone to zap
-	const TSharedRef<SWidget> Zapper = SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+	// For each button: its name and what is left of it, and a bar that fills, or empties while it works. Brighter at the right moment
+	const TSharedRef<SVerticalBox> Gadgets = SNew(SVerticalBox);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		auto It = [Weak, i]() -> const FCabGadget* { return Weak.IsValid() && Weak->Gadgets().IsValidIndex(i) ? &Weak->Gadgets()[i] : nullptr; };
+		Gadgets->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 10.f, 0.f, 0.f)
 		[
 			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ShadowOffset(FVector2D(1, 1))
-			.ColorAndOpacity_Lambda([Weak]() -> FSlateColor { return !Weak.IsValid() || Weak->ZapperShare() < 1 ? FLinearColor(0.6f, 0.65f, 0.7f) : Weak->IsDroneNear() ? FLinearColor(0.4f, 1.f, 1.f) : FLinearColor::White; })
-			.Text_Lambda([Weak]
+			.ColorAndOpacity_Lambda([Weak, It]() -> FSlateColor { const FCabGadget* One = It(); return !One || !Weak->CanUse(*One) ? FLinearColor(0.6f, 0.65f, 0.7f) : Weak->IsHandy(*One) ? FLinearColor(0.4f, 1.f, 1.f) : FLinearColor::White; })
+			.Text_Lambda([It]
 			{
-				const FCabItem* Item = Weak.IsValid() && Weak->ZapperShare() >= 0 ? FCabContent::Current()->Find(TEXT("accessories"), TEXT("bug_zapper")) : nullptr;
-				return Item ? FText::FromString(Item->Text(TEXT("name"))) : FText::GetEmpty();
+				const FCabGadget* One = It();
+				return !One ? FText::GetEmpty() : FText::FromString(One->Uses > 0 ? FString::Printf(TEXT("%s \u00d7%d"), *One->Name, FMath::Max(0, One->Uses - One->Used)) : One->Name);
 			})
-		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 4.f, 0.f, 0.f)
+		];
+		Gadgets->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 4.f, 0.f, 0.f)
 		[
 			SNew(SBox).WidthOverride(150.f).HeightOverride(8.f)
 			[
-				SNew(SProgressBar).Visibility_Lambda([Weak] { return Weak.IsValid() && Weak->ZapperShare() >= 0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; })
-				.Percent_Lambda([Weak] { return TOptional<float>(Weak.IsValid() ? Weak->ZapperShare() : 0); })
-				.FillColorAndOpacity_Lambda([Weak]() -> FSlateColor { return Weak.IsValid() && Weak->ZapperShare() >= 1 ? FLinearColor(0.2f, 0.9f, 1.f) : FLinearColor(0.35f, 0.38f, 0.42f); })
+				SNew(SProgressBar).Visibility_Lambda([It] { return It() ? EVisibility::HitTestInvisible : EVisibility::Hidden; })
+				.Percent_Lambda([Weak, It] { const FCabGadget* One = It(); const double Works = One ? Weak->WorkingShare(*One) : 0; return TOptional<float>(!One ? 0 : Works > 0 ? Works : One->Share()); })
+				.FillColorAndOpacity_Lambda([Weak, It]() -> FSlateColor { const FCabGadget* One = It(); return One && Weak->WorkingShare(*One) > 0 ? Amber : One && Weak->CanUse(*One) ? FLinearColor(0.2f, 0.9f, 1.f) : FLinearColor(0.35f, 0.38f, 0.42f); })
 			]
 		];
+	}
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 430.f, 32.f)[Zapper]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 430.f, 32.f)[Gadgets]
 		+ SOverlay::Slot()[SNew(SCabBoxedRing, For)]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 244.f, 0.f, 0.f)[Text(26, State)]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(32.f)

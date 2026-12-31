@@ -397,11 +397,12 @@ Earlier docs described these only in words. All are first guesses.
 | Accessory | Value |
 |---|---|
 | **Grip fins** | Drift turns 1.8 times tighter instead of 1.6, and costs 5% speed instead of 10% |
-| **Police radio** | Drones notice you from 25% further away |
+| **Police radio** | Shows every unit within 1 km, seen or not. Drones notice you from 25% further away |
 | **Lift stabiliser** | Dead zones pull 80% less |
 | **Decoy sign** | Police chase the fake for 15 seconds |
 | **Grapple line** | Reaches 60 m, ready again after 8 seconds. A miss costs 20% of your speed |
 | **Pulse horn** | Reaches 40 m |
+| **Ejector cushion** | 16 m/s for 0.9 seconds, up or else down. Police within 12 m are thrown away from you as fast |
 | **Bug zapper** | Reaches 80 m, through walls too. Bought and fitted in the garage, like the others |
 | **Echo map** | Outlines openings within 80 m |
 

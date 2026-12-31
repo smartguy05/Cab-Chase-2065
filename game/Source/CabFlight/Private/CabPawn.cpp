@@ -443,6 +443,12 @@ void ACabPawn::ShowDamage(float DeltaSeconds)
 {
 	SinceHurtS += DeltaSeconds;
 	SinceKnockS += DeltaSeconds;
+	if (SmokeForS > 0 && !Hurt->IsWrecked())
+	{
+		SmokeForS -= DeltaSeconds;
+		const double Turn = FMath::DegreesToRadians(Model->State.Nose);
+		Fumes->Screen(Model->State.Place - FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0) * (Model->Numbers().SizeM.X / 2 + 1), Model->State.Velocity(), DeltaSeconds);
+	}
 	if (!Hurt->IsWrecked()) { Fumes->Hurting(Hurt->Health(), WorstPlace(), Model->State.Velocity(), DeltaSeconds); }
 	if (!bHasModel) { return; }
 	if (!DressedAs.Equals(CabNow)) {} // Another cab on show is whole

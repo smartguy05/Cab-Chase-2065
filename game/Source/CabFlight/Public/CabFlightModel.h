@@ -130,6 +130,7 @@ struct FCabFlightState
 	double DriftCapMs = -1; // Below 0 when not drifting
 	double DriftEntryMs = 0;
 	double StandstillS = 0; // Holding the brake at a standstill
+	double ThrownS = 0;     // Left of being thrown up or down, whatever the player asks for
 	double SteadyS = 0;     // Left of the steadying after a heavy hit
 	double CrushS = 0;      // Left of pressing into what it hit
 	FVector CrushOut = FVector::UpVector; // Out of that surface
@@ -169,6 +170,8 @@ public:
 	void AddBoost(double Seconds) { State.BoostLeftS = FMath::Min(Tuned.BoostSeconds, State.BoostLeftS + Seconds); }
 	// Settles the cab onto a ledge below it while it is dark. Distance is down to the ledge, in metres.
 	void LedgeBelow(double DistanceM);
+	// Throws it up, or down below 0, at this speed for so long.
+	void Throw(double UpMs, double ForS) { State.Rise = UpMs; State.ThrownS = ForS; }
 	// Rolls the cab onto its side while true, to fit a slot.
 	void WantTuck(bool bTuck);
 

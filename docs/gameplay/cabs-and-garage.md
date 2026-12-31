@@ -15,7 +15,7 @@ There are three separate layers of customisation:
 - **Your cab is on show** beside the page. The right stick turns it, or drag with the mouse. The shoulder buttons, or Q and E, change the page: cabs, upgrades, accessories, paint and repair.
 - **Before you buy,** the bars show what each choice would change: green for more, red for less, with both numbers. What you buy goes on at once if there is a slot for it.
 - **Paint** goes on while you choose it, and comes off again if you leave the page without paying. Another cab is put on show while its row is chosen.
-- **For sale so far:** all upgrades, the extra slot, and the seven accessories that already do something: Kickstart coil, Long-burn tank, Quick-charge cell, Grip fins, Shock cradle, Scanner lead and Bug zapper. The others are left out until they work.
+- **For sale so far:** all upgrades, the extra slot, and every accessory except four that do nothing yet: Lift stabiliser, Grapple line, Wall clamp and Echo map. Ghost lights and Second wind come with driver rank.
 - **Other cabs** are listed, with what they need. None can be bought until reputation, rank and the story count. Until then, only the debug menu can put you in one.
 
 ## Cabs
@@ -100,6 +100,16 @@ Rules:
 | **Pulse horn** | Stalls nearby vehicles for 2 seconds, two uses | Stalls civilians too, +15 Heat if witnessed | 2,800 |
 | **Bug zapper** | Switches off police drones nearby for 8 seconds, ready again after 25 | The flash gives you away for 3 seconds | 1,500 |
 | **Ejector cushion** | Bounces you free when boxed in, one use | Costs 15% of the cab's health | 3,000 |
+
+How they work:
+
+- Hold left or right on the D-pad, or press 1 or 2. The names of both are at the bottom right, with what is left of them. Grey means that it would do nothing here, so nothing is used up. Bright blue means that this is the moment.
+- What is used up is full again when a job starts and when you open the garage. After a crash or an arrest it is not.
+- **Smoke pot** hides the cab from everybody behind it, cameras too. Whoever is ahead still sees it.
+- **Decoy sign** needs a lane within 80 m, because the fake flies off along it. The police follow the fake, and you have those 15 seconds to get out of sight.
+- **Pulse horn** stops traffic and police alike. Whoever comes from outside its reach goes on.
+- **Ejector cushion** throws the cab about 15 m up, or down if there is a ceiling, and pushes the police away.
+- **Second wind** and **Ejector cushion** never take the last of the cab's health.
 
 ### Rank rewards
 

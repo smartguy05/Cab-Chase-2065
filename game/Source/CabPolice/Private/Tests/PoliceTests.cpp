@@ -432,9 +432,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceZapTest, "CabChase.CabPolice.Police.T
 bool FCabPoliceZapTest::RunTest(const FString&)
 {
 	FPoliceScene S(*this);
-	FCabZapperNumbers Zaps;
-	FString Why;
-	if (!S.bReady || !TestTrue("It has numbers", FCabZapperNumbers::Read(*FCabContent::Current(), Zaps, Why))) { return false; }
+	const TOptional<FCabGadget> Its = FCabGadget::Read(*FCabContent::Current(), TEXT("bug_zapper"));
+	if (!S.bReady || !TestTrue("It has numbers", Its.IsSet())) { return false; }
+	const struct { double ReachM, StunS; } Zaps = { Its->Get(TEXT("stun_drones_m")), Its->Get(TEXT("stun_drones_seconds")) };
 	TArray<FCabSuspect> Us = { S.Cab() };
 	Us[0].Place += FVector(0, 0, 200);
 	Us[0].Level = 3;
@@ -458,6 +458,75 @@ bool FCabPoliceZapTest::RunTest(const FString&)
 	FCabPoliceModel Cars(S.Numbers, S.Finder, 1);
 	Cars.Put(ECabUnit::Wrench, Us[0].Place - FVector(40, 0, 0), 0, ECabDuty::Chase, 1);
 	TestEqual("A police car does not mind", Cars.Stun(Us[0].Place, Zaps.ReachM, Zaps.StunS), 0);
+	return true;
+}
+
+// cabs-and-garage.md, Accessories: smoke hides from behind only, ghost lights fool drones only, and a pulse stops everybody.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceGadgetsTest, "CabChase.CabPolice.Police.AccessoriesWork", Flags)
+bool FCabPoliceGadgetsTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	if (!S.bReady) { return false; }
+	auto Sees = [&](ECabUnit Kind, double Behind, TFunctionRef<void(FCabSuspect&)> Change)
+	{
+		TArray<FCabSuspect> Us = { S.Cab() };
+		Us[0].Place += FVector(0, 0, 200);
+		Us[0].Hunt = ECabHunt::Pursuit;
+		Us[0].Ahead = FVector(1, 0, 0);
+		Change(Us[0]);
+		FCabPoliceModel Model(S.Numbers, S.Finder, 1);
+		Model.Put(Kind, Us[0].Place - FVector(Behind, 0, 0), Behind > 0 ? 0 : 180, ECabDuty::Chase, 1);
+		Model.Step(S.Network, S.World, Us, 0.03);
+		return Us[0].bSeen;
+	};
+	auto Nothing = [](FCabSuspect&) {};
+	auto Smoke = [](FCabSuspect& One) { One.bSmoke = true; };
+	auto Ghost = [](FCabSuspect& One) { One.bLikeOthers = true; };
+	TestTrue("A car behind sees the cab", Sees(ECabUnit::Wrench, 40, Nothing));
+	TestFalse("but not through smoke", Sees(ECabUnit::Wrench, 40, Smoke));
+	TestTrue("One in front does", Sees(ECabUnit::Wrench, -40, Smoke));
+	TestTrue("A drone sees it", Sees(ECabUnit::Drip, 40, Nothing));
+	TestFalse("but takes it for somebody else", Sees(ECabUnit::Drip, 40, Ghost));
+	TestTrue("and a car does not", Sees(ECabUnit::Wrench, 40, Ghost));
+	const double Far = S.Numbers.DroneM * S.Numbers.LowProfileTimes(S.Cab().LowProfile) * 1.1;
+	TestFalse("Too far for a drone", Sees(ECabUnit::Drip, Far, Nothing));
+	TestTrue("but not with a police radio", Sees(ECabUnit::Drip, Far, [](FCabSuspect& One) { One.DroneRangeTimes = 1.25; }));
+
+	FCabPoliceModel Cars(S.Numbers, S.Finder, 1);
+	const FVector Here = S.Cab().Place + FVector(0, 0, 200);
+	const int32 Car = Cars.Put(ECabUnit::Wrench, Here - FVector(8, 0, 0), 0, ECabDuty::Chase, 1);
+	TestEqual("A pulse stops cars too", Cars.Stun(Here, 40, 2, true), 1);
+	Cars.Scatter(Here, 12, 16);
+	TestTrue("They are thrown away from the cab", Cars.Find(Car)->Thrown.X < -10);
+
+	// Thrown out of a ring, a cab gets further away than they reach
+	FCabFlightNumbers Flies;
+	FString Why;
+	const TOptional<FCabGadget> Cushion = FCabGadget::Read(*FCabContent::Current(), TEXT("ejector_cushion"));
+	if (TestTrue("There is a cushion", Cushion.IsSet() && FCabFlightNumbers::Read(*FCabContent::Current(), TEXT("hackney"), Flies, Why)))
+	{
+		FCabFlightModel Flight(Flies);
+		Flight.Throw(Cushion->Get(TEXT("bounce_ms")), Cushion->Get(TEXT("bounce_seconds")));
+		Flight.Run({}, 2);
+		TestTrue(FString::Printf(TEXT("It gets %.0f m away"), Flight.State.Place.Z), Flight.State.Place.Z > S.Numbers.BoxedM * 2);
+	}
+
+	// Uses and waiting, by accessories.csv
+	FCabBuild Build = FCabBuild::Stock(TEXT("hackney"));
+	Build.Fitted = { TEXT("kickstart_coil"), TEXT("smoke_pot"), TEXT("bug_zapper") };
+	TArray<FCabGadget> Mine = FCabGadget::Of(*FCabContent::Current(), Build);
+	if (!TestEqual("Only those with a button", Mine.Num(), 2)) { return false; }
+	Mine[0].Use();
+	TestTrue("One pot is left", Mine[0].IsReady());
+	Mine[0].Use();
+	TestFalse("None is left", Mine[0].IsReady());
+	Mine[1].Use();
+	TestFalse("The zapper has to wait", Mine[1].IsReady());
+	Mine[1].WaitS = 0;
+	TestTrue("and works again", Mine[1].IsReady());
+	Build.Fitted = { TEXT("smoke_pot") };
+	Mine = FCabGadget::Of(*FCabContent::Current(), Build, Mine);
+	TestEqual("Fitting something else does not fill the pots", Mine[0].Used, 2);
 	return true;
 }
 

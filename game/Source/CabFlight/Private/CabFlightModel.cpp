@@ -349,6 +349,11 @@ void FCabFlightModel::Height(const FCabFlightInput& In, double Dt, double Lift)
 		CatchMs2 = R * R / (2 * Tuned.DropCatchM);
 	}
 
+	if (State.ThrownS > 0)
+	{
+		State.ThrownS -= Dt;
+		return;
+	}
 	double Target = 0;
 	if (In.bDark) { Target = -Tuned.DarkSinkMs; }
 	else if (In.Climb >= 0) { Target = In.Climb * (State.bBoosting ? Tuned.BoostClimbMs : Tuned.ClimbMs) * Lift; }
@@ -442,6 +447,7 @@ FCabFlightHit FCabFlightModel::Hit(const FVector& Normal, const FVector& Moving,
 void FCabFlightModel::Go(const FVector& V)
 {
 	State.Rise = V.Z;
+	State.ThrownS = 0;
 	const FVector Flat(V.X, V.Y, 0);
 	const double FlatSpeed = Flat.Size();
 	if (FlatSpeed < 0.01)

@@ -40,7 +40,14 @@ FString UCabJobs::PromptText(const FString& Id) const
 		const TSharedPtr<FJsonValue> Mouse = Content->Value(TEXT("prompts"), TEXT("with_mouse.") + Id);
 		if (Mouse) { Said = Mouse->AsString(); }
 	}
-	return Content->Fill(CabPrompt::Fill(Said, Host->Controls(), Host->Choices().Player(FMath::Max(0, Me->GetLocalPlayer()->GetIndexInGameInstance())), Me->Cab()->LastDevice()), {});
+	// Whichever accessory it is about, and its button
+	TMap<FString, FString> Names;
+	if (const UCabWanted* Police = Wanted(); Police && Police->Gadgets().IsValidIndex(TaughtGadget))
+	{
+		Names.Add(TEXT("name"), Police->Gadgets()[TaughtGadget].Name);
+		if (TaughtGadget == 1) { Said.ReplaceInline(TEXT("{accessory_1}"), TEXT("{accessory_2}")); }
+	}
+	return Content->Fill(CabPrompt::Fill(Said, Host->Controls(), Host->Choices().Player(FMath::Max(0, Me->GetLocalPlayer()->GetIndexInGameInstance())), Me->Cab()->LastDevice()), Names);
 }
 
 void UCabJobs::Teach(double Seconds)
@@ -100,7 +107,12 @@ void UCabJobs::Teach(double Seconds)
 	{
 		Lesson(TEXT("police_check"), bAsked, bWasAsked && !bAsked);
 		Lesson(TEXT("boxed_in"), bBoxed, bWasBoxed && !bBoxed && bHunted);
-		Lesson(TEXT("bug_zapper"), bHunted && Police->IsDroneNear() && Police->ZapperButton(), Police->HasZapped());
+		int32 Handy = INDEX_NONE;
+		for (int32 i = 0; i < Police->Gadgets().Num() && Handy == INDEX_NONE; ++i) { if (Police->IsHandy(Police->Gadgets()[i])) { Handy = i; } }
+		if (Handy != INDEX_NONE) { TaughtGadget = Handy; }
+		const bool bZapper = Handy != INDEX_NONE && Police->Gadgets()[Handy].Id == TEXT("bug_zapper");
+		Lesson(TEXT("bug_zapper"), bHunted && bZapper, Police->HasUsed(TEXT("bug_zapper")));
+		Lesson(TEXT("accessory"), Handy != INDEX_NONE && !bZapper, Police->HasUsedAny());
 		Lesson(TEXT("break_sight"), Heat->Hunt() == ECabHunt::Pursuit, T.bPursued && Heat->Hunt() == ECabHunt::Search);
 		Lesson(TEXT("hiding"), Heat->Hunt() == ECabHunt::Search, bHunted && Police->IsHidden());
 		Lesson(TEXT("look_behind"), bHunted, Hands->Get("look_behind").bActive);

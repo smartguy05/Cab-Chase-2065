@@ -336,6 +336,7 @@ bool UCabJobs::Start(const FCabJob& Job)
 	Now = MakeUnique<FCabRide>(Numbers, Mine, *FCabContent::Current());
 	CrashLost = 0;
 	NearMissesBefore = Cab()->NearMisses();
+	if (Wanted()) { Wanted()->Refill(); }
 	Deeds.Begin();
 	GoingTo.Reset();
 	UE_LOG(LogCabJobs, Log, TEXT("%s %s: from %s to %s by %d stops, %.1f km, %d marks, %.0f s, Heat %.0f"), *Mine.Id, *Mine.Title, *Mine.From.Id, *Mine.To.Id, Mine.Stops.Num(), Mine.Km, Mine.Pay, Mine.TargetS, Mine.Heat);

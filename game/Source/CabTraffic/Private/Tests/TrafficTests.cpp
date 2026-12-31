@@ -315,6 +315,29 @@ bool FCabTrafficKnockTest::RunTest(const FString&)
 	return true;
 }
 
+// cabs-and-garage.md, Pulse horn: engines nearby stop for a moment, and then go on.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficStallTest, "CabChase.CabTraffic.Traffic.StopsForAPulse", Flags)
+bool FCabTrafficStallTest::RunTest(const FString&)
+{
+	FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	Street.Numbers.Fill = 0;
+	const int32 Line = Street.Network.FindLine(TEXT("MID_NH_L005"));
+	FCabTrafficModel Model(Street.Numbers, 5);
+	const int32 Near = Model.Put(Street.Network, 0, Line, true, 150), Far = Model.Put(Street.Network, 0, Line, true, 260);
+	const double Before = Model.Find(Near)->SpeedMs, FarBefore = Model.Find(Far)->SpeedMs;
+	TestEqual("One is close enough", Model.Stall(Model.Find(Near)->Place, 40, 2), 1);
+	TArray<FCabTrafficEvent> Events;
+	FCabTrafficWatcher Me;
+	Me.Place = Model.Find(Near)->Place + FVector(0, 0, 60);
+	for (int32 i = 0; i < 90; ++i) { Model.Step(Street.Network, { Me }, 1.0 / 60, Events); }
+	TestTrue("It stands", Model.Find(Near)->SpeedMs < 0.1);
+	TestTrue("and the other flies on", Model.Find(Far) && Model.Find(Far)->SpeedMs > FarBefore * 0.5);
+	for (int32 i = 0; i < 240; ++i) { Model.Step(Street.Network, { Me }, 1.0 / 60, Events); }
+	TestTrue("Then it goes on", Model.Find(Near) && Model.Find(Near)->SpeedMs > Before * 0.5);
+	return true;
+}
+
 // The developer: honking at cars should have some effect.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficHonkTest, "CabChase.CabTraffic.Traffic.MakesRoomForTheHorn", Flags)
 bool FCabTrafficHonkTest::RunTest(const FString&)

@@ -125,6 +125,8 @@ public:
 	void NearMiss();
 	// What this player feels in their controller. Anybody may add to it.
 	FCabRumble& Rumble() { return Shakes; }
+	// Leaves a thick trail for so many seconds.
+	void Smoke(double ForS) { SmokeForS = ForS; }
 	int32 NearMisses() const { return NearMissCount; }
 	// Flying along a lane, as whoever knows the lanes says. The boost comes back faster there.
 	bool bInLane = false;
@@ -209,6 +211,7 @@ private:
 	double SumpTopM = 0;
 	double LampsM = 0, LampsSmogM = 0, LampsDipM = 0, LampsNow = 1;
 	bool bHonks = false;
+	double SmokeForS = 0;
 	FCabHeldHorn Horn;
 	FCabLoop Engine;
 	FCabEngineVoice EngineVoice;

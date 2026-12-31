@@ -362,9 +362,12 @@ bool UCabLaw::Open(FString& OutProblem)
 		const UCabWanted* Wanted = UCabWanted::Of(For);
 		if (!Weak.IsValid() || !Weak->Units || !Wanted || !Wanted->Cab() || !Wanted->Cab()->Flight()) { return; }
 		const FVector Me = Wanted->Cab()->Flight()->State.Place;
+		// A police radio knows of all of them, seen or not
+		const bool bRadio = Wanted->Cab()->Built().Changed(TEXT("show_police"), 0) > 0;
+		const double KnownM = bRadio ? FCabContent::Current()->Tuning(TEXT("police.radio_m")).Get(0) : 400;
 		for (const FCabPoliceUnit& One : Weak->Units->Units())
 		{
-			if (One.Duty == ECabDuty::Disabled || FVector::Dist(One.Place, Me) > 400 || (!One.bSees && !Weak->Clear(Me, One.Place))) { continue; }
+			if (One.Duty == ECabDuty::Disabled || FVector::Dist(One.Place, Me) > KnownM || (!bRadio && !One.bSees && !Weak->Clear(Me, One.Place))) { continue; }
 			FCabBlip Blip;
 			Blip.Place = One.Place;
 			const bool bAfter = One.Duty != ECabDuty::Patrol && One.Duty != ECabDuty::Leave;
@@ -427,6 +430,15 @@ int32 UCabLaw::Zap(const FVector& Place, double ReachM, double Seconds)
 {
 	if (Shown) { Shown->Flash(Place, ReachM, ClockS); }
 	return Units ? Units->Stun(Place, ReachM, Seconds) : 0;
+}
+
+int32 UCabLaw::Stall(const FVector& Place, double ReachM, double Seconds)
+{
+	if (Shown) { Shown->Flash(Place, ReachM, ClockS); }
+	CabVoices::Thump(this, CabUnits::ToUnreal(Place));
+	const UCabCity* City = UCabCity::Of(this);
+	FCabTrafficModel* Traffic = City && City->Traffic() ? City->Traffic()->Model() : nullptr;
+	return (Units ? Units->Stun(Place, ReachM, Seconds, true) : 0) + (Traffic ? Traffic->Stall(Place, ReachM, Seconds) : 0);
 }
 
 void UCabLaw::Tick(float DeltaSeconds)

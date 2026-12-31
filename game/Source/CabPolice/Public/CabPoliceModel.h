@@ -69,6 +69,10 @@ struct FCabSuspect
 	FVector SizeM = FVector(5, 2, 2);
 	int32 LowProfile = 5;
 	double DroneIdTimes = 1; // As with a scanner lead
+	double DroneRangeTimes = 1; // As with a police radio
+	bool bSmoke = false;     // Nobody behind it sees through that
+	bool bLikeOthers = false; // Drones take it for an ordinary vehicle
+	FVector Ahead = FVector::ForwardVector;
 	bool bDark = false;
 	double DarkS = 0;        // How long already
 	bool bHidden = false;
@@ -144,7 +148,9 @@ public:
 	void Knock(int32 Id, const FVector& Push, double Share);
 	double WeightOf(const FCabPoliceUnit& Unit) const { const FVector& S = Numbers.Kinds[(int32)Unit.Kind].SizeM; return S.X * S.Y * S.Z; }
 	// Switches off the drones around a place for a while. How many there were.
-	int32 Stun(const FVector& Place, double ReachM, double Seconds);
+	int32 Stun(const FVector& Place, double ReachM, double Seconds, bool bAll = false); // All, or drones only
+	// Pushes them away from a place, at this speed.
+	void Scatter(const FVector& Place, double ReachM, double Ms);
 	// Where the police think this cab is. Nothing if they never saw it.
 	TOptional<FVector> LastSeen(int32 Suspect) const;
 	int32 Put(ECabUnit Kind, const FVector& Place, double Heading, ECabDuty Duty = ECabDuty::Patrol, int32 Suspect = 0);

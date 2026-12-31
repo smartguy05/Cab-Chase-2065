@@ -12,7 +12,7 @@ smoke_pot,Smoke pot,active,block_sight_seconds:4; heat_if_witnessed:+10,2,0,1200
 decoy_sign,Decoy sign,active,decoy_seconds:15; cab_rank_hiding:0,1,0,2200,shop
 grapple_line,Grapple line,active,grapple_range_m:60; miss_speed:-20%,,8,2500,shop
 pulse_horn,Pulse horn,active,stall_radius_m:40; stall_seconds:2; heat_if_witnessed:+15,2,0,2800,shop
-ejector_cushion,Ejector cushion,active,break_box:1; health:-15,1,0,3000,shop
+ejector_cushion,Ejector cushion,active,break_box:1; bounce_ms:16; bounce_seconds:0.9; health:-15,1,0,3000,shop
 bug_zapper,Bug zapper,active,stun_drones_m:80; stun_drones_seconds:8; lit_seconds:3,,25,1500,shop
 ghost_lights,Ghost lights,active,fool_drones_seconds:6; ends_on_boost:1,2,0,0,rank:4
 wall_clamp,Wall clamp,active,clamp:1; release_seconds:2,,0,0,rank:9

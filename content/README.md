@@ -63,6 +63,8 @@ python3 content/map/check_map.py
 | `stall_radius_m` | Vehicles this close stop |
 | `stall_seconds` | For this long |
 | `break_box` | Throws you clear when boxed in |
+| `bounce_ms` | How fast it throws you out, and whoever is around you away |
+| `bounce_seconds` | For how long |
 | `health` | Added to health. Never takes the cab below 1% |
 | `stun_drones_m` | Police drones this close switch off |
 | `stun_drones_seconds` | for this long |

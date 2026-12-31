@@ -91,6 +91,14 @@ void UCabFumes::Hurting(double Health, const FVector& PlaceM, const FVector& Vel
 	for (; FlameOwed >= 1; --FlameOwed) { Puff(Near(0.45), VelocityMs * 0.93 + FMath::VRand() * 0.8 + FVector(0, 0, 2), Between(0.5, 0.9), Between(0.6, 1.2), Between(0.2, 0.45), 1, 0.8); }
 }
 
+void UCabFumes::Screen(const FVector& PlaceM, const FVector& VelocityMs, double Seconds)
+{
+	for (ScreenOwed += Seconds * Of(TEXT("screen_per_s")); ScreenOwed >= 1; --ScreenOwed)
+	{
+		Puff(PlaceM + FMath::VRand() * 0.8, VelocityMs * 0.15 + FMath::VRand() * 2, Between(1, 1.6), Between(6, 9), Between(2, 3), 0, 0.85);
+	}
+}
+
 void UCabFumes::Knock(const FVector& PlaceM, const FVector& AwayM, const FVector& VelocityMs, double Hard)
 {
 	for (int32 i = FMath::RoundToInt32(6 + 60 * Hard); i > 0; --i) { Spark(PlaceM, VelocityMs * 0.5 + (AwayM * 0.7 + FMath::VRand()) * Between(3, 8 + 14 * Hard)); }

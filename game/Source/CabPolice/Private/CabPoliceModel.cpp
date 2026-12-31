@@ -180,13 +180,18 @@ void FCabPoliceModel::Knock(int32 Id, const FVector& Push, double Share)
 	Hit(Id, Push);
 }
 
-int32 FCabPoliceModel::Stun(const FVector& Place, double ReachM, double Seconds)
+void FCabPoliceModel::Scatter(const FVector& Place, double ReachM, double Ms)
+{
+	for (FCabPoliceUnit& One : All) { if (One.Duty != ECabDuty::Disabled && FVector::Dist(One.Place, Place) < ReachM) { One.Thrown += (One.Place - Place).GetSafeNormal() * Ms; } }
+}
+
+int32 FCabPoliceModel::Stun(const FVector& Place, double ReachM, double Seconds, bool bAll)
 {
 	int32 Count = 0;
 	for (FCabPoliceUnit& One : All)
 	{
-		if (One.Kind != ECabUnit::Drip || One.Duty == ECabDuty::Disabled || FVector::Dist(One.Place, Place) > ReachM) { continue; }
-		One.StunS = Seconds;
+		if ((One.Kind != ECabUnit::Drip && !bAll) || One.Duty == ECabDuty::Disabled || FVector::Dist(One.Place, Place) > ReachM) { continue; }
+		One.StunS = FMath::Max(One.StunS, Seconds);
 		One.bSees = false;
 		One.Path = FCabPath();
 		++Count;
@@ -206,12 +211,12 @@ bool FCabPoliceModel::Sees(const FCabPoliceUnit& Unit, const FCabSuspect& Suspec
 	const bool bDrone = Unit.Kind == ECabUnit::Drip;
 	const FVector To = Suspect.Place - Unit.Place;
 	const double Away = To.Size();
-	double Range = (bDrone ? Numbers.DroneM : Numbers.EyesM) * (Numbers.LowProfileTimes(Suspect.LowProfile) + Suspect.RangeTimes - 1 + (bDrone ? 0 : Suspect.EyesLess));
+	double Range = (bDrone ? Numbers.DroneM : Numbers.EyesM) * (Numbers.LowProfileTimes(Suspect.LowProfile) + Suspect.RangeTimes - 1 + (bDrone ? Suspect.DroneRangeTimes - 1 : Suspect.EyesLess));
 	Range = FMath::Min(Range, Suspect.LimitM);
 	// A drone feels the warm engine for a few seconds
 	if (Suspect.bDark && !(bDrone && Suspect.DarkS < Numbers.WarmAfterDarkS)) { Range = FMath::Min(Range, Numbers.DarkM); }
 	if (Suspect.bHidden) { Range = FMath::Min(Range, Numbers.HiddenM); }
-	if (Away > Range) { return false; }
+	if (Away > Range || (bDrone && Suspect.bLikeOthers) || (Suspect.bSmoke && FVector::DotProduct(To, Suspect.Ahead) > 0)) { return false; }
 	const double Deg = bDrone ? Numbers.DroneDeg : Numbers.EyesDeg;
 	// Right beside it, it notices anybody
 	if (Away > Numbers.ScanM && FVector::DotProduct(To / Away, Unit.Way) < FMath::Cos(FMath::DegreesToRadians(Deg / 2))) { return false; }

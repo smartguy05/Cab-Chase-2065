@@ -659,7 +659,8 @@
    "wrench": 1.1,
    "snake": 0.6,
    "drip": 1
-  }
+  },
+  "radio_m": 1000
  },
  "giants": {
   "speed_kmh": 40,
@@ -2040,7 +2041,8 @@
   "smoke_per_s": 22,
   "smoke_thick": 0.8,
   "flames_below": 10,
-  "flames_per_s": 40
+  "flames_per_s": 40,
+  "screen_per_s": 26
  },
  "sounds": {
   "loud": {
@@ -2051,7 +2053,8 @@
    "siren": 0.4,
    "air": 0.5,
    "passing": 0.2,
-   "trains": 0.4
+   "trains": 0.4,
+   "thump": 1.0
   },
   "engines": {
    "hackney": {

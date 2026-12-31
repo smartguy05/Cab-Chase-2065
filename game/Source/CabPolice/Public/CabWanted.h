@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabGadgets.h"
 #include "CabHeat.h"
 #include "CabPawn.h"
 #include "CabPoliceModel.h"
@@ -62,24 +63,6 @@ struct CABPOLICE_API FCabBlend
 	bool Works(const FCabWantedNumbers& Numbers) const;
 };
 
-// The bug zapper, from accessories.csv.
-struct CABPOLICE_API FCabZapperNumbers
-{
-	double ReachM = 0;
-	double StunS = 0;
-	double LitS = 0;      // The flash gives the cab away for this long, even with its engine off
-	double RechargeS = 0;
-	double Other = 0;     // Whatever else the file says
-	bool IsSet() const { return RechargeS > 0; }
-	static bool Read(const FCabContent& Content, FCabZapperNumbers& Out, FString& OutProblem);
-};
-
-struct FCabZapper
-{
-	double WaitS = 0; // Until it is ready again
-	double LitS = 0;
-};
-
 // One player's trouble with the police: Heat, ID, hiding and being caught. The game mode puts it on each cab.
 UCLASS()
 class CABPOLICE_API UCabWanted : public UActorComponent
@@ -126,12 +109,18 @@ public:
 	bool IsHidden() const { return bHidden; }
 	bool HasFound(const FString& HideId) const { return Found.Contains(HideId); }
 
-	// From 0 to 1, when it can be used again. Below 0 without one.
-	int32 ZapperButton() const;
-	double ZapperShare() const { return Zaps.IsSet() && ZapperButton() ? 1 - Zapper.WaitS / Zaps.RechargeS : -1; }
-	bool HasZapped() const { return bEverZapped; }
-	// Close enough to zap.
-	bool IsDroneNear() const;
+	// What the two accessory buttons set off, in their order. Empty without any.
+	const TArray<FCabGadget>& Gadgets() const { return Fitted; }
+	// Ready, and it would do something here and now.
+	bool CanUse(const FCabGadget& One) const;
+	// The very moment for it.
+	bool IsHandy(const FCabGadget& One) const;
+	// How much of its time is left while it works, from 0 to 1.
+	double WorkingShare(const FCabGadget& One) const;
+	bool HasUsed(const FString& Id) const { return EverUsed.Contains(Id); }
+	bool HasUsedAny() const { return EverUsed.Num() > 0; }
+	// Everything as new, at the start of a job and in the garage.
+	void Refill();
 
 	// For UCabLaw, before and after the police move.
 	FCabSuspect Suspect() const;
@@ -148,9 +137,15 @@ private:
 	FCabPoliceNumbers Senses;
 	FCabLaneManners Manners;
 	FCabBlend Blend;
-	FCabZapperNumbers Zaps;
-	FCabZapper Zapper;
-	bool bEverZapped = false;
+	TArray<FCabGadget> Fitted;
+	TArray<FString> FittedAs; // The build that they were read from
+	TSet<FString> EverUsed;
+	double LitS = 0;          // A flash gives the cab away for this long, even with its engine off
+	double SmokeS = 0, GhostS = 0, DecoyS = 0;
+	int32 Decoy = 0;          // The vehicle that the police take for this cab
+	const struct FCabTrafficVehicle* Fake() const;
+	bool SendDecoy();
+	bool BreakOut(double Ms, double ForS);
 	bool bSeen = false;
 	bool bHidden = false;
 	bool bCaught = false;
@@ -170,7 +165,9 @@ private:
 	UCabLaw* Law() const;
 	void LookForHides(double Seconds);
 	bool Watch(double Seconds);
-	void UseZapper(double Seconds);
+	void UseGadgets(double Seconds);
+	bool SetOff(const FCabGadget& One);
+	bool IsUnitNear(double WithinM, bool bDronesOnly) const;
 	void Crashed(ACabPawn* Pawn, const FCabPawnHit& Hit);
 	void ShowScreen();
 	void HideScreen();

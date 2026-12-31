@@ -64,6 +64,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** the five spiral ramp models in `tools/middles/routes/` no longer fit the map. Make a frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers) instead: one piece to stack, a foot and a top, violet for up and red for down.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
+- [x] Eight more [accessories](../gameplay/cabs-and-garage.md#accessories) work: Plate flipper, Smoke pot, Decoy sign, Pulse horn, Ejector cushion, Police radio, Ghost lights and Second wind. Done on 30 December 2026.
+- [ ] **You:** try them in a chase. Is one of them so good that nobody would fly without it?
+- [ ] **Codex:** Grapple line, Wall clamp and Echo map, and dead zones with the Lift stabiliser.
 - [x] A job offer that comes in at the garage says to leave the garage first, because both use the same button. Done on 30 December 2026.
 - [x] Most buildings along a road have [parking garages](../gameplay/traffic-police-and-gps.md#parking-garages) that traffic comes out of and goes into, and there are [more levels of road](../world/city-map.md#more-levels-of-road). Done on 30 December 2026.
 - [ ] **You:** agree the names Upper Middles, Lower Middles and the Underroad.

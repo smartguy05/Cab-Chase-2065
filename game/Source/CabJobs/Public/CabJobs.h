@@ -171,6 +171,7 @@ private:
 		FVector Place = FVector::ZeroVector;
 		double Nose = 0, TurnedDeg = 0, ClimbedM = 0, FollowedM = 0, LaneS = 0, IdleS = 0, HotMost = 0, Health = 100;
 	} Taught;
+	int32 TaughtGadget = 0; // Which accessory a prompt is about
 	bool bMapOpened = false;
 	void Teach(double Seconds);
 	FString Label() const; // What a button does here, such as opening the garage. Always shown there

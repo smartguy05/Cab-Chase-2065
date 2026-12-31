@@ -188,6 +188,27 @@ void CabVoices::Whoosh(UObject* World, const FVector& Where)
 	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
 }
 
+void CabVoices::Thump(UObject* World, const FVector& Where)
+{
+	if (!World || !World->GetWorld()) { return; }
+	constexpr double LastS = 0.7;
+	const double Loud = FCabContent::Current()->Tuning(TEXT("sounds.loud.thump")).Get(0);
+	TArray<int16> Samples;
+	Samples.SetNumUninitialized(FMath::RoundToInt(LastS * Rate));
+	double Phase = 0, Low = 0;
+	for (int32 i = 0; i < Samples.Num(); ++i)
+	{
+		const double U = double(i) / Samples.Num();
+		// Low and sinking, with a hiss on top at first
+		Phase += UE_DOUBLE_TWO_PI * FMath::Lerp(150.0, 38.0, FMath::Sqrt(U)) / Rate;
+		Low += (FMath::FRandRange(-1.0, 1.0) - Low) * Keep(900);
+		Samples[i] = Out16((FMath::Sin(Phase) * FMath::Exp(-U * 4) + Low * 0.5 * FMath::Exp(-U * 12)) * FMath::Min(1.0, U * 60) * Loud);
+	}
+	USoundWaveProcedural* Sound = NewWave(World);
+	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
+}
+
 void FCabLoop::Fit(USceneComponent* On, FName Name, double NearM, double FadeM, bool bAllRound)
 {
 	if (Part.IsValid()) { return; }

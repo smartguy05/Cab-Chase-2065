@@ -55,6 +55,7 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	double CrushDeep = 0;
 	double CrushFullMs = 0;
 	double SpringBackS = 0;
+	int32 CabKind = 0;       // The first of traffic.cabs
 	double HonkReachM = 0;   // How far ahead the player's horn is minded
 	double HonkBesideM = 0;
 	double HonkForS = 0;
@@ -117,6 +118,7 @@ struct FCabTrafficVehicle
 	double StateS = 0;
 	double HornS = 0;
 	double NearMissS = 0;
+	double StalledS = 0;  // Its engine is out for this long
 	double HonkedS = 0;   // Still minding somebody's horn for this long
 	double HonkSide = 0;  // Where it makes room, right above 0
 	double HonkPace = 1;
@@ -168,6 +170,8 @@ public:
 	double CrumpledNow(const FCabTrafficVehicle& V) const;
 	// Share is how much of that speed the two go on with together.
 	void Hit(int32 Id, const FVector& Push, double Share = 0.5);
+	// Stops every engine around a place. How many.
+	int32 Stall(const FVector& Place, double ReachM, double Seconds);
 	// Pushed along by something that keeps touching it.
 	void Shove(int32 Id, const FVector& Push, double Share);
 	double WeightOf(const FCabTrafficVehicle& V) const { const FVector& S = Numbers.Kinds[V.Kind].SizeM; return S.X * S.Y * S.Z; }

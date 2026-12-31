@@ -12,6 +12,8 @@ namespace CabVoices
 	constexpr int32 Rate = 24000;
 	// A vehicle that only just misses
 	CABFLIGHT_API void Whoosh(UObject* World, const FVector& Where);
+	// A blow of air that stops engines
+	CABFLIGHT_API void Thump(UObject* World, const FVector& Where);
 }
 
 // What an engine is asked for now.
