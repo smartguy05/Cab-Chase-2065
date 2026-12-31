@@ -1,11 +1,14 @@
 #pragma once
 
+#include "CabPress.h"
 #include "CabVoices.h"
 #include "GameFramework/Actor.h"
 #include "CabLandmarks.generated.h"
 
 // The landmarks that have a real model, on their decks and ropes, with the people who look at them.
 // tools/grey_district/landmarks.py finds their places and writes Grey/landmarks.json. Those of Noodle Heights are in ACabGreyDistrict.
+class UBoxComponent;
+class UMaterialInstanceDynamic;
 class UStaticMeshComponent;
 
 UCLASS()
@@ -34,4 +37,18 @@ private:
 	TArray<FHeard> Sounds;
 	double NearM = 0, FarM = 0;
 	TMap<FString, FTransform> Stands;
+	// The compactor in Chute 7: two jaws, what they are for whoever hits them, and lamps
+	void BuildPress(const FTransform& Where);
+	void MovePress();
+	UPROPERTY()
+	TObjectPtr<USceneComponent> PressAt;
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Jaws;
+	UPROPERTY()
+	TObjectPtr<UBoxComponent> Plate;
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> PressLamps;
+	FCabPress Press;
+	double PressS = 0, JawM = 0, LampPower = 0, PressHeardM = 0;
+	bool bPressWas = false;
 };

@@ -438,7 +438,7 @@ Accessories that cost health never take the cab below 1%.
 | **Pell** | Double ID in the Halo and Glassline | Lifts one roadblock |
 | **Hask** | Heat never below 40 above the Shade | Shows dead zones within 300 m for 15 seconds |
 
-**Compactors** in every rubbish chute open for 5 seconds and shut for 3. Hitting a shut one is an ordinary crash.
+**Compactors** in every rubbish chute open for 5 seconds and shut for 3. Hitting a shut one is an ordinary crash. In the game since 31 December 2026 in Chute 7, 40 m below its mouth: a frame of lamps is green while it is open, and red from a second before it shuts. The jaws never close on a cab that is already between them. The numbers are `compactor` in `content/tuning.json`.
 
 **Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.
 

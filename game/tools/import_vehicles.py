@@ -262,7 +262,7 @@ def paintable(glb, name, instance):
 
 
 # How much of their own light these places give. The camera opens up in the dark of the Shade, where full light turns white
-DIMMED = {'tiger': 0.55, 'bins': 0.5, 'mile': 0.5, 'organ': 0.6, 'seven': 0.6, 'junction': 0.6, 'duct': 0.6, 'rim': 0.6, 'heart': 0.4, 'heart_wheel': 0.3, 'heart_crosshead': 0.4}
+DIMMED = {'tiger': 0.55, 'bins': 0.5, 'mile': 0.5, 'organ': 0.6, 'seven': 0.6, 'junction': 0.6, 'duct': 0.6, 'rim': 0.6, 'press': 0.6, 'press_left': 0.6, 'press_right': 0.6, 'heart': 0.4, 'heart_wheel': 0.3, 'heart_crosshead': 0.4}
 
 
 def parent(name='M_Vehicle', bumps=None, wear=None, paint=False, age=None, shines=None):
@@ -512,6 +512,11 @@ def main():
         if wanted(name):
             part = only(os.path.join(REPO, 'tools', 'pipeworks', 'heart.glb'), nodes, name)
             bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base, name == 'heart')
+            os.remove(part)
+    for name, nodes in (('press', ['Ram guides']), ('press_left', ['Jaw L']), ('press_right', ['Jaw R'])):
+        if wanted(name):
+            part = only(os.path.join(REPO, 'tools', 'middles', 'alleys', 'press.glb'), nodes, name)
+            bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base)
             os.remove(part)
     # The garage: its walls are plain boxes from solids.json, so the model itself is only to look at
     for name in ('garage', 'office'):

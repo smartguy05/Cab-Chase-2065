@@ -120,7 +120,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Five landmarks of the [Shade](../world/districts/shade.md): the Heart, which beats, the Organ, the Paper Tiger, the Red Mile and the Bass Bins. 31 December 2026.
 - [x] Stand-in sounds for three of them: the beat of the Heart, the whistling Organ and the Bass Bins. The beat is felt in the controller too.
 - [x] Chute 7 with its mouth and the whole Big Pipe under it, solid and flown inside. The cab goes in nose first.
-- [ ] The compactor in Chute 7, open for 5 seconds and shut for 3. Its model exists (`press`). Also the rubbish that falls every minute, and the other seven chutes.
+- [x] The compactor in Chute 7, open for 5 seconds and shut for 3.
+- [ ] The rubbish that falls down Chute 7 every minute, and the other seven chutes.
 - [ ] A drainpipe of a tower next to the Big Pipe reaches into it.
 - [ ] The records and the other 10 gaps, each when its building stands, and what each whole set of hidden things earns.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.

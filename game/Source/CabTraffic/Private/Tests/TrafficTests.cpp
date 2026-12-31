@@ -10,6 +10,7 @@
 #include "CabTrafficActors.h"
 #include "CabTrams.h"
 #include "CabGaps.h"
+#include "CabPress.h"
 #include "CabUnits.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -759,6 +760,9 @@ bool FCabGapsTest::RunTest(const FString&)
 	TestFalse("Over it", CabGaps::ThroughSlot(FVector(-1, 0, 4), FVector(1, 0, 4), 8, 7));
 	TestFalse("Up to it only", CabGaps::ThroughSlot(FVector(-3, 0, 0), FVector(-1, 0, 0), 8, 7));
 	auto Wheel = [](double Deg, double Far) { const double A = FMath::DegreesToRadians(Deg); const FVector At(0, Far * FMath::Cos(A), Far * FMath::Sin(A)); return CabGaps::BetweenSpokes(At - FVector(1, 0, 0), At + FVector(1, 0, 0), 10, 1, 22, 1.1); };
+	const FCabPress Press;
+	TestTrue("A compactor is open, shuts and opens again", Press.Shut(3) == 0 && Press.Shut(6) == 1 && Press.Shut(11) == 0);
+	TestTrue("It warns before it shuts", !Press.Warns(3.9) && Press.Warns(4.1) && Press.Shut(4.9) == 0 && Press.Warns(7.9) && !Press.Warns(8.1));
 	TestTrue("Between two spokes", Wheel(18, 14) && Wheel(-162, 14));
 	TestFalse("Into a spoke", Wheel(36, 14) || Wheel(38, 14));
 	TestFalse("Round the wheel", Wheel(18, 24));

@@ -1,10 +1,12 @@
 #include "CabLandmarks.h"
 
+#include "CabHorn.h"
 #include "CabMoving.h"
 #include "CabPawn.h"
 
 #include "CabContent.h"
 #include "CabGaps.h"
+#include "CabSignals.h"
 #include "CabUnits.h"
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -27,9 +29,89 @@ ACabLandmarks::ACabLandmarks()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
+void ACabLandmarks::BuildPress(const FTransform& Where)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	auto P = [&](const TCHAR* Name) { return Content->Tuning(FString(TEXT("compactor.")) + Name).Get(0); };
+	Press = { P(TEXT("open_s")), P(TEXT("shut_s")), FMath::Max(0.01, P(TEXT("slides_s"))), P(TEXT("warns_s")) };
+	JawM = P(TEXT("jaw_m")), LampPower = P(TEXT("lamp_power")), PressHeardM = P(TEXT("heard_m"));
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
+	if (Press.OpenS + Press.ShutS <= 0 || !Cube || !Paint) { return; }
+	PressAt = NewObject<USceneComponent>(this, TEXT("Press"));
+	PressAt->SetupAttachment(RootComponent);
+	PressAt->SetWorldTransform(Where);
+	PressAt->RegisterComponent();
+	for (const TCHAR* Name : { TEXT("press_left"), TEXT("press_right") })
+	{
+		UStaticMeshComponent* Jaw = NewObject<UStaticMeshComponent>(this, Name);
+		Jaw->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), Name, Name, Name)));
+		Jaw->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		CabMoves(*Jaw);
+		Jaw->SetupAttachment(PressAt);
+		Jaw->RegisterComponent();
+		Jaws.Add(Jaw);
+	}
+	Plate = NewObject<UBoxComponent>(this, TEXT("Plate"));
+	Plate->SetBoxExtent(FVector(260, 50, 260));
+	Plate->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+	Plate->SetCollisionObjectType(ECC_WorldDynamic);
+	Plate->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Plate->SetupAttachment(PressAt);
+	Plate->RegisterComponent();
+	PressLamps = UMaterialInstanceDynamic::Create(Paint, this);
+	PressLamps->SetVectorParameterValue(TEXT("Colour"), FLinearColor::Black);
+	// A frame of light on the walls, above the jaws. Its own Y goes up the chute, as the model looks down it
+	for (int32 i = 0; i < 4; ++i)
+	{
+		UStaticMeshComponent* Bar = NewObject<UStaticMeshComponent>(this);
+		Bar->SetStaticMesh(Cube);
+		Bar->SetMaterial(0, PressLamps);
+		Bar->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Bar->SetCastShadow(false);
+		Bar->SetupAttachment(PressAt);
+		const double Side = i % 2 ? 244 : -244;
+		Bar->SetRelativeTransform(FTransform(FQuat::Identity, i < 2 ? FVector(Side, 160, 0) : FVector(0, 160, Side), i < 2 ? FVector(0.1, 0.5, 4.6) : FVector(4.6, 0.5, 0.1)));
+		Bar->RegisterComponent();
+	}
+	SetActorTickEnabled(true);
+	MovePress();
+}
+
+void ACabLandmarks::MovePress()
+{
+	const double Shut = Press.Shut(PressS);
+	for (int32 i = 0; i < Jaws.Num(); ++i) { Jaws[i]->SetRelativeLocation(FVector((i ? -1 : 1) * JawM * Shut * CabUnits::CmPerM, 0, 0)); }
+	PressLamps->SetVectorParameterValue(TEXT("Glow"), Press.Warns(PressS) ? CabSignals::Bad() : CabSignals::Good());
+	PressLamps->SetScalarParameterValue(TEXT("GlowPower"), LampPower);
+	const bool bShut = Shut > 0.5;
+	if (bShut == bPressWas) { return; }
+	if (bShut)
+	{
+		// Never on a cab that is already between them. It lets that one through
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		{
+			const APawn* Who = It->IsValid() ? (*It)->GetPawn() : nullptr;
+			if (Who && FVector::Dist(Who->GetActorLocation(), PressAt->GetComponentLocation()) < 400) { return; }
+		}
+	}
+	bPressWas = bShut;
+	Plate->SetCollisionEnabled(bShut ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); bShut && It; ++It)
+	{
+		const APawn* Who = It->IsValid() ? (*It)->GetPawn() : nullptr;
+		if (Who && FVector::Dist(Who->GetActorLocation(), PressAt->GetComponentLocation()) < PressHeardM * CabUnits::CmPerM) { CabHorn::Thud(this, PressAt->GetComponentLocation(), 1); break; }
+	}
+}
+
 void ACabLandmarks::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (PressAt)
+	{
+		PressS += DeltaSeconds;
+		MovePress();
+	}
 	const double Was = HeartS;
 	if (BeatS > 0) { HeartS = FMath::Fmod(HeartS + DeltaSeconds, BeatS); }
 	for (FHeard& One : Sounds)
@@ -162,8 +244,9 @@ void ACabLandmarks::Build()
 	{
 		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *One.Key, *One.Key, *One.Key));
 		if (!Mesh) { UE_LOG(LogCabLandmarks, Error, TEXT("The model of %s was not found"), *One.Key); continue; }
+		if (One.Key == TEXT("press")) { BuildPress(One.Value[0]); }
 		UInstancedStaticMeshComponent* All = Many(TEXT("Pipe_") + One.Key, Mesh, One.Value, 0);
-		if (One.Key == TEXT("duct") || One.Key == TEXT("rim")) { continue; } // The walls stand for them
+		if (One.Key == TEXT("duct") || One.Key == TEXT("rim") || One.Key == TEXT("press")) { continue; } // The walls stand for them
 		All->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 		All->SetCollisionObjectType(ECC_WorldDynamic);
 	}

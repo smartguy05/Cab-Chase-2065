@@ -169,6 +169,8 @@ def chute_7():
     at = lambda m: (bx+up[0]*m,by+up[1]*m,bz+up[2]*m)
     out += [['duct',*at(low+10*i),*side,0,-1,0] for i in range(many)]
     out.append(['rim',*at(long),*side,0,1,0])
+    # A compactor, between two pieces, where whoever hovers over the mouth can watch it
+    out.append(['press',*at(low+10*(many-4)),*side,0,1,0])
     # From the lip of the mouth to the top of the rim
     a,b,inner,thick = 7/up[2]+5.3,long+.85,2.45,.3
     walls = []
