@@ -15,8 +15,17 @@ struct FCabLedge
 	FVector At(double Left, double Back, double Up) const { return Place - Out * Back + FVector(-Out.Y, Out.X, 0) * Left + FVector(0, 0, Up); }
 };
 
+// One side of a station of a metro line. Trains stop behind it, and cabs hover before it. Made by tools/grey_district/stations.py.
+struct FCabPlatform
+{
+	FCabLedge Edge;    // The middle of the outer edge. WalkM is from there to the building, or 0
+	double WalkLeft = 0; // How far to the left of the middle that way is
+	FString Station, Name, Line;
+};
+
 namespace CabLedges
 {
+	CABCONTENT_API const TArray<FCabPlatform>& Platforms();
 	// All of the city's, read once. Empty if the file is missing, and then there is a line in the log.
 	CABCONTENT_API const TArray<FCabLedge>& All();
 	// The pier of a stop, or null

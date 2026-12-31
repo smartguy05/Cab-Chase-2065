@@ -159,11 +159,22 @@ First draft. The developer asked for them on 30 December 2026: long trains like 
 - **Two kinds.** *Metro* trains carry people: eight cars, 180 m long, lit windows full of commuters. *Goods* trains have an engine and thirteen container cars, 316 m long.
 - **Four [lines](../world/city-map.md#train-lines),** closed loops with two tracks each. Trains keep right, so two of them pass each other with 5 m of air between.
 - **Blue lights** run under each track. Nothing else uses the lines, and they cross no lane, lift or freight way at the same height.
-- **They never swerve or stop.** A train sounds its horn 4 seconds before it would hit you. Hitting one is like hitting a building that moves.
+- **Metro trains stop** at every [station](#stations) of their line, for 10 seconds. Goods trains never do.
+- **They never swerve.** A train sounds its horn 4 seconds before it would hit you. Hitting one is like hitting a building that moves.
 - **They fly by the clock,** as giants do, so in split screen both players see the same ones.
-- **Not yet:** stations, passengers to pick up there, their own sound, and the old [trams](../world/city-map.md) that meet at the Star.
+- **Not yet:** their own sound, and the old [trams](../world/city-map.md) that meet at the Star.
 
 The numbers are `trains` in `content/tuning.json`.
+
+### Stations
+
+First draft, from the developer's design note that buildings should have public transit. The names are suggestions.
+
+- **Nine stations:** Cross East, Northwall, Uphill West, Broom Street and Market South on the Kettle Line, and Ledger Row, Blank Wall, Aviary Gate and Ascendant South on the Garland Line.
+- **A platform on each side of the tracks,** 120 m long, with roofs, the name in big letters, about 14 people, a bridge over the trains, and a walkway to the nearest building on at least one side.
+- **Cabs stop on the outside,** trains on the inside. A fare can wait at each of the nine (`at_station` in `places.json`), and the GPS finds all of them.
+- **Lifts to the trains:** about 370 [drop-off places](#drop-off-places) within 1 km of a station have a sign above the door that says which station it is and how far. They are only for show.
+- **They are placed by `tools/grey_district/stations.py`,** from `stations` in `content/map/train_ways.json`. A station needs a straight piece of line. The numbers are `trains.stations` and `dropoffs.lobbies` in `content/tuning.json`.
 
 ### Freight locks
 

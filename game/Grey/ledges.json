@@ -2816,4 +2816,23 @@
 [-799.44, -333.15, 3149.0, 100, 26.4, "passenger_stop_halo_04"],
 [-620.56, -193.15, 3149.0, 80, 14.4, "passenger_stop_halo_05"],
 [-963.01, 71.09, 3149.0, 340, 12.4, "passenger_stop_halo_06"]
+],"platforms":[
+[1215.56, 365.02, 1661.3, 17.74, 35, 50.51, "station_cross_east", "Cross East", "Kettle Line"],
+[1189.86, 356.8, 1661.3, -162.26, 35, 13.51, "station_cross_east", "Cross East", "Kettle Line"],
+[-468.85, 1320.19, 1661.3, 89.33, 50, 73.51, "station_northwall", "Northwall", "Kettle Line"],
+[-469.16, 1293.21, 1661.3, -90.67, 50, 7.51, "station_northwall", "Northwall", "Kettle Line"],
+[-1335.52, 415.6, 1661.3, 177.47, -5, 13.51, "station_uphill_west", "Uphill West", "Kettle Line"],
+[-1308.56, 414.41, 1661.3, -2.53, 0, 11.51, "station_uphill_west", "Uphill West", "Kettle Line"],
+[-517.64, -597.63, 1661.3, -124.13, -30, 8.51, "station_broom_street", "Broom Street", "Kettle Line"],
+[-502.51, -575.3, 1661.3, 55.87, 15, 39.51, "station_broom_street", "Broom Street", "Kettle Line"],
+[1096.85, -1236.13, 1661.3, -42.83, -10, 34.51, "station_market_south", "Market South", "Kettle Line"],
+[1077.07, -1217.79, 1661.3, 137.17, 25, 12.51, "station_market_south", "Market South", "Kettle Line"],
+[580.78, 641.12, 2539.8, 31.15, 25, 18.51, "station_ledger_row", "Ledger Row", "Garland Line"],
+[557.69, 627.16, 2539.8, -148.85, -45, 14.51, "station_ledger_row", "Ledger Row", "Garland Line"],
+[-1577.72, 720.75, 2539.8, -178.98, 45, 92.51, "station_blank_wall", "Blank Wall", "Garland Line"],
+[-1550.74, 721.24, 2539.8, 1.02, -40, 15.51, "station_blank_wall", "Blank Wall", "Garland Line"],
+[-1365.6, -724.42, 2539.8, -114.27, 0, 0, "station_aviary_gate", "Aviary Gate", "Garland Line"],
+[-1354.51, -699.82, 2539.8, 65.73, -50, 34.51, "station_aviary_gate", "Aviary Gate", "Garland Line"],
+[642.11, -1004.56, 2539.8, -104.53, 0, 36.51, "station_ascendant_south", "Ascendant South", "Garland Line"],
+[648.89, -978.44, 2539.8, 75.47, 45, 83.51, "station_ascendant_south", "Ascendant South", "Garland Line"]
 ]}

@@ -486,6 +486,21 @@ bool FCabTrainsTest::RunTest(const FString&)
 	TestTrue(FString::Printf(TEXT("Cars neither overlap nor come apart: %.2f to %.2f m"), Shortest, Longest), Shortest > CarM - 0.3 && Longest < CarM + 0.3);
 	TestTrue("and bend a little at a time", Sharpest > 0.85);
 	TestTrue("Trains pass each other with air between", Nearest > WideM + 2);
+	// Every platform sees a train stand still behind it
+	TestEqual("Nine stations with two sides", CabLedges::Platforms().Num(), 18);
+	TArray<double> StoodS;
+	StoodS.SetNumZeroed(CabLedges::Platforms().Num());
+	for (double Clock = 0; Clock < 200; Clock += 1)
+	{
+		for (int32 t = 0; t < Trains->Count(); ++t)
+		{
+			TArray<ACabTrains::FCar> Its;
+			if (Trains->CarsOf(t, Clock, Its) > 0) { continue; }
+			const FVector Middle = (Its[(Its.Num() - 1) / 2].Place + Its[Its.Num() / 2].Place) / 2;
+			for (int32 i = 0; i < StoodS.Num(); ++i) { StoodS[i] += FVector::Dist2D(Middle, CabLedges::Platforms()[i].Edge.At(0, 8.99, 0)) < 1 ? 1 : 0; }
+		}
+	}
+	for (int32 i = 0; i < StoodS.Num(); ++i) { TestTrue(FString::Printf(TEXT("%s: a train stood there for %.0f s"), *CabLedges::Platforms()[i].Name, StoodS[i]), StoodS[i] > 15); }
 	World->DestroyWorld(false);
 	return true;
 }

@@ -78,13 +78,14 @@ def load():
         routes.append(dict(way, path=path+path[:1], kind='train', one_way=True, width_m=wide, height_m=high))
     with (CONTENT/'cabs.csv').open(encoding='utf8') as f:
         cabs = {c['id']: c for c in csv.DictReader(f)}
-    return ({d['id']:d for d in districts},routes,[p for p in read('map/places.json')['places'] if p.get('set') != 'murals' and not p.get('in_garage')],     # They are on a wall or in a building, and need no room
+    return ({d['id']:d for d in districts},routes,[p for p in read('map/places.json')['places'] if p.get('set') != 'murals' and not p.get('in_garage') and not p.get('at_station')],     # They are on a wall, in a building or at a platform, and need no room
             tuning['flight'], cabs)
 
 
 DATA = load()
 # Passengers who wait inside a parking garage. garages.py checks that it is there
 IN_GARAGES = [p for p in read('map/places.json')['places'] if p.get('in_garage')]
+AT_STATIONS = [p for p in read('map/places.json')['places'] if p.get('at_station')]
 
 
 def handling(layer):

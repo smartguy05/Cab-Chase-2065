@@ -279,6 +279,13 @@ for w in RAIL:
     for a, b, c in zip(P[-2:-1] + P, P, P[1:]):
         turn = abs((math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]) + math.pi) % (2 * math.pi) - math.pi)
         need(math.degrees(turn) <= 75 and w['turn_radius_m'] * math.tan(turn / 2) * 2 <= min(math.dist(a, b), math.dist(b, c)), f"{w['id']} turns too sharply at {b[:2]}: {math.degrees(turn):.0f} degrees")
+    halt = sum(1 for _ in w.get('stations', [])) * (w['speed_kmh'] / 3.6 / TR['slow_ms2'] + TR['stop_s']); w['round_s'] = L / w['speed_kmh'] * 3.6 + halt
+    for s in w.get('stations', []):
+        a, b = P[s['after_bend'] - 1], P[s['after_bend']]; run = math.dist(a, b); m = ((s['x'] - a[0]) * (b[0] - a[0]) + (s['y'] - a[1]) * (b[1] - a[1])) / run
+        long = TR['stations']['modules'] * TR['stations']['module_m'][0] / 2 + w['turn_radius_m']
+        need(long <= m <= run - long and math.dist((s['x'], s['y']), (a[0] + (b[0] - a[0]) * m / run, a[1] + (b[1] - a[1]) * m / run)) < 2, f"the platforms of {s['name']} are in a bend: {m:.0f} m after one and {run - m:.0f} m before the next")
+    # The next train may not run into one that stands
+    for n in w['trains'].values(): need(w['round_s'] / n > w['cars'] * TR['car_m'] / w['speed_kmh'] * 3.6 + w['speed_kmh'] / 3.6 / TR['slow_ms2'] + TR['stop_s'] + 5, f"{w['id']} has too many trains to stop")
     for n in w['trains'].values(): need(L / n > w['cars'] * TR['car_m'] + 100, f"{w['id']} has too many trains")
     need(min(math.hypot(x, y) for x, y, _ in line) >= TC['drop'], f"{w['id']} is too close to the Drop")
     for e in net['lines']:
@@ -289,6 +296,7 @@ for w in RAIL:
         tall = TALL if v in WAYS else high
         if v is not w: need(all(math.dist(p, q) >= 60 for q in walk(loop(v), 20) if abs(w['floor'] * 3.5 - q[2]) < (tall + high) / 2 + TC['above_below'] for p in line), f"{w['id']} meets {v['id']}")
     for p in places:
+        if p.get('at_station'): continue  # tools/grey_district/stations.py checks that it has room
         d = min((math.dist(pos(p)[:2], q[:2]) for q in line if abs(p['floor'] * 3.5 - q[2]) < 20), default=99); need(d >= TC['place'], f"{w['id']} passes {d:.0f} m from {p['id']} ({p['name']})")
 
 print(f"{len(D)} districts, {len(PT)} points, {len(net['lines'])} lines, {len(places)} places, {len(hide)} hiding places, {len(finds)} of {sum(TOTAL.values())} hidden things")
@@ -296,7 +304,7 @@ print('\n| Freight way | Floor | Length | Once round | One passes every |\n|---|
 mins = lambda s: f'{int(s // 60)}:{int(s % 60):02d}'
 for w in WAYS: T_ = freight.Way(w, G).period; print(f"| {w['name']} | {w['floor']} | {w['length_m'] / 1000:.1f} km | {mins(T_)} | {mins(T_ / w['ships']['desktop'])}, or {mins(T_ / w['ships']['steam_deck'])} on the Steam Deck |")
 print('\n| Train line | Floor | Length | Once round | One passes every |\n|---|---|---|---|---|')
-for w in RAIL: T_ = w['length_m'] / w['speed_kmh'] * 3.6; print(f"| {w['name']} | {w['floor']} | {w['length_m'] / 1000:.1f} km | {mins(T_)} | {mins(T_ / w['trains']['desktop'] / 2)}, or {mins(T_ / w['trains']['steam_deck'] / 2)} on the Steam Deck |")
+for w in RAIL: T_ = w['round_s']; print(f"| {w['name']} | {w['floor']} | {w['length_m'] / 1000:.1f} km | {mins(T_)} | {mins(T_ / w['trains']['desktop'] / 2)}, or {mins(T_ / w['trains']['steam_deck'] / 2)} on the Steam Deck |")
 print('\n| Mission | Journey | Official route | Quickest with shortcuts |\n|---|---|---|---|')
 fmt = lambda r: f"{r[1] / 1000:.1f} km, {int(r[0] // 60)}:{int(r[0] % 60):02d}"
 AT = {**PT, **PL}  # a mission can stop at a junction as well as at a place

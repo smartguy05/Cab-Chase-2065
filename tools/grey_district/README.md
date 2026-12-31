@@ -77,6 +77,6 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 The game flies in Noodle Heights from its own file in `game/Grey/`. `city.py` writes it, with the open parking garages cut into it. Do not copy `blocks.json` there, because it has no garages.
 
-The same run writes `ledges.json`, with [`dropoffs.py`](dropoffs.py): the drop-off places on the walls as x, y, z and the way out, and the piers at the stops, with their length and whose they are.
+The same run writes `ledges.json`, with [`dropoffs.py`](dropoffs.py): the drop-off places on the walls as x, y, z and the way out, and the piers at the stops, with their length and whose they are. [`stations.py`](stations.py) adds the platforms of the metro lines. It stops with a message if one stands in a building or the GPS cannot reach it.
 
 `blocks.json` lists every block: centre, half sizes and turn (`yaw`), in metres, with x east, y north and z up. Unreal uses centimetres, and north is minus Y. So multiply by 100, then change the sign of y and of the turn. The `.glb` file holds the same blocks for other programs.

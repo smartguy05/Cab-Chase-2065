@@ -9,6 +9,7 @@ import random
 import build
 from garages import reached, wall_beside
 from geometry import Box, Grid
+from stations import stations
 
 
 def turned(yaw):
@@ -16,12 +17,12 @@ def turned(yaw):
     return math.cos(t),math.sin(t)
 
 
-def ledges(blocks, clear, mouths, places, routes):
+def ledges(blocks, clear, mouths, places, routes, stands):
     """[x, y, z, the way out in degrees]: the middle of the front edge, on top of the deck."""
     t = build.read('tuning.json')['dropoffs']
     wide,deep = t['deck_m'][0]/2,t['deck_m'][1]
     solid = Grid(blocks)
-    near = Grid(Box(build.position(p),(20,20,15)) for p in places)
+    near = Grid([Box(build.position(p),(20,20,15)) for p in places]+stands)
     size = build.read('tuning.json')['traffic']['garages']
     # A garage needs its way in, and the P above it
     taken = Grid(Box((m[0]+turned(m[3])[0]*15,m[1]+turned(m[3])[1]*15,m[2]),(15,size['mouth_m'][0]/2+2,9),m[3]) for m in mouths)
@@ -62,11 +63,11 @@ def ledges(blocks, clear, mouths, places, routes):
     return found
 
 
-def piers(blocks, routes, places):
+def piers(blocks, routes, places, stands):
     """The same for each stop that a building is near, and how long the way back to the building is, and whose it is."""
     t = build.read('tuning.json')['dropoffs']
     wide,deep = t['deck_m'][0]/2,t['deck_m'][1]
-    solid,ways = Grid(blocks),Grid()
+    solid,ways = Grid(blocks),Grid(stands)
     for leg in build.legs(e for e in routes if 'column' not in e):
         leg.reserve(ways)
     made = []
@@ -102,8 +103,9 @@ def piers(blocks, routes, places):
 def write(blocks, clear, mouths):
     _,routes,places = build.DATA[:3]
     # Those in garages are not in DATA
-    on_walls = ledges(blocks,clear,mouths,places+build.IN_GARAGES,routes)
-    at_stops = piers(blocks,routes,places)
+    platforms,stands = stations(blocks,routes,mouths)
+    on_walls = ledges(blocks,clear,mouths,places+build.IN_GARAGES,routes,stands)
+    at_stops = piers(blocks,routes,places,stands)
     path = build.HERE.parents[1]/'game'/'Grey'/'ledges.json'
-    path.write_text('{"ledges":[\n'+',\n'.join(map(json.dumps,on_walls))+'\n],"piers":[\n'+',\n'.join(map(json.dumps,at_stops))+'\n]}\n')
-    print(len(on_walls),'drop-off places and',len(at_stops),'piers at stops')
+    path.write_text('{"ledges":[\n'+',\n'.join(map(json.dumps,on_walls))+'\n],"piers":[\n'+',\n'.join(map(json.dumps,at_stops))+'\n],"platforms":[\n'+',\n'.join(map(json.dumps,platforms))+'\n]}\n')
+    print(len(on_walls),'drop-off places and',len(at_stops),'piers at stops,',len(platforms)//2,'stations')

@@ -5,6 +5,7 @@
 #include "CabRouteNetwork.h"
 #include "CabUnits.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
@@ -33,6 +34,28 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 	TArray<FTransform> Boxes[Kinds];
 	TMap<FString, TArray<FTransform>> Models;
 	FRandomStream Random(2165);
+	UMaterialInterface* Letters = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineMaterials/DefaultTextMaterialOpaque.DefaultTextMaterialOpaque"));
+	const double StationFarM = Content->Tuning(TEXT("trains.stations.far_m")).Get(0);
+	// Yaw is the way that it can be read from
+	auto Write = [&](const FString& Words, const FVector& Place, double Yaw, double HighM, const FColor& Colour)
+	{
+		UTextRenderComponent* Text = NewObject<UTextRenderComponent>(this);
+		Text->SetupAttachment(RootComponent);
+		Text->SetText(FText::FromString(Words));
+		Text->SetTextMaterial(Letters);
+		Text->SetWorldSize(HighM * CabUnits::CmPerM);
+		Text->SetTextRenderColor(Colour);
+		Text->SetHorizontalAlignment(EHTA_Center);
+		Text->SetVerticalAlignment(EVRTA_TextCenter);
+		Text->SetCastShadow(false);
+		Text->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Text->SetCullDistance(StationFarM / 2 * CabUnits::CmPerM);
+		Text->SetWorldLocationAndRotation(CabUnits::ToUnreal(Place), FRotator(0, -Yaw, 0)); // Letters look the way of their own X
+		Text->RegisterComponent();
+	};
+	const FColor Amber(255, 190, 90);
+	const double LobbyShare = Content->Tuning(TEXT("dropoffs.lobbies.share")).Get(0), LobbyWithinM = Content->Tuning(TEXT("dropoffs.lobbies.within_m")).Get(0);
+	int32 Lobbies = 0;
 	for (const FCabLedge& One : CabLedges::All())
 	{
 		const bool bPier = One.WalkM > 0, bStairs = bPier || Random.FRand() < 0.4;
@@ -66,6 +89,23 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 			// The way into the building, with the light on behind it
 			Box(Metal, Door, Deep - 0.03, Sill + 1.4, FVector(0.14, 2.3, 2.8));
 			if (Works()) { Box(Warm, Door, Deep - 0.12, Sill + 1.3, FVector(0.04, 1.9, 2.4)); }
+			// Some doors lead to a lift that goes to the trains
+			const FCabPlatform* Near = nullptr;
+			double Away = LobbyWithinM;
+			for (const FCabPlatform& Its : CabLedges::Platforms())
+			{
+				const double D = FVector::Dist(Its.Edge.Place, One.Place);
+				if (D < Away) { Away = D; Near = &Its; }
+			}
+			if (Near && Random.FRand() < LobbyShare && Works())
+			{
+				if (Lobbies++ % 100 == 0) { UE_LOG(LogCabLedgeActor, Display, TEXT("A lift to the trains: place %.0f %.0f %.0f %.0f"), One.At(0, -14, 3).X, One.At(0, -14, 3).Y, One.At(0, -14, 3).Z, FMath::Fmod(One.Yaw + 180, 360.0)); }
+				Box(Metal, 0, Deep - 0.25, Sill + 4.1, FVector(0.3, 8.4, 1.5));
+				Box(Warm, 0, Deep - 0.25, Sill + 3.3, FVector(0.34, 8.4, 0.08));
+				const TMap<FString, FString> Values = { { TEXT("place"), Near->Name }, { TEXT("metres"), FString::FromInt(FMath::RoundToInt32(Away / 50) * 50) } };
+				Write(Content->Text(TEXT("sign.trains")).Get(FString()), One.At(0, Deep - 0.45, Sill + 4.42), One.Yaw, 0.6, FColor::White);
+				Write(Content->Fill(Content->Text(TEXT("sign.trains_to")).Get(FString()), Values), One.At(0, Deep - 0.45, Sill + 3.8), One.Yaw, 0.5, Amber);
+			}
 		}
 		// ---- Who waits there
 		auto Person = [&](const TCHAR* Who, double Left, double Back, double Turned) { Models.FindOrAdd(FString(TEXT("person_")) + Who).Add(FTransform(Looking(One.Yaw + Turned), CabUnits::ToUnreal(One.At(Left, Back, 0.03)))); };
@@ -83,6 +123,82 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 			const int32 Spot = Random.RandRange(0, Spots.Num() - 1);
 			Person(Standing[Random.RandRange(0, UE_ARRAY_COUNT(Standing) - 1)], Spots[Spot] + Random.FRandRange(-0.25f, 0.25f), Random.FRandRange(0.8f, bStairs ? 1.3f : 2.0f), Random.FRandRange(-70.f, 70.f));
 			Spots.RemoveAt(Spot);
+		}
+	}
+	// ---- Stations: a long deck on each side of the tracks, roofs, names, people, a way into the building and a bridge from one side to the other
+	const double Modules = Content->Tuning(TEXT("trains.stations.modules")).Get(0), EdgeM = Content->Tuning(TEXT("trains.stations.edge_m")).Get(0), TracksM = Content->Tuning(TEXT("trains.tracks_m")).Get(0);
+	const TArray<double> Module = Content->TuningList(TEXT("trains.stations.module_m"));
+	for (int32 Index = 0; Index < CabLedges::Platforms().Num(); ++Index)
+	{
+		const FCabPlatform& One = CabLedges::Platforms()[Index];
+		const double Same = Index % 2 ? -1 : 1; // The left of one side is the right of the other
+		if (Module.Num() != 2) { break; }
+		const FCabLedge& Edge = One.Edge;
+		const double Long = Modules * Module[0], DeepM = Module[1], ToTracksM = EdgeM + TracksM / 2;
+		const FQuat Turn = Along(Edge.Out);
+		auto Box = [&](int32 Kind, double Left, double Back, double Up, const FVector& Its) { Boxes[Kind].Add(FTransform(Turn, CabUnits::ToUnreal(Edge.At(Left, Back, Up)), Its)); };
+		Box(Solid, 0, DeepM / 2, -0.45, FVector(DeepM, Long, 1.0));
+		for (int32 i = 0; i < Modules; ++i)
+		{
+			const double Left = (i - (Modules - 1) / 2) * Module[0];
+			Models.FindOrAdd(TEXT("stop_tram_platform")).Add(FTransform(Looking(Edge.Yaw), CabUnits::ToUnreal(Edge.At(Left, 0, 0))));
+			if (i % 2 == 0 || i == Modules - 1) { Models.FindOrAdd(TEXT("stop_shelter")).Add(FTransform(Looking(Edge.Yaw), CabUnits::ToUnreal(Edge.At(Left, 3.52, 0)))); }
+		}
+		// The name, to the cabs outside and to the trains
+		for (const double Left : { -Long / 4, Long / 4 })
+		{
+			Box(Metal, Left, 3.5, 5.2, FVector(0.3, 13, 2));
+			Box(Warm, Left, 3.5, 4.12, FVector(0.36, 13, 0.1));
+			for (const double Post : { -5.0, 5.0 }) { Box(Metal, Left + Post, 3.5, 4.1, FVector(0.16, 0.16, 1.4)); }
+			for (const double Side : { 1.0, -1.0 })
+			{
+				for (int32 Row = 0; Row < 2; ++Row)
+				{
+					Write(Row ? One.Line : One.Name, Edge.At(Left, 3.5 - Side * 0.2, Row ? 4.62 : 5.5), Edge.Yaw + (Side > 0 ? 0 : 180), Row ? 0.55 : 1.15, Row ? Amber : FColor::White);
+				}
+			}
+		}
+		if (Edge.WalkM > 0)
+		{
+			Box(Solid, One.WalkLeft, -Edge.WalkM / 2, 0.35, FVector(Edge.WalkM, WalkWideM, 1.5));
+			Box(Metal, One.WalkLeft, -Edge.WalkM / 2, -0.18, FVector(Edge.WalkM, WalkWideM, 0.32));
+			for (const double Side : { -1.0, 1.0 })
+			{
+				const double Left = One.WalkLeft + Side * (WalkWideM / 2 - 0.05);
+				Box(Metal, Left, -Edge.WalkM / 2, RailM, FVector(Edge.WalkM, 0.08, 0.08));
+				Box(Metal, Left, -Edge.WalkM / 2, RailM / 2, FVector(Edge.WalkM, 0.04, 0.04));
+				for (double At = 0.2; At < Edge.WalkM; At += 3) { Box(Metal, Left, -At, RailM / 2, FVector(0.08, 0.08, RailM)); }
+				for (double At = 1.5; At + 2 < Edge.WalkM; At += 6) { Box(Warm, One.WalkLeft + Side * (WalkWideM / 2 + 0.02), -At - 1, -0.18, FVector(2, 0.06, 0.12)); }
+			}
+			Box(Metal, One.WalkLeft, 0.6 - Edge.WalkM, 1.4, FVector(0.14, 2.3, 2.8));
+			Box(Warm, One.WalkLeft, 0.7 - Edge.WalkM, 1.3, FVector(0.04, 1.9, 2.4));
+		}
+		// The lift to the bridge, and the bridge as far as the middle of the tracks. The other side has the rest
+		const double Lift = Same * (Long / 2 - 3), High = 7.6;
+		Box(Solid, Lift, DeepM / 2, High / 2, FVector(3, 3, High));
+		for (const double A : { -1.4, 1.4 }) { for (const double B : { -1.4, 1.4 }) { Box(Metal, Lift + A, DeepM / 2 + B, High / 2 + 1.2, FVector(0.25, 0.25, High + 2.4)); } }
+		Box(Warm, Lift, DeepM / 2, 1.4, FVector(2.2, 2.2, 2.4));
+		Box(Metal, Lift, DeepM / 2, High + 2.5, FVector(3.3, 3.3, 0.2));
+		const double Half = ToTracksM - DeepM / 2;
+		Box(Solid, Lift, DeepM / 2 + Half / 2, High + 0.4, FVector(Half, WalkWideM, 1.5));
+		Box(Metal, Lift, DeepM / 2 + Half / 2, High - 0.15, FVector(Half, WalkWideM, 0.3));
+		for (const double Side : { -1.0, 1.0 })
+		{
+			Box(Metal, Lift + Side * WalkWideM / 2, DeepM / 2 + Half / 2, High + RailM, FVector(Half, 0.08, 0.08));
+			Box(Metal, Lift + Side * WalkWideM / 2, DeepM / 2 + Half / 2, High + RailM / 2, FVector(Half, 0.05, 0.6));
+			Box(Warm, Lift + Side * (WalkWideM / 2 + 0.03), DeepM / 2 + Half / 2, High - 0.15, FVector(Half, 0.06, 0.12));
+		}
+		// Beams that hold both sides together, over the trains
+		for (const double Left : { Same * (0.5 - Long / 2), 0.0 })
+		{
+			Box(Metal, Left, DeepM - 0.6, 3.6, FVector(0.4, 0.4, 7.2));
+			Box(Metal, Left, DeepM - 0.6 + (ToTracksM - DeepM + 0.6) / 2, 7.1, FVector(ToTracksM - DeepM + 0.6, 0.5, 0.5));
+		}
+		for (int32 Many = FMath::RoundToInt32(Content->Tuning(TEXT("trains.stations.people")).Get(0) * Random.FRandRange(0.7f, 1.3f)); Many > 0; --Many)
+		{
+			// Most look for the train
+			const double Turned = (Random.FRand() < 0.7 ? 180 : 0) + Random.FRandRange(-50.f, 50.f);
+			Models.FindOrAdd(FString(TEXT("person_")) + Standing[Random.RandRange(0, UE_ARRAY_COUNT(Standing) - 1)]).Add(FTransform(Looking(Edge.Yaw + Turned), CabUnits::ToUnreal(Edge.At(Random.FRandRange(-0.45f, 0.4f) * Long, Random.FRand() < 0.6 ? Random.FRandRange(5.5f, 6.1f) : Random.FRandRange(0.9f, 1.5f), 0.03))));
 		}
 	}
 	const FLinearColor Colours[Kinds] = { FLinearColor::Black, FLinearColor(0.03f, 0.05f, 0.05f), FLinearColor(1.f, 0.72f, 0.4f) };
@@ -113,7 +229,7 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 		UMaterialInstanceDynamic* Look = UMaterialInstanceDynamic::Create(Paint, this);
 		Look->SetVectorParameterValue(TEXT("Colour"), i == Warm ? FLinearColor::Black : Colours[i]);
 		Look->SetVectorParameterValue(TEXT("Glow"), i == Warm ? Colours[i] : FLinearColor::Black);
-		Look->SetScalarParameterValue(TEXT("GlowPower"), i == Warm ? 1.1 : 0);
+		Look->SetScalarParameterValue(TEXT("GlowPower"), i == Warm ? 0.6 : 0);
 		Many->SetMaterial(0, Look);
 	}
 	int32 People = 0;
@@ -125,5 +241,5 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 		People += bPerson ? One.Value.Num() : 0;
 		Show(One.Key, Mesh, One.Value, bPerson ? PeopleFarM : FarM, false);
 	}
-	UE_LOG(LogCabLedgeActor, Display, TEXT("%d drop-off places with %d people"), CabLedges::All().Num(), People);
+	UE_LOG(LogCabLedgeActor, Display, TEXT("%d drop-off places and %d stations with %d people, and %d lifts to the trains"), CabLedges::All().Num(), CabLedges::Platforms().Num() / 2, People, Lobbies);
 }

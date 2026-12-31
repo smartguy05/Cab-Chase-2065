@@ -516,36 +516,39 @@ bool ACabTrains::Start(FString& OutProblem)
 	return true;
 }
 
-void ACabTrains::CarsOf(int32 Train, double ClockS, TArray<FCar>& Out) const
+double ACabTrains::CarsOf(int32 Train, double ClockS, TArray<FCar>& Out) const
 {
 	Out.Reset();
 	const FTrain& One = Trains[Train];
 	const FCabFreightWay& Way = Ways[One.Way];
-	auto At = [&](double Time)
+	const double On = One.bBack ? -1 : 1;
+	auto At = [&](double AlongM)
 	{
 		FCar Car;
-		FVector Velocity;
-		int32 Lock;
-		Car.Place = Way.At(One.bBack ? -Time : Time, Car.Facing, Velocity, Lock);
-		if (One.bBack) { Car.Facing = -Car.Facing; }
+		Car.Place = Way.Where(AlongM, Car.Facing) + FVector(0, 0, Way.FloorZ());
+		Car.Facing *= On;
 		Car.Place += CabLane::Right(Car.Facing) * TracksM / 2; // Everybody keeps right
 		return Car;
 	};
-	double Time = One.StartS + ClockS;
-	Out.Add(At(Time));
+	double Height, Fast, Rise;
+	int32 Lock;
+	// Its middle is what stops in the middle of a station. The way back is flown as if time ran the other way
+	double Along = Way.AlongAt(On * (One.StartS + ClockS), Height, Fast, Rise, Lock) + On * (One.Cars - 1) * CarM / 2;
+	Out.Add(At(Along));
 	for (int32 k = 1; k < One.Cars; ++k)
 	{
 		// As far behind the one before it as the coupling is long, also in a bend, where the way is shorter on one side
-		double Behind = CarM / Way.Speed();
-		FCar Car = At(Time - Behind);
+		double Behind = CarM;
+		FCar Car = At(Along - On * Behind);
 		for (int32 i = 0; i < 3; ++i)
 		{
-			Behind += (CarM - FVector::Dist(Car.Place, Out.Last().Place)) / Way.Speed();
-			Car = At(Time - Behind);
+			Behind += CarM - FVector::Dist(Car.Place, Out.Last().Place);
+			Car = At(Along - On * Behind);
 		}
-		Time -= Behind;
+		Along -= On * Behind;
 		Out.Add(Car);
 	}
+	return Fast;
 }
 
 void ACabTrains::Fly(double ClockS)
@@ -561,8 +564,7 @@ void ACabTrains::Fly(double ClockS)
 	for (int32 t = 0; t < Trains.Num(); ++t)
 	{
 		FTrain& One = Trains[t];
-		const double Ms = Ways[One.Way].Speed();
-		CarsOf(t, ClockS, Its);
+		const double Ms = CarsOf(t, ClockS, Its);
 		for (int32 k = 0; k < One.Cars; ++k)
 		{
 			const FVector To = Its[k].Facing, Place = Its[k].Place;

@@ -115,8 +115,8 @@ public:
 	int32 Count() const { return Trains.Num(); }
 	int32 Cars() const;
 	struct FCar { FVector Place, Facing; };
-	// Where the cars of a train are, in data measurements, from the first to the last
-	void CarsOf(int32 Train, double ClockS, TArray<FCar>& Out) const;
+	// Where the cars of a train are, in data measurements, from the first to the last. Gives how fast it is, in metres a second
+	double CarsOf(int32 Train, double ClockS, TArray<FCar>& Out) const;
 
 	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
 	virtual FName KindOf(const UPrimitiveComponent* Part) const override { return "giant"; }

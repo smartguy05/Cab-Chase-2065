@@ -144,12 +144,13 @@ First draft. Four closed loops for [trains](../gameplay/traffic-police-and-gps.m
 
 | Line | Kind | Layer | Floor | Length | Once round | One passes every | On the Steam Deck |
 |---|---|---|---|---|---|---|---|
-| **Garland Line** | Metro | Glassline | 726 | 8.5 km | 3:55 | 0:23 | 0:39 |
+| **Garland Line** | Metro | Glassline | 726 | 8.5 km | 6:05 | 0:36 | 1:00 |
 | **Long Haul** | Goods | Middles | 510 | 12.6 km | 10:47 | 1:04 | 2:41 |
-| **Kettle Line** | Metro | Middles | 475 | 8.8 km | 4:49 | 0:24 | 0:48 |
+| **Kettle Line** | Metro | Middles | 475 | 8.8 km | 7:14 | 0:36 | 1:12 |
 | **Low Haul** | Goods | Shade | 266 | 6.2 km | 5:18 | 0:39 | 1:19 |
 
 - **Kettle Line passes 65 m from the garage, high above its door.** Long Haul flies above the two freight ways of the Middles.
+- **Metro trains stop** at nine [stations](../gameplay/traffic-police-and-gps.md#stations), and the times above count that.
 - **They stay clear** of lanes, alleys, shafts, lifts, places and freight ways. The checker fails if anything meets.
 - **The [grey city](../../tools/grey_district/README.md#the-whole-city)** keeps both tracks free of buildings. After changing a line, build it again.
 

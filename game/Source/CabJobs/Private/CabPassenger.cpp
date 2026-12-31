@@ -74,6 +74,17 @@ bool ACabPassenger::Find(const FString& PlaceId, const FVector& Place)
 		Way = { Pier->At(-2.7, BesideM, 0.03), Pier->At(-1.4, 1.5, 0.03), Pier->At(0, 1.9, 0.03), Pier->At(0, 4, 1.29), Pier->At(0, 4 + Pier->WalkM, 1.29) };
 		return true;
 	}
+	for (const FCabPlatform& One : CabLedges::Platforms())
+	{
+		const FVector To = Place - One.Edge.Place;
+		const double Left = FVector::DotProduct(To, FVector(-One.Edge.Out.Y, One.Edge.Out.X, 0)), Before = FVector::DotProduct(To, One.Edge.Out);
+		if (FMath::Abs(To.Z) > 4 || FMath::Abs(Left) > 60 || Before < 0 || Before > 8) { continue; }
+		// Away over the walkway to the building, or to the train if this side has none
+		Way = { One.Edge.At(Left, BesideM, 0.03), One.Edge.At(Left, 1.9, 0.03) };
+		if (One.Edge.WalkM > 0) { Way.Append({ One.Edge.At(One.WalkLeft, 1.9, 0.03), One.Edge.At(One.WalkLeft, 0.8 - One.Edge.WalkM, 0.03) }); }
+		else { Way.Add(One.Edge.At(Left, 6.4, 0.03)); }
+		return true;
+	}
 	const TArray<double> Room = FCabContent::Current()->TuningList(TEXT("traffic.garages.room_m"));
 	const FCabMouth* Garage = Room.Num() == 3 ? CabMouths::Within(Place, FVector(Room[0], Room[1], Room[2])) : nullptr;
 	if (!Garage) { return false; }

@@ -948,6 +948,10 @@
    "middles": 2.4,
    "shade": 1.4,
    "sump": 0.4
+  },
+  "lobbies": {
+   "share": 0.25,
+   "within_m": 1000
   }
  },
  "gps": {
@@ -1962,6 +1966,22 @@
      4
     ]
    }
+  },
+  "slow_ms2": 1.6,
+  "stop_s": 10,
+  "stations": {
+   "modules": 6,
+   "module_m": [
+    20,
+    7
+   ],
+   "edge_m": 8.99,
+   "deck_below_m": 1.2,
+   "longest_m": 100,
+   "free_m": 10,
+   "people": 14,
+   "people_far_m": 320,
+   "far_m": 1100
   }
  }
 }

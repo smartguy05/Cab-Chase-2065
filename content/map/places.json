@@ -4322,6 +4322,105 @@
    "floor": 925,
    "set": "gaps",
    "gap": "In at one window and out at the next, before they shut"
+  },
+  {
+   "id": "passenger_stop_middles_18",
+   "name": "Cross East station",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": 1182.2,
+   "y": 370.1,
+   "floor": 474.94,
+   "at_station": true
+  },
+  {
+   "id": "passenger_stop_middles_19",
+   "name": "Northwall station",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "tramway_cross",
+   "x": -484.2,
+   "y": 1290.2,
+   "floor": 474.94,
+   "at_station": true
+  },
+  {
+   "id": "passenger_stop_middles_20",
+   "name": "Uphill West station",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "slant",
+   "x": -1306.0,
+   "y": 399.3,
+   "floor": 474.94,
+   "at_station": true
+  },
+  {
+   "id": "passenger_stop_middles_21",
+   "name": "Broom Street station",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "noodle_heights",
+   "x": -488.3,
+   "y": -581.1,
+   "floor": 474.94,
+   "at_station": true
+  },
+  {
+   "id": "passenger_stop_middles_22",
+   "name": "Market South station",
+   "kind": "passenger_stop",
+   "layer": "middles",
+   "district": "tangle_market",
+   "x": 1084.9,
+   "y": -1204.6,
+   "floor": 474.94,
+   "at_station": true
+  },
+  {
+   "id": "passenger_stop_glassline_14",
+   "name": "Ledger Row station",
+   "kind": "passenger_stop",
+   "layer": "glassline",
+   "district": "ledger_row",
+   "x": 547.2,
+   "y": 638.3,
+   "floor": 725.94,
+   "at_station": true
+  },
+  {
+   "id": "passenger_stop_glassline_15",
+   "name": "Blank Wall station",
+   "kind": "passenger_stop",
+   "layer": "glassline",
+   "district": "billboard_gorge",
+   "x": -1547.3,
+   "y": 706.3,
+   "floor": 725.94,
+   "at_station": true
+  },
+  {
+   "id": "passenger_stop_glassline_16",
+   "name": "Aviary Gate station",
+   "kind": "passenger_stop",
+   "layer": "glassline",
+   "district": "aviary",
+   "x": -1339.5,
+   "y": -703.1,
+   "floor": 725.94,
+   "at_station": true
+  },
+  {
+   "id": "passenger_stop_glassline_17",
+   "name": "Ascendant South station",
+   "kind": "passenger_stop",
+   "layer": "glassline",
+   "district": "ascendant_plaza",
+   "x": 664.2,
+   "y": -979.1,
+   "floor": 725.94,
+   "at_station": true
   }
  ]
 }

@@ -16,9 +16,10 @@ bool FCabFreightWay::Read(const FCabContent& Content, const FCabItem& Item, FCab
 	// Trains say for themselves how fast they are and how wide they turn
 	T.SpeedMs = Item.Number(TEXT("speed_kmh")).Get(G(TEXT("giants.speed_kmh"))) / 3.6;
 	T.BendM = Item.Number(TEXT("turn_radius_m")).Get(G(TEXT("giants.turn_radius_m")));
-	T.SlowMs2 = G(TEXT("giants.locks.slow_ms2"));
-	T.WaitS = G(TEXT("giants.locks.wait_s"));
-	T.RiseS = G(TEXT("giants.locks.rise_s"));
+	const TArray<TSharedPtr<FJsonValue>>* Stations = nullptr;
+	const bool bStops = Item.Fields->TryGetArrayField(TEXT("stations"), Stations) && !Stations->IsEmpty();
+	T.SlowMs2 = G(bStops ? TEXT("trains.slow_ms2") : TEXT("giants.locks.slow_ms2"));
+	const double WaitS = bStops ? G(TEXT("trains.stop_s")) / 2 : G(TEXT("giants.locks.wait_s")), RiseS = bStops ? 0 : G(TEXT("giants.locks.rise_s"));
 	if (!Missing.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
@@ -35,7 +36,8 @@ bool FCabFreightWay::Read(const FCabContent& Content, const FCabItem& Item, FCab
 		return false;
 	}
 	T.Flat.Add(FVector(T.Flat.Places[0]));
-	if (Item.Fields->TryGetArrayField(TEXT("locks"), Its))
+	if (bStops) { Its = Stations; }
+	if (bStops || Item.Fields->TryGetArrayField(TEXT("locks"), Its))
 	{
 		double Now = T.Z;
 		for (const TSharedPtr<FJsonValue>& One : *Its)
@@ -49,13 +51,17 @@ bool FCabFreightWay::Read(const FCabContent& Content, const FCabItem& Item, FCab
 			}
 			T.Flat.Nearest(PlaceOf(One), Lock.AlongM, T.Flat.Along[After], T.Flat.Along[After + 1]);
 			Lock.FromZ = Now;
-			Lock.ToZ = Now = One->AsObject()->GetNumberField(TEXT("to_floor")) * CabUnits::FloorM;
+			Lock.ToZ = Now = bStops ? T.Z : One->AsObject()->GetNumberField(TEXT("to_floor")) * CabUnits::FloorM;
+			Lock.WaitS = WaitS;
+			Lock.RiseS = RiseS;
 			Lock.Place = T.Flat.At(Lock.AlongM, &Lock.Way) + FVector(0, 0, Lock.FromZ);
 			T.LockList.Add(Lock);
 		}
 	}
+	// In the order in which they come, however they were written
+	T.LockList.Sort([](const FCabLock& A, const FCabLock& B) { return A.AlongM < B.AlongM; });
 	const int32 Count = T.LockList.Num();
-	T.Period = T.Flat.LengthM() / T.SpeedMs + Count * (T.SpeedMs / T.SlowMs2 + 2 * T.WaitS + T.RiseS);
+	T.Period = T.Flat.LengthM() / T.SpeedMs + Count * (T.SpeedMs / T.SlowMs2 + 2 * WaitS + RiseS);
 	Out = MoveTemp(T);
 	return true;
 }
@@ -66,23 +72,24 @@ FVector FCabFreightWay::On(double AlongM) const
 	return Flat.At(FMath::Fmod(FMath::Fmod(AlongM, Length) + Length, Length));
 }
 
-FVector FCabFreightWay::At(double TimeS, FVector& OutFacing, FVector& OutVelocity, int32& OutLock) const
+double FCabFreightWay::AlongAt(double TimeS, double& Height, double& Fast, double& Rise, int32& OutLock) const
 {
 	double T = FMath::Fmod(FMath::Fmod(TimeS, Period) + Period, Period);
-	double Along = T * SpeedMs, Height = Z, Fast = SpeedMs, Rise = 0;
+	double Along = T * SpeedMs;
+	Height = Z, Fast = SpeedMs, Rise = 0;
 	OutLock = INDEX_NONE;
 	for (int32 k = 0; k < LockList.Num(); ++k)
 	{
 		const FCabLock& Lock = LockList[k];
-		const double Inside = 2 * WaitS + RiseS;
+		const double Inside = 2 * Lock.WaitS + Lock.RiseS;
 		Along = Lock.AlongM;
 		if (T < Inside)
 		{
-			const double U = FMath::Clamp((T - WaitS) / RiseS, 0.0, 1.0);
+			const double U = Lock.RiseS > 0 ? FMath::Clamp((T - Lock.WaitS) / Lock.RiseS, 0.0, 1.0) : 0;
 			OutLock = k;
 			Fast = 0;
 			Height = FMath::Lerp(Lock.FromZ, Lock.ToZ, U * U * (3 - 2 * U));
-			Rise = (Lock.ToZ - Lock.FromZ) * 6 * U * (1 - U) / RiseS;
+			Rise = Lock.RiseS > 0 ? (Lock.ToZ - Lock.FromZ) * 6 * U * (1 - U) / Lock.RiseS : 0;
 			break;
 		}
 		T -= Inside;
@@ -100,9 +107,21 @@ FVector FCabFreightWay::At(double TimeS, FVector& OutFacing, FVector& OutVelocit
 		}
 		T -= Whole;
 	}
+	return Along;
+}
+
+FVector FCabFreightWay::Where(double Along, FVector& OutFacing) const
+{
 	// Rounded bends: the middle of a piece of the way as long as the turn is wide
 	const FVector Behind = On(Along - BendM), Ahead = On(Along + BendM);
 	OutFacing = (Ahead - Behind).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+	return (Behind + On(Along) * 2 + Ahead) / 4;
+}
+
+FVector FCabFreightWay::At(double TimeS, FVector& OutFacing, FVector& OutVelocity, int32& OutLock) const
+{
+	double Height = 0, Fast = 0, Rise = 0;
+	const FVector Place = Where(AlongAt(TimeS, Height, Fast, Rise, OutLock), OutFacing);
 	OutVelocity = OutFacing * Fast + FVector(0, 0, Rise);
-	return (Behind + On(Along) * 2 + Ahead) / 4 + FVector(0, 0, Height);
+	return Place + FVector(0, 0, Height);
 }
