@@ -125,7 +125,7 @@ void UCabJobs::WatchDeeds(double Seconds)
 	const FCabHeat* Heat = Police ? Police->Heat() : nullptr;
 	FCabDeedStep Step;
 	Step.Kmh = State.Velocity().Size() * 3.6;
-	for (const FString& Gap : UCabCity::Of(this)->GapsPassed(WasAt, State.Place, Step.Kmh))
+	for (const FString& Gap : UCabCity::Of(this)->GapsPassed(WasAt, State.Place, Step.Kmh, GapRuns))
 	{
 		const FCabItem* Item = Owns().HiddenFound.Contains(Gap) ? nullptr : FCabContent::Current()->Find(TEXT("map/places/places"), Gap);
 		if (!Item) { continue; }

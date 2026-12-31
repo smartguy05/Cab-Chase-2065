@@ -63,19 +63,34 @@ bool UCabCity::Open(FString& OutProblem)
 	return true;
 }
 
-TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh) const
+TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, CabGaps::FRuns& Runs) const
 {
 	TArray<FString> Out;
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const TSharedPtr<FJsonValue> All = Content->Value(TEXT("tuning"), TEXT("gaps.those"));
 	const TSharedPtr<FJsonObject>* Those = nullptr;
 	// Nobody flies this far in a frame, so somebody was put there
-	if (!All || !All->TryGetObject(Those) || FVector::Dist(FromM, ToM) > 20) { return Out; }
+	if (!All || !All->TryGetObject(Those) || FVector::Dist(FromM, ToM) > 20)
+	{
+		Runs.Reset();
+		return Out;
+	}
 	// Whoever creeps through dares nothing. Between trams, it is they who are quick
 	const bool bQuick = Kmh >= Content->Tuning(TEXT("gaps.from_kmh")).Get(0);
 	for (const auto& One : (*Those)->Values)
 	{
 		const FString Id(One.Key), Its = TEXT("gaps.those.") + Id + TEXT("."), Kind = CabGaps::Word(*Content, Id, TEXT("kind"));
+		if (Kind == TEXT("way"))
+		{
+			const FString Way = CabGaps::Word(*Content, Id, TEXT("route"));
+			const FCabLaneSpot Spot = Routes.Nearest(ToM, [&](int32 Line) { return Routes.Lines()[Line].Id == Way; }, 40);
+			CabGaps::FRun& Run = Runs.FindOrAdd(Id);
+			// Streets are often taller than the way that is drawn in them
+			const FVector Off = Spot.IsSet() ? ToM - Routes.Lines()[Spot.Line].Path.At(Spot.AlongM) : FVector::ZeroVector;
+			if (!Spot.IsSet() || Off.Size2D() > Routes.Lines()[Spot.Line].WidthM / 2 + 2 || FMath::Abs(Off.Z) > Content->Tuning(TEXT("gaps.way_high_m")).Get(0)) { Run.Leave(); }
+			else if (Run.Step(Spot.AlongM, Routes.Lines()[Spot.Line].Path.LengthM(), Content->Tuning(TEXT("gaps.way_share")).Get(1), Kmh >= Content->Tuning(Its + TEXT("from_kmh")).Get(0))) { Out.Add(Id); }
+			continue;
+		}
 		const bool bDone = Kind == TEXT("slot") ? bQuick && Sights && Sights->Through(CabGaps::Word(*Content, Id, TEXT("model")), FromM, ToM, Content->TuningList(Its + TEXT("opening_m")))
 			: Kind == TEXT("wheel") ? bQuick && Lights && Lights->ThroughWheel(FromM, ToM, Content->Tuning(Its + TEXT("clear_m")).Get(1))
 			: Kind == TEXT("trams") && Trolleys && Trolleys->IsBetween(ToM);

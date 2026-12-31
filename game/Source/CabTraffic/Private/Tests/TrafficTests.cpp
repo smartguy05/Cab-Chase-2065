@@ -766,12 +766,31 @@ bool FCabGapsTest::RunTest(const FString&)
 	TestTrue("Between two that go opposite ways", CabGaps::BetweenTwo(FVector(2, -3.5, 0), FVector(-2, -3.5, 0), 18, 3, 7.1));
 	TestFalse("Beside both", CabGaps::BetweenTwo(FVector(2, -3.5, 0), FVector(-2, 10, 0), 18, 3, 7.1));
 	TestFalse("After they have passed", CabGaps::BetweenTwo(FVector(-12, -3.5, 0), FVector(-12, -3.5, 0), 18, 3, 7.1));
+	auto Whole = [](double SlowAtM, double ToM)
+	{
+		CabGaps::FRun Run;
+		bool bDone = false;
+		for (double M = 0; M <= ToM; M += 5) { bDone |= Run.Step(M, 500, 0.8, FMath::Abs(M - SlowAtM) > 1); }
+		return bDone;
+	};
+	TestTrue("A whole way without slowing down", Whole(-100, 500));
+	TestFalse("Slow in the middle of it", Whole(250, 500));
+	TestFalse("Only half of it", Whole(-100, 250));
 	// Every one in the data is a gap of the map
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_sump_18") })
+	FCabRouteNetwork Network;
+	FString Why;
+	if (!FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
+	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_middles_23"), TEXT("hidden_glassline_08"), TEXT("hidden_sump_18") })
 	{
 		const FCabItem* Item = Content->Find(TEXT("map/places/places"), Id);
-		TestTrue(FString(Id) + TEXT(" is a gap"), Item && Item->Text(TEXT("set")) == TEXT("gaps") && TArray<FString>{ TEXT("slot"), TEXT("wheel"), TEXT("trams") }.Contains(CabGaps::Word(*Content, Id, TEXT("kind"))));
+		TestTrue(FString(Id) + TEXT(" is a gap"), Item && Item->Text(TEXT("set")) == TEXT("gaps") && TArray<FString>{ TEXT("slot"), TEXT("wheel"), TEXT("trams"), TEXT("way") }.Contains(CabGaps::Word(*Content, Id, TEXT("kind"))));
+		if (CabGaps::Word(*Content, Id, TEXT("kind")) == TEXT("way"))
+		{
+			const FString Way = CabGaps::Word(*Content, Id, TEXT("route"));
+			const FCabRouteLine* Line = Network.Lines().FindByPredicate([&](const FCabRouteLine& One) { return One.Id == Way; });
+			TestTrue(FString(Id) + TEXT(" is on a way of the map, long enough to be a dare"), Line && Line->Path.LengthM() > 300 && Content->Tuning(FString(TEXT("gaps.those.")) + Id + TEXT(".from_kmh")).Get(0) > 40);
+		}
 	}
 	return true;
 }

@@ -13,6 +13,19 @@ namespace CabGaps
 	CABTRAFFIC_API bool ThroughSlot(const FVector& From, const FVector& To, double WideM, double HighM);
 	// As seen from the axle of a wheel, which is X, turned with it. The first spoke lies along Y
 	CABTRAFFIC_API bool BetweenSpokes(const FVector& From, const FVector& To, int32 Spokes, double HubM, double RimM, double ClearM);
+	// A whole way that has to be flown at one go
+	struct FRun
+	{
+		// Whether it is done now: so much of the way since they last left it or were too slow
+		CABTRAFFIC_API bool Step(double AlongM, double LongM, double Share, bool bQuick);
+		void Leave() { bIn = false; }
+
+	private:
+		double FromM = 0, ToM = 0;
+		bool bIn = false;
+	};
+	// How far each has come, one for each player
+	using FRuns = TMap<FString, FRun>;
 	// Between two that pass each other. Each is where somebody is as seen from it: X the way it goes
 	CABTRAFFIC_API bool BetweenTwo(const FVector& FromA, const FVector& FromB, double LongM, double HighM, double AsideM);
 }

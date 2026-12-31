@@ -140,14 +140,22 @@ bool FCabTramTracks::Read(FCabTramTracks& Out, FString& OutProblem)
 		for (const TSharedPtr<FJsonValue>& One : Its->GetArrayField(TEXT("left"))) { Line.Rails[1].Add(Numbers3(One->AsArray())); }
 		Out.Lines.Add(Line);
 	}
-	for (int32 i = 0; i < 2; ++i)
+	auto Add = [](const TArray<TSharedPtr<FJsonValue>>& Rows, TArray<FCabTramTracks::FRail>& To)
 	{
-		for (const TSharedPtr<FJsonValue>& Row : Root->GetArrayField(i ? TEXT("wires") : TEXT("rails")))
+		for (const TSharedPtr<FJsonValue>& Row : Rows)
 		{
 			const TArray<TSharedPtr<FJsonValue>>& Its = Row->AsArray();
-			(i ? Out.Wires : Out.Rails).Add({ Numbers3(Its), Its[3]->AsNumber(), Its[4]->AsNumber(), Its[5]->AsNumber() });
+			To.Add({ Numbers3(Its), Its[3]->AsNumber(), Its[4]->AsNumber(), Its[5]->AsNumber() });
 		}
-	}
+	};
+	Add(Root->GetArrayField(TEXT("rails")), Out.Rails);
+	Add(Root->GetArrayField(TEXT("wires")), Out.Wires);
+	const TSharedPtr<FJsonObject>* Nine = nullptr;
+	if (!Root->TryGetObjectField(TEXT("line_9"), Nine)) { OutProblem = TEXT("Line 9 is missing in Grey/trams.json"); return false; }
+	Add((*Nine)->GetArrayField(TEXT("rails")), Out.Rails);
+	Add((*Nine)->GetArrayField(TEXT("wires")), Out.Wires);
+	const TArray<TSharedPtr<FJsonValue>>& End = (*Nine)->GetArrayField(TEXT("end"));
+	Out.Broken = { Numbers3(End), End[3]->AsNumber(), 0, 20 };
 	return Out.Lines.Num() > 0;
 }
 
@@ -170,7 +178,8 @@ bool ACabTrams::Start(FString& OutProblem)
 	UStaticMesh* Junction = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/City/Pieces/star/SM_star.SM_star"));
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
-	if (!Tram || !Rail || !Junction || !Cube || !Paint) { OutProblem = TEXT("the model of the tram, its rail or the Star was not found"); return false; }
+	UStaticMesh* Torn = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/City/Pieces/tram_wreck/SM_tram_wreck.SM_tram_wreck"));
+	if (!Tram || !Rail || !Torn || !Junction || !Cube || !Paint) { OutProblem = TEXT("the model of the tram, its rail or the Star was not found"); return false; }
 	FCabTramTracks Read;
 	if (!FCabTramTracks::Read(Read, OutProblem)) { return false; }
 	Together = FMath::Max(1, FMath::RoundToInt32(G(TEXT("together"))));
@@ -229,6 +238,12 @@ bool ACabTrams::Start(FString& OutProblem)
 	for (int32 k = 0; k < 6; ++k) { OnStar(60 * k + 30, FVector(RingM, 0, PostTopM / 2), FVector(1.4, 0.8, PostTopM)); }
 	for (const double Deg : { 0.0, 45.0 }) { OnStar(Deg, FVector(0, 0, HubAtM), FVector(HubM, HubM, 8.5)); }
 
+	// What is left of Line 9. It bends down where it broke
+	const FQuat NineTurn = FRotator(0, -Tracks.Broken.Yaw, 0).Quaternion();
+	auto OnNine = [&](const FVector& At, double Pitch, const FVector& Its) { Hard.Add(FTransform(NineTurn * FRotator(Pitch, 0, 0).Quaternion(), CabUnits::ToUnreal(Tracks.Broken.Middle) + NineTurn.RotateVector(At * CabUnits::CmPerM), Its)); };
+	OnNine(FVector(0, 0, 0.75), 0, FVector(20, 1.8, 1.5));
+	OnNine(FVector(12.5, 0, -0.6), -25, FVector(6, 1.6, 0.9));
+	Many(TEXT("Nine"), Torn, { FTransform(NineTurn, CabUnits::ToUnreal(Tracks.Broken.Middle)) }, false);
 	Many(TEXT("Rails"), Rail, Seen, false);
 	UInstancedStaticMeshComponent* Walls = Many(TEXT("Hard"), Cube, Hard, false);
 	Walls->SetVisibility(false);

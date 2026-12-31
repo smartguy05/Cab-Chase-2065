@@ -85,7 +85,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
 - [x] **Street cameras:** 14 of the 27 were turned or moved a little, so that 23 now watch a road. The other four belong where they are: North gate, Trader parking, The Golden Door and the roof of the Needle.
 - [ ] **You:** play ten jobs in a row. Step 2.6 is done when that is fun without any story.
-- [ ] **Codex, still missing from jobs:** passengers with their own looks (they borrow those of the crowd), their mirror and voices, the favours of the five who come after Posy, and the map beside the board. Cargo that beeps, asking passengers for help and Posy's favour are built since 31 December 2026.
+- [ ] **Codex, still missing from jobs:** passengers with their own looks (they borrow those of the crowd), their mirror and voices, the favours of the five who come after Posy. The map beside the board stands since 31 December 2026. Cargo that beeps, asking passengers for help and Posy's favour are built since 31 December 2026.
 - [x] **Step 2.7 is built:** the grey city loads in parts around each player. Falling from the Glassline to the Shade has no pauses, [as measured](../production/technical-plan.md#city-loading).
 - [x] **Step 2.8, first part:** marks, cabs, upgrades, accessories and damage are saved, and come back after quitting. The rules for buying are built and tested.
 - [x] **Step 2.8, second part:** [the garage](../gameplay/cabs-and-garage.md#in-the-garage) mends the cab and sells upgrades, a slot and seven accessories, which all work.
@@ -108,13 +108,14 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Four times as much freight, a second freight way in the Middles, and [trains](../gameplay/traffic-police-and-gps.md#trains) on four lines of their own.
 - [x] The six [tram lines at the Star](../gameplay/traffic-police-and-gps.md#trams), since 31 December 2026.
 - [x] Trams: bell, brake and sparks.
-- [ ] Trams: platforms at the ends, the timed gap of *Between the Trams*, and the broken rail of Line 9.
+- [x] The broken rail of Line 9, and its gap through the hole behind it.
+- [ ] Trams: platforms at the ends, and the timed gap of *Between the Trams*.
 - [ ] **You:** agree or change the names of the [train lines](../world/city-map.md#train-lines).
 - [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
 - [x] [Dogs, cats, signs and boosters](../gameplay/exploration-and-progress.md#dogs-cats-signs-and-boosters) to find in the city, with a glint and a sound. Done on 30 December 2026.
-- [x] The first three [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), since 31 December 2026.
-- [ ] The records and the other 15 gaps, each when its building stands, and what each whole set of hidden things earns.
+- [x] The first five [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), since 31 December 2026.
+- [ ] The records and the other 13 gaps, each when its building stands, and what each whole set of hidden things earns.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.
 - [ ] The rest of the title screen: two players, and Dell's look and voice.
 - [x] [Softer flashing lights](../gameplay/screens.md#settings), and the warning about them before the title. Done on 30 December 2026.

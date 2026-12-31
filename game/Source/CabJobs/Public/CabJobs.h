@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabGaps.h"
 #include "CabJobModel.h"
 #include "CabDeeds.h"
 #include "CabMap.h"
@@ -120,6 +121,7 @@ private:
 	FCabDeeds Deeds;
 	int32 MissesCounted = 0;
 	FVector WasAt = FVector::ZeroVector; // A frame ago, for the Daredevil Gaps
+	CabGaps::FRuns GapRuns;
 	bool CrashedForDeeds = false, bLetGo = false, bEscaped = false;
 	double PlaceInS = 0;
 	FCabMapNumbers MapNumbers;

@@ -34,6 +34,18 @@ bool CabGaps::BetweenSpokes(const FVector& From, const FVector& To, int32 Spokes
 	return Far > HubM + ClearM && Far < RimM - ClearM && Far * FMath::Sin(Off) > ClearM;
 }
 
+bool CabGaps::FRun::Step(double AlongM, double LongM, double Share, bool bQuick)
+{
+	if (!bQuick) { bIn = false; return false; }
+	if (!bIn) { FromM = ToM = AlongM; }
+	bIn = true;
+	FromM = FMath::Min(FromM, AlongM);
+	ToM = FMath::Max(ToM, AlongM);
+	if (ToM - FromM < LongM * Share) { return false; }
+	bIn = false;
+	return true;
+}
+
 bool CabGaps::BetweenTwo(const FVector& FromA, const FVector& FromB, double LongM, double HighM, double AsideM)
 {
 	auto Beside = [&](const FVector& One) { return FMath::Abs(One.X) < LongM / 2 && FMath::Abs(One.Z) < HighM / 2 && FMath::Abs(One.Y) < AsideM; };

@@ -2,10 +2,12 @@
 
 The city keeps a slot of 6 by 6 metres free along each line of the map. A tram and the beam above it fill it. In the square round the Star the tracks bend and climb to its three levels.
 The numbers stand in content/tuning.json, under trams. Run it after city.py, garages.py and stations.py, if the city has changed.
+With the word line_9 it only lays what is left of Line 9 again.
 """
 import collections
 import json
 import math
+import sys
 
 import build
 from finds import standing_there
@@ -196,6 +198,40 @@ def main():
     text = json.dumps(out)[:-1]+''.join(f',\n"{k}":[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]' for k,rows in (('lines',lines),('rails',rails),('wires',wires)))+'}\n'
     (build.HERE.parents[1]/'game'/'Grey'/'trams.json').write_text(text)
 
+    line_9(solid)
+
+
+def line_9(solid=None):
+    """What is left of Line 9: a stretch of rail that hangs from the buildings, with the torn end at the place where it broke. It changes nothing else."""
+    solid = solid or Grid(standing_there()[0])
+    points = {p['id']:p for p in build.read('map/routes.json')['points']}
+    (ax,ay,z),(bx,by,_) = (build.position(points[i]) for i in ('tram_cross','line9_break'))
+    z += T['rail_up_m']
+    long = math.dist((ax,ay),(bx,by))
+    dx,dy,yaw = (bx-ax)/long,(by-ay)/long,math.degrees(math.atan2(by-ay,bx-ax))
+    start,end = T['line_9']['from_m'],T['line_9']['broken_m']
+    at = lambda m: (ax+dx*m,ay+dy*m)
+    n = round((end-10-start)/20)
+    each = (end-10-start)/n
+    rails = [[round(v,2) for v in (*at(start+each*(i+.5)),z,yaw,0,each)] for i in range(n)]
+    wires = []
+    for m in range(start+5,end+1,15):
+        x,y = at(m)
+        for side in (1,-1):
+            best = None
+            for turn in range(-60,61,15):
+                for rise in (15,30,45,60):
+                    a,e = math.radians(yaw+90*side+turn),math.radians(rise)
+                    k = next((k for k in range(2,110) if any(solid.hits(Box((x+math.cos(a)*math.cos(e)*k,y+math.sin(a)*math.cos(e)*k,z+T['wire_up_m']+math.sin(e)*k),(.5,.5,.5),0)))),None)
+                    if k and (not best or k+abs(turn)/3 < best[0]):
+                        best = k+abs(turn)/3,math.degrees(a),rise,k
+            if best:
+                wires.append([round(v,2) for v in (x,y,z+T['wire_up_m'],*best[1:3],best[3]+1)])
+    path = build.HERE.parents[1]/'game'/'Grey'/'trams.json'
+    lines = path.read_text().rstrip().removesuffix('}').split(',\n"line_9":')[0]
+    path.write_text(lines+',\n"line_9":'+json.dumps({'rails':rails,'wires':wires,'end':[round(v,2) for v in (*at(end),z,yaw)]})+'}\n')
+    print(f'Line 9: {end-start} m of rail, {len(wires)} wires')
+
 
 if __name__ == '__main__':
-    main()
+    line_9() if 'line_9' in sys.argv[1:] else main()

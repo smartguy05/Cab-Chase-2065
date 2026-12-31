@@ -129,14 +129,16 @@ These four sets are in the city since 30 December 2026: 62 things. The numbers a
 
 ### Daredevil Gaps
 
-The first three are in the game since 31 December 2026. First draft, not tested by playing. The numbers are `gaps` in `content/tuning.json`.
+The first five are in the game since 31 December 2026. First draft, not tested by playing. The numbers are `gaps` in `content/tuning.json`.
 
 - **Over the pan, under the beam:** through the left pan of the Big Scale, between its rods.
 - **Through the Big Wheel:** between two spokes, with at least 1.1 metres to each.
 - **Between two passing trams:** in the Star, at the moment when one is on each side. Waiting there for them counts.
+- **Through the hole Line 9 left:** 80% of the Line 9 Gap at one go, without dropping below 80 km/h.
+- **Vault Alley at full speed:** the same there, without dropping below 120 km/h. For both, up to 18 metres above or below the way still counts.
 - **The first two need 40 km/h or more.** Nobody is daring who creeps through.
 - **Each gives experience** like every hidden thing. Progress shows how many you have.
-- **The other 15 wait for the buildings they are in.** Until then nobody can finish the set, and its reward, stunt trails for the boost, is not built.
+- **The other 13 wait for the buildings they are in.** Until then nobody can finish the set, and its reward, stunt trails for the boost, is not built.
 - Nothing marks a gap yet. A small marker is planned, which shows that a stunt is possible without spoiling it.
 
 ### Line 9 Records

@@ -39,6 +39,7 @@ struct CABTRAFFIC_API FCabTramTracks
 	TArray<FCabTramLine> Lines;
 	struct FRail { FVector Middle; double Yaw = 0, Pitch = 0, LongM = 0; };
 	TArray<FRail> Rails, Wires; // A wire starts at its Middle
+	FRail Broken; // The torn end of Line 9
 
 	static bool Read(FCabTramTracks& Out, FString& OutProblem);
 };

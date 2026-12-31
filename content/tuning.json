@@ -2209,6 +2209,10 @@
  "trams": {
   "tracks_m": 7.1,
   "rail_up_m": 1.5,
+  "line_9": {
+   "from_m": 40,
+   "broken_m": 150
+  },
   "hang_m": 3.907,
   "end_before_m": 35,
   "tightest_m": 28,
@@ -2245,6 +2249,8 @@
  },
  "gaps": {
   "from_kmh": 40,
+  "way_share": 0.8,
+  "way_high_m": 18,
   "those": {
    "hidden_middles_11": {
     "kind": "slot",
@@ -2259,6 +2265,16 @@
    },
    "hidden_middles_22": {
     "kind": "trams"
+   },
+   "hidden_middles_23": {
+    "kind": "way",
+    "route": "MID_TC_A03",
+    "from_kmh": 80
+   },
+   "hidden_glassline_08": {
+    "kind": "way",
+    "route": "GLA_LR_A01",
+    "from_kmh": 120
    },
    "hidden_sump_18": {
     "kind": "wheel",
