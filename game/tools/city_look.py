@@ -323,6 +323,15 @@ float Ends = saturate((Behind - Far) / 4) * smoothstep(2, 14, Far) * (1 - smooth
 return float3(0.78, 0.92, 1.0) * Edge * Dust * Out * Ends * Power;
 """
 
+# A light far off in the smog: a glow without a shape, over a ball. Far and Behind in metres. Seen from how far, and gone nearer than Near, where the lamp itself is seen
+GLOW = """
+float Face = saturate(dot(N, V));
+float Ends = smoothstep(Near, Near * 3, Far) * (1 - smoothstep(Seen * 0.6, Seen, Far))
+    // A wall hides it only if the wall itself shows. Further off, the smog before it glows
+    * lerp(saturate((Behind - Far) / 5), 1, smoothstep(45, 120, Behind));
+return Colour * pow(Face, 3.4) * Ends * Power;
+"""
+
 # Somebody who stands or sits, not quite still. L where on the person, in centimetres. O the middle of the person in the world, in metres. AX and AY their own sides
 PERSON_MOVE = TOOLS + """
 float Mine = H.R(floor(O * 3) + 0.5), Up = L.z / 100, Clock = T * (0.8 + 0.4 * Mine) + Mine * 97;

@@ -290,6 +290,30 @@ def plate():
     unreal.log('CabImport: M_Letters is ready')
 
 
+def glow():
+    """The lit landmarks of the Sump. Smog does not hide them, or nobody would find the way."""
+    made = fresh('M_Glow')
+    made.set_editor_property('disable_depth_test', True)
+    made.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    made.set_editor_property('blend_mode', unreal.BlendMode.BLEND_ADDITIVE)
+    made.set_editor_property('use_translucency_vertex_fog', False)
+    away = []
+    for kind, y in ((unreal.MaterialExpressionPixelDepth, 300), (unreal.MaterialExpressionSceneDepth, 400)):
+        less = node(made, unreal.MaterialExpressionMultiply, -800, y, const_b=0.01)
+        EDIT.connect_material_expressions(node(made, kind, -1000, y), '', less, 'A')
+        away.append((less, ''))
+    number = lambda name, usual, y: (node(made, unreal.MaterialExpressionScalarParameter, -1000, y, parameter_name=name, default_value=usual), '')
+    look = code(made, city_look.GLOW, dict(
+        N=(node(made, unreal.MaterialExpressionPixelNormalWS, -1000, 0), ''), V=(node(made, unreal.MaterialExpressionCameraVectorWS, -1000, 200), ''), Far=away[0], Behind=away[1],
+        Colour=(node(made, unreal.MaterialExpressionVectorParameter, -1000, 500, parameter_name='Colour', default_value=unreal.LinearColor(0, 1, 1, 1)), ''),
+        Near=number('Near', 25, 700), Seen=number('Seen', 300, 800), Power=number('GlowPower', 0.5, 900)))
+    if not EDIT.connect_material_property(look, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR):
+        raise RuntimeError('M_Glow has a loose end')
+    EDIT.recompile_material(made)
+    ASSETS.save_loaded_asset(made)
+    unreal.log('CabImport: M_Glow is ready')
+
+
 def age(material, source, which):
     """Dirt and broken lights for a piece, by how far down it is."""
     mine = node(material, unreal.MaterialExpressionPerInstanceRandom, -1000, 1500)
@@ -373,7 +397,7 @@ def boards():
 
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'beam', 'plate', 'people'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'beam', 'glow', 'plate', 'people'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
@@ -384,6 +408,8 @@ def main():
         puff()
     if not asked or 'beam' in asked:
         beam()
+    if not asked or 'glow' in asked:
+        glow()
     if not asked or 'plate' in asked:
         plate()
     person = people() if not asked or 'people' in asked or any(n.startswith('person_') for n in asked) else None

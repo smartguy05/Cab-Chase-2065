@@ -478,6 +478,41 @@
   "speed_and_acceleration": 0.7,
   "builds_up_s": 5,
   "wears_off_s": 8,
+  "glows": {
+   "seen_m": 300,
+   "near_m": 25,
+   "power": 0.5,
+   "falls_near_m": 40,
+   "falls_heard_m": 500,
+   "falls_loud": 0.8,
+   "wheel_turn_s": 90,
+   "size_m": {
+    "landmark_sump_01": [
+     18,
+     6
+    ],
+    "landmark_sump_02": [
+     28,
+     12
+    ],
+    "landmark_sump_03": [
+     8,
+     31
+    ],
+    "landmark_sump_05": [
+     44,
+     44
+    ],
+    "landmark_sump_06": [
+     3,
+     3
+    ],
+    "landmark_sump_07": [
+     36,
+     14
+    ]
+   }
+  },
   "trail": {
    "from_kmh": 40,
    "full_kmh": 150,

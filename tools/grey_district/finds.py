@@ -75,15 +75,27 @@ def write(blocks, mouths, stands, ledges):
     print(len(rows),'hidden things. The furthest from its place on the map:',', '.join(f'{n} {d:.0f} m' for d,n in sorted(far)[-3:]))
 
 
-def again():
-    """Only this, for the city as it was built last."""
-    def grey(name):
-        return json.loads((build.HERE.parents[1]/'game'/'Grey'/(name+'.json')).read_text())
+def grey(name):
+    return json.loads((build.HERE.parents[1]/'game'/'Grey'/(name+'.json')).read_text())
+
+
+def city_again():
+    """The city as it was built last: its blocks, the decks on it and the ledges."""
     city,old = grey('city'),grey('ledges')
     blocks = [Box(tuple(r[:3]),tuple(r[3:6]),r[6],city['kinds'][r[7]]) for r in city['blocks']]+[Box(**b) for b in grey('noodle_heights')['blocks']]
     decks = [Box((r[0],r[1],r[2]+2),(16,62,8),r[3]) for r in old['platforms']]
     decks += rooms(old['booths'])
-    write(blocks,grey('garages')['garages'],decks,old['ledges']+old['piers'])
+    return blocks,decks,old['ledges']+old['piers']
+
+
+def standing_there():
+    blocks,decks,ledges = city_again()
+    return blocks,decks+[Box(l[:3],(9,9,7)) for l in ledges]
+
+
+def again():
+    blocks,decks,ledges = city_again()
+    write(blocks,grey('garages')['garages'],decks,ledges)
 
 
 if __name__ == '__main__':

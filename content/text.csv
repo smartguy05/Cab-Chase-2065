@@ -472,6 +472,11 @@ map.is_stop,City map,label,Stop {number} on your way,,1
 map.full,City map,label,No more than {count} stops,,1
 map.parking,City map,label,"Parking garage, floor {floor}","One without a name of its own",1
 map.found_parking,City map,label,Parking garages found: {count},,1
+sign.landmark_sump_01.1,Signs,label,ON AIR,Over a locked door in the Sump,1
+sign.landmark_sump_02.1,Signs,label,THE P CTU E,The Picture House. It has lost some letters on purpose,1
+sign.landmark_sump_02.2,Signs,label,HO SE,Under it,1
+sign.landmark_sump_07.1,Signs,label,EVERYTHING,The Department Store,1
+sign.landmark_sump_07.2,Signs,label,MUST GO,Under it,1
 sign.floor,Signs,label,Floor {floor},"On a board before a junction, beside an arrow up or down",1
 sign.trains,Signs,label,LIFT TO TRAINS,On a drop-off place,1
 sign.trains_to,Signs,label,"{place}, {metres} m",Under it,1
