@@ -208,9 +208,8 @@ def looks():
     finish(board, code(board, city_look.BOARD, dict(
         UV=(node(board, unreal.MaterialExpressionTextureCoordinate, -1000, 0), ''), State=(custom(board, 0, 0, 300), ''), Seed=(custom(board, 1, 0.5, 400), ''), Shape=(two, ''), Px=(pixel(board), ''),
         T=(node(board, unreal.MaterialExpressionTime, -1000, 700), ''), Power=(node(board, unreal.MaterialExpressionScalarParameter, -1000, 800, parameter_name='Power', default_value=2.2), ''),
-        InkColour=(node(board, unreal.MaterialExpressionVectorParameter, -1000, 900, parameter_name='InkColour', default_value=unreal.LinearColor(1, 1, 1, 1)), ''),
-        Picture=(node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1000, parameter_name='Picture', texture=white), ''),
-        Words=(node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1100, parameter_name='Words', texture=white), '')), MORE))
+        **{f'InkColour{n}': (node(board, unreal.MaterialExpressionVectorParameter, -1000, 900, parameter_name=f'InkColour{n}', default_value=unreal.LinearColor(1, 1, 1, 1)), '') for n in ('', '2')},
+        **{f'{kind}{n}': (node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1000, parameter_name=f'{kind}{n}', texture=white), '') for kind in ('Picture', 'Words') for n in ('', '2')}), MORE))
 
 
 def puff():
@@ -318,14 +317,22 @@ def people():
 def boards():
     with open(os.path.join(LOOK, 'billboards.json')) as f:
         about = json.load(f)
+    # What is on the back: the next one of the same shape. Easter eggs are on no back, because each hangs in one layer only
+    with open(os.path.join(lib.REPO, 'content', 'billboards.json')) as f:
+        eggs = {one['id'] for one in json.load(f)['easter_eggs']}
+    backs, pictures = {}, {name: (picture(f'{name}.jpg', f'T_{name}', 1024), picture(f'{name}_words.png', f'T_{name}_words', 1024, True)) for name in about}
+    for shape in {one['wide'] for one in about.values()}:
+        ring = [n for n, one in about.items() if one['wide'] == shape and n not in eggs]
+        backs.update({n: ring[(ring.index(n) + 1) % len(ring)] if n in ring else ring[len(n) % len(ring)] for n, one in about.items() if one['wide'] == shape})
     for name, one in about.items():
         path = f'{ROOT}/Boards/MI_{name}'
         made = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset(f'MI_{name}', f'{ROOT}/Boards', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         EDIT.set_material_instance_parent(made, ASSETS.load_asset(f'{ROOT}/M_Board'))
-        EDIT.set_material_instance_texture_parameter_value(made, 'Picture', picture(f'{name}.jpg', f'T_{name}', 1024))
-        EDIT.set_material_instance_texture_parameter_value(made, 'Words', picture(f'{name}_words.png', f'T_{name}_words', 1024, True))
-        dark = one['ink'] == 'dark'
-        EDIT.set_material_instance_vector_parameter_value(made, 'InkColour', unreal.LinearColor(*((0.01, 0.01, 0.012) if dark else (1, 0.97, 0.9)), 1))
+        for its, n in ((name, ''), (backs[name], '2')):
+            EDIT.set_material_instance_texture_parameter_value(made, f'Picture{n}', pictures[its][0])
+            EDIT.set_material_instance_texture_parameter_value(made, f'Words{n}', pictures[its][1])
+            dark = about[its]['ink'] == 'dark'
+            EDIT.set_material_instance_vector_parameter_value(made, f'InkColour{n}', unreal.LinearColor(*((0.01, 0.01, 0.012) if dark else (1, 0.97, 0.9)), 1))
         ASSETS.save_loaded_asset(made)
     unreal.log(f'CabImport: {len(about)} billboards')
 

@@ -96,7 +96,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The city is dressed in walls, windows, parts and billboards, different in every layer, down to a dirty Sump. The developer asked for it on 30 December 2026.
 - [x] Traffic has homes, work and pleasure, is heaviest in the Middles, sends its trucks and buses through the Shade, and goes on as streams of lights in the distance.
 - [x] Headlights, switched with Y on a gamepad or L. Flying without them is no offence yet: that waits for night and weather.
-- [ ] Billboards that move, easter eggs that follow the story.
+- [x] Billboards turn over to a second advert, slat by slat, since 31 December 2026.
+- [ ] Easter eggs that follow the story, and [wanted pictures](../world/city.md#wanted-pictures).
 - [x] Delivery drones, 30 December 2026.
 - [x] The [title screen](../gameplay/screens.md#title) with three save slots. The button choices are kept beside the saves.
 - [x] Graffiti in the Sump, with nine murals to find. In groups, of 54 different pieces.
@@ -136,7 +137,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [x] A first pause screen: it stops the game, and has carry on, remap controls and quit. Done on 29 December 2026.
 - [x] **City map,** asked for on 30 December 2026: garages, jobs, stops for the GPS, and the hiding places and shortcuts found.
-- [ ] **Codex:** the pause screen has everything since 31 December 2026. Show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
+- [x] The pause screen has everything, and the message about damaged button choices shows as soon as the flight starts, since 31 December 2026.
 - [x] The game pauses when the controller of a player who flies with it is unplugged. Done on 30 December 2026.
 - [ ] **Codex, with Steam:** pause when the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say.
 - [ ] **You, in step 2.1:** build and start the [Windows version](../../game/README.md#windows). *Done when it opens and Esc brings up Remap controls.*

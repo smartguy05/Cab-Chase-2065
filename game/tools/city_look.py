@@ -165,6 +165,15 @@ return Colour;
 BOARD = TOOLS + """
 float2 U = UV;
 float Tear = 0, On = 1;
+// Slats from top to bottom turn over one after another, and there is another advert on their backs
+float Every = 13 + 9 * frac(Seed * 5.3), Clock = T / Every + Seed * 17, Slats = max(5, round(Shape.x / 0.8)), Slat = floor(U.x * Slats);
+float Since = frac(Clock) * Every - 0.9 * Slat / Slats, Over = saturate(Since / 0.55), Own = H.R(float3(Slat + 0.5, Seed * 53, 4));
+// Broken ones stick. Some of their slats show the wrong side, some stopped halfway
+if (State > 0.5) Over = Own < 0.72 ? 1 : Own < 0.86 ? 0 : 0.5 + 0.35 * sign(Own - 0.93);
+float Side = fmod(floor(State > 0.5 ? Seed * 17 : Clock) + (Over > 0.5 ? 1 : 0), 2);
+float Narrow = max(0.03, abs(cos(3.14159 * Over))), Along = (frac(U.x * Slats) - 0.5) / Narrow;
+float Gone = step(0.5, abs(Along)), Seam = smoothstep(0.5, 0.46, abs(Along)) * 0.35 + 0.65;
+U.x = (Slat + 0.5 + clamp(Along, -0.5, 0.5)) / Slats;
 if (State > 0.5)
 {
     // The picture slips to one side in bands
@@ -172,9 +181,13 @@ if (State > 0.5)
     Tear = step(0.74, Slip) * (H.R(float3(Band, floor(T * 0.8), Seed * 90)) - 0.5) * 0.22;
     U.x = frac(U.x + Tear);
 }
-float3 Pic = Texture2DSampleBias(Picture, PictureSampler, U, 0).rgb;
-float Strip = 0.22, Ink = U.y > 1 - Strip ? Texture2DSampleBias(Words, WordsSampler, float2(U.x, (U.y - 1 + Strip) / Strip), 0).r : 0;
-Pic = lerp(Pic, InkColour, Ink);
+// Slowly closer and away again. The jumps at the edges of slats must not make it look for a smaller picture
+float2 Dx = ddx(UV), Dy = ddy(UV), Z = (U - 0.5) * (0.955 + 0.045 * cos(T * 0.13 + Seed * 40)) + 0.5;
+float Strip = 0.22;
+float2 At = float2(U.x, saturate((U.y - 1 + Strip) / Strip)), Dxw = Dx / float2(1, Strip), Dyw = Dy / float2(1, Strip);
+float3 Pic = Side < 0.5 ? Picture.SampleGrad(PictureSampler, Z, Dx, Dy).rgb : Picture2.SampleGrad(Picture2Sampler, Z, Dx, Dy).rgb;
+float Ink = U.y < 1 - Strip ? 0 : Side < 0.5 ? Words.SampleGrad(WordsSampler, At, Dxw, Dyw).r : Words2.SampleGrad(Words2Sampler, At, Dxw, Dyw).r;
+Pic = lerp(Pic, Side < 0.5 ? InkColour : InkColour2, Ink) * (1 - Gone) * Seam;
 // It is made of panels, and those of dots, as seen from close by
 float2 Panel = floor(UV * max(1, round(Shape / 2.5)));
 float2 Dot = frac(UV * Shape * 14) - 0.5;

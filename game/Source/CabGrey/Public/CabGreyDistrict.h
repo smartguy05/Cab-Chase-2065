@@ -79,6 +79,7 @@ public:
 	void Build(const FCabGreyDistrict& District);
 	int32 Count() const;
 	const FCabBlockLoader* Loading() const { return Loader.Get(); }
+	const FCabCityLook* Looks() const { return Look.Get(); }
 	const TArray<TObjectPtr<UStaticMeshComponent>>& Models() const { return Standing; }
 	virtual void Tick(float DeltaSeconds) override;
 

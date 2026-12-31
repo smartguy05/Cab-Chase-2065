@@ -396,6 +396,23 @@ void UCabDebugHost::AddFlightCommands()
 		Pawn->PutAt(Ships->PlaceOf(Best) - Way * 60 + FVector(0, 0, 3), FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)));
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
+	// For films: before the nearest billboard that works, or with 1 the nearest that is broken
+	Add("go_to_board", { Level }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		const FCabCityLook* Looks = nullptr;
+		if (Pawn) { for (TActorIterator<ACabGreyTowers> It(Pawn->GetWorld()); It; ++It) { if (It->Looks()) { Looks = It->Looks(); } } }
+		const FCabBillboard* Best = nullptr;
+		if (Looks) { for (const FCabBillboard& One : Looks->Billboards())
+		{
+			const FVector From = Pawn->Flight()->State.Place;
+			if (One.State == FMath::RoundToInt32(Values[0].Number) && (!Best || FVector::DistSquared(One.Place, From) < FVector::DistSquared(Best->Place, From))) { Best = &One; }
+		} }
+		if (!Best) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		const double Turn = FMath::DegreesToRadians(Best->Yaw);
+		Pawn->PutAt(Best->Place + FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0) * FMath::Max(Best->WideM, Best->HighM) * 1.3 - FVector(0, 0, Best->HighM * 0.3), Best->Yaw + 180);
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
 	Add("set_id", { Level }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult
 	{
 		UCabWanted* Wanted = UCabWanted::Of(CabOf(Player));

@@ -205,8 +205,8 @@ You can tell how far down you are by how much is being sold to you.
 - **They light the city.** Their colours spill onto towers, wet metal and the cab, and glow through fog.
 - **Words are kept separate from the pictures,** so they stay sharp and can be translated.
 - **Along the [lanes straight up and down](city-map.md#official-ways-between-layers)** there should be adverts, or something like them, to look at on the ride. The developer asked for it on 30 December 2026. They hover at the corners of the open square round each shaft, with one advert facing it and another on the back. How many follows the table above: `lift_every_m` in `city_look.layers` is the distance between two at the same corner, and there are none in the Halo.
-- **Built so far:** all fifteen businesses and the easter eggs that need no mission, as still pictures, hung through the whole city by the table above. They do not move yet, and none follows the story.
-- Every moving picture is made ahead of time. Only nearby billboards move. Distant ones hold a still picture, to save speed.
+- **Built so far:** all fifteen businesses and the easter eggs that need no mission, hung through the whole city by the table above. None follows the story yet.
+- **They move** since 31 December 2026. Each board is made of slats that turn over one after another, every 13 to 22 seconds, to another advert of the same shape on their backs. The picture also comes slowly closer and goes away again. On a half-broken board some slats are stuck on the wrong side, or halfway. An easter egg is never on somebody else's back, because it belongs to one layer. Nothing flashes.
 
 ### Wanted pictures
 

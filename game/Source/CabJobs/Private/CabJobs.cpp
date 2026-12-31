@@ -164,6 +164,8 @@ void UCabJobs::Arrive()
 {
 	Load();
 	News.Reset();
+	// Whose buttons went back to how they were should not find out in a chase
+	if (UCabInputHost* Buttons = GetWorld() && GetWorld()->GetGameInstance() ? GetWorld()->GetGameInstance()->GetSubsystem<UCabInputHost>() : nullptr) { if (const FString Said = Buttons->TakeMessage(); !Said.IsEmpty()) { News.Add(Said); } }
 	// Or they wonder why a new flight begins with a hurt cab
 	if (const FCabDamageModel* Hurt = Cab()->Damage(); Hurt && FMath::RoundToInt(Hurt->Health()) < 100) { News.Add(Word(TEXT("flight.still_hurt"))); }
 }
