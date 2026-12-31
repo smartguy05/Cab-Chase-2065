@@ -80,6 +80,9 @@ struct FCabJob
 	bool HasEnd() const { return !To.Id.IsEmpty(); }
 };
 
+// How a player wants to see the board.
+enum class ECabJobSort : uint8 { Pay, Faction, Layer, Count };
+
 // Thinks up jobs, and keeps those on the board. One for each player.
 class CABJOBS_API FCabJobBoard
 {
@@ -102,6 +105,9 @@ public:
 	void Clear() { Pinned.Reset(); }
 	bool IsFull() const { return Pinned.Num() >= Numbers.BoardOffers; }
 	const TArray<FCabJob>& Jobs() const { return Pinned; }
+
+	// The places of the jobs in the order to show them: best paid first, by who they are for with nobody last, or highest pickup first.
+	static TArray<int32> Order(const TArray<FCabJob>& Jobs, ECabJobSort By);
 
 	// What the player has with each faction. Some jobs need more of it.
 	TMap<FString, int32> Reputation;

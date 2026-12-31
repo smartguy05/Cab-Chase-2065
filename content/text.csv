@@ -353,6 +353,7 @@ job.accept,Jobs,button,Take it,,1
 job.decline,Jobs,button,No thanks,,1
 job.later,Jobs,button,Save for later,,1
 job.set_course,Jobs,button,Go there,,1
+job.for,Jobs,label,For {name}.,Under a job on the board. The name is a faction's,1
 job.sort,Jobs,label,Sort by,,1
 job.sort_pay,Jobs,button,Pay,,1
 job.sort_faction,Jobs,button,Faction,,1

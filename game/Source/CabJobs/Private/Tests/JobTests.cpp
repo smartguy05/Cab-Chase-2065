@@ -223,6 +223,28 @@ bool FCabStopHelpTest::RunTest(const FString&)
 	return true;
 }
 
+// screens.md, Job board.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobSortTest, "CabChase.CabJobs.Rules.TheBoardIsSortedAsAsked", Flags)
+bool FCabJobSortTest::RunTest(const FString&)
+{
+	TArray<FCabJob> Jobs;
+	auto Add = [&Jobs](int32 Pay, const TCHAR* Faction, double Height)
+	{
+		FCabJob& One = Jobs.AddDefaulted_GetRef();
+		One.Pay = Pay;
+		One.Faction = Faction;
+		One.From.Place.Z = Height;
+	};
+	Add(200, TEXT(""), 900);
+	Add(500, TEXT("velvet_table"), 300);
+	Add(400, TEXT("brass_choir"), 100);
+	Add(700, TEXT("velvet_table"), 200);
+	TestTrue("Best paid first", FCabJobBoard::Order(Jobs, ECabJobSort::Pay) == TArray<int32>{ 3, 1, 2, 0 });
+	TestTrue("By faction, then by pay, and nobody's last", FCabJobBoard::Order(Jobs, ECabJobSort::Faction) == TArray<int32>{ 2, 3, 1, 0 });
+	TestTrue("Highest pickup first", FCabJobBoard::Order(Jobs, ECabJobSort::Layer) == TArray<int32>{ 0, 1, 3, 2 });
+	return true;
+}
+
 // side-jobs.md, What gets offered.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobBoardTest, "CabChase.CabJobs.Rules.TheBoardFillsWithoutAHitch", Flags)
 bool FCabJobBoardTest::RunTest(const FString&)

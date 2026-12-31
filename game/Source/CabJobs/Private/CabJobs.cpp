@@ -668,7 +668,7 @@ void UCabJobs::AskToLeave()
 	});
 }
 
-void UCabJobs::OpenBoard()
+void UCabJobs::OpenBoard(bool bAtSort)
 {
 	ACabPlayerController* Me = Player();
 	if (!Me || !bReady) { return; }
@@ -693,29 +693,45 @@ void UCabJobs::OpenBoard()
 		return;
 	}
 	const TArray<FCabJob> Listed = Pinned->Jobs();
+	const TArray<int32> Order = FCabJobBoard::Order(Listed, SortBy);
 	if (Listed.IsEmpty()) { Page.Text = Word(TEXT("job.empty")); }
-	for (const FCabJob& One : Listed)
+	TArray<FString> Notes;
+	for (const int32 Which : Order)
 	{
+		const FCabJob& One = Listed[Which];
+		// What it can be sorted by, for the one in front
+		Notes.Add(Word(TEXT("type.") + One.Type) + TEXT(" ") + Word(TEXT("layer.") + One.From.Layer) + TEXT("."));
+		if (!One.Faction.IsEmpty()) { Notes.Last() += TEXT(" ") + Word(TEXT("job.for"), { { TEXT("name"), Word(TEXT("faction.") + One.Faction) } }); }
 		Page.Rows.Add(Word(TEXT("job.row"), { { TEXT("title"), One.Title }, { TEXT("pay"), MarksOf(One.Pay) }, { TEXT("km"), FString::Printf(TEXT("%.1f"), One.Km) } }));
 	}
+	Page.Note = [Notes](int32 Row) { return Notes.IsValidIndex(Row) ? Notes[Row] : FString(); };
+	static const TCHAR* const Sorts[] = { TEXT("job.sort_pay"), TEXT("job.sort_faction"), TEXT("job.sort_layer") };
+	static_assert(UE_ARRAY_COUNT(Sorts) == (int32)ECabJobSort::Count);
+	Page.Rows.Add(Word(TEXT("job.sort")) + TEXT(": ") + Word(Sorts[(int32)SortBy]));
+	if (bAtSort) { Page.Focus = Listed.Num(); }
 	Page.Rows.Add(Word(TEXT("map.title")));
 	Page.Rows.Add(Word(TEXT("garage.go")));
 	Page.Rows.Add(Word(TEXT("tow.go")));
 	Page.Rows.Add(Word(TEXT("pause.resume")));
-	Me->OpenList(Page, [this, Listed](int32 Row)
+	Me->OpenList(Page, [this, Listed, Order](int32 Row)
 	{
-		if (Listed.IsValidIndex(Row)) { ShowJob(Listed[Row], Row); }
+		if (Order.IsValidIndex(Row)) { ShowJob(Listed[Order[Row]], Order[Row]); }
 		else if (Row == Listed.Num())
+		{
+			SortBy = (ECabJobSort)(((int32)SortBy + 1) % (int32)ECabJobSort::Count);
+			OpenBoard(true);
+		}
+		else if (Row == Listed.Num() + 1)
 		{
 			Player()->CloseList();
 			OpenMap();
 		}
-		else if (Row == Listed.Num() + 1)
+		else if (Row == Listed.Num() + 2)
 		{
 			GoTo(TEXT("last_call"));
 			Close();
 		}
-		else if (Row == Listed.Num() + 2)
+		else if (Row == Listed.Num() + 3)
 		{
 			Player()->CloseList();
 			if (CanTow()) { AskToTow(); }

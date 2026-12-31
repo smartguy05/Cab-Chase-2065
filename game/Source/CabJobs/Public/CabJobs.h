@@ -69,7 +69,7 @@ public:
 	// Sends the GPS to a place of content/map/places.json, and nowhere else first.
 	void GoTo(const FString& PlaceId);
 	const FCabProgress& Progress() const { return Owns(); }
-	void OpenBoard();
+	void OpenBoard(bool bAtSort = false);
 	// The garage that the cab hovers in, by its place. Empty if there is none, or if it is shut to them now.
 	FString GarageNear() const;
 	void OpenGarage();
@@ -102,6 +102,7 @@ private:
 	FCabJobNumbers Numbers;
 	bool bReady = false;
 	TUniquePtr<FCabJobBoard> Pinned;
+	ECabJobSort SortBy = ECabJobSort::Pay;
 	TUniquePtr<FCabRide> Now;
 	TOptional<FCabJob> Waiting;
 	double WaitingS = 0;

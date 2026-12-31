@@ -311,6 +311,24 @@ FCabJob FCabJobBoard::ThinkOrdinary(const FCabContent& Content, const FCabRouteN
 	return Job;
 }
 
+TArray<int32> FCabJobBoard::Order(const TArray<FCabJob>& Jobs, ECabJobSort By)
+{
+	TArray<int32> Out;
+	for (int32 i = 0; i < Jobs.Num(); ++i) { Out.Add(i); }
+	Out.StableSort([&Jobs, By](int32 Left, int32 Right)
+	{
+		const FCabJob& A = Jobs[Left];
+		const FCabJob& B = Jobs[Right];
+		if (By == ECabJobSort::Faction && A.Faction != B.Faction)
+		{
+			return A.Faction.IsEmpty() || B.Faction.IsEmpty() ? B.Faction.IsEmpty() : A.Faction < B.Faction;
+		}
+		if (By == ECabJobSort::Layer && A.From.Place.Z != B.From.Place.Z) { return A.From.Place.Z > B.From.Place.Z; }
+		return A.Pay > B.Pay;
+	});
+	return Out;
+}
+
 FCabJobPlace FCabJobBoard::OtherEnd(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJob& Job, const FVector& Here, double& OutSeconds, double& OutKm)
 {
 	// Nobody respectable goes to the Sump
