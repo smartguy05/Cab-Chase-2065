@@ -39,6 +39,8 @@ struct FCabRubbish
 	}
 	bool Warns() const { return SinceS > EveryS - WarnsS; }
 	bool Falls() const { return FallS >= 0; }
+	// Somebody arrives, and shall see it: it warns at once, unless it fell a moment ago
+	void Hurry(double AgainS) { if (!Falls() && !Warns() && SinceS >= AgainS) { SinceS = EveryS - WarnsS + 0.001; } }
 	// PressM is how far it falls to the compactor, and LongM to the end. True when it begins
 	bool Step(double Seconds, const FCabPress& Press, double PressS, double PressM, double LongM)
 	{

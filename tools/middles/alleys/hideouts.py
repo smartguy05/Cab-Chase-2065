@@ -57,6 +57,8 @@ tunnels = {
 
 def tunnel(name):
     route = next(l for l in routes["lines"] if l["id"] == tunnels[name])
+    # The model is made with corners. pipeworks/outlet.py bends it round
+    route = {**route, "via": route.get("corners", route.get("via", []))}
     points = [Vector(p) for p in path_of(routes)(route)]
     points = [p - points[0] for p in points]
     normals = [

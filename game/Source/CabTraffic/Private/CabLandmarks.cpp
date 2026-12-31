@@ -142,6 +142,7 @@ void ACabLandmarks::BuildRubbish(const FVector& FromM, const FVector& ToM)
 	auto P = [&](const TCHAR* Name) { return Content->Tuning(FString(TEXT("rubbish.")) + Name).Get(0); };
 	Rubbish = FCabRubbish{ P(TEXT("every_s")), P(TEXT("warns_s")), P(TEXT("fall_ms")), P(TEXT("spread_s")) };
 	RubbishAboveM = P(TEXT("above_m")), RubbishHitM = P(TEXT("hit_m")), RubbishScratch = P(TEXT("scratch"));
+	RubbishNearM = P(TEXT("near_m")), RubbishAgainS = P(TEXT("again_s"));
 	const TSharedPtr<FJsonValue> List = Content->Value(TEXT("tuning"), TEXT("rubbish.pieces"));
 	const TArray<TSharedPtr<FJsonValue>>* Kinds = nullptr;
 	if (Rubbish.EveryS <= 0 || Rubbish.FallMs <= 0 || !PressAt || !List || !List->TryGetArray(Kinds) || Kinds->IsEmpty()) { return; }
@@ -177,9 +178,18 @@ void ACabLandmarks::MoveRubbish(double Seconds)
 {
 	const FVector PressPlace = CabUnits::ToMetres(PressAt->GetComponentLocation());
 	const double AboveM = RubbishAboveM, AsideM = FCabContent::Current()->Tuning(TEXT("rubbish.aside_m")).Get(0);
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		ACabPawn* Who = It->IsValid() ? Cast<ACabPawn>((*It)->GetPawn()) : nullptr;
+		if (!Who || !Who->Flight()) { continue; }
+		// Once for each time that a cab comes near
+		if (FVector::Dist(Who->Flight()->State.Place, ChuteTop) > RubbishNearM) { Arrived.Remove(Who); }
+		else if (!Arrived.Contains(Who)) { Arrived.Add(Who); Rubbish.Hurry(RubbishAgainS); }
+	}
 	const bool bBegins = Rubbish.Step(Seconds, Press, PressS, FVector::Dist(ChuteTop, PressPlace) + AboveM, ChuteM + AboveM);
 	if (bBegins)
 	{
+		UE_LOG(LogCabLandmarks, Log, TEXT("Rubbish falls, with %d cabs near"), Arrived.Num());
 		WasHit.Reset();
 		for (FPiece& One : RubbishPieces)
 		{

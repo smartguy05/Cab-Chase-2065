@@ -53,10 +53,10 @@ private:
 	TArray<TObjectPtr<UStaticMeshComponent>> PieceParts;
 	UPROPERTY()
 	TObjectPtr<USceneComponent> RubbishAt;
-	TArray<TWeakObjectPtr<AActor>> WasHit; // By what falls now
+	TArray<TWeakObjectPtr<AActor>> WasHit, Arrived; // By what falls now
 	FCabRubbish Rubbish;
 	FVector ChuteTop = FVector::ZeroVector, ChuteWay = FVector::DownVector;
-	double ChuteM = 0, RubbishAboveM = 0, RubbishHitM = 0, RubbishScratch = 0;
+	double ChuteM = 0, RubbishAboveM = 0, RubbishHitM = 0, RubbishScratch = 0, RubbishNearM = 0, RubbishAgainS = 0;
 	UPROPERTY()
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> ArrowLamps; // The top one first
 	UPROPERTY()

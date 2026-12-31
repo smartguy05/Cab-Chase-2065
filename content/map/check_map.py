@@ -151,7 +151,10 @@ for e in net['lines']:
     need(e['type'] in TYPES and TYPES.get(e['type'], 0) <= e['min_width_m'] <= e['width_m'], f"{e['id']} is too narrow, or an unknown type")
     P = path(e)
     need(abs(sum(math.dist(a, b) for a, b in zip(P, P[1:])) - e['length_m']) < 2, f"{e['id']} has the wrong length")
-    need(all(math.dist(a, b) >= 40 for a, b in zip(P, P[1:])), f"{e['id']} has two bends less than 40 m apart")
+    # A round pipe has many places in each bend. Its `corners` are the bends, and tools/pipeworks/bends.py works the places out from them
+    turns = [P[0], *map(pos, e['corners']), P[-1]] if 'corners' in e else P
+    need(all(math.dist(a, b) >= 40 for a, b in zip(turns, turns[1:])), f"{e['id']} has two bends less than 40 m apart")
+    need('corners' not in e or all(any(math.dist(c, p) < e['bend_m'] / 2 for p in P) for c in turns), f"{e['id']} has other corners than its places")
     if e['type'] == 'closing_gap': need('cycle_s' in e, f"{e['id']} has no opening times")
     if e['type'] != 'street' and not e.get('dead_end'):
         l = PT[e['from']]['layer']

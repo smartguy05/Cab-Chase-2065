@@ -6,6 +6,7 @@ Run it last, after city.py and trams.py, because city.py puts the cubes back.
 import json
 import math
 import random
+import sys
 
 import build
 import trams
@@ -142,9 +143,58 @@ def without_cubes(places):
     if gone:
         away = {id(r) for r in gone+also}
         rows = [r for r in city['blocks'] if id(r) not in away]
-        path.write_text('{"without":'+json.dumps(city['without'])+',"kinds":'+json.dumps(city['kinds'])+',"blocks":[\n'
-                        +',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]}\n')
+        write_city(path,city,rows)
     print(f'{len(gone)} cubes and {len(also)} beams taken away')
+
+
+def openings():
+    """Opens the buildings where a round bend of the Big Pipe goes through them. A second run finds nothing more to open."""
+    sys.path.append(str(build.HERE.parent/'pipeworks'))
+    import bends
+    line,corners = bends.read()
+    way,middles = bends.rounded(corners,line['bend_m'],2)
+    built = middles[-1]-build.read('tuning.json')['tubes']['pipes'][bends.LINE]
+    spots,far = [],0
+    for a,b in zip(way,way[1:]):
+        long = math.dist(a,b)
+        n = max(1,math.ceil(long/1.5))
+        spots += [tuple(p+(q-p)*i/n for p,q in zip(a,b)) for i in range(n) if far+long*i/n < built]
+        far += long
+    wide,high = line['width_m']/2,line['height_m']/2
+    room = wide+.8,wide+.8,high+1.5
+    path = build.HERE.parents[1]/'game'/'Grey'/'city.json'
+    city = grey('city')
+    rows,opened = [],0
+    for r in city['blocks']:
+        c,s = math.cos(math.radians(r[6])),math.sin(math.radians(r[6]))
+        if math.dist(r[:2],spots[len(spots)//2][:2]) > 400:
+            rows.append(r)
+            continue
+        seen = [((x-r[0])*c+(y-r[1])*s,(y-r[1])*c-(x-r[0])*s,z-r[2]) for x,y,z in spots]
+        hits = [p for p in seen if math.hypot(max(0,abs(p[0])-r[3]),max(0,abs(p[1])-r[4])) < wide-.2 and abs(p[2]) < r[5]+high+.5]
+        if not hits:
+            rows.append(r)
+            continue
+        opened += 1
+        # What is left on each side of the opening, then what is under and over it. Nothing thinner than 1.5 m is kept
+        low,top = [-v for v in r[3:6]],list(r[3:6])
+        for i in range(3):
+            a,b = min(p[i] for p in hits)-room[i],max(p[i] for p in hits)+room[i]
+            for l,h in ((low[i],a),(b,top[i])):
+                if h-l < 1.5:
+                    continue
+                m,k = [(p+q)/2 for p,q in zip(low,top)],[(q-p)/2 for p,q in zip(low,top)]
+                m[i],k[i] = (l+h)/2,(h-l)/2
+                rows.append([*(round(v,2) for v in (r[0]+m[0]*c-m[1]*s,r[1]+m[0]*s+m[1]*c,r[2]+m[2],*k)),*r[6:]])
+            low[i],top[i] = a if a-low[i] >= 1.5 else low[i],b if top[i]-b >= 1.5 else top[i]
+    if opened:
+        write_city(path,city,rows)
+    print(f'{opened} pieces of building opened for the Big Pipe')
+
+
+def write_city(path, city, rows):
+    path.write_text('{"without":'+json.dumps(city['without'])+',"kinds":'+json.dumps(city['kinds'])+',"blocks":[\n'
+                    +',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]}\n')
 
 
 def chute_7():
@@ -197,6 +247,7 @@ def main():
     rng = random.Random('landmarks')
     places = {p['id']:p for p in build.read('map/places.json')['places']}
     without_cubes([places[i] for i in (*LANDMARKS,*ELSEWHERE)])
+    openings()
     blocks,taken = standing_there()
     flown = Grid()
     for leg in legs(e for e in build.DATA[1] if e['kind'] not in ('air',)):

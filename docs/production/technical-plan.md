@@ -129,7 +129,7 @@ Everything below is made in phase 1 and read by the game. Plain JSON or CSV text
 
 **Road heights:** `rise_m` and `closed_turns` are written by `content/map/roads.py`. See [road heights at junctions](../world/city-map.md#road-heights-at-junctions).
 
-**Alleys:** `via` lists the bends between the two ends. `min_width_m` is the narrowest point, `type` is the kind of alley, `cycle_s` is how long a closing gap stays open and shut, and `dead_end` marks a way that stops. A point with `joins` is an opening partway along that lane. Openings are not junctions, so traffic and GPS ignore them.
+**Alleys:** `via` lists the bends between the two ends. A pipe with round bends has its real corners in `corners` and how wide it turns in `bend_m`. `tools/pipeworks/bends.py` works out its `via` and `length_m` from them, so never change those two by hand. `min_width_m` is the narrowest point, `type` is the kind of alley, `cycle_s` is how long a closing gap stays open and shut, and `dead_end` marks a way that stops. A point with `joins` is an opening partway along that lane. Openings are not junctions, so traffic and GPS ignore them.
 
 **Hidden things:** `set` names the set. Records have a `group`, boosters a `station`, and gaps a `gap` describing the challenge. A hiding place of kind `hauler` moves along its `line`.
 
