@@ -45,7 +45,7 @@ namespace
 		static const TSet<FString> Built = { TEXT("stat_speed"), TEXT("stat_acceleration"), TEXT("stat_handling"), TEXT("boost_seconds"), TEXT("boost_refill_seconds"),
 			TEXT("drift_turn_multiplier"), TEXT("drift_speed_cost"), TEXT("passenger_shake"), TEXT("gate_drone_id"), TEXT("stun_drones_m"), TEXT("stun_drones_seconds"), TEXT("lit_seconds"),
 			TEXT("id"), TEXT("needs_unseen"), TEXT("block_sight_seconds"), TEXT("heat_if_witnessed"), TEXT("decoy_seconds"), TEXT("cab_rank_hiding"), TEXT("stall_radius_m"), TEXT("stall_seconds"),
-			TEXT("break_box"), TEXT("bounce_ms"), TEXT("bounce_seconds"), TEXT("health"), TEXT("boost_refill"), TEXT("fool_drones_seconds"), TEXT("ends_on_boost"), TEXT("show_police"), TEXT("drone_range"), TEXT("dead_zone_effect") };
+			TEXT("break_box"), TEXT("bounce_ms"), TEXT("bounce_seconds"), TEXT("health"), TEXT("boost_refill"), TEXT("fool_drones_seconds"), TEXT("ends_on_boost"), TEXT("show_police"), TEXT("drone_range"), TEXT("dead_zone_effect"), TEXT("clamp"), TEXT("release_seconds") };
 		TArray<FString> Effects;
 		Accessory.Text(TEXT("effects")).ParseIntoArray(Effects, TEXT(";"));
 		return !Effects.ContainsByPredicate([](const FString& One)

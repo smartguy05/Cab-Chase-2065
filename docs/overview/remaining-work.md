@@ -69,7 +69,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** use one in a chase. Is it easy to find, and is 3 seconds long enough to be exciting?
 - [x] Eight more [accessories](../gameplay/cabs-and-garage.md#accessories) work: Plate flipper, Smoke pot, Decoy sign, Pulse horn, Ejector cushion, Police radio, Ghost lights and Second wind. Done on 30 December 2026.
 - [ ] **You:** try them in a chase. Is one of them so good that nobody would fly without it?
-- [ ] **Codex:** Grapple line, Wall clamp and Echo map. [Dead zones](../gameplay/systems-reference.md#rules-added-for-act-2) with the Lift stabiliser are done since 30 December 2026, except that traffic does not sink.
+- [ ] **Codex:** Grapple line and Echo map. The [Wall clamp](../gameplay/cabs-and-garage.md#accessories) works since 30 December 2026. [Dead zones](../gameplay/systems-reference.md#rules-added-for-act-2) with the Lift stabiliser are done since 30 December 2026, except that traffic does not sink.
 - [x] A job offer that comes in at the garage says to leave the garage first, because both use the same button. Done on 30 December 2026.
 - [x] Most buildings along a road have [parking garages](../gameplay/traffic-police-and-gps.md#parking-garages) that traffic comes out of and goes into, and there are [more levels of road](../world/city-map.md#more-levels-of-road). Done on 30 December 2026.
 - [ ] **You:** agree the names Upper Middles, Lower Middles and the Underroad.

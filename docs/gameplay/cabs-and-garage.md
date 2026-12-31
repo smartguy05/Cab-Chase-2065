@@ -15,7 +15,7 @@ There are three separate layers of customisation:
 - **Your cab is on show** beside the page. The right stick turns it, or drag with the mouse. The shoulder buttons, or Q and E, change the page: cabs, upgrades, accessories, paint and repair.
 - **Before you buy,** the bars show what each choice would change: green for more, red for less, with both numbers. What you buy goes on at once if there is a slot for it.
 - **Paint** goes on while you choose it, and comes off again if you leave the page without paying. Another cab is put on show while its row is chosen.
-- **For sale so far:** all upgrades, the extra slot, and every accessory except three that do nothing yet: Grapple line, Wall clamp and Echo map. Ghost lights and Second wind come with driver rank.
+- **For sale so far:** all upgrades, the extra slot, and every accessory except two that do nothing yet: Grapple line and Echo map. Ghost lights, Wall clamp and Second wind come with driver rank.
 - **Other cabs** are listed, with what they need. None can be bought until reputation, rank and the story count. Until then, only the debug menu can put you in one.
 
 ## Cabs
@@ -110,6 +110,8 @@ How they work:
 - **Pulse horn** stops traffic and police alike. Whoever comes from outside its reach goes on.
 - **Ejector cushion** throws the cab about 15 m up, or down if there is a ceiling, and pushes the police away.
 - **Second wind** and **Ejector cushion** never take the last of the cab's health.
+
+- **Wall clamp** works within 4 m of a wall or a vehicle, no more than 40 km/h faster or slower than that. The cab hangs there dark, which counts as hiding on a ledge, and it goes along with a hauler. The button again lets go after 2 seconds, and so does flying on. First draft, `flight.clamp` in `content/tuning.json`.
 
 ### Rank rewards
 

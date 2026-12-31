@@ -290,6 +290,7 @@ bool UCabWanted::CanUse(const FCabGadget& One) const
 	if (One.Has(TEXT("health")) && Pawn->Damage()->Health() <= 1) { return false; }
 	if (One.Has(TEXT("boost_refill")) && Pawn->Flight()->State.BoostLeftS > Pawn->Flight()->Numbers().BoostSeconds * 0.95) { return false; }
 	if (One.Has(TEXT("break_box")) && Hunted->BoxedShare() <= 0.01) { return false; }
+	if (One.Has(TEXT("clamp")) && !Pawn->CanClamp()) { return false; }
 	if (One.Has(TEXT("decoy_seconds")))
 	{
 		const UCabCity* City = UCabCity::Of(this);
@@ -307,11 +308,13 @@ bool UCabWanted::IsHandy(const FCabGadget& One) const
 	if (One.Has(TEXT("stall_radius_m"))) { return bChased && IsUnitNear(One.Get(TEXT("stall_radius_m")), false); }
 	if (One.Has(TEXT("block_sight_seconds"))) { return bChased && bSeen; }
 	if (One.Has(TEXT("decoy_seconds")) || One.Has(TEXT("boost_refill"))) { return bChased; }
+	if (One.Has(TEXT("clamp"))) { return Hunted->Hunt() == ECabHunt::Search && !Cab()->IsClamped(); }
 	return One.Has(TEXT("id")) ? Hunted->Id() >= Hunted->Tuned().FlaggedAt : One.Has(TEXT("break_box"));
 }
 
 double UCabWanted::WorkingShare(const FCabGadget& One) const
 {
+	if (One.Has(TEXT("clamp"))) { return Cab()->ClampShare(); }
 	for (const TPair<const TCHAR*, double>& Each : { TPair<const TCHAR*, double>(TEXT("block_sight_seconds"), SmokeS), { TEXT("fool_drones_seconds"), GhostS }, { TEXT("decoy_seconds"), DecoyS } })
 	{
 		if (One.Get(Each.Key) > 0) { return FMath::Clamp(Each.Value / One.Get(Each.Key), 0.0, 1.0); }
@@ -359,6 +362,7 @@ bool UCabWanted::SetOff(const FCabGadget& One)
 		if (!SendDecoy()) { return false; }
 		DecoyS = One.Get(TEXT("decoy_seconds"));
 	}
+	if (One.Has(TEXT("clamp")) && !Pawn->Clamp(One.Get(TEXT("release_seconds")))) { return false; }
 	if (One.Has(TEXT("break_box"))) { BreakOut(One.Get(TEXT("bounce_ms")), One.Get(TEXT("bounce_seconds"))); }
 	if (One.Has(TEXT("stun_drones_m"))) { UE_LOG(LogCabWanted, Log, TEXT("%d drones"), Law()->Zap(Place, One.Get(TEXT("stun_drones_m")), One.Get(TEXT("stun_drones_seconds")))); }
 	if (One.Has(TEXT("stall_radius_m"))) { UE_LOG(LogCabWanted, Log, TEXT("%d vehicles"), Law()->Stall(Place, One.Get(TEXT("stall_radius_m")), One.Get(TEXT("stall_seconds")))); }

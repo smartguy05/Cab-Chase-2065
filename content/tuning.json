@@ -136,6 +136,10 @@
    "crush_deep": 0.3,
    "crush_full_kmh": 150,
    "spring_back_s": 0.35
+  },
+  "clamp": {
+   "within_m": 4,
+   "below_kmh": 40
   }
  },
  "controls": {

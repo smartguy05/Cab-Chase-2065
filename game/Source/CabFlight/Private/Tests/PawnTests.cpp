@@ -204,6 +204,39 @@ bool FCabPawnTiltTest::RunTest(const FString&)
 }
 
 // The developer: banking with the shoulder buttons turns the cab faster and tighter.
+// cabs-and-garage.md, Rank rewards: the wall clamp.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabClampTest, "CabChase.CabFlight.Cab.ClampsToWhatIsBesideIt", Flags)
+bool FCabClampTest::RunTest(const FString&)
+{
+	FWallWorld Air(0, 90);
+	TestFalse("Not in the open air", Air.Cab->CanClamp() || Air.Cab->Clamp(2));
+	AStaticMeshActor* Hauler = Air.World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(Air.Start + FVector(5, 0, 0)), FRotator::ZeroRotator);
+	if (!Hauler) { return false; }
+	Hauler->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+	Hauler->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+	Hauler->SetActorScale3D(FVector(4, 10, 4));
+	Air.Cab->Flight()->State.Speed = 60 / 3.6;
+	TestFalse("Not when flying past quickly", Air.Cab->CanClamp());
+	Air.Cab->Flight()->State.Speed = 0;
+	TestTrue("Beside it, slowly", Air.Cab->CanClamp() && Air.Cab->Clamp(2));
+	Air.Fly(0.5);
+	const FVector Off = Air.Where() - CabUnits::FromUnreal(Hauler->GetActorLocation());
+	TestTrue("Right against it", FMath::IsNearlyEqual(-Off.X, 2 + Air.Cab->Flight()->Numbers().SizeM.Y / 2, 0.2));
+	TestTrue("dark and still", Air.Cab->IsDark() && Air.Cab->Flight()->State.bPerched);
+	for (int32 i = 0; i < 60; ++i)
+	{
+		Hauler->SetActorLocation(Hauler->GetActorLocation() + FVector(0, 30, 5));
+		Air.Fly(1.0 / 60);
+	}
+	TestTrue("It goes along", FVector::Dist(Air.Where() - CabUnits::FromUnreal(Hauler->GetActorLocation()), Off) < 0.05);
+	TestTrue("The button again lets go", Air.Cab->Clamp(2));
+	Air.Fly(1.8);
+	TestTrue("but not at once", Air.Cab->IsClamped());
+	Air.Fly(0.4);
+	TestTrue("After 2 seconds it is free", !Air.Cab->IsClamped() && !Air.Cab->IsDark() && !Air.Cab->Flight()->State.bPerched);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabBankTest, "CabChase.CabFlight.Cab.BankingTurnsTighter", Flags)
 bool FCabBankTest::RunTest(const FString&)
 {

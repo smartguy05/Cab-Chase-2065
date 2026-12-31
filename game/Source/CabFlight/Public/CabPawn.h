@@ -127,6 +127,11 @@ public:
 	FCabRumble& Rumble() { return Shakes; }
 	// Leaves a thick trail for so many seconds.
 	void Smoke(double ForS) { SmokeForS = ForS; }
+	// The wall clamp: holds the cab to the nearest wall or vehicle beside it, engine off. The second call lets go, and so does flying on.
+	bool CanClamp() const;
+	bool Clamp(double ReleaseS);
+	bool IsClamped() const { return Clamped.IsSet(); }
+	double ClampShare() const { return !Clamped ? 0 : Clamped->bLetsGo ? Clamped->LeftS / FMath::Max(0.1, Clamped->ReleaseS) : 1; }
 	int32 NearMisses() const { return NearMissCount; }
 	// Flying along a lane, as whoever knows the lanes says. The boost comes back faster there.
 	bool bInLane = false;
@@ -209,9 +214,22 @@ private:
 	bool bLights = true;
 	double DarkBelowM = 0;
 	double SumpTopM = 0;
+	double ClampWithinM = 0, ClampMostMs = 0;
 	double LampsM = 0, LampsSmogM = 0, LampsDipM = 0, LampsNow = 1;
 	bool bHonks = false;
 	double SmokeForS = 0;
+	struct FClamped
+	{
+		TWeakObjectPtr<UPrimitiveComponent> To;
+		FTransform At = FTransform::Identity; // From it
+		FVector Last = FVector::ZeroVector;
+		double ReleaseS = 0, LeftS = 0;
+		bool bLetsGo = false, bHandsOff = false; // Whoever clamped at full throttle has to let go of that first
+	};
+	TOptional<FClamped> Clamped;
+	bool FindClamp(FHitResult& Out, FVector& OutPlace) const;
+	void Hang(FCabFlightInput& In, double Seconds);
+	void Unclamp();
 	FCabHeldHorn Horn;
 	FCabLoop Engine;
 	FCabEngineVoice EngineVoice;

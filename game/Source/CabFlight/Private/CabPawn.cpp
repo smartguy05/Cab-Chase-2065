@@ -231,6 +231,8 @@ void ACabPawn::BeginPlay()
 		if (Its < CabAir::Halo) { LayerTops[Its] = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 		if (One->Id == "sump") { SumpTopM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 	}
+	ClampWithinM = FCabContent::Current()->Tuning(TEXT("flight.clamp.within_m")).Get(0);
+	ClampMostMs = FCabContent::Current()->Tuning(TEXT("flight.clamp.below_kmh")).Get(0) / 3.6;
 	AirLoud = FCabContent::Current()->Tuning(TEXT("sounds.loud.air")).Get(0);
 	AirBlendM = FCabContent::Current()->Tuning(TEXT("sounds.air_blend_m")).Get(1);
 	if (!Shakes.Read(*FCabContent::Current())) { UE_LOG(LogCabFlight, Error, TEXT("Nothing can be felt in the controller, because rumble is not whole")); }
@@ -489,6 +491,7 @@ void ACabPawn::PutAt(const FVector& Metres, double Heading)
 {
 	SetActorLocationAndRotation(CabUnits::ToUnreal(Metres), FRotator(0, ToUnrealYaw(Heading), 0), false, nullptr, ETeleportType::TeleportPhysics);
 	if (!Model) { return; }
+	Clamped.Reset();
 	Model->State = FCabFlightState();
 	Model->State.Place = Metres;
 	Model->State.Nose = Model->State.Travel = Heading;
@@ -503,6 +506,7 @@ void ACabPawn::PutAt(const FVector& Metres, double Heading)
 void ACabPawn::Explode()
 {
 	bExploded = true;
+	Clamped.Reset();
 	UE_LOG(LogCabFlight, Log, TEXT("The cab exploded"));
 	if (Blast) { Blast->Start(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity()); }
 	Fumes->Burst(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity());
@@ -698,6 +702,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	WreckedForS = 0;
 	if (bExploded) { Unexplode(); }
 	Remember(DeltaSeconds);
+	if (Clamped) { Hang(In, DeltaSeconds); }
 	bDark = In.bDark;
 	bBraking = In.Brake > 0;
 	In.PullDegS = Hurt->Pull();
@@ -705,8 +710,8 @@ void ACabPawn::Tick(float DeltaSeconds)
 	const int32 Steps = FCabFlightModel::StepsFor(DeltaSeconds, Model->Numbers().StepS, Carry);
 	FCabFlightInput Now = In;
 	bool bHolds = Steps == 0 && bHeldLane;
-	if (Steps > 0) { CheckRunInto(); }
-	for (int32 i = 0; i < Steps; ++i)
+	if (Steps > 0 && !Clamped) { CheckRunInto(); }
+	for (int32 i = 0; i < Steps && !Clamped; ++i)
 	{
 		if (bPointing)
 		{
@@ -734,8 +739,8 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (Steps > 0) { bBoostWaiting = false; }
 	if (bHolds != bHeldLane) { Shakes.Tap(bHolds ? FName("lane_on") : FName("lane_off")); }
 	bHeldLane = bHolds;
-	CheckTuck();
-	if (In.bDark) { CheckLedge(); }
+	if (!Clamped) { CheckTuck(); }
+	if (In.bDark && !Clamped) { CheckLedge(); }
 	ShowDamage(DeltaSeconds);
 	Sound(In);
 	Show(DeltaSeconds);
@@ -850,6 +855,109 @@ bool ACabPawn::Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* P
 	// However many surfaces it touches in one step
 	if (!bAlreadyScraped && Hurt->Scrape(Model->Numbers().StepS, Model->State.Velocity().Size() * 3.6, AreaOf(Normal)) > 0) { SinceHurtS = 0; }
 	return true;
+}
+
+// ---- The wall clamp. docs/gameplay/cabs-and-garage.md, Rank rewards.
+
+// The nearest thing beside the cab, and where the cab would touch it.
+bool ACabPawn::FindClamp(FHitResult& Out, FVector& OutPlace) const
+{
+	if (!Model) { return false; }
+	const FVector From = GetActorLocation();
+	const double Within = ClampWithinM * CabUnits::CmPerM;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabClamp), false, this);
+	double Best = Within + 1;
+	for (int32 i = 0; i < 8; ++i)
+	{
+		FHitResult Hit;
+		const FVector Way = GetActorQuat().RotateVector(FVector::ForwardVector.RotateAngleAxis(i * 45, FVector::UpVector));
+		if (!GetWorld()->SweepSingleByChannel(Hit, From, From + Way * Within, GetActorQuat(), ECC_Pawn, Box->GetCollisionShape(), Params)) { continue; }
+		// Something upright, and not another player
+		if (FMath::Abs(Hit.Normal.Z) > 0.5 || Hit.bStartPenetrating || Hit.Distance >= Best || Cast<ACabPawn>(Hit.GetActor()) || !Hit.GetComponent()) { continue; }
+		const ICabObstacle* Other = Cast<ICabObstacle>(Hit.GetActor());
+		const FVector Theirs = Other ? Other->VelocityOf(Hit.GetComponent()) : FVector::ZeroVector;
+		if ((Model->State.Velocity() - Theirs).Size() > ClampMostMs) { continue; }
+		Best = Hit.Distance;
+		Out = Hit;
+		OutPlace = Hit.Location + Hit.Normal * 5;
+	}
+	return Best <= Within;
+}
+
+bool ACabPawn::CanClamp() const
+{
+	if (Clamped) { return !Clamped->bLetsGo; }
+	FHitResult Hit;
+	FVector Place;
+	return !bExploded && FindClamp(Hit, Place);
+}
+
+bool ACabPawn::Clamp(double ReleaseS)
+{
+	if (Clamped)
+	{
+		if (Clamped->bLetsGo) { return false; }
+		Clamped->bLetsGo = true;
+		return true;
+	}
+	FHitResult Hit;
+	FVector Place;
+	if (bExploded || !FindClamp(Hit, Place)) { return false; }
+	SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
+	FClamped Made;
+	Made.To = Hit.GetComponent();
+	Made.At = GetActorTransform().GetRelativeTransform(Hit.GetComponent()->GetComponentTransform());
+	Made.Last = Place;
+	Made.ReleaseS = Made.LeftS = ReleaseS;
+	Clamped = Made;
+	Model->State.Speed = Model->State.Rise = 0;
+	Model->State.bBoosting = Model->State.bDropping = Model->State.bCatching = false;
+	Shakes.Tap("lane_on");
+	CabHorn::Thud(this, Place, 0.1);
+	UE_LOG(LogCabFlight, Log, TEXT("Clamped to %s"), *GetNameSafe(Hit.GetActor()));
+	return true;
+}
+
+// Every frame while it holds: the cab goes wherever that goes, dark and still.
+void ACabPawn::Hang(FCabFlightInput& In, double Seconds)
+{
+	const UPrimitiveComponent* To = Clamped->To.Get();
+	const FTransform Now = To ? Clamped->At * To->GetComponentTransform() : GetActorTransform();
+	// Traffic uses its bodies again somewhere else
+	if (!To || !To->IsCollisionEnabled() || FVector::Dist(Now.GetLocation(), Clamped->Last) > FMath::Max(600.0, 20000 * Seconds)) { Unclamp(); return; }
+	Clamped->Last = Now.GetLocation();
+	const bool bAsks = In.Accelerate > 0.5 || In.bBoost || In.Climb > 0.5 || In.Brake > 0.5;
+	Clamped->bHandsOff |= !bAsks;
+	Clamped->bLetsGo |= bAsks && Clamped->bHandsOff;
+	const double Yaw = Now.Rotator().Yaw;
+	SetActorLocationAndRotation(Now.GetLocation(), FRotator(0, Yaw, 0), false, nullptr, ETeleportType::TeleportPhysics);
+	FCabFlightState& S = Model->State;
+	S.Place = CabUnits::FromUnreal(Now.GetLocation());
+	S.Nose = S.Travel = FMath::UnwindDegrees(-Yaw);
+	S.Speed = S.Rise = 0;
+	S.Drawn = FVector::ZeroVector;
+	S.bPerched = true;
+	S.Roll = S.Pitch = 0;
+	const double Refill = Model->Numbers().BoostRefillSeconds;
+	if (Refill > 0) { Model->AddBoost(Model->Numbers().BoostSeconds / Refill * Seconds); }
+	In = FCabFlightInput();
+	In.bDark = true;
+	if (Clamped->bLetsGo && (Clamped->LeftS -= Seconds) <= 0) { Unclamp(); }
+}
+
+void ACabPawn::Unclamp()
+{
+	const UPrimitiveComponent* To = Clamped->To.Get();
+	const ICabObstacle* Other = To ? Cast<ICabObstacle>(To->GetOwner()) : nullptr;
+	const FVector Theirs = Other ? Other->VelocityOf(To) : FVector::ZeroVector;
+	FCabFlightState& S = Model->State;
+	const double Turn = FMath::DegreesToRadians(S.Nose);
+	// It goes on as fast as what carried it
+	S.Speed = FMath::Max(0.0, Theirs.X * FMath::Cos(Turn) + Theirs.Y * FMath::Sin(Turn));
+	S.bPerched = false;
+	Clamped.Reset();
+	Pointer.Reset(S);
+	Shakes.Tap("lane_off");
 }
 
 void ACabPawn::CheckRunInto()
