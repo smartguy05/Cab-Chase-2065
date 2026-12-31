@@ -676,6 +676,22 @@
   "narrowest_canyon_m": 60,
   "horn_s": 5,
   "drones_each": 12,
+  "drones": {
+   "kmh": 50,
+   "push_ms2": 9,
+   "reach_m": 110,
+   "least_m": 12,
+   "wait_from_s": 2,
+   "wait_to_s": 10,
+   "window_s": 3,
+   "off_wall_m": 1.8,
+   "dodge_m": 14,
+   "dodge_ms": 14,
+   "hit_m": 2.6,
+   "scratch": 0.5,
+   "near_m": 500,
+   "down_s": 4
+  },
   "turn_radius_m": 60,
   "clear_m": {
    "sideways": 15,

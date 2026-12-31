@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CabContent.h"
+#include "CabDrones.h"
 #include "CabLaneAssist.h"
 #include "CabFreightWay.h"
 #include "CabPawn.h"
@@ -38,6 +39,66 @@ namespace
 }
 
 // traffic-police-and-gps.md, Traffic: around every player, within the numbers, in lanes and apart.
+// traffic-police-and-gps.md, Giants: drones stream off the depots to nearby windows and back, and dodge you.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDronesTest, "CabChase.CabTraffic.Giants.DronesDeliverAndDodge", Flags)
+bool FCabDronesTest::RunTest(const FString&)
+{
+	FCabDroneNumbers Numbers;
+	FString Why;
+	if (!FCabDroneNumbers::Read(*FCabContent::Current(), Numbers, Why)) { AddError(Why); return false; }
+	FCabDroneSwarm Swarm(Numbers, 5);
+	TestEqual("Twelve for each depot", Swarm.Drones().Num(), 12);
+	FCabDroneSwarm::FShip Ship;
+	Ship.Way = FVector(1, 0, 0);
+	Ship.Velocity = Ship.Way * 40 / 3.6;
+	Ship.SizeM = FVector(42, 14, 15);
+	// A street 100 m wide with the ship in the middle
+	auto Look = [](const FVector& From, const FVector& To, FVector& Wall)
+	{
+		if (FMath::Abs(To.Y) < 50) { return false; }
+		Wall = FMath::Lerp(From, To, (50 * FMath::Sign(To.Y) - From.Y) / (To.Y - From.Y));
+		return true;
+	};
+	using EDoes = FCabDroneSwarm::EDoes;
+	TSet<int32> AtWindow, Home;
+	double Widest = 0, Furthest = 0;
+	auto Go = [&](double Seconds, const TArray<FVector>& Cabs)
+	{
+		for (double T = 0; T < Seconds; T += 1.0 / 60)
+		{
+			Ship.Place += Ship.Velocity / 60;
+			Swarm.Fly(Ship, Cabs, 1.0 / 60, Look);
+			for (int32 i = 0; i < 12; ++i)
+			{
+				const FCabDroneSwarm::FDrone& One = Swarm.Drones()[i];
+				if (One.Does == EDoes::AtWindow) { AtWindow.Add(i); }
+				if (One.Does == EDoes::Aboard && AtWindow.Contains(i)) { Home.Add(i); }
+				Widest = FMath::Max(Widest, FMath::Abs(One.Place.Y));
+				Furthest = FMath::Max(Furthest, FVector::Dist(One.Place, Ship.Place));
+			}
+		}
+	};
+	Go(120, {});
+	TestEqual("Every one has been to a window", AtWindow.Num(), 12);
+	TestEqual("and come home to the ship, which flew on", Home.Num(), 12);
+	TestTrue("None went into the wall", Widest < 50);
+	TestTrue("None was left behind", Furthest < 300);
+	// Somebody stands in the way of one
+	int32 Which = INDEX_NONE;
+	for (int32 Try = 0; Try < 600 && Which == INDEX_NONE; ++Try) { Go(1.0 / 60, {}); Which = Swarm.Drones().IndexOfByPredicate([](const auto& One) { return One.Does == EDoes::Out && FMath::Abs(One.Place.Y) > 12 && FMath::Abs(One.Place.Y) < 20; }); }
+	if (!TestTrue("One is on its way", Which != INDEX_NONE)) { return false; }
+	const FCabDroneSwarm::FDrone Met = Swarm.Drones()[Which];
+	const FVector Cab = Met.Place + (Met.To - Met.Place).GetSafeNormal() * 15 + FVector(1.5, 0, 0);
+	double Nearest = 1e9;
+	for (int32 i = 0; i < 240; ++i) { Go(1.0 / 60, { Cab }); Nearest = FMath::Min(Nearest, FVector::Dist(Swarm.Drones()[Which].Place, Cab)); }
+	TestTrue("It keeps out of the way", Nearest > Numbers.HitM);
+	for (int32 Try = 0; Try < 1200 && Swarm.Drones()[Which].Does == EDoes::Aboard; ++Try) { Go(1.0 / 60, {}); }
+	TestTrue("But a cab that is quicker knocks it down", Swarm.Hit(Swarm.Drones()[Which].Place, FVector(60, 0, 0), Numbers.HitM) >= 1 && Swarm.Drones()[Which].Does == EDoes::Down);
+	Go(Numbers.DownS + 0.1, {});
+	TestTrue("and there is a new one", Swarm.Drones()[Which].Does != EDoes::Down);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficFlowTest, "CabChase.CabTraffic.Traffic.KeepsToItsLanesAndApart", Flags)
 bool FCabTrafficFlowTest::RunTest(const FString&)
 {

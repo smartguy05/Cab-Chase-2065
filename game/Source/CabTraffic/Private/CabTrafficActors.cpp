@@ -315,6 +315,7 @@ bool ACabGiants::Start(FString& OutProblem)
 			Hull->RegisterComponent();
 			Hulls.Add(Hull);
 			FShip Ship;
+			Ship.Id = Id;
 			Ship.Way = Index;
 			Ship.StartS = Way.PeriodS() * i / Count;
 			Ship.Middle = Mesh->GetBoundingBox().GetCenter();
@@ -340,6 +341,7 @@ void ACabGiants::Fly(double ClockS)
 		FVector To;
 		int32 Lock = INDEX_NONE;
 		Ship.Place = Ways[Ship.Way].At(Ship.StartS + ClockS, To, Ship.Velocity, Lock);
+		Ship.Facing = To;
 		const FQuat Turn = Facing(To);
 		if (UInstancedStaticMeshComponent* Ring = Rings.IsValidIndex(i) ? Rings[i].Get() : nullptr)
 		{

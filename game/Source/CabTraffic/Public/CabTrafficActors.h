@@ -74,6 +74,9 @@ public:
 	// Where one is, and its size, in data measurements. For hiding underneath
 	FVector PlaceOf(int32 Ship) const { return Ships[Ship].Place; }
 	FVector SizeOf(int32 Ship) const { return Ships[Ship].SizeM; }
+	FVector WayOf(int32 Ship) const { return Ships[Ship].Facing; }
+	FVector SpeedOf(int32 Ship) const { return Ships[Ship].Velocity; }
+	const FString& IdOf(int32 Ship) const { return Ships[Ship].Id; }
 
 	virtual FVector VelocityOf(const UPrimitiveComponent* Part) const override;
 	virtual FName KindOf(const UPrimitiveComponent* Part) const override { return "giant"; }
@@ -81,6 +84,8 @@ public:
 private:
 	struct FShip
 	{
+		FString Id;
+		FVector Facing = FVector::ForwardVector;
 		int32 Way = 0;
 		double StartS = 0;
 		FVector Middle = FVector::ZeroVector;

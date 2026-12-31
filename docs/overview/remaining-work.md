@@ -96,7 +96,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The city is dressed in walls, windows, parts and billboards, different in every layer, down to a dirty Sump. The developer asked for it on 30 December 2026.
 - [x] Traffic has homes, work and pleasure, is heaviest in the Middles, sends its trucks and buses through the Shade, and goes on as streams of lights in the distance.
 - [x] Headlights, switched with Y on a gamepad or L. Flying without them is no offence yet: that waits for night and weather.
-- [ ] Billboards that move, easter eggs that follow the story, delivery drones.
+- [ ] Billboards that move, easter eggs that follow the story.
+- [x] Delivery drones, 30 December 2026.
 - [x] The [title screen](../gameplay/screens.md#title) with three save slots. The button choices are kept beside the saves.
 - [x] Graffiti in the Sump, with nine murals to find. In groups, of 54 different pieces.
 - [x] Gardens on roofs and [77 parks](../world/city.md#how-each-layer-looks) between buildings, mostly high up.

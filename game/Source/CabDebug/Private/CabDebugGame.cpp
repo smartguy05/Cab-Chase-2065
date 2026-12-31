@@ -19,6 +19,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
+#include "EngineUtils.h"
 #include "Framework/Application/SlateApplication.h"
 #include "InputKeyEventArgs.h"
 #include "Misc/CommandLine.h"
@@ -377,6 +378,22 @@ void UCabDebugHost::AddFlightCommands()
 		const FCabJobPlace* To = Jobs && Jobs->Ride() ? Jobs->Ride()->Target() : Jobs && Jobs->Waver() ? &Jobs->Waver()->From : nullptr;
 		if (!To) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
 		Pawn->PutAt(To->Place, Pawn->Flight()->State.Nose);
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
+	// Behind the nearest flying depot, to see its delivery drones
+	Add("go_to_depot", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		ACabPawn* Pawn = CabOf(Player);
+		const ACabGiants* Ships = nullptr;
+		if (Pawn) { for (TActorIterator<ACabGiants> It(Pawn->GetWorld()); It; ++It) { Ships = *It; } }
+		int32 Best = INDEX_NONE;
+		for (int32 i = 0; Ships && i < Ships->Count(); ++i)
+		{
+			if (Ships->IdOf(i) == TEXT("apiary") && (Best == INDEX_NONE || FVector::DistSquared(Ships->PlaceOf(i), Pawn->Flight()->State.Place) < FVector::DistSquared(Ships->PlaceOf(Best), Pawn->Flight()->State.Place))) { Best = i; }
+		}
+		if (Best == INDEX_NONE) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		const FVector Way = Ships->WayOf(Best);
+		Pawn->PutAt(Ships->PlaceOf(Best) - Way * 60 + FVector(0, 0, 3), FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)));
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
 	Add("set_id", { Level }, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>& Values) -> FCabDebugResult

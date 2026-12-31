@@ -5,6 +5,7 @@
 #include "CabCity.generated.h"
 
 class ACabBooths;
+class ACabDrones;
 class ACabGiants;
 class ACabLaneMarkers;
 class ACabTraffic;
@@ -61,4 +62,6 @@ private:
 	TObjectPtr<ACabLaneMarkers> Markers;
 	UPROPERTY()
 	TObjectPtr<ACabBooths> Painters;
+	UPROPERTY()
+	TObjectPtr<ACabDrones> Couriers;
 };

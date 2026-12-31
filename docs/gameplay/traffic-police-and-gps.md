@@ -157,7 +157,7 @@ First draft, not tested. Enormous slow freighters that supply the city: containe
 - **Freight locks** take them from one level to another. See [below](#freight-locks).
 - **They never swerve, and stop only in a lock,** not for you, and not for sirens. A deep horn sounds when you are 5 seconds from hitting one.
 - **Hitting one is like hitting a building.** It does not notice.
-- **Delivery drones** stream off the depots to nearby windows and back, 12 around each one. They dodge you, and hitting one only scratches the cab.
+- **Delivery drones** stream off the depots to nearby windows and back, 12 around each one. They dodge you, and hitting one only scratches the cab: half a percent, and never its last. The drone falls, and the depot sends another. They fly within 500 m of a player. Built on 30 December 2026, numbers in `giants.drones`, and the debug command `go_to_depot` puts you behind the nearest depot.
 - **You see them coming.** Rows of slow red lights show through fog long before the shape does.
 - **Hiding underneath** works as it does for any [hauler](gameplay-systems.md#escaping-and-hiding), with room for more than one cab.
 - **A moving wall.** They block sight, searchlights and scanners, so putting one between you and the police is a real escape.
@@ -384,7 +384,7 @@ First drafts, not tested by playing. The numbers are under `traffic` and `gps` i
 - **Lane assist with the mouse** first held only a cab that was already in its lane, and any move of the mouse let go. The developer hardly noticed it, so it now works as in [lane assist](flight-feel.md#lane-assist). Not tested yet.
 - **Lane markers** are amber in the Middles, blue in the Glassline, pale in the Halo and green in the Shade, where 4 in 10 are dead. The first version was hard to see away from the big junctions, so on 30 December 2026 they became bigger, brighter and closer together.
 
-Not built yet: delivery drones, every sound except the horns, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
+Not built yet: every sound except the horns, gates and junction signs, crosses on closed lanes, lying signs, the GPS voices (their words are shown instead), and the settings for all of these.
 
 ## Filled in while building step 2.5
 
