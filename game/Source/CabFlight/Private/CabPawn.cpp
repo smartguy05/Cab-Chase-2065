@@ -231,6 +231,16 @@ void ACabPawn::BeginPlay()
 		if (Its < CabAir::Halo) { LayerTops[Its] = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 		if (One->Id == "sump") { SumpTopM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 	}
+	{
+		auto G = [](const TCHAR* What) { return FCabContent::Current()->Tuning(FString(TEXT("flight.grapple.")) + What).Get(0); };
+		GrappleLeastM = G(TEXT("least_m"));
+		GrappleGapM = G(TEXT("corner_gap_m"));
+		GrappleClearM = G(TEXT("clear_m"));
+		GrappleFromDeg = G(TEXT("from_deg"));
+		GrappleMostDeg = G(TEXT("most_deg"));
+		GrappleMostS = G(TEXT("most_s"));
+		GrappleTowM3 = G(TEXT("tow_from_m3"));
+	}
 	ClampWithinM = FCabContent::Current()->Tuning(TEXT("flight.clamp.within_m")).Get(0);
 	ClampMostMs = FCabContent::Current()->Tuning(TEXT("flight.clamp.below_kmh")).Get(0) / 3.6;
 	AirLoud = FCabContent::Current()->Tuning(TEXT("sounds.loud.air")).Get(0);
@@ -492,6 +502,7 @@ void ACabPawn::PutAt(const FVector& Metres, double Heading)
 	SetActorLocationAndRotation(CabUnits::ToUnreal(Metres), FRotator(0, ToUnrealYaw(Heading), 0), false, nullptr, ETeleportType::TeleportPhysics);
 	if (!Model) { return; }
 	Clamped.Reset();
+	Line.Reset();
 	Model->State = FCabFlightState();
 	Model->State.Place = Metres;
 	Model->State.Nose = Model->State.Travel = Heading;
@@ -507,6 +518,8 @@ void ACabPawn::Explode()
 {
 	bExploded = true;
 	Clamped.Reset();
+	Line.Reset();
+	ShowLine();
 	UE_LOG(LogCabFlight, Log, TEXT("The cab exploded"));
 	if (Blast) { Blast->Start(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity()); }
 	Fumes->Burst(CabUnits::FromUnreal(GetActorLocation()), Model->State.Velocity());
@@ -703,6 +716,8 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (bExploded) { Unexplode(); }
 	Remember(DeltaSeconds);
 	if (Clamped) { Hang(In, DeltaSeconds); }
+	LastSteer = bPointing && FMath::Abs(In.Steer) < 0.1 ? FMath::Clamp(-CabFlight::TurnBetween(Model->State.Nose, Pointer.Heading) / 20, -1.0, 1.0) : In.Steer;
+	if (Line) { HoldLine(In, DeltaSeconds); }
 	bDark = In.bDark;
 	bBraking = In.Brake > 0;
 	In.PullDegS = Hurt->Pull();
@@ -713,6 +728,17 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (Steps > 0 && !Clamped) { CheckRunInto(); }
 	for (int32 i = 0; i < Steps && !Clamped; ++i)
 	{
+		if (Line)
+		{
+			if (bPointing) { Pointer.Fly(Now, bSteerKey, bClimbKey, Model->State, Model->Numbers(), PointNumbers); }
+			const double Was = Model->State.Nose;
+			FCabFlightInput Held = Now;
+			Held.Draw = Line->Rope.Step(Model->State, Model->Numbers().StepS);
+			// Where the player points swings round with the cab
+			if (bPointing && !Pointer.bLooks) { Pointer.Heading = FMath::UnwindDegrees(Pointer.Heading + CabFlight::TurnBetween(Was, Model->State.Nose)); }
+			FlyOneStep(Held);
+			continue;
+		}
 		if (bPointing)
 		{
 			Pointer.Fly(Now, bSteerKey, bClimbKey, Model->State, Model->Numbers(), PointNumbers);
@@ -744,6 +770,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	ShowDamage(DeltaSeconds);
 	Sound(In);
 	Show(DeltaSeconds);
+	ShowLine();
 	// By day nobody would see them higher up
 	Lamps->SetVisibility(HasLightsOn() && IsInTheDark());
 	const double Reach = Model->State.Place.Z < SumpTopM ? LampsSmogM : LampsM;
@@ -837,7 +864,7 @@ bool ACabPawn::Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* P
 		const ECabArea Area = AreaOf(Normal);
 		const double Lost = Hurt->Crash(Result.IntoKmh, Area, Theirs > 0);
 		if (Lost > 0) { SinceHurtS = 0; }
-		UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into a %s, on the %s. Health %.0f"), CrashCount, Result.IntoKmh, *Kind.ToString(), CabDamage::Name(Area), Hurt->Health());
+		UE_LOG(LogCabFlight, Log, TEXT("Crash %d at %.0f km/h into a %s, on the %s. Health %.0f. At %s, facing %s, %s"), CrashCount, Result.IntoKmh, *Kind.ToString(), CabDamage::Name(Area), Hurt->Health(), *Model->State.Place.ToCompactString(), *ToData(Normal).ToCompactString(), *GetNameSafe(Part));
 		const double Hard = FMath::Clamp(Result.IntoKmh / 200, 0.0, 1.0);
 		if (SinceKnockS > 0.15)
 		{
@@ -910,6 +937,7 @@ bool ACabPawn::Clamp(double ReleaseS)
 	Made.Last = Place;
 	Made.ReleaseS = Made.LeftS = ReleaseS;
 	Clamped = Made;
+	Line.Reset();
 	Model->State.Speed = Model->State.Rise = 0;
 	Model->State.bBoosting = Model->State.bDropping = Model->State.bCatching = false;
 	Shakes.Tap("lane_on");

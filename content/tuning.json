@@ -140,6 +140,15 @@
   "clamp": {
    "within_m": 4,
    "below_kmh": 40
+  },
+  "grapple": {
+   "least_m": 8,
+   "corner_gap_m": 12,
+   "clear_m": 60,
+   "from_deg": 45,
+   "most_deg": 130,
+   "most_s": 6,
+   "tow_from_m3": 60
   }
  },
  "controls": {

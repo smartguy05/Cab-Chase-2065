@@ -8,6 +8,7 @@
 #include "CabAir.h"
 #include "CabRumble.h"
 #include "CabVoices.h"
+#include "CabGrapple.h"
 #include "CabPawn.generated.h"
 
 class UBoxComponent;
@@ -131,6 +132,12 @@ public:
 	bool CanClamp() const;
 	bool Clamp(double ReleaseS);
 	bool IsClamped() const { return Clamped.IsSet(); }
+	// The grapple line. A miss takes that share of the speed. The second call lets go.
+	bool CanGrapple(double ReachM) const;
+	bool Grapple(double ReachM, double MissShare);
+	void DropLine();
+	bool HasLine() const { return Line.IsSet(); }
+	const FCabGrapple* Rope() const { return Line ? &Line->Rope : nullptr; }
 	double ClampShare() const { return !Clamped ? 0 : Clamped->bLetsGo ? Clamped->LeftS / FMath::Max(0.1, Clamped->ReleaseS) : 1; }
 	int32 NearMisses() const { return NearMissCount; }
 	// Flying along a lane, as whoever knows the lanes says. The boost comes back faster there.
@@ -227,6 +234,24 @@ private:
 		bool bLetsGo = false, bHandsOff = false; // Whoever clamped at full throttle has to let go of that first
 	};
 	TOptional<FClamped> Clamped;
+	struct FLine
+	{
+		FCabGrapple Rope;
+		TWeakObjectPtr<UPrimitiveComponent> On; // Only what tows
+		FVector Local = FVector::ZeroVector;
+		bool bTaut = false;
+	};
+	TOptional<FLine> Line;
+	bool WayRound(const FVector& Corner, double Side, double RopeM, double ClearM, double& OutHeading) const;
+	double LastSteer = 0; // Right is positive
+	double GrappleLeastM = 0, GrappleGapM = 0, GrappleClearM = 0, GrappleFromDeg = 0, GrappleMostDeg = 0, GrappleMostS = 0, GrappleTowM3 = 0;
+	mutable double AskedAt = -1;
+	mutable bool bCouldGrapple = false;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Cord;
+	bool FindLine(double ReachM, FLine& Out) const;
+	void HoldLine(const FCabFlightInput& In, double Seconds);
+	void ShowLine();
 	bool FindClamp(FHitResult& Out, FVector& OutPlace) const;
 	void Hang(FCabFlightInput& In, double Seconds);
 	void Unclamp();

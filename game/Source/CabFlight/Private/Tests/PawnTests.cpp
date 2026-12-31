@@ -237,6 +237,59 @@ bool FCabClampTest::RunTest(const FString&)
 	return true;
 }
 
+// cabs-and-garage.md, Accessories: the grapple line.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabGrappleTest, "CabChase.CabFlight.Cab.SwingsRoundACornerOnALine", Flags)
+bool FCabGrappleTest::RunTest(const FString&)
+{
+	auto Block = [](FWallWorld& In, const FVector& Middle, const FVector& SizeM)
+	{
+		AStaticMeshActor* One = In.World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(In.Start + Middle), FRotator::ZeroRotator);
+		One->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+		One->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		One->SetActorScale3D(SizeM);
+		return One;
+	};
+	for (const double Kmh : { 100.0, 200.0 })
+	{
+		FWallWorld City(Kmh / 3.6, 90);
+		City.Cab->PutAt(City.Start + FVector(-60, 0, 0), 90);
+		City.Cab->Flight()->State.Speed = Kmh / 3.6;
+		// A tower 12 m to the left of the way north, whose north side is 40 m ahead. Beyond the side street 40 m of width, another
+		Block(City, FVector(-60 - 12 - 50, 40 - 100, 0), FVector(100, 200, 200))->GetStaticMeshComponent()->SetCollisionObjectType(ECC_WorldStatic);
+		Block(City, FVector(-60 - 12 - 50, 80 + 100, 0), FVector(100, 200, 200))->GetStaticMeshComponent()->SetCollisionObjectType(ECC_WorldStatic);
+		TestTrue("There is a corner to catch", City.Cab->CanGrapple(60) && City.Cab->Grapple(60, 0.2));
+		if (!City.Cab->Rope()) { return false; }
+		TestTrue("The near corner of the side street", FVector::Dist2D(City.Cab->Rope()->To, City.Start + FVector(-72, 40, 0)) < 3);
+		City.Keep(Kmh / 3.6, 200 / Kmh * 1.8);
+		TestTrue(FString::Printf(TEXT("At %.0f km/h it goes west into the side street, at %.0f degrees"), Kmh, City.Cab->Flight()->State.Travel), FMath::Abs(CabFlight::TurnBetween(City.Cab->Flight()->State.Travel, 180)) < 25);
+		TestFalse("and lets go", City.Cab->HasLine());
+		TestTrue("without a scratch", City.Cab->Damage()->Health() > 99.9);
+	}
+	FWallWorld Air(100 / 3.6, 90);
+	Air.Cab->PutAt(Air.Start + FVector(-300, 0, 0), 90);
+	Air.Cab->Flight()->State.Speed = 100 / 3.6;
+	TestFalse("In the open air it catches nothing", Air.Cab->Grapple(60, 0.2));
+	TestTrue("which costs a fifth of the speed", FMath::IsNearlyEqual(Air.Cab->Flight()->State.Speed, 80 / 3.6, 0.01));
+	// What tows is only reckoned here, because a hauler needs the traffic
+	FCabGrapple Rope;
+	Rope.bTows = true;
+	Rope.LeastM = 8;
+	Rope.RopeM = 20;
+	Rope.To = FVector(0, 20, 0);
+	Rope.Moving = FVector(0, 11, 0);
+	FCabFlightState State;
+	FVector Drawn = FVector::ZeroVector;
+	for (int32 i = 0; i < 600; ++i)
+	{
+		Rope.To += Rope.Moving / 60;
+		Drawn += (Rope.Step(State, 1.0 / 60) - Drawn) * 0.1;
+		State.Place += Drawn / 60;
+	}
+	TestTrue("It is pulled along as fast", FMath::IsNearlyEqual(Drawn.Y, 11, 0.5));
+	TestTrue("and the line hardly stretches", FVector::Dist(Rope.To, State.Place) < 22);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabBankTest, "CabChase.CabFlight.Cab.BankingTurnsTighter", Flags)
 bool FCabBankTest::RunTest(const FString&)
 {

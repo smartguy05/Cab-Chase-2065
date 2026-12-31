@@ -69,7 +69,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** use one in a chase. Is it easy to find, and is 3 seconds long enough to be exciting?
 - [x] Eight more [accessories](../gameplay/cabs-and-garage.md#accessories) work: Plate flipper, Smoke pot, Decoy sign, Pulse horn, Ejector cushion, Police radio, Ghost lights and Second wind. Done on 30 December 2026.
 - [ ] **You:** try them in a chase. Is one of them so good that nobody would fly without it?
-- [ ] **Codex:** Grapple line and Echo map. The [Wall clamp](../gameplay/cabs-and-garage.md#accessories) works since 30 December 2026. [Dead zones](../gameplay/systems-reference.md#rules-added-for-act-2) with the Lift stabiliser are done since 30 December 2026, except that traffic does not sink.
+- [ ] **Codex:** Echo map, and a model for the hook of the Grapple line. The Grapple line and the [Wall clamp](../gameplay/cabs-and-garage.md#accessories) work since 30 December 2026. [Dead zones](../gameplay/systems-reference.md#rules-added-for-act-2) with the Lift stabiliser are done since 30 December 2026, except that traffic does not sink.
 - [x] A job offer that comes in at the garage says to leave the garage first, because both use the same button. Done on 30 December 2026.
 - [x] Most buildings along a road have [parking garages](../gameplay/traffic-police-and-gps.md#parking-garages) that traffic comes out of and goes into, and there are [more levels of road](../world/city-map.md#more-levels-of-road). Done on 30 December 2026.
 - [ ] **You:** agree the names Upper Middles, Lower Middles and the Underroad.
@@ -119,7 +119,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, with day, night and weather:** swirls and drifting banks in the smog, headlights to see by down there, and the [slowing](../gameplay/systems-reference.md#smog).
 - [x] The Last Call garage stands in Noodle Heights as a real model that you can fly into. Its screen comes with step 2.8.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
-- [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, drones, gates, junction signs, lying signs and sounds.
+- [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, gates, junction signs, lying signs and sounds.
 - [x] A script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, in one place in each layer: `game/tools/measure_speed.sh`. Done on 30 December 2026.
 - [ ] Run it on the Steam Deck.
 - [x] [Settings](../gameplay/screens.md#settings): picture, sound, comfort, flying help, GPS and difficulty, from the pause screen and the title. Done on 30 December 2026.
