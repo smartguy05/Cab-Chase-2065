@@ -1,7 +1,12 @@
 #include "CabJobs.h"
 
 #include "CabContent.h"
+#include "CabCity.h"
+#include "CabFlightModel.h"
 #include "CabHeat.h"
+#include "CabLaw.h"
+#include "CabPawn.h"
+#include "CabTrafficActors.h"
 #include "CabWanted.h"
 
 // What passengers do for the player. docs/gameplay/systems-reference.md, Fares in numbers.
@@ -57,4 +62,44 @@ void UCabJobs::AnyShots(double Seconds)
 	if (GunS < Its.FindRef(TEXT("every_s")) || !Wanted()->Shoot(Its.FindRef(TEXT("range_m")), Its.FindRef(TEXT("heat")))) { return; }
 	GunS = 0;
 	UE_LOG(LogTemp, Display, TEXT("Anders stopped one, Heat %.0f"), Heat->Heat());
+}
+
+// ---- Favours of the help. systems-reference.md, Favours from the help
+
+bool UCabJobs::FavourHelps(const FCabJob& Job) const
+{
+	const FString& Who = Owns().Favour;
+	const UCabCity* City = UCabCity::Of(this);
+	const UCabLaw* Law = UCabLaw::Of(this);
+	if (Who.IsEmpty() || Job.bOrdinary || !Pinned || !City || !City->IsOpen() || !Law) { return false; }
+	const TSharedPtr<FJsonValue> Kind = FCabContent::Current()->Value(TEXT("tuning"), TEXT("help.favours.") + Who + TEXT(".kind"));
+	if (!Kind || Kind->AsString() != TEXT("show_cover")) { return false; }
+	TArray<FVector> Gates;
+	for (const FCabWatchPlace& One : Law->Gates()) { Gates.Add(One.Place); }
+	return Pinned->Passes(City->Network(), Job, Gates);
+}
+
+// Posy knows the trucks: long and tall enough to stand between a cab and the scanner, and on the way to a gate.
+void UCabJobs::ShowCover(TArray<FCabBlip>& Out) const
+{
+	const UCabCity* City = UCabCity::Of(this);
+	const UCabLaw* Law = UCabLaw::Of(this);
+	if (Using.IsEmpty() || !Now || Now->IsOver() || !City || !City->Traffic() || !City->Traffic()->Model() || !Law || !Cab() || !Cab()->Flight()) { return; }
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const FString Its = TEXT("help.favours.") + Using + TEXT(".");
+	const double WithinM = Content->Tuning(Its + TEXT("range_m")).Get(0), AheadM = Content->Tuning(Its + TEXT("gate_within_m")).Get(0), LongM = Content->Tuning(Its + TEXT("least_long_m")).Get(0), HighM = Content->Tuning(Its + TEXT("least_high_m")).Get(0);
+	const FCabTrafficModel& Model = *City->Traffic()->Model();
+	for (const FCabTrafficVehicle& One : Model.Vehicles())
+	{
+		const FVector& Size = Model.Tuned().Kinds[One.Kind].SizeM;
+		if (Size.X < LongM || Size.Z < HighM || !City->Network().Lines().IsValidIndex(One.Line) || FVector::Dist(One.Place, Cab()->Flight()->State.Place) > WithinM) { continue; }
+		const double Whole = City->Network().Lines()[One.Line].Path.LengthM();
+		if (!Law->Gates().ContainsByPredicate([&](const FCabWatchPlace& Gate)
+		{
+			const double Left = (One.bForwards ? Gate.AlongM : Whole - Gate.AlongM) - One.AlongM;
+			return Gate.Line == One.Line && Left > 0 && Left < AheadM;
+		})) { continue; }
+		// A truck from the side, with its cabin in front
+		Out.Add({ One.Place, { { -8, 5 }, { -8, -5 }, { 3, -5 }, { 3, -1 }, { 8, -1 }, { 8, 5 }, { -8, 5 } }, FLinearColor(0.3f, 1.f, 0.6f), true });
+	}
 }

@@ -1273,7 +1273,10 @@
   "favours": {
    "posy": {
     "kind": "show_cover",
-    "range_m": 400
+    "range_m": 400,
+    "gate_within_m": 600,
+    "least_long_m": 7,
+    "least_high_m": 2.6
    },
    "hettie": {
     "kind": "hold_freight_lift",

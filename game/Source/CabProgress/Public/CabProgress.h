@@ -41,6 +41,7 @@ public:
 	TArray<FString> ParkingFound; // Open parking garages, by FCabMouth::Id
 	TArray<FString> Hints; // Hidden things that somebody told them about, by ID
 	int32 Photos = 0; // ID that the next criminal fare begins with, because a tourist took pictures
+	FString Favour; // Who of the help owes them one, by ID
 	TArray<FString> Learned; // Prompts that they need no more, by ID
 	TArray<FCabStop> Stops;                // Of the GPS, in order
 

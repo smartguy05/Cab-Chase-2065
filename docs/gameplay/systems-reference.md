@@ -378,6 +378,11 @@ First draft, not tested. Numbers are in `content/tuning.json` under `help`. Thes
 - **[While the Halo is shut](#rules-added-for-act-4)** you keep the favour, and The Other Duchess leaves the board. Both are back after mission 17, with as much free flight as you want before mission 18.
 - **After the ending** there is nobody left to see you, so Ada's jobs earn any one of the other five favours instead. You choose.
 
+**Built since 31 December 2026:** Posy's rides at half the base fare, and her favour. First drafts, not played yet:
+
+- **Where to switch it on:** on the card of a job, on the board or from the radio. The card says whether the favour would help. Posy's helps if the official way passes a gate.
+- **Which trucks she marks:** those at least 7 m long and 2.6 m high that will reach a gate on their own lane within 600 m. They are little green trucks on the mini-map.
+
 **No overlap with passengers:** Colm's favour cannot be used with Wren aboard. Her trick also blinds gates and works anywhere, but only while you hold steady.
 
 ## Checkpoints

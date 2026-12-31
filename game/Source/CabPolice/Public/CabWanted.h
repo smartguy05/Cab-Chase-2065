@@ -106,6 +106,8 @@ public:
 
 	// Tells the police where this cab is now, as a tip-off does.
 	void TipOff();
+	// Something in the cab says where it is, for as long as this is called. Whoever searches for it comes there.
+	void Heard();
 	bool IsSeen() const { return bSeen; }
 	// The kind of hiding place it is in now, or None. It may not work: see IsHidden.
 	FName HidingIn() const { return Hide; }

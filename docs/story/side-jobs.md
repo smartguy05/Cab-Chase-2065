@@ -27,6 +27,8 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | **Heavy** | Climbs 15% slower and turns 10% wider |
 | **Trackable** | Every 20 seconds it shows the police where you are, for 2 seconds. The battery lasts 90 seconds. Keep moving until it dies, then hide |
 
+**Built since 31 December 2026,** as a first draft: each beep sends a patrol that starts 130 m behind you, at the Heat of the job, if nobody is after you. At Heat 20 it only follows, and it needs a reason to chase. During a search, everybody who looks for you flies to where the crate beeped. The display counts the battery down.
+
 ## Pay that does not apply
 
 - **Decoys** have no passenger and no destination, so they earn base pay and the unscratched bonus only. ID is not tracked.

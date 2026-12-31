@@ -41,6 +41,7 @@ namespace
 	{
 		const FCabItem* Fare = FCabContent::Current()->Find(TEXT("fares/fares"), Id);
 		if (!Fare) { Fare = FCabContent::Current()->Find(TEXT("fares/ordinary_passengers"), Id); }
+		if (!Fare) { Fare = FCabContent::Current()->Find(TEXT("fares/help"), Id); }
 		return Fare ? Fare->Text(TEXT("name")) : FString();
 	}
 }
@@ -54,7 +55,8 @@ UCabJobs::UCabJobs()
 const FCabItem* UCabJobs::FareItem(const FString& Id)
 {
 	const FCabItem* Fare = FCabContent::Current()->Find(TEXT("fares/fares"), Id);
-	return Fare ? Fare : FCabContent::Current()->Find(TEXT("fares/ordinary_passengers"), Id);
+	if (!Fare) { Fare = FCabContent::Current()->Find(TEXT("fares/ordinary_passengers"), Id); }
+	return Fare ? Fare : FCabContent::Current()->Find(TEXT("fares/help"), Id);
 }
 
 UCabJobs* UCabJobs::Of(const APawn* Pawn) { return Pawn ? Pawn->FindComponentByClass<UCabJobs>() : nullptr; }
@@ -127,6 +129,7 @@ void UCabJobs::BeginPlay()
 				One.Colour = FLinearColor(1.f, 0.6f, 0.1f);
 				Out.Add(One);
 			}
+			if (Weak.IsValid() && Weak->GetOwner() == For) { Weak->ShowCover(Out); }
 			const FCabRide* Its = Weak.IsValid() && Weak->GetOwner() == For ? Weak->Ride() : nullptr;
 			if (!Its || !Its->Step() || Its->Step()->Type != "visit_all") { return; }
 			for (int32 i = 0; i < Its->Job().Stops.Num(); ++i)
@@ -341,6 +344,7 @@ bool UCabJobs::Start(const FCabJob& Job)
 	if (Wanted()) { Wanted()->Refill(); }
 	Deeds.Begin();
 	bPainted = bHelped = false;
+	Using = bWantsFavour && FavourHelps(Mine) ? Owns().Favour : FString();
 	GunS = 0;
 	GoingTo.Reset();
 	UE_LOG(LogCabJobs, Log, TEXT("%s %s: from %s to %s by %d stops, %.1f km, %d marks, %.0f s, Heat %.0f"), *Mine.Id, *Mine.Title, *Mine.From.Id, *Mine.To.Id, Mine.Stops.Num(), Mine.Km, Mine.Pay, Mine.TargetS, Mine.Heat);
@@ -353,6 +357,7 @@ void UCabJobs::EndRide()
 	if (!Now) { return; }
 	if (Figure && !Now->IsDone()) { Figure->Hide(); }
 	Now.Reset();
+	Using.Reset();
 	FeelWeight();
 	GoingTo.Reset();
 	Leading.Forget(); // Their own stops take over again
@@ -449,6 +454,7 @@ void UCabJobs::Work(double Seconds)
 
 	TArray<FString> Events;
 	Now->Step(Step, Seconds, Events);
+	if (Now->IsTelling() && Police && Police->Heat()) { Police->Heard(); }
 	for (const FString& One : Events)
 	{
 		UE_LOG(LogCabJobs, Log, TEXT("%s: %s, mood %.0f, %.0f s"), *Now->Job().Id, *One, Now->Mood(), Now->RideS());
@@ -464,6 +470,12 @@ void UCabJobs::Work(double Seconds)
 			if (Police) { Police->StartChase(Numbers.TipHeat, Numbers.HotFromM); }
 			continue;
 		}
+		if (One == TEXT("drive,ping"))
+		{
+			Tell(Word(TEXT("cargo.ping")));
+			if (Heat && !Heat->IsHunted()) { Police->StartChase(Now->Job().Heat, Numbers.HotFromM); }
+		}
+		if (One == TEXT("drive,battery_dead")) { Tell(Word(TEXT("cargo.battery_dead"))); }
 		FString Where, When;
 		One.Split(TEXT(","), &Where, &When);
 		if (Now->Job().bOrdinary) { continue; }
@@ -574,6 +586,7 @@ void UCabJobs::Think(double Seconds)
 		RefreshInS = Numbers.RefreshS;
 	}
 	Pinned->Reputation = Owns().Reputation;
+	Pinned->Carried = Owns().Carried;
 	CallInS -= Seconds;
 	ThinkInS -= Seconds;
 	if (ThinkInS > 0) { return; }
@@ -612,13 +625,18 @@ FCabListPage UCabJobs::PageOf(const FCabJob& Job) const
 		Layers.AddUnique(Word(TEXT("layer.") + One.Layer));
 	}
 	Fact(TEXT("job.layers"), FString::Join(Layers, TEXT(", ")));
-	Fact(TEXT("job.pay"), MarksOf(Job.Pay));
+	Fact(TEXT("job.pay"), MarksOf(Job.Offered()));
 	if (Job.TargetS > 0) { Fact(TEXT("job.time"), TimeOf(Job.TargetS)); }
-	Fact(TEXT("job.police"), Word(Job.Heat > 0 ? TEXT("job.police.hot") : Job.Type == TEXT("quiet_ride") || Job.Type == TEXT("decoy") || Job.Type == TEXT("errands") ? TEXT("job.police.some") : TEXT("job.police.quiet")));
+	Fact(TEXT("job.police"), Word(Job.Heat > 0 && Job.Steps.ContainsByPredicate([](const FCabJobStep& One) { return One.bSetsHeat; }) ? TEXT("job.police.hot") : Job.Heat > 0 || Job.Type == TEXT("quiet_ride") || Job.Type == TEXT("decoy") || Job.Type == TEXT("errands") ? TEXT("job.police.some") : TEXT("job.police.quiet")));
 	if (!Job.Cargo.IsEmpty()) { Fact(TEXT("job.cargo"), Word(TEXT("cargo.") + Job.Cargo)); }
 	if (!Job.Fare.IsEmpty()) { Fact(TEXT("job.quirk"), Word(TEXT("quirk.") + Job.Fare)); }
 	const FCabItem* Fare = Job.bOrdinary ? nullptr : FCabContent::Current()->Find(TEXT("fares/fares"), Job.Fare);
 	if (Fare && !Fare->Text(TEXT("assist")).IsEmpty()) { Fact(TEXT("job.assist"), Word(TEXT("assist.") + Job.Fare)); }
+	if (!Owns().Favour.IsEmpty() && !Job.bOrdinary)
+	{
+		Fact(TEXT("job.favour"), Word(bWantsFavour && FavourHelps(Job) ? TEXT("job.favour_used") : TEXT("job.favour_from"), { { TEXT("name"), FareName(Owns().Favour) } }) + TEXT(" ") + Word(FavourHelps(Job) ? TEXT("favour.") + Owns().Favour : TEXT("job.favour_no")));
+		if (FCabContent::Current()->Find(TEXT("fares/help"), Job.Fare)) { Page.Facts.Add({ FString(), Word(TEXT("job.favour_replace"), { { TEXT("name"), FareName(Owns().Favour) } }) }); }
+	}
 	return Page;
 }
 
@@ -628,14 +646,22 @@ void UCabJobs::Close()
 }
 
 // OnBoard is its place there, or below 0 for one from the radio.
-void UCabJobs::ShowJob(const FCabJob& Job, int32 OnBoard)
+void UCabJobs::ShowJob(const FCabJob& Job, int32 OnBoard, bool bAtFavour)
 {
 	ACabPlayerController* Me = Player();
 	if (!Me) { return; }
 	FCabListPage Page = PageOf(Job);
 	Page.Rows = { Word(TEXT("job.accept")), Word(TEXT("job.later")), Word(TEXT("job.decline")) };
+	if (FavourHelps(Job)) { Page.Rows.Add(Word(bWantsFavour ? TEXT("job.favour_keep") : TEXT("job.favour_use"))); }
+	if (bAtFavour) { Page.Focus = Page.Rows.Num() - 1; }
 	Me->OpenList(Page, [this, Mine = Job, OnBoard](int32 Row)
 	{
+		if (Row == 3)
+		{
+			bWantsFavour = !bWantsFavour;
+			ShowJob(Mine, OnBoard, true);
+			return;
+		}
 		if (Row == 0)
 		{
 			if (OnBoard >= 0) { Pinned->Remove(OnBoard); }
@@ -709,7 +735,7 @@ void UCabJobs::OpenBoard(bool bAtSort)
 		// What it can be sorted by, for the one in front
 		Notes.Add(Word(TEXT("type.") + One.Type) + TEXT(" ") + Word(TEXT("layer.") + One.From.Layer) + TEXT("."));
 		if (!One.Faction.IsEmpty()) { Notes.Last() += TEXT(" ") + Word(TEXT("job.for"), { { TEXT("name"), Word(TEXT("faction.") + One.Faction) } }); }
-		Page.Rows.Add(Word(TEXT("job.row"), { { TEXT("title"), One.Title }, { TEXT("pay"), MarksOf(One.Pay) }, { TEXT("km"), FString::Printf(TEXT("%.1f"), One.Km) } }));
+		Page.Rows.Add(Word(TEXT("job.row"), { { TEXT("title"), One.Title }, { TEXT("pay"), MarksOf(One.Offered()) }, { TEXT("km"), FString::Printf(TEXT("%.1f"), One.Km) } }));
 	}
 	Page.Note = [Notes](int32 Row) { return Notes.IsValidIndex(Row) ? Notes[Row] : FString(); };
 	static const TCHAR* const Sorts[] = { TEXT("job.sort_pay"), TEXT("job.sort_faction"), TEXT("job.sort_layer") };
@@ -778,6 +804,16 @@ void UCabJobs::ShowResults()
 	Page.Facts.Add({ Word(TEXT("results.total")), MarksOf(Total) });
 	Page.Facts.Add({ Word(TEXT("job.purse")), MarksOf(Owns().Marks) });
 	Reward(Job, Mood, Health, Page.Facts);
+	if (!Using.IsEmpty())
+	{
+		Owns().Favour.Reset();
+		bWantsFavour = false;
+	}
+	if (FCabContent::Current()->Find(TEXT("fares/help"), Job.Fare))
+	{
+		Owns().Favour = Job.Fare;
+		Page.Facts.Add({ Word(TEXT("job.favour")), Word(TEXT("job.favour_from"), { { TEXT("name"), FareName(Job.Fare) } }) + TEXT(" ") + Word(TEXT("favour.") + Job.Fare) });
+	}
 	Page.Rows = { Word(TEXT("results.next")) };
 	UE_LOG(LogCabJobs, Log, TEXT("Done %s in %.0f s:%s, total %d, now %d"), *Job.Id, Now->RideS(), *Log, Total, Owns().Marks);
 	EndRide();

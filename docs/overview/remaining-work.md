@@ -85,7 +85,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
 - [x] **Street cameras:** 14 of the 27 were turned or moved a little, so that 23 now watch a road. The other four belong where they are: North gate, Trader parking, The Golden Door and the roof of the Needle.
 - [ ] **You:** play ten jobs in a row. Step 2.6 is done when that is fun without any story.
-- [ ] **Codex, still missing from jobs:** passengers with their own looks (they borrow those of the crowd), their mirror and voices, asking them for help, heavy and trackable cargo, faction jobs, favours, experience, and the map beside the board.
+- [ ] **Codex, still missing from jobs:** passengers with their own looks (they borrow those of the crowd), their mirror and voices, the favours of the five who come after Posy, and the map beside the board. Cargo that beeps, asking passengers for help and Posy's favour are built since 31 December 2026.
 - [x] **Step 2.7 is built:** the grey city loads in parts around each player. Falling from the Glassline to the Shade has no pauses, [as measured](../production/technical-plan.md#city-loading).
 - [x] **Step 2.8, first part:** marks, cabs, upgrades, accessories and damage are saved, and come back after quitting. The rules for buying are built and tested.
 - [x] **Step 2.8, second part:** [the garage](../gameplay/cabs-and-garage.md#in-the-garage) mends the cab and sells upgrades, a slot and seven accessories, which all work.

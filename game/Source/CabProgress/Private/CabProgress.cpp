@@ -117,6 +117,7 @@ FString FCabProgress::ToText() const
 	Out->SetArrayField(TEXT("learned"), Strings(Learned));
 	Out->SetArrayField(TEXT("hints"), Strings(Hints));
 	Out->SetNumberField(TEXT("photos"), Photos);
+	Out->SetStringField(TEXT("favour"), Favour);
 	TArray<TSharedPtr<FJsonValue>> Going;
 	for (const FCabStop& One : Stops)
 	{
@@ -181,6 +182,8 @@ FCabProgress::ERead FCabProgress::FromText(const FString& Text, const FCabConten
 	Made.Learned = ReadStrings(*Save, TEXT("learned"));
 	Made.Hints = ReadStrings(*Save, TEXT("hints"));
 	Made.Photos = FMath::RoundToInt(ReadNumber(*Save, TEXT("photos"), 100));
+	Save->TryGetStringField(TEXT("favour"), Made.Favour);
+	if (!Content.Find(TEXT("fares/help"), Made.Favour)) { Made.Favour.Reset(); }
 	const TArray<TSharedPtr<FJsonValue>>* Going = nullptr;
 	if (Save->TryGetArrayField(TEXT("stops"), Going))
 	{

@@ -180,6 +180,13 @@ void UCabWanted::TipOff()
 	if (Law() && Law()->Model() && Cab() && Cab()->Flight()) { Law()->Model()->Tip((int32)GetUniqueID(), Cab()->Flight()->State.Place); }
 }
 
+void UCabWanted::Heard()
+{
+	if (!Hunted || bCaught || !Law() || !Law()->Model() || !Cab() || !Cab()->Flight()) { return; }
+	TipOff();
+	Law()->Model()->Notice((int32)GetUniqueID(), MAX_int32, [Here = Cab()->Flight()->State.Place](const FVector&) { return TOptional<FVector>(Here); });
+}
+
 bool UCabWanted::StartChase(double AtHeat, double FromM)
 {
 	UCabLaw* Police = Law();

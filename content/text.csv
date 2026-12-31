@@ -363,6 +363,9 @@ job.sort_layer,Jobs,button,Layer,,1
 job.empty,Jobs,text,No jobs just now. Fly around for a bit.,,1
 job.favour,Jobs,label,Favour,,1
 job.favour_use,Jobs,button,Use it on this job,,1
+job.favour_keep,Jobs,button,Keep the favour,,1
+job.favour_from,Jobs,text,From {name}.,Before what the favour does,1
+job.favour_used,Jobs,text,From {name}. In use now.,Before what the favour does,1
 job.favour_no,Jobs,text,It wouldn't help on this one.,,1
 job.favour_replace,Jobs,text,You already hold a favour from {name}. This job would replace it.,,1
 job.new,Jobs,label,New,,1
@@ -390,6 +393,10 @@ type.decoy,Jobs,text,"Get chased on purpose, so that somebody else isn't.",,1
 type.rush,Jobs,text,Against the clock.,,1
 cargo.fragile,Jobs,text,Breaks easily. Crashes and drops count for more.,,1
 cargo.heavy,Jobs,text,You climb slowly and turn wide.,,1
+cargo.battery,Jobs,label,Battery: {seconds} s,,1
+cargo.battery_flat,Jobs,label,Battery: dead,,1
+cargo.ping,Jobs,text,The crate just told the police where you are.,,1
+cargo.battery_dead,Jobs,text,The crate's battery is dead. Now hide.,,1
 cargo.trackable,Jobs,text,"Every so often it tells the police where you are, until its battery dies.",,1
 quirk.benny,Jobs,text,Screams in a hard drop. Police nearby will hear him.,,1
 quirk.oriel,Jobs,text,Scanner gates notice her jewels twice as well.,,1

@@ -55,6 +55,60 @@ namespace
 	};
 }
 
+// side-jobs.md, Cargo.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobTalkingCargoTest, "CabChase.CabJobs.Rules.CargoThatTalks", Flags)
+bool FCabJobTalkingCargoTest::RunTest(const FString&)
+{
+	FCase C(*this, TEXT("J13"));
+	if (!C.Ride) { return false; }
+	TestTrue("Nothing talks before it is loaded", C.Ride->BatteryLeftS() < 0);
+	C.GoTo(C.Job.From, 1);
+	for (int32 i = 0; i < 60 && !C.Ride->IsAboard(); ++i) { C.Run(0.2); }
+	if (!TestTrue("It is loaded", C.Ride->IsAboard())) { return false; }
+	C.Now.Place += FVector(300, 0, 0);
+	double Told = 0;
+	for (int32 i = 0; i < 1000; ++i)
+	{
+		C.Run(0.1);
+		Told += C.Ride->IsTelling() ? 0.1 : 0;
+	}
+	TestEqual("Every 20 seconds", C.Events.FilterByPredicate([](const FString& One) { return One == TEXT("drive,ping"); }).Num(), 4);
+	TestTrue(FString::Printf(TEXT("for 2 seconds: %.1f"), Told), FMath::Abs(Told - 8) < 0.5);
+	TestTrue("and then never again", C.Had(TEXT("drive,battery_dead")) && C.Ride->BatteryLeftS() == 0);
+	return true;
+}
+
+// systems-reference.md, Favours from the help.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobHelpTest, "CabChase.CabJobs.Rules.PosyPaysHalf", Flags)
+bool FCabJobHelpTest::RunTest(const FString&)
+{
+	FCase C(*this, TEXT("J28"));
+	if (!C.Ride) { return false; }
+	int32 Total = 0;
+	const TArray<FCabPayLine> Lines = C.Ride->Pay(100, 5, Total);
+	TestTrue("Half of the base", Lines.Num() > 1 && Lines[0].Words == "base" && Lines[0].Marks == FMath::RoundToInt(C.Job.Pay * 0.5) && C.Job.Offered() == Lines[0].Marks);
+	const FCabPayLine* Clean = Lines.FindByPredicate([](const FCabPayLine& One) { return One.Words == "clean"; });
+	TestTrue("but all of the bonus", Clean && Clean->Marks == FMath::RoundToInt(C.Job.Pay * C.Numbers.Clean));
+
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FString Why;
+	FCabRouteFinder Finder;
+	FCabRouteNetwork Network;
+	if (!FCabRouteFinder::Read(*Content, Finder, Why) || !FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
+	FCabJobBoard Board(C.Numbers, Finder, 3);
+	auto First = [&] { for (int32 i = 0; i < 60; ++i) { if (const FCabJob One = Board.Think(*Content, Network, true); One.IsSet()) { return One.Id; } } return FString(); };
+	TestEqual("Posy calls first", First(), FString(TEXT("J28")));
+	TestTrue("and then somebody else", First() != TEXT("J28"));
+	FCabJobBoard Later(C.Numbers, Finder, 3);
+	Later.Carried = { TEXT("posy") };
+	int32 Times = 0;
+	for (int32 i = 0; i < 5; ++i) { Times += Later.Think(*Content, Network, true).Id == TEXT("J28"); }
+	TestTrue("Once she was home, she waits her turn", Times <= 1);
+	TestFalse("No gate at the end of the world", Board.Passes(Network, C.Job, { FVector(1e6, 0, 0) }));
+	TestTrue("One at the door", Board.Passes(Network, C.Job, { C.Job.Stops[0].Place }));
+	return true;
+}
+
 // systems-reference.md, Money and Job rules.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobPayTest, "CabChase.CabJobs.Rules.Pay", Flags)
 bool FCabJobPayTest::RunTest(const FString&)
@@ -297,7 +351,7 @@ bool FCabJobBoardTest::RunTest(const FString&)
 		TestTrue("What was just done is not called out again", One.Id != TEXT("J03"));
 		++i;
 	}
-	TestTrue("Every template comes up, but none that needs reputation", Kinds.Num() == 9 && !Kinds.Contains(TEXT("J10")));
+	TestTrue("Every template comes up, but none that needs reputation", Kinds.Num() == 10 && Kinds.Contains(TEXT("J28")) && !Kinds.Contains(TEXT("J10")));
 	Board.Reputation.Add(TEXT("velvet_table"), 20);
 	TSet<FString> Better;
 	for (int32 i = 0; i < 200; ++i) { Better.Add(Board.Think(*Content, Network, true).Id); }

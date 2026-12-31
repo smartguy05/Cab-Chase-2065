@@ -140,11 +140,41 @@ double FCabJobBoard::PayFor(const FCabJobNumbers& Numbers, const FString& Type, 
 	return FMath::Min(Numbers.MostBase, FMath::RoundToDouble(Whole / 10) * 10);
 }
 
+namespace
+{
+	// The favours that do something already
+	const TSet<FString> Built = { TEXT("show_cover") };
+	FString KindOf(const FCabContent& Content, const FString& Who)
+	{
+		const TSharedPtr<FJsonValue> Kind = Content.Value(TEXT("tuning"), TEXT("help.favours.") + Who + TEXT(".kind"));
+		return Kind && Kind->Type == EJson::String ? Kind->AsString() : FString();
+	}
+}
+
+bool FCabJobBoard::Passes(const FCabRouteNetwork& Network, const FCabJob& Job, const TArray<FVector>& Places) const
+{
+	constexpr double NearM = 40;
+	TArray<FVector> Way = { Job.From.Place };
+	for (const FCabJobPlace& One : Job.Stops) { Way.Add(One.Place); }
+	if (Job.HasEnd()) { Way.Add(Job.To.Place); }
+	for (int32 i = 1; i < Way.Num(); ++i)
+	{
+		const FCabRoute Route = Finder.Find(Network, Way[i - 1], {}, Way[i]);
+		if (!Route.IsSet()) { continue; }
+		for (const FVector& One : Places)
+		{
+			double At = 0;
+			if (Route.Path.Nearest(One, At) < NearM) { return true; }
+		}
+	}
+	return false;
+}
+
 bool FCabJobBoard::CanUse(const FCabContent& Content, const FCabItem& Template, int32 Missions, const TMap<FString, int32>& Reputation)
 {
 	const FString Fare = Template.Text(TEXT("fare"));
 	return FCString::Atoi(*Template.Text(TEXT("opens_after")).RightChop(1)) <= Missions && Reputation.FindRef(Template.Text(TEXT("faction"))) >= Template.Number(TEXT("min_reputation")).Get(0)
-		&& (Fare.IsEmpty() || Content.Find(TEXT("fares/fares"), Fare));
+		&& (Fare.IsEmpty() || Content.Find(TEXT("fares/fares"), Fare) || (Content.Find(TEXT("fares/help"), Fare) && Built.Contains(KindOf(Content, Fare))));
 }
 
 FCabJob FCabJobBoard::Think(const FCabContent& Content, const FCabRouteNetwork& Network, bool bForRadio)
@@ -172,6 +202,16 @@ FCabJob FCabJobBoard::Think(const FCabContent& Content, const FCabRouteNetwork& 
 		}
 	}
 	if (Can.IsEmpty()) { return FCabJob(); }
+	if (bForRadio)
+	{
+		// side-jobs.md, What gets offered: Posy gets her lift home before anybody else calls
+		for (const FCabItem* One : All)
+		{
+			bool bFirst = false;
+			One->Fields->TryGetBoolField(TEXT("first_offer"), bFirst);
+			if (bFirst && !Before.Contains(One->Id) && !Carried.Contains(One->Text(TEXT("fare")))) { Can = { One->Id }; break; }
+		}
+	}
 	FCabJob Made = ThinkOf(Content, Network, Can[Dice.RandHelper(Can.Num())]);
 	if (Made.IsSet())
 	{
@@ -237,6 +277,7 @@ FCabJob FCabJobBoard::ThinkOf(const FCabContent& Content, const FCabRouteNetwork
 		if (Job.Km < Numbers.NearestKm || Job.Km > Numbers.FurthestKm) { return FCabJob(); }
 	}
 	Job.Pay = PayFor(Numbers, Job.Type, Job.Km, Layers, Template->Number(TEXT("min_reputation")).Get(0) > 0);
+	if (Content.Find(TEXT("fares/help"), Job.Fare)) { Job.BaseShare = Content.Tuning(TEXT("help.base_share")).Get(1); }
 
 	const TSharedPtr<FJsonObject>* Twist = nullptr;
 	if (Template->Fields->TryGetObjectField(TEXT("twist"), Twist) && Dice.FRand() < (*Twist)->GetNumberField(TEXT("chance"))) { Job.TwistHeat = (*Twist)->GetNumberField(TEXT("set_heat")); }
@@ -324,7 +365,7 @@ TArray<int32> FCabJobBoard::Order(const TArray<FCabJob>& Jobs, ECabJobSort By)
 			return A.Faction.IsEmpty() || B.Faction.IsEmpty() ? B.Faction.IsEmpty() : A.Faction < B.Faction;
 		}
 		if (By == ECabJobSort::Layer && A.From.Place.Z != B.From.Place.Z) { return A.From.Place.Z > B.From.Place.Z; }
-		return A.Pay > B.Pay;
+		return A.Offered() > B.Offered();
 	});
 	return Out;
 }
@@ -350,7 +391,9 @@ FCabJobPlace FCabJobBoard::OtherEnd(const FCabContent& Content, const FCabRouteN
 FCabRide::FCabRide(const FCabJobNumbers& InNumbers, const FCabJob& InJob, const FCabContent& Content) : Numbers(InNumbers), Mine(InJob)
 {
 	MoodNow = IsCargo() ? Numbers.CargoStart : Numbers.MoodStart;
-	if (const FCabItem* Fare = Content.Find(Mine.bOrdinary ? TEXT("fares/ordinary_passengers") : TEXT("fares/fares"), Mine.Fare))
+	const FCabItem* Fare = Content.Find(Mine.bOrdinary ? TEXT("fares/ordinary_passengers") : TEXT("fares/fares"), Mine.Fare);
+	if (!Fare) { Fare = Content.Find(TEXT("fares/help"), Mine.Fare); }
+	if (Fare)
 	{
 		const TSharedPtr<FJsonObject>* Its = nullptr;
 		if (Mine.bOrdinary)
@@ -369,6 +412,12 @@ FCabRide::FCabRide(const FCabJobNumbers& InNumbers, const FCabJob& InJob, const 
 		};
 		CargoCrash = G(TEXT("crash"));
 		CargoDrop = G(TEXT("hard_drop"));
+		if (Content.Value(TEXT("jobs"), TEXT("cargo.") + Mine.Cargo + TEXT(".ping")))
+		{
+			PingEveryS = G(TEXT("ping.every_s"));
+			PingForS = G(TEXT("ping.shows_for_s"));
+			BatteryS = G(TEXT("ping.battery_s"));
+		}
 	}
 }
 
@@ -505,6 +554,13 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 	if (bAboard)
 	{
 		Clock += Seconds;
+		if (BatteryLeftS() > 0)
+		{
+			const bool bWas = IsTelling();
+			TalkedS += Seconds;
+			if (TalkedS >= BatteryS) { Events.Add(TEXT("drive,battery_dead")); }
+			else if (!bWas && IsTelling()) { Events.Add(TEXT("drive,ping")); }
+		}
 		if (Seen.CrashLost > 0)
 		{
 			if (IsCargo()) { Feel(TEXT("crash"), FMath::Min(Numbers.CargoCrashPer * Seen.CrashLost, Numbers.CargoCrashLeast) * CargoCrash * Seen.ShakeTimes); }
@@ -630,7 +686,7 @@ TArray<FCabPayLine> FCabRide::Pay(double Health, double RepairEach, int32& OutTo
 	TArray<FCabPayLine> Out;
 	const double Base = Mine.Pay;
 	auto Add = [&](FName Words, double Marks) { if (const int32 Whole = FMath::RoundToInt(Marks)) { Out.Add({ Words, Whole }); } };
-	Add("base", Base);
+	Add("base", Base * Mine.BaseShare);
 	if (Mine.bOrdinary)
 	{
 		// They pay for the ride and how it was. The rest is for people who know what sort of cab this is

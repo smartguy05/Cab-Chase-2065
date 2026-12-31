@@ -58,6 +58,11 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 			const double Is = Me.Ride()->Mood();
 			return Me.Ride()->HasPassenger() ? Content.Text(MoodWord(Is)).Get(FString()) : Content.Fill(Content.Text(TEXT("job.condition")).Get(FString()), { { TEXT("number"), FString::FromInt(FMath::RoundToInt(Is)) } });
 		})]
+		+ SVerticalBox::Slot().AutoHeight()[Text(15, [](const UCabJobs& Me, const FCabContent& Content)
+		{
+			const double Left = Me.Ride()->BatteryLeftS();
+			return Left < 0 ? FString() : Left > 0 ? Content.Fill(Content.Text(TEXT("cargo.battery")).Get(FString()), { { TEXT("seconds"), FString::FromInt(FMath::CeilToInt(Left)) } }) : Content.Text(TEXT("cargo.battery_flat")).Get(FString());
+		})]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Text(17, [](const UCabJobs& Me, const FCabContent& Content)
 		{
 			const double Left = Me.TimeLeftS();

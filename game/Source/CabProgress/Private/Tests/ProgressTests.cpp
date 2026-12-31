@@ -270,6 +270,7 @@ bool FCabSaveTest::RunTest(const FString&)
 	Me.HiddenFound = { TEXT("hidden_sump_20") };
 	Me.ParkingFound = { TEXT("parking_-738_-370_1876") };
 	Me.Learned = { TEXT("climb") };
+	Me.Favour = TEXT("posy");
 	Me.Stops = { { TEXT("last_call"), TEXT("The garage"), FVector(-650, -550, 1592) } };
 	Me.JobsDone = 7;
 	Me.PlayedS = 5400;
@@ -290,6 +291,7 @@ bool FCabSaveTest::RunTest(const FString&)
 	TestTrue("Saved", File.Save(Me));
 	Is(TEXT("Loaded"), File.Load(*Content, Back), EFound::Good);
 	TestEqual("Everything is the same", Back.ToText(), Me.ToText());
+	TestEqual(TEXT("and who owes them a favour"), Back.Favour, FString(TEXT("posy")));
 	TestTrue(TEXT("The paint too, with the pattern, the glow and the horn"), Back.Mine()->Build.Look == Look);
 	TestEqual("The damage too", Back.Mine()->Health(), 100 - 10.75);
 

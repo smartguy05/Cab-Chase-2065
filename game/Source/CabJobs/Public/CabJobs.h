@@ -154,6 +154,11 @@ private:
 	bool CanAsk() const;
 	void Ask();
 	void AnyShots(double Seconds);
+	// A favour of the help, and the job that it is used on. CabHelp.cpp
+	bool bWantsFavour = false;
+	FString Using;
+	bool FavourHelps(const FCabJob& Job) const;
+	void ShowCover(TArray<struct FCabBlip>& Out) const;
 	void FeelWeight(); // The cab flies as whoever or whatever is in it makes it
 	void Remember();
 	void PaidByOrdinary();
@@ -261,7 +266,7 @@ private:
 	void EndRide();
 	void ShowResults();
 	void ShowFailed(FName Why, const FString& Cost);
-	void ShowJob(const FCabJob& Job, int32 OnBoard);
+	void ShowJob(const FCabJob& Job, int32 OnBoard, bool bAtFavour = false);
 	void AskToLeave();
 	FCabListPage PageOf(const FCabJob& Job) const;
 	void Close();

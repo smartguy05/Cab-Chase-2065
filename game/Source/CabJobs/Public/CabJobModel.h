@@ -73,11 +73,13 @@ struct FCabJob
 	double OfficialS = 0;
 	double TargetS = 0;    // For the quick bonus
 	double LimitS = 0;     // Rush only. Later than this fails
-	int32 Pay = 0;
+	int32 Pay = 0;         // Bonuses and the tip are worked out on this,
+	double BaseShare = 1;  // but the help pay only part of the base
 	bool bOrdinary = false; // Somebody who waved. They have no idea what sort of cab this is
 
 	bool IsSet() const { return !Id.IsEmpty(); }
 	bool HasEnd() const { return !To.Id.IsEmpty(); }
+	int32 Offered() const { return FMath::RoundToInt(Pay * BaseShare); }
 };
 
 // How a player wants to see the board.
@@ -111,7 +113,11 @@ public:
 
 	// What the player has with each faction. Some jobs need more of it.
 	TMap<FString, int32> Reputation;
-	// Only what can work before the story does: nothing for the help. Whether it may be offered now.
+	// Whom they have carried. Some jobs come first, until they were done once.
+	TArray<FString> Carried;
+	// Whether any of these places lies on the official way of a job.
+	bool Passes(const FCabRouteNetwork& Network, const FCabJob& Job, const TArray<FVector>& Places) const;
+	// Only what can work already: of the help, those whose favour is built. Whether it may be offered now.
 	static bool CanUse(const FCabContent& Content, const struct FCabItem& Template, int32 Missions, const TMap<FString, int32>& Reputation);
 	static double PayFor(const FCabJobNumbers& Numbers, const FString& Type, double Km, const TArray<FString>& Layers, bool bBetter);
 
@@ -187,6 +193,9 @@ public:
 	double Mood() const { return MoodNow; }    // Or how the cargo is, from 0 to 100
 	double RideS() const { return Clock; }     // Since they got in
 	bool WasMade() const { return bMade; }
+	// Cargo that tells the police where it is, now and then, until its battery dies. Below 0 for any other.
+	double BatteryLeftS() const { return BatteryS > 0 && bAboard ? FMath::Max(0.0, BatteryS - TalkedS) : -1; }
+	bool IsTelling() const { return BatteryLeftS() > 0 && TalkedS >= PingEveryS && FMath::Fmod(TalkedS, PingEveryS) < PingForS; }
 
 	// Of an ordinary passenger: what makes the ride hard.
 	const FString& Complication() const { return Hard; }
@@ -205,6 +214,7 @@ private:
 	FCabJob Mine;
 	TMap<FString, double> Times; // The fare's own mood multipliers
 	double CargoCrash = 1, CargoDrop = 1;
+	double PingEveryS = 0, PingForS = 0, BatteryS = 0, TalkedS = 0;
 	FString Hard;
 	TMap<FString, double> HardValues;
 	bool bQuirked = false;
