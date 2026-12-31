@@ -15,6 +15,7 @@
 #include "CabLaw.h"
 #include "CabPoliceModel.h"
 #include "CabWanted.h"
+#include "CabWantedBoards.h"
 #include "Engine/StaticMesh.h"
 
 namespace
@@ -442,6 +443,29 @@ bool FCabPoliceBoostTest::RunTest(const FString&)
 }
 
 // cabs-and-garage.md, Bug zapper: drones near by hang still and see nothing, then start again. Cars do not mind.
+// city.md, Wanted pictures.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabWantedBoardsTest, "CabChase.CabPolice.Boards.ShowAWantedCab", Flags)
+bool FCabWantedBoardsTest::RunTest(const FString&)
+{
+	const FCabWantedBoardNumbers N = FCabWantedBoardNumbers::Read();
+	const FVector Cab(0, 0, 1600), East(1, 0, 0);
+	auto At = [&](double X, int32 Level, bool bHas = false, float Seed = 0, int32 State = 0, double Z = 1600) { return N.Wants(FVector(X, 0, Z), Seed, State, Cab, East, Level, bHas); };
+	TestFalse("Not at level 2", At(200, 2));
+	TestTrue("At level 3, ahead", At(200, 3));
+	TestFalse("Too far away", At(450, 3));
+	TestFalse("Behind it", At(-200, 3));
+	TestTrue("What they have stays, also behind it", At(-700, 3, true) && At(-700, 1, true));
+	TestFalse("until it is far away", At(-850, 3, true));
+	TestFalse("or nobody wants it", At(-100, 0, true));
+	TestFalse("No dead ones", At(200, 5, false, 0, 2));
+	int32 Some = 0, Every = 0;
+	for (int32 i = 0; i < 1000; ++i) { Some += At(200, 3, false, i / 1000.f); Every += At(200, 4, false, i / 1000.f); }
+	TestTrue(FString::Printf(TEXT("About one in three at level 3: %d"), Some), Some > 280 && Some < 380);
+	TestEqual("All at level 4", Every, 1000);
+	TestFalse("None in the Halo", N.Wants(FVector(200, 0, 3200), 0, 0, FVector(0, 0, 3200), East, 5, false));
+	return true;
+}
+
 // systems-reference.md, Smog: a trail draws whoever searches, and is no sighting.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceTrailTest, "CabChase.CabPolice.Police.GoToLookAtATrail", Flags)
 bool FCabPoliceTrailTest::RunTest(const FString&)

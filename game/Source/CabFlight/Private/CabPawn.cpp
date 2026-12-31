@@ -454,6 +454,16 @@ FVector ACabPawn::WorstPlace() const
 	return CabUnits::FromUnreal(Look->GetComponentTransform().TransformPosition(Sides[Worst] * Model->Numbers().SizeM * CabUnits::CmPerM));
 }
 
+FTransform ACabPawn::Portrait(TArray<UPrimitiveComponent*>& OutParts) const
+{
+	TArray<USceneComponent*> Under = { Skin };
+	Skin->GetChildrenComponents(true, Under);
+	Under.Add(Skin);
+	OutParts.Reset();
+	for (USceneComponent* One : Under) { if (UPrimitiveComponent* Part = Cast<UPrimitiveComponent>(One); Part && Part->IsVisible()) { OutParts.AddUnique(Part); } }
+	return FTransform(Skin->GetComponentQuat(), Box->GetComponentLocation());
+}
+
 void ACabPawn::ShowDamage(float DeltaSeconds)
 {
 	SinceHurtS += DeltaSeconds;

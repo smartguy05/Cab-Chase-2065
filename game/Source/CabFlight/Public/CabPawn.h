@@ -111,6 +111,8 @@ public:
 	// Puts this cab on show instead, with the camera going around it while the game stands still. It changes looks only.
 	// Null ends that.
 	void ShowOff(const FCabBuild* Is);
+	// All that anybody would see of the cab, for a picture of it. Which way it points, in Unreal's world.
+	FTransform Portrait(TArray<UPrimitiveComponent*>& OutParts) const;
 	bool IsOnShow() const { return OnShow.IsSet(); }
 
 	const FCabFlightModel* Flight() const { return Model.Get(); }

@@ -443,7 +443,11 @@
   "share_at_level_3": 0.33,
   "all_from_heat_level": 4,
   "switch_ahead_m": 400,
-  "back_after_m": 800
+  "back_after_m": 800,
+  "ahead_deg": 100,
+  "not_in": [
+   "halo"
+  ]
  },
  "view_distance_m": {
   "halo_bottom": 30000,

@@ -80,6 +80,10 @@ public:
 	int32 Count() const;
 	const FCabBlockLoader* Loading() const { return Loader.Get(); }
 	const FCabCityLook* Looks() const { return Look.Get(); }
+	// The police take over a billboard, or give it back. The number is its place in Looks()->Billboards().
+	void SetWanted(int32 Board, bool bOn);
+	// What such boards show: the paint of the cab, which way each part of it faces, and where the light comes from in Unreal's world.
+	void SetWantedPicture(UTexture* Paint, UTexture* Way, const FVector& Light);
 	const TArray<TObjectPtr<UStaticMeshComponent>>& Models() const { return Standing; }
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -128,6 +132,7 @@ private:
 	TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
 	UPROPERTY()
 	TMap<FName, TObjectPtr<UInstancedStaticMeshComponent>> Boards;
+	TArray<TPair<FName, int32>> BoardAt; // For each billboard, its sheets and its place among them
 	UInstancedStaticMeshComponent* Show(int32 Part, const FPiece& Piece);
 	void HangBoards();
 	void GrowGreenery();

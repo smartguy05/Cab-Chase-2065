@@ -188,8 +188,28 @@ float2 At = float2(U.x, saturate((U.y - 1 + Strip) / Strip)), Dxw = Dx / float2(
 float3 Pic = Side < 0.5 ? Picture.SampleGrad(PictureSampler, Z, Dx, Dy).rgb : Picture2.SampleGrad(Picture2Sampler, Z, Dx, Dy).rgb;
 float Ink = U.y < 1 - Strip ? 0 : Side < 0.5 ? Words.SampleGrad(WordsSampler, At, Dxw, Dyw).r : Words2.SampleGrad(Words2Sampler, At, Dxw, Dyw).r;
 Pic = lerp(Pic, Side < 0.5 ? InkColour : InkColour2, Ink) * (1 - Gone) * Seam;
-// It is made of panels, and those of dots, as seen from close by
+// The police take it over: panel after panel turns into a picture of the cab, and later back. Wanted is when that began, below 0 for back
 float2 Panel = floor(UV * max(1, round(Shape / 2.5)));
+if (Wanted != 0)
+{
+    float Share = saturate((T - abs(Wanted)) / 1.4);
+    if (Wanted < 0) Share = 1 - Share;
+    if (Share > 0 && H.R(float3(Panel + 0.5, Seed * 37)) <= Share)
+    {
+        float2 Room = float2(Shape.x, Shape.y * (1 - Strip)), Q = (float2(UV.x + Tear, UV.y / (1 - Strip)) - 0.5) * Room / min(Room.x, Room.y) + 0.5;
+        float2 Qx = ddx(UV) * Room / min(Room.x, Room.y), Qy = ddy(UV) * Room / min(Room.x, Room.y);
+        // Before the wall with the heights, as at any police station
+        float Line = min(frac(Q.y * 8), 1 - frac(Q.y * 8)) / 8;
+        Pic = lerp(float3(0.05, 0.10, 0.22), float3(0.26, 0.36, 0.55), smoothstep(0.006 + length(Qy), 0.004, Line)) * (0.75 + 0.25 * step(0.5, frac(Q.y * 4)));
+        float4 Paint = CabPaint.SampleGrad(CabPaintSampler, saturate(Q), Qx, Qy);
+        float3 Way = CabWay.SampleGrad(CabWaySampler, saturate(Q), Qx, Qy).rgb;
+        // Nothing is behind the cab, and the corner tells how nothing looks
+        float Is = max(smoothstep(0.0008, 0.003, max(Paint.r, max(Paint.g, Paint.b))), smoothstep(0.02, 0.06, length(Way - CabWay.SampleLevel(CabWaySampler, float2(0.01, 0.01), 0).rgb))) * step(abs(Q.x - 0.5), 0.499) * step(abs(Q.y - 0.5), 0.499);
+        Pic = lerp(Pic, sqrt(saturate(Paint.rgb)) * (0.2 + 0.62 * saturate(dot(Way, normalize(CabLight)))), Is);
+        if (U.y > 1 - Strip) Pic = lerp(float3(0.62, 0.02, 0.02), 0.95, WantedWords.SampleGrad(WantedWordsSampler, float2(UV.x + Tear, At.y), Dxw, Dyw).r);
+    }
+}
+// It is made of those panels, and those of dots, as seen from close by
 float2 Dot = frac(UV * Shape * 14) - 0.5;
 float Close = saturate(1 - Px * 45);
 float Lamp = lerp(1, saturate(1.5 - dot(Dot, Dot) * 5), Close);

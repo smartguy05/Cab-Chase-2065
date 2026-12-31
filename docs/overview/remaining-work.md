@@ -97,7 +97,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Traffic has homes, work and pleasure, is heaviest in the Middles, sends its trucks and buses through the Shade, and goes on as streams of lights in the distance.
 - [x] Headlights, switched with Y on a gamepad or L. Flying without them is no offence yet: that waits for night and weather.
 - [x] Billboards turn over to a second advert, slat by slat, since 31 December 2026.
-- [ ] Easter eggs that follow the story, and [wanted pictures](../world/city.md#wanted-pictures).
+- [x] [Wanted pictures](../world/city.md#wanted-pictures) of your own cab on the billboards near you, since 31 December 2026.
+- [ ] Easter eggs that follow the story, and the passenger's face on the wanted pictures.
 - [x] Delivery drones, 30 December 2026.
 - [x] The [title screen](../gameplay/screens.md#title) with three save slots. The button choices are kept beside the saves.
 - [x] Graffiti in the Sump, with nine murals to find. In groups, of 54 different pieces.

@@ -64,6 +64,7 @@ struct CABPOLICE_API FCabBlend
 };
 
 class UCabEcho;
+class UCabWantedBoards;
 
 // One player's trouble with the police: Heat, ID, hiding and being caught. The game mode puts it on each cab.
 UCLASS()
@@ -143,6 +144,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<UCabEcho> Echo; // Once it had an Echo map
 	void ShowEcho(double Seconds);
+	UPROPERTY()
+	TObjectPtr<UCabWantedBoards> WantedBoards;
 	// What it tore open in the smog a moment ago
 	struct FTorn { FVector Place; double NoticedM = 0, LeftS = 0; };
 	TArray<FTorn> Torn;

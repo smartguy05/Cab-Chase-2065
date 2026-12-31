@@ -40,6 +40,7 @@ namespace
 	// Boxes at least this long belong to the outline of the city, which can always be seen
 	constexpr double OutlineM = 40;
 	constexpr int32 WallFloats = 4;
+	constexpr int32 BoardFloats = 5; // The last says since when the police use it
 	constexpr int32 MostMaking = 6; // Parts of the city that are worked out at the same time
 	constexpr double ThinkEveryS = 0.1, SayEveryS = 5;
 
@@ -290,6 +291,29 @@ void ACabGreyTowers::PlanLoading(const TArray<FCabGreyBlock>& All)
 	GrowGreenery();
 }
 
+void ACabGreyTowers::SetWanted(int32 Board, bool bOn)
+{
+	const TObjectPtr<UInstancedStaticMeshComponent>* Sheets = BoardAt.IsValidIndex(Board) ? Boards.Find(BoardAt[Board].Key) : nullptr;
+	const float Now = FMath::Max(0.01f, float(GetWorld()->GetTimeSeconds()));
+	if (Sheets && *Sheets) { (*Sheets)->SetCustomDataValue(BoardAt[Board].Value, BoardFloats - 1, bOn ? Now : -Now, true); }
+}
+
+void ACabGreyTowers::SetWantedPicture(UTexture* Paint, UTexture* Way, const FVector& Light)
+{
+	TSet<FName> Kinds;
+	for (const TPair<FName, int32>& One : BoardAt) { Kinds.Add(One.Key); }
+	for (const FName Kind : Kinds)
+	{
+		UInstancedStaticMeshComponent* Sheets = Boards.FindRef(Kind);
+		UMaterialInstanceDynamic* Its = Sheets ? Cast<UMaterialInstanceDynamic>(Sheets->GetMaterial(0)) : nullptr;
+		if (Sheets && !Its) { Its = Sheets->CreateDynamicMaterialInstance(0); }
+		if (!Its) { continue; }
+		Its->SetTextureParameterValue(TEXT("CabPaint"), Paint);
+		Its->SetTextureParameterValue(TEXT("CabWay"), Way);
+		Its->SetVectorParameterValue(TEXT("CabLight"), FLinearColor(Light));
+	}
+}
+
 // Every billboard is always there, because they can be seen from far away.
 void ACabGreyTowers::HangBoards()
 {
@@ -305,8 +329,9 @@ void ACabGreyTowers::HangBoards()
 		const FTransform Front(FRotator(0, -One.Yaw, 0), CabUnits::ToUnreal(One.Place));
 		// The sheet lies flat, with the top of its picture towards minus Y
 		FPiece& Piece = All.FindOrAdd(Looks.Adverts[One.Advert].Id);
+		BoardAt.Add({ Looks.Adverts[One.Advert].Id, Piece.Boxes.Num() });
 		Piece.Boxes.Add(FTransform(FRotationMatrix::MakeFromXZ(FVector(0, -1, 0), FVector(1, 0, 0)).ToQuat(), FVector::ZeroVector, FVector(One.WideM, One.HighM, 1)) * Front);
-		Piece.Data.Append({ float(One.State), One.Seed, float(One.WideM), float(One.HighM) });
+		Piece.Data.Append({ float(One.State), One.Seed, float(One.WideM), float(One.HighM), 0.f });
 		// Its case reaches back to the wall
 		constexpr double DeepM = 1.05, RimM = 0.35;
 		All[NAME_None].Boxes.Add(FTransform(FQuat::Identity, FVector(-DeepM / 2 - 0.04, 0, 0) * CabUnits::CmPerM, FVector(DeepM, One.WideM + RimM * 2, One.HighM + RimM * 2)) * Front);
@@ -332,7 +357,7 @@ void ACabGreyTowers::HangBoards()
 		Sheets->SetMaterial(0, Paint);
 		Sheets->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Sheets->SetCastShadow(false);
-		Sheets->SetNumCustomDataFloats(bCase ? 0 : WallFloats);
+		Sheets->SetNumCustomDataFloats(bCase ? 0 : BoardFloats);
 		Sheets->SetupAttachment(RootComponent);
 		Sheets->RegisterComponent();
 		Sheets->AddInstances(One.Value.Boxes, false, true);

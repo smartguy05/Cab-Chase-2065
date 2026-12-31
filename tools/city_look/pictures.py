@@ -3,6 +3,7 @@
 The words stay in files of their own, so that they are sharp and can be translated. They come from content/.
 Font: DejaVu, whose licence allows selling what is made with it.
 """
+import csv
 import json
 import re
 from pathlib import Path
@@ -93,6 +94,11 @@ def main():
         lettering((w,int(h*STRIP)//4*4), *said[name]).save(OUT/f'{name}_words.png')
         below = picture.crop((0,int(h*(1-STRIP)),w,h)).convert('L').resize((1,1)).getpixel((0,0))
         about[name] = dict(wide=w > h, ink='dark' if below > 120 else 'light')
+    # What the police put over them, for wide and for tall ones
+    with open(ROOT/'content'/'text.csv', newline='') as f:
+        texts = {row['id']: row['text'] for row in csv.DictReader(f)}
+    for kind,size in dict(wide=(1536,224), tall=(1024,336)).items():
+        lettering(size, texts['sign.wanted'], texts['sign.wanted.small']).save(OUT/f'wanted_{kind}_words.png')
     folder = ROOT/'art'/'graffiti'
     # Six sheets with nine pieces each, side by side: nine across and six down
     wide,high = 1365,1024

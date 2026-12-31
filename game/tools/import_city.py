@@ -206,10 +206,12 @@ def looks():
     EDIT.connect_material_expressions(custom(board, 2, 20, 500), '', two, 'A')
     EDIT.connect_material_expressions(custom(board, 3, 14, 600), '', two, 'B')
     finish(board, code(board, city_look.BOARD, dict(
-        UV=(node(board, unreal.MaterialExpressionTextureCoordinate, -1000, 0), ''), State=(custom(board, 0, 0, 300), ''), Seed=(custom(board, 1, 0.5, 400), ''), Shape=(two, ''), Px=(pixel(board), ''),
+        UV=(node(board, unreal.MaterialExpressionTextureCoordinate, -1000, 0), ''), State=(custom(board, 0, 0, 300), ''), Wanted=(custom(board, 4, 0, 350), ''), Seed=(custom(board, 1, 0.5, 400), ''), Shape=(two, ''), Px=(pixel(board), ''),
         T=(node(board, unreal.MaterialExpressionTime, -1000, 700), ''), Power=(node(board, unreal.MaterialExpressionScalarParameter, -1000, 800, parameter_name='Power', default_value=2.2), ''),
         **{f'InkColour{n}': (node(board, unreal.MaterialExpressionVectorParameter, -1000, 900, parameter_name=f'InkColour{n}', default_value=unreal.LinearColor(1, 1, 1, 1)), '') for n in ('', '2')},
-        **{f'{kind}{n}': (node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1000, parameter_name=f'{kind}{n}', texture=white), '') for kind in ('Picture', 'Words') for n in ('', '2')}), MORE))
+        **{f'{kind}{n}': (node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1000, parameter_name=f'{kind}{n}', texture=white), '') for kind in ('Picture', 'Words') for n in ('', '2')},
+        CabLight=(node(board, unreal.MaterialExpressionVectorParameter, -1000, 1200, parameter_name='CabLight', default_value=unreal.LinearColor(0, 0, 1, 0)), ''),
+        **{kind: (node(board, unreal.MaterialExpressionTextureObjectParameter, -1000, 1300, parameter_name=kind, texture=white), '') for kind in ('CabPaint', 'CabWay', 'WantedWords')}), MORE))
 
 
 def puff():
@@ -321,6 +323,7 @@ def boards():
     with open(os.path.join(lib.REPO, 'content', 'billboards.json')) as f:
         eggs = {one['id'] for one in json.load(f)['easter_eggs']}
     backs, pictures = {}, {name: (picture(f'{name}.jpg', f'T_{name}', 1024), picture(f'{name}_words.png', f'T_{name}_words', 1024, True)) for name in about}
+    wanted = {wide: picture(f'wanted_{kind}_words.png', f'T_wanted_{kind}_words', 1024, True) for wide, kind in ((True, 'wide'), (False, 'tall'))}
     for shape in {one['wide'] for one in about.values()}:
         ring = [n for n, one in about.items() if one['wide'] == shape and n not in eggs]
         backs.update({n: ring[(ring.index(n) + 1) % len(ring)] if n in ring else ring[len(n) % len(ring)] for n, one in about.items() if one['wide'] == shape})
@@ -328,6 +331,7 @@ def boards():
         path = f'{ROOT}/Boards/MI_{name}'
         made = ASSETS.load_asset(path) if ASSETS.does_asset_exist(path) else TOOLS.create_asset(f'MI_{name}', f'{ROOT}/Boards', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         EDIT.set_material_instance_parent(made, ASSETS.load_asset(f'{ROOT}/M_Board'))
+        EDIT.set_material_instance_texture_parameter_value(made, 'WantedWords', wanted[one['wide']])
         for its, n in ((name, ''), (backs[name], '2')):
             EDIT.set_material_instance_texture_parameter_value(made, f'Picture{n}', pictures[its][0])
             EDIT.set_material_instance_texture_parameter_value(made, f'Words{n}', pictures[its][1])

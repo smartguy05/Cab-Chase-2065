@@ -465,6 +465,8 @@ map.parking,City map,label,"Parking garage, floor {floor}","One without a name o
 map.found_parking,City map,label,Parking garages found: {count},,1
 sign.trains,Signs,label,LIFT TO TRAINS,On a drop-off place,1
 sign.trains_to,Signs,label,"{place}, {metres} m",Under it,1
+sign.wanted,Signs,label,Wanted,"Across billboards that the police have taken over, in capitals",1
+sign.wanted.small,Signs,text,Have you seen this cab? Do not hail it.,Small under Wanted on a billboard,1
 map.found,City map,label,"{done} hideouts, {count} shortcuts found",,1
 map.keys_gamepad,City map,text,"A: go there. X: add or remove a stop. Y: garage. Menu: clear the stops. LB: jobs. RB: tow home. Left and right: next place. Up and down: layer",One line for each sentence,1
 map.keys_keyboard,City map,text,"Click: go there. Right click: add or remove a stop. G: garage. C: clear the stops. J: jobs. T: tow home. Tab: next place. Wheel: zoom",One line for each sentence,1

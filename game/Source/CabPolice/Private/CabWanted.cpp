@@ -4,6 +4,7 @@
 #include "CabContent.h"
 #include "CabDamageModel.h"
 #include "CabEcho.h"
+#include "CabWantedBoards.h"
 #include "CabMouths.h"
 #include "CabSmog.h"
 #include "CabLaneAssist.h"
@@ -157,6 +158,7 @@ void UCabWanted::BeginPlay()
 void UCabWanted::EndPlay(const EEndPlayReason::Type Reason)
 {
 	HideScreen();
+	if (WantedBoards && Reason == EEndPlayReason::Destroyed) { WantedBoards->End(); }
 	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) { Pawn->OnCrash.RemoveAll(this); }
 	Super::EndPlay(Reason);
 }
@@ -608,6 +610,8 @@ void UCabWanted::Told(const FCabSuspect& Told, double Seconds)
 		};
 	}
 	ShowEcho(Seconds);
+	if (!WantedBoards) { WantedBoards = NewObject<UCabWantedBoards>(this); }
+	WantedBoards->Step(*Pawn, bCaught ? 0 : Hunted->Level(), Seconds);
 	// Nobody catches a cab that has just exploded
 	if (Pawn->Damage() && Pawn->Damage()->IsWrecked()) { return; }
 	DarkS = Pawn->IsDark() ? DarkS + Seconds : 0;

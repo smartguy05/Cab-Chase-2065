@@ -210,7 +210,7 @@ You can tell how far down you are by how much is being sold to you.
 
 ### Wanted pictures
 
-First draft, not tested. When things get bad enough, the police take over the billboards near you.
+First draft. When things get bad enough, the police take over the billboards near you. Built on 31 December 2026, except for the passenger's face, which waits for the pictures of the story's people.
 
 | When | What the billboards show |
 |---|---|
@@ -219,6 +219,7 @@ First draft, not tested. When things get bad enough, the police take over the bi
 | **ID at 100, Made** | Your passenger's face joins the cab, thirty floors high, using the same picture as the wanted poster |
 
 - **They follow you.** The adverts flicker, glitch and switch about 400 m ahead of you, and switch back once you are 800 m away. When Heat drops to zero, the adverts return as if nothing had happened.
+- **What they show** is taken from the cab itself at that moment, so paint, dents and accessories are right. It stands before the lines of a police photograph, with WANTED under it. The adverts turn into it panel by panel, without a flash. Only boards within 50° of the way that you fly are taken over, and dead ones stay dead.
 - **It is for show.** They add no Heat or ID and do not help the police find you. You already know you are in trouble. This is the city knowing it too.
 - An ordinary passenger never appears, because they are not wanted. Only the cab does.
 - In mission 1 the passenger never appears, because ID has not started.
