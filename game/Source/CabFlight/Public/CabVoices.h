@@ -78,6 +78,19 @@ private:
 	FRandomStream Dice{ 9 };
 };
 
+// A place that is heard before it is seen: heart, a pump that beats; organ, broken pipes in the wind; bins, a club through a wall of speakers.
+class CABFLIGHT_API FCabPlaceVoice
+{
+public:
+	void Make(TArrayView<int16> Out, FName Kind);
+	void Begin(double ClockS) { Clock = ClockS; } // Where it is in its beat
+	double BeatS = 4; // Of the heart
+
+private:
+	double Clock = 0, Phase = 0, Phases[4] = {}, Breath = 0, Bass = 0, Bass2 = 0, Hat = 0;
+	FRandomStream Dice{ 11 };
+};
+
 // A sound that goes on for as long as it is fed. It hangs on something in the world.
 class CABFLIGHT_API FCabLoop
 {

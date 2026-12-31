@@ -203,6 +203,7 @@ Engine and thruster sounds for each cab, changing with speed, damage and lift st
   - **Middles:** traffic, people in the distance without words, and pans.
   - **Glassline:** a clean chord, and lifts that arrive.
   - **Halo:** wind and birds.
+- **Places in the Shade:** the Heart beats every 4 seconds, together with its wheel, the Organ whistles in B flat, and a club plays through the Bass Bins. All three are heard within 260 metres. The Heart is also felt in the controller.
 - **Whoever passes:** the five closest vehicles, up to 90 m away, and the closest trains, up to 220 m. Long ones sound deeper. All of them sound higher as they come and lower once they are past.
 - **Still missing:** crowds close by, landmarks, weather, passengers, screens and money.
 

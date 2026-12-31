@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabVoices.h"
 #include "GameFramework/Actor.h"
 #include "CabLandmarks.generated.h"
 
@@ -28,5 +29,9 @@ private:
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Crosshead;
 	double BeatS = 0, StrokeM = 0, HeartS = 0;
+	// What some of them sound like, and how far away
+	struct FHeard { FName Kind; FVector At; double Loud = 0; FCabPlaceVoice Voice; FCabLoop Loop; };
+	TArray<FHeard> Sounds;
+	double NearM = 0, FarM = 0;
 	TMap<FString, FTransform> Stands;
 };

@@ -118,7 +118,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The first seven [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), since 31 December 2026.
 - [x] A small mark at each gap that you have not flown yet.
 - [x] Five landmarks of the [Shade](../world/districts/shade.md): the Heart, which beats, the Organ, the Paper Tiger, the Red Mile and the Bass Bins. 31 December 2026.
-- [ ] Sound for them: the beat of the Heart, the whistling Organ and the Bass Bins. The mouth of Chute 7 has a model too, but is not in the game.
+- [x] Stand-in sounds for three of them: the beat of the Heart, the whistling Organ and the Bass Bins. The beat is felt in the controller too.
+- [ ] The mouth of Chute 7 has a model too, but is not in the game.
 - [ ] The records and the other 11 gaps, each when its building stands, and what each whole set of hidden things earns.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.
 - [ ] The rest of the title screen: two players, and Dell's look and voice.

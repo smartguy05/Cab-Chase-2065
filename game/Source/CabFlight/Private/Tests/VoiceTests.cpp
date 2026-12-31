@@ -118,6 +118,15 @@ bool FCabAirTest::RunTest(const FString&)
 		TestTrue("Brakes squeal, and stop it", Brakes.Loud(1, 3) > 1000 && Brakes.Most() < 30000 && Brakes.Loud(3.7) < Brakes.Loud(1, 3) * 0.05);
 		Brakes.Keep(TEXT("tram_brake"));
 	}
+	for (const TCHAR* Kind : { TEXT("heart"), TEXT("organ"), TEXT("bins") })
+	{
+		FCabPlaceVoice Voice;
+		FHeard All;
+		for (int32 i = 0; i < 1200; ++i) { Voice.Make(Part, Kind); All.Samples.Append(Part, 480); }
+		TestTrue(FString(Kind) + TEXT(" can be heard, and does not crackle"), All.Loud(1) > 400 && All.Most() < 30000);
+		if (FString(Kind) == TEXT("heart")) { TestTrue("The Heart beats, and rests in between", All.Loud(4, 4.4) > All.Loud(7.2, 7.9) * 8); }
+		All.Keep(Kind);
+	}
 	for (const bool bRails : { false, true })
 	{
 		FCabPassVoice Voice;

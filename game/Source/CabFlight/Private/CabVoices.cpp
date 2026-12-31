@@ -253,6 +253,64 @@ void FCabBrakeVoice::Make(TArrayView<int16> Out, double Hard)
 	}
 }
 
+void FCabPlaceVoice::Make(TArrayView<int16> Out, FName Kind)
+{
+	const bool bHeart = Kind == "heart", bOrgan = Kind == "organ";
+	for (int16& Sample : Out)
+	{
+		Clock += Step;
+		const double Noise = Dice.FRandRange(-1.f, 1.f);
+		double Sum = 0;
+		if (bHeart)
+		{
+			// Two thumps, the second one softer, and the steam that it lets go
+			const double T = FMath::Fmod(Clock, BeatS);
+			double Hz = 0, Much = 0;
+			for (const double At : { 0.0, 0.42 })
+			{
+				const double U = T - At;
+				if (U < 0) { continue; }
+				Much = FMath::Min(1.0, U * 80) * FMath::Exp(-U * 5.5) * (At > 0 ? 0.6 : 1);
+				Hz = 36 + 34 * FMath::Exp(-U * 9);
+			}
+			Phase = FMath::Fmod(Phase + Hz * Step, 1.0);
+			Breath += (Noise - Breath) * Keep(1900);
+			const double Steam = T > 1.1 ? FMath::Min(1.0, (T - 1.1) * 6) * FMath::Exp(-(T - 1.1) * 2.6) : 0;
+			Sum = Much * (0.85 * FMath::Sin(Tau * Phase) + 0.2 * FMath::Sin(Tau * 2 * Phase)) + 0.16 * Steam * (Noise - Breath);
+		}
+		else if (bOrgan)
+		{
+			// B flat, F, B flat and D, each for as long as the wind finds its pipe
+			const double Pipes[4][3] = { { 116.54, 0.11, 0 }, { 174.61, 0.073, 1.9 }, { 233.08, 0.131, 3.7 }, { 293.66, 0.057, 5.1 } };
+			Breath += (Noise - Breath) * Keep(900);
+			for (int32 i = 0; i < 4; ++i)
+			{
+				Phases[i] = FMath::Fmod(Phases[i] + Pipes[i][0] * (1 + 0.004 * FMath::Sin(Tau * (0.7 + 0.2 * i) * Clock)) * Step, 1.0);
+				const double Wind = FMath::Square(FMath::Max(0.0, FMath::Sin(Tau * Pipes[i][1] * Clock + Pipes[i][2])));
+				Sum += Wind * (0.26 - 0.035 * i) * (FMath::Sin(Tau * Phases[i]) + 0.3 * FMath::Sin(Tau * 3 * Phases[i]) + 0.9 * Breath);
+			}
+			Sum += 0.12 * Breath;
+		}
+		else
+		{
+			// Four beats to the bar at 122, and a bass line of our own under it. The walls let only the low end through
+			constexpr double BeatHz = 122.0 / 60;
+			const double Beats = Clock * BeatHz, U = FMath::Frac(Beats) / BeatHz, Half = FMath::Frac(Beats * 2) / (BeatHz * 2);
+			static const int32 Line[16] = { 0, -1, 0, 3, -1, 0, -1, 5, 0, -1, 0, 7, -1, 5, 3, -1 };
+			const int32 Note = Line[FMath::FloorToInt(Beats * 2) % 16];
+			Phase = FMath::Fmod(Phase + (44 + 90 * FMath::Exp(-U * 26)) * Step, 1.0);
+			if (Note >= 0) { Phases[0] = FMath::Fmod(Phases[0] + 48.99 * FMath::Pow(2.0, Note / 12.0) * Step, 1.0); }
+			const double Saw = Note >= 0 ? (2 * Phases[0] - 1) * FMath::Min(1.0, Half * 120) * FMath::Exp(-Half * 5) : 0;
+			Bass += (Saw - Bass) * Keep(210);
+			Bass2 += (Bass - Bass2) * Keep(210);
+			Hat += (Noise - Hat) * Keep(5200);
+			const double Off = FMath::Frac(Beats + 0.5) / BeatHz;
+			Sum = 0.75 * FMath::Sin(Tau * Phase) * FMath::Exp(-U * 8) * FMath::Min(1.0, U * 300) + 0.6 * Bass2 + 0.06 * (Noise - Hat) * FMath::Exp(-Off * 40);
+		}
+		Sample = Out16(Sum);
+	}
+}
+
 void FCabLoop::Fit(USceneComponent* On, FName Name, double NearM, double FadeM, bool bAllRound)
 {
 	if (Part.IsValid()) { return; }

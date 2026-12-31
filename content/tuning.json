@@ -2370,6 +2370,9 @@
    "trains": 0.4,
    "tram_bell": 0.7,
    "tram_brake": 0.22,
+   "heart": 0.9,
+   "organ": 0.4,
+   "bins": 0.7,
    "thump": 1.0
   },
   "engines": {
@@ -2403,7 +2406,9 @@
   "passing_near_m": 8,
   "passing_far_m": 90,
   "train_near_m": 20,
-  "train_far_m": 220
+  "train_far_m": 220,
+  "place_near_m": 45,
+  "place_far_m": 260
  },
  "settings": {
   "pages": [
@@ -2759,6 +2764,11 @@
   }
  },
  "rumble": {
+  "heart": [
+   0.45,
+   0,
+   0.22
+  ],
   "crash": [
    1,
    0.85,

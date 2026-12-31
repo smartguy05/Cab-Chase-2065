@@ -1,6 +1,7 @@
 #include "CabLandmarks.h"
 
 #include "CabMoving.h"
+#include "CabPawn.h"
 
 #include "CabContent.h"
 #include "CabGaps.h"
@@ -29,8 +30,24 @@ ACabLandmarks::ACabLandmarks()
 void ACabLandmarks::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	const double Was = HeartS;
+	if (BeatS > 0) { HeartS = FMath::Fmod(HeartS + DeltaSeconds, BeatS); }
+	for (FHeard& One : Sounds)
+	{
+		bool bNear = false;
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		{
+			ACabPawn* Who = It->IsValid() ? Cast<ACabPawn>((*It)->GetPawn()) : nullptr;
+			const double AwayM = Who ? FVector::Dist(Who->GetActorLocation(), One.At) / CabUnits::CmPerM : FarM;
+			bNear |= AwayM < FarM;
+			// Its beat is felt more than heard
+			if (Who && One.Kind == "heart" && HeartS < Was && AwayM < FarM) { Who->Rumble().Tap("heart", 1 - AwayM / FarM); }
+		}
+		if (!bNear) { One.Loop.Stop(); continue; }
+		if (!One.Loop.Sounds() && One.Kind == "heart") { One.Voice.Begin(HeartS); }
+		One.Loop.Feed(One.Loud, [&](TArrayView<int16> Out) { One.Voice.Make(Out, One.Kind); });
+	}
 	if (!Wheel || !Crosshead || BeatS <= 0) { return; }
-	HeartS = FMath::Fmod(HeartS + DeltaSeconds, BeatS);
 	const double Turn = HeartS / BeatS * 360;
 	Wheel->SetRelativeRotation(FRotator(-Turn, 0, 0));
 	Crosshead->SetRelativeLocation(FVector(0, 0, -StrokeM * FMath::Sin(FMath::DegreesToRadians(Turn)) * CabUnits::CmPerM));
@@ -81,13 +98,13 @@ void ACabLandmarks::Build()
 	const double PeopleFarM = Content->Tuning(TEXT("dropoffs.people_far_m")).Get(0), PiecesFarM = Content->Tuning(TEXT("dropoffs.far_m")).Get(0);
 	auto Number = [](const TArray<TSharedPtr<FJsonValue>>& Row, int32 i) { return Row[i]->AsNumber(); };
 	auto At = [&](const TArray<TSharedPtr<FJsonValue>>& Row, int32 i) { return CabUnits::ToUnreal(FVector(Number(Row, i), Number(Row, i + 1), Number(Row, i + 2))); };
-	auto Many = [&](const FString& Name, UStaticMesh* Mesh, const TArray<FTransform>& Where, double FarM)
+	auto Many = [&](const FString& Name, UStaticMesh* Mesh, const TArray<FTransform>& Where, double CullM)
 	{
 		UInstancedStaticMeshComponent* All = NewObject<UInstancedStaticMeshComponent>(this, *Name);
 		All->SetStaticMesh(Mesh);
 		All->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		All->SetCanEverAffectNavigation(false);
-		if (FarM > 0) { All->SetCullDistances(FarM * 0.85 * CabUnits::CmPerM, FarM * CabUnits::CmPerM); }
+		if (CullM > 0) { All->SetCullDistances(CullM * 0.85 * CabUnits::CmPerM, CullM * CabUnits::CmPerM); }
 		All->SetupAttachment(RootComponent);
 		All->RegisterComponent();
 		All->AddInstances(Where, false, true);
@@ -152,6 +169,23 @@ void ACabLandmarks::Build()
 		};
 		Wheel = Part(TEXT("heart_wheel"));
 		Crosshead = Part(TEXT("heart_crosshead"));
+		SetActorTickEnabled(true);
+	}
+	NearM = Content->Tuning(TEXT("sounds.place_near_m")).Get(0), FarM = Content->Tuning(TEXT("sounds.place_far_m")).Get(0);
+	for (const TCHAR* Kind : { TEXT("heart"), TEXT("organ"), TEXT("bins") })
+	{
+		const FTransform* Its = Stands.Find(Kind);
+		if (!Its || FarM <= NearM) { continue; }
+		USceneComponent* From = NewObject<USceneComponent>(this, *(FString(TEXT("Heard_")) + Kind));
+		From->SetupAttachment(RootComponent);
+		From->SetWorldLocation(Its->GetLocation());
+		From->RegisterComponent();
+		FHeard& One = Sounds.AddDefaulted_GetRef();
+		One.Kind = Kind;
+		One.At = Its->GetLocation();
+		One.Loud = Content->Tuning(FString(TEXT("sounds.loud.")) + Kind).Get(0);
+		One.Voice.BeatS = FMath::Max(1.0, BeatS);
+		One.Loop.Fit(From, *(FString(TEXT("Sound_")) + Kind), NearM, FarM - NearM);
 		SetActorTickEnabled(true);
 	}
 
