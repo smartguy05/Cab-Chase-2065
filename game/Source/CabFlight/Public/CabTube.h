@@ -1,0 +1,55 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "CabFlightModel.h"
+
+class FCabContent;
+
+// Where a cab is in, or just above, a chute or a pipe. Data metres.
+struct FCabTube
+{
+	bool bChute = false;
+	FVector Middle = FVector::ZeroVector; // The nearest place on its middle line. For a chute that is straight below or above
+	FVector Way = FVector::ForwardVector; // Where it goes there, from its start to its end
+	FVector Out = FVector::ForwardVector; // Level, where whoever leaves it is going
+	double AlongM = 0;                    // From the start. Below 0 above a chute
+	double LeftM = 0;                     // To the end
+	double BendM = UE_DOUBLE_BIG_NUMBER;  // To the nearest sharp bend, ahead or behind
+	double FreeM = UE_DOUBLE_BIG_NUMBER;  // To something shut in the way that will not open in time
+};
+
+struct CABFLIGHT_API FCabTubeNumbers
+{
+	double CatchM = 0;    // This near the middle, and this far above its opening, a chute takes a cab that goes down
+	double AboveM = 0;
+	double HoverM = 0;    // It waits so high until it is over the middle
+	double WithinM = 0;   // and this near counts as that
+	double AlignMs = 0;
+	double EnterMs = 0;
+	double DownMs = 0;
+	double OutMs = 0;     // At the lower end of a chute, and at the end of a pipe
+	double SlowMs2 = 0;
+	double KeepM = 0;     // Before something shut
+	double PipeLeastMs = 0; // Without brakes it goes on at least this fast
+	double PipeMostMs = 0;
+	double BendMs = 0;      // Round a sharp bend
+	static bool Read(const FCabContent& Content, FCabTubeNumbers& Out, FString& OutProblem);
+};
+
+// Carries a cab into and through chutes and pipes, as a lift does. Nobody can keep to the middle of them by hand.
+class CABFLIGHT_API FCabTubeRide
+{
+public:
+	// Once in every step, with what the player asks for. True while it carries the cab
+	bool Step(const FCabTube& Tube, const FCabTubeNumbers& Numbers, bool bOnNose, double Dt, FCabFlightState& Cab, FCabFlightInput& Input);
+	void Leave() { bCaught = bOver = bAlong = false; }
+	// A chute has it, but it is not over the middle yet
+	bool IsAligning() const { return bCaught && !bOver; }
+	bool IsAlong() const { return bAlong; }
+
+private:
+	bool bCaught = false; // By a chute
+	bool bOver = false;   // and over its middle
+	bool bAlong = false;  // In a pipe
+	int32 Goes = 1;       // To its end, or back
+};

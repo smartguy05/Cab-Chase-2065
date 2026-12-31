@@ -268,6 +268,7 @@ bool FCabSaveTest::RunTest(const FString&)
 	Me.Shortcuts = { TEXT("MID_NH_A01") };
 	Me.HidesFound = { TEXT("hiding_middles_01") };
 	Me.HiddenFound = { TEXT("hidden_sump_20") };
+	Me.Garage = TEXT("last_call");
 	Me.ParkingFound = { TEXT("parking_-738_-370_1876") };
 	Me.Learned = { TEXT("climb") };
 	Me.Favour = TEXT("posy");

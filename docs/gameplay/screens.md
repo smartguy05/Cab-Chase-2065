@@ -132,6 +132,7 @@ Built on 30 December 2026. Not tested by the developer yet.
 - **Three slots,** each with rank, jobs and hours. Starting a new game over an old one asks first. The old one is put aside as a file and never deleted, but only the last one for each slot is kept.
 - **A game that cannot be read** says so, and can only be started over. One from a newer version of the game cannot be chosen or replaced.
 - **A new game asks how hard** it should be, last of all. It begins on what this player has set now, and says that it can be changed at any time.
+- **You begin in the garage** that you were in last, with the nose to the door. A new game begins at Last Call Cabs. It was a lane at first, and the developer was hit by traffic every time.
 - **From the pause screen** you can go back to the title. That saves first.
 - Films, tests and anything unattended skip it. `-CabTitle` shows it there too.
 - **Not built yet:** two players, credits and the choice of Dell's look and voice.

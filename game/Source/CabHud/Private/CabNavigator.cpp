@@ -106,10 +106,21 @@ void UCabNavigator::BeginPlay()
 			UCabNavigator* Me = Weak.Get();
 			const UCabCity* Here = Me ? Me->City() : nullptr;
 			if (!Here || !Here->IsOpen() || !Me->Lane) { return false; }
+			// The lanes that go by outside of a pipe are none of its business
+			if (CastChecked<ACabPawn>(Me->GetOwner())->IsInTube()) { Me->Lane->LetGo(); return false; }
 			const FCabRoute* Route = Me->Way->Route().IsSet() ? &Me->Way->Route() : nullptr;
 			if (Pointer) { return Me->Lane->StepPointed(Here->Network(), State, Flight, Route, *Pointer, bMouseStill, Input); }
 			Me->Lane->Step(Here->Network(), State, Flight, Route, Input);
 			return Me->Lane->IsHolding();
+		};
+	}
+
+	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner()))
+	{
+		Pawn->Tube = [Weak = TWeakObjectPtr<UCabNavigator>(this)](const FVector& Place, double Ms, bool bOnNose, FCabTube& Out)
+		{
+			const UCabCity* Here = Weak.IsValid() ? Weak->City() : nullptr;
+			return Here && Here->IsOpen() && Here->TubeAt(Place, Ms, bOnNose, Out);
 		};
 	}
 
@@ -147,6 +158,7 @@ void UCabNavigator::EndPlay(const EEndPlayReason::Type Reason)
 	if (ACabPawn* Pawn = Cast<ACabPawn>(GetOwner())) 
 	{
 		Pawn->Assist = nullptr;
+		Pawn->Tube = nullptr;
 		Pawn->SpeedSign.Reset();
 	}
 	Super::EndPlay(Reason);
@@ -379,7 +391,7 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 		Sign.NoticeX = NoticeX;
 		const FCabRoute* Route = Way->Route().IsSet() ? &Way->Route() : nullptr;
 		ACabPawn* Mine = CastChecked<ACabPawn>(GetOwner());
-		if (!Pawn->IsDark() && Lane->SafeSpeed(Here->Network(), State, Pawn->Flight()->Numbers(), Route, Sign.NowMs, Sign.SignMs, Sign.bCurve)) { Mine->SpeedSign = Sign; }
+		if (!Pawn->IsDark() && !Pawn->IsInTube() && Lane->SafeSpeed(Here->Network(), State, Pawn->Flight()->Numbers(), Route, Sign.NowMs, Sign.SignMs, Sign.bCurve)) { Mine->SpeedSign = Sign; }
 		else { Mine->SpeedSign.Reset(); }
 	}
 	DrawRibbon();

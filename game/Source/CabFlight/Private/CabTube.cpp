@@ -1,0 +1,132 @@
+#include "CabTube.h"
+#include "CabContent.h"
+
+namespace
+{
+	double Heading(const FVector& Way) { return FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)); }
+	FVector Level(const FVector& Way) { return FVector(Way.X, Way.Y, 0); }
+	constexpr double Pushes = 0.3;
+}
+
+bool FCabTubeNumbers::Read(const FCabContent& Content, FCabTubeNumbers& Out, FString& OutProblem)
+{
+	TArray<FString> Missing;
+	auto N = [&](const TCHAR* Name)
+	{
+		const TOptional<double> Found = Content.Tuning(FString(TEXT("tubes.")) + Name);
+		if (!Found) { Missing.Add(FString(TEXT("tubes.")) + Name); }
+		return Found.Get(0);
+	};
+	Out.CatchM = N(TEXT("catch_m"));
+	Out.AboveM = N(TEXT("above_m"));
+	Out.HoverM = N(TEXT("hover_m"));
+	Out.WithinM = N(TEXT("within_m"));
+	Out.AlignMs = N(TEXT("align_ms"));
+	Out.EnterMs = N(TEXT("enter_ms"));
+	Out.DownMs = N(TEXT("down_ms"));
+	Out.OutMs = N(TEXT("out_ms"));
+	Out.SlowMs2 = N(TEXT("slow_ms2"));
+	Out.KeepM = N(TEXT("keep_m"));
+	Out.PipeLeastMs = N(TEXT("pipe_least_ms"));
+	Out.BendMs = N(TEXT("bend_ms"));
+	Out.PipeMostMs = N(TEXT("pipe_most_ms"));
+	if (Missing.Num()) { OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", ")); }
+	return Missing.IsEmpty();
+}
+
+bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOnNose, double Dt, FCabFlightState& S, FCabFlightInput& In)
+{
+	auto TurnTo = [&](double To, double Seconds)
+	{
+		S.Nose = FMath::UnwindDegrees(S.Nose + CabFlight::TurnBetween(S.Nose, To) * (1 - FMath::Exp(-Dt / Seconds)));
+	};
+	auto Aside = [&](const FVector& Ms) { In.Draw = S.Drawn = Ms; };
+	// So that it can still get slower in time
+	auto By = [&](double Ms, double LeftM) { return FMath::Sqrt(Ms * Ms + 2 * N.SlowMs2 * FMath::Max(0.0, LeftM)); };
+	if (Tube.bChute)
+	{
+		bAlong = false;
+		const FVector Off = Level(Tube.Middle - S.Place);
+		const double Above = -Tube.AlongM;
+		// Also a cab that is nose down already goes in only over the middle
+		if (!bOnNose || Above > -1)
+		{
+			if (In.Climb > Pushes || Off.Size() > N.CatchM || Above > N.AboveM || Above < -3) { Leave(); return false; }
+			bCaught |= In.Climb < -Pushes || In.bHardDrop;
+			if (!bCaught) { return false; }
+			bOver = Off.Size() < N.WithinM * (bOver ? 2 : 1);
+			S.Speed *= FMath::Exp(-4 * Dt);
+			Aside((Off * 3).GetClampedToMaxSize(N.AlignMs) - Level(S.Velocity()));
+			TurnTo(Heading(Tube.Out), 0.4);
+			In.LiftMs = bOver ? -N.EnterMs : FMath::Clamp((N.HoverM - Above) * 2, -N.AlignMs, N.AlignMs / 2);
+			In.LiftMs2 = 60;
+			In.Steer = In.Climb = In.Accelerate = In.Brake = 0;
+			In.bHardDrop = In.bBoost = In.bDrift = false;
+			In.bLift = true;
+			return true;
+		}
+		bCaught = bOver = true;
+		TurnTo(Heading(Tube.Out), 0.4);
+		S.Speed *= FMath::Exp(-4 * Dt);
+		In.Steer = In.Accelerate = 0;
+		In.bBoost = In.bDrift = false;
+		const double End = By(N.OutMs, Tube.LeftM);
+		// Whoever lets go of everything falls faster, and waits for nothing
+		if (In.bHardDrop && -S.Rise < End) { return true; }
+		In.bHardDrop = false;
+		if (In.Climb > Pushes) { return true; }
+		const double Wait = Tube.FreeM < UE_DOUBLE_BIG_NUMBER ? By(0, Tube.FreeM - N.KeepM) : UE_DOUBLE_BIG_NUMBER;
+		In.LiftMs = -FMath::Min3(N.DownMs, End, Wait) * (1 - In.Brake);
+		In.LiftMs2 = N.SlowMs2 * 1.5;
+		In.Climb = In.Brake = 0;
+		return true;
+	}
+
+	bCaught = bOver = false;
+	const double Flat = Level(Tube.Way).Size();
+	if (Flat < 0.2) { bAlong = false; return false; }
+	const double To = Heading(Tube.Way), Turned = FMath::Abs(CabFlight::TurnBetween(S.Nose, To));
+	const FVector Off = Tube.Middle - S.Place;
+	const FVector Across = Off - Tube.Way * FVector::DotProduct(Off, Tube.Way);
+	constexpr double MouthM = 11, ThereM = 1.5;
+	if (!bAlong && Tube.AlongM < MouthM && Across.Size() > ThereM)
+	{
+		// Out of a chute, or beside the mouth. First to the middle, whatever the player pushes, or it would miss the pipe
+		const FVector Ms = Off.GetSafeNormal() * N.OutMs;
+		TurnTo(To, 0.3);
+		S.Speed = 0;
+		S.Rise = In.LiftMs = Ms.Z;
+		In.LiftMs2 = 200;
+		Aside(Level(Ms));
+		In.Steer = In.Climb = In.Accelerate = In.Brake = 0;
+		In.bHardDrop = In.bBoost = In.bDrift = false;
+		return true;
+	}
+	if (!bAlong)
+	{
+		// Whoever comes out of a chute goes on with the speed of the fall
+		constexpr double StartM = 25;
+		Goes = Tube.AlongM < StartM || Turned < 90 ? 1 : -1;
+		if (Goes > 0 && Tube.AlongM < StartM) { S.Speed = FMath::Max(S.Speed, FMath::Max(N.OutMs, S.Velocity().Size()) * Flat); }
+		bAlong = true;
+	}
+	// Nearly at a standstill they may turn round
+	constexpr double StandsMs = 3;
+	const bool bTurns = FMath::Abs(S.Speed) < StandsMs && FMath::Abs(In.Steer) > 0.5;
+	if (bTurns) { Goes = Turned < 90 ? 1 : -1; }
+	else
+	{
+		TurnTo(Goes > 0 ? To : To + 180, 0.1);
+		S.Travel = S.Nose;
+		In.Steer = 0;
+	}
+	if (In.Brake < 0.05 && S.Speed < FMath::Min(N.PipeLeastMs, N.BendMs) && !bTurns) { In.Accelerate = FMath::Max(In.Accelerate, 0.7); }
+	In.MostTurnMs = FMath::Min3(N.PipeMostMs, By(N.BendMs, Tube.BendM), By(N.OutMs, Goes > 0 ? Tube.LeftM : Tube.AlongM));
+	Aside((Across * 6).GetClampedToMaxSize(N.AlignMs));
+	S.Rise = S.Speed * Goes * Tube.Way.Z / Flat;
+	In.LiftMs = S.Rise;
+	In.LiftMs2 = 200;
+	In.Climb = 0;
+	In.bHardDrop = In.bDrift = false;
+	return true;
+}

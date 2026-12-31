@@ -9,6 +9,7 @@
 #include "CabRumble.h"
 #include "CabVoices.h"
 #include "CabGrapple.h"
+#include "CabTube.h"
 #include "CabPawn.generated.h"
 
 class UBoxComponent;
@@ -151,8 +152,11 @@ public:
 	TFunction<bool(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&, FCabPointer* Pointer, bool bMouseStill)> Assist;
 	// Whoever knows where the cab should stop helps it to, after lane assist.
 	TFunction<void(const FCabFlightState&, const FCabFlightNumbers&, FCabFlightInput&)> StopHelp;
+	// Whoever knows the ways of the city tells where the cab is in a chute or a pipe. False outside of them. bOnNose is nose down in a chute
+	TFunction<bool(const FVector& Place, double Ms, bool bOnNose, FCabTube& Out)> Tube;
 	// Unset away from the lanes. Whoever knows the lanes keeps it right.
 	TOptional<FCabSpeedSign> SpeedSign;
+	bool IsInTube() const { return bRidden; } // Carried through a chute or a pipe
 	bool FliesByPointing() const { return bPointing; }
 	bool IsDark() const { return bDark; }
 	// systems-reference.md, Headlights. Going dark turns them off too, and they come back as they were.
@@ -322,6 +326,12 @@ private:
 	// The same for a hole in a floor that is too short for the cab: nose first. True while it does
 	bool CheckNose(bool bWantsDown, double DeltaSeconds);
 	bool bOnNose = false;
+	// Chutes and pipes carry it. True in the steps in which they do
+	FCabTubeRide Ride;
+	FCabTubeNumbers RideNumbers;
+	FCabTube InTube;
+	bool bRidden = false;
+	double TubeLamps = 1, TubeEye = 3, TubeBackM = 0, TubeUpM = 0;
 	bool bLed = false; // By the walls of a chute, so only down. The speed ahead waits for the way out
 	bool bOnSide = false; // What it bumps into with. It changes only where there is room
 	void CheckLedge();

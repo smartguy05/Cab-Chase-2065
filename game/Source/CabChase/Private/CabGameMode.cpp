@@ -38,6 +38,35 @@ namespace
 		if (!bForward) { Way = -Way; }
 		Cab.PutAt(Place + CabLane::Right(Way) * RightM, FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)));
 	}
+	// Into a garage, with its nose to the door. Without one, into the player's own
+	bool PutInGarage(ACabPawn& Cab, int32 Index, const FString& Id)
+	{
+		const TSharedRef<const FCabContent> Content = FCabContent::Current();
+		const FCabItem* Garage = Id.IsEmpty() ? nullptr : Content->Find(TEXT("map/places/places"), Id);
+		if (!Garage) { Garage = Content->Find(TEXT("map/places/places"), TEXT("last_call")); }
+		if (!Garage) { return false; }
+		constexpr double ApartM = 4; // Two players may be there at once
+		const FVector Place(Garage->Number(TEXT("x")).Get(0) + Index * ApartM, Garage->Number(TEXT("y")).Get(0), Garage->Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
+		const double Heading = FCabGreyDistrict::Current()->StartHeading;
+		// Its place on the map is outside, before the door. Where its model stands, the cab begins indoors
+		const TArray<TSharedPtr<FJsonValue>>* Names = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Door = nullptr;
+		if (Garage->Fields->TryGetArrayField(TEXT("models"), Names) && Names->Num() > 0 && Garage->Fields->TryGetArrayField(TEXT("door_m"), Door) && Door->Num() == 3)
+		{
+			const FName Name(*(*Names)[0]->AsString());
+			if (const FCabGreyModel* Model = FCabGreyDistrict::Current()->Models.FindByPredicate([&](const FCabGreyModel& One) { return One.Id == Name; }))
+			{
+				constexpr double InM = 2.5; // From its middle to the door, so that the hood is not in the wall behind
+				const FVector DoorM((*Door)[0]->AsNumber(), (*Door)[1]->AsNumber(), (*Door)[2]->AsNumber());
+				// Models look at their own -Y
+				const FVector Local(DoorM.X - Index * ApartM, -InM, DoorM.Z);
+				Cab.PutAt(Model->Place + Local.RotateAngleAxis(Model->Yaw, FVector::UpVector), Model->Yaw - 90);
+				return true;
+			}
+		}
+		Cab.PutAt(Place, Heading);
+		return true;
+	}
 	int32 IndexOf(const APlayerController* Player) { return Player && Player->GetLocalPlayer() ? Player->GetLocalPlayer()->GetIndexInGameInstance() : 0; }
 }
 
@@ -115,6 +144,8 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 				|| !(GIsAutomationTesting || IsRunningCommandlet() || FApp::IsUnattended() || GIsEditor || FParse::Value(FCommandLine::Get(), TEXT("-CabScript="), Script)));
 			Jobs->OnBegin.AddWeakLambda(this, [Index](ACabPawn* Mine)
 			{
+				// The developer was hit by traffic each time, when it began in a lane
+				if (PutInGarage(*Mine, Index, UCabJobs::Of(Mine)->LastGarage())) { return; }
 				const FCabGreyDistrict* Here = FCabGreyDistrict::Current();
 				Mine->PutAt(Here->StartFor(Index), Here->StartHeading);
 				PutInLane(*Mine, Index);
@@ -122,11 +153,7 @@ void ACabGameMode::RestartPlayer(AController* NewPlayer)
 			Jobs->RegisterComponent();
 			Jobs->OnTow.AddWeakLambda(this, [Index](ACabPawn* Towed)
 			{
-				const FCabItem* Garage = FCabContent::Current()->Find(TEXT("map/places/places"), TEXT("last_call"));
-				if (!Garage) { return; }
-				constexpr double ApartM = 6; // Two players may be towed there at once
-				const FVector Place(Garage->Number(TEXT("x")).Get(0) + Index * ApartM, Garage->Number(TEXT("y")).Get(0), Garage->Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
-				Towed->PutAt(Place, FCabGreyDistrict::Current()->StartHeading);
+				PutInGarage(*Towed, Index, TEXT("last_call"));
 			});
 		}
 		// The cab is back where it was. UCabJobs sends the bill

@@ -135,6 +135,19 @@ void ACabLandmarks::BuildSign(const FTransform& Rim)
 	SetActorTickEnabled(true);
 }
 
+double ACabLandmarks::FreeBelow(const FVector& PlaceM, double Ms) const
+{
+	if (!PressAt) { return UE_DOUBLE_BIG_NUMBER; }
+	const FVector At = CabUnits::FromUnreal(PressAt->GetComponentLocation());
+	const double Below = PlaceM.Z - At.Z;
+	// Between the jaws already, or too far away for it to matter
+	if (Below < 4 || Below > 80 || FVector::DistSquaredXY(PlaceM, At) > 30 * 30) { return UE_DOUBLE_BIG_NUMBER; }
+	constexpr double SlowestMs = 8, MarginS = 0.4;
+	const double ThereS = Below / FMath::Max(SlowestMs, Ms) + MarginS;
+	for (double In = FMath::Max(0.0, ThereS - 2 * MarginS); In <= ThereS; In += 0.1) { if (Press.Shut(PressS + In) > 0.3) { return Below; } }
+	return UE_DOUBLE_BIG_NUMBER;
+}
+
 void ACabLandmarks::MovePress()
 {
 	const double Shut = Press.Shut(PressS);

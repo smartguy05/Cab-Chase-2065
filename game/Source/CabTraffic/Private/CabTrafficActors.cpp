@@ -1,5 +1,6 @@
 #include "CabTrafficActors.h"
 
+#include "CabCity.h"
 #include "CabBlast.h"
 #include "CabContent.h"
 #include "CabHorn.h"
@@ -85,6 +86,8 @@ bool ACabTraffic::Start(FString& OutProblem)
 	Vehicles->Ledges = CabLedges::All().FilterByPredicate([](const FCabLedge& One) { return One.Stop.IsEmpty(); });
 	Vehicles->Sweep = [this](const FVector& From, const FVector& To, const FVector& SizeM, const FVector& Way, FVector& OutNormal)
 	{
+		// No box stands for a pipe that cabs fly in, so it must be asked
+		if (const UCabCity* City = UCabCity::Of(this); City && City->MeetsPipe(From, To, SizeM.Size() / 2)) { OutNormal = -Way; return 0.0; }
 		FHitResult Wall;
 		if (!GetWorld()->SweepSingleByObjectType(Wall, CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), Facing(Way), ECC_WorldStatic, FCollisionShape::MakeBox(SizeM * CabUnits::CmPerM * 0.45))) { return 1.0; }
 		OutNormal = FVector(Wall.Normal.X, -Wall.Normal.Y, Wall.Normal.Z);

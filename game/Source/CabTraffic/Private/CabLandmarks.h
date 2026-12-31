@@ -20,6 +20,8 @@ public:
 	ACabLandmarks();
 	void Build();
 	// Through the opening of this landmark, whose model it is measured in
+	// How far below this place the compactor is, if it will be shut when somebody comes there at this speed
+	double FreeBelow(const FVector& PlaceM, double Ms) const;
 	TOptional<FVector> MiddleOf(const FString& Model, const TArray<double>& Slot) const;
 	bool Through(const FString& Model, const FVector& FromM, const FVector& ToM, const TArray<double>& Slot) const;
 

@@ -2256,6 +2256,31 @@
   "beat_s": 4,
   "stroke_m": 4
  },
+ "tubes": {
+  "catch_m": 16,
+  "above_m": 24,
+  "hover_m": 7,
+  "within_m": 0.7,
+  "align_ms": 12,
+  "enter_ms": 8,
+  "down_ms": 26,
+  "out_ms": 14,
+  "slow_ms2": 14,
+  "keep_m": 9,
+  "pipe_least_ms": 17,
+  "pipe_most_ms": 34,
+  "bend_ms": 16,
+  "clear_m": 9,
+  "smooth_m": 6,
+  "near_m": 9,
+  "lamps": 0.03,
+  "eye_stops_s": 12,
+  "camera_back_m": 8.5,
+  "camera_up_m": 1.8,
+  "pipes": {
+   "SHA_PW_A01": 53
+  }
+ },
  "chute_sign": {
   "lamp_power": 1.6,
   "frame_m": 3.2,

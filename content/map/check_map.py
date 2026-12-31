@@ -204,6 +204,21 @@ for g, v in collections.Counter(p.get('group') for p in finds if p['set'] == 're
 
 # Freight ways: loops for giants, clear of everything else, and never crowded
 WAYS = load('freight_ways.json')['ways']; G = json.loads((H.parent / 'tuning.json').read_text())['giants']; CLEAR = G['clear_m']; WIDE, TALL, LONG = G['largest_m']
+def beside(P, Q, step=3):
+    """The least metres between two ways, measured every few metres."""
+    def spots(R): return [[i + (j - i) * k / n for i, j in zip(a, b)] for a, b in zip(R, R[1:]) for n in [int(math.dist(a, b) / step) + 1] for k in range(n + 1)]
+    q = spots(Q)
+    return min(math.dist(i, j) for i in spots(P) for j in q)
+# A truck once flew in through the wall of the Big Pipe. Its last metres lead to a lane, so they are left out
+for tube in (e for e in net['lines'] if e.get('type') == 'pipe'):
+    P = path(tube)[:-1]
+    for e in net['lines']:
+        if not (e['official'] or e.get('old_road')) or 'rise_m' not in e: continue
+        Q = path(e)
+        if any(min(q[i] for q in Q) > max(p[i] for p in P) + 40 or max(q[i] for q in Q) < min(p[i] for p in P) - 40 for i in range(3)): continue
+        for a, b in e['rise_m'].values():
+            R = [[*q[:2], q[2] + (a if n == 0 else b if n == len(Q) - 1 else (a + b) / 2)] for n, q in enumerate(Q)]
+            need(beside(P, R) > 12, f"{e['id']} goes through {tube['id']} ({tube.get('name')})")
 def walk(P, step):
     """Points along a path, about `step` metres apart."""
     for a, b in zip(P, P[1:]):

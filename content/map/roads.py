@@ -83,6 +83,16 @@ def in_the_way(A, at, places):
             if abs(z) < 3 or not 0 <= far <= 130: continue
             found += [(i, s, z) for s, own in ((0, -aside), (1, aside)) if abs(side - own) < 8]
     return found
+def pipes_in_the_way(A, at, pipes):
+    """The same for pipes that cabs fly in: a truck once came through the wall of one. Given as heights that may not be come near to."""
+    found = set()
+    for i, (e, d, aside, *_) in enumerate(A):
+        if 'column' in e: continue
+        for q in pipes:
+            x, y, z = (a - b for a, b in zip(q, at))
+            far, side = x * d[0] + y * d[1], x * right(d)[0] + y * right(d)[1]
+            if 0 <= far <= 130 and abs(z) < 40: found |= {(i, s, STEP * round(z / STEP) + up) for s, own in ((0, -aside), (1, aside)) if abs(side - own) < 9 for up in (-6, 0, 6)}
+    return sorted(found) * 10  # Worse than closing a turn
 def close(A, L, moves, met):
     """Closes turns until nothing meets, if it can: whichever is in the most of what is left. Every way keeps a choice, and straight on stays open."""
     closed = set()
@@ -147,7 +157,9 @@ def main():
     for e in net['lines']:
         if is_road(e) and e['length_m'] < SHORT: group[top(e['from'])] = top(e['to'])
     jobs = collections.defaultdict(list)
-    for name, A in found.items(): jobs[top(name)].append((A, name, in_the_way(A, at[name], places)))
+    pipes = [[a + (b - a) * k / 40 for a, b in zip(p, q)] for e in net['lines'] if e.get('type') == 'pipe' for w in [path_of(net)(e)[:-1]] for p, q in zip(w, w[1:]) for k in range(41)]
+    block = {name: in_the_way(A, at[name], places) + pipes_in_the_way(A, at[name], pipes) for name, A in found.items()}
+    for name, A in found.items(): jobs[top(name)].append((A, name, block[name]))
     with multiprocessing.Pool() as pool: answers = {k: v for part in pool.map(solve_together, sorted(jobs.values(), key=len, reverse=True), 1) for k, v in part.items()}
     for name, A in found.items():
         L, closed, bad, met = answers[name]

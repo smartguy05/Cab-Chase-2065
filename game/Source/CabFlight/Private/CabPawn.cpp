@@ -233,6 +233,12 @@ void ACabPawn::BeginPlay()
 	Air.Fit(RootComponent, TEXT("Air"), 22, 70, true);
 	LampsM = FCabContent::Current()->Tuning(TEXT("headlights.reach_m")).Get(0);
 	LampsSmogM = FCabContent::Current()->Tuning(TEXT("headlights.reach_in_smog_m")).Get(0);
+	FString NoTubes;
+	if (!FCabTubeNumbers::Read(*FCabContent::Current(), RideNumbers, NoTubes)) { UE_LOG(LogCabFlight, Error, TEXT("%s"), *NoTubes); }
+	TubeLamps = FCabContent::Current()->Tuning(TEXT("tubes.lamps")).Get(1);
+	TubeEye = FCabContent::Current()->Tuning(TEXT("tubes.eye_stops_s")).Get(3);
+	TubeBackM = FCabContent::Current()->Tuning(TEXT("tubes.camera_back_m")).Get(0);
+	TubeUpM = FCabContent::Current()->Tuning(TEXT("tubes.camera_up_m")).Get(0);
 	LampsDipM = FCabContent::Current()->Tuning(TEXT("headlights.dip_within_m")).Get(0);
 	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/districts/layers")))
 	{
@@ -819,6 +825,12 @@ void ACabPawn::Tick(float DeltaSeconds)
 		FlyOneStep(Now);
 	}
 	if (Steps > 0) { bBoostWaiting = false; }
+	if (bRidden && bPointing)
+	{
+		// The chute steers, and the pointer waits before the nose
+		Pointer.Heading = Model->State.Nose;
+		Pointer.Pitch = 0;
+	}
 	if (bHolds != bHeldLane) { Shakes.Tap(bHolds ? FName("lane_on") : FName("lane_off")); }
 	bHeldLane = bHolds;
 	if (!Clamped && !CheckNose(Now.Climb < -0.3 || Now.bHardDrop, DeltaSeconds)) { CheckTuck(); }
@@ -827,6 +839,9 @@ void ACabPawn::Tick(float DeltaSeconds)
 	Sound(In);
 	Show(DeltaSeconds);
 	ShowLine();
+	// Between a dark chute and the open air the eye must be quick, or all is white for a moment
+	Camera->PostProcessSettings.bOverride_AutoExposureSpeedUp = Camera->PostProcessSettings.bOverride_AutoExposureSpeedDown = bRidden;
+	Camera->PostProcessSettings.AutoExposureSpeedUp = Camera->PostProcessSettings.AutoExposureSpeedDown = TubeEye;
 	// By day nobody would see them higher up
 	Lamps->SetVisibility(HasLightsOn() && IsInTheDark());
 	const double Reach = Model->State.Place.Z < SumpTopM ? LampsSmogM : LampsM;
@@ -836,8 +851,11 @@ void ACabPawn::Tick(float DeltaSeconds)
 	// They dip in front of a wall, or it would be nothing but white
 	const FVector Eye = Lamps->GetComponentLocation(), Ahead = Lamps->GetForwardVector();
 	FHitResult Wall;
+	// In a chute the walls are so near that even a dim lamp makes them white, and it has lamps of its own
+	const double Share = !bRidden ? 1 : Ride.IsAlong() ? TubeLamps : 0;
 	const bool bWall = GetWorld()->LineTraceSingleByObjectType(Wall, Eye, Eye + Ahead * LampsDipM * CabUnits::CmPerM, FCollisionObjectQueryParams(ECC_WorldStatic));
-	LampsNow = FMath::FInterpTo(LampsNow, bWall ? FMath::Clamp(FMath::Pow(Wall.Distance / CabUnits::CmPerM / LampsDipM, 2.1), 0.01, 1.0) : 1.0, GetWorld()->GetDeltaSeconds(), 8.0);
+	if (bRidden) { LampsNow = FMath::Min(LampsNow, Share); } // At once, or they would flash as they come on
+	LampsNow = FMath::FInterpTo(LampsNow, bWall ? FMath::Clamp(FMath::Pow(Wall.Distance / CabUnits::CmPerM / LampsDipM, 2.1), 0.01, 1.0) * Share : Share, GetWorld()->GetDeltaSeconds(), 8.0);
 	Lamps->SetIntensity(LampCandelas * LampsNow);
 }
 
@@ -880,9 +898,18 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 {
 	FCabFlightInput Helped = Input;
 	if (StopHelp) { StopHelp(Model->State, Model->Numbers(), Helped); }
+	bRidden = bTucks && Tube && Tube(Model->State.Place, Model->State.Velocity().Size(), bOnNose, InTube) && Ride.Step(InTube, RideNumbers, bOnNose, Model->Numbers().StepS, Model->State, Helped);
+	if (!bRidden) { Ride.Leave(); }
 	Helped.bDead = CabDeadZones::At(Model->State.Place) != nullptr;
 	Helped.bSmog = CabSmog::In(Model->State.Place);
+	const double WasPitch = Model->State.Pitch;
 	const FVector WantM = Model->Step(Helped);
+	if (bRidden && Ride.IsAlong())
+	{
+		// As steep as the pipe, whatever it does to its speed
+		const double Slope = FMath::RadiansToDegrees(FMath::Asin(InTube.Way.Z)) * (FVector::DotProduct(InTube.Way, Dir(Model->State.Nose)) < 0 ? -1 : 1);
+		Model->State.Pitch = CabFlight::Ease(WasPitch, Slope, Model->Numbers().StepS, 0.1);
+	}
 	Hurt->Pass(Model->Numbers().StepS);
 	SetActorRotation(FRotator(0, ToUnrealYaw(Model->State.Nose), 0));
 	FVector Delta = CabUnits::ToUnreal(bLed ? FVector(0, 0, WantM.Z) : WantM);
@@ -1070,6 +1097,7 @@ void ACabPawn::CheckRunInto()
 bool ACabPawn::CheckNose(bool bWantsDown, double DeltaSeconds)
 {
 	bLed = false;
+	if (!bOnNose && Ride.IsAligning()) { Model->WantNose(false); return false; }
 	const FCabFlightState& S = Model->State;
 	const FCabFlightNumbers& N = Model->Numbers();
 	if (bOnSide || S.Tuck > 0.1 || (!bOnNose && ((S.Rise > -2 && !bWantsDown) || !bTucks))) { Model->WantNose(false); return false; }
@@ -1255,6 +1283,13 @@ void ACabPawn::Show(float DeltaSeconds)
 	{
 		Want.Offset = Dir(S.Nose) * -0.5 + FVector(0, 0, CameraNumbers.ChuteAboveM);
 		Want.Pitch = -88;
+	}
+	// In a pipe it stays behind the cab along the pipe, which may be steep
+	else if (bRidden && Ride.IsAlong() && !bBehind && LookAt.IsNearlyZero())
+	{
+		const FVector Along = InTube.Way * (FVector::DotProduct(InTube.Way, Dir(S.Nose)) < 0 ? -1 : 1);
+		Want.Offset = Along * -TubeBackM + FVector(0, 0, TubeUpM);
+		Want.Pitch = FMath::RadiansToDegrees(FMath::Asin(Along.Z));
 	}
 	// There and back at once, or it would swing through the cab
 	if (!bAimed || bBehind || bWasBehind) { Aimed = Want; bAimed = true; }

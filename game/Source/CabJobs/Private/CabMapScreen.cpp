@@ -679,6 +679,7 @@ void UCabJobs::Explore(double Seconds)
 	ExploreInS -= Seconds;
 	if (ExploreInS > 0) { return; }
 	ExploreInS = 0.2;
+	if (const FString In = GarageNear(); !In.IsEmpty()) { Owns().Garage = In; }
 	const FVector Here = Cab()->Flight()->State.Place;
 	const FCabRouteNetwork& Network = UCabCity::Of(this)->Network();
 	auto Find = [&](TArray<FString>& All, const FString& Id, const TCHAR* Text, const FString& Name)

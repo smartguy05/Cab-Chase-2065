@@ -94,6 +94,8 @@ void UCabJobs::Rebuild()
 // The pages, in the order of the tabs
 namespace { enum ETab { Cabs, Upgrades, Accessories, Paint, Repair, Tabs }; }
 
+FString UCabJobs::LastGarage() { return Owns().Garage; }
+
 void UCabJobs::OpenGarage()
 {
 	if (!Player() || GarageNear().IsEmpty()) { return; }

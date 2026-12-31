@@ -8,6 +8,7 @@
 #include "CabGates.h"
 #include "CabGlows.h"
 #include "CabLandmarks.h"
+#include "CabTube.h"
 #include "CabLedgeActor.h"
 #include "CabSigns.h"
 #include "CabTrafficActors.h"
@@ -59,6 +60,25 @@ bool UCabCity::Open(FString& OutProblem)
 	Lights->Build();
 	Sights = GetWorld()->SpawnActor<ACabLandmarks>();
 	Sights->Build();
+	const TSharedRef<const FCabContent> Data = FCabContent::Current();
+	TubeSmoothM = Data->Tuning(TEXT("tubes.smooth_m")).Get(0);
+	TubeNearM = Data->Tuning(TEXT("tubes.near_m")).Get(0);
+	TubeClearM = Data->Tuning(TEXT("tubes.clear_m")).Get(0);
+	TubeAboveM = Data->Tuning(TEXT("tubes.above_m")).Get(0);
+	auto Built = [&](const FString& Id, double ShortM, bool bChute)
+	{
+		const int32 Line = Routes.Lines().IndexOfByPredicate([&](const FCabRouteLine& One) { return One.Id == Id; });
+		if (Line != INDEX_NONE) { Tubes.Add({ Line, Routes.Lines()[Line].Path.LengthM() - ShortM, bChute }); }
+	};
+	if (const TSharedPtr<FJsonValue> Chutes = Data->Value(TEXT("tuning"), TEXT("map.chutes")); Chutes && Chutes->Type == EJson::Array)
+	{
+		for (const TSharedPtr<FJsonValue>& One : Chutes->AsArray()) { Built(One->AsString(), 0, true); }
+	}
+	const TSharedPtr<FJsonObject>* Pipes = nullptr;
+	if (const TSharedPtr<FJsonValue> All = Data->Value(TEXT("tuning"), TEXT("tubes.pipes")); All && All->TryGetObject(Pipes))
+	{
+		for (const auto& One : (*Pipes)->Values) { Built(FString(One.Key), One.Value->AsNumber(), false); }
+	}
 	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d trains of %d cars, %d lane lights, %d lights far away"), Routes.Lines().Num(), Ships->Count(), Rail->Count(), Rail->Cars(), Markers->Count(), Markers->InStreams());
 	return true;
 }
@@ -95,6 +115,74 @@ TArray<TPair<FString, FVector>> UCabCity::GapMarks() const
 		if (At) { Out.Emplace(Id, *At); }
 	}
 	return Out;
+}
+
+bool UCabCity::TubeAt(const FVector& PlaceM, double Ms, bool bOnNose, FCabTube& Out) const
+{
+	for (const FTube& One : Tubes)
+	{
+		const FCabPath& Path = Routes.Lines()[One.Line].Path;
+		const FVector Start = Path.Places[0], End = Path.Places.Last();
+		Out = FCabTube();
+		Out.bChute = One.bChute;
+		if (One.bChute)
+		{
+			// Level with the cab, also above the opening
+			const double Above = PlaceM.Z - Start.Z;
+			if (Above > TubeAboveM || (bOnNose ? PlaceM.Z < End.Z - 15 : Above < -3)) { continue; }
+			Out.Way = (End - Start).GetSafeNormal();
+			Out.AlongM = Above / Out.Way.Z;
+			Out.Middle = Start + Out.Way * FMath::Max(0.0, Out.AlongM);
+			if (FVector::DistSquaredXY(Out.Middle, PlaceM) > 60 * 60) { continue; }
+			Out.LeftM = Path.LengthM() - Out.AlongM;
+			Out.Out = FVector(Out.Way.X, Out.Way.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+			Out.FreeM = Sights ? Sights->FreeBelow(PlaceM, Ms) : UE_DOUBLE_BIG_NUMBER;
+			return true;
+		}
+		double Along = 0;
+		if (bOnNose || Path.Nearest(PlaceM, Along) > TubeNearM || Along >= One.LongM + TubeClearM) { continue; }
+		// Beside the pipe is not in it. Its first metres are open
+		constexpr double OpenM = 11, EdgeM = 0.5;
+		FVector Way;
+		const FVector Off = PlaceM - Path.At(Along, &Way);
+		const FVector Side = FVector(Way.Y, -Way.X, 0).GetSafeNormal();
+		const double Beside = FVector::DotProduct(Off, Side), Over = (Off - Side * Beside).Size();
+		const FCabRouteLine& Its = Routes.Lines()[One.Line];
+		if (Along > OpenM && FMath::Square(Beside / (Its.WidthM / 2 + EdgeM)) + FMath::Square(Over / (Its.HeightM / 2 + EdgeM)) > 1) { continue; }
+		// Between two places on it, so that the bends are round
+		const FVector Before = Path.At(FMath::Max(0.0, Along - TubeSmoothM)), After = Path.At(Along + TubeSmoothM);
+		Out.Middle = (Before + After) / 2;
+		Out.Way = (After - Before).GetSafeNormal();
+		Out.AlongM = Along;
+		Out.LeftM = FMath::Max(0.0, One.LongM - Along);
+		double At = 0;
+		for (int32 i = 1; i + 1 < Path.Places.Num(); ++i)
+		{
+			const FVector In = Path.Places[i] - Path.Places[i - 1], On = Path.Places[i + 1] - Path.Places[i];
+			At += In.Size();
+			constexpr double SharpCos = 0.9; // 26 degrees
+			if (FVector::DotProduct(In.GetSafeNormal(), On.GetSafeNormal()) < SharpCos) { Out.BendM = FMath::Min(Out.BendM, FMath::Max(0.0, FMath::Abs(At - Along) - TubeSmoothM)); }
+		}
+		return true;
+	}
+	return false;
+}
+
+bool UCabCity::MeetsPipe(const FVector& FromM, const FVector& ToM, double HalfM) const
+{
+	for (const FTube& One : Tubes)
+	{
+		const FCabRouteLine& Its = Routes.Lines()[One.Line];
+		const double Near = Its.WidthM / 2 + 1 + HalfM;
+		if (One.bChute || !FMath::LineBoxIntersection(FBox(Its.Path.Places).ExpandBy(Near), FromM, ToM, ToM - FromM)) { continue; }
+		const int32 Steps = FMath::CeilToInt32(FVector::Dist(FromM, ToM) / Near) + 1;
+		for (int32 i = 0; i <= Steps; ++i)
+		{
+			double Along = 0;
+			if (Its.Path.Nearest(FMath::Lerp(FromM, ToM, double(i) / Steps), Along) < Near && Along < One.LongM) { return true; }
+		}
+	}
+	return false;
 }
 
 TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, CabGaps::FRuns& Runs) const

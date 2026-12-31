@@ -48,6 +48,10 @@ public:
 	// The Daredevil Gaps that somebody flew through between these two places. Data metres, asked in every frame
 	// Where a small mark hints at each Daredevil Gap, in metres. A way has one near each end
 	TArray<TPair<FString, FVector>> GapMarks() const;
+	// The chute or pipe that is open to cabs and that this place is in, or just above. Ms is how fast they come, to know what will be shut by then
+	bool TubeAt(const FVector& PlaceM, double Ms, bool bOnNose, struct FCabTube& Out) const;
+	// Whether something of this size would meet a pipe that cabs fly in, on its way between two places
+	bool MeetsPipe(const FVector& FromM, const FVector& ToM, double HalfM) const;
 	TArray<FString> GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, CabGaps::FRuns& Runs) const;
 
 	// Whoever has something for the mini-map of a player adds it here. Asked in every frame.
@@ -78,4 +82,7 @@ private:
 	TObjectPtr<ACabGlows> Lights;
 	UPROPERTY()
 	TObjectPtr<ACabLandmarks> Sights;
+	struct FTube { int32 Line = INDEX_NONE; double LongM = 0; bool bChute = false; }; // How much of the line is built
+	TArray<FTube> Tubes;
+	double TubeSmoothM = 0, TubeNearM = 0, TubeAboveM = 0, TubeClearM = 0;
 };

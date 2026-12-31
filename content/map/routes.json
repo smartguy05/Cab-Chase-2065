@@ -4550,7 +4550,7 @@
    "width_m": 12,
    "height_m": 8,
    "open": true,
-   "rise_m": {"with": [-18, -12], "against": [6, 0]}
+   "rise_m": {"with": [18, -12], "against": [12, 0]}
   },
   {
    "id": "SHA_PW_L002",
@@ -4564,7 +4564,7 @@
    "width_m": 12,
    "height_m": 8,
    "open": true,
-   "rise_m": {"with": [12, -18], "against": [-12, 6]}
+   "rise_m": {"with": [-18, -18], "against": [18, 6]}
   },
   {
    "id": "SHA_XX_L013",
@@ -4592,7 +4592,7 @@
    "width_m": 12,
    "height_m": 8,
    "open": true,
-   "rise_m": {"with": [6, -18], "against": [6, 6]}
+   "rise_m": {"with": [6, -18], "against": [6, -12]}
   },
   {
    "id": "SHA_LN_L004",
@@ -4718,7 +4718,7 @@
    "width_m": 12,
    "height_m": 8,
    "open": true,
-   "rise_m": {"with": [18, -12], "against": [-6, 6]}
+   "rise_m": {"with": [-12, -12], "against": [12, 6]}
   },
   {
    "id": "SHA_PW_L005",
@@ -4732,7 +4732,7 @@
    "width_m": 12,
    "height_m": 8,
    "open": true,
-   "rise_m": {"with": [-12, 6], "against": [12, -12]}
+   "rise_m": {"with": [18, 6], "against": [-18, -12]}
   },
   {
    "id": "SHA_PW_L006",
@@ -4746,7 +4746,7 @@
    "width_m": 12,
    "height_m": 8,
    "open": true,
-   "rise_m": {"with": [0, 18], "against": [0, -6]}
+   "rise_m": {"with": [0, -6], "against": [0, 12]}
   },
   {
    "id": "SHA_SL_L005",
@@ -10545,9 +10545,12 @@
   {"id": "slant_hub:SHA_SL_L003:SHA_SL_L004", "at": "slant_hub", "from": "SHA_SL_L003", "to": "SHA_SL_L004"},
   {"id": "shade_junction_2:SHA_XX_L012:SHA_XX_L011", "at": "shade_junction_2", "from": "SHA_XX_L012", "to": "SHA_XX_L011"},
   {"id": "shade_junction_2:SHA_XX_L015:SHA_XX_L012", "at": "shade_junction_2", "from": "SHA_XX_L015", "to": "SHA_XX_L012"},
+  {"id": "pipeworks_hub:SHA_PW_L001:SHA_PW_L006", "at": "pipeworks_hub", "from": "SHA_PW_L001", "to": "SHA_PW_L006"},
+  {"id": "pipeworks_hub:SHA_PW_L002:SHA_PW_L001", "at": "pipeworks_hub", "from": "SHA_PW_L002", "to": "SHA_PW_L001"},
   {"id": "pipeworks_hub:SHA_PW_L003:SHA_PW_L004", "at": "pipeworks_hub", "from": "SHA_PW_L003", "to": "SHA_PW_L004"},
   {"id": "pipeworks_hub:SHA_PW_L005:SHA_PW_L003", "at": "pipeworks_hub", "from": "SHA_PW_L005", "to": "SHA_PW_L003"},
   {"id": "pipeworks_hub:SHA_PW_L006:SHA_PW_L001", "at": "pipeworks_hub", "from": "SHA_PW_L006", "to": "SHA_PW_L001"},
+  {"id": "pipeworks_hub:SHA_PW_L006:SHA_PW_L003", "at": "pipeworks_hub", "from": "SHA_PW_L006", "to": "SHA_PW_L003"},
   {"id": "middles_high_ring_sw:MID_HI_L001:MID_HI_L036", "at": "middles_high_ring_sw", "from": "MID_HI_L001", "to": "MID_HI_L036"},
   {"id": "middles_high_ring_sw:MID_HI_L035:MID_HI_L038", "at": "middles_high_ring_sw", "from": "MID_HI_L035", "to": "MID_HI_L038"},
   {"id": "middles_high_ring_sw:MID_HI_R007:MID_HI_R008", "at": "middles_high_ring_sw", "from": "MID_HI_R007", "to": "MID_HI_R008"},

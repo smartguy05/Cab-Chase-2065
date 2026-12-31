@@ -73,6 +73,8 @@ public:
 	void OpenBoard(bool bAtSort = false);
 	// The garage that the cab hovers in, by its place. Empty if there is none, or if it is shut to them now.
 	FString GarageNear() const;
+	// The last one that they were in. Empty in a new game
+	FString LastGarage();
 	void OpenGarage();
 	// Rank, achievements and who knows them. From the pause screen.
 	void OpenProgress();

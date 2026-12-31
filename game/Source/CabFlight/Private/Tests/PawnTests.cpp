@@ -245,6 +245,80 @@ bool FCabChuteTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer nearly wrecked the cab at the opening of a chute, and could not keep to the middle of a pipe.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTubeTest, "CabChase.CabFlight.Cab.IsCarriedThroughChutesAndPipes", Flags)
+bool FCabTubeTest::RunTest(const FString&)
+{
+	for (const FVector& From : { FVector::ZeroVector, FVector(-6, 12, -4), FVector(-2.8, 7, -10), FVector(3, 3, -14) })
+	{
+		// The opening is 20 m below, and beside the cab, which comes down as fast as it can
+		FWallWorld In(0, 40);
+		In.Cab->PutAt(In.Start + From, 60);
+		for (const double Side : { -1.0, 1.0 })
+		{
+			for (const bool bX : { false, true })
+			{
+				AStaticMeshActor* One = In.World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(In.Start + FVector(bX ? Side * 2.6 : 0, bX ? 6 : 6 + Side * 2.6, -100)), FRotator::ZeroRotator);
+				One->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+				One->SetActorScale3D(bX ? FVector(0.3, 5.5, 160) : FVector(4.9, 0.3, 160));
+			}
+		}
+		bool bShut = true;
+		In.Cab->Tube = [&](const FVector& Place, double, bool bNose, FCabTube& Out)
+		{
+			const FVector Top = In.Start + FVector(0, 6, -20);
+			if (Place.Z < Top.Z - 165) { return false; }
+			Out = FCabTube();
+			Out.bChute = true;
+			Out.Way = FVector(0, 0, -1);
+			Out.AlongM = Top.Z - Place.Z;
+			Out.Middle = FVector(Top.X, Top.Y, FMath::Min(Top.Z, Place.Z));
+			Out.LeftM = 160 - Out.AlongM;
+			if (bShut && Out.AlongM < 60) { Out.FreeM = 60 - Out.AlongM; }
+			return true;
+		};
+		FCabFlightInput Down;
+		Down.Climb = -1;
+		In.Cab->Script = Down;
+		In.Fly(8);
+		TestTrue(FString::Printf(TEXT("It waits before what is shut: %.1f m down"), In.Start.Z - 20 - In.Where().Z), FMath::IsNearlyEqual(In.Start.Z - 20 - In.Where().Z, 51, 3));
+		TestTrue("in the middle, nose down", FMath::Abs(In.Where().Y - 6) < 0.6 && FMath::Abs(In.Where().X) < 0.6 && In.Cab->Flight()->State.Pitch < -80);
+		bShut = false;
+		In.Fly(7);
+		TestTrue("Then it goes through", In.Where().Z < In.Start.Z - 185);
+		TestEqual("Not a scratch", In.Cab->Damage()->Health(), 100.0);
+	}
+	{
+		// A pipe that goes down and turns 50 degrees after 100 m. The cab begins 4 m beside the middle and only accelerates
+		FWallWorld In(20, 180);
+		const FVector Bend = In.Start + FVector(-100, 0, -60), End = Bend + FVector(-64, 77, 0) * 1.5;
+		double Worst = 0, Left = 0;
+		In.Cab->Tube = [&](const FVector& Place, double, bool, FCabTube& Out)
+		{
+			const FVector First = Bend - In.Start, Second = End - Bend;
+			const double Long = First.Size(), All = Long + Second.Size();
+			auto At = [&](double M) { return M < Long ? In.Start + First * (M / Long) : Bend + Second * ((M - Long) / Second.Size()); };
+			double Best = 1e9;
+			Out = FCabTube();
+			for (double M = 0; M <= All; M += 0.5) { if (const double Off = FVector::Dist(At(M), Place); Off < Best) { Best = Off; Out.AlongM = M; } }
+			const FVector A = At(FMath::Max(0.0, Out.AlongM - 6)), B = At(FMath::Min(All, Out.AlongM + 6));
+			Out.Middle = (A + B) / 2;
+			Out.Way = (B - A).GetSafeNormal();
+			Left = Out.LeftM = All - Out.AlongM;
+			if (Out.AlongM > 40 && Left > 1) { Worst = FMath::Max(Worst, Best); }
+			return Left > 1;
+		};
+		In.Cab->PutAt(In.Start + FVector(-5, 4, 0), 170);
+		FCabFlightInput Ahead;
+		Ahead.Accelerate = 1;
+		In.Cab->Script = Ahead;
+		In.Fly(12);
+		TestTrue(FString::Printf(TEXT("Through it, %.0f m left"), Left), Left < 5);
+		TestTrue(FString::Printf(TEXT("and never far from the middle: %.1f m"), Worst), Worst < 3.5);
+	}
+	return true;
+}
+
 // The developer: banking with the shoulder buttons turns the cab faster and tighter.
 // cabs-and-garage.md, Rank rewards: the wall clamp.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabClampTest, "CabChase.CabFlight.Cab.ClampsToWhatIsBesideIt", Flags)
