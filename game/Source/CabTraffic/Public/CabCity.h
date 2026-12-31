@@ -46,6 +46,8 @@ public:
 	ACabBooths* Booths() const { return Painters; }
 	ACabTrains* Trains() const { return Rail; }
 	// The Daredevil Gaps that somebody flew through between these two places. Data metres, asked in every frame
+	// Where a small mark hints at each Daredevil Gap, in metres. A way has one near each end
+	TArray<TPair<FString, FVector>> GapMarks() const;
 	TArray<FString> GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, CabGaps::FRuns& Runs) const;
 
 	// Whoever has something for the mini-map of a player adds it here. Asked in every frame.

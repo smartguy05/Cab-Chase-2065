@@ -385,6 +385,12 @@ void ACabTrams::Fly(double ClockS)
 	}
 }
 
+FVector ACabTrams::WaitingPlace() const
+{
+	const double Turn = FMath::DegreesToRadians(Tracks.StarYaw);
+	return Tracks.Star + FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0) * (RingM + 10) - FVector(0, 0, HangM / 2);
+}
+
 bool ACabTrams::IsBetween(const FVector& PlaceM) const
 {
 	if (!Trams || LastS < 0) { return false; }

@@ -259,6 +259,11 @@ void ACabGlows::Build()
 	UE_LOG(LogCabGlows, Display, TEXT("%d lit landmarks, and the Falls are heard from %.0f m"), List->Num(), FallsHeardM);
 }
 
+TOptional<FVector> ACabGlows::WheelMark() const
+{
+	return Wheel ? CabUnits::ToMetres(Wheel->GetComponentLocation()) - FVector(0, 0, WheelM / 2) : TOptional<FVector>();
+}
+
 bool ACabGlows::ThroughWheel(const FVector& FromM, const FVector& ToM, double ClearM) const
 {
 	if (!Wheel) { return false; }

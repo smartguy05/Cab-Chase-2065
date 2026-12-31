@@ -5,6 +5,8 @@
 
 // The landmarks that have a real model, on their decks and ropes, with the people who look at them.
 // tools/grey_district/landmarks.py finds their places and writes Grey/landmarks.json. Those of Noodle Heights are in ACabGreyDistrict.
+class UStaticMeshComponent;
+
 UCLASS()
 class ACabLandmarks : public AActor
 {
@@ -14,8 +16,17 @@ public:
 	ACabLandmarks();
 	void Build();
 	// Through the opening of this landmark, whose model it is measured in
+	TOptional<FVector> MiddleOf(const FString& Model, const TArray<double>& Slot) const;
 	bool Through(const FString& Model, const FVector& FromM, const FVector& ToM, const TArray<double>& Slot) const;
 
+	virtual void Tick(float DeltaSeconds) override;
+
 private:
+	// The Heart: its wheel turns once for each beat, and takes the crosshead up and down
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Wheel;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Crosshead;
+	double BeatS = 0, StrokeM = 0, HeartS = 0;
 	TMap<FString, FTransform> Stands;
 };

@@ -119,7 +119,7 @@ def surface(glb, look, which='baseColorTexture'):
             task.set_editor_property(key, value)
         TOOLS.import_asset_tasks([task])
         os.remove(file)
-        if which != 'baseColorTexture':
+        if which not in ('baseColorTexture', 'emissiveTexture'):
             made = ASSETS.load_asset(f'{folder}/{name}')
             made.set_editor_property('srgb', False)
             bumps = which == 'normalTexture'
@@ -261,9 +261,14 @@ def paintable(glb, name, instance):
     EDIT.set_material_instance_vector_parameter_value(instance, 'Paint', unreal.LinearColor(r, g, b, 1))
 
 
-def parent(name='M_Vehicle', bumps=None, wear=None, paint=False, age=None):
+# How much of their own light these places give. The camera opens up in the dark of the Shade, where full light turns white
+DIMMED = {'tiger': 0.55, 'bins': 0.5, 'mile': 0.5, 'organ': 0.6, 'heart': 0.4, 'heart_wheel': 0.3, 'heart_crosshead': 0.4}
+
+
+def parent(name='M_Vehicle', bumps=None, wear=None, paint=False, age=None, shines=None):
     """The material of everything. With bumps and wear, two pictures to begin with, it is the one for places with such maps.
-    With paint, it is the one for the parts of a cab that the garage can paint. age changes the paint and the light of parts of the city."""
+    With paint, it is the one for the parts of a cab that the garage can paint. age changes the paint and the light of parts of the city.
+    With shines, a picture to begin with, it glows in the colours of a picture, such as painted silk with lamps in it."""
     path = f'{ROOT}/{name}'
     if ASSETS.does_asset_exist(path):
         material = ASSETS.load_asset(path)  # Changed in place, because every vehicle that is already here uses it
@@ -312,6 +317,12 @@ def parent(name='M_Vehicle', bumps=None, wear=None, paint=False, age=None):
     lit = add(unreal.MaterialExpressionMultiply, 600)
     EDIT.connect_material_expressions(glow, '', lit, 'A')
     EDIT.connect_material_expressions(power, '', lit, 'B')
+    if shines:
+        shown = add(unreal.MaterialExpressionTextureSampleParameter2D, 1400, parameter_name='Shines', texture=shines)
+        both = add(unreal.MaterialExpressionMultiply, 650)
+        EDIT.connect_material_expressions(lit, '', both, 'A')
+        EDIT.connect_material_expressions(shown, 'RGB', both, 'B')
+        lit = both
     if age:
         lit = age(material, lit, 'light')
     EDIT.connect_material_property(lit, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
@@ -327,11 +338,19 @@ def colours(glb, folder, base, place='M_Place'):
         look = one.get('pbrMetallicRoughness', {})
         instance = TOOLS.create_asset('MI_' + re.sub(r'\W', '_', name), folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         wear, bumps = surface(glb, look, 'metallicRoughnessTexture'), surface(glb, one, 'normalTexture')
+        shines = surface(glb, one, 'emissiveTexture')
         if wear and bumps:
-            there = f'{ROOT}/{place}'
-            EDIT.set_material_instance_parent(instance, ASSETS.load_asset(there) if ASSETS.does_asset_exist(there) else parent(place, bumps, wear))
+            kind = f'{place}Shines' if shines else place
+            there = f'{ROOT}/{kind}'
+            EDIT.set_material_instance_parent(instance, ASSETS.load_asset(there) if ASSETS.does_asset_exist(there) else parent(kind, bumps, wear, shines=shines))
+            if shines:
+                EDIT.set_material_instance_texture_parameter_value(instance, 'Shines', shines)
             EDIT.set_material_instance_texture_parameter_value(instance, 'Wear', wear)
             EDIT.set_material_instance_texture_parameter_value(instance, 'Bumps', bumps)
+        elif shines:
+            there = f'{ROOT}/M_Shines'
+            EDIT.set_material_instance_parent(instance, ASSETS.load_asset(there) if ASSETS.does_asset_exist(there) else parent('M_Shines', shines=shines))
+            EDIT.set_material_instance_texture_parameter_value(instance, 'Shines', shines)
         else:
             EDIT.set_material_instance_parent(instance, base)
         r, g, b, _ = look.get('baseColorFactor', [1, 1, 1, 1])
@@ -347,7 +366,7 @@ def colours(glb, folder, base, place='M_Place'):
         r, g, b = one.get('emissiveFactor', [0, 0, 0])
         EDIT.set_material_instance_vector_parameter_value(instance, 'Glow', unreal.LinearColor(r, g, b, 1))
         strength = one.get('extensions', {}).get('KHR_materials_emissive_strength', {}).get('emissiveStrength', 1)
-        EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength)
+        EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength * DIMMED.get(folder.split('/')[-1], 1))
         if one.get('alphaMode') == 'BLEND':
             EDIT.set_material_instance_scalar_parameter_value(instance, 'Thick', 0.18)  # The road behind it must stay easy to see
         if name.startswith('paint_') and '/Cabs/' in folder:
@@ -485,6 +504,15 @@ def main():
     for name in ('stopped_clock', 'line_9_memorial', 'big_scale', 'tuna', 'lantern_net'):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', 'middles', 'landmarks', f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'lantern_net')
+    for folder, name in (('lantern_row', 'tiger'), ('lantern_row', 'bins'), ('lantern_row', 'mile'), ('pipeworks', 'organ')):
+        if wanted(name):
+            bring(os.path.join(REPO, 'tools', folder, f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'mile')
+    # The wheel of the Heart turns and its crosshead goes up and down, so they come by themselves
+    for name, nodes in (('heart', ['Pressure vessels', 'Ram housings']), ('heart_wheel', ['Flywheel']), ('heart_crosshead', ['Crosshead'])):
+        if wanted(name):
+            part = only(os.path.join(REPO, 'tools', 'pipeworks', 'heart.glb'), nodes, name)
+            bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base, name == 'heart')
+            os.remove(part)
     # The garage: its walls are plain boxes from solids.json, so the model itself is only to look at
     for name in ('garage', 'office'):
         if wanted(f'last_call_{name}'):

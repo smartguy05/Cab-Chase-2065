@@ -63,6 +63,34 @@ bool UCabCity::Open(FString& OutProblem)
 	return true;
 }
 
+TArray<TPair<FString, FVector>> UCabCity::GapMarks() const
+{
+	TArray<TPair<FString, FVector>> Out;
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const TSharedPtr<FJsonValue> All = Content->Value(TEXT("tuning"), TEXT("gaps.those"));
+	const TSharedPtr<FJsonObject>* Those = nullptr;
+	if (!All || !All->TryGetObject(Those)) { return Out; }
+	for (const auto& One : (*Those)->Values)
+	{
+		const FString Id(One.Key), Kind = CabGaps::Word(*Content, Id, TEXT("kind"));
+		TOptional<FVector> At;
+		if (Kind == TEXT("slot") && Sights) { At = Sights->MiddleOf(CabGaps::Word(*Content, Id, TEXT("model")), Content->TuningList(TEXT("gaps.those.") + Id + TEXT(".opening_m"))); }
+		else if (Kind == TEXT("wheel") && Lights) { At = Lights->WheelMark(); }
+		else if (Kind == TEXT("trams") && Trolleys) { At = Trolleys->WaitingPlace(); }
+		else if (Kind == TEXT("way"))
+		{
+			const FString Way = CabGaps::Word(*Content, Id, TEXT("route"));
+			const FCabRouteLine* Line = Routes.Lines().FindByPredicate([&](const FCabRouteLine& Its) { return Its.Id == Way; });
+			if (!Line) { continue; }
+			const double LongM = Line->Path.LengthM(), InM = Content->Tuning(TEXT("gaps.mark_in_m")).Get(0);
+			Out.Emplace(Id, Line->Path.At(FMath::Min(InM, LongM / 2)));
+			At = Line->Path.At(FMath::Max(LongM - InM, LongM / 2));
+		}
+		if (At) { Out.Emplace(Id, *At); }
+	}
+	return Out;
+}
+
 TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, CabGaps::FRuns& Runs) const
 {
 	TArray<FString> Out;

@@ -2247,10 +2247,15 @@
   "sparks_seen_m": 130,
   "spark_size": 2.5
  },
+ "heart": {
+  "beat_s": 4,
+  "stroke_m": 4
+ },
  "gaps": {
   "from_kmh": 40,
   "way_share": 0.8,
   "way_high_m": 18,
+  "mark_in_m": 30,
   "those": {
    "hidden_middles_11": {
     "kind": "slot",
@@ -2265,6 +2270,28 @@
    },
    "hidden_middles_22": {
     "kind": "trams"
+   },
+   "hidden_shade_06": {
+    "kind": "slot",
+    "model": "organ",
+    "opening_m": [
+     0,
+     0,
+     -14,
+     5.5,
+     12
+    ]
+   },
+   "hidden_shade_13": {
+    "kind": "slot",
+    "model": "tiger",
+    "opening_m": [
+     1.5,
+     0,
+     -9,
+     14,
+     9.5
+    ]
    },
    "hidden_middles_23": {
     "kind": "way",
@@ -2313,7 +2340,9 @@
   "mast_m": 6,
   "far_m": 260,
   "glint_far_m": 140,
-  "glint_every_s": 2.6
+  "glint_every_s": 2.6,
+  "dare_far_m": 180,
+  "dare_near_m": 18
  },
  "fumes": {
   "sparks_below": 50,

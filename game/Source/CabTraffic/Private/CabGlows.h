@@ -16,6 +16,8 @@ public:
 	void Build();
 	virtual void Tick(float DeltaSeconds) override;
 	// Through the turning wheel, between two of its spokes
+	// Halfway between the axle and the rim, below it
+	TOptional<FVector> WheelMark() const;
 	bool ThroughWheel(const FVector& FromM, const FVector& ToM, double ClearM) const;
 
 private:

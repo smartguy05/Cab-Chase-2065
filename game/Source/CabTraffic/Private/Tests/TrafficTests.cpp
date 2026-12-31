@@ -781,7 +781,7 @@ bool FCabGapsTest::RunTest(const FString&)
 	FCabRouteNetwork Network;
 	FString Why;
 	if (!FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
-	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_middles_23"), TEXT("hidden_glassline_08"), TEXT("hidden_sump_18") })
+	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_middles_23"), TEXT("hidden_glassline_08"), TEXT("hidden_shade_06"), TEXT("hidden_shade_13"), TEXT("hidden_sump_18") })
 	{
 		const FCabItem* Item = Content->Find(TEXT("map/places/places"), Id);
 		TestTrue(FString(Id) + TEXT(" is a gap"), Item && Item->Text(TEXT("set")) == TEXT("gaps") && TArray<FString>{ TEXT("slot"), TEXT("wheel"), TEXT("trams"), TEXT("way") }.Contains(CabGaps::Word(*Content, Id, TEXT("kind"))));

@@ -75,6 +75,8 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `landmarks.py` puts the landmarks that have a real model on decks and ropes near their places on the map, takes away the grey cubes that stood for them, and writes `game/Grey/landmarks.json`. Run it last, after `city.py` and `trams.py`, because `city.py` puts the cubes back. It takes 4 minutes. It also moves the hidden things that belong on one of them, such as the dog on the pan of the Big Scale. To add a landmark, import its model with `game/tools/import_vehicles.sh` and give it a line in `LANDMARKS`.
 
+`platforms.py` hangs the platforms at the six ends of the tram lines and writes `game/Grey/platforms.json`. Run it after `trams.py`. It takes a few seconds. `trams.py line_9` lays only what is left of Line 9.
+
 `glows.py` finds walls for the lit landmarks of the Sump and writes `game/Grey/glows.json`. Run it after `city.py`, if the city has changed.
 
 `parks.py` hangs parks between the towers. From a point beside a lane it lets a deck grow until towers hold it on enough sides, and leaves it out if anything flies there. Murals, lanes, lifts and freight ways stay clear. How many, how large and how far apart they are is `greenery.parks` in `content/tuning.json`. The Halo asks for 50 and finds 25, because few towers reach that high.

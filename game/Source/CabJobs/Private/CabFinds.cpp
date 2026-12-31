@@ -1,5 +1,6 @@
 #include "CabFinds.h"
 
+#include "CabCity.h"
 #include "CabContent.h"
 #include "CabHidden.h"
 #include "CabHorn.h"
@@ -86,6 +87,38 @@ void ACabFinds::Show(const FCabHidden& Its, bool bFound)
 	One.Glint = Star;
 }
 
+// Two arrows, one over the other. The shape alone tells it from the glint of a hidden thing
+void ACabFinds::MarkDares()
+{
+	bMarked = true;
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
+	const UCabCity* City = UCabCity::Of(this);
+	if (!Cube || !Paint || !City) { return; }
+	UMaterialInstanceDynamic* Light = UMaterialInstanceDynamic::Create(Paint, this);
+	Light->SetVectorParameterValue(TEXT("Colour"), FLinearColor::Black);
+	Light->SetVectorParameterValue(TEXT("Glow"), FLinearColor(1.f, 0.3f, 0.01f));
+	Light->SetScalarParameterValue(TEXT("GlowPower"), 4);
+	for (const TPair<FString, FVector>& One : City->GapMarks())
+	{
+		UInstancedStaticMeshComponent* Mark = NewObject<UInstancedStaticMeshComponent>(this);
+		Mark->SetStaticMesh(Cube);
+		Mark->SetMaterial(0, Light);
+		Mark->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Mark->SetOnlyOwnerSee(true);
+		Mark->SetCastShadow(false);
+		Mark->SetupAttachment(RootComponent);
+		Mark->RegisterComponent();
+		for (const double Up : { -25.0, 25.0 })
+		{
+			for (const double Side : { -1.0, 1.0 }) { Mark->AddInstance(FTransform(FRotator(0, 0, 45 * Side), FVector(0, 25 * Side, Up), FVector(0.03, 0.8, 0.12))); }
+		}
+		Mark->SetWorldLocation(CabUnits::ToUnreal(One.Value));
+		Mark->SetVisibility(false);
+		Dares.Add({ One.Key, Mark });
+	}
+}
+
 void ACabFinds::Drop(int32 Index)
 {
 	if (UStaticMeshComponent* Body = Shown[Index].Model.Get())
@@ -109,6 +142,9 @@ const FCabHidden* ACabFinds::Look(const FVector& Here, double Kmh, const TArray<
 		// Another save may have begun, where it is found already
 		if (Shown[i].TakenS < 0 && (FVector::Dist(Shown[i].Its->Place, Here) > FarM * 1.1 || (Shown[i].Glint.IsValid() && Found.Contains(Shown[i].Its->Id)))) { Drop(i); }
 	}
+	const UCabCity* City = UCabCity::Of(this);
+	if (!bMarked && City && City->IsOpen()) { MarkDares(); }
+	for (FDare& One : Dares) { One.bFlown = Found.Contains(One.Id); }
 	const FCabHidden* Taken = nullptr;
 	for (const FCabHidden& Its : CabHidden::All())
 	{
@@ -154,9 +190,22 @@ FString ACabFinds::NearestSet(const FVector& Here, double M, double CatM, const 
 void ACabFinds::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	DaresS = FMath::Fmod(DaresS + DeltaSeconds, UE_DOUBLE_TWO_PI * 10);
 	const AActor* Cab = GetOwner();
 	if (!Cab) { return; }
 	const FVector To = Cab->GetActorLocation();
+	const double DareFarM = Of(TEXT("dare_far_m")), DareNearM = Of(TEXT("dare_near_m"));
+	for (const FDare& One : Dares)
+	{
+		UInstancedStaticMeshComponent* Mark = One.Mark.Get();
+		if (!Mark) { continue; }
+		const FVector At = Mark->GetComponentLocation();
+		const double AwayM = FVector::Dist(At, To) / CabUnits::CmPerM;
+		// Out of the way for whoever flies through
+		const bool bSeen = !One.bFlown && AwayM < DareFarM && AwayM > DareNearM;
+		Mark->SetVisibility(bSeen);
+		if (bSeen) { Mark->SetWorldTransform(FTransform(FRotationMatrix::MakeFromX((To - At).GetSafeNormal2D()).ToQuat(), At, FVector(FMath::Clamp(AwayM / 32, 1.0, 5.5) * (1 + 0.12 * FMath::Sin(DaresS * 3))))); }
+	}
 	const double Every = FMath::Max(1.0, Of(TEXT("glint_every_s"))), GlintFar = Of(TEXT("glint_far_m"));
 	for (int32 i = Shown.Num() - 1; i >= 0; --i)
 	{

@@ -1,5 +1,7 @@
 #include "CabLandmarks.h"
 
+#include "CabMoving.h"
+
 #include "CabContent.h"
 #include "CabGaps.h"
 #include "CabUnits.h"
@@ -17,7 +19,28 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabLandmarks, Log, All);
 
-ACabLandmarks::ACabLandmarks() { RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root")); }
+ACabLandmarks::ACabLandmarks()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false; // Until there is something that moves
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+}
+
+void ACabLandmarks::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (!Wheel || !Crosshead || BeatS <= 0) { return; }
+	HeartS = FMath::Fmod(HeartS + DeltaSeconds, BeatS);
+	const double Turn = HeartS / BeatS * 360;
+	Wheel->SetRelativeRotation(FRotator(-Turn, 0, 0));
+	Crosshead->SetRelativeLocation(FVector(0, 0, -StrokeM * FMath::Sin(FMath::DegreesToRadians(Turn)) * CabUnits::CmPerM));
+}
+
+TOptional<FVector> ACabLandmarks::MiddleOf(const FString& Model, const TArray<double>& Slot) const
+{
+	const FTransform* Its = Stands.Find(Model);
+	return Its && Slot.Num() == 5 ? CabUnits::ToMetres(Its->TransformPosition(FVector(Slot[0], -Slot[1], Slot[2]) * CabUnits::CmPerM)) : TOptional<FVector>();
+}
 
 // Slot is the middle, as the model is made, then how wide along its X, and how high
 bool ACabLandmarks::Through(const FString& Model, const FVector& FromM, const FVector& ToM, const TArray<double>& Slot) const
@@ -108,6 +131,28 @@ void ACabLandmarks::Build()
 		Whole->SetupAttachment(RootComponent);
 		Whole->SetWorldTransform(FTransform(Around.GetCenter()) * Model->GetComponentTransform());
 		Whole->RegisterComponent();
+	}
+
+	if (const FTransform* Heart = Stands.Find(TEXT("heart")))
+	{
+		BeatS = Content->Tuning(TEXT("heart.beat_s")).Get(0), StrokeM = Content->Tuning(TEXT("heart.stroke_m")).Get(0);
+		USceneComponent* Middle = NewObject<USceneComponent>(this, TEXT("HeartMiddle"));
+		Middle->SetupAttachment(RootComponent);
+		Middle->SetWorldTransform(*Heart);
+		Middle->RegisterComponent();
+		auto Part = [&](const TCHAR* Name)
+		{
+			UStaticMeshComponent* Its = NewObject<UStaticMeshComponent>(this, Name);
+			Its->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), Name, Name, Name)));
+			Its->SetCollisionEnabled(ECollisionEnabled::NoCollision); // It turns inside the solid frame
+			CabMoves(*Its);
+			Its->SetupAttachment(Middle);
+			Its->RegisterComponent();
+			return Its;
+		};
+		Wheel = Part(TEXT("heart_wheel"));
+		Crosshead = Part(TEXT("heart_crosshead"));
+		SetActorTickEnabled(true);
 	}
 
 	TMap<FString, TArray<FTransform>> Pieces, Boxes;

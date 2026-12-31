@@ -8,6 +8,8 @@ Pipes from the width of an arm to the width of a tram. Acid green lamps, condens
 
 **Used by:** Missions 3, 4, 7, 8 and 13. Where chute 7 lands, so it is the first Shade district players see.
 
+**In the game since 31 December 2026:** the Heart, whose wheel turns once in four seconds, and the Organ, 42 metres south of its place on the map.
+
 | Landmark | Floor | What it is |
 |---|---|---|
 | **The Heart** | 300 | A pump as big as a tower. One slow beat every four seconds, felt more than heard |
@@ -49,6 +51,8 @@ Pipes from the width of an arm to the width of a tram. Acid green lamps, condens
 Violet and red lanterns, wet black walls, bass you feel through the seat.
 
 **Used by:** Missions 3, 4 and 13. Somebody is always looking, but nobody tells.
+
+**In the game since 31 December 2026:** the Paper Tiger on a deck with its queue, the Bass Bins 44 metres west of their place on the map, and 200 metres of the Red Mile, 81 metres from its place.
 
 | Landmark | Floor | What it is |
 |---|---|---|

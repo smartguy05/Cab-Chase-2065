@@ -26,15 +26,22 @@ LANDMARKS = {
     'landmark_middles_06': dict(model='tuna',up=13.5,box=(-12,12,-11,11,0,24),deck=(-13,13,-11.5,11.5),before=15,people=16,stalls=True,
                                 ropes=[(x,s*1.2,19.5,s) for x in (-6,6) for s in (-1,1)]),
     'landmark_middles_05': dict(model='lantern_net',box=(-60.3,60.3,-45.5,45.5,-8.2,4),before=0,ropes=[(s*60,y,4,s) for s in (-1,1) for y in (-45,-15,15,45)],scales=(1,.8,.65,.5,.4)),
+    'landmark_shade_04': dict(model='tiger',up=14.7,box=(-23.3,30.4,-10,6,0,28.1),deck=(-25,32,-14,9),before=30,people=16,scales=(1,.85,.7)),
+    'landmark_shade_06': dict(model='bins',up=16.2,box=(-23.3,23.3,-1.2,5.2,0,35.9),deck=(-25,25,-13,6),before=25,people=22,who=('club','listen','student','stroll'),scales=(1,.85,.7)),
+    'landmark_shade_02': dict(model='organ',box=(-43.2,43.2,-9.5,7.9,-35.5,35.8),before=25,ropes=[(x,y,z,s) for z in (-30,20) for x in (-42,42) for y,s in ((-7,-1),(6,1))],scales=(1,.85)),
+    'landmark_shade_01': dict(model='heart',box=(-30.9,30.9,-18.3,10.1,-45.1,41.7),before=25,ropes=[(x,9,z,1) for z in (-40,0,36) for x in (-28,28)],scales=(1,.85,.7,.55)),
+    'landmark_shade_05': dict(model='mile',box=(-103.8,103.8,-22.1,-11.6,-2.4,12.2),before=0,ropes=[(x,y,12,s) for x in (-100,-50,0,50,100) for y,s in ((-20,-1),(-13,1))],scales=(1,.8,.6)),
 }
 # Hidden things that belong on a landmark: which one, where on it, and the way they look, in degrees from the landmark's own x
 SEATS = {
     'hidden_middles_08': ('big_scale',(-12.3,3,4.97),-90),
     'hidden_middles_10': ('tuna',(-9,4.4,.14-13.5),90),
+    'hidden_shade_08': ('tiger',(-15.6,-8,6.84),-90),
+    'hidden_shade_01': ('heart',(0,-16.7,21.16),-90),
     'hidden_middles_12': ('stopped_clock',(0,6,.14),-90),
 }
 # Those that are placed elsewhere
-ELSEWHERE = {'landmark_middles_07'}
+ELSEWHERE = {'landmark_middles_07','landmark_sump_04','landmark_sump_05'}
 
 
 def turned(at, yaw, x, y, z=0):
@@ -206,7 +213,7 @@ def main():
                 if not any(l-.6 < x < h+.6 and m-.6 < y < n+.6 for l,h,m,n in busy):
                     # Most look at what is there
                     look = math.degrees(math.atan2(-y,-x)) if rng.random() < .7 else rng.uniform(0,360)
-                    out['pieces'].append(['person_'+rng.choice(('stroll','office','tourist','shopper','student','courier','rain','hail')),*r(*turned(at,yaw,x,y),(yaw+look+90)%360)])
+                    out['pieces'].append(['person_'+rng.choice(it.get('who') or ('stroll','office','tourist','shopper','student','courier','rain','hail')),*r(*turned(at,yaw,x,y),(yaw+look+90)%360)])
                     break
     text = '{'+',\n'.join(f'"{k}":[\n'+',\n'.join(json.dumps(q,separators=(',',':')) for q in rows)+'\n]' for k,rows in out.items())+'}\n'
     (build.HERE.parents[1]/'game'/'Grey'/'landmarks.json').write_text(text)

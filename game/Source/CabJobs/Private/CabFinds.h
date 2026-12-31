@@ -31,6 +31,12 @@ private:
 		double GlintS = 0;
 	};
 	TArray<FShown> Shown;
+	// A small mark at each Daredevil Gap that they have not flown yet
+	struct FDare { FString Id; TWeakObjectPtr<UInstancedStaticMeshComponent> Mark; bool bFlown = false; };
+	TArray<FDare> Dares;
+	void MarkDares();
+	bool bMarked = false;
+	double DaresS = 0;
 	void Show(const FCabHidden& Its, bool bFound);
 	void Drop(int32 Index);
 };

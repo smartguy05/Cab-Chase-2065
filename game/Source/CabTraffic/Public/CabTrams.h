@@ -54,6 +54,8 @@ public:
 	bool Start(FString& OutProblem);
 	void Fly(double ClockS);
 	// Between two that pass each other
+	// Between the two lowest rails, where one waits for two trams to pass
+	FVector WaitingPlace() const;
 	bool IsBetween(const FVector& PlaceM) const;
 	int32 Count() const { return Tracks.Lines.Num() * 2 * Together; }
 
