@@ -201,7 +201,7 @@ bool FCabPointLookTest::RunTest(const FString&)
 		FCabCameraAim Swung = View();
 		Swung.Swing(F.Point(To.X, To.Y));
 		const FCabCameraAim Want = View();
-		TestNearlyEqual("The view faces where you point", FMath::Abs(CabFlight::TurnBetween(Want.Yaw, F.Mouse.Heading)) + FMath::Abs(Want.Pitch - F.Mouse.Pitch), 0.0, 1e-6);
+		TestNearlyEqual("The view faces a little below where you point", FMath::Abs(CabFlight::TurnBetween(Want.Yaw, F.Mouse.Heading)) + FMath::Abs(Want.Pitch + F.C.LookDownDeg - F.Mouse.Pitch), 0.0, 1e-6);
 		TestNearlyEqual("The cab stays at its place in it", CabBelow(Want), Usual, 1e-6);
 		TestTrue("Swinging there at once is the same", Swung.Offset.Equals(Want.Offset, 1e-6) && FMath::IsNearlyEqual(Swung.Pitch, Want.Pitch, 1e-6));
 	}

@@ -394,6 +394,13 @@ bool FCabFlightCameraTest::RunTest(const FString&)
 	Cab.Roll = 20;
 	const FCabCameraAim Aim = FCabCameraAim::For(Cab, N, C, FVector2D::ZeroVector, 0);
 	TestTrue("11 m behind", Aim.Offset.Equals(FVector(0, -11, 3), 1e-6));
+	// The developer: the cab higher up on the screen, and the speed below it
+	{
+		const double High = FMath::RadiansToDegrees(FMath::Atan(FMath::Tan(FMath::DegreesToRadians(Aim.ViewDeg / 2)) * 9 / 16));
+		auto Down = [&](double Along, double Up) { return FMath::Tan(FMath::DegreesToRadians(Aim.Pitch - FMath::RadiansToDegrees(FMath::Atan2(Up - Aim.Offset.Z, Along - Aim.Offset.Y)))) / FMath::Tan(FMath::DegreesToRadians(High)); };
+		TestTrue(FString::Printf(TEXT("The cab ends %.2f of the way to the lower edge"), Down(-N.SizeM.X / 2, -N.SizeM.Z / 2)), Down(-N.SizeM.X / 2, -N.SizeM.Z / 2) < 0.68);
+		TestTrue("and its roof does not hide the middle", Down(0, N.SizeM.Z / 2) > 0);
+	}
 	TestNearlyEqual("A fifth of the lean", Aim.Roll, 4.0, 1e-9);
 	TestNearlyEqual("A 75 degree view", Aim.ViewDeg, 75.0, 1e-9);
 	// Straight up with a trigger or key, and with the view already pointed up: every corner of the cab stays on a 16:9 screen

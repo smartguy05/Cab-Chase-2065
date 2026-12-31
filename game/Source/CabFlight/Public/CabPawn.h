@@ -29,6 +29,7 @@ struct CABFLIGHT_API FCabCameraNumbers
 {
 	double BackM = 0;
 	double UpM = 0;
+	double LookDownDeg = 0; // Below where the cab goes, which puts the cab higher up on the screen
 	double RollShare = 0;
 	double ViewDeg = 0;
 	double BoostViewDeg = 0;

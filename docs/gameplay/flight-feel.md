@@ -138,7 +138,7 @@ First draft, not tested.
 
 ### Speed colours
 
-The developer asked on 29 December 2026 for a way to know the speed limit, to be able to stick to the lanes. The large speed number has these colours while the cab is in a lane:
+The developer asked on 29 December 2026 for a way to know the speed limit, to be able to stick to the lanes. The large number in the speedometer has these colours while the cab is in a lane, and the rim of the dial shows where each begins:
 
 | Colour | Speed | Means |
 |---|---|---|
@@ -192,7 +192,7 @@ Impact speed counts only the part of your speed going *into* the wall, so a glan
 
 ## Camera
 
-- Sits 11 metres behind and 3 metres above the cab. It was 9 and 2.5 until the developer asked for a little more room.
+- Sits 11 metres behind and 3 metres above the cab. It was 9 and 2.5 until the developer asked for a little more room. It looks 9 degrees below where you point, so the cab stands higher up on the screen and the speedometer has its place under it (the developer, 31 December 2026).
 - Follows only a fifth of the cab's lean, so the horizon stays calm.
 - Widens with speed: a 75 degree view normally, 90 with boost.
 - Tilts towards where you are going when you climb or dive. In a climb it also moves under the cab, so the whole cab stays on the screen. It does the same, a little, when the cab is on its side.

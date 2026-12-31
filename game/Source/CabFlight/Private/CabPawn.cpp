@@ -1,4 +1,5 @@
 #include "CabPawn.h"
+#include "CabSpeedometer.h"
 
 #include "Brushes/SlateColorBrush.h"
 
@@ -77,6 +78,7 @@ bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out,
 	FCabCameraNumbers T;
 	T.BackM = C(TEXT("back_m"));
 	T.UpM = C(TEXT("up_m"));
+	T.LookDownDeg = C(TEXT("look_down_deg"));
 	T.RollShare = C(TEXT("roll_share"));
 	T.ViewDeg = C(TEXT("view_deg"));
 	T.BoostViewDeg = C(TEXT("boost_view_deg"));
@@ -131,6 +133,8 @@ FCabCameraAim FCabCameraAim::For(const FCabFlightState& Cab, const FCabFlightNum
 		Aim.Swing(FVector2D(0, FMath::Max(Tilt, 0.0) + Lift));
 		Aim.Pitch -= Lift;
 	}
+	// The cab stands above the middle of the lower half, with room for the speed under it
+	if (!bDrop) { Aim.Pitch = FMath::Max(Aim.Pitch - Camera.LookDownDeg, FMath::Min(Aim.Pitch, -89.0)); }
 	if (bDrop) { Aim.Offset.Z += Back * FMath::Sin(FMath::DegreesToRadians(Camera.DropLookDownDeg)); }
 	// Widens past top speed, up to the boost's view at the boost's top speed
 	const double Over = FMath::Clamp((Cab.Speed - Flight.TopMs) / FMath::Max(0.01, Flight.BoostTopMs - Flight.TopMs), 0.0, 1.0);
@@ -1461,33 +1465,10 @@ void ACabPawn::ShowReadout()
 			]
 		]
 	];
-	// Speed is what a driver looks at most, so it is large, between the mark and the cab. Its colour says whether it is right for the lane
-	auto SpeedText = [Weak](int32 Size, TFunction<FString(const FCabFlightState&)> Says)
-	{
-		return SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", Size)).ShadowOffset(FVector2D(2, 2)).ShadowColorAndOpacity(FLinearColor(0, 0, 0, 0.8f))
-			.Text_Lambda([Weak, Says] { return Weak.IsValid() && Weak->Model ? FText::FromString(Says(Weak->Model->State)) : FText::GetEmpty(); })
-			.ColorAndOpacity_Lambda([Weak]() -> FSlateColor { 
-				const ACabPawn* Me = Weak.Get();
-				if (!Me || !Me->Model || !Me->SpeedSign) { return FLinearColor(1.f, 1.f, 1.f, 0.92f); }
-				const double Ms = FMath::Abs(Me->Model->State.Speed), Most = Me->SpeedSign->NowMs + 0.3; // Or it would flicker right at the limit
-				return Ms <= Most ? CabSignals::Good() : Ms <= Most * Me->SpeedSign->NoticeX ? CabSignals::Fair() : CabSignals::Bad();
-			});
-	};
-	const TSharedRef<SWidget> Speed = SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 125.f, 0.f, 0.f)
+	// Speed is what a driver looks at most, so it is large, in the middle under the cab
+	const TSharedRef<SWidget> Speed = SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, FCabContent::Current()->Tuning(TEXT("speedometer.above_edge")).Get(0))
 	[
-		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SpeedText(46, [](const FCabFlightState& S) { return FString::FromInt(FMath::RoundToInt(FMath::Abs(FMath::Max(FMath::Abs(S.Speed), FMath::Abs(S.Rise)) * 3.6))); })]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, -14.f, 0.f, 0.f)
-		[
-			SpeedText(18, [Weak](const FCabFlightState&)
-			{
-				// Said in words too, so that colour is not the only sign
-				const TSharedRef<const FCabContent> Content = FCabContent::Current();
-				const TOptional<FCabSpeedSign>& Sign = Weak->SpeedSign;
-				if (!Sign) { return Content->Text(TEXT("flight.kmh")).Get(FString()); }
-				return Content->Fill(Content->Text(Sign->bCurve ? TEXT("flight.curve") : TEXT("flight.limit")).Get(FString()), { { TEXT("speed"), FString::FromInt(FMath::FloorToInt(Sign->SignMs * 3.6 / 10 + 0.01) * 10) } });
-			})
-		]
+		SNew(SCabSpeedometer, this)
 	];
 	Readout = SNew(SOverlay).Visibility(ACabPlayerController::HudSeen(Local))
 		+ SOverlay::Slot()[SNew(SCabPointMark, this)]
