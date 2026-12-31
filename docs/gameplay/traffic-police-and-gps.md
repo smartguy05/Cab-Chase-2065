@@ -86,6 +86,16 @@ The developer asked for them on 30 December 2026: in most buildings, with lots o
 - **Traffic uses only the closed ones,** because it vanishes behind the dark opening.
 - **They are placed by `tools/grey_district/garages.py`,** which keeps free air in front of each and cuts the rooms into the buildings. The numbers are `traffic.garages` in `content/tuning.json`.
 
+### Drop-off places
+
+From the developer's design note: most buildings have places to get in and out, at several heights.
+
+- **About 2,750 ledges** on the walls along every road, up to six on one building. Each is 10 m wide and 4 m deep, with a CAB sign, a call post, plants and a lit door. Down in the Shade and the Sump they are dirty, and many lights are dead.
+- **People wait on them,** 16 different ones, standing or on the bench. Most are in the Middles and fewest in the Sump. They do not move yet, and nothing happens if you honk at them.
+- **Cars stop there.** Four of five that fly [outside the lanes](#outside-the-lanes) stop beside a ledge instead of a wall, one car at each.
+- **Every stop has a pier,** if a building is near enough: 69 of 77. Its deck ends 3.2 m from where the cab hovers, and a walkway leads to the building. Traffic leaves the piers to you.
+- **They are placed by `tools/grey_district/dropoffs.py`,** which keeps clear of roads, garages and the way of the GPS. The numbers are `dropoffs` in `content/tuning.json`.
+
 ### Outside the lanes
 
 The developer asked for this on 30 December 2026: people going home, to work or to the shops. The numbers are `traffic.local` in `content/tuning.json`.

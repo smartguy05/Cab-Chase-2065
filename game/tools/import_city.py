@@ -26,6 +26,9 @@ PIECES.update({f'wall_{n}': (os.path.join(MID, 'alleys', f'{n}.glb'), 'Block 1')
 PIECES.update({n.lower().replace(' ', '_'): (os.path.join(MID, 'alleys', 'clutter.glb'), n) for n in (
     'Air compressor', 'Dustbin', 'Wheeled skip', 'Slat crate', 'Bottle crate', 'Television aerial', 'Receiver dish', 'Twin extractor', 'Cafe chair', 'Safety cone', 'Road bicycle', 'Fern', 'Paint pail')})
 PIECES.update({n.lower().replace(' ', '_'): (os.path.join(lib.REPO, 'tools', 'greenery', 'plants.glb'), n) for n in PLANTS})
+PIECES.update({f'stop_{n}': (os.path.join(MID, 'stops', f'{n}.glb'), None) for n in ('balcony', 'platform', 'steps')})
+PEOPLE = ('Hail', 'Office', 'Shopper', 'Student', 'Courier', 'Fitter', 'Rain', 'Runner', 'Vendor', 'Tourist', 'Club', 'Stroll', 'Reader', 'Lunch', 'Listen', 'Rest')
+PIECES.update({f'person_{n.lower()}': (os.path.join(lib.REPO, 'tools', 'people', 'crowd.glb'), n) for n in PEOPLE})
 PIECES['tram_wreck'] = (os.path.join(MID, 'stops', 'broken_end.glb'), None)
 
 

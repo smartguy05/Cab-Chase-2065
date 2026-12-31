@@ -894,7 +894,8 @@
     "middles": 1,
     "shade": 0.9,
     "sump": 0.25
-   }
+   },
+   "to_dropoffs": 0.8
   },
   "garages": {
    "mouth_m": [
@@ -920,6 +921,33 @@
     24
    ],
    "open_apart_m": 130
+  }
+ },
+ "dropoffs": {
+  "deck_m": [
+   10,
+   4
+  ],
+  "every_m": 34,
+  "within_m": 130,
+  "above_m": [
+   -60,
+   60
+  ],
+  "free_m": 12,
+  "apart_m": 40,
+  "most_in_a_building": 6,
+  "gap_m": 3.2,
+  "below_m": 1.0,
+  "longest_m": 110,
+  "far_m": 900,
+  "people_far_m": 260,
+  "people": {
+   "halo": 1,
+   "glassline": 1.8,
+   "middles": 2.4,
+   "shade": 1.4,
+   "sump": 0.4
   }
  },
  "gps": {

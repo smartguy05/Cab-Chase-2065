@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabLedges.h"
 #include "CabMouths.h"
 #include "CabLaneAssist.h"
 #include "CabRouteNetwork.h"
@@ -23,6 +24,7 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	int32 MostLocal = 0;
 	double LocalWithinM = 0, LocalLongestM = 0, LocalHeightM = 0, LocalReachM = 0, LocalMs = 0;
 	TArray<double> LocalWaitsS;
+	double LocalToLedges = 0;    // The share who stop at a drop-off place and not at any wall
 	double LocalJoins = 0;       // The share who go to a lane when they leave a building
 	double LocalLeavesEveryS = 0; // So often somebody leaves a lane for a building
 	double MouthWideM = 0, InsideM = 0; // Parking garages: how wide one is, and how far in a vehicle appears and vanishes
@@ -173,6 +175,8 @@ public:
 	TFunction<double(const FVector& From, const FVector& To, const FVector& SizeM, const FVector& Way, FVector& OutNormal)> Sweep;
 	// The parking garages that they come from and go to. May be empty.
 	TArray<FCabMouth> Mouths;
+	// Where they let somebody out, or pick somebody up
+	TArray<FCabLedge> Ledges;
 	// Puts traffic everywhere around the players at once, except close to them. For the start and after a teleport.
 	void Fill(const FCabRouteNetwork& Network, const TArray<FCabTrafficWatcher>& Watchers);
 	void Clear() { All.Reset(); }
@@ -187,7 +191,9 @@ private:
 	bool bFilled = false;
 	double SpawnS = 0;
 	double LeaveS = 0;
-	TArray<int32> MouthsNear; // Of a player
+	TArray<int32> MouthsNear, LedgesNear; // Of a player
+	// Beside that ledge, the way that it flies there. False if somebody else has it, or is on the way
+	bool SpotAt(const FCabLedge& Ledge, const FVector& Going, const FVector& SizeM, FVector& OutPlace, FVector& OutWay) const;
 	double MouthsS = 0;       // Until they are looked up again
 	double FillS = 0; // Just after the start, or a jump, locals may appear anywhere
 	int32 WantNow = 0;

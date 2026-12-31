@@ -1,6 +1,7 @@
 #include "CabCity.h"
 
 #include "CabContent.h"
+#include "CabLedgeActor.h"
 #include "CabTrafficActors.h"
 #include "CabUnits.h"
 #include "Engine/World.h"
@@ -34,6 +35,7 @@ bool UCabCity::Open(FString& OutProblem)
 	if (!Ships->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no giants: %s"), *Problem); }
 	if (!Rail->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no trains: %s"), *Problem); }
 	Markers->Build(Routes);
+	GetWorld()->SpawnActor<ACabLedges>()->Build(Routes);
 	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d trains of %d cars, %d lane lights, %d lights far away"), Routes.Lines().Num(), Ships->Count(), Rail->Count(), Rail->Cars(), Markers->Count(), Markers->InStreams());
 	return true;
 }

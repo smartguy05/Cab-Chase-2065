@@ -1,5 +1,6 @@
 #include "CabCityLook.h"
 
+#include "CabLedges.h"
 #include "CabMouths.h"
 #include "CabContent.h"
 #include "CabGreyDistrict.h"
@@ -44,6 +45,7 @@ namespace
 }
 
 static constexpr double MouthsNearM = 60;
+static constexpr int32 LedgeMark = 2; // Among the mouths, where 1 is an open garage
 
 bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& Out, FString& OutProblem)
 {
@@ -128,6 +130,8 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		T.MouthWideM = Mouth[0] + 2;
 		T.MouthHighM = Mouth[1] + 2;
 		for (const FCabMouth& One : CabMouths::All()) { T.Mouths.FindOrAdd({ FMath::FloorToInt32(One.Place.X / MouthsNearM), FMath::FloorToInt32(One.Place.Y / MouthsNearM) }).Add({ One.Place, One.Yaw, One.bOpen ? 1 : 0 }); }
+		// The middle of the wall behind each drop-off place
+		for (const FCabLedge& One : CabLedges::All()) { if (One.Stop.IsEmpty()) { T.Mouths.FindOrAdd({ FMath::FloorToInt32(One.Place.X / MouthsNearM), FMath::FloorToInt32(One.Place.Y / MouthsNearM) }).Add({ One.At(0, 4, 1), One.Yaw, LedgeMark }); } }
 		// Nothing on the walls inside either
 		const TArray<double> Room = Content.TuningList(TEXT("traffic.garages.room_m"));
 		if (Room.Num() != 3) { Missing.Add(TEXT("traffic.garages.room_m")); } else { T.RoomDeepM = Room[2] + 1; T.RoomHighM = Room[1]; }
@@ -207,6 +211,7 @@ bool FCabCityLookNumbers::IsOnMural(const FVector& At, double MoreM) const
 			if (Here && Here->ContainsByPredicate([&](const FMural& One)
 			{
 				const FVector2D Off = FVector2D(At - One.Place).GetRotated(-One.Yaw);
+				if (One.Picture == LedgeMark) { return FMath::Abs(Off.X) < 5 && FMath::Abs(Off.Y) < 5.5 + MoreM && FMath::Abs(At.Z - One.Place.Z) < 3.5 + MoreM; }
 				return Off.X < 4 && Off.X > (One.Picture ? -RoomDeepM : -4) && FMath::Abs(Off.Y) < MouthWideM / 2 + MoreM && FMath::Abs(At.Z - One.Place.Z) < MouthHighM / 2 + MoreM;
 			})) { return true; }
 		}
@@ -431,7 +436,7 @@ bool FCabCityLook::IsGarageFloor(const FCabGreyBlock& Block) const
 			if (Here && Here->ContainsByPredicate([&](const FCabCityLookNumbers::FMural& One)
 			{
 				const FVector2D Off = FVector2D(One.Place - Block.Centre).GetRotated(-Block.Yaw);
-				return One.Picture && FMath::Abs(One.Place.Z - Numbers.RoomHighM / 2 - Top) < 0.2 && FMath::Abs(Off.X) < Block.Half.X + 0.5 && FMath::Abs(Off.Y) < Block.Half.Y + 0.5;
+				return One.Picture == 1 && FMath::Abs(One.Place.Z - Numbers.RoomHighM / 2 - Top) < 0.2 && FMath::Abs(Off.X) < Block.Half.X + 0.5 && FMath::Abs(Off.Y) < Block.Half.Y + 0.5;
 			})) { return true; }
 		}
 	}

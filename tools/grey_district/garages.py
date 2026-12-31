@@ -13,6 +13,24 @@ from geometry import Box, Grid
 BACK = 3.       # Metres of wall left round a room
 
 
+def wall_beside(at, way, within, solid):
+    """The first tower to that side with a face towards it: the tower, the way out of the face, half its width, how far along it, and how far from the middle it is."""
+    (x,y,z),(nx,ny) = at,way
+    for far in range(26,int(within)+1,3):
+        b = next(iter(solid.hits(Box((x+nx*far,y+ny*far,z),(1.5,1.5,1),0))),None)
+        if b:
+            break
+    else:
+        return None
+    if b.kind != 'tower':
+        return None
+    towards,axis,ox,oy = max(((-(ax*s*nx+ay*s*ny),i,ax*s,ay*s) for i,(ax,ay) in enumerate(b.axes) for s in (-1,1)),key=lambda v: v[0])
+    if towards < .8:
+        return None
+    along = -(x+nx*far-b.centre[0])*oy+(y+ny*far-b.centre[1])*ox
+    return b,(ox,oy),b.half[1-axis],along,b.half[axis]
+
+
 def garages(blocks, clear, routes, places):
     """[x, y, z, the way out in degrees] for each, and its building. In front of it is free air, and behind it a building thick enough to hold it."""
     t = build.read('tuning.json')['traffic']['garages']
@@ -33,35 +51,16 @@ def garages(blocks, clear, routes, places):
                 x,y,z = leg.point(min(1,m/leg.length))
                 z = round((z+rng.uniform(*t['above_m']))/build.FLOOR)*build.FLOOR
                 nx,ny = -uy*side,ux*side
-                # The first wall to this side
-                wall = None
-                for far in range(26,int(t['within_m'])+1,3):
-                    probe = Box((x+nx*far,y+ny*far,z),(1.5,1.5,1),0)
-                    hit = next(iter(solid.hits(probe)),None)
-                    if hit:
-                        wall = hit,far
-                        break
-                if not wall or wall[0].kind != 'tower' or used.get(id(wall[0]),0) >= t['most_in_a_building']:
+                wall = wall_beside((x,y,z),(nx,ny),t['within_m'],solid)
+                if not wall or used.get(id(wall[0]),0) >= t['most_in_a_building']:
                     continue
-                b = wall[0]
-                # Its face towards the road, and where along that face
-                best = None
-                for axis,(ax,ay) in enumerate(b.axes):
-                    for sign in (-1,1):
-                        ox,oy = ax*sign,ay*sign
-                        towards = -(ox*nx+oy*ny)
-                        if best is None or towards > best[0]:
-                            best = towards,axis,ox,oy
-                towards,axis,ox,oy = best
-                across = b.half[1-axis]
-                if towards < .8 or across < wide+2 or b.half[axis] < 9 or not b.centre[2]-b.half[2]+high+2 < z < b.centre[2]+b.half[2]-high-3:
+                b,(ox,oy),across,along,off = wall
+                if across < wide+2 or off < 9 or not b.centre[2]-b.half[2]+high+2 < z < b.centre[2]+b.half[2]-high-3:
                     continue
                 sx,sy = -oy,ox
-                px,py = x+nx*wall[1],y+ny*wall[1]
-                along = (px-b.centre[0])*sx+(py-b.centre[1])*sy
                 along = max(-across+wide+1.5,min(across-wide-1.5,along))
-                fx = b.centre[0]+ox*b.half[axis]+sx*along
-                fy = b.centre[1]+oy*b.half[axis]+sy*along
+                fx = b.centre[0]+ox*off+sx*along
+                fy = b.centre[1]+oy*off+sy*along
                 yaw = math.degrees(math.atan2(oy,ox))
                 front = Box((fx+ox*(t['free_m']/2+.3),fy+oy*(t['free_m']/2+.3),z),(t['free_m']/2,wide+2,high+2),yaw)
                 frame = Box((fx+ox*(deep+.3),fy+oy*(deep+.3),z),(deep,wide+1,high+1),yaw)
@@ -164,4 +163,4 @@ def write(blocks, clear):
     path = build.HERE.parents[1]/'game'/'Grey'/'garages.json'
     path.write_text('{"garages":[\n'+',\n'.join(map(str,found))+'\n]}\n')
     print(len(found),'mouths of parking garages,',len(chosen),'of them open')
-    return blocks
+    return blocks,found

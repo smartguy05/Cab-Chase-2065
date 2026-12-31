@@ -62,7 +62,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] About 490 of the parking garages are open: hide there, or pick somebody up in eight of them. Done on 30 December 2026.
 - [ ] **You:** agree the names of the eight pickup garages, in `places.json` under `in_garage`.
 - [x] Open garages that you have been inside are on the city map, and the GPS leads back to them. Done on 30 December 2026.
-- [ ] **All district building:** add drop-offs and transit access, at several heights.
+- [x] [Drop-off places](../gameplay/traffic-police-and-gps.md#drop-off-places) on the buildings, with people and cars that stop there, and a pier at most stops. Done on 30 December 2026.
+- [ ] Eight stops have no pier, because no building is near enough or a way is between. They need a deck of their own.
+- [ ] The people on the drop-off places stand still.
+- [ ] **All district building:** add transit access, at several heights.
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.
 - [x] **Street cameras:** 14 of the 27 were turned or moved a little, so that 23 now watch a road. The other four belong where they are: North gate, Trader parking, The Golden Door and the roof of the Needle.
 - [ ] **You:** play ten jobs in a row. Step 2.6 is done when that is fun without any story.

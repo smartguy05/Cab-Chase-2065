@@ -11,6 +11,7 @@ from collections import Counter
 import build
 from air_way import air_way
 from geometry import Box, Grid, legs
+from dropoffs import write as write_dropoffs
 from garages import write as write_garages
 from parks import parks
 from standing import allowed, carry, own, tower
@@ -219,7 +220,8 @@ def write(home='noodle_heights'):
     clear,extra = keep_clear()
     check(blocks,clear,extra)
     scene = build.build(home)
-    blocks = write_garages(blocks+[Box(**dict(b,source='home '+b['source'])) for b in scene['blocks']],clear)
+    blocks,mouths = write_garages(blocks+[Box(**dict(b,source='home '+b['source'])) for b in scene['blocks']],clear)
+    write_dropoffs(blocks,clear,mouths)
     # The district with its own file gets its garages too
     mine = [b for b in blocks if b.source.startswith('home ')]
     blocks = [b for b in blocks if not b.source.startswith('home ')]

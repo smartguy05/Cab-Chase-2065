@@ -74,7 +74,7 @@ And these are for whoever builds them:
 
 ## Garages, drop-offs and transit in buildings
 
-The developer asked for this on 29 December 2026. It is a rule for the real buildings. The [parking garages](../../gameplay/traffic-police-and-gps.md#parking-garages) are built, and the rest is not.
+The developer asked for this on 29 December 2026. It is a rule for the real buildings. The [parking garages](../../gameplay/traffic-police-and-gps.md#parking-garages) and [drop-off places](../../gameplay/traffic-police-and-gps.md#drop-off-places) are built. Transit access is not.
 
 - **Most buildings have parking garages, drop-off places and a way onto public transit.**
 - **They are at several heights, in different sections of the building.** A tower is hundreds of floors tall, so one entrance at one level would make no sense.

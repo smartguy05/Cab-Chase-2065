@@ -77,6 +77,8 @@ bool ACabTraffic::Start(FString& OutProblem)
 	Vehicles = MakeUnique<FCabTrafficModel>(Numbers, FMath::Rand());
 	// Traffic vanishes in a garage, so not in one that a player can look into
 	Vehicles->Mouths = CabMouths::All().FilterByPredicate([](const FCabMouth& One) { return !One.bOpen; });
+	// The piers belong to the stops, so they stay free for the player
+	Vehicles->Ledges = CabLedges::All().FilterByPredicate([](const FCabLedge& One) { return One.Stop.IsEmpty(); });
 	Vehicles->Sweep = [this](const FVector& From, const FVector& To, const FVector& SizeM, const FVector& Way, FVector& OutNormal)
 	{
 		FHitResult Wall;

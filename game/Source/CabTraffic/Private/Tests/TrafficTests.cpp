@@ -598,4 +598,55 @@ bool FCabOpenGarageTest::RunTest(const FString&)
 	return true;
 }
 
+// Drop-off places: cars stop beside them, one at a time, and each pier reaches out to its own stop.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDropOffTest, "CabChase.CabTraffic.DropOffs.CarsStopBesideThem", Flags)
+bool FCabDropOffTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady || !TestTrue("The city has them", CabLedges::All().Num() > 1000)) { return false; }
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const double GapM = Content->Tuning(TEXT("dropoffs.gap_m")).Get(0), BelowM = Content->Tuning(TEXT("dropoffs.below_m")).Get(0);
+	int32 Piers = 0;
+	for (const FCabLedge& One : CabLedges::All())
+	{
+		if (One.Stop.IsEmpty()) { continue; }
+		++Piers;
+		const FCabItem* Stop = Content->Find(TEXT("map/places/places"), One.Stop);
+		if (!TestNotNull(*One.Stop, Stop)) { continue; }
+		const FVector Place(Stop->Number(TEXT("x")).Get(0), Stop->Number(TEXT("y")).Get(0), Stop->Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
+		TestTrue(One.Stop + TEXT(": a cab fits before it"), One.At(0, -GapM, BelowM).Equals(Place, 0.1));
+		TestTrue("and is found", CabLedges::OfStop(One.Stop) == &One);
+	}
+	TestTrue("Most stops have a pier", Piers > 50);
+
+	FCabTrafficModel Model(Street.Numbers, 5);
+	const TArray<FCabTrafficWatcher> Players = { Street.Player(TEXT("noodle_heights_hub")) };
+	Model.Sweep = [](const FVector&, const FVector&, const FVector&, const FVector&, FVector&) { return 1.0; };
+	Model.Ledges = CabLedges::All();
+	TArray<FCabTrafficEvent> Events;
+	TSet<int32> Stopped;
+	int32 OnDeck = 0, Close = 0;
+	for (int32 i = 0; i < 30 * 40; ++i)
+	{
+		Model.Step(Street.Network, Players, 1.0 / 30, Events);
+		if (i % 15) { continue; }
+		TArray<FVector> Here;
+		for (const FCabTrafficVehicle& One : Model.Vehicles())
+		{
+			if (One.Driver != ECabDriver::Local || One.Done < 1) { continue; }
+			const FCabLedge* Its = Model.Ledges.FindByPredicate([&](const FCabLedge& Ledge) { return FVector::DistSquared(Ledge.Place, One.Place) < 9; });
+			if (!Its) { continue; }
+			Stopped.Add(One.Id);
+			const double WideM = Street.Numbers.Kinds[One.Kind].SizeM.Y;
+			OnDeck += FVector::DotProduct(One.Place - Its->Place, Its->Out) < WideM / 2 + 0.3;
+			Close += Here.ContainsByPredicate([&](const FVector& Other) { return FVector::DistSquared(Other, One.Place) < 64; });
+			Here.Add(One.Place);
+		}
+	}
+	TestTrue(FString::Printf(TEXT("Many stop there in 40 s: %d"), Stopped.Num()), Stopped.Num() > 20);
+	TestEqual("beside the deck and not in it", OnDeck, 0);
+	TestEqual("and never two at one", Close, 0);
+	return true;
+}
+
 #endif
