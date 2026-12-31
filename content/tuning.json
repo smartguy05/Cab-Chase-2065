@@ -2041,5 +2041,41 @@
   "smoke_thick": 0.8,
   "flames_below": 10,
   "flames_per_s": 40
+ },
+ "sounds": {
+  "loud": {
+   "engine": 0.85,
+   "wind": 0.1,
+   "damage": 0.9,
+   "whoosh": 1.1,
+   "siren": 0.4
+  },
+  "engines": {
+   "hackney": {
+    "hz": 58,
+    "rough": 0.8,
+    "loud": 1.0
+   },
+   "wasp": {
+    "hz": 112,
+    "rough": 1.0,
+    "loud": 0.75
+   },
+   "brick": {
+    "hz": 41,
+    "rough": 0.7,
+    "loud": 1.2
+   },
+   "other": {
+    "hz": 66,
+    "rough": 0.75,
+    "loud": 1.0
+   }
+  },
+  "rattle_below": 50,
+  "cough_below": 25,
+  "alarm_below": 10,
+  "siren_near_m": 25,
+  "siren_far_m": 320
  }
 }

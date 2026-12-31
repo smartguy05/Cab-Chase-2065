@@ -216,6 +216,7 @@ void ACabPawn::BeginPlay()
 	bCanPoint = FCabPointNumbers::Read(*FCabContent::Current(), PointNumbers, Problem);
 	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly by pointing: %s"), *Problem); }
 	Horn.Fit(RootComponent);
+	Engine.Fit(RootComponent, TEXT("Engine"), 22, 70);
 	LampsM = FCabContent::Current()->Tuning(TEXT("headlights.reach_m")).Get(0);
 	LampsSmogM = FCabContent::Current()->Tuning(TEXT("headlights.reach_in_smog_m")).Get(0);
 	LampsDipM = FCabContent::Current()->Tuning(TEXT("headlights.dip_within_m")).Get(0);
@@ -251,6 +252,7 @@ bool ACabPawn::UseCab(const FCabBuild& Build, FString& OutProblem)
 		Model->State.Nose = Model->State.Travel = -GetActorRotation().Yaw;
 	}
 	CabNow = Build.Cab;
+	EngineVoice.Numbers = FCabEngineNumbers::Read(*FCabContent::Current(), Build.Cab);
 	BuildNow = FCabBuild(Build);
 	BuiltNow = MoveTemp(Made);
 	Dress();
@@ -417,6 +419,7 @@ void ACabPawn::NearMiss()
 {
 	++NearMissCount;
 	if (Model) { Model->AddBoost(NearMissGivesS); }
+	CabVoices::Whoosh(this, GetActorLocation());
 }
 
 // Where the damage shows the most: a little inside the side that took the most of it.
@@ -623,6 +626,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (!Model) { return; }
 	if (OnShow)
 	{
+		Engine.Stop();
 		ShowCase(FApp::GetDeltaTime());
 		return;
 	}
@@ -633,6 +637,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (Hurt->IsWrecked())
 	{
 		bPointing = bBoostWaiting = false;
+		Engine.Stop();
 		if (!bExploded) { Explode(); }
 		const bool bWasOver = WreckedForS >= Hurt->Numbers().WreckedS;
 		WreckedForS += DeltaSeconds;
@@ -683,6 +688,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	CheckTuck();
 	if (In.bDark) { CheckLedge(); }
 	ShowDamage(DeltaSeconds);
+	Sound(In);
 	Show(DeltaSeconds);
 	// By day nobody would see them higher up
 	Lamps->SetVisibility(HasLightsOn() && IsInTheDark());
@@ -696,6 +702,17 @@ void ACabPawn::Tick(float DeltaSeconds)
 	const bool bWall = GetWorld()->LineTraceSingleByObjectType(Wall, Eye, Eye + Ahead * LampsDipM * CabUnits::CmPerM, FCollisionObjectQueryParams(ECC_WorldStatic));
 	LampsNow = FMath::FInterpTo(LampsNow, bWall ? FMath::Clamp(FMath::Pow(Wall.Distance / CabUnits::CmPerM / LampsDipM, 2.1), 0.01, 1.0) : 1.0, GetWorld()->GetDeltaSeconds(), 8.0);
 	Lamps->SetIntensity(LampCandelas * LampsNow);
+}
+
+void ACabPawn::Sound(const FCabFlightInput& In)
+{
+	FCabEngineAsk Ask;
+	Ask.Speed = Model->State.Velocity().Size() / FMath::Max(1.0, Model->Numbers().TopMs);
+	Ask.Push = FMath::Clamp(FMath::Max3(In.Accelerate, FMath::Max(0.0, In.Climb) * 0.8, FMath::Abs(In.Tilt) * 0.4), 0.0, 1.0);
+	Ask.bBoost = Model->State.bBoosting;
+	Ask.bDark = bDark;
+	Ask.Health = Hurt->Health();
+	Engine.Feed(1, [&](TArrayView<int16> Out) { EngineVoice.Make(Out, Ask); });
 }
 
 void ACabPawn::FlyOneStep(const FCabFlightInput& Input)

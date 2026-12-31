@@ -130,6 +130,7 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		Sparks->ClearInstances();
 		if (All.Num()) { Sparks->AddInstances(All, false, true); }
 	}
+	Sound(Model);
 	for (int32 i = Bodies.Num() - 1; i >= 0; --i)
 	{
 		if (Model.Find(Bodies[i].Unit)) { continue; }
@@ -164,6 +165,49 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 			UStaticMesh* Dented = ModelOf(Unit.Kind, true);
 			if (Dented && Body->Look.IsValid()) { Body->Look->SetStaticMesh(Dented); }
 		}
+	}
+}
+
+void ACabPoliceUnits::Sound(const FCabPoliceModel& Model)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const double Loud = Content->Tuning(TEXT("sounds.loud.siren")).Get(0), FarM = Content->Tuning(TEXT("sounds.siren_far_m")).Get(0), NearM = Content->Tuning(TEXT("sounds.siren_near_m")).Get(0);
+	auto AwayM = [&](const FCabPoliceUnit& Unit)
+	{
+		double Least = MAX_dbl;
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		{
+			if (const APawn* One = It->IsValid() ? (*It)->GetPawn() : nullptr) { Least = FMath::Min(Least, FVector::Dist(CabUnits::FromUnreal(One->GetActorLocation()), Unit.Place)); }
+		}
+		return Least;
+	};
+	// A drone also pings while it looks for somebody
+	TArray<TPair<double, const FCabPoliceUnit*>> Loudest;
+	for (const FCabPoliceUnit& Unit : Model.Units())
+	{
+		if (Unit.StunS > 0 || (Unit.Duty != ECabDuty::Chase && !(Unit.Kind == ECabUnit::Drip && Unit.Duty == ECabDuty::Search))) { continue; }
+		const double Away = AwayM(Unit);
+		if (Away < FarM) { Loudest.Add({ Away, &Unit }); }
+	}
+	Loudest.Sort([](const auto& A, const auto& B) { return A.Key < B.Key; });
+	Loudest.SetNum(FMath::Min(Loudest.Num(), (int32)UE_ARRAY_COUNT(Sirens)));
+	for (FSiren& One : Sirens) { if (!Loudest.ContainsByPredicate([&](const auto& Its) { return Its.Value->Id == One.Unit; })) { One.Unit = 0; One.Loop.Stop(); } }
+	for (const auto& Its : Loudest)
+	{
+		FSiren* Has = nullptr;
+		for (FSiren& One : Sirens) { if (One.Unit == Its.Value->Id) { Has = &One; } }
+		for (int32 i = 0; !Has && i < (int32)UE_ARRAY_COUNT(Sirens); ++i)
+		{
+			if (Sirens[i].Unit) { continue; }
+			Has = &Sirens[i];
+			Has->Unit = Its.Value->Id;
+			Has->Voice = FCabSirenVoice();
+			Has->Loop.Fit(RootComponent, *FString::Printf(TEXT("Siren_%d"), i), NearM, FarM);
+		}
+		if (!Has) { continue; }
+		static const FName Kinds[] = { "wrench", "snake", "drip" };
+		Has->Loop.MoveTo(CabUnits::ToUnreal(Its.Value->Place));
+		Has->Loop.Feed(Loud, [&](TArrayView<int16> Out) { Has->Voice.Make(Out, Kinds[(int32)Its.Value->Kind], 1 - Its.Key / 150); });
 	}
 }
 

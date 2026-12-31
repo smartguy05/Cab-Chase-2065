@@ -1,0 +1,231 @@
+#include "CabVoices.h"
+
+#include "CabContent.h"
+#include "Components/AudioComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundWaveProcedural.h"
+
+namespace
+{
+	constexpr double Tau = 2 * UE_DOUBLE_PI, Step = 1.0 / CabVoices::Rate;
+	constexpr double AheadS = 0.2, PartS = 0.02; // How much is made before it is needed, and how much at once
+
+	USoundWaveProcedural* NewWave(UObject* Outer)
+	{
+		USoundWaveProcedural* Made = NewObject<USoundWaveProcedural>(Outer);
+		Made->SetSampleRate(CabVoices::Rate);
+		Made->NumChannels = 1;
+		Made->Duration = INDEFINITELY_LOOPING_DURATION;
+		Made->SoundGroup = SOUNDGROUP_Effects;
+		Made->bLooping = false;
+		return Made;
+	}
+
+	USoundAttenuation* Fades(UObject* Outer, double NearM, double FadeM)
+	{
+		USoundAttenuation* Made = NewObject<USoundAttenuation>(Outer);
+		Made->Attenuation.AttenuationShapeExtents = FVector(NearM * 100, 0, 0);
+		Made->Attenuation.FalloffDistance = FadeM * 100;
+		return Made;
+	}
+
+	void Wrap(double& Phase, double Hz) { Phase += Hz * Step; Phase -= FMath::FloorToDouble(Phase); }
+	// A filter that lets through what is slower than Hz
+	double Keep(double Hz) { return 1 - FMath::Exp(-Tau * Hz * Step); }
+	int16 Out16(double Sum) { return int16(FMath::Clamp(FMath::Tanh(Sum) * 26000, -32000.0, 32000.0)); }
+}
+
+FCabEngineNumbers FCabEngineNumbers::Read(const FCabContent& Content, const FString& Cab)
+{
+	FCabEngineNumbers T;
+	auto G = [&](const FString& Path, double Else) { return Content.Tuning(TEXT("sounds.") + Path).Get(Else); };
+	const FString Its = TEXT("engines.") + (Content.Tuning(TEXT("sounds.engines.") + Cab + TEXT(".hz")) ? Cab : FString(TEXT("other"))) + TEXT(".");
+	T.BaseHz = G(Its + TEXT("hz"), T.BaseHz);
+	T.Rough = G(Its + TEXT("rough"), T.Rough);
+	T.Loud = G(Its + TEXT("loud"), T.Loud);
+	T.Engine = G(TEXT("loud.engine"), 1);
+	T.Wind = G(TEXT("loud.wind"), 1);
+	T.Damage = G(TEXT("loud.damage"), 1);
+	T.RattleBelow = G(TEXT("rattle_below"), T.RattleBelow);
+	T.CoughBelow = G(TEXT("cough_below"), T.CoughBelow);
+	T.AlarmBelow = G(TEXT("alarm_below"), T.AlarmBelow);
+	return T;
+}
+
+void FCabEngineVoice::Make(TArrayView<int16> Out, const FCabEngineAsk& Ask)
+{
+	const double Quick = Keep(1.2), Slow = Keep(0.6);
+	const bool bRattles = Ask.Health < Numbers.RattleBelow && Ask.Health > 0, bCoughs = Ask.Health < Numbers.CoughBelow && !Ask.bDark, bAlarm = Ask.Health < Numbers.AlarmBelow && Ask.Health > 0;
+	for (int16& Sample : Out)
+	{
+		Speed += (FMath::Clamp(Ask.Speed, 0.0, 1.6) - Speed) * Quick;
+		Push += (FMath::Clamp(Ask.Push, 0.0, 1.0) - Push) * Quick;
+		Boost += ((Ask.bBoost ? 1 : 0) - Boost) * Quick;
+		On += ((Ask.bDark ? 0 : 1) - On) * Slow * 2;
+		const double Noise = Dice.FRandRange(-1.f, 1.f);
+
+		// Two tones that are nearly the same, so that they beat, and a slower throb
+		const double Hz = Numbers.BaseHz * (0.85 + 0.75 * Speed + 0.18 * Push + 0.3 * Boost) * (0.4 + 0.6 * On);
+		Wrap(Phase, Hz);
+		Wrap(Phase2, Hz * 1.008);
+		Wrap(Throb, Hz / 7);
+		double Tone = 0;
+		for (int32 k = 1; k <= 7; ++k)
+		{
+			const double Each = FMath::Pow((double)k, -(2.1 - 1.2 * Numbers.Rough));
+			Tone += Each * (FMath::Sin(Tau * Phase * k) + 0.7 * FMath::Sin(Tau * Phase2 * k));
+		}
+		Tone *= 0.16 * (0.55 + 0.25 * Push + 0.3 * Boost + 0.15 * Speed) * (1 + 0.22 * FMath::Sin(Tau * Throb));
+
+		// The thrusters hiss
+		Jet += (Noise - Jet) * Keep(350 + 900 * Push + 2200 * Boost);
+		JetLow += (Jet - JetLow) * Keep(90);
+		double Hiss = (Jet - JetLow) * (0.07 + 0.06 * Push + 0.06 * Boost);
+
+		// One thruster dies for a moment, and catches again with a pop
+		if (bCoughs)
+		{
+			CoughInS -= Step;
+			if (CoughInS <= 0)
+			{
+				++CoughCount;
+				CoughS = 0;
+				CoughInS = Dice.FRand() < 0.35f ? 0.22 : Dice.FRandRange(0.7f, 2.4f);
+			}
+		}
+		CoughS = FMath::Min(1.0, CoughS + Step);
+		const double Misses = CoughS < 0.1 ? 0.15 : FMath::Min(1.0, 0.15 + (CoughS - 0.1) * 8);
+		const double Pop = CoughS > 0.1 && CoughS < 0.3 && CoughCount ? FMath::Exp(-(CoughS - 0.1) * 28) * (0.55 * FMath::Sin(Tau * 58 * (CoughS - 0.1)) + 0.4 * Jet) : 0;
+		double Sum = (Tone + Hiss) * On * Misses * Numbers.Loud * Numbers.Engine + Pop * Numbers.Damage * On;
+
+		// Wind, also with the engine off
+		Gust += (Noise - Gust) * Keep(250 + 1500 * Speed);
+		GustLow += (Gust - GustLow) * Keep(140);
+		Sum += (Gust - GustLow) * 0.75 * FMath::Min(1.4, Speed * Speed) * Numbers.Wind;
+
+		// A loose panel, quicker with the wind
+		if (bRattles)
+		{
+			RattleInS -= Step * (0.25 + 1.4 * Speed);
+			if (RattleInS <= 0)
+			{
+				RattleInS = Dice.FRand() < 0.7f ? Dice.FRandRange(0.035f, 0.09f) : Dice.FRandRange(0.25f, 0.8f);
+				RattleS = 0;
+				RattleHz = Dice.FRandRange(1300.f, 2100.f);
+				RattleLoud = Dice.FRandRange(0.3f, 1.f);
+			}
+		}
+		RattleS = FMath::Min(1.0, RattleS + Step);
+		if (RattleS < 0.06) { Sum += RattleLoud * 0.3 * FMath::Exp(-RattleS * 90) * (0.6 * Noise + FMath::Sin(Tau * RattleHz * RattleS) + 0.5 * FMath::Sin(Tau * RattleHz * 1.52 * RattleS)) * Numbers.Damage; }
+
+		// Two notes, and a rest that is longer than both
+		if (bAlarm)
+		{
+			AlarmS += Step;
+			if (AlarmS > 1.1) { AlarmS = 0; }
+			if (AlarmS < 0.32)
+			{
+				const double T = FMath::Fmod(AlarmS, 0.16);
+				Sum += 0.09 * FMath::Min(1.0, FMath::Min(T, 0.16 - T) / 0.008) * FMath::Sin(Tau * (AlarmS < 0.16 ? 880 : 660) * AlarmS) * Numbers.Damage;
+			}
+		}
+		else { AlarmS = 0; }
+		Sample = Out16(Sum);
+	}
+}
+
+void FCabSirenVoice::Make(TArrayView<int16> Out, FName Kind, double Near)
+{
+	for (int16& Sample : Out)
+	{
+		Clock += Step;
+		double Sum = 0;
+		if (Kind == "wrench")
+		{
+			// Two notes, like an old fire engine
+			const double T = FMath::Fmod(Clock, 0.6);
+			Wrap(Phase, FMath::Fmod(Clock, 1.2) < 0.6 ? 440 : 587);
+			const double Edge = FMath::Min(1.0, FMath::Min(T, 0.6 - T) / 0.02);
+			for (const int32 k : { 1, 2, 3, 5 }) { Sum += FMath::Sin(Tau * Phase * k) / (k * k * 0.6 + 0.4); }
+			Sum *= 0.26 * Edge;
+		}
+		else if (Kind == "snake")
+		{
+			// Slides up and down all the time
+			const double U = 0.5 - 0.5 * FMath::Cos(Tau * Clock / 0.42);
+			Wrap(Phase, 720 * FMath::Pow(2.0, U));
+			for (const int32 k : { 1, 2, 3 }) { Sum += FMath::Sin(Tau * Phase * k) / (k * k); }
+			Sum *= 0.24;
+		}
+		else
+		{
+			// A drop into a pool, quicker when it is close, over a hum
+			DripS += Step;
+			if (DripS > FMath::Lerp(1.5, 0.32, FMath::Clamp(Near, 0.0, 1.0))) { DripS = 0; Phase = 0; }
+			Wrap(Phase, 760 + 900 * FMath::Min(1.0, DripS / 0.07));
+			Wrap(Hum, 118);
+			Sum = 0.5 * FMath::Min(1.0, DripS / 0.003) * FMath::Exp(-DripS * 20) * FMath::Sin(Tau * Phase) + 0.05 * (FMath::Sin(Tau * Hum) + 0.5 * FMath::Sin(Tau * Hum * 2));
+		}
+		Sample = Out16(Sum);
+	}
+}
+
+void CabVoices::Whoosh(UObject* World, const FVector& Where)
+{
+	if (!World || !World->GetWorld()) { return; }
+	constexpr double LastS = 0.55;
+	const double Loud = FCabContent::Current()->Tuning(TEXT("sounds.loud.whoosh")).Get(0);
+	TArray<int16> Samples;
+	Samples.SetNumUninitialized(FMath::RoundToInt(LastS * Rate));
+	double High = 0, Low = 0;
+	for (int32 i = 0; i < Samples.Num(); ++i)
+	{
+		const double U = double(i) / Samples.Num(), Swell = FMath::Square(FMath::Sin(UE_DOUBLE_PI * FMath::Sqrt(U)));
+		// It sinks as it goes by
+		High += (FMath::FRandRange(-1.0, 1.0) - High) * Keep(FMath::Lerp(2400.0, 500.0, U));
+		Low += (High - Low) * Keep(220);
+		Samples[i] = Out16((High - Low) * Swell * Loud);
+	}
+	USoundWaveProcedural* Sound = NewWave(World);
+	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
+}
+
+void FCabLoop::Fit(USceneComponent* On, FName Name, double NearM, double FadeM)
+{
+	if (Part.IsValid()) { return; }
+	UAudioComponent* Made = NewObject<UAudioComponent>(On->GetOwner(), Name);
+	Made->bAutoActivate = false;
+	Made->bAutoDestroy = false;
+	Made->SetupAttachment(On);
+	Made->RegisterComponent();
+	Made->AttenuationSettings = Fades(Made, NearM, FadeM);
+	Part = Made;
+}
+
+void FCabLoop::Feed(double Loud, TFunctionRef<void(TArrayView<int16>)> Make)
+{
+	UAudioComponent* Its = Part.Get();
+	if (!Its) { return; }
+	if (!bSounds) { Its->SetSound(NewWave(Its)); }
+	USoundWaveProcedural* Sound = CastChecked<USoundWaveProcedural>(Its->Sound);
+	int16 Samples[int32(PartS * CabVoices::Rate)];
+	while (Sound->GetAvailableAudioByteCount() < AheadS * CabVoices::Rate * sizeof(int16))
+	{
+		Make(Samples);
+		Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples), sizeof(Samples));
+	}
+	Its->SetVolumeMultiplier(FMath::Max(0.001, Loud));
+	if (!bSounds) { Its->Play(); }
+	bSounds = true;
+}
+
+void FCabLoop::Stop()
+{
+	if (!bSounds) { return; }
+	bSounds = false;
+	if (UAudioComponent* Its = Part.Get()) { Its->FadeOut(0.08f, 0.f); }
+}
+
+void FCabLoop::MoveTo(const FVector& Where) { if (UAudioComponent* Its = Part.Get()) { Its->SetWorldLocation(Where); } }

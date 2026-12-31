@@ -1,0 +1,86 @@
+#include "Misc/AutomationTest.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "CabContent.h"
+#include "CabVoices.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+
+namespace
+{
+	constexpr EAutomationTestFlags Flags = EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter;
+
+	struct FHeard
+	{
+		TArray<int16> Samples;
+		double Loud(double FromS = 0, double ToS = 1e9) const
+		{
+			double Sum = 0;
+			int32 Count = 0;
+			for (int32 i = FMath::Max(0, int32(FromS * CabVoices::Rate)); i < Samples.Num() && i < ToS * CabVoices::Rate; ++i) { Sum += FMath::Square(double(Samples[i])); ++Count; }
+			return FMath::Sqrt(Sum / FMath::Max(1, Count));
+		}
+		int32 Most() const { int32 Out = 0; for (const int16 One : Samples) { Out = FMath::Max(Out, FMath::Abs(int32(One))); } return Out; }
+		// To listen to it: 24,000 numbers of 16 bits in a second
+		void Keep(const TCHAR* Name) const { FFileHelper::SaveArrayToFile(TArrayView<const uint8>(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16)), *(FPaths::ProjectSavedDir() / TEXT("Sounds") / Name + TEXT(".raw"))); }
+	};
+
+	FHeard Engine(FCabEngineVoice& Voice, const FCabEngineAsk& Ask, double Seconds)
+	{
+		FHeard Out;
+		int16 Part[480];
+		for (int32 i = 0; i < Seconds * 50; ++i) { Voice.Make(Part, Ask); Out.Samples.Append(Part, 480); }
+		return Out;
+	}
+}
+
+// radio-voice-and-sound.md, Sound effects. The files are in Saved/Sounds.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabVoicesTest, "CabChase.CabFlight.Sound.EnginesAndSirens", Flags)
+bool FCabVoicesTest::RunTest(const FString&)
+{
+	for (const TCHAR* Cab : { TEXT("hackney"), TEXT("wasp"), TEXT("brick") })
+	{
+		FCabEngineVoice Voice;
+		Voice.Numbers = FCabEngineNumbers::Read(*FCabContent::Current(), Cab);
+		const FHeard Idle = Engine(Voice, {}, 3), Fast = Engine(Voice, { 1, 1 }, 3), Boost = Engine(Voice, { 1.3, 1, true }, 3), Dark = Engine(Voice, { 0, 0, false, true }, 3);
+		TestTrue(FString(Cab) + TEXT(" can be heard standing still"), Idle.Loud(1) > 300);
+		TestTrue(FString(Cab) + TEXT(" is louder when it flies, and louder still in a boost"), Fast.Loud(1) > Idle.Loud(1) * 1.2 && Boost.Loud(1) > Fast.Loud(1) * 1.1);
+		TestTrue(FString(Cab) + TEXT(" is silent when it is dark and stands still"), Dark.Loud(2.5) < Idle.Loud(1) * 0.05);
+		TestTrue(FString(Cab) + TEXT(" never crackles"), Boost.Most() < 30000);
+		FHeard All = Idle;
+		All.Samples.Append(Fast.Samples);
+		All.Samples.Append(Boost.Samples);
+		All.Samples.Append(Dark.Samples);
+		All.Keep(Cab);
+	}
+	{
+		FCabEngineVoice Voice;
+		Voice.Numbers = FCabEngineNumbers::Read(*FCabContent::Current(), TEXT("hackney"));
+		FCabEngineAsk Ask{ 0.8, 0.6 };
+		Ask.Health = 60;
+		FHeard All = Engine(Voice, Ask, 4);
+		TestEqual("A cab that is only scratched does not cough", Voice.Coughs(), 0);
+		Ask.Health = 40;
+		All.Samples.Append(Engine(Voice, Ask, 4).Samples);
+		TestEqual("Nor one that rattles", Voice.Coughs(), 0);
+		Ask.Health = 20;
+		All.Samples.Append(Engine(Voice, Ask, 8).Samples);
+		TestTrue("A smoking one does", Voice.Coughs() >= 3 && Voice.Coughs() <= 14);
+		Ask.Health = 5;
+		All.Samples.Append(Engine(Voice, Ask, 6).Samples);
+		All.Keep(TEXT("damage"));
+	}
+	for (const TCHAR* Kind : { TEXT("wrench"), TEXT("snake"), TEXT("drip") })
+	{
+		FCabSirenVoice Voice;
+		FHeard All;
+		int16 Part[480];
+		for (int32 i = 0; i < 250; ++i) { Voice.Make(Part, Kind, i / 250.0); All.Samples.Append(Part, 480); }
+		TestTrue(FString(Kind) + TEXT(" can be heard, and does not crackle"), All.Loud() > 500 && All.Most() < 30000);
+		All.Keep(Kind);
+	}
+	return true;
+}
+
+#endif

@@ -51,7 +51,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You, in step 2.2:** fly with the [gamepad](../gameplay/gameplay-systems.md#flying-with-a-gamepad) again, now that the right stick points. *Done when it feels as natural as the mouse.*
 - [ ] **Codex:** a button for looking around without turning on a gamepad.
 - [x] Smoke, sparks, flames and crash sounds for a damaged cab, and real fire, smoke and sound for the explosion. Done on 30 December 2026.
-- [ ] The other sounds of damage: a rattle, a coughing thruster and alarms.
+- [x] Made stand-ins for [engines, wind, damage, sirens and near misses](../audio/radio-voice-and-sound.md#sound-effects). Done on 30 December 2026.
+- [ ] **You:** listen to them. Is anything too loud, or tiring after ten minutes?
 - [ ] **You, in step 2.4:** set the GPS from the [debug menu](../../game/README.md#debug-menu), follow it, then ignore it. *Done when you were rerouted, the traffic feels alive and not in the way, and lane assist helps instead of annoying.*
 - [ ] **You, in step 2.5:** choose Start a chase in the [debug menu](../../game/README.md#debug-menu), then get away. *Done when you can say why they chased you and how you escaped, and the police feel dangerous but fair.*
 - [ ] **You, before it is built:** agree the suggestions for [Lost Call Cabs](../gameplay/gameplay-systems.md#the-rival-cab-company): how meetings go, its look and its people. It needs the jobs of step 2.6 to work first.

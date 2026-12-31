@@ -1,0 +1,79 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+class UAudioComponent;
+class USceneComponent;
+
+// Engines, wind, damage and sirens, made here as they are needed: our own stand-ins until step 2.E records them.
+// docs/audio/radio-voice-and-sound.md, Sound effects. The numbers are sounds in content/tuning.json.
+namespace CabVoices
+{
+	constexpr int32 Rate = 24000;
+	// A vehicle that only just misses
+	CABFLIGHT_API void Whoosh(UObject* World, const FVector& Where);
+}
+
+// What an engine is asked for now.
+struct FCabEngineAsk
+{
+	double Speed = 0;  // Of its top speed. Above 1 in a boost
+	double Push = 0;   // From 0 to 1, forward or up
+	bool bBoost = false;
+	bool bDark = false;
+	double Health = 100;
+};
+
+struct CABFLIGHT_API FCabEngineNumbers
+{
+	double BaseHz = 60, Rough = 0.5, Loud = 1; // Of this cab. Rough is how much it buzzes
+	double Engine = 1, Wind = 1, Damage = 1;   // How loud each part is
+	double RattleBelow = 50, CoughBelow = 25, AlarmBelow = 10; // Percent of health
+
+	static FCabEngineNumbers Read(const class FCabContent& Content, const FString& Cab);
+};
+
+// One cab's engine, with the wind round it and what is broken. It knows nothing of the world.
+class CABFLIGHT_API FCabEngineVoice
+{
+public:
+	FCabEngineNumbers Numbers;
+	void Make(TArrayView<int16> Out, const FCabEngineAsk& Ask);
+	int32 Coughs() const { return CoughCount; }
+
+private:
+	double Phase = 0, Phase2 = 0, Throb = 0, AlarmS = 0;
+	double Speed = 0, Push = 0, Boost = 0, On = 0; // They follow what is asked
+	double Jet = 0, JetLow = 0, Gust = 0, GustLow = 0;
+	double RattleInS = 0.2, RattleS = 1, RattleHz = 1800, RattleLoud = 0;
+	double CoughInS = 1, CoughS = 1;
+	int32 CoughCount = 0;
+	FRandomStream Dice{ 7 };
+};
+
+// The siren of one kind of police unit: wrench, snake or drip.
+class CABFLIGHT_API FCabSirenVoice
+{
+public:
+	// Near is from 0 far away to 1 close. Only the drip minds
+	void Make(TArrayView<int16> Out, FName Kind, double Near);
+
+private:
+	double Clock = 0, Phase = 0, Hum = 0, DripS = 10;
+};
+
+// A sound that goes on for as long as it is fed. It hangs on something in the world.
+class CABFLIGHT_API FCabLoop
+{
+public:
+	// Full loudness within NearM, and nothing FadeM beyond that
+	void Fit(USceneComponent* On, FName Name, double NearM, double FadeM);
+	void Feed(double Loud, TFunctionRef<void(TArrayView<int16>)> Make); // In every frame
+	void Stop();
+	void MoveTo(const FVector& Where);
+	bool Sounds() const { return bSounds; }
+
+private:
+	TWeakObjectPtr<UAudioComponent> Part; // Whatever it hangs on owns it
+	bool bSounds = false;
+};

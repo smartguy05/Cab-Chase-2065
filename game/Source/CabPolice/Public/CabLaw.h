@@ -4,6 +4,7 @@
 #include "CabPoliceModel.h"
 #include "GameFramework/Actor.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "CabVoices.h"
 #include "CabLaw.generated.h"
 
 class UBoxComponent;
@@ -43,6 +44,10 @@ private:
 	};
 	TArray<FBody> Bodies;
 	int32 Made = 0;
+	// Those that are close enough to be heard. Which kind it is can be told without looking
+	struct FSiren { int32 Unit = 0; FCabLoop Loop; FCabSirenVoice Voice; };
+	FSiren Sirens[4];
+	void Sound(const FCabPoliceModel& Model);
 	struct FRing { FVector Place = FVector::ZeroVector; double ReachM = 0, FromS = 0; };
 	TArray<FRing> Rings;
 	UPROPERTY()

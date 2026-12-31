@@ -5,6 +5,7 @@
 #include "CabPointing.h"
 #include "GameFramework/Pawn.h"
 #include "CabHorn.h"
+#include "CabVoices.h"
 #include "CabPawn.generated.h"
 
 class UBoxComponent;
@@ -204,6 +205,9 @@ private:
 	double LampsM = 0, LampsSmogM = 0, LampsDipM = 0, LampsNow = 1;
 	bool bHonks = false;
 	FCabHeldHorn Horn;
+	FCabLoop Engine;
+	FCabEngineVoice EngineVoice;
+	void Sound(const FCabFlightInput& In);
 	double ShownHealth = -1;
 	double SinceHurtS = 1e6;
 	double SinceKnockS = 1; // One crash is many small ones

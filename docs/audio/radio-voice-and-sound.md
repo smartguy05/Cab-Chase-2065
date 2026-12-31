@@ -191,6 +191,14 @@ The full scripts are in `content/script/`. The pages about them are listed in [t
 
 Engine and thruster sounds for each cab, changing with speed, damage and lift strength. Wind, traffic, tower hum and crowd noise for each layer. Police sirens that tell you which unit is behind you. Damage sounds that match the [visible damage](../gameplay/gameplay-systems.md#visible-damage) stages.
 
+**Stand-ins in the game,** built on 30 December 2026. The game makes them itself, so there is no licence to check. Step 2.E replaces them with recordings. The numbers are `sounds` in `content/tuning.json`.
+
+- **Engines:** the Hackney is heavy, the Wasp thin and angry, the Brick deep. They rise with speed, pushing and boosting, and stop when you go dark. Then only the wind is left.
+- **Damage:** a loose panel rattles below 50% health, a thruster coughs below 25%, and an alarm sounds below 10%.
+- **Sirens:** the Wrench has two notes, the Snake slides up and down, and the Drip drips, quicker when it is close. Only units that chase you are heard, up to four at once and 320 m away. A Drip also drips while it searches.
+- **A near miss** rushes past.
+- **Still missing:** the background of each layer, traffic, crowds, passengers, screens and money.
+
 ## Options
 
 Separate volumes for voice, music, radio, effects and GPS. Subtitles on by default, with speaker names and adjustable size.
