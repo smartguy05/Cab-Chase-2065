@@ -1,6 +1,7 @@
 #include "CabGreyDistrict.h"
 
 #include "CabContent.h"
+#include "CabSofter.h"
 #include "CabUnits.h"
 #include "Components/BoxComponent.h"
 #include "Components/DirectionalLightComponent.h"
@@ -220,7 +221,7 @@ void ACabGreyTowers::Tick(float DeltaSeconds)
 	{
 		// Mostly lit, with a stutter now and then. Never off for long, and never a fast strobe
 		const double Bad = FMath::PerlinNoise1D(Now * 0.7 + i * 17), Quick = FMath::PerlinNoise1D(Now * 5 + i * 31);
-		Flickering[i]->SetScalarParameterValue(TEXT("GlowPower"), FlickerPower[i] * (Bad > 0.15 ? FMath::GetMappedRangeValueClamped(FVector2D(-0.4, 0.4), FVector2D(0.25, 1.0), Quick) : 1.0));
+		Flickering[i]->SetScalarParameterValue(TEXT("GlowPower"), FlickerPower[i] * (Bad > 0.15 && !CabSofter::Lights() ? FMath::GetMappedRangeValueClamped(FVector2D(-0.4, 0.4), FVector2D(0.25, 1.0), Quick) : 1.0));
 	}
 }
 

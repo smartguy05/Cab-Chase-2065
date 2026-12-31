@@ -109,13 +109,14 @@ Built on 30 December 2026. Not tested by the developer yet. It opens from the pa
 | **Controls** | [Remap controls](#remap-controls) |
 | **Picture** | Full screen, resolution, overall quality, frame limit, brightness |
 | **Sound** | Everything. Voices, music and radio get their own when they exist |
-| **Comfort** | Camera lean, keep the view one width, a steady dot in the middle, controller rumble |
+| **Comfort** | Softer flashing lights, camera lean, keep the view one width, a steady dot in the middle, controller rumble |
 | **Flying help** | [Hold the lane](flight-feel.md#lane-assist), crash warning, slide along walls, tip through narrow gaps, steady after a hit, show how to do things |
 | **GPS** | The line in the air: full, faint or off |
 | **Difficulty** | Easy ride, standard, hard fare. It can change at any time, even in a chase |
 
+- **Softer flashing lights:** police lights and the Heat ring change less than once a second instead of two to four times, and all cars together. The flash of an explosion and of the bug zapper is an eighth as bright, and street lamps do not stutter. Broken lamps and adverts in the Shade and the Sump always fade slowly, never faster than about once a second. It belongs to the computer, because both players see the same city.
 - **Full screen** has no border and fills the desktop. The resolution setting is how many lines are drawn, so a large screen does not slow the game down. It starts at 810, which keeps the developer's computer at [60 frames a second](../production/technical-plan.md#speed-budget).
-- **Not built yet:** language, subtitles, colour-blind colours, softer flashing lights, camera shake (there is none), levelling out by itself, the GPS voice, the size of the small map, and the size and parts of the display.
+- **Not built yet:** language, subtitles, colour-blind colours, camera shake (there is none), levelling out by itself, the GPS voice, the size of the small map, and the size and parts of the display.
 
 The list, its choices and its starts are `settings` in `content/tuning.json`. What was chosen is saved beside the buttons, and only what somebody changed.
 
@@ -125,11 +126,12 @@ Built on 30 December 2026. Not tested by the developer yet.
 
 - **The living city is behind it,** with its traffic, seen from just above the street where the game begins. The view turns slowly.
 - **Continue** comes first and says which game it is. It is the one that was played last.
+- **A warning about flashing lights** comes before all of it, once for each computer. It asks there and then whether to soften them.
 - **Three slots,** each with rank, jobs and hours. Starting a new game over an old one asks first. The old one is put aside as a file and never deleted, but only the last one for each slot is kept.
 - **A game that cannot be read** says so, and can only be started over. One from a newer version of the game cannot be chosen or replaced.
 - **From the pause screen** you can go back to the title. That saves first.
 - Films, tests and anything unattended skip it. `-CabTitle` shows it there too.
-- **Not built yet:** two players, credits, the choice of Dell's look and voice, how hard the game is (it is in the settings), and the warning about flashing lights. That warning promises a softer setting that does not exist yet.
+- **Not built yet:** two players, credits, the choice of Dell's look and voice, and how hard the game is (it is in the settings).
 
 ## Starting a new game
 

@@ -158,6 +158,22 @@ void UCabJobs::TitleMain()
 	const UCabSaves* Saves = UCabSaves::Of(this);
 	if (!Screen || !Saves) { return; }
 	FCabTitlePage Page;
+	// Before anything else, once for each computer. Whichever they choose is kept, and that is how it is known
+	UCabInputHost* Host = Player()->GetGameInstance()->GetSubsystem<UCabInputHost>();
+	if (Host && !Host->OptionSet(FCabControlSettings::Shared, "flashing"))
+	{
+		Page.Note = Word(TEXT("title.flashing"));
+		for (const double Softer : { 1.0, 0.0 })
+		{
+			Page.Rows.Add({ Word(Softer > 0 ? TEXT("title.soften") : TEXT("title.as_is")), {}, [this, Host, Softer]
+			{
+				Host->SetOption(FCabControlSettings::Shared, "flashing", Softer);
+				TitleMain();
+			} });
+		}
+		Screen->Open(Page);
+		return;
+	}
 	const int32 Newest = Saves->Newest();
 	if (Newest > 0)
 	{

@@ -310,7 +310,9 @@ title.overwrite,Title and saves,text,This slot has a game in it. Start again and
 title.overwrite_yes,Title and saves,button,Start again,,1
 title.overwrite_no,Title and saves,button,Keep it,,1
 title.quit_ask,Title and saves,text,Quit? Your game was saved {minutes} minutes ago.,,1
-title.flashing,Title and saves,text,"This game has flashing lights, neon and police sirens. You can soften them in Settings.","Shown once, before the title",1
+title.flashing,Title and saves,text,"This game has flashing lights, neon and police sirens. You can soften them now, or later in Settings.","Shown once, before the title",1
+title.soften,Title and saves,button,Soften them,,1
+title.as_is,Title and saves,button,Leave them as they are,,1
 title.saving,Title and saves,text,"When you see the little meter, the game is saving. Please don't switch off.",Shown once,1
 title.credits,Title and saves,button,Credits,,1
 ending.other,Title and saves,button,Choose the other way,Only after the credits have ended,3
@@ -705,6 +707,7 @@ set.about.frame_limit,Settings,text,"Pictures in a second, at most.",,1
 set.about.lean,Settings,text,How far the view leans with the cab.,,1
 set.about.view_width,Settings,text,"On: the view does not widen when you go fast.",,1
 set.about.vibration,Settings,text,"Crashes, lanes, cameras and what you are about to hit.",,1
+set.about.flashing,Settings,text,"Police lights change slowly, and explosions are dimmer.",,1
 set.about.dot,Settings,text,Something to rest your eyes on.,,1
 set.about.lane_assist,Settings,text,"Light holds you in a lane but does not pull you in. Off leaves the steering to you.",,1
 set.about.collision,Settings,text,A mark on the side of whatever you are about to hit.,,1

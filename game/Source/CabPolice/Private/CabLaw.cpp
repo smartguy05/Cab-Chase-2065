@@ -1,5 +1,7 @@
 #include "CabLaw.h"
 
+#include "CabSofter.h"
+
 #include "CabCity.h"
 #include "CabContent.h"
 #include "CabGreyDistrict.h"
@@ -159,7 +161,9 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		Box->SetWorldLocationAndRotation(CabUnits::ToUnreal(Unit.Place), Turn, false, nullptr, ETeleportType::TeleportPhysics);
 		// Lights turn only when somebody is wanted. A disabled one goes out
 		const bool bOn = (Unit.Duty == ECabDuty::Chase || Unit.Duty == ECabDuty::Search) && Unit.StunS <= 0;
-		const bool bFirst = FMath::Fmod(ClockS + Unit.Id * 0.13, 0.5) < 0.25;
+		const double Every = CabSofter::Every(0.5);
+		// All together when they are softer, or many cars would still make many flashes
+		const bool bFirst = FMath::Fmod(ClockS + (CabSofter::Lights() ? 0 : Unit.Id * 0.13), Every) < Every / 2;
 		if (UStaticMeshComponent* Red = Body->Red.Get()) { Red->SetVisibility(bOn && bFirst); }
 		if (UStaticMeshComponent* Blue = Body->Blue.Get()) { Blue->SetVisibility(bOn && !bFirst); }
 		if (Unit.Hits > 0 && !Body->bDented)
@@ -232,10 +236,10 @@ void ACabPoliceUnits::Flash(const FVector& Place, double ReachM, double ClockS)
 			const FLinearColor Colour(0.2f, 0.8f, 1.f);
 			Shine->SetVectorParameterValue(TEXT("Colour"), Colour);
 			Shine->SetVectorParameterValue(TEXT("Glow"), Colour);
-			Shine->SetScalarParameterValue(TEXT("GlowPower"), 35.f);
 			Sparks->SetMaterial(0, Shine);
 		}
 	}
+	if (UMaterialInstanceDynamic* Shine = Cast<UMaterialInstanceDynamic>(Sparks->GetMaterial(0))) { Shine->SetScalarParameterValue(TEXT("GlowPower"), CabSofter::Bright(35)); }
 	Rings.Add({ Place, ReachM, ClockS });
 }
 

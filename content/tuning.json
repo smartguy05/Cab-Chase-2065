@@ -2227,6 +2227,19 @@
        "set.light",
        "set.off"
       ]
+     },
+     {
+      "set": "flashing",
+      "shared": true,
+      "start": 0,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
      }
     ]
    },

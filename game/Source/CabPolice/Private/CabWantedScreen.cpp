@@ -1,4 +1,5 @@
 #include "CabWantedScreen.h"
+#include "CabSofter.h"
 
 #include "CabContent.h"
 #include "CabWanted.h"
@@ -51,7 +52,7 @@ namespace
 				return Layer + 1;
 			}
 			const bool bChase = Heat.Hunt() == ECabHunt::Pursuit;
-			const int32 Turn = FMath::FloorToInt(Args.GetCurrentTime() * 3);
+			const int32 Turn = FMath::FloorToInt(Args.GetCurrentTime() / CabSofter::Every(1.0 / 3));
 			for (int32 i = 0; i < 6; ++i)
 			{
 				const double From = i / 6.0 + 0.012, To = (i + 1) / 6.0 - 0.012;

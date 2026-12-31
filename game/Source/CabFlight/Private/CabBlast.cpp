@@ -1,5 +1,7 @@
 #include "CabBlast.h"
 
+#include "CabSofter.h"
+
 #include "CabUnits.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -112,7 +114,7 @@ void UCabBlast::Draw()
 		}
 		else { Shapes[i]->BatchUpdateInstancesTransforms(0, Now, true, true, true); }
 	}
-	Lamp->SetIntensity(FlashCandelas * FMath::Square(FMath::Clamp(1 - ForS / FlashS, 0.0, 1.0)));
+	Lamp->SetIntensity(CabSofter::Bright(FlashCandelas) * FMath::Square(FMath::Clamp(1 - ForS / FlashS, 0.0, 1.0)));
 }
 
 void UCabBlast::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self)

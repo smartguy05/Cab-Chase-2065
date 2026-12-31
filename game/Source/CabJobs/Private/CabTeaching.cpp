@@ -94,7 +94,7 @@ void UCabJobs::Teach(double Seconds)
 	T.Health = Health;
 	const bool bAsked = Heat && Heat->IsAskedToStop(), bWasAsked = T.bAsked;
 	T.bAsked = bAsked;
-	const bool bBoxed = Heat && Heat->BoxedShare() > 0.05, bWasBoxed = T.bBoxed;
+	const bool bBoxed = Heat && Heat->Hunt() != ECabHunt::Caught && Heat->BoxedShare() > 0.05, bWasBoxed = T.bBoxed;
 	T.bBoxed = bBoxed;
 	const bool bSteam = Police && Police->HidingIn() == "steam_vent", bWasInSteam = T.bSteam;
 	T.bSteam = bSteam;
