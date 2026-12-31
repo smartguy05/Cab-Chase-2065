@@ -673,7 +673,13 @@
    "snake": 0.6,
    "drip": 1
   },
-  "radio_m": 1000
+  "radio_m": 1000,
+  "echo": {
+   "hide_m": [
+    6,
+    4
+   ]
+  }
  },
  "giants": {
   "speed_kmh": 40,

@@ -3,6 +3,7 @@
 #include "CabCity.h"
 #include "CabContent.h"
 #include "CabDamageModel.h"
+#include "CabEcho.h"
 #include "CabMouths.h"
 #include "CabLaneAssist.h"
 #include "CabLaw.h"
@@ -410,6 +411,22 @@ void UCabWanted::UseGadgets(double Seconds)
 	}
 }
 
+void UCabWanted::ShowEcho(double Seconds)
+{
+	const double WithinM = Cab()->Built().Changed(TEXT("show_openings_m"), 0);
+	const UCabCity* City = UCabCity::Of(this);
+	if ((WithinM <= 0 && !Echo) || !City || !Law()) { return; }
+	if (!Echo)
+	{
+		Echo = NewObject<UCabEcho>(GetOwner());
+		Echo->SetupAttachment(GetOwner()->GetRootComponent());
+		Echo->RegisterComponent();
+		Echo->Frames = FCabEchoFrame::All(City->Network(), Law()->Hides());
+		UE_LOG(LogCabWanted, Display, TEXT("Echo map: %d openings in the city"), Echo->Frames.Num());
+	}
+	Echo->Show(Cab()->Flight()->State.Place, WithinM, Seconds);
+}
+
 // gameplay-systems.md, Escaping and hiding.
 void UCabWanted::LookForHides(double Seconds)
 {
@@ -562,6 +579,7 @@ void UCabWanted::Told(const FCabSuspect& Told, double Seconds)
 			for (const FCabPoliceUnit& One : Police->Model()->Units()) { Tell(One.Place, One.Way * One.SpeedMs); }
 		};
 	}
+	ShowEcho(Seconds);
 	// Nobody catches a cab that has just exploded
 	if (Pawn->Damage() && Pawn->Damage()->IsWrecked()) { return; }
 	DarkS = Pawn->IsDark() ? DarkS + Seconds : 0;

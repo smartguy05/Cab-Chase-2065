@@ -63,6 +63,8 @@ struct CABPOLICE_API FCabBlend
 	bool Works(const FCabWantedNumbers& Numbers) const;
 };
 
+class UCabEcho;
+
 // One player's trouble with the police: Heat, ID, hiding and being caught. The game mode puts it on each cab.
 UCLASS()
 class CABPOLICE_API UCabWanted : public UActorComponent
@@ -138,6 +140,9 @@ private:
 	FCabLaneManners Manners;
 	FCabBlend Blend;
 	TArray<FCabGadget> Fitted;
+	UPROPERTY()
+	TObjectPtr<UCabEcho> Echo; // Once it had an Echo map
+	void ShowEcho(double Seconds);
 	TArray<FString> FittedAs; // The build that they were read from
 	TSet<FString> EverUsed;
 	double LitS = 0;          // A flash gives the cab away for this long, even with its engine off

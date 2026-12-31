@@ -15,7 +15,7 @@ There are three separate layers of customisation:
 - **Your cab is on show** beside the page. The right stick turns it, or drag with the mouse. The shoulder buttons, or Q and E, change the page: cabs, upgrades, accessories, paint and repair.
 - **Before you buy,** the bars show what each choice would change: green for more, red for less, with both numbers. What you buy goes on at once if there is a slot for it.
 - **Paint** goes on while you choose it, and comes off again if you leave the page without paying. Another cab is put on show while its row is chosen.
-- **For sale so far:** all upgrades, the extra slot, and every accessory except Echo map, which does nothing yet. Ghost lights, Wall clamp and Second wind come with driver rank.
+- **For sale so far:** all upgrades, the extra slot, and every accessory. Ghost lights, Wall clamp and Second wind come with driver rank.
 - **Other cabs** are listed, with what they need. None can be bought until reputation, rank and the story count. Until then, only the debug menu can put you in one.
 
 ## Cabs
@@ -112,6 +112,7 @@ How they work:
 - **Second wind** and **Ejector cushion** never take the last of the cab's health.
 
 - **Grapple line,** first draft: it catches the corner of a building on the side you steer to, and swings the cab round it into the side street without slowing it down. It lets go by itself where that street is open. Without steering it first tries something large ahead, a train, a freighter or a lorry, and then the nearest corner. What it hangs from pulls the cab along until you boost or press again. It catches only a corner with an open way behind it. The numbers are `flight.grapple` in `content/tuning.json`. The hook and the reel have no model yet.
+- **Echo map** draws frames of light within 80 m, which only its own player sees: light blue at both ends of every alley, street and tunnel that is on no GPS, amber round every garage to fly into, and green round hiding places. Walls still cover them. First draft.
 - **Wall clamp** works within 4 m of a wall or a vehicle, no more than 40 km/h faster or slower than that. The cab hangs there dark, which counts as hiding on a ledge, and it goes along with a hauler. The button again lets go after 2 seconds, and so does flying on. First draft, `flight.clamp` in `content/tuning.json`.
 
 ### Rank rewards
