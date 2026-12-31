@@ -77,6 +77,15 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double BankTurn(const FCabFlightState& State, double Steer) const;
 };
 
+// What somebody heavy in the back changes, each as so many times what it was. docs/gameplay/flight-feel.md, Passengers and cargo.
+struct FCabLoad
+{
+	double Climb = 1;
+	double TurnRadius = 1;
+	double Ram = 1; // How hard it pushes whatever it hits
+	bool IsHeavy() const { return Climb < 1 || TurnRadius > 1; }
+};
+
 // What the player asks for in one step. Right and up are positive.
 struct FCabFlightInput
 {
@@ -158,6 +167,9 @@ public:
 	const FCabFlightNumbers& Numbers() const { return Tuned; }
 	// Keeps the place and the speed, as when a cab is swapped in the debug menu.
 	void SetNumbers(const FCabFlightNumbers& InNumbers);
+	// Until something else is carried. Numbers() has it in them, so that lane assist reckons with it.
+	void Carry(const FCabLoad& InLoad);
+	const FCabLoad& Load() const { return Carried; }
 
 	FCabFlightState State;
 
@@ -183,7 +195,8 @@ public:
 	static int32 StepsFor(double FrameS, double StepS, double& Carry);
 
 private:
-	FCabFlightNumbers Tuned;
+	FCabFlightNumbers Tuned, Empty; // With and without what it carries
+	FCabLoad Carried;
 	bool bWasDark = false;
 	bool bWantsTuck = false;
 	double CatchMs2 = 0;

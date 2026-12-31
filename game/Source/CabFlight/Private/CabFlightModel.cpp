@@ -198,15 +198,27 @@ FVector FCabFlightState::Velocity() const
 	return Way(Travel) * Speed + FVector(0, 0, Rise);
 }
 
-FCabFlightModel::FCabFlightModel(const FCabFlightNumbers& InNumbers) : Tuned(InNumbers)
+FCabFlightModel::FCabFlightModel(const FCabFlightNumbers& InNumbers) : Tuned(InNumbers), Empty(InNumbers)
 {
 	State.BoostLeftS = Tuned.BoostSeconds;
 }
 
 void FCabFlightModel::SetNumbers(const FCabFlightNumbers& InNumbers)
 {
-	Tuned = InNumbers;
+	Empty = InNumbers;
+	Carry(Carried);
 	State.BoostLeftS = FMath::Min(State.BoostLeftS, Tuned.BoostSeconds);
+}
+
+void FCabFlightModel::Carry(const FCabLoad& InLoad)
+{
+	Carried = InLoad;
+	Tuned = Empty;
+	Tuned.ClimbMs *= Carried.Climb;
+	Tuned.BoostClimbMs *= Carried.Climb;
+	// A wider bend at the same speed is a slower turn, and the cab follows its nose later
+	Tuned.TurnDegS /= FMath::Max(0.1, Carried.TurnRadius);
+	Tuned.FollowDelayS *= Carried.TurnRadius;
 }
 
 FVector FCabFlightModel::Step(const FCabFlightInput& In)

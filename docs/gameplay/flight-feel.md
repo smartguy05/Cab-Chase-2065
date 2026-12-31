@@ -206,6 +206,9 @@ Impact speed counts only the part of your speed going *into* the wall, so a glan
 | **Sixpence** | Each stuck piece of metal costs 3% speed, up to 15%. A drift shakes it off |
 | **Shopper** | Climbs 15% slower |
 | **Four passengers** (Longboat) | Climbs 15% slower, turns 10% wider |
+| **Heavy cargo** | Climbs 15% slower, turns 10% wider |
+
+A wider turn is a slower one at the same speed, and the cab follows its nose later by the same share. Lane assist knows about it and slows down earlier for a bend. The numbers are with each passenger in `content/fares.json` and with each cargo in `content/jobs.json`.
 
 ## Controller
 

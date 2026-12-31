@@ -81,6 +81,24 @@ namespace
 	}
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabWeightTest, "CabChase.CabFlight.Weight.HeavyClimbsSlowerAndTurnsWider", Flags)
+bool FCabWeightTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	if (!Numbers(*this, TEXT("hackney"), N)) { return false; }
+	auto Climbs = [&](FCabFlightModel Model) { FCabFlightInput In; In.Climb = 1; Model.Run(In, 2); return Model.State.Rise; };
+	auto Turns = [&](FCabFlightModel Model) { Model.Run(Pressing(0.5, 1), 2); return Model.Numbers().TurnRate(Model.State.Speed) / FMath::Max(1.0, Model.State.Speed); };
+	FCabFlightModel Light = Flying(N, 15), Heavy = Flying(N, 15);
+	Heavy.Carry({ 0.7, 1.2, 1.3 });
+	TestTrue("30% slower up", FMath::IsNearlyEqual(Climbs(Heavy), Climbs(Light) * 0.7, 0.2));
+	TestTrue("The bend is a fifth wider", FMath::IsNearlyEqual(Turns(Light) / Turns(Heavy), 1.2, 0.03));
+	Heavy.SetNumbers(N); // As after a change in the settings
+	TestTrue("Still heavy", Climbs(Heavy) < Climbs(Light) * 0.8);
+	Heavy.Carry({});
+	TestEqual("As before once they are out", Climbs(Heavy), Climbs(Light));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabFlightSpeedsTest, "CabChase.CabFlight.Model.SpeedsMatchTheDoc", Flags)
 bool FCabFlightSpeedsTest::RunTest(const FString&)
 {

@@ -822,7 +822,7 @@ bool ACabPawn::Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* P
 	const double Weight = Mine.X * Mine.Y * Mine.Z, Theirs = Other ? Other->WeightOf(Part) : 0;
 	const double Share = Theirs > 0 ? Weight / (Weight + Theirs) : 0;
 	const FCabFlightHit Result = Model->Hit(ToData(Normal), Moving, Share);
-	if (Other && Result.IntoKmh > 0) { Other->WasHit(Part, *this, -ToData(Normal) * Result.IntoKmh / 3.6, Share, Result.bCrash); }
+	if (Other && Result.IntoKmh > 0) { Other->WasHit(Part, *this, -ToData(Normal) * Result.IntoKmh / 3.6 * Model->Load().Ram, Share, Result.bCrash); }
 	if (Result.bCrash)
 	{
 		if (!Hurt->IsCrashing()) { ++CrashCount; }

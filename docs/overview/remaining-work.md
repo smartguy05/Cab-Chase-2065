@@ -64,6 +64,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** the five spiral ramp models in `tools/middles/routes/` no longer fit the map. Make a frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers) instead: one piece to stack, a foot and a top, violet for up and red for down.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
+- [x] [Heavy passengers and cargo](../gameplay/flight-feel.md#passengers-and-cargo) are felt: Big Lull, the Shopper, and heavy cargo. Done on 30 December 2026. Sixpence's metal waits for mission 5, and four passengers for the Longboat's jobs.
 - [x] The 13 [respray booths](../gameplay/traffic-police-and-gps.md#respray-booths) stand in the city and work. Done on 30 December 2026.
 - [ ] **You:** use one in a chase. Is it easy to find, and is 3 seconds long enough to be exciting?
 - [x] Eight more [accessories](../gameplay/cabs-and-garage.md#accessories) work: Plate flipper, Smoke pot, Decoy sign, Pulse horn, Ejector cushion, Police radio, Ghost lights and Second wind. Done on 30 December 2026.

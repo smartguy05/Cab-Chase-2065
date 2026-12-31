@@ -147,6 +147,7 @@ private:
 	bool LeftBehind();
 	void TookOrdinary();
 	void ShowQuirk();
+	void FeelWeight(); // The cab flies as whoever or whatever is in it makes it
 	void Remember();
 	void PaidByOrdinary();
 	void LostOrdinary(FName Why, const FString& Cost);
@@ -177,6 +178,7 @@ private:
 	bool bPainted = false; // Once for each job
 	FString BoothSaid;
 	void PaintInBooth(double Seconds);
+	double HeavyFromM = 0; // How high it had climbed when somebody heavy got in
 	int32 TaughtGadget = 0; // Which accessory a prompt is about
 	bool bMapOpened = false;
 	void Teach(double Seconds);

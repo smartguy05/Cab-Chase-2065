@@ -350,6 +350,7 @@ void UCabJobs::EndRide()
 	if (!Now) { return; }
 	if (Figure && !Now->IsDone()) { Figure->Hide(); }
 	Now.Reset();
+	FeelWeight();
 	GoingTo.Reset();
 	Leading.Forget(); // Their own stops take over again
 	if (Navigator()) { Navigator()->GoNowhere(); }
@@ -358,6 +359,32 @@ void UCabJobs::EndRide()
 	StopHailing(false);
 	if (Wanted() && Wanted()->Heat()) { Wanted()->Heat()->Unload(); }
 	CallInS = Numbers.TrialNextS;
+}
+
+void UCabJobs::FeelWeight()
+{
+	FCabFlightModel* Flight = Cab() ? Cab()->Flight() : nullptr;
+	if (!Flight) { return; }
+	FCabLoad Load;
+	auto Add = [&Load](const TSharedPtr<FJsonObject>& From)
+	{
+		double Its = 0;
+		if (From && From->TryGetNumberField(TEXT("climb"), Its)) { Load.Climb *= 1 + Its; }
+		if (From && From->TryGetNumberField(TEXT("turn_radius"), Its)) { Load.TurnRadius *= 1 + Its; }
+		if (From && From->TryGetNumberField(TEXT("ram_force"), Its)) { Load.Ram *= 1 + Its; }
+	};
+	if (Now && Now->IsAboard())
+	{
+		const TSharedRef<const FCabContent> Content = FCabContent::Current();
+		const FCabItem* Fare = Now->HasPassenger() ? Content->Find(TEXT("fares/fares"), Now->Job().Fare) : nullptr;
+		const TSharedPtr<FJsonObject>* Values = nullptr;
+		for (const TCHAR* Which : { TEXT("quirk_values"), TEXT("values") }) { if (Fare && Fare->Fields->TryGetObjectField(Which, Values)) { Add(*Values); } }
+		const TSharedPtr<FJsonValue> Cargo = Now->Job().Cargo.IsEmpty() ? nullptr : Content->Value(TEXT("jobs"), TEXT("cargo.") + Now->Job().Cargo + TEXT(".change"));
+		if (Cargo && Cargo->Type == EJson::Object) { Add(Cargo->AsObject()); }
+	}
+	Flight->Carry(Load);
+	HeavyFromM = Taught.ClimbedM;
+	if (Load.IsHeavy()) { UE_LOG(LogCabJobs, Log, TEXT("Heavy: climbs %.2f, turns %.2f as wide, rams %.2f"), Load.Climb, Load.TurnRadius, Load.Ram); }
 }
 
 void UCabJobs::Leave()
@@ -457,6 +484,7 @@ void UCabJobs::Work(double Seconds)
 				Owns().Photos = 0;
 			}
 		}
+		FeelWeight();
 		if (Now->Job().bOrdinary) { TookOrdinary(); }
 	}
 	if (Now->IsDone() && bPassenger && Now->Job().HasEnd() && Figure) { Figure->Leave(Now->Job().To.Id, Now->Job().To.Place, State.Place); }

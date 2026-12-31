@@ -14,7 +14,7 @@
 namespace
 {
 	// Shown only
-	constexpr double GoesKmh = 60, TurnsDeg = 45, ClimbsM = 10, FollowsM = 300, StaysS = 10, LowHealth = 50, IdleS = 120, CoolsBy = 5, NearCatM = 45, NearThingM = 130;
+	constexpr double GoesKmh = 60, TurnsDeg = 45, ClimbsM = 10, HeavyClimbsM = 30, FollowsM = 300, StaysS = 10, LowHealth = 50, IdleS = 120, CoolsBy = 5, NearCatM = 45, NearThingM = 130;
 
 	TArray<FString> Names(const FCabContent& Content, const FString& Path)
 	{
@@ -124,6 +124,8 @@ void UCabJobs::Teach(double Seconds)
 	}
 	if (!bHunted)
 	{
+		const bool bHeavy = Cab()->Flight()->Load().IsHeavy();
+		Lesson(TEXT("weight"), bHeavy, bHeavy && T.ClimbedM - HeavyFromM > HeavyClimbsM);
 		Lesson(TEXT("low_mood"), bLow, bWasLow && !bLow && Mood < 100);
 		Lesson(TEXT("damage"), Health < LowHealth, bMended);
 		Lesson(TEXT("headlights"), !Cab()->HasLightsOn() && !Cab()->IsDark(), T.bLightsOff && Cab()->HasLightsOn());
