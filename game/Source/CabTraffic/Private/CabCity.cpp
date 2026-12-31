@@ -65,6 +65,7 @@ bool UCabCity::Open(FString& OutProblem)
 	TubeNearM = Data->Tuning(TEXT("tubes.near_m")).Get(0);
 	TubeClearM = Data->Tuning(TEXT("tubes.clear_m")).Get(0);
 	TubeAboveM = Data->Tuning(TEXT("tubes.above_m")).Get(0);
+	TubeLipM = Data->Tuning(TEXT("tubes.lip_m")).Get(0);
 	auto Built = [&](const FString& Id, double ShortM, bool bChute)
 	{
 		const int32 Line = Routes.Lines().IndexOfByPredicate([&](const FCabRouteLine& One) { return One.Id == Id; });
@@ -129,12 +130,14 @@ bool UCabCity::TubeAt(const FVector& PlaceM, double Ms, bool bOnNose, FCabTube& 
 		{
 			// Level with the cab, also above the opening
 			const double Above = PlaceM.Z - Start.Z;
-			if (Above > TubeAboveM || (bOnNose ? PlaceM.Z < End.Z - 15 : Above < -3)) { continue; }
+			if (Above > TubeAboveM || PlaceM.Z < End.Z - 15) { continue; }
 			Out.Way = (End - Start).GetSafeNormal();
 			Out.AlongM = Above / Out.Way.Z;
 			Out.Middle = Start + Out.Way * FMath::Max(0.0, Out.AlongM);
-			if (FVector::DistSquaredXY(Out.Middle, PlaceM) > 60 * 60) { continue; }
 			Out.LeftM = Path.LengthM() - Out.AlongM;
+			// Level and below the opening: beside the chute, unless it is between the walls
+			const bool bBetween = Out.LeftM > TubeLipM && FVector::DistSquaredXY(Out.Middle, PlaceM) < FMath::Square(Routes.Lines()[One.Line].WidthM / 2);
+			if (FVector::DistSquaredXY(Out.Middle, PlaceM) > 60 * 60 || (!bOnNose && Above < -3 && !bBetween)) { continue; }
 			Out.Out = FVector(Out.Way.X, Out.Way.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
 			Out.FreeM = Sights ? Sights->FreeBelow(PlaceM, Ms) : UE_DOUBLE_BIG_NUMBER;
 			return true;

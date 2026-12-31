@@ -1117,6 +1117,17 @@ bool ACabPawn::CheckNose(bool bWantsDown, double DeltaSeconds)
 		}
 		Size();
 	};
+	if (bRidden && Ride.IsInside())
+	{
+		// The ride keeps it in the middle. A cab that is level in there, as after an explosion, would only wedge itself between the walls
+		if (!bOnNose)
+		{
+			Shape(true, CabUnits::ToUnreal(InTube.Middle) - From);
+			Model->State.Pitch = -90;
+		}
+		Model->WantNose(true);
+		return true;
+	}
 	const FVector Up(0, 0, Flat.X - Flat.Z + 2);
 	// A hole has an edge before the cab and one behind it. On a flat roof nose down does not help, and beside a wall it is not needed
 	const FVector Way = S.Rise > -2 ? FVector(0, 0, -1) : CabUnits::ToUnreal(S.Velocity()).GetSafeNormal();

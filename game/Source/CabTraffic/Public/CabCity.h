@@ -84,5 +84,5 @@ private:
 	TObjectPtr<ACabLandmarks> Sights;
 	struct FTube { int32 Line = INDEX_NONE; double LongM = 0; bool bChute = false; }; // How much of the line is built
 	TArray<FTube> Tubes;
-	double TubeSmoothM = 0, TubeNearM = 0, TubeAboveM = 0, TubeClearM = 0;
+	double TubeSmoothM = 0, TubeNearM = 0, TubeAboveM = 0, TubeClearM = 0, TubeLipM = 0;
 };

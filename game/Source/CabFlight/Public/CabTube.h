@@ -30,6 +30,7 @@ struct CABFLIGHT_API FCabTubeNumbers
 	double OutMs = 0;     // At the lower end of a chute, and at the end of a pipe
 	double SlowMs2 = 0;
 	double KeepM = 0;     // Before something shut
+	double LipM = 0;        // The last metres of a chute have no walls
 	double PipeLeastMs = 0; // Without brakes it goes on at least this fast
 	double PipeMostMs = 0;
 	double PipeBoostMs = 0; // and with a boost
@@ -43,10 +44,11 @@ class CABFLIGHT_API FCabTubeRide
 public:
 	// Once in every step, with what the player asks for. True while it carries the cab
 	bool Step(const FCabTube& Tube, const FCabTubeNumbers& Numbers, bool bOnNose, double Dt, FCabFlightState& Cab, FCabFlightInput& Input);
-	void Leave() { bCaught = bOver = bAlong = bEnters = false; }
+	void Leave() { bCaught = bOver = bAlong = bEnters = bInside = false; }
 	// A chute has it, but it is not over the middle yet
 	bool IsAligning() const { return bCaught && !bOver; }
-	bool IsEntering() const { return bEnters; } // Over the middle and going in. Nothing may tip the cab level again
+	bool IsEntering() const { return bEnters; } // Over the middle and going in, or between the walls. Nothing may tip the cab level again
+	bool IsInside() const { return bInside; }   // Between the walls of a chute. It leads the cab, which must be nose down
 	bool IsAlong() const { return bAlong; }
 
 private:
@@ -54,6 +56,7 @@ private:
 	bool bOver = false;   // and over its middle
 	bool bAlong = false;  // In a pipe
 	bool bEnters = false;
+	bool bInside = false;
 	double MostMs = 0;    // In a pipe, now. After a boost it goes back slowly
 	int32 Goes = 1;       // To its end, or back
 };

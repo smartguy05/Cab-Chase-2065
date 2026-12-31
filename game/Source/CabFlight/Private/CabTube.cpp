@@ -6,6 +6,7 @@ namespace
 	double Heading(const FVector& Way) { return FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X)); }
 	FVector Level(const FVector& Way) { return FVector(Way.X, Way.Y, 0); }
 	constexpr double Pushes = 0.3;
+	constexpr double StopsMs2 = 180; // Of a cab that comes down on a chute
 }
 
 bool FCabTubeNumbers::Read(const FCabContent& Content, FCabTubeNumbers& Out, FString& OutProblem)
@@ -27,6 +28,7 @@ bool FCabTubeNumbers::Read(const FCabContent& Content, FCabTubeNumbers& Out, FSt
 	Out.OutMs = N(TEXT("out_ms"));
 	Out.SlowMs2 = N(TEXT("slow_ms2"));
 	Out.KeepM = N(TEXT("keep_m"));
+	Out.LipM = N(TEXT("lip_m"));
 	Out.PipeLeastMs = N(TEXT("pipe_least_ms"));
 	Out.BendMs = N(TEXT("bend_ms"));
 	Out.PipeMostMs = N(TEXT("pipe_most_ms"));
@@ -46,35 +48,42 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 	auto By = [&](double Ms, double LeftM) { return FMath::Sqrt(Ms * Ms + 2 * N.SlowMs2 * FMath::Max(0.0, LeftM)); };
 	if (Tube.bChute)
 	{
-		bAlong = bEnters = false;
-		constexpr double InsideM = 15; // From here its walls keep the cab as it is
+		bAlong = bEnters = bInside = false;
 		const FVector Off = Level(Tube.Middle - S.Place);
 		const double Above = -Tube.AlongM;
 		// Also a cab that is nose down already goes in only over the middle
-		if (!bOnNose || Above > -1)
+		if (Above > (bOnNose ? -1 : -3))
 		{
-			if (In.Climb > Pushes || Off.Size() > N.CatchM || Above > N.AboveM || Above < -3) { Leave(); return false; }
+			if (In.Climb > Pushes || Off.Size() > N.CatchM || Above > N.AboveM) { Leave(); return false; }
 			bCaught |= In.Climb < -Pushes || In.bHardDrop;
 			if (!bCaught) { return false; }
 			bOver = Off.Size() < N.WithinM * (bOver ? 2 : 1);
 			bEnters = bOver;
-			S.Speed *= FMath::Exp(-4 * Dt);
+			// What it brought along is gone at once, or a touch of the rim would count as a crash at that speed
+			S.Speed = 0;
 			// The rim stands up around the opening, so whoever is low beside it goes up first
 			constexpr double RimM = 4, FreeM = 2;
+			if (!bOver) { S.Rise = FMath::Max(S.Rise, -FMath::Sqrt(2 * StopsMs2 * FMath::Max(0.0, Above - RimM))); }
 			const double Over = Off.Size() < N.WithinM * 2 ? 1 : FMath::Clamp((Above - RimM) / FreeM, 0.0, 1.0);
 			Aside((Off * 3).GetClampedToMaxSize(N.AlignMs) * Over - Level(S.Velocity()));
 			TurnTo(Heading(Tube.Out), 0.4);
 			In.LiftMs = bOver ? -N.EnterMs : FMath::Clamp((N.HoverM - Above) * 2, -N.AlignMs, N.AlignMs / 2);
-			In.LiftMs2 = 60;
+			In.LiftMs2 = StopsMs2 / 3; // Height() slows three times as hard as it speeds up
 			In.Steer = In.Climb = In.Accelerate = In.Brake = 0;
 			In.bHardDrop = In.bBoost = In.bDrift = false;
 			In.bLift = true;
 			return true;
 		}
 		bCaught = bOver = true;
-		bEnters = Tube.AlongM < InsideM;
+		// Between its walls the cab keeps to the middle line, also where a chute leans. Without that it scraped down one side
+		bEnters = bInside = Tube.LeftM > N.LipM;
 		TurnTo(Heading(Tube.Out), 0.4);
-		S.Speed *= FMath::Exp(-4 * Dt);
+		if (bInside)
+		{
+			S.Speed = 0;
+			Aside((Off * 6).GetClampedToMaxSize(N.AlignMs) + Level(Tube.Way) * (S.Rise / FMath::Min(-0.5, Tube.Way.Z)));
+		}
+		else { S.Speed *= FMath::Exp(-4 * Dt); }
 		In.Steer = In.Accelerate = 0;
 		In.bBoost = In.bDrift = false;
 		const double End = By(N.OutMs, Tube.LeftM);
@@ -89,7 +98,7 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 		return true;
 	}
 
-	bCaught = bOver = bEnters = false;
+	bCaught = bOver = bEnters = bInside = false;
 	const double Flat = Level(Tube.Way).Size();
 	if (Flat < 0.2) { bAlong = false; return false; }
 	const double To = Heading(Tube.Way), Turned = FMath::Abs(CabFlight::TurnBetween(S.Nose, To));

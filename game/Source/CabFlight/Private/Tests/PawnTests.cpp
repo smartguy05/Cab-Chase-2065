@@ -289,6 +289,88 @@ bool FCabTubeTest::RunTest(const FString&)
 		TestEqual("Not a scratch", In.Cab->Damage()->Health(), 100.0);
 	}
 	{
+		// A chute that leans as Chute 7 does. The cab reappears level between its walls after an explosion, and would wedge there
+		FWallWorld In(0, 60);
+		const FVector Way = FVector(0.09, 0, -1).GetSafeNormal(), Top = In.Start + FVector(0, 0, 30);
+		const FQuat Leans = FQuat::FindBetweenNormals(FVector::UpVector, CabUnits::ToUnreal(-Way).GetSafeNormal());
+		for (const FVector& Side : { FVector(2.75, 0, 0), FVector(-2.75, 0, 0), FVector(0, 2.75, 0), FVector(0, -2.75, 0) })
+		{
+			AStaticMeshActor* One = In.World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(Top + Way * 100) + Leans.RotateVector(CabUnits::ToUnreal(Side)), Leans.Rotator());
+			One->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+			One->SetActorScale3D(Side.X != 0 ? FVector(0.6, 6.1, 200) : FVector(6.1, 0.6, 200));
+		}
+		In.Cab->Tube = [&](const FVector& Place, double, bool, FCabTube& Out)
+		{
+			Out = FCabTube();
+			Out.bChute = true;
+			Out.Way = Way;
+			Out.AlongM = (Place.Z - Top.Z) / Way.Z;
+			Out.Middle = Top + Way * Out.AlongM;
+			Out.LeftM = 213 - Out.AlongM;
+			return Out.LeftM > 0;
+		};
+		for (const bool bDrop : { false, true })
+		{
+			In.Cab->PutAt(In.Start + FVector(3.5, 0.3, 0), 0);
+			FCabFlightInput Down;
+			Down.Climb = bDrop ? 0 : -1;
+			Down.bHardDrop = bDrop;
+			In.Cab->Script = Down;
+			double Worst = 0, Least = 1e9;
+			for (int32 i = 0; i < 150; ++i)
+			{
+				const FVector Was = In.Where();
+				In.Fly(1.0 / 60);
+				if (In.Where().Z < In.Start.Z - 130) { break; }
+				if (i < 60) { continue; }
+				const FVector Middle = Top + Way * ((In.Where().Z - Top.Z) / Way.Z);
+				Worst = FMath::Max(Worst, FVector::Dist2D(In.Where(), Middle));
+				Least = FMath::Min(Least, (Was.Z - In.Where().Z) * 60);
+			}
+			TestTrue(FString::Printf(TEXT("In the middle of a chute that leans: %.2f m beside it"), Worst), Worst < 0.3);
+			TestTrue(FString::Printf(TEXT("It never stops on the way: at least %.1f m/s"), Least), Least > 20);
+			TestTrue("nose down", In.Cab->Flight()->State.Pitch < -80);
+		}
+		TestEqual("Not a scratch there either", In.Cab->Damage()->Health(), 100.0);
+	}
+	{
+		// The roof of the cab met the outside of the rim. It dives fast and low, straight at it
+		FWallWorld In(0, 40);
+		const FVector Top = In.Start + FVector(0, 0, -12);
+		for (const double Side : { -1.0, 1.0 })
+		{
+			AStaticMeshActor* One = In.World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(Top + FVector(Side * 2.75, 0, -49.1)), FRotator::ZeroRotator);
+			One->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+			One->SetActorScale3D(FVector(0.6, 6.1, 100));
+		}
+		In.Cab->Tube = [&](const FVector& Place, double, bool, FCabTube& Out)
+		{
+			Out = FCabTube();
+			Out.bChute = true;
+			Out.Way = FVector(0, 0, -1);
+			Out.AlongM = Top.Z - Place.Z;
+			Out.Middle = FVector(Top.X, Top.Y, FMath::Min(Top.Z, Place.Z));
+			Out.LeftM = 100 - Out.AlongM;
+			return Out.LeftM > 0;
+		};
+		for (const FVector& From : { FVector(14, 1, -4), FVector(9, -0.8, -5), FVector(6, 0, -7), FVector(-15, 0.5, -3), FVector(15, -0.8, 2), FVector(10, -0.8, 6), FVector(4.6, -0.8, -3), FVector(5.5, -0.8, 1), FVector(7, 0.8, 4) })
+		for (const double Speed : { 12.0, 30.0, 50.0 })
+		{
+			for (const double Rise : { -15.0, -30.0, -45.0, -66.0 })
+			{
+				In.Cab->PutAt(In.Start + From, From.X > 0 ? 180 : 0);
+				In.Cab->Flight()->State.Speed = Speed;
+				In.Cab->Flight()->State.Rise = Rise;
+				FCabFlightInput Down;
+				Down.Climb = -1;
+				In.Cab->Script = Down;
+				In.Fly(4);
+				TestTrue(FString::Printf(TEXT("From %.0f m beside it at %.0f m/s, falling at %.0f, it is in the chute, %.1f m down and %.1f m beside"), From.X, Speed, Rise, Top.Z - In.Where().Z, FVector::Dist2D(In.Where(), Top)), In.Where().Z < Top.Z - 5 && FVector::Dist2D(In.Where(), Top) < 1);
+			}
+		}
+		TestEqual("and never bumped into the rim", In.Cab->Damage()->Health(), 100.0);
+	}
+	{
 		// A pipe that goes down and turns 50 degrees after 100 m. The cab begins 4 m beside the middle and only accelerates
 		FWallWorld In(20, 180);
 		const FVector Bend = In.Start + FVector(-100, 0, -60), End = Bend + FVector(-64, 77, 0) * 1.5;
