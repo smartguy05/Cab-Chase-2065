@@ -709,6 +709,7 @@ set.about.lean,Settings,text,How far the view leans with the cab.,,1
 set.about.view_width,Settings,text,"On: the view does not widen when you go fast.",,1
 set.about.vibration,Settings,text,"Crashes, lanes, cameras and what you are about to hit.",,1
 set.about.flashing,Settings,text,"Police lights change slowly, and explosions are dimmer.",,1
+set.about.colours,Settings,text,"Blue, pale yellow and dark orange instead of green, yellow and red.",,1
 set.about.dot,Settings,text,Something to rest your eyes on.,,1
 set.about.lane_assist,Settings,text,"Light holds you in a lane but does not pull you in. Off leaves the steering to you.",,1
 set.about.collision,Settings,text,A mark on the side of whatever you are about to hit.,,1

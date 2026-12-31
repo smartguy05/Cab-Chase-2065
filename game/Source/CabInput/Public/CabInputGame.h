@@ -72,6 +72,7 @@ class CABINPUT_API ACabPlayerController : public APlayerController
 	GENERATED_BODY()
 
 public:
+	int32 PlayerIndex() const; // 0 for the first
 	// What this player is doing. Null for a player who is not on this computer.
 	const FCabPlayerInput* Cab() const { return Input.Get(); }
 	// What started and ended in this frame.
@@ -159,7 +160,6 @@ private:
 	void HideList(); // The game stays stopped
 
 	UCabInputHost* Host() const;
-	int32 PlayerIndex() const;
 	void UseChoices();
 	void ShowScreen(const TSharedRef<SWidget>& Screen);
 	void HideScreen(const TSharedPtr<SWidget>& Screen);

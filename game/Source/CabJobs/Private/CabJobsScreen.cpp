@@ -2,6 +2,7 @@
 
 #include "CabContent.h"
 #include "CabJobs.h"
+#include "CabSignals.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -12,7 +13,7 @@
 
 namespace
 {
-	const FLinearColor Back(0.01f, 0.015f, 0.025f, 0.72f), Good(0.3f, 0.95f, 0.45f), Fair(1.f, 0.75f, 0.2f), Bad(1.f, 0.25f, 0.15f);
+	const FLinearColor Back(0.01f, 0.015f, 0.025f, 0.72f);
 
 	// The words are the signal, and the colour only helps
 	const TCHAR* MoodWord(double Mood) { return Mood >= 80 ? TEXT("job.mood.high") : Mood >= 45 ? TEXT("job.mood.fine") : Mood > 20 ? TEXT("job.mood.low") : TEXT("job.mood.awful"); }
@@ -48,7 +49,7 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 				.FillColorAndOpacity_Lambda([Weak]() -> FSlateColor
 				{
 					const double Is = Weak.IsValid() && Weak->Ride() ? Weak->Ride()->Mood() : 0;
-					return Is >= 45 ? Good : Is > 20 ? Fair : Bad;
+					return Is >= 45 ? CabSignals::Good() : Is > 20 ? CabSignals::Fair() : CabSignals::Bad();
 				})
 			]
 		]
@@ -75,7 +76,7 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 					// Fills while they get in or out
 					SNew(SBox).WidthOverride(260.f).HeightOverride(12.f).Padding(FMargin(0.f, 4.f, 0.f, 0.f)).Visibility_Lambda([Weak] { return Weak.IsValid() && Weak->Ride() && Weak->Ride()->HoldShare() > 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 					[
-						SNew(SProgressBar).FillColorAndOpacity(Good).Percent_Lambda([Weak] { return TOptional<float>(Weak.IsValid() && Weak->Ride() ? Weak->Ride()->HoldShare() : 0); })
+						SNew(SProgressBar).FillColorAndOpacity_Lambda([] { return FSlateColor(CabSignals::Good()); }).Percent_Lambda([Weak] { return TOptional<float>(Weak.IsValid() && Weak->Ride() ? Weak->Ride()->HoldShare() : 0); })
 					]
 				])
 		];

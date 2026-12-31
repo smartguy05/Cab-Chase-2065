@@ -8,6 +8,7 @@
 #include "CabDamageOutline.h"
 #include "CabInputGame.h"
 #include "CabObstacle.h"
+#include "CabSignals.h"
 #include "CabUnits.h"
 #include "Camera/CameraComponent.h"
 #include "Components/BoxComponent.h"
@@ -1135,7 +1136,7 @@ void ACabPawn::ShowReadout()
 				const ACabPawn* Me = Weak.Get();
 				if (!Me || !Me->Model || !Me->SpeedSign) { return FLinearColor(1.f, 1.f, 1.f, 0.92f); }
 				const double Ms = FMath::Abs(Me->Model->State.Speed), Most = Me->SpeedSign->NowMs + 0.3; // Or it would flicker right at the limit
-				return Ms <= Most ? FLinearColor(0.1f, 1.f, 0.25f) : Ms <= Most * Me->SpeedSign->NoticeX ? FLinearColor(1.f, 0.8f, 0.02f) : FLinearColor(1.f, 0.06f, 0.04f);
+				return Ms <= Most ? CabSignals::Good() : Ms <= Most * Me->SpeedSign->NoticeX ? CabSignals::Fair() : CabSignals::Bad();
 			});
 	};
 	const TSharedRef<SWidget> Speed = SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 125.f, 0.f, 0.f)

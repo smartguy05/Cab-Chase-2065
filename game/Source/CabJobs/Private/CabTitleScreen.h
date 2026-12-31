@@ -8,6 +8,7 @@ struct FCabTitlePage
 	FString Note; // Above the rows. May be empty
 	struct FRow { FString Text; FString Small; TFunction<void()> Do; };
 	TArray<FRow> Rows;
+	int32 Focus = 0; // The row to begin on
 	TFunction<void()> Back; // Unset on the first page
 };
 

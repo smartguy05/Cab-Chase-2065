@@ -1,6 +1,7 @@
 #include "CabInputGame.h"
 
 #include "CabContent.h"
+#include "CabSignals.h"
 #include "CabSofter.h"
 #include "CabInputMapping.h"
 #include "CabPauseScreen.h"
@@ -147,6 +148,7 @@ void UCabInputHost::UseShared()
 {
 	const int32 All = FCabControlSettings::Shared;
 	UseLoudness();
+	CabSignals::SetClear(Option(All, "colours") > 0);
 	CabSofter::SetLights(Option(All, "flashing") > 0);
 	if (!GEngine || !FApp::CanEverRender()) { return; }
 	if (const TOptional<double> Bright = OptionSet(All, "brightness")) { GEngine->DisplayGamma = 2.2 * *Bright / 100; }

@@ -200,6 +200,7 @@ private:
 	void OpenTitle();
 	void TitleMain();
 	void TitleSlots(bool bNew);
+	void TitleHowHard(int32 Slot);
 	void Begin(int32 Slot, bool bNew);
 	TWeakPtr<SCabTitleScreen> Title;
 	UPROPERTY()

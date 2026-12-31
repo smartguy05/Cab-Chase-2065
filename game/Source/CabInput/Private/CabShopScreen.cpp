@@ -1,6 +1,7 @@
 #include "CabShopScreen.h"
 
 #include "CabMenuKeys.h"
+#include "CabSignals.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
@@ -98,7 +99,7 @@ TOptional<FCabShopChoice> FCabShopMenu::Next()
 
 namespace
 {
-	const FLinearColor Amber(0.95f, 0.65f, 0.1f, 1.f), Dark(0.01f, 0.01f, 0.01f, 1.f), Quiet(0.62f, 0.7f, 0.8f, 1.f), Better(0.12f, 0.75f, 0.3f, 1.f), Worse(0.85f, 0.12f, 0.08f, 1.f), Empty(0.05f, 0.07f, 0.1f, 1.f);
+	const FLinearColor Amber(0.95f, 0.65f, 0.1f, 1.f), Dark(0.01f, 0.01f, 0.01f, 1.f), Quiet(0.62f, 0.7f, 0.8f, 1.f), Empty(0.05f, 0.07f, 0.1f, 1.f);
 	const FLinearColor RowBack(0.06f, 0.08f, 0.12f, 1.f);
 	constexpr int32 Cells = 10;
 
@@ -136,7 +137,7 @@ TSharedRef<SWidget> SCabShopScreen::Bar(int32 Index)
 			{
 				const double Then = Would();
 				const bool bIs = At < One.Is, bWill = At < Then;
-				return bIs && bWill ? FLinearColor(0.75f, 0.8f, 0.88f, 1.f) : bWill ? Better : bIs ? Worse : Empty;
+				return bIs && bWill ? FLinearColor(0.75f, 0.8f, 0.88f, 1.f) : bWill ? CabSignals::Good() : bIs ? CabSignals::Bad() : Empty;
 			})[SNew(SBox).HeightOverride(14.f)]
 		];
 	}
@@ -153,7 +154,7 @@ TSharedRef<SWidget> SCabShopScreen::Bar(int32 Index)
 				const double Then = Would();
 				return FText::FromString(FMath::IsNearlyEqual(Then, One.Is, 0.5) ? Say(One.Is) : Change.Replace(TEXT("{old}"), *Say(One.Is)).Replace(TEXT("{new}"), *Say(Then)));
 			})
-			.ColorAndOpacity_Lambda([One, Would] { const double Then = Would(); return FSlateColor(FMath::IsNearlyEqual(Then, One.Is, 0.5) ? FLinearColor::White : Then > One.Is ? Better : Worse); })
+			.ColorAndOpacity_Lambda([One, Would] { const double Then = Would(); return FSlateColor(FMath::IsNearlyEqual(Then, One.Is, 0.5) ? FLinearColor::White : Then > One.Is ? CabSignals::Good() : CabSignals::Bad()); })
 		];
 }
 

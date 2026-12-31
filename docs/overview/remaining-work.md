@@ -108,7 +108,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Dogs, cats, signs and boosters](../gameplay/exploration-and-progress.md#dogs-cats-signs-and-boosters) to find in the city, with a glint and a sound. Done on 30 December 2026.
 - [ ] The records and the gaps, and what each whole set of hidden things earns.
 - [ ] **Codex, the rest of step 2.8:** the other twelve accessories.
-- [ ] The rest of the title screen: two players, Dell's look and voice, and how hard.
+- [ ] The rest of the title screen: two players, and Dell's look and voice.
 - [x] [Softer flashing lights](../gameplay/screens.md#settings), and the warning about them before the title. Done on 30 December 2026.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
 - [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.
@@ -122,7 +122,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] A script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, in one place in each layer: `game/tools/measure_speed.sh`. Done on 30 December 2026.
 - [ ] Run it on the Steam Deck.
 - [x] [Settings](../gameplay/screens.md#settings): picture, sound, comfort, flying help, GPS and difficulty, from the pause screen and the title. Done on 30 December 2026.
-- [ ] The rest of the settings, once there is something to set: colours, subtitles and voices.
+- [ ] The rest of the settings, once there is something to set: subtitles and voices.
 - [ ] **You:** try the settings, above all quality and frame limit on the Steam Deck.
 - [x] [Rumble](../gameplay/flight-feel.md#controller). Done on 30 December 2026.
 - [ ] **You:** feel the rumble with your controller. Too much, too little, or on the wrong side?

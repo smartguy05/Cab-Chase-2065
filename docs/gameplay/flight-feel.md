@@ -145,7 +145,7 @@ The developer asked on 29 December 2026 for a way to know the speed limit, to be
 | **Red** | More | The police notice [speeding](traffic-police-and-gps.md), and curves carry you out of the lane |
 | **White** | Any | No lane here, so no limit |
 
-- **Under it** stands "Limit 110 km/h", so colour is never the only sign.
+- **Under it** stands "Limit 110 km/h", so colour is never the only sign. There is a [setting](screens.md#settings) for colour-blind colours.
 - **Before a curve that needs less than the limit,** it says "Curve 60 km/h" instead, and the colours follow the speed that you should have by now to be down to it in time. Few curves do. It depends on the cab.
 - **It works with lane assist off too,** and while you boost.
 

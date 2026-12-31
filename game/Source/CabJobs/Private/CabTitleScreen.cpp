@@ -31,7 +31,7 @@ namespace
 void SCabTitleScreen::Open(const FCabTitlePage& InPage)
 {
 	Page = InPage;
-	Menu = MakeShared<FCabListMenu>(Page.Rows.Num());
+	Menu = MakeShared<FCabListMenu>(Page.Rows.Num(), Page.Focus);
 	const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
 	const FLinearColor Chosen(0.95f, 0.65f, 0.1f, 1.f), Dark(0.01f, 0.01f, 0.01f, 1.f);
 	auto Words = [](const FString& Text, int32 Size, const FLinearColor& Colour)
@@ -207,14 +207,39 @@ void UCabJobs::TitleSlots(bool bNew)
 		if (bNew && Is.State == FCabSaveFile::EFound::TooNew) { continue; }
 		Page.Rows.Add({ SlotName(Slot), SlotSays(Is), [this, Slot, bNew, bTaken = Is.State != FCabSaveFile::EFound::Nothing]
 		{
-			if (!bNew || !bTaken) { Begin(Slot, bNew); return; }
+			if (!bNew) { Begin(Slot, false); return; }
+			if (!bTaken) { TitleHowHard(Slot); return; }
 			const TSharedPtr<SCabTitleScreen> Its = Title.Pin();
 			FCabTitlePage Ask;
 			Ask.Note = Word(TEXT("title.overwrite"));
 			Ask.Back = [this] { TitleSlots(true); };
 			Ask.Rows.Add({ Word(TEXT("title.overwrite_no")), {}, [this] { TitleSlots(true); } });
-			Ask.Rows.Add({ Word(TEXT("title.overwrite_yes")), {}, [this, Slot] { Begin(Slot, true); } });
+			Ask.Rows.Add({ Word(TEXT("title.overwrite_yes")), {}, [this, Slot] { TitleHowHard(Slot); } });
 			if (Its) { Its->Open(Ask); }
+		} });
+	}
+	Page.Rows.Add({ Word(TEXT("title.back")), {}, Page.Back });
+	Screen->Open(Page);
+}
+
+// The last thing before a new game. It is this player's own setting, so it can be changed at any time.
+void UCabJobs::TitleHowHard(int32 Slot)
+{
+	const TSharedPtr<SCabTitleScreen> Screen = Title.Pin();
+	UCabInputHost* Host = Player()->GetGameInstance()->GetSubsystem<UCabInputHost>();
+	const FCabOption* Hard = Host ? Host->OptionList().Find("difficulty") : nullptr;
+	if (!Screen || !Hard) { Begin(Slot, true); return; }
+	const int32 Me = Player()->PlayerIndex();
+	FCabTitlePage Page;
+	Page.Note = Word(TEXT("new.difficulty")) + TEXT(" ") + Word(TEXT("difficulty.note"));
+	Page.Back = [this] { TitleSlots(true); };
+	for (const double Value : Hard->Values)
+	{
+		if (Value == Host->Option(Me, "difficulty")) { Page.Focus = Page.Rows.Num(); }
+		Page.Rows.Add({ Hard->Says(Value), Hard->Tells(Value), [this, Host, Me, Slot, Value]
+		{
+			Host->SetOption(Me, "difficulty", Value);
+			Begin(Slot, true);
 		} });
 	}
 	Page.Rows.Add({ Word(TEXT("title.back")), {}, Page.Back });
