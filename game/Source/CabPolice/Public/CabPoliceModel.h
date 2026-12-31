@@ -44,6 +44,7 @@ struct CABPOLICE_API FCabPoliceNumbers
 	double DecideEveryS = 1;
 	double NudgeEveryS = 0, NudgeM = 0, NudgeMs = 0;
 	double WallSlideDeg = 0, StuckS = 0, SpeedUpMs2 = 0;
+	double DeadPullMs2 = 0, DeadMostMs = 0; // In a dead zone. They have no stabiliser
 	double BoxedKmh = 0, BoxedM = 0;
 
 	static bool Read(const FCabContent& Content, FCabPoliceNumbers& Out, FString& OutProblem);
@@ -125,6 +126,7 @@ struct FCabPoliceUnit
 	bool bPassing = false;
 	double StunS = 0;     // Of a drone: it hangs there and sees nothing for this long
 
+	double FallsMs = 0;   // In a dead zone, on top of its own speed
 	FVector Thrown = FVector::ZeroVector; // On top of its own speed, after a cab rammed it
 
 	FVector Velocity() const { return Way * SpeedMs + Thrown; }

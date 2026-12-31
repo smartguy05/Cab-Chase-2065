@@ -5,6 +5,7 @@
 #include "CabBlast.h"
 #include "CabFumes.h"
 #include "CabContent.h"
+#include "CabDeadZones.h"
 #include "CabDamageOutline.h"
 #include "CabInputGame.h"
 #include "CabObstacle.h"
@@ -648,7 +649,7 @@ void ACabPawn::UseSettings()
 	bDot = ACabPlayerController::OptionOf(this, "dot") > 0;
 	ShakesTimes = ACabPlayerController::OptionOf(this, "vibration") / 2;
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	FCabFlightNumbers Numbers = Model->Numbers();
+	FCabFlightNumbers Numbers = Model->Bare(); // What somebody heavy changes is not to be counted twice
 	FCabDamageNumbers DamageNumbers;
 	FString Problem;
 	Numbers.WallGlideDeg = ACabPlayerController::OptionOf(this, "wall_glide") > 0 ? Content->Tuning(TEXT("flight.assists.wall_glide_deg")).Get(0) : 0;
@@ -791,6 +792,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 {
 	FCabFlightInput Helped = Input;
 	if (StopHelp) { StopHelp(Model->State, Model->Numbers(), Helped); }
+	Helped.bDead = CabDeadZones::At(Model->State.Place) != nullptr;
 	const FVector WantM = Model->Step(Helped);
 	Hurt->Pass(Model->Numbers().StepS);
 	SetActorRotation(FRotator(0, ToUnrealYaw(Model->State.Nose), 0));

@@ -1,6 +1,7 @@
 #include "CabCity.h"
 
 #include "CabContent.h"
+#include "CabDust.h"
 #include "CabBooths.h"
 #include "CabLedgeActor.h"
 #include "CabTrafficActors.h"
@@ -39,6 +40,7 @@ bool UCabCity::Open(FString& OutProblem)
 	GetWorld()->SpawnActor<ACabLedges>()->Build(Routes);
 	Painters = GetWorld()->SpawnActor<ACabBooths>();
 	Painters->Build();
+	GetWorld()->SpawnActor<ACabDust>();
 	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d trains of %d cars, %d lane lights, %d lights far away"), Routes.Lines().Num(), Ships->Count(), Rail->Count(), Rail->Cars(), Markers->Count(), Markers->InStreams());
 	return true;
 }

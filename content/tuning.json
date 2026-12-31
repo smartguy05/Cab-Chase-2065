@@ -1304,7 +1304,15 @@
   "tall_m": 60,
   "seen_from_m": 75,
   "stabiliser": -0.8,
-  "warn_from_m": 250
+  "warn_from_m": 250,
+  "dust": {
+   "per_100_m2": 14,
+   "fall_ms": 11,
+   "long_m": 1.1,
+   "wide_m": 0.05,
+   "glow": 1.2,
+   "far_m": 160
+  }
  },
  "private_gardens": {
   "above_m": 60,

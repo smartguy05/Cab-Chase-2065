@@ -15,7 +15,7 @@ There are three separate layers of customisation:
 - **Your cab is on show** beside the page. The right stick turns it, or drag with the mouse. The shoulder buttons, or Q and E, change the page: cabs, upgrades, accessories, paint and repair.
 - **Before you buy,** the bars show what each choice would change: green for more, red for less, with both numbers. What you buy goes on at once if there is a slot for it.
 - **Paint** goes on while you choose it, and comes off again if you leave the page without paying. Another cab is put on show while its row is chosen.
-- **For sale so far:** all upgrades, the extra slot, and every accessory except four that do nothing yet: Lift stabiliser, Grapple line, Wall clamp and Echo map. Ghost lights and Second wind come with driver rank.
+- **For sale so far:** all upgrades, the extra slot, and every accessory except three that do nothing yet: Grapple line, Wall clamp and Echo map. Ghost lights and Second wind come with driver rank.
 - **Other cabs** are listed, with what they need. None can be bought until reputation, rank and the story count. Until then, only the debug menu can put you in one.
 
 ## Cabs

@@ -1,4 +1,5 @@
 #include "CabFinds.h"
+#include "CabDeadZones.h"
 #include "CabInputGame.h"
 #include "CabJobs.h"
 #include "CabCity.h"
@@ -54,6 +55,7 @@ void UCabJobs::Teach(double Seconds)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const FCabFlightState& State = Cab()->Flight()->State;
+	const double DeadSeenM = Content->Tuning(TEXT("dead_zones.seen_from_m")).Get(0);
 	const UCabWanted* Police = Wanted();
 	const FCabHeat* Heat = Police ? Police->Heat() : nullptr;
 	const UCabNavigator* Nav = Navigator();
@@ -98,6 +100,8 @@ void UCabJobs::Teach(double Seconds)
 	T.bBoxed = bBoxed;
 	const bool bSteam = Police && Police->HidingIn() == "steam_vent", bWasInSteam = T.bSteam;
 	T.bSteam = bSteam;
+	const bool bDead = State.bFalling, bWasDead = T.bDead;
+	T.bDead = bDead;
 	const double Mood = Now && Now->IsAboard() ? Now->Mood() : 100;
 	const bool bLow = Mood < Numbers.MoodWarnAt, bWasLow = T.bLowMood;
 	T.bLowMood = bLow;
@@ -126,6 +130,7 @@ void UCabJobs::Teach(double Seconds)
 	{
 		const bool bHeavy = Cab()->Flight()->Load().IsHeavy();
 		Lesson(TEXT("weight"), bHeavy, bHeavy && T.ClimbedM - HeavyFromM > HeavyClimbsM);
+		Lesson(TEXT("dead_zones"), CabDeadZones::Near(State.Place, DeadSeenM) != nullptr, bWasDead && !bDead);
 		Lesson(TEXT("low_mood"), bLow, bWasLow && !bLow && Mood < 100);
 		Lesson(TEXT("damage"), Health < LowHealth, bMended);
 		Lesson(TEXT("headlights"), !Cab()->HasLightsOn() && !Cab()->IsDark(), T.bLightsOff && Cab()->HasLightsOn());

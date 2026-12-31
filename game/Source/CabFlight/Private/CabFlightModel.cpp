@@ -121,6 +121,9 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, const FCabBuilt& Built,
 	T.TuckRollS = F(TEXT("assists.tuck_roll_s"));
 	T.TiltDegS = F(TEXT("assists.tilt_deg_s"));
 	T.TiltTurn = F(TEXT("assists.tilt_turn"));
+	T.DeadShare = FMath::Clamp(Built.Changed(TEXT("dead_zone_effect"), 1), 0.0, 1.0);
+	T.DeadPullMs2 = N(TEXT("dead_zones.pull_ms2")) * T.DeadShare;
+	T.DeadLift = N(TEXT("dead_zones.lift_multiplier"));
 	const TArray<double> LaneTurns = Content.TuningList(TEXT("flight.assists.lane_assist.upgrade_turn"));
 	if (LaneTurns.IsValidIndex(Built.LaneTier)) { T.LaneTurn = LaneTurns[Built.LaneTier]; }
 	else { Missing.Add(TEXT("flight.assists.lane_assist.upgrade_turn")); }
@@ -385,6 +388,15 @@ void FCabFlightModel::Height(const FCabFlightInput& In, double Dt, double Lift)
 		R += FMath::Clamp(In.LiftMs - R, -Most, Most);
 		return;
 	}
+	if (In.bDead && !State.bPerched)
+	{
+		// It falls, and hardly anything holds it. Diving still works, and climbing a little
+		State.bFalling = true;
+		const double Holds = Target < R && In.Climb < 0 ? 1 : 1 - Tuned.DeadShare;
+		R = FMath::Max(-Tuned.DropMs, FMath::Lerp(R, CabFlight::Ease(R, Target, Dt, Tuned.ClimbEaseS), Holds) - Tuned.DeadPullMs2 * (1 - FMath::Max(0.0, In.Climb) * Tuned.DeadLift) * Dt);
+		return;
+	}
+	State.bFalling = false; // Lift is back, and catches it within a few metres
 	R = CabFlight::Ease(R, Target, Dt, Tuned.ClimbEaseS);
 }
 

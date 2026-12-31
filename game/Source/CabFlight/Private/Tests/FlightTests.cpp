@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CabContent.h"
+#include "CabDeadZones.h"
 #include "CabFlightModel.h"
 #include "CabPawn.h"
 
@@ -96,6 +97,46 @@ bool FCabWeightTest::RunTest(const FString&)
 	TestTrue("Still heavy", Climbs(Heavy) < Climbs(Light) * 0.8);
 	Heavy.Carry({});
 	TestEqual("As before once they are out", Climbs(Heavy), Climbs(Light));
+	return true;
+}
+
+// systems-reference.md, Dead zones: the faster you cross, the less you fall.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDeadZoneTest, "CabChase.CabFlight.DeadZones.TheCabFallsAsTheDocSays", Flags)
+bool FCabDeadZoneTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N, Steady;
+	FString Why;
+	FCabBuild Build = FCabBuild::Stock(TEXT("hackney"));
+	Build.Fitted.Add(TEXT("lift_stabiliser"));
+	FCabBuilt Built;
+	if (!Numbers(*this, TEXT("hackney"), N) || !FCabBuilt::Read(*FCabContent::Current(), Build, Built, Why) || !FCabFlightNumbers::Read(*FCabContent::Current(), Built, Steady, Why)) { AddError(Why); return false; }
+	auto Falls = [](const FCabFlightNumbers& Its, double KmhNow, double Climb, FCabFlightState& Out)
+	{
+		FCabFlightModel Model(Its);
+		Model.State.Speed = KmhNow / 3.6;
+		FCabFlightInput In;
+		In.bDead = true;
+		In.Climb = Climb;
+		Model.Run(In, 60 / (KmhNow / 3.6));
+		Out = Model.State;
+		return -Model.State.Place.Z;
+	};
+	FCabFlightState After;
+	TestTrue("80 km/h: 29 m down", FMath::IsNearlyEqual(Falls(N, 80, 0, After), 29.0, 1.0));
+	TestTrue("Climbing helps a little", Falls(N, 80, 1, After) < 28 && After.Rise < -2);
+	TestTrue("With the stabiliser it hardly falls", Falls(Steady, 80, 0, After) < 4);
+	TestTrue("and it can climb", Falls(Steady, 80, 1, After) < 0);
+	TestTrue("130 km/h: 11 m down", FMath::IsNearlyEqual(Falls(N, 130, 0, After), 11.0, 0.5));
+	FCabFlightModel Out(N);
+	Out.State = After;
+	Out.Run(FCabFlightInput(), 2);
+	TestTrue("Behind it the cab catches itself", FMath::Abs(Out.State.Rise) < 0.1 && !Out.State.bFalling);
+	TestTrue("in a few metres", After.Place.Z - Out.State.Place.Z < 5);
+	TestEqual("The map has four of them", CabDeadZones::All().Num(), 4);
+	const FCabDeadZone& One = CabDeadZones::All()[0];
+	TestTrue("Inside", CabDeadZones::At(One.Middle) == &One);
+	TestTrue("Over the top there is lift", CabDeadZones::At(One.Middle + FVector(0, 0, 31)) == nullptr);
+	TestTrue("It is seen coming", CabDeadZones::Near(One.Middle + FVector(One.RadiusM + 50, 0, 0), 60) == &One && !CabDeadZones::Near(One.Middle + FVector(One.RadiusM + 70, 0, 0), 60));
 	return true;
 }
 

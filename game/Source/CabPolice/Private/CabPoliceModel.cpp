@@ -1,6 +1,7 @@
 #include "CabPoliceModel.h"
 
 #include "CabContent.h"
+#include "CabDeadZones.h"
 #include "CabFlightModel.h"
 #include "CabLaneAssist.h"
 
@@ -111,6 +112,8 @@ bool FCabPoliceNumbers::Read(const FCabContent& Content, FCabPoliceNumbers& Out,
 	T.WallSlideDeg = G(TEXT("police.wall_slide_deg"));
 	T.StuckS = G(TEXT("police.stuck_s"));
 	T.SpeedUpMs2 = G(TEXT("police.speed_up_ms2"));
+	T.DeadPullMs2 = G(TEXT("dead_zones.pull_ms2"));
+	T.DeadMostMs = G(TEXT("flight.hard_drop.ms"));
 	T.BoxedKmh = G(TEXT("escape.boxed.below_kmh"));
 	T.BoxedM = G(TEXT("escape.boxed.within_m"));
 	if (!Missing.IsEmpty())
@@ -618,7 +621,8 @@ void FCabPoliceModel::Fly(FCabPoliceUnit& Unit, const FCabPoliceWorld& World, co
 	const double Change = Numbers.SpeedUpMs2 * Seconds;
 	Unit.SpeedMs = FMath::Clamp(WantMs, Unit.SpeedMs - Change * 1.5, Unit.SpeedMs + Change);
 
-	FVector Step = Unit.Way * Unit.SpeedMs * Seconds;
+	Unit.FallsMs = CabDeadZones::At(Unit.Place) ? FMath::Min(Numbers.DeadMostMs, Unit.FallsMs + Numbers.DeadPullMs2 * Seconds) : FMath::Max(0.0, Unit.FallsMs - Numbers.DeadPullMs2 * 3 * Seconds);
+	FVector Step = (Unit.Way * Unit.SpeedMs - FVector(0, 0, Unit.FallsMs)) * Seconds;
 	const FVector Start = Unit.Place;
 	for (int32 Bounce = 0; Bounce < 2 && !Step.IsNearlyZero(1e-4); ++Bounce)
 	{

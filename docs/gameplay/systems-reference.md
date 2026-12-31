@@ -127,7 +127,8 @@ First draft, not tested. They come from the [Act 2 missions](../story/missions/a
 - Patches 40 to 80 m across and 60 m tall where lift falls to a fifth, as in the flicker in mission 4. The cab is pulled down at 8 m/s², while steering and boost still work.
 - **The faster you cross, the less you fall:** a 60 m zone costs 11 m of height at 130 km/h, and 29 m at 80 km/h. Lift returns at the far side and the cab catches itself. You can also fly over the top.
 - **You can see one from 60 m,** which is as far as you can see anything in the Sump. In mission 7 Dr. Sorrel warns you from 250 m. Everywhere else, dust and drops hang in the air. Here they fall.
-- They pull police and traffic down too. The Lift stabiliser cuts the pull by 80%.
+- They pull police down too. The Lift stabiliser cuts the pull by 80%, and climbing works nearly as usual with it. Without one, climbing takes only a fifth off the pull.
+- **Built** on 30 December 2026: the four on the map, with dust that glows faintly as it falls, and the prompt. Each reaches from 30 m under its floor on the map to 30 m over it. Not built: traffic that sinks, and dust that hangs in the air elsewhere.
 - **Water** counts as something solid. Only your downward speed does damage.
 
 **Freight lifts**
@@ -311,7 +312,7 @@ Each faction runs from 0 to 100. Story missions for them add 15, side jobs add 5
 
 Everyone can buy other accessories from the start. A job that you leave costs no reputation.
 
-**Built so far:** side jobs change it, their better jobs come at 20, and their cab goes on sale at 40. Hidden garages, looks and the Lift stabiliser are not built.
+**Built so far:** side jobs change it, their better jobs come at 20, and their cab goes on sale at 40. The Lift stabiliser can be bought at 40 with the Lowtide. Hidden garages and looks are not built.
 
 ## Job rules
 

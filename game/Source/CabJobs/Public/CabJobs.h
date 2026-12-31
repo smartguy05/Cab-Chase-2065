@@ -169,7 +169,7 @@ private:
 	TOptional<FCabTeacher> Teacher;
 	struct FTaught
 	{
-		bool bStarted = false, bAsked = false, bBoxed = false, bSteam = false, bLowMood = false, bPursued = false, bLightsOff = false;
+		bool bStarted = false, bAsked = false, bBoxed = false, bSteam = false, bDead = false, bLowMood = false, bPursued = false, bLightsOff = false;
 		FVector Place = FVector::ZeroVector;
 		double Nose = 0, TurnedDeg = 0, ClimbedM = 0, FollowedM = 0, LaneS = 0, IdleS = 0, HotMost = 0, Health = 100;
 	} Taught;

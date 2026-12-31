@@ -57,6 +57,9 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double TiltDegS = 0;     // How fast the player's own tilt goes
 	double LaneTurn = 1;     // The same while lane assist holds it, by its upgrade
 	bool bLaneBoost = false; // Lane assist does not let go for a boost
+	double DeadPullMs2 = 0;  // In a dead zone, with what a stabiliser leaves of it
+	double DeadLift = 0;     // and how much of it climbing holds up
+	double DeadShare = 0;    // How much of a dead zone this cab feels, 1 without a stabiliser
 	double TiltTurn = 1;     // How much quicker it turns towards the side it is banked to
 	FVector SizeM = FVector::ZeroVector; // Length, width and height, in the order of Unreal's X, Y and Z
 
@@ -109,6 +112,7 @@ struct FCabFlightInput
 	double MostTurnMs = 0; // Slows to this for a tight bend, while lane assist steers. 0 for no limit
 	double Bank = 0;       // How far lane assist banks the cab into a bend, from -1 on its left side to 1. The player's own tilt goes first
 	FVector Draw = FVector::ZeroVector; // Drawn gently this way as well, in metres a second, to where it should stop
+	bool bDead = false;          // In a dead zone, where lift hardly works
 	double PullDegS = 0;         // A badly hurt cab turns this much by itself. Right is positive
 	double BoostRefillTimes = 1; // and its boost takes this many times as long to come back. In a lane it is quicker, so this can be below 1
 };
@@ -136,6 +140,7 @@ struct FCabFlightState
 	bool bBoostHeld = false; // In the step before
 	bool bDropping = false;
 	bool bCatching = false;
+	bool bFalling = false;  // In a dead zone
 	double DriftCapMs = -1; // Below 0 when not drifting
 	double DriftEntryMs = 0;
 	double StandstillS = 0; // Holding the brake at a standstill
@@ -167,6 +172,8 @@ public:
 	const FCabFlightNumbers& Numbers() const { return Tuned; }
 	// Keeps the place and the speed, as when a cab is swapped in the debug menu.
 	void SetNumbers(const FCabFlightNumbers& InNumbers);
+	// Without what it carries, to change something in them and give them back.
+	const FCabFlightNumbers& Bare() const { return Empty; }
 	// Until something else is carried. Numbers() has it in them, so that lane assist reckons with it.
 	void Carry(const FCabLoad& InLoad);
 	const FCabLoad& Load() const { return Carried; }
