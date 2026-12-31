@@ -2442,6 +2442,12 @@
    "most": 22
   }
  },
+ "radio": {
+  "edge_floors": 30,
+  "hiss": 0.12,
+  "tune_s": 0.35,
+  "show_s": 4
+ },
  "sounds": {
   "loud": {
    "engine": 0.85,
@@ -2458,6 +2464,7 @@
    "organ": 0.4,
    "rubbish": 0.8,
    "bins": 0.7,
+   "radio": 0.55,
    "thump": 1.0
   },
   "engines": {
@@ -2571,6 +2578,14 @@
     "options": [
      {
       "set": "volume_all",
+      "shared": true,
+      "start": 100,
+      "least": 0,
+      "most": 100,
+      "step": 5
+     },
+     {
+      "set": "volume_radio",
       "shared": true,
       "start": 100,
       "least": 0,

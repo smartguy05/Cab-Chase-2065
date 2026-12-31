@@ -249,6 +249,7 @@ flight.in_lane,In flight,label,Holding the lane,While lane assist steers,1
 flight.off_duty,In flight,label,Off duty,,1
 flight.on_duty,In flight,label,For hire,,1
 flight.no_signal,In flight,label,No signal,Radio out of range,1
+flight.radio_off,In flight,label,Radio off,When a player switches it off,1
 flight.uses_left,In flight,label,{count} left,,1
 flight.recharging,In flight,label,Recharging,,1
 flight.recharging_lane,In flight,label,Fast refill,In a lane while the tank is not full,1
@@ -737,6 +738,7 @@ set.about.frame_limit,Settings,text,"Pictures in a second, at most.",,1
 set.about.lean,Settings,text,How far the view leans with the cab.,,1
 set.about.view_width,Settings,text,"On: the view does not widen when you go fast.",,1
 set.about.vibration,Settings,text,"Crashes, lanes, cameras and what you are about to hit.",,1
+set.about.volume_radio,Settings,text,"Songs from the stations your height can hear. At 0 it is silent.",,1
 set.about.flashing,Settings,text,"Police lights change slowly, and explosions are dimmer.",,1
 set.about.colours,Settings,text,"Blue, pale yellow and dark orange instead of green, yellow and red.",,1
 set.about.dot,Settings,text,Something to rest your eyes on.,,1

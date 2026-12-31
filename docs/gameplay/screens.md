@@ -12,10 +12,11 @@ Layout and behaviour for every screen. Final art comes later.
 │                                                              │
 │                                                              │
 │                         The cab                              │
+│ Radio                                                        │
 │ Mini-map  │H   Job offer card                                │
 │           │e                            Boost    Accessory 1 │
 │           │i                            Damage   Accessory 2 │
-│ Next turn │g   Radio     Speedometer                         │
+│ Next turn │g             Speedometer                         │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -28,6 +29,7 @@ Layout and behaviour for every screen. Final art comes later.
 | **Wanted poster** | Passenger portrait, from blurred to clear | On a criminal job |
 | **Mirror and mood** | Passenger reacting | With a passenger |
 | **Speed** | In the middle at the bottom, under the cab: the speed as a large number, in a bow of lights that fills up, with the limit under it. In a lane the lights are [green, yellow and red](flight-feel.md#speed-colours). The bow ends at the cab's own top speed with a boost, so a fall can go past it. A soft shade lies behind it for bright roofs. The developer chose it out of four on 31 December 2026 | Always |
+| **Radio** | The station and its song, or that there is no signal, above the mini-map | For 4 seconds after a change |
 | **Boost** | Bar | Always |
 | **Damage** | The cab that you fly, seen from above, in its real shape. Its six areas turn red and their edges crumple. The line around it is the underside | When damaged, or for 5 seconds after a hit |
 | **Accessories** | Icon, uses left, recharge | When fitted |
@@ -109,7 +111,7 @@ Built on 30 December 2026. Not tested by the developer yet. It opens from the pa
 |---|---|
 | **Controls** | [Remap controls](#remap-controls) |
 | **Picture** | Full screen, resolution, overall quality, frame limit, brightness |
-| **Sound** | Everything. Voices, music and radio get their own when they exist |
+| **Sound** | Everything, and the radio. Voices and music get their own when they exist |
 | **Comfort** | Softer flashing lights, colour-blind colours, camera lean, keep the view one width, a steady dot in the middle, controller rumble |
 | **Flying help** | [Hold the lane](flight-feel.md#lane-assist), crash warning, slide along walls, tip through narrow gaps, steady after a hit, show how to do things |
 | **GPS** | The line in the air: full, faint or off |

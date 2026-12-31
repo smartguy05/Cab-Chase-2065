@@ -89,6 +89,7 @@ To go back to the defaults, choose reset at the end of the list.
 | `Source/CabFlight/` | [Flying](#flying-it): the cab, its camera and the speed readout |
 | `Source/CabProgress/` | What a player owns, what the garage sells and the rules for it (`FCabProgress`, `CabGarage`), with no world, and the save files (`UCabSaves`). See [saves](../docs/production/technical-plan.md#saves) |
 | `Source/CabLoading/` | Which parts of the city should be there, and in what order (`FCabBlockLoader`), with no world. See [city loading](../docs/production/technical-plan.md#city-loading) |
+| `Source/CabRadio/` | The radio: which stations a height can hear, and their songs from `Music/`. `tools/import_music.py` brings new ones in |
 | `Source/CabGrey/` | Puts the grey city in the world, with a sun and a sky, and loads its small parts and windows as the players move |
 | `Grey/city.json` | The rest of the [grey city](../tools/grey_district/README.md#the-whole-city), made by `python3 tools/grey_district/city.py` |
 | `Grey/noodle_heights.json` | The grey district, made by [`tools/grey_district`](../tools/grey_district/README.md). To make it again: `python3 tools/grey_district/city.py`. The same run makes `Grey/city.json`, `Grey/garages.json`, `Grey/ledges.json` and `Grey/finds.json` |

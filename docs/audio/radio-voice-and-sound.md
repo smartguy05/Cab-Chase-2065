@@ -29,6 +29,18 @@ At least two stations can be heard at any height, and up to four where layers ov
 - Music dips when Tick, the GPS or a passenger is talking.
 - The radio can be switched off. A separate chase score fades in during pursuits, and can be switched off too.
 
+**Built so far, 31 December 2026:** a first radio with songs only. The developer asked for it before the rest of step 2.9. The numbers are `radio` in `content/tuning.json`.
+
+- **A station is on the air once one of its songs is finished,** whatever `on_air_from` says, until the story decides it. Songs that belong to one part of the story wait.
+- **D-pad left and right, or Z and X,** go through the stations that your height can hear, and "Radio off" has a place among them.
+- **The last 30 floors of a range crackle.** Outside it there is no signal, and the station comes back by itself when you do. The top and the bottom of the city are no edges.
+- **Every station begins somewhere else in its songs** each time the game starts, and goes on while you hear another one.
+- **Two players share one radio.** Each can change it, and it is as clear as for the one who hears it best.
+- **It starts on,** with the station that is clearest where you are. Its volume is in the settings.
+- **Licence:** the twelve songs in `game/Music/` were made with ACE-Step 1.5, which has the MIT licence. Selling the game is allowed.
+- **To add songs:** run `game/tools/import_music.py`, then build. It evens out how loud they are.
+- **Still missing:** hosts, news, adverts, jingles, another station that bleeds in, Pirate Boosters, police announcements, the dip while somebody speaks, and the chase score.
+
 ### News, traffic and adverts
 
 Every station breaks for short spoken pieces, like real radio. The writing and voices are made ahead of time with the voice tools on your computer, then chosen by the game to match what is happening. Nothing is generated while you play.

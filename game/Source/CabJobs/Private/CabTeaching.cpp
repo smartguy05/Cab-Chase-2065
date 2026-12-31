@@ -147,6 +147,7 @@ void UCabJobs::Teach(double Seconds)
 		Lesson(TEXT("gps"), Guide && Guide->HasTarget(), T.FollowedM > FollowsM);
 		Lesson(TEXT("lanes"), Cab()->bInLane, T.LaneS > StaysS);
 		Lesson(TEXT("boost"), State.BoostLeftS > Its.BoostSeconds * 0.5 && Kmh > GoesKmh, State.bBoosting);
+		Lesson(TEXT("radio"), T.IdleS > IdleS / 2, Player()->CabEvents().ContainsByPredicate([](const FCabInputEvent& One) { return One.Action == "radio" && One.bStarted; }));
 		Lesson(TEXT("job_board"), T.IdleS > IdleS, bMapOpened);
 	}
 	// Nothing new for somebody who hides and waits, and one thing at a time in that place
