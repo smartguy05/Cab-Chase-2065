@@ -768,6 +768,8 @@ bool FCabTramTest::RunTest(const FString&)
 		double Nearest = 1e9, Fastest = 0, Jump = 0, Off = 1e9;
 		int32 Met = 0;
 		bool bWasMet = false;
+		int32 Bells = 0;
+		double Braked = 0;
 		FVector Last[2] = {};
 		for (double Clock = 0; Clock < 4 * Line.HalfS; Clock += 0.25)
 		{
@@ -776,6 +778,8 @@ bool FCabTramTest::RunTest(const FString&)
 			{
 				Along[g] = Line.At(Clock, g, Way[g], Ms[g]);
 				Fastest = FMath::Max(Fastest, Ms[g]);
+				Bells += Clock > 0 && Line.Rings(Clock - 0.25, Clock, g, 110);
+				Braked = FMath::Max(Braked, Line.Brakes(Clock, g, G(TEXT("faster_ms2"))));
 				FVector To;
 				const FVector At = Line.Where(Along[g], Way[g], To);
 				if (Clock > 0) { Jump = FMath::Max(Jump, FVector::Dist(At, Last[g])); }
@@ -805,6 +809,8 @@ bool FCabTramTest::RunTest(const FString&)
 		TestTrue("They never jump, except from one rail to the other at an end, where there is one", Jump < 6);
 		TestTrue("They stay on the rails", Off > -0.1);
 		TestTrue("They meet each time", Met >= 4);
+		TestEqual("Each rings before the Star and as it sets off again", Bells, 16);
+		TestTrue("They brake", Braked > 0.8);
 	}
 	Names.Sort();
 	TestTrue("The lines of the map", Names == TArray<int32>{ 2, 3, 4, 6, 7, 8 });

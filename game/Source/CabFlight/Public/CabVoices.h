@@ -14,6 +14,9 @@ namespace CabVoices
 	CABFLIGHT_API void Whoosh(UObject* World, const FVector& Where);
 	// A blow of air that stops engines
 	CABFLIGHT_API void Thump(UObject* World, const FVector& Where);
+	// The bell of a tram, struck so many times. How it sounds, and then somewhere in the city
+	CABFLIGHT_API void MakeBell(TArray<int16>& Out, int32 Strokes, double Loud);
+	CABFLIGHT_API void Bell(UObject* World, const FVector& Where, int32 Strokes);
 }
 
 // What an engine is asked for now.
@@ -62,6 +65,17 @@ public:
 
 private:
 	double Clock = 0, Phase = 0, Hum = 0, DripS = 10;
+};
+
+// Wheels that brake on a rail. Hard is from 0 to 1.
+class CABFLIGHT_API FCabBrakeVoice
+{
+public:
+	void Make(TArrayView<int16> Out, double Hard);
+
+private:
+	double Clock = 0, High = 0, Low = 0, Is = 0, Hiss = 0;
+	FRandomStream Dice{ 9 };
 };
 
 // A sound that goes on for as long as it is fed. It hangs on something in the world.

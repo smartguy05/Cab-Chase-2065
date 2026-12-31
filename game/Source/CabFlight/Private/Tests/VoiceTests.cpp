@@ -107,6 +107,17 @@ bool FCabAirTest::RunTest(const FString&)
 		TestTrue(FString(Names[Layer]) + TEXT(" can be heard, and does not crackle"), All.Loud(2) > 60 && All.Most() < 20000);
 		All.Keep(Names[Layer]);
 	}
+	{
+		FHeard Rings, Brakes;
+		CabVoices::MakeBell(Rings.Samples, 2, 1);
+		TestTrue("A bell rings, and does not crackle", Rings.Loud(0, 0.6) > 1500 && Rings.Most() < 30000);
+		TestTrue("and dies away", Rings.Loud(1.4) < Rings.Loud(0, 0.6) * 0.2);
+		Rings.Keep(TEXT("tram_bell"));
+		FCabBrakeVoice Voice;
+		for (int32 i = 0; i < 200; ++i) { Voice.Make(Part, i < 150 ? 1 : 0); Brakes.Samples.Append(Part, 480); }
+		TestTrue("Brakes squeal, and stop it", Brakes.Loud(1, 3) > 1000 && Brakes.Most() < 30000 && Brakes.Loud(3.7) < Brakes.Loud(1, 3) * 0.05);
+		Brakes.Keep(TEXT("tram_brake"));
+	}
 	for (const bool bRails : { false, true })
 	{
 		FCabPassVoice Voice;

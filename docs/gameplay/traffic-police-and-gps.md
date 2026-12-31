@@ -186,7 +186,8 @@ In the game since 31 December 2026. First draft, not tested by playing. The numb
 - Trams, rails and the Star are solid. Overhead wires are not. The gap between two passing trams is 4 metres: that is the [Daredevil Gap](../world/districts/middles.md#tramway-cross) there.
 - Flying in a slot is allowed, and nobody can pass a tram in it.
 - `tools/grey_district/trams.py` lays the tracks. Run it again if the city changes.
-- **Not yet:** bell, brake and sparks, platforms at the ends, the timed gap of *Between the Trams*, and the rail of Line 9 that broke.
+- **Bell, brakes and sparks.** A tram rings twice as it sets off and 110 metres before the Star, and four times when a cab hangs in its way less than 4 seconds ahead. When it brakes, the wheels squeal and throw sparks off the rail. The sounds are stand-ins made by the game.
+- **Not yet:** platforms at the ends, the timed gap of *Between the Trams*, and the rail of Line 9 that broke.
 
 The numbers are `trains` in `content/tuning.json`.
 

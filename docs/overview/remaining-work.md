@@ -107,7 +107,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Gardens on roofs and [77 parks](../world/city.md#how-each-layer-looks) between buildings, mostly high up.
 - [x] Four times as much freight, a second freight way in the Middles, and [trains](../gameplay/traffic-police-and-gps.md#trains) on four lines of their own.
 - [x] The six [tram lines at the Star](../gameplay/traffic-police-and-gps.md#trams), since 31 December 2026.
-- [ ] Trams: bell, brake and sparks, platforms at the ends, the timed gap of *Between the Trams*, and the broken rail of Line 9.
+- [x] Trams: bell, brake and sparks.
+- [ ] Trams: platforms at the ends, the timed gap of *Between the Trams*, and the broken rail of Line 9.
 - [ ] **You:** agree or change the names of the [train lines](../world/city-map.md#train-lines).
 - [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.

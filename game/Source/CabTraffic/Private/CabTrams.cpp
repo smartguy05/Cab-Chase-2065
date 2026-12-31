@@ -1,6 +1,7 @@
 #include "CabTrams.h"
 
 #include "CabContent.h"
+#include "CabFumes.h"
 #include "CabHorn.h"
 #include "CabMoving.h"
 #include "CabPawn.h"
@@ -80,6 +81,22 @@ double FCabTramLine::At(double ClockS, int32 Group, double& OutWay, double& OutM
 	OutWay = bBack ? -Out : Out;
 	OutMs = From >= T.Last() ? 0 : StepM / Took;
 	return (Star + Out * (i + (From - T[i]) / Took)) * StepM;
+}
+
+double FCabTramLine::Brakes(double ClockS, int32 Group, double FasterMs2) const
+{
+	constexpr double AfterS = 0.5;
+	double Way, Now, Then;
+	At(ClockS, Group, Way, Now);
+	At(ClockS + AfterS, Group, Way, Then);
+	return Now > 0.5 ? FMath::Clamp((Now - Then) / (AfterS * FasterMs2), 0.0, 1.0) : 0;
+}
+
+bool FCabTramLine::Rings(double WasS, double ClockS, int32 Group, double BeforeM) const
+{
+	double Way, Was, Now;
+	const double From = FMath::Abs(At(WasS, Group, Way, Was) / StepM - Star) * StepM, To = FMath::Abs(At(ClockS, Group, Way, Now) / StepM - Star) * StepM;
+	return (Was <= 0 && Now > 0) || (From > BeforeM && To <= BeforeM);
 }
 
 FVector FCabTramLine::Where(double AlongM, double Way, FVector& OutFacing) const
@@ -165,6 +182,7 @@ bool ACabTrams::Start(FString& OutProblem)
 		if (Line.HalfS <= 0) { OutProblem = FString::Printf(TEXT("line %d is too short for its trams"), Line.Names[0]); return false; }
 	}
 	const int32 Solid = FMath::RoundToInt32(G(TEXT("solid")));
+	Loud = { G(TEXT("bell_before_star_m")), G(TEXT("warn_s")), G(TEXT("warn_again_s")), G(TEXT("sparks_per_s")), G(TEXT("sparks_seen_m")), G(TEXT("faster_ms2")) };
 	const double WindowGlow = G(TEXT("window_glow")), LampGlow = G(TEXT("lamp_glow"));
 	if (!Missing.IsEmpty()) { OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", ")); return false; }
 	Tracks = MoveTemp(Read);
@@ -250,6 +268,15 @@ bool ACabTrams::Start(FString& OutProblem)
 		Boxes.Add(Box);
 	}
 	BoxVelocity.Init(FVector::ZeroVector, Boxes.Num());
+	Sparks = NewObject<UCabFumes>(this, TEXT("Sparks"));
+	Sparks->SetupAttachment(RootComponent);
+	Sparks->RegisterComponent();
+	Sparks->SparkSize = G(TEXT("spark_size"));
+	USceneComponent* Wheels = NewObject<USceneComponent>(this, TEXT("Wheels"));
+	Wheels->SetupAttachment(RootComponent);
+	Wheels->RegisterComponent();
+	Brake.Fit(Wheels, TEXT("Brake"), 15, 140);
+	WarnedS.Init(-1000, Count());
 	Fly(0);
 	UE_LOG(LogCabTrams, Display, TEXT("%d trams on %d lines, %d pieces of rail and %d wires. They meet in the Star every %.0f, %.0f and %.0f s"), Count(), Tracks.Lines.Num() * 2, Seen.Num(), Thin.Num(), Tracks.Lines[0].HalfS, Tracks.Lines[1].HalfS, Tracks.Lines.Last().HalfS);
 	return true;
@@ -258,6 +285,12 @@ bool ACabTrams::Start(FString& OutProblem)
 void ACabTrams::Fly(double ClockS)
 {
 	if (!Trams) { return; }
+	const double Seconds = LastS < 0 ? 0 : FMath::Clamp(ClockS - LastS, 0.0, 0.5);
+	SparksOwed = Seconds > 0 ? SparksOwed + Seconds * Loud.SparksPerS : 0;
+	const bool bSpark = SparksOwed >= 1;
+	SparksOwed -= FMath::FloorToDouble(SparksOwed);
+	double Hardest = 0;
+	FVector Squeals = FVector::ZeroVector;
 	struct FNear { double Away; FVector Place, Facing; double Ms; int32 Id; };
 	TArray<FNear> Close;
 	TArray<FVector> Players;
@@ -271,6 +304,8 @@ void ACabTrams::Fly(double ClockS)
 			double Way, Ms;
 			// Not all lines meet in the Star at the same time
 			const double Along = Line.At(ClockS + Line.HalfS * i / Tracks.Lines.Num(), Group, Way, Ms);
+			const double Shifted = ClockS + Line.HalfS * i / Tracks.Lines.Num(), Hard = Line.Brakes(Shifted, Group, Loud.FasterMs2);
+			const bool bRings = Seconds > 0 && Line.Rings(Shifted - Seconds, Shifted, Group, Loud.BellBeforeM);
 			for (int32 k = 0; k < Together; ++k)
 			{
 				FVector To;
@@ -279,11 +314,35 @@ void ACabTrams::Fly(double ClockS)
 				Now.Add(FTransform(Turn, CabUnits::ToUnreal(Place) - Turn.RotateVector(Middle)));
 				double Away = HeardM;
 				for (const FVector& Player : Players) { Away = FMath::Min(Away, FVector::Dist(Player, Place)); }
-				if (Away < HeardM) { Close.Add({ Away, Place, To, Ms, Now.Num() }); }
+				if (Away >= HeardM) { continue; }
+				Close.Add({ Away, Place, To, Ms, Now.Num() });
+				const int32 Its = Now.Num() - 1;
+				const bool bFirst = k == (Way > 0 ? Together - 1 : 0);
+				if (bRings && bFirst) { CabVoices::Bell(this, CabUnits::ToUnreal(Place), 2); }
+				// Somebody is in its way
+				for (const FVector& Player : Players)
+				{
+					const FVector Off = Player - Place;
+					const double Ahead = Off | To;
+					if (Ms <= 0 || ClockS - WarnedS[Its] < Loud.WarnAgainS || Ahead < SizeM.X / 2 || Ahead > SizeM.X / 2 + Ms * Loud.WarnS || (Off - To * Ahead).Size2D() > SizeM.Y || FMath::Abs((Off - To * Ahead).Z) > SizeM.Z) { continue; }
+					WarnedS[Its] = ClockS;
+					CabVoices::Bell(this, CabUnits::ToUnreal(Place), 4);
+				}
+				if (Hard <= 0.2) { continue; }
+				if (Hard / FMath::Max(20.0, Away) > Hardest) { Hardest = Hard / FMath::Max(20.0, Away); Squeals = Place + FVector(0, 0, HangM / 2); }
+				// Off the rail behind the wheels
+				if (bSpark && Away < Loud.SparksSeenM) { for (const double Wheel : { -5.0, 5.0 }) { Sparks->Knock(Place + To * Wheel + FVector(0, 0, HangM / 2), -To - FVector(0, 0, 0.6), To * Ms, 0.04 * Hard); } }
 			}
 		}
 	}
 	Trams->BatchUpdateInstancesTransforms(0, Now, true, true, false);
+	LastS = ClockS;
+	if (Hardest > 0)
+	{
+		Brake.MoveTo(CabUnits::ToUnreal(Squeals));
+		Brake.Feed(FCabContent::Current()->Tuning(TEXT("sounds.loud.tram_brake")).Get(0), [this](TArrayView<int16> Out) { Squeal.Make(Out, 1); });
+	}
+	else { Brake.Stop(); }
 	Close.Sort([](const FNear& A, const FNear& B) { return A.Away < B.Away; });
 	TArray<FCabPassers::FOne> Around;
 	for (const FNear& One : Close)

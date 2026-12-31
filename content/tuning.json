@@ -2223,7 +2223,13 @@
   "solid": 8,
   "heard_m": 350,
   "window_glow": 0.8,
-  "lamp_glow": 12
+  "lamp_glow": 12,
+  "bell_before_star_m": 110,
+  "warn_s": 4,
+  "warn_again_s": 5,
+  "sparks_per_s": 9,
+  "sparks_seen_m": 130,
+  "spark_size": 2.5
  },
  "finds": {
   "sets": {
@@ -2282,6 +2288,8 @@
    "air": 0.5,
    "passing": 0.2,
    "trains": 0.4,
+   "tram_bell": 0.7,
+   "tram_brake": 0.22,
    "thump": 1.0
   },
   "engines": {

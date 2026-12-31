@@ -209,6 +209,50 @@ void CabVoices::Thump(UObject* World, const FVector& Where)
 	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
 }
 
+void CabVoices::MakeBell(TArray<int16>& Out, int32 Strokes, double Loud)
+{
+	constexpr double ApartS = 0.32, RingS = 1.3;
+	Out.SetNumUninitialized(FMath::RoundToInt((RingS + ApartS * (Strokes - 1)) * Rate));
+	// The tones of a small brass bell: the higher they are, the sooner they die away
+	const double Tones[][3] = { { 1, 1, 3 }, { 2.01, 0.6, 4.5 }, { 2.74, 0.45, 6 }, { 5.2, 0.25, 11 } };
+	for (int32 i = 0; i < Out.Num(); ++i)
+	{
+		double Sum = 0;
+		for (int32 k = 0; k < Strokes; ++k)
+		{
+			const double T = double(i) / Rate - k * ApartS;
+			if (T < 0) { break; }
+			for (const double (&Its)[3] : Tones) { Sum += FMath::Min(1.0, T / 0.002) * Its[1] * FMath::Exp(-T * Its[2]) * FMath::Sin(Tau * 988 * Its[0] * T); }
+		}
+		Out[i] = Out16(Sum * 0.4 * Loud * FMath::Min(1.0, double(Out.Num() - i) / (Rate * 0.05)));
+	}
+}
+
+void CabVoices::Bell(UObject* World, const FVector& Where, int32 Strokes)
+{
+	if (!World || !World->GetWorld()) { return; }
+	TArray<int16> Samples;
+	MakeBell(Samples, Strokes, FCabContent::Current()->Tuning(TEXT("sounds.loud.tram_bell")).Get(0));
+	USoundWaveProcedural* Sound = NewWave(World);
+	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 25, 200))) { Playing->StopDelayed(double(Samples.Num()) / Rate + 0.2); }
+}
+
+void FCabBrakeVoice::Make(TArrayView<int16> Out, double Hard)
+{
+	for (int16& Sample : Out)
+	{
+		Clock += Step;
+		Is += (FMath::Clamp(Hard, 0.0, 1.0) - Is) * Keep(3);
+		// Two wheels that are not quite alike. They catch and let go
+		const double Catches = 0.55 + 0.45 * FMath::Sin(Tau * 5.3 * Clock) * FMath::Sin(Tau * 1.7 * Clock);
+		Wrap(High, 1730 * (1 + 0.012 * FMath::Sin(Tau * 6.1 * Clock)));
+		Wrap(Low, 1385 * (1 + 0.009 * FMath::Sin(Tau * 4.3 * Clock)));
+		Hiss += (Dice.FRandRange(-1.f, 1.f) - Hiss) * Keep(2600);
+		Sample = Out16(Is * (0.3 * Catches * (FMath::Sin(Tau * High) + 0.7 * FMath::Sin(Tau * Low) + 0.25 * FMath::Sin(Tau * 2 * Low)) + 0.12 * Hiss));
+	}
+}
+
 void FCabLoop::Fit(USceneComponent* On, FName Name, double NearM, double FadeM, bool bAllRound)
 {
 	if (Part.IsValid()) { return; }

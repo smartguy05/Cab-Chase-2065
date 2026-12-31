@@ -2,10 +2,12 @@
 
 #include "CabObstacle.h"
 #include "CabAir.h"
+#include "CabVoices.h"
 #include "GameFramework/Actor.h"
 #include "CabTrams.generated.h"
 
 class UBoxComponent;
+class UCabFumes;
 class UInstancedStaticMeshComponent;
 
 // Two of the six tram lines of the map, joined through the Star. Outside it there is one track, so the trams that come from both ends
@@ -23,6 +25,10 @@ struct CABTRAFFIC_API FCabTramLine
 	// Group is 0 or 1. Gives how far its middle is along the line, which way it goes, 1 or -1, and how fast
 	double At(double ClockS, int32 Group, double& OutWay, double& OutMs) const;
 	FVector Where(double AlongM, double Way, FVector& OutFacing) const;
+	// Whether the group brakes now, as a part of how hard it ever does
+	double Brakes(double ClockS, int32 Group, double FasterMs2) const;
+	// Whether it rings since then: as it sets off from an end, and so many metres before the Star
+	bool Rings(double WasS, double ClockS, int32 Group, double BeforeM) const;
 	double LengthM() const { return (Rails[0].Num() - 1) * StepM; }
 };
 
@@ -63,4 +69,12 @@ private:
 	TArray<TObjectPtr<UBoxComponent>> Boxes;
 	TArray<FVector> BoxVelocity;
 	FCabPassers Heard;
+	// Bell, brakes and sparks of those that are near
+	struct { double BellBeforeM = 0, WarnS = 0, WarnAgainS = 0, SparksPerS = 0, SparksSeenM = 0, FasterMs2 = 0; } Loud;
+	double LastS = -1, SparksOwed = 0;
+	TArray<double> WarnedS;
+	FCabBrakeVoice Squeal;
+	FCabLoop Brake;
+	UPROPERTY()
+	TObjectPtr<UCabFumes> Sparks;
 };

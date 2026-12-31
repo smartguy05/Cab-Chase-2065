@@ -26,6 +26,8 @@ public:
 	// The cab goes up in fire, which turns into smoke
 	void Burst(const FVector& PlaceM, const FVector& VelocityMs);
 	void Clear();
+	// Sparks that are seen from far must be bigger than those of a cab
+	double SparkSize = 1;
 	int32 Count() const { return Puffs.Num() + Sparks.Num(); }
 
 	virtual void TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponentTickFunction* Self) override;

@@ -160,7 +160,7 @@ void UCabFumes::Draw()
 	{
 		const FVector Way(One.Velocity.X, -One.Velocity.Y, One.Velocity.Z);
 		const double Left = 1 - One.AgeS / One.LastS;
-		Now.Add(FTransform(Way.ToOrientationQuat(), CabUnits::ToUnreal(One.Place), FVector(FMath::Clamp(Way.Size() * 0.03, 0.08, 0.9), SparkM * Left, SparkM * Left)));
+		Now.Add(FTransform(Way.ToOrientationQuat(), CabUnits::ToUnreal(One.Place), FVector(FMath::Clamp(Way.Size() * 0.03, 0.08, 0.9) * SparkSize, SparkM * Left * SparkSize, SparkM * Left * SparkSize)));
 	}
 	Fit(*Streaks, Now);
 }
