@@ -782,12 +782,12 @@ bool FCabGapsTest::RunTest(const FString&)
 		TestTrue(FString::Printf(TEXT("Rubbish falls every minute or so: %d times, first after %.0f s"), Times, First), Times == 3 && First > 59.8 && First < 69);
 		TestTrue("with a warning, and never through a compactor that is shut", bWarned && !bThroughShut);
 		FCabRubbish Early;
+		for (At = 0; At < 200; At += 0.05) { Early.Wait(0.05); Early.Step(0.05, Press, At, 54, 680); }
+		TestTrue("With nobody there it waits", !Early.Falls() && !Early.Warns() && Early.Hurry(15) && Early.Warns());
 		Early.SinceS = 10;
-		Early.Hurry(15);
-		TestFalse("Not again a moment after it fell", Early.Warns());
+		TestFalse("Not again a moment after it fell, so whoever waits asks again", Early.Hurry(15) || Early.Warns());
 		Early.SinceS = 20;
-		Early.Hurry(15);
-		TestTrue("It warns when somebody arrives", Early.Warns());
+		TestTrue("It warns when somebody arrives", Early.Hurry(15) && Early.Warns());
 		for (At = 0; At < 20 && !Early.Step(0.05, Press, 3 + At, 54, 680); At += 0.05) {}
 		TestTrue(FString::Printf(TEXT("and falls soon after: %.1f s"), At), At > 4.8 && At < 14);
 		TestTrue("It takes as long as it falls", FMath::IsNearlyEqual(Falls.Fell(Falls.ReachS(20)), 20, 0.01) && FMath::IsNearlyEqual(Falls.Fell(Falls.ReachS(600)), 600, 0.01));

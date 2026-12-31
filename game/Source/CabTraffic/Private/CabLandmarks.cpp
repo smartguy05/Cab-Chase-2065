@@ -178,14 +178,17 @@ void ACabLandmarks::MoveRubbish(double Seconds)
 {
 	const FVector PressPlace = CabUnits::ToMetres(PressAt->GetComponentLocation());
 	const double AboveM = RubbishAboveM, AsideM = FCabContent::Current()->Tuning(TEXT("rubbish.aside_m")).Get(0);
+	bool bAnybody = false;
 	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
 		ACabPawn* Who = It->IsValid() ? Cast<ACabPawn>((*It)->GetPawn()) : nullptr;
 		if (!Who || !Who->Flight()) { continue; }
 		// Once for each time that a cab comes near
-		if (FVector::Dist(Who->Flight()->State.Place, ChuteTop) > RubbishNearM) { Arrived.Remove(Who); }
-		else if (!Arrived.Contains(Who)) { Arrived.Add(Who); Rubbish.Hurry(RubbishAgainS); }
+		if (FVector::Dist(Who->Flight()->State.Place, ChuteTop) > RubbishNearM) { Arrived.Remove(Who); continue; }
+		bAnybody = true;
+		if (!Arrived.Contains(Who) && Rubbish.Hurry(RubbishAgainS)) { Arrived.Add(Who); }
 	}
+	if (!bAnybody) { Rubbish.Wait(Seconds); }
 	const bool bBegins = Rubbish.Step(Seconds, Press, PressS, FVector::Dist(ChuteTop, PressPlace) + AboveM, ChuteM + AboveM);
 	if (bBegins)
 	{

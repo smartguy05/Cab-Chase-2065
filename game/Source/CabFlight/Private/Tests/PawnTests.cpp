@@ -292,7 +292,7 @@ bool FCabTubeTest::RunTest(const FString&)
 		// A pipe that goes down and turns 50 degrees after 100 m. The cab begins 4 m beside the middle and only accelerates
 		FWallWorld In(20, 180);
 		const FVector Bend = In.Start + FVector(-100, 0, -60), End = Bend + FVector(-64, 77, 0) * 1.5;
-		double Worst = 0, Left = 0;
+		double Worst = 0, Left = 0, Fastest = 0;
 		In.Cab->Tube = [&](const FVector& Place, double, bool, FCabTube& Out)
 		{
 			const FVector First = Bend - In.Start, Second = End - Bend;
@@ -315,6 +315,17 @@ bool FCabTubeTest::RunTest(const FString&)
 		In.Fly(12);
 		TestTrue(FString::Printf(TEXT("Through it, %.0f m left"), Left), Left < 5);
 		TestTrue(FString::Printf(TEXT("and never far from the middle: %.1f m"), Worst), Worst < 3.5);
+		// The developer: a boost looked faster there and was not
+		In.Cab->PutAt(In.Start + FVector(-5, 0, 0), 180);
+		Ahead.bBoost = true;
+		In.Cab->Script = Ahead;
+		for (int32 i = 0; i < 180; ++i) { In.Fly(1.0 / 60); Fastest = FMath::Max(Fastest, In.Cab->Flight()->State.Speed); }
+		TestTrue(FString::Printf(TEXT("A boost is really faster in a pipe: %.0f m/s"), Fastest), Fastest > 38);
+		In.Cab->PutAt(In.Start + FVector(-5, 0, 0), 180);
+		In.Cab->Flight()->State.BoostLeftS = 0;
+		Fastest = 0;
+		for (int32 i = 0; i < 120; ++i) { In.Fly(1.0 / 60); In.Cab->Flight()->State.BoostLeftS = FMath::Min(In.Cab->Flight()->State.BoostLeftS, 0.1); Fastest = FMath::Max(Fastest, In.Cab->Flight()->State.Speed); }
+		TestTrue(FString::Printf(TEXT("but not with an empty bar: %.0f m/s"), Fastest), Fastest < 34.5);
 	}
 	return true;
 }

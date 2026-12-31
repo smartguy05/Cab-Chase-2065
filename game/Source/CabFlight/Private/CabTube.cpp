@@ -30,6 +30,7 @@ bool FCabTubeNumbers::Read(const FCabContent& Content, FCabTubeNumbers& Out, FSt
 	Out.PipeLeastMs = N(TEXT("pipe_least_ms"));
 	Out.BendMs = N(TEXT("bend_ms"));
 	Out.PipeMostMs = N(TEXT("pipe_most_ms"));
+	Out.PipeBoostMs = N(TEXT("pipe_boost_ms"));
 	if (Missing.Num()) { OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", ")); }
 	return Missing.IsEmpty();
 }
@@ -115,6 +116,7 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 		Goes = Tube.AlongM < StartM || Turned < 90 ? 1 : -1;
 		if (Goes > 0 && Tube.AlongM < StartM) { S.Speed = FMath::Max(S.Speed, FMath::Max(N.OutMs, S.Velocity().Size()) * Flat); }
 		bAlong = true;
+		MostMs = N.PipeMostMs;
 	}
 	// Nearly at a standstill they may turn round
 	constexpr double StandsMs = 3;
@@ -127,7 +129,11 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 		In.Steer = 0;
 	}
 	if (In.Brake < 0.05 && S.Speed < FMath::Min(N.PipeLeastMs, N.BendMs) && !bTurns) { In.Accelerate = FMath::Max(In.Accelerate, 0.7); }
-	In.MostTurnMs = FMath::Min3(N.PipeMostMs, By(N.BendMs, Tube.BendM), By(N.OutMs, Goes > 0 ? Tube.LeftM : Tube.AlongM));
+	const double Room = FMath::Min(By(N.BendMs, Tube.BendM), By(N.OutMs, Goes > 0 ? Tube.LeftM : Tube.AlongM));
+	// No boost where the cab must slow down, or it would look faster than it is
+	if (Room < N.PipeMostMs) { In.bBoost = false; }
+	MostMs = In.bBoost && S.bBoosting ? N.PipeBoostMs : FMath::Max(N.PipeMostMs, MostMs - N.SlowMs2 * Dt);
+	In.MostTurnMs = FMath::Min(MostMs, Room);
 	Aside((Across * 6).GetClampedToMaxSize(N.AlignMs));
 	S.Rise = S.Speed * Goes * Tube.Way.Z / Flat;
 	In.LiftMs = S.Rise;

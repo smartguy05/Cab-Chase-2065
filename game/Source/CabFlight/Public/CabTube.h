@@ -32,6 +32,7 @@ struct CABFLIGHT_API FCabTubeNumbers
 	double KeepM = 0;     // Before something shut
 	double PipeLeastMs = 0; // Without brakes it goes on at least this fast
 	double PipeMostMs = 0;
+	double PipeBoostMs = 0; // and with a boost
 	double BendMs = 0;      // Round a sharp bend
 	static bool Read(const FCabContent& Content, FCabTubeNumbers& Out, FString& OutProblem);
 };
@@ -53,5 +54,6 @@ private:
 	bool bOver = false;   // and over its middle
 	bool bAlong = false;  // In a pipe
 	bool bEnters = false;
+	double MostMs = 0;    // In a pipe, now. After a boost it goes back slowly
 	int32 Goes = 1;       // To its end, or back
 };
