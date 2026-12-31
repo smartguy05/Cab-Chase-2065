@@ -327,11 +327,11 @@ The numbers are `senses.camera.look` and `senses.gate_look` in `content/tuning.j
 
 ## Searchlights
 
-First draft, not tested. All police units except the Stopper carry one.
+First draft. All police units except the Stopper carry one. Built on 31 December 2026 for the smog of the Sump. Night, rain, steam and smog banks higher up follow with the weather.
 
 - **When:** switched on in smog, steam or rain, and at night in the Shade and the Sump. Units on patrol use them too.
 - **What it does:** in smog or steam, a unit sees 120 m along its beam instead of 60 m. The beam is 20° wide. It never sees further than the unit's normal range, and it does not reach into hiding places or through walls. In rain or darkness on their own it changes nothing about range. It is there for you to see.
-- **How it moves:** it sweeps slowly from side to side on patrol and in a search, and stays on you in a chase.
+- **How it moves:** it sweeps slowly from side to side on patrol and in a search, and stays on you in a chase. It swings 35° to each side and back in 7 seconds. In a search it sweeps round the place that the unit is going to look at. It turns at 90° a second at most, and no further round than the unit can look itself, so a quick turn past its side gets you out of the beam.
 - **Why it is fair:** you see the beam glowing in the fog from [300 m](systems-reference.md#smog), much further away than it can see you. In the Sump that glow is often your first warning, and slipping between beams is the game.
 
 ## The Foreman
@@ -402,7 +402,7 @@ First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.c
 - **On the mini-map** a Wrench is a square, a Snake a triangle and a Drip a small diamond. Red ones are after you, blue ones are not.
 - **When you are caught** the job fails after 4 seconds, you pay the [fine](systems-reference.md#money), and you start again at the start.
 
-Not built yet: Stopper and Plunger (milestone 3), Varga and Tolliver, searchlights, headlights and their offence, night and rain, private gardens, faction garages, voices. The Wrench, Snake and Drip have their models since 28 December 2026. A unit shows its dented model from the first hard hit.
+Not built yet: Stopper and Plunger (milestone 3), Varga and Tolliver, headlights and their offence, night and rain, private gardens, faction garages, voices. The Wrench, Snake and Drip have their models since 28 December 2026. A unit shows its dented model from the first hard hit.
 
 ## Lines each GPS voice needs
 

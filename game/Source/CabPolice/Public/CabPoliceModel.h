@@ -23,6 +23,7 @@ struct CABPOLICE_API FCabPoliceNumbers
 	TMap<FString, int32> Patrols;      // For each layer, within 1 km
 	TMap<FString, double> ArrivalS;
 	TArray<TStaticArray<int32, 3>> Most; // For each level
+	double BeamM = 0, BeamDeg = 0, SweepDeg = 0, SweepS = 1, BeamTurnDegS = 0; // A searchlight, and how far it goes to each side
 	double EyesM = 0, EyesDeg = 0, ScanM = 0, DroneM = 0, DroneDeg = 0, WarmAfterDarkS = 0;
 	double CameraM = 0, CameraDeg = 0, CameraAgainS = 0;
 	double DarkM = 0, HiddenM = 0;
@@ -82,7 +83,7 @@ struct FCabSuspect
 	bool bChecked = false;   // Asked to stop
 	double RangeTimes = 1;   // Weather and light, added up
 	double EyesLess = 0;     // The same, for eyes only
-	double LimitM = 1e9;     // Smog: nobody sees further than this
+	double LimitM = 1e9;     // Smog: nobody sees further than this, except along a searchlight
 	TArray<FVector> Hides;   // Places nearby where a drone would look, the likeliest first
 
 	// Filled by the model
@@ -115,6 +116,8 @@ struct FCabPoliceUnit
 	int32 Trail = INDEX_NONE;
 	FVector Goal = FVector::ZeroVector;
 	double Clogged = 0;  // By smog
+	bool bBeam = false;  // Its searchlight is on, and
+	FVector Beam = FVector::ForwardVector; // where it points
 	bool bGoal = false;
 	double GoalS = 0;
 	double AttackS = 0;   // Until its next pass or nudge
@@ -186,6 +189,7 @@ private:
 	double DecideS = 0;
 	double AttackWaitS = 0;
 
+	void Shine(FCabPoliceUnit& Unit, const FCabSuspect* After, double Seconds) const;
 	bool Sees(const FCabPoliceUnit& Unit, const FCabSuspect& Suspect, const FCabPoliceWorld& World) const;
 	void Decide(const FCabRouteNetwork& Network, const FCabPoliceWorld& World, TArray<FCabSuspect>& Suspects);
 	bool SpawnPlace(const FCabRouteNetwork& Network, const FCabPoliceWorld& World, const TArray<FCabSuspect>& Suspects, const FVector& Around, double FromM, double ToM, FVector& Out, double& OutHeading);

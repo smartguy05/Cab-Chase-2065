@@ -64,6 +64,11 @@ bool FCabPoliceNumbers::Read(const FCabContent& Content, FCabPoliceNumbers& Out,
 	}
 	if (T.Most.Num() != 5) { Missing.Add(TEXT("police.max_units")); }
 	T.EyesM = G(TEXT("senses.police_eyes.m"));
+	T.BeamM = G(TEXT("senses.searchlight.m"));
+	T.BeamDeg = G(TEXT("senses.searchlight.deg"));
+	T.SweepDeg = G(TEXT("senses.searchlight.sweep_deg"));
+	T.SweepS = FMath::Max(0.1, G(TEXT("senses.searchlight.sweep_s")));
+	T.BeamTurnDegS = G(TEXT("senses.searchlight.turn_deg_s"));
 	T.EyesDeg = G(TEXT("senses.police_eyes.deg"));
 	T.ScanM = G(TEXT("senses.police_scan.m"));
 	T.DroneM = G(TEXT("senses.drone.m"));
@@ -146,6 +151,8 @@ int32 FCabPoliceModel::Put(ECabUnit Kind, const FVector& Place, double Heading, 
 	One.Place = Place;
 	const double Turn = FMath::DegreesToRadians(Heading);
 	One.Way = FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0);
+	One.Beam = One.Way;
+	One.bBeam = CabSmog::In(Place);
 	// Already flying. From a standstill, the cab was gone before it had begun
 	One.SpeedMs = Numbers.Kinds[(int32)Kind].TopMs * (Duty == ECabDuty::Patrol ? 0.4 : 0.8);
 	One.AttackS = Random.FRandRange(1, 3);
@@ -228,6 +235,28 @@ TOptional<FVector> FCabPoliceModel::LastSeen(int32 Suspect) const
 	return Knows && !Knows->LastSeen.IsZero() ? TOptional<FVector>(Knows->LastSeen) : TOptional<FVector>();
 }
 
+// traffic-police-and-gps.md, Searchlights: on the cab in a chase, otherwise slowly from side to side.
+void FCabPoliceModel::Shine(FCabPoliceUnit& Unit, const FCabSuspect* After, double Seconds) const
+{
+	Unit.bBeam = CabSmog::In(Unit.Place);
+	FVector Want = Unit.Way;
+	const FKnown* Knows = After ? Known.Find(After->Id) : nullptr;
+	if (Knows && (Unit.Duty == ECabDuty::Chase || Unit.Duty == ECabDuty::Follow))
+	{
+		Want = ((Unit.bSees || Knows->SeenS < Numbers.GuessS ? After->Place : Knows->LastSeen) - Unit.Place).GetSafeNormal();
+	}
+	else
+	{
+		// Round the place that it goes to look at, once that is near enough to light it
+		if (Unit.Duty == ECabDuty::Search && Unit.bGoal && FVector::Dist(Unit.Goal, Unit.Place) < Numbers.BeamM * 1.5) { Want = (Unit.Goal - Unit.Place).GetSafeNormal(); }
+		Want = Want.RotateAngleAxis(Numbers.SweepDeg * FMath::Sin((Unit.DutyS / Numbers.SweepS + Unit.Id * 0.37) * UE_DOUBLE_TWO_PI), FVector::UpVector);
+	}
+	if (Want.IsNearlyZero()) { Want = Unit.Way; }
+	// No further round than it can look itself
+	Want = TurnTo(Unit.Way, Want, (Unit.Kind == ECabUnit::Drip ? Numbers.DroneDeg : Numbers.EyesDeg) / 2);
+	Unit.Beam = TurnTo(Unit.Beam, Want, Numbers.BeamTurnDegS * Seconds);
+}
+
 // systems-reference.md, Being seen: add up what changes the range, apply it once, then the limits, then the line of sight.
 bool FCabPoliceModel::Sees(const FCabPoliceUnit& Unit, const FCabSuspect& Suspect, const FCabPoliceWorld& World) const
 {
@@ -235,7 +264,8 @@ bool FCabPoliceModel::Sees(const FCabPoliceUnit& Unit, const FCabSuspect& Suspec
 	const FVector To = Suspect.Place - Unit.Place;
 	const double Away = To.Size();
 	double Range = (bDrone ? Numbers.DroneM : Numbers.EyesM) * (Numbers.LowProfileTimes(Suspect.LowProfile) + Suspect.RangeTimes - 1 + (bDrone ? Suspect.DroneRangeTimes - 1 : Suspect.EyesLess));
-	Range = FMath::Min(Range, Suspect.LimitM);
+	const bool bLit = Unit.bBeam && FVector::DotProduct(To.GetSafeNormal(), Unit.Beam) >= FMath::Cos(FMath::DegreesToRadians(Numbers.BeamDeg / 2));
+	Range = FMath::Min(Range, bLit ? FMath::Max(Suspect.LimitM, Numbers.BeamM) : Suspect.LimitM);
 	// A drone feels the warm engine for a few seconds
 	if (Suspect.bDark && !(bDrone && Suspect.DarkS < Numbers.WarmAfterDarkS)) { Range = FMath::Min(Range, Numbers.DarkM); }
 	if (Suspect.bHidden) { Range = FMath::Min(Range, Numbers.HiddenM); }
@@ -794,5 +824,6 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 			}
 		}
 		Fly(Unit, World, To, WantMs, Seconds);
+		Shine(Unit, After, Seconds);
 	}
 }

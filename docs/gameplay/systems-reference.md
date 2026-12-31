@@ -67,7 +67,7 @@ First draft. The player can switch them at any time, and the engine keeps runnin
 
 ## Smog
 
-First draft. Smog never damages the cab. It slows you down, and it gives you away if you rush. Built on 31 December 2026 for the whole Sump, the only smog so far. Still missing: the trails of police and traffic, searchlights, and the lights that show through it.
+First draft. Smog never damages the cab. It slows you down, and it gives you away if you rush. Built on 31 December 2026 for the whole Sump, the only smog so far. Still missing: the trails of police and traffic, and the other lights that show through it.
 
 **Slowing**
 

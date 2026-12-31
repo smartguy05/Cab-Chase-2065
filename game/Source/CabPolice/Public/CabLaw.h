@@ -38,7 +38,7 @@ private:
 	{
 		int32 Unit = 0;
 		TWeakObjectPtr<UBoxComponent> Solid;
-		TWeakObjectPtr<UStaticMeshComponent> Look, Red, Blue;
+		TWeakObjectPtr<UStaticMeshComponent> Look, Red, Blue, Beam, Lamp;
 		bool bDented = false;
 		FVector Velocity = FVector::ZeroVector;
 	};
@@ -48,6 +48,7 @@ private:
 	struct FSiren { int32 Unit = 0; FCabLoop Loop; FCabSirenVoice Voice; };
 	FSiren Sirens[4];
 	void Sound(const FCabPoliceModel& Model);
+	void Shine(FBody& Body, const FCabPoliceUnit& Unit, const FCabPoliceNumbers& Numbers);
 	struct FRing { FVector Place = FVector::ZeroVector; double ReachM = 0, FromS = 0; };
 	TArray<FRing> Rings;
 	UPROPERTY()

@@ -280,6 +280,16 @@ if (Heat < -0.5) return float3(0.105, 0.125, 0.118) * (0.55 + 0.9 * Lump);
 return lerp(float3(0.014, 0.014, 0.016) * (0.4 + 1.3 * Lump), Fire * Power, smoothstep(0.08, 0.6, Heat));
 """
 
+# The beam of a searchlight in smog. L where in the cone, in centimetres, with the lamp at the top. Long how far it reaches now, Most at most, Glows how far away it can be seen
+BEAM = TOOLS + """
+float Along = (50 - L.z) / 100 * Long;
+float Edge = pow(saturate(abs(dot(N, V))), 2.2) * 1.3;
+float Dust = 0.65 + 0.7 * H.F(float2(W.x + W.z * 0.6, W.y - W.z * 0.8) * 0.09 + float2(T * 0.25, -T * 0.12), 3);
+float Out = 0.12 + 0.88 * pow(saturate(1 - Along / Most), 1.6);
+float Ends = saturate((Behind - Far) / 4) * smoothstep(2, 14, Far) * (1 - smoothstep(Glows * 0.7, Glows, Far));
+return float3(0.78, 0.92, 1.0) * Edge * Dust * Out * Ends * Power;
+"""
+
 # Somebody who stands or sits, not quite still. L where on the person, in centimetres. O the middle of the person in the world, in metres. AX and AY their own sides
 PERSON_MOVE = TOOLS + """
 float Mine = H.R(floor(O * 3) + 0.5), Up = L.z / 100, Clock = T * (0.8 + 0.4 * Mine) + Mine * 97;

@@ -232,6 +232,33 @@ def puff():
     unreal.log('CabImport: M_Puff is ready')
 
 
+def beam():
+    """The searchlight of the police, in smog. Smog does not hide it, so it can be seen coming."""
+    made = fresh('M_Beam')
+    made.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    made.set_editor_property('blend_mode', unreal.BlendMode.BLEND_ADDITIVE)
+    made.set_editor_property('two_sided', True)
+    made.set_editor_property('use_translucency_vertex_fog', False)
+    kinds = unreal.MaterialPositionTransformSource
+    local = node(made, unreal.MaterialExpressionTransformPosition, -1000, 100, transform_source_type=kinds.TRANSFORMPOSSOURCE_WORLD, transform_type=kinds.TRANSFORMPOSSOURCE_LOCAL)
+    EDIT.connect_material_expressions(node(made, unreal.MaterialExpressionWorldPosition, -1200, 100), '', local, '')
+    away = []
+    for kind, y in ((unreal.MaterialExpressionPixelDepth, 300), (unreal.MaterialExpressionSceneDepth, 400)):
+        less = node(made, unreal.MaterialExpressionMultiply, -800, y, const_b=0.01)
+        EDIT.connect_material_expressions(node(made, kind, -1000, y), '', less, 'A')
+        away.append((less, ''))
+    number = lambda name, usual, y: (node(made, unreal.MaterialExpressionScalarParameter, -1000, y, parameter_name=name, default_value=usual), '')
+    look = code(made, city_look.BEAM, dict(
+        L=(local, ''), W=(metres(made), ''), N=(node(made, unreal.MaterialExpressionPixelNormalWS, -1000, 0), ''), V=(node(made, unreal.MaterialExpressionCameraVectorWS, -1000, 200), ''),
+        Far=away[0], Behind=away[1], T=(node(made, unreal.MaterialExpressionTime, -1000, 500), ''),
+        Long=number('Long', 120, 600), Most=number('Most', 120, 700), Glows=number('Glows', 300, 800), Power=number('GlowPower', 0.35, 900)))
+    if not EDIT.connect_material_property(look, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR):
+        raise RuntimeError('M_Beam has a loose end')
+    EDIT.recompile_material(made)
+    ASSETS.save_loaded_asset(made)
+    unreal.log('CabImport: M_Beam is ready')
+
+
 def age(material, source, which):
     """Dirt and broken lights for a piece, by how far down it is."""
     mine = node(material, unreal.MaterialExpressionPerInstanceRandom, -1000, 1500)
@@ -305,7 +332,7 @@ def boards():
 
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'people'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'boards', 'puff', 'beam', 'people'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
@@ -314,6 +341,8 @@ def main():
         boards()
     if not asked or 'puff' in asked:
         puff()
+    if not asked or 'beam' in asked:
+        beam()
     person = people() if not asked or 'people' in asked or any(n.startswith('person_') for n in asked) else None
     names = [n for n in PIECES if not asked or n in asked]
     there = f'{lib.ROOT}/M_CityPiece'

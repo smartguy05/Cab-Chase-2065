@@ -94,6 +94,20 @@ bool FCabPoliceSeesTest::RunTest(const FString&)
 	TestFalse("Lost in the traffic at 130 m", Seen([](FCabSuspect& C) { C.RangeTimes = 0.4; }, 130));
 	TestTrue("and seen at 110 m", Seen([](FCabSuspect& C) { C.RangeTimes = 0.4; }, 110));
 	TestFalse("In smog at 70 m", Seen([](FCabSuspect& C) { C.LimitM = 60; }, 70));
+	// A searchlight is on wherever the unit itself is in smog
+	auto Lit = [&](double Away, double Aside)
+	{
+		FCabPoliceModel Model(S.Numbers, S.Finder, 1);
+		TArray<FCabSuspect> Us = { S.Cab() };
+		Us[0].Place.Z = 200;
+		Us[0].LimitM = 60;
+		Model.Put(ECabUnit::Wrench, Us[0].Place - FVector(Away, Aside, 0), 0, ECabDuty::Chase, 1);
+		Model.Step(S.Network, S.World, Us, 0.001);
+		return Us[0].bSeen;
+	};
+	TestTrue("At 110 m, in the beam", Lit(110, 0));
+	TestFalse("At 130 m, in the beam", Lit(130, 0));
+	TestFalse("At 100 m, beside the beam", Lit(98, 26));
 	const FVector At = S.Cab().Place + FVector(-100, 0, 200);
 	S.Walls.Add(FBox(At - FVector(5, 50, 50), At + FVector(5, 50, 50)));
 	TestFalse("Not through a wall", Seen(Nothing));

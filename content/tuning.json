@@ -396,7 +396,10 @@
   },
   "searchlight": {
    "m": 120,
-   "deg": 20
+   "deg": 20,
+   "sweep_deg": 35,
+   "sweep_s": 7,
+   "turn_deg_s": 90
   }
  },
  "headlights": {

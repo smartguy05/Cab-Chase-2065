@@ -96,6 +96,8 @@ ACabPoliceUnits::FBody ACabPoliceUnits::Build(const FCabPoliceUnit& Unit, const 
 
 	// The model's roof lights share their colours with its tail lights and thrusters. These cover them while they flash
 	const FLinearColor Red(1.f, 0.02f, 0.02f), Blue(0.02f, 0.1f, 1.f);
+	// Its searchlight, for whoever looks into it
+	Out.Lamp = Light(TEXT("Sphere"), FVector(0.5, 0, 0), FVector(0.7) / Kind.SizeM, FLinearColor(0.78f, 0.92f, 1.f));
 	if (Unit.Kind == ECabUnit::Drip) // One round lamp, in both colours by turns
 	{
 		Out.Red = Light(TEXT("Sphere"), FVector(0, 0, 0.44), FVector(0.52, 0.52, 0.17), Red);
@@ -166,6 +168,7 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		const bool bFirst = FMath::Fmod(ClockS + (CabSofter::Lights() ? 0 : Unit.Id * 0.13), Every) < Every / 2;
 		if (UStaticMeshComponent* Red = Body->Red.Get()) { Red->SetVisibility(bOn && bFirst); }
 		if (UStaticMeshComponent* Blue = Body->Blue.Get()) { Blue->SetVisibility(bOn && !bFirst); }
+		Shine(*Body, Unit, Model.Tuned());
 		if (Unit.Hits > 0 && !Body->bDented)
 		{
 			Body->bDented = true;
@@ -173,6 +176,52 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 			if (Dented && Body->Look.IsValid()) { Body->Look->SetStaticMesh(Dented); }
 		}
 	}
+}
+
+// The beam of its searchlight, as far as the next wall.
+void ACabPoliceUnits::Shine(FBody& Body, const FCabPoliceUnit& Unit, const FCabPoliceNumbers& Numbers)
+{
+	UStaticMeshComponent* Beam = Body.Beam.Get();
+	const bool bOn = Unit.bBeam && Unit.StunS <= 0 && Unit.Duty != ECabDuty::Disabled;
+	if (!Beam && bOn)
+	{
+		UMaterialInterface* Air = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Beam.M_Beam"));
+		if (!Air || !Body.Solid.IsValid()) { return; }
+		Beam = NewObject<UStaticMeshComponent>(this);
+		CabMoves(*Beam);
+		Beam->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone")));
+		Beam->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Beam->SetCanEverAffectNavigation(false);
+		Beam->SetCastShadow(false);
+		Beam->SetAbsolute(true, true, true);
+		Beam->SetupAttachment(Body.Solid.Get());
+		Beam->RegisterComponent();
+		UMaterialInstanceDynamic* Shine = UMaterialInstanceDynamic::Create(Air, this);
+		Shine->SetScalarParameterValue(TEXT("Most"), Numbers.BeamM);
+		Shine->SetScalarParameterValue(TEXT("Glows"), FCabContent::Current()->Tuning(TEXT("glow_in_smog_m.searchlight")).Get(0));
+		Beam->SetMaterial(0, Shine);
+		Body.Beam = Beam;
+	}
+	if (UStaticMeshComponent* Lamp = Body.Lamp.Get())
+	{
+		Lamp->SetVisibility(bOn);
+		const FVector At = Unit.Place + Unit.Beam * Numbers.Kinds[(int32)Unit.Kind].SizeM.X * 0.5;
+		if (bOn) { Lamp->SetWorldLocation(CabUnits::ToUnreal(At)); }
+	}
+	if (!Beam) { return; }
+	Beam->SetVisibility(bOn);
+	if (!bOn) { return; }
+	const FVector From = Unit.Place + Unit.Beam * Numbers.Kinds[(int32)Unit.Kind].SizeM.X * 0.5;
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabBeam), false, this);
+	for (TActorIterator<ACabPawn> It(GetWorld()); It; ++It) { Params.AddIgnoredActor(*It); }
+	const bool bWall = GetWorld()->LineTraceSingleByChannel(Hit, CabUnits::ToUnreal(From), CabUnits::ToUnreal(From + Unit.Beam * Numbers.BeamM), ECC_Pawn, Params);
+	// A little into the wall, so that the round end does not float before it
+	const double LongM = bWall ? FMath::Min(Numbers.BeamM, FMath::Max(1.0, Hit.Time * Numbers.BeamM) * 1.05 + 1) : Numbers.BeamM;
+	const double WideM = 2 * LongM * FMath::Tan(FMath::DegreesToRadians(Numbers.BeamDeg / 2));
+	const FVector Back(-Unit.Beam.X, Unit.Beam.Y, -Unit.Beam.Z);
+	Beam->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(Back).ToQuat(), CabUnits::ToUnreal(From + Unit.Beam * LongM / 2), FVector(WideM, WideM, LongM)));
+	if (UMaterialInstanceDynamic* Shine = Cast<UMaterialInstanceDynamic>(Beam->GetMaterial(0))) { Shine->SetScalarParameterValue(TEXT("Long"), LongM); }
 }
 
 void ACabPoliceUnits::Sound(const FCabPoliceModel& Model)
