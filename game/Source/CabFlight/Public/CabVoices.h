@@ -66,8 +66,8 @@ private:
 class CABFLIGHT_API FCabLoop
 {
 public:
-	// Full loudness within NearM, and nothing FadeM beyond that
-	void Fit(USceneComponent* On, FName Name, double NearM, double FadeM);
+	// Full loudness within NearM, and nothing FadeM beyond that. All round: from no direction
+	void Fit(USceneComponent* On, FName Name, double NearM, double FadeM, bool bAllRound = false);
 	void Feed(double Loud, TFunctionRef<void(TArrayView<int16>)> Make); // In every frame
 	void Stop();
 	void MoveTo(const FVector& Where);

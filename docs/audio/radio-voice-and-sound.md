@@ -197,7 +197,14 @@ Engine and thruster sounds for each cab, changing with speed, damage and lift st
 - **Damage:** a loose panel rattles below 50% health, a thruster coughs below 25%, and an alarm sounds below 10%.
 - **Sirens:** the Wrench has two notes, the Snake slides up and down, and the Drip drips, quicker when it is close. Only units that chase you are heard, up to four at once and 320 m away. A Drip also drips while it searches.
 - **A near miss** rushes past.
-- **Still missing:** the background of each layer, traffic, crowds, passengers, screens and money.
+- **The city round you** changes with the height, over 40 m:
+  - **Sump:** a deep drone, groaning steel and drips.
+  - **Shade:** a rumble, drips with an echo, and now and then somebody's music through three walls.
+  - **Middles:** traffic, people in the distance without words, and pans.
+  - **Glassline:** a clean chord, and lifts that arrive.
+  - **Halo:** wind and birds.
+- **Whoever passes:** the five closest vehicles, up to 90 m away, and the closest trains, up to 220 m. Long ones sound deeper. All of them sound higher as they come and lower once they are past.
+- **Still missing:** crowds close by, landmarks, weather, passengers, screens and money.
 
 ## Options
 

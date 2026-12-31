@@ -52,7 +52,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** a button for looking around without turning on a gamepad.
 - [x] Smoke, sparks, flames and crash sounds for a damaged cab, and real fire, smoke and sound for the explosion. Done on 30 December 2026.
 - [x] Made stand-ins for [engines, wind, damage, sirens and near misses](../audio/radio-voice-and-sound.md#sound-effects). Done on 30 December 2026.
-- [ ] **You:** listen to them. Is anything too loud, or tiring after ten minutes?
+- [x] Stand-ins for the city round you, with its own sound in each layer, and for whoever passes. Done on 30 December 2026.
+- [ ] **You:** listen to all of them. Is anything too loud, or tiring after ten minutes?
 - [ ] **You, in step 2.4:** set the GPS from the [debug menu](../../game/README.md#debug-menu), follow it, then ignore it. *Done when you were rerouted, the traffic feels alive and not in the way, and lane assist helps instead of annoying.*
 - [ ] **You, in step 2.5:** choose Start a chase in the [debug menu](../../game/README.md#debug-menu), then get away. *Done when you can say why they chased you and how you escaped, and the police feel dangerous but fair.*
 - [ ] **You, before it is built:** agree the suggestions for [Lost Call Cabs](../gameplay/gameplay-systems.md#the-rival-cab-company): how meetings go, its look and its people. It needs the jobs of step 2.6 to work first.
@@ -111,7 +112,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The Last Call garage stands in Noodle Heights as a real model that you can fly into. Its screen comes with step 2.8.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
 - [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, drones, gates, junction signs, lying signs and sounds.
-- [ ] **Codex:** a script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, on this computer and on the Steam Deck. `tools/films/lanes.txt` shows the average, but from the editor.
+- [x] A script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, in one place in each layer: `game/tools/measure_speed.sh`. Done on 30 December 2026.
+- [ ] Run it on the Steam Deck.
 - [x] [Settings](../gameplay/screens.md#settings): picture, sound, comfort, flying help, GPS and difficulty, from the pause screen and the title. Done on 30 December 2026.
 - [ ] The rest of the settings, once there is something to set: softer flashing lights first, then colours, subtitles and voices.
 - [ ] **You:** try the settings, above all quality and frame limit on the Steam Deck.

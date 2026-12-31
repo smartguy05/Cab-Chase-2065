@@ -1,0 +1,29 @@
+# Flies in five places, one in each layer, and says how long the frames took. For tools/measure_speed.sh, which knows the names.
+wait 12
+place -560 -480 1610 60
+fly accelerate=0.7
+wait 5
+frames
+wait 10
+frames
+place 300 -900 2100 90
+wait 5
+frames
+wait 10
+frames
+place 0 -700 3300 90
+wait 5
+frames
+wait 10
+frames
+place -400 300 800 0
+wait 5
+frames
+wait 10
+frames
+place 300 0 230 90
+wait 5
+frames
+wait 10
+frames
+quit

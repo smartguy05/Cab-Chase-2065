@@ -2048,7 +2048,10 @@
    "wind": 0.1,
    "damage": 0.9,
    "whoosh": 1.1,
-   "siren": 0.4
+   "siren": 0.4,
+   "air": 0.5,
+   "passing": 0.2,
+   "trains": 0.4
   },
   "engines": {
    "hackney": {
@@ -2076,7 +2079,12 @@
   "cough_below": 25,
   "alarm_below": 10,
   "siren_near_m": 25,
-  "siren_far_m": 320
+  "siren_far_m": 320,
+  "air_blend_m": 40,
+  "passing_near_m": 8,
+  "passing_far_m": 90,
+  "train_near_m": 20,
+  "train_far_m": 220
  },
  "settings": {
   "pages": [

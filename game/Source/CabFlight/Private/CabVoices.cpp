@@ -1,6 +1,7 @@
 #include "CabVoices.h"
 
 #include "CabContent.h"
+#include "CabVoiceTools.h"
 #include "Components/AudioComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundAttenuation.h"
@@ -8,7 +9,7 @@
 
 namespace
 {
-	constexpr double Tau = 2 * UE_DOUBLE_PI, Step = 1.0 / CabVoices::Rate;
+	using namespace CabVoiceTools;
 	constexpr double AheadS = 0.2, PartS = 0.02; // How much is made before it is needed, and how much at once
 
 	USoundWaveProcedural* NewWave(UObject* Outer)
@@ -29,11 +30,6 @@ namespace
 		Made->Attenuation.FalloffDistance = FadeM * 100;
 		return Made;
 	}
-
-	void Wrap(double& Phase, double Hz) { Phase += Hz * Step; Phase -= FMath::FloorToDouble(Phase); }
-	// A filter that lets through what is slower than Hz
-	double Keep(double Hz) { return 1 - FMath::Exp(-Tau * Hz * Step); }
-	int16 Out16(double Sum) { return int16(FMath::Clamp(FMath::Tanh(Sum) * 26000, -32000.0, 32000.0)); }
 }
 
 FCabEngineNumbers FCabEngineNumbers::Read(const FCabContent& Content, const FString& Cab)
@@ -192,7 +188,7 @@ void CabVoices::Whoosh(UObject* World, const FVector& Where)
 	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
 }
 
-void FCabLoop::Fit(USceneComponent* On, FName Name, double NearM, double FadeM)
+void FCabLoop::Fit(USceneComponent* On, FName Name, double NearM, double FadeM, bool bAllRound)
 {
 	if (Part.IsValid()) { return; }
 	UAudioComponent* Made = NewObject<UAudioComponent>(On->GetOwner(), Name);
@@ -201,6 +197,7 @@ void FCabLoop::Fit(USceneComponent* On, FName Name, double NearM, double FadeM)
 	Made->SetupAttachment(On);
 	Made->RegisterComponent();
 	Made->AttenuationSettings = Fades(Made, NearM, FadeM);
+	Made->bAllowSpatialization = !bAllRound;
 	Part = Made;
 }
 

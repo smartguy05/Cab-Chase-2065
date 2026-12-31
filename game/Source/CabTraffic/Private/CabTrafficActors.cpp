@@ -131,6 +131,29 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 		UE_LOG(LogCabTraffic, Log, TEXT("%d vehicles in the lanes and %d outside them, %d of those standing"), Vehicles->Vehicles().Num() - Local, Local, Waiting);
 	}
 	Show();
+	Sound(Watchers);
+}
+
+void ACabTraffic::Sound(const TArray<FCabTrafficWatcher>& Watchers)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const double FarM = Content->Tuning(TEXT("sounds.passing_far_m")).Get(0);
+	TArray<FCabPassers::FOne> Around;
+	for (const FCabTrafficVehicle& One : Vehicles->Vehicles())
+	{
+		if (One.AwayM > FarM || One.Driver == ECabDriver::Wrecked) { continue; }
+		FCabPassers::FOne Its{ One.Id, One.Place, { Vehicles->Tuned().Kinds[One.Kind].SizeM.X, One.Velocity().Size() }, UE_DOUBLE_BIG_NUMBER };
+		Its.Ask.Detune = FMath::Fmod(One.Id * 0.618, 2.0) - 1;
+		for (const FCabTrafficWatcher& Player : Watchers)
+		{
+			const double Away = Player.bPlayer ? FVector::Dist(Player.Place, One.Place) : UE_DOUBLE_BIG_NUMBER;
+			if (Away >= Its.AwayM) { continue; }
+			Its.AwayM = Away;
+			Its.Ask.TowardsMs = FVector::DotProduct(One.Velocity() - Player.Velocity, (Player.Place - One.Place).GetSafeNormal());
+		}
+		Around.Add(Its);
+	}
+	Heard.Hear(RootComponent, TEXT("Heard"), Around, Content->Tuning(TEXT("sounds.loud.passing")).Get(0), Content->Tuning(TEXT("sounds.passing_near_m")).Get(0), FarM);
 }
 
 void ACabTraffic::Show()
@@ -553,7 +576,7 @@ double ACabTrains::CarsOf(int32 Train, double ClockS, TArray<FCar>& Out) const
 
 void ACabTrains::Fly(double ClockS)
 {
-	struct FNear { double Away; FVector Place, Facing; double Ms; int32 Model; };
+	struct FNear { double Away; FVector Place, Facing; double Ms; int32 Model; int32 Train; };
 	TArray<FNear> Close;
 	TArray<FVector> Players;
 	for (TActorIterator<ACabPawn> It(GetWorld()); It; ++It) { Players.Add(CabUnits::FromUnreal(It->GetActorLocation())); }
@@ -575,7 +598,7 @@ void ACabTrains::Fly(double ClockS)
 			for (const FVector& Player : Players)
 			{
 				const double Away = FVector::Dist(Player, Place);
-				if (Away < SolidM) { Close.Add({ Away, Place, To, Ms, Model }); }
+				if (Away < SolidM) { Close.Add({ Away, Place, To, Ms, Model, t }); }
 				// Whoever stands on the track hears it coming
 				const FVector From = Player - Place;
 				const double Ahead = FVector::DotProduct(From, To);
@@ -589,6 +612,19 @@ void ACabTrains::Fly(double ClockS)
 	}
 	for (int32 i = 0; i < Shown.Num(); ++i) { Shown[i]->BatchUpdateInstancesTransforms(0, Now[i], true, true, false); }
 	Close.Sort([](const FNear& A, const FNear& B) { return A.Away < B.Away; });
+	{
+		// One sound for each train, at the car that is closest to somebody
+		TArray<FCabPassers::FOne> Around;
+		for (const FNear& One : Close)
+		{
+			if (Around.ContainsByPredicate([&](const FCabPassers::FOne& Its) { return Its.Id == One.Train + 1; })) { continue; }
+			FCabPassAsk Ask{ 40, One.Ms };
+			Ask.bRails = true;
+			Around.Add({ One.Train + 1, One.Place, Ask, One.Away });
+		}
+		const TSharedRef<const FCabContent> Content = FCabContent::Current();
+		Heard.Hear(RootComponent, TEXT("Heard"), Around, Content->Tuning(TEXT("sounds.loud.trains")).Get(0), Content->Tuning(TEXT("sounds.train_near_m")).Get(0), Content->Tuning(TEXT("sounds.train_far_m")).Get(0));
+	}
 	for (int32 i = 0; i < Boxes.Num(); ++i)
 	{
 		const bool bUsed = Close.IsValidIndex(i);

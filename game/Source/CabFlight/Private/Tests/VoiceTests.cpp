@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CabContent.h"
+#include "CabAir.h"
 #include "CabVoices.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -79,6 +80,46 @@ bool FCabVoicesTest::RunTest(const FString&)
 		for (int32 i = 0; i < 250; ++i) { Voice.Make(Part, Kind, i / 250.0); All.Samples.Append(Part, 480); }
 		TestTrue(FString(Kind) + TEXT(" can be heard, and does not crackle"), All.Loud() > 500 && All.Most() < 30000);
 		All.Keep(Kind);
+	}
+	return true;
+}
+
+// The same, for the city round the cab and for whoever passes.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabAirTest, "CabChase.CabFlight.Sound.EachLayerHasItsOwn", Flags)
+bool FCabAirTest::RunTest(const FString&)
+{
+	const double Tops[] = { 100, 200, 300, 400 };
+	double Shares[CabAir::Layers];
+	CabAir::Mix(50, Tops, 40, Shares);
+	TestTrue("Deep down only the Sump is heard", Shares[CabAir::Sump] == 1 && Shares[CabAir::Shade] == 0 && Shares[CabAir::Halo] == 0);
+	CabAir::Mix(900, Tops, 40, Shares);
+	TestTrue("and at the top only the Halo", Shares[CabAir::Halo] == 1 && Shares[CabAir::Glassline] == 0);
+	CabAir::Mix(300, Tops, 40, Shares);
+	TestTrue("On the border there are two, as loud together as one", FMath::IsNearlyEqual(FMath::Square(Shares[CabAir::Middles]) + FMath::Square(Shares[CabAir::Glassline]), 1.0, 0.001));
+	const TCHAR* Names[] = { TEXT("air_sump"), TEXT("air_shade"), TEXT("air_middles"), TEXT("air_glassline"), TEXT("air_halo") };
+	int16 Part[480];
+	for (int32 Layer = 0; Layer < CabAir::Layers; ++Layer)
+	{
+		for (int32 i = 0; i < CabAir::Layers; ++i) { Shares[i] = i == Layer ? 1 : 0; }
+		FCabAirVoice Voice;
+		FHeard All;
+		for (int32 i = 0; i < 1500; ++i) { Voice.Make(Part, Shares); All.Samples.Append(Part, 480); }
+		TestTrue(FString(Names[Layer]) + TEXT(" can be heard, and does not crackle"), All.Loud(2) > 60 && All.Most() < 20000);
+		All.Keep(Names[Layer]);
+	}
+	for (const bool bRails : { false, true })
+	{
+		FCabPassVoice Voice;
+		FHeard All;
+		for (int32 i = 0; i < 250; ++i)
+		{
+			FCabPassAsk Ask{ 5, 30, i < 125 ? 50.0 : -50.0 };
+			Ask.bRails = bRails;
+			Voice.Make(Part, Ask);
+			All.Samples.Append(Part, 480);
+		}
+		TestTrue("Whoever passes is heard", All.Loud() > 300 && All.Most() < 30000);
+		All.Keep(bRails ? TEXT("train") : TEXT("pass"));
 	}
 	return true;
 }

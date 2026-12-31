@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabAir.h"
 #include "CabFreightWay.h"
 #include "CabObstacle.h"
 #include "CabTrafficModel.h"
@@ -53,6 +54,8 @@ private:
 	TArray<int32> BoxVehicle; // The vehicle of each box, or 0
 
 	void Show();
+	FCabPassers Heard; // Those closest to a player
+	void Sound(const TArray<FCabTrafficWatcher>& Watchers);
 };
 
 // The enormous slow freighters. Where one is depends only on the clock.
@@ -142,6 +145,7 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<UBoxComponent>> Boxes;
 	TArray<FVector> BoxVelocity;
+	FCabPassers Heard;
 	int32 ModelFor(const FString& Id, const FVector& SizeM);
 };
 

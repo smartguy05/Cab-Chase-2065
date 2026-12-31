@@ -5,6 +5,7 @@
 #include "CabPointing.h"
 #include "GameFramework/Pawn.h"
 #include "CabHorn.h"
+#include "CabAir.h"
 #include "CabRumble.h"
 #include "CabVoices.h"
 #include "CabPawn.generated.h"
@@ -252,6 +253,10 @@ private:
 	void Explode();
 	FCabRumble Shakes;
 	uint64 HeavyMotor = 0, LightMotor = 0; // Unreal's own numbers for what is felt now
+	FCabLoop Air; // The city round it
+	FCabAirVoice AirVoice;
+	double LayerTops[CabAir::Layers - 1] = {};
+	double AirLoud = 0, AirBlendM = 0;
 	double ShakesTimes = 1;                // What the player set
 	bool bHeldLane = false;
 	void Feel(double Seconds);

@@ -216,6 +216,7 @@ void ACabPawn::BeginPlay()
 	if (!bCanPoint) { UE_LOG(LogCabFlight, Error, TEXT("Nobody can fly by pointing: %s"), *Problem); }
 	Horn.Fit(RootComponent);
 	Engine.Fit(RootComponent, TEXT("Engine"), 22, 70);
+	Air.Fit(RootComponent, TEXT("Air"), 22, 70, true);
 	LampsM = FCabContent::Current()->Tuning(TEXT("headlights.reach_m")).Get(0);
 	LampsSmogM = FCabContent::Current()->Tuning(TEXT("headlights.reach_in_smog_m")).Get(0);
 	LampsDipM = FCabContent::Current()->Tuning(TEXT("headlights.dip_within_m")).Get(0);
@@ -224,8 +225,12 @@ void ACabPawn::BeginPlay()
 		const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
 		if (!One->Fields || !One->Fields->TryGetArrayField(TEXT("floors"), Floors) || Floors->Num() != 2) { continue; }
 		if (One->Id == "shade") { DarkBelowM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
+		const int32 Its = One->Id == "sump" ? CabAir::Sump : One->Id == "shade" ? CabAir::Shade : One->Id == "middles" ? CabAir::Middles : One->Id == "glassline" ? CabAir::Glassline : CabAir::Halo;
+		if (Its < CabAir::Halo) { LayerTops[Its] = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 		if (One->Id == "sump") { SumpTopM = (*Floors)[1]->AsNumber() * CabUnits::FloorM; }
 	}
+	AirLoud = FCabContent::Current()->Tuning(TEXT("sounds.loud.air")).Get(0);
+	AirBlendM = FCabContent::Current()->Tuning(TEXT("sounds.air_blend_m")).Get(1);
 	if (!Shakes.Read(*FCabContent::Current())) { UE_LOG(LogCabFlight, Error, TEXT("Nothing can be felt in the controller, because rumble is not whole")); }
 	if (LampsM <= 0 || LampsSmogM <= 0 || LampsDipM <= 0 || DarkBelowM <= 0) { UE_LOG(LogCabFlight, Error, TEXT("The headlights have no reach, or nowhere is dark")); }
 	// Its parts begin before it does, and one of them may already have put the player's own cab here
@@ -651,6 +656,11 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (!Model) { return; }
 	UseSettings();
 	if (!OnShow) { Feel(DeltaSeconds); }
+	{
+		double Shares[CabAir::Layers];
+		CabAir::Mix(Model->State.Place.Z, LayerTops, AirBlendM, Shares);
+		Air.Feed(AirLoud, [&](TArrayView<int16> Out) { AirVoice.Make(Out, Shares); });
+	}
 	if (OnShow)
 	{
 		Engine.Stop();
