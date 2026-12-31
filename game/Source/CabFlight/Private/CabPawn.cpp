@@ -1148,7 +1148,7 @@ bool ACabPawn::CheckNose(bool bWantsDown, double DeltaSeconds)
 		// Out of the hole, or not in it after all: level as soon as it fits, also moved over a little
 		for (const FVector& Move : { FVector::ZeroVector, Along, -Along })
 		{
-			if (!bHole && Free(Flat * 1.1, Move)) { Shape(false, Move); Model->WantNose(false); return false; }
+			if (!bHole && !(bRidden && Ride.IsEntering()) && Free(Flat * 1.1, Move)) { Shape(false, Move); Model->WantNose(false); return false; }
 		}
 		// Walls on both sides lead it to the middle, so nobody has to steer in there
 		FVector Middle = FVector::ZeroVector;

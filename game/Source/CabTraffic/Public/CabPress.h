@@ -17,3 +17,42 @@ struct FCabPress
 	// It is shut, or will be before anybody can count to one
 	bool Warns(double ClockS) const { return At(ClockS) > OpenS - WarnsS; }
 };
+
+// What falls down a rubbish chute, light things only. It never lands on a compactor that is shut.
+struct FCabRubbish
+{
+	double EveryS = 60, WarnsS = 5, FallMs = 32, SpreadS = 1.4;
+	double SinceS = 0;   // the last time that it began
+	double FallS = -1;   // For how long it has been falling, or below 0
+	static constexpr double Gravity = 9.8;
+
+	// Faster and faster, until the air holds it
+	double Fell(double Seconds) const
+	{
+		const double Until = FallMs / Gravity;
+		return Seconds <= 0 ? 0 : Seconds < Until ? Gravity * Seconds * Seconds / 2 : FallMs * (Seconds - Until / 2);
+	}
+	double ReachS(double Metres) const
+	{
+		const double Until = FallMs / Gravity, Fast = FallMs * Until / 2;
+		return Metres < Fast ? FMath::Sqrt(2 * Metres / Gravity) : Metres / FallMs + Until / 2;
+	}
+	bool Warns() const { return SinceS > EveryS - WarnsS; }
+	bool Falls() const { return FallS >= 0; }
+	// PressM is how far it falls to the compactor, and LongM to the end. True when it begins
+	bool Step(double Seconds, const FCabPress& Press, double PressS, double PressM, double LongM)
+	{
+		SinceS += Seconds;
+		if (Falls())
+		{
+			FallS += Seconds;
+			if (FallS > ReachS(LongM) + SpreadS) { FallS = -1; }
+			return false;
+		}
+		if (SinceS < EveryS) { return false; }
+		const double There = ReachS(PressM);
+		for (double At = There - 0.1; At <= There + SpreadS + 0.1; At += 0.1) { if (Press.Shut(PressS + At) > 0) { return false; } }
+		SinceS = FallS = 0;
+		return true;
+	}
+};

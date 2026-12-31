@@ -2051,6 +2051,7 @@
   },
   "panel_out_m": 2.88,
   "mural_m": 12,
+  "pipes_clear_m": 2.5,
   "lift_boards": {
    "away_m": 30,
    "ends_m": 45,
@@ -2281,6 +2282,19 @@
    "SHA_PW_A01": 53
   }
  },
+ "rubbish": {
+  "every_s": 60,
+  "warns_s": 5,
+  "pieces": ["bottle_crate", "slat_crate", "paint_pail", "safety_cone", "dustbin"],
+  "many": 26,
+  "fall_ms": 32,
+  "above_m": 14,
+  "spread_s": 1.4,
+  "aside_m": 1.7,
+  "hit_m": 1.7,
+  "scratch": 1,
+  "heard_m": 180
+ },
  "chute_sign": {
   "lamp_power": 1.6,
   "frame_m": 3.2,
@@ -2428,6 +2442,7 @@
    "tram_brake": 0.22,
    "heart": 0.9,
    "organ": 0.4,
+   "rubbish": 0.8,
    "bins": 0.7,
    "thump": 1.0
   },

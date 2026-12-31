@@ -107,7 +107,8 @@ void ACabLandmarks::BuildSign(const FTransform& Rim)
 		One->RegisterComponent();
 	};
 	const double Frame = P(TEXT("frame_m")), Aside = P(TEXT("aside_m")), First = P(TEXT("first_m")), Each = P(TEXT("each_m")), Arm = P(TEXT("arm_m")), Thick = P(TEXT("thick_m"));
-	UMaterialInterface* Edge = Lamp();
+	EdgeLamp = Lamp();
+	UMaterialInterface* Edge = EdgeLamp;
 	for (const double Side : { -1.0, 1.0 })
 	{
 		Bar(Edge, FVector(Side * Frame, 0, 0.6), FRotator::ZeroRotator, FVector(Thick / 2, Frame * 2, Thick / 2));
@@ -133,6 +134,102 @@ void ACabLandmarks::BuildSign(const FTransform& Rim)
 		}
 	}
 	SetActorTickEnabled(true);
+}
+
+void ACabLandmarks::BuildRubbish(const FVector& FromM, const FVector& ToM)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	auto P = [&](const TCHAR* Name) { return Content->Tuning(FString(TEXT("rubbish.")) + Name).Get(0); };
+	Rubbish = FCabRubbish{ P(TEXT("every_s")), P(TEXT("warns_s")), P(TEXT("fall_ms")), P(TEXT("spread_s")) };
+	RubbishAboveM = P(TEXT("above_m")), RubbishHitM = P(TEXT("hit_m")), RubbishScratch = P(TEXT("scratch"));
+	const TSharedPtr<FJsonValue> List = Content->Value(TEXT("tuning"), TEXT("rubbish.pieces"));
+	const TArray<TSharedPtr<FJsonValue>>* Kinds = nullptr;
+	if (Rubbish.EveryS <= 0 || Rubbish.FallMs <= 0 || !PressAt || !List || !List->TryGetArray(Kinds) || Kinds->IsEmpty()) { return; }
+	ChuteTop = FromM, ChuteWay = (ToM - FromM).GetSafeNormal(), ChuteM = FVector::Dist(FromM, ToM);
+	RubbishAt = NewObject<USceneComponent>(this, TEXT("Rubbish"));
+	RubbishAt->SetupAttachment(RootComponent);
+	RubbishAt->SetWorldLocation(CabUnits::ToUnreal(FromM));
+	RubbishAt->RegisterComponent();
+	for (int32 i = 0; i < FMath::RoundToInt32(P(TEXT("many"))); ++i)
+	{
+		const FString Name = (*Kinds)[i % Kinds->Num()]->AsString();
+		UStaticMeshComponent* One = NewObject<UStaticMeshComponent>(this);
+		One->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/City/Pieces/%s/SM_%s.SM_%s"), *Name, *Name, *Name)));
+		One->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		CabMoves(*One);
+		One->SetupAttachment(RootComponent);
+		One->SetVisibility(false);
+		One->RegisterComponent();
+		PieceParts.Add(One);
+	}
+	RubbishPieces.SetNum(PieceParts.Num());
+	const double HeardM = P(TEXT("heard_m"));
+	FHeard& One = Sounds.AddDefaulted_GetRef();
+	One.Kind = TEXT("rubbish");
+	One.At = RubbishAt->GetComponentLocation();
+	One.Loud = Content->Tuning(TEXT("sounds.loud.rubbish")).Get(0);
+	One.Voice.Share = 0;
+	One.Loop.Fit(RubbishAt, TEXT("Sound_rubbish"), 15, HeardM);
+	SetActorTickEnabled(true);
+}
+
+void ACabLandmarks::MoveRubbish(double Seconds)
+{
+	const FVector PressPlace = CabUnits::ToMetres(PressAt->GetComponentLocation());
+	const double AboveM = RubbishAboveM, AsideM = FCabContent::Current()->Tuning(TEXT("rubbish.aside_m")).Get(0);
+	const bool bBegins = Rubbish.Step(Seconds, Press, PressS, FVector::Dist(ChuteTop, PressPlace) + AboveM, ChuteM + AboveM);
+	if (bBegins)
+	{
+		WasHit.Reset();
+		for (FPiece& One : RubbishPieces)
+		{
+			One.AfterS = FMath::FRand() * Rubbish.SpreadS;
+			One.Aside = FVector(FMath::FRandRange(-1.0, 1.0), FMath::FRandRange(-1.0, 1.0), 0) * AsideM;
+			One.Spin = FMath::VRand() * FMath::FRandRange(60.0, 320.0);
+			One.Pushed = FVector::ZeroVector;
+		}
+	}
+	const bool bWarns = Rubbish.Warns() || (Rubbish.Falls() && Rubbish.FallS < Rubbish.SpreadS + 2);
+	if (EdgeLamp) { EdgeLamp->SetVectorParameterValue(TEXT("Glow"), bWarns ? CabSignals::Fair() : CabSignals::Good()); }
+	for (UMaterialInstanceDynamic* One : ArrowLamps) { One->SetVectorParameterValue(TEXT("Glow"), bWarns ? CabSignals::Fair() : CabSignals::Good()); }
+	const FVector HeadM = ChuteTop + ChuteWay * FMath::Max(0.0, Rubbish.Fell(Rubbish.FallS - Rubbish.SpreadS / 2) - AboveM);
+	RubbishAt->SetWorldLocation(CabUnits::ToUnreal(Rubbish.Falls() ? HeadM : ChuteTop));
+	for (FHeard& One : Sounds)
+	{
+		if (One.Kind != "rubbish") { continue; }
+		One.At = RubbishAt->GetComponentLocation();
+		One.Voice.Share = Rubbish.Falls() ? 1 : Rubbish.Warns() ? 0.35 : 0;
+	}
+	const bool bFalls = Rubbish.Falls();
+	for (int32 i = 0; i < RubbishPieces.Num(); ++i)
+	{
+		FPiece& One = RubbishPieces[i];
+		const double For = Rubbish.FallS - One.AfterS, DownM = Rubbish.Fell(For) - AboveM;
+		const bool bShows = bFalls && For > 0 && DownM < ChuteM;
+		PieceParts[i]->SetVisibility(bShows);
+		if (!bShows) { continue; }
+		FVector At = ChuteTop + ChuteWay * DownM + One.Aside + One.Pushed;
+		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+		{
+			ACabPawn* Who = It->IsValid() ? Cast<ACabPawn>((*It)->GetPawn()) : nullptr;
+			if (!Who || !Who->Flight() || !Who->Damage() || Who->Damage()->IsWrecked()) { continue; }
+			const FVector Off = At - Who->Flight()->State.Place;
+			if (Off.Size() > RubbishHitM) { continue; }
+			// It bounces off to the wall and goes on
+			One.Pushed += FVector(Off.X, Off.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector(1, 0, 0)) * (RubbishHitM - Off.Size() + 0.2);
+			if (WasHit.Contains(Who)) { continue; }
+			WasHit.Add(Who);
+			// Light things: once for all of them, and never the end of a cab
+			Who->Damage()->Take(FMath::Min(RubbishScratch, FMath::Max(0.0, Who->Damage()->Health() - 1)), Who->Flight()->State.Pitch < -45 ? ECabArea::Rear : ECabArea::Roof);
+			CabHorn::Thud(this, Who->GetActorLocation(), 0.25);
+			Who->Rumble().Tap("scrape");
+			UE_LOG(LogCabLandmarks, Log, TEXT("Rubbish hit a cab %.0f m down the chute"), DownM);
+		}
+		// Out of nothing above it, and gone where the chute ends
+		const double Size = FMath::Clamp(For * 4, 0.01, 1.0) * FMath::Clamp((ChuteM - DownM) / 10, 0.01, 1.0);
+		const FVector Turn = One.Spin * For;
+		PieceParts[i]->SetWorldTransform(FTransform(FRotator(Turn.X, Turn.Y, Turn.Z), CabUnits::ToUnreal(At), FVector(Size)));
+	}
 }
 
 double ACabLandmarks::FreeBelow(const FVector& PlaceM, double Ms) const
@@ -188,6 +285,7 @@ void ACabLandmarks::Tick(float DeltaSeconds)
 	{
 		PressS += DeltaSeconds;
 		MovePress();
+		if (RubbishAt) { MoveRubbish(DeltaSeconds); }
 	}
 	const double Was = HeartS;
 	if (BeatS > 0) { HeartS = FMath::Fmod(HeartS + DeltaSeconds, BeatS); }
@@ -197,12 +295,13 @@ void ACabLandmarks::Tick(float DeltaSeconds)
 		for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 		{
 			ACabPawn* Who = It->IsValid() ? Cast<ACabPawn>((*It)->GetPawn()) : nullptr;
+			// The rubbish is moving, and fades by itself
 			const double AwayM = Who ? FVector::Dist(Who->GetActorLocation(), One.At) / CabUnits::CmPerM : FarM;
 			bNear |= AwayM < FarM;
 			// Its beat is felt more than heard
 			if (Who && One.Kind == "heart" && HeartS < Was && AwayM < FarM) { Who->Rumble().Tap("heart", 1 - AwayM / FarM); }
 		}
-		if (!bNear) { One.Loop.Stop(); continue; }
+		if (!bNear || One.Voice.Share <= 0) { One.Loop.Stop(); continue; }
 		if (!One.Loop.Sounds() && One.Kind == "heart") { One.Voice.Begin(HeartS); }
 		One.Loop.Feed(One.Loud, [&](TArrayView<int16> Out) { One.Voice.Make(Out, One.Kind); });
 	}
@@ -327,6 +426,14 @@ void ACabLandmarks::Build()
 		if (One.Key == TEXT("duct") || One.Key == TEXT("rim") || One.Key == TEXT("press")) { continue; } // The walls stand for them
 		All->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 		All->SetCollisionObjectType(ECC_WorldDynamic);
+	}
+	if (const TArray<FTransform>* Rims = Pipes.Find(TEXT("rim")), * Ducts = Pipes.Find(TEXT("duct")); Rims && Ducts && Rims->Num() && Ducts->Num())
+	{
+		const FTransform* Lowest = &(*Ducts)[0];
+		for (const FTransform& Its : *Ducts) { if (Its.GetLocation().Z < Lowest->GetLocation().Z) { Lowest = &Its; } }
+		const FVector Top = CabUnits::ToMetres((*Rims)[0].GetLocation()), Low = CabUnits::ToMetres(Lowest->GetLocation());
+		constexpr double HalfDuctM = 5;
+		BuildRubbish(Top, Low + (Low - Top).GetSafeNormal() * HalfDuctM);
 	}
 	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("walls")))
 	{

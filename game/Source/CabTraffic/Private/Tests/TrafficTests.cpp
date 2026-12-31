@@ -763,6 +763,26 @@ bool FCabGapsTest::RunTest(const FString&)
 	const FCabPress Press;
 	TestTrue("A compactor is open, shuts and opens again", Press.Shut(3) == 0 && Press.Shut(6) == 1 && Press.Shut(11) == 0);
 	TestTrue("It warns before it shuts", !Press.Warns(3.9) && Press.Warns(4.1) && Press.Shut(4.9) == 0 && Press.Warns(7.9) && !Press.Warns(8.1));
+	{
+		FCabRubbish Falls;
+		double PressS = 3, At = 0, First = 0;
+		int32 Times = 0;
+		bool bWarned = false, bThroughShut = false;
+		for (; At < 200; At += 0.05, PressS += 0.05)
+		{
+			const bool bWas = Falls.Warns();
+			if (Falls.Step(0.05, Press, PressS, 54, 680)) { ++Times; bWarned |= bWas; First = Times == 1 ? At : First; }
+			if (!Falls.Falls()) { continue; }
+			for (const double After : { 0.0, Falls.SpreadS })
+			{
+				const double Down = Falls.Fell(Falls.FallS - After);
+				bThroughShut |= Down > 53.5 && Down < 54.5 && Press.Shut(PressS) > 0.3;
+			}
+		}
+		TestTrue(FString::Printf(TEXT("Rubbish falls every minute or so: %d times, first after %.0f s"), Times, First), Times == 3 && First > 59.8 && First < 69);
+		TestTrue("with a warning, and never through a compactor that is shut", bWarned && !bThroughShut);
+		TestTrue("It takes as long as it falls", FMath::IsNearlyEqual(Falls.Fell(Falls.ReachS(20)), 20, 0.01) && FMath::IsNearlyEqual(Falls.Fell(Falls.ReachS(600)), 600, 0.01));
+	}
 	TestTrue("Between two spokes", Wheel(18, 14) && Wheel(-162, 14));
 	TestFalse("Into a spoke", Wheel(36, 14) || Wheel(38, 14));
 	TestFalse("Round the wheel", Wheel(18, 24));

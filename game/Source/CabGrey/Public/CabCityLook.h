@@ -41,7 +41,10 @@ struct CABGREY_API FCabCityLookNumbers
 	// The mouths of parking garages need the same, by the square of the map that they are in
 	TMap<FIntPoint, TArray<FMural>> Mouths;
 	double MouthWideM = 0, MouthHighM = 0, RoomDeepM = 0, RoomHighM = 0; // Picture is 1 where a mouth is open
-	bool IsOnMural(const FVector& At, double MoreM) const; // Or on such a mouth
+	bool IsOnMural(const FVector& At, double MoreM) const; // Or on such a mouth, or beside such a pipe
+	// Pipes that cabs fly in run close along the walls, so nothing may stick out there
+	struct FTube { TArray<FVector> Places; double AwayM = 0; };
+	TArray<FTube> Tubes;
 	TArray<FArea> BoardsIn; // Districts with more billboards than their layer
 	int32 Heaps = 0, HeapLow = 0, HeapHigh = 0, Loose = 0;
 	double HeapM = 0, Wrecks = 0;

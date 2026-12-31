@@ -278,6 +278,20 @@ void FCabPlaceVoice::Make(TArrayView<int16> Out, FName Kind)
 			const double Steam = T > 1.1 ? FMath::Min(1.0, (T - 1.1) * 6) * FMath::Exp(-(T - 1.1) * 2.6) : 0;
 			Sum = Much * (0.85 * FMath::Sin(Tau * Phase) + 0.2 * FMath::Sin(Tau * 2 * Phase)) + 0.16 * Steam * (Noise - Breath);
 		}
+		else if (Kind == "rubbish")
+		{
+			// Each knock lets one of four sheets ring, at another pitch each time
+			Breath += (Noise - Breath) * Keep(420);
+			const double Is = FMath::Clamp(Share, 0.0, 1.0);
+			for (int32 i = 0; i < 4; ++i)
+			{
+				if (Dice.FRand() < (1.5 + 8 * Is * Is) * Step) { Knocks[i] = Dice.FRandRange(0.35f, 1.f); Rings[i] = (260 + 330 * i) * Dice.FRandRange(0.8f, 1.25f); }
+				Knocks[i] *= 1 - Step * (9 + 5 * i);
+				Phases[i] = FMath::Fmod(Phases[i] + Rings[i] * Step, 1.0);
+				Sum += Knocks[i] * (0.24 * FMath::Sin(Tau * Phases[i]) + 0.13 * FMath::Sin(Tau * 2.76 * Phases[i]) + 0.5 * Knocks[i] * Breath);
+			}
+			Sum = Is * (Sum + 0.35 * Is * Breath);
+		}
 		else if (bOrgan)
 		{
 			// B flat, F, B flat and D, each for as long as the wind finds its pipe

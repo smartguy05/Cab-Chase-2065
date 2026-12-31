@@ -119,6 +119,23 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		T.Lifts.Add({ Foot, FMath::Max(A, B), Towards });
 	}
 	T.MuralM = G(TEXT("mural_m"));
+	const double TubeAwayM = G(TEXT("pipes_clear_m"));
+	for (const FCabItem* One : Content.All(TEXT("map/routes/lines")))
+	{
+		const FCabItem* From = One->Text(TEXT("type")) == TEXT("pipe") ? Content.Find(TEXT("map/routes/points"), One->Text(TEXT("from"))) : nullptr;
+		const FCabItem* To = From ? Content.Find(TEXT("map/routes/points"), One->Text(TEXT("to"))) : nullptr;
+		if (!To) { continue; }
+		auto Place = [](const FCabItem& Its) { return FVector(Its.Number(TEXT("x")).Get(0), Its.Number(TEXT("y")).Get(0), Its.Number(TEXT("floor")).Get(0) * CabUnits::FloorM); };
+		FTube& Its = T.Tubes.AddDefaulted_GetRef();
+		Its.AwayM = One->Number(TEXT("width_m")).Get(0) / 2 + TubeAwayM;
+		Its.Places.Add(Place(*From));
+		const TArray<TSharedPtr<FJsonValue>>* Via = nullptr;
+		if (One->Fields->TryGetArrayField(TEXT("via"), Via))
+		{
+			for (const TSharedPtr<FJsonValue>& Each : *Via) { const TSharedPtr<FJsonObject> At = Each->AsObject(); Its.Places.Add(FVector(At->GetNumberField(TEXT("x")), At->GetNumberField(TEXT("y")), At->GetNumberField(TEXT("floor")) * CabUnits::FloorM)); }
+		}
+		Its.Places.Add(Place(*To));
+	}
 	for (const FCabItem* One : Content.All(TEXT("map/places/places")))
 	{
 		if (One->Text(TEXT("set")) != TEXT("murals")) { continue; }
@@ -204,6 +221,10 @@ const FCabLayerLook* FCabCityLookNumbers::LayerAt(double Z) const
 
 bool FCabCityLookNumbers::IsOnMural(const FVector& At, double MoreM) const
 {
+	for (const FTube& One : Tubes)
+	{
+		for (int32 i = 1; i < One.Places.Num(); ++i) { if (FMath::PointDistToSegmentSquared(At, One.Places[i - 1], One.Places[i]) < FMath::Square(One.AwayM + MoreM)) { return true; } }
+	}
 	const FIntPoint Square(FMath::FloorToInt32(At.X / MouthsNearM), FMath::FloorToInt32(At.Y / MouthsNearM));
 	for (int32 X = -1; X <= 1; ++X)
 	{

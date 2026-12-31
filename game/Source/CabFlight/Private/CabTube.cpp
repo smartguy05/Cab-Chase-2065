@@ -45,7 +45,8 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 	auto By = [&](double Ms, double LeftM) { return FMath::Sqrt(Ms * Ms + 2 * N.SlowMs2 * FMath::Max(0.0, LeftM)); };
 	if (Tube.bChute)
 	{
-		bAlong = false;
+		bAlong = bEnters = false;
+		constexpr double InsideM = 15; // From here its walls keep the cab as it is
 		const FVector Off = Level(Tube.Middle - S.Place);
 		const double Above = -Tube.AlongM;
 		// Also a cab that is nose down already goes in only over the middle
@@ -55,6 +56,7 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 			bCaught |= In.Climb < -Pushes || In.bHardDrop;
 			if (!bCaught) { return false; }
 			bOver = Off.Size() < N.WithinM * (bOver ? 2 : 1);
+			bEnters = bOver;
 			S.Speed *= FMath::Exp(-4 * Dt);
 			// The rim stands up around the opening, so whoever is low beside it goes up first
 			constexpr double RimM = 4, FreeM = 2;
@@ -69,6 +71,7 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 			return true;
 		}
 		bCaught = bOver = true;
+		bEnters = Tube.AlongM < InsideM;
 		TurnTo(Heading(Tube.Out), 0.4);
 		S.Speed *= FMath::Exp(-4 * Dt);
 		In.Steer = In.Accelerate = 0;
@@ -85,7 +88,7 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 		return true;
 	}
 
-	bCaught = bOver = false;
+	bCaught = bOver = bEnters = false;
 	const double Flat = Level(Tube.Way).Size();
 	if (Flat < 0.2) { bAlong = false; return false; }
 	const double To = Heading(Tube.Way), Turned = FMath::Abs(CabFlight::TurnBetween(S.Nose, To));

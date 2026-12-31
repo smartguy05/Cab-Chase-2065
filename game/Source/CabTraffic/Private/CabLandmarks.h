@@ -19,9 +19,9 @@ class ACabLandmarks : public AActor
 public:
 	ACabLandmarks();
 	void Build();
-	// Through the opening of this landmark, whose model it is measured in
 	// How far below this place the compactor is, if it will be shut when somebody comes there at this speed
 	double FreeBelow(const FVector& PlaceM, double Ms) const;
+	// Through the opening of this landmark, whose model it is measured in
 	TOptional<FVector> MiddleOf(const FString& Model, const TArray<double>& Slot) const;
 	bool Through(const FString& Model, const FVector& FromM, const FVector& ToM, const TArray<double>& Slot) const;
 
@@ -44,8 +44,23 @@ private:
 	void MovePress();
 	// A lit frame on the rim of a chute, and arrows beside it that run down
 	void BuildSign(const FTransform& Rim);
+	// Every minute rubbish falls down it. The frame turns yellow and it rattles before that
+	void BuildRubbish(const FVector& FromM, const FVector& ToM);
+	void MoveRubbish(double Seconds);
+	struct FPiece { double AfterS = 0; FVector Aside = FVector::ZeroVector, Spin = FVector::ZeroVector, Pushed = FVector::ZeroVector; };
+	TArray<FPiece> RubbishPieces;
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> PieceParts;
+	UPROPERTY()
+	TObjectPtr<USceneComponent> RubbishAt;
+	TArray<TWeakObjectPtr<AActor>> WasHit; // By what falls now
+	FCabRubbish Rubbish;
+	FVector ChuteTop = FVector::ZeroVector, ChuteWay = FVector::DownVector;
+	double ChuteM = 0, RubbishAboveM = 0, RubbishHitM = 0, RubbishScratch = 0;
 	UPROPERTY()
 	TArray<TObjectPtr<UMaterialInstanceDynamic>> ArrowLamps; // The top one first
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> EdgeLamp;
 	double SignS = 0, SignPower = 0, SignRunsS = 1;
 	UPROPERTY()
 	TObjectPtr<USceneComponent> PressAt;

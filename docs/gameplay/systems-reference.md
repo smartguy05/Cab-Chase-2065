@@ -440,6 +440,8 @@ Accessories that cost health never take the cab below 1%.
 
 **Compactors** in every rubbish chute open for 5 seconds and shut for 3. Hitting a shut one is an ordinary crash. In the game since 31 December 2026 in Chute 7, 40 m below its mouth: a frame of lamps is green while it is open, and red from a second before it shuts. The jaws never close on a cab that is already between them. A cab that is [carried](flight-feel.md#help-from-the-cab) waits above it, so only a hard drop can hit it. The numbers are `compactor` in `content/tuning.json`.
 
+**Rubbish falls down Chute 7 about once a minute,** in the game since 31 December 2026. The green frame and arrows turn yellow 5 seconds before, and it rattles. Then two dozen crates, cones, pails and bins fall past, a little faster than a carried cab. They are light: being hit costs 1% once, however many hit you, and never wrecks the cab. They only go when the compactor will be open for them. The numbers are `rubbish` in `content/tuning.json`. First draft, not tested by the developer.
+
 **The way into a chute is lit:** a green frame around the opening, and on two sides three green arrows that light up one after another, downward. The developer could not find Chute 7 without them. The numbers are `chute_sign`.
 
 **Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.

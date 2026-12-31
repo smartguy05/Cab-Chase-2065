@@ -121,8 +121,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Stand-in sounds for three of them: the beat of the Heart, the whistling Organ and the Bass Bins. The beat is felt in the controller too.
 - [x] Chute 7 with its mouth and the whole Big Pipe under it, solid and flown inside. The cab goes in nose first.
 - [x] The compactor in Chute 7, open for 5 seconds and shut for 3.
-- [ ] The rubbish that falls down Chute 7 every minute, and the other seven chutes.
-- [ ] A drainpipe of a tower next to the Big Pipe reaches into it.
+- [x] The rubbish that falls down Chute 7 about every minute, with a yellow light and a stand-in rattle before it. 31 December 2026.
+- [ ] The other seven chutes.
+- [x] No windows or drainpipes of the towers reach into the Big Pipe. 31 December 2026.
 - [ ] The records and the other 10 gaps, each when its building stands, and what each whole set of hidden things earns.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.
 - [ ] The rest of the title screen: two players, and Dell's look and voice.

@@ -118,7 +118,7 @@ bool FCabAirTest::RunTest(const FString&)
 		TestTrue("Brakes squeal, and stop it", Brakes.Loud(1, 3) > 1000 && Brakes.Most() < 30000 && Brakes.Loud(3.7) < Brakes.Loud(1, 3) * 0.05);
 		Brakes.Keep(TEXT("tram_brake"));
 	}
-	for (const TCHAR* Kind : { TEXT("heart"), TEXT("organ"), TEXT("bins") })
+	for (const TCHAR* Kind : { TEXT("heart"), TEXT("organ"), TEXT("bins"), TEXT("rubbish") })
 	{
 		FCabPlaceVoice Voice;
 		FHeard All;

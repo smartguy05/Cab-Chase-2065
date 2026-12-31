@@ -229,7 +229,7 @@ effect_damage,"Sparks, smoke and flames",effect,Effects,2.D,must,3,damage:effect
 effect_smoke-screen,Smoke pot and smoke bomb,effect,Effects,2.D,must,1,,"Accessory, the Twins' help",Blocks sight for 4 seconds,Engine,Own work,to make
 effect_scan,Scanner light and pulse,effect,Effects,2.D,must,2,,"Gates, drones, pulse horn","A sweeping sheet, and a ring that spreads 40 m",Engine,Own work,to make
 effect_falling-cash,Falling banknotes,effect,Effects,2.D,must,1,spawn:falling_cash,Mission 3,"A cloud of notes, ten of them worth catching",Engine,Own work,to make
-effect_rubbish,Falling rubbish,effect,Effects,2.D,must,1,,Chute 7,Falls every minute. Light things only,Engine,Own work,to make
+effect_rubbish,Falling rubbish,effect,Effects,2.D,must,1,,Chute 7,Falls every minute. Light things only,Engine,Own work,started
 effect_glint,Glint on hidden things,effect,Effects,2.D,must,1,,Every hidden thing,"Small, and only when close",Engine,Own work,to make
 effect_underglow,Underglow,effect,Effects,2.8,can wait,1,look:underglow,"Garage, Paint tab",Coloured light under the cab,Engine,Own work,to make
 effect_speed,Speed lines and camera shake,effect,Effects,2.D,must,2,,"Boost, falls and hits",Must switch off in the comfort settings,Engine,Own work,to make
@@ -315,7 +315,7 @@ sound_crowds,Crowds,sound,City sounds,2.E,must,6,,"Markets, platforms, hiding cr
 sound_landmarks,Landmark sounds,sound,City sounds,2.E,must,9,,At each landmark,"Neon buzz, scale creak, Ticker, soap jingle, Wheel creak, Heart, Organ, Bass Bins, Slant groan","Free-licence library or own recording, FFmpeg",Check each source,to make
 sound_weather,"Rain, steam and smog",sound,City sounds,2.E,must,4,,Weather,"Light rain, heavy rain, steam and thick air","Free-licence library or own recording, FFmpeg",Check each source,to make
 sound_moving-parts,"Compactor, shutters and lifts",sound,City sounds,2.E,must,5,,"Chutes, gaps and freight lifts",Always warn before they shut,"Free-licence library or own recording, FFmpeg",Check each source,to make
-sound_rubbish,Falling rubbish,sound,City sounds,2.E,must,1,,Chute 7,"Listen first, then go","Free-licence library or own recording, FFmpeg",Check each source,to make
+sound_rubbish,Falling rubbish,sound,City sounds,2.E,must,1,,Chute 7,"Listen first, then go. A stand-in made by the game plays now","Free-licence library or own recording, FFmpeg",Check each source,started
 sound_flicker,The lift failing,sound,City sounds,2.E,must,1,,Mission 4,"Four seconds. Everything stops humming, then comes back","Free-licence library or own recording, FFmpeg",Check each source,to make
 sound_m01,Mission 1 sounds,sound,Mission and screen sounds,2.E,must,2,,First Fare,"Forty-one watches ticking, and an angry stallholder with no words","Free-licence library or own recording, FFmpeg",Check each source,to make
 sound_m02,Mission 2 sounds,sound,Mission and screen sounds,2.E,must,2,,Smooth Ride,"Jewels chiming, and a far-off alarm","Free-licence library or own recording, FFmpeg",Check each source,to make

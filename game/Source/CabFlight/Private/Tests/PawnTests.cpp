@@ -249,7 +249,7 @@ bool FCabChuteTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTubeTest, "CabChase.CabFlight.Cab.IsCarriedThroughChutesAndPipes", Flags)
 bool FCabTubeTest::RunTest(const FString&)
 {
-	for (const FVector& From : { FVector::ZeroVector, FVector(-6, 12, -4), FVector(-2.8, 7, -10), FVector(3, 3, -14), FVector(4.5, 1, -17) })
+	for (const FVector& From : { FVector::ZeroVector, FVector(-6, 12, -4), FVector(-2.8, 7, -10), FVector(3, 3, -14), FVector(4.5, 1, -17), FVector(0, 6, -12) })
 	{
 		// The opening is 20 m below, and beside the cab, which comes down as fast as it can
 		FWallWorld In(0, 40);

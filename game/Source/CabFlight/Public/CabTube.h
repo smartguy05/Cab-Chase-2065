@@ -42,14 +42,16 @@ class CABFLIGHT_API FCabTubeRide
 public:
 	// Once in every step, with what the player asks for. True while it carries the cab
 	bool Step(const FCabTube& Tube, const FCabTubeNumbers& Numbers, bool bOnNose, double Dt, FCabFlightState& Cab, FCabFlightInput& Input);
-	void Leave() { bCaught = bOver = bAlong = false; }
+	void Leave() { bCaught = bOver = bAlong = bEnters = false; }
 	// A chute has it, but it is not over the middle yet
 	bool IsAligning() const { return bCaught && !bOver; }
+	bool IsEntering() const { return bEnters; } // Over the middle and going in. Nothing may tip the cab level again
 	bool IsAlong() const { return bAlong; }
 
 private:
 	bool bCaught = false; // By a chute
 	bool bOver = false;   // and over its middle
 	bool bAlong = false;  // In a pipe
+	bool bEnters = false;
 	int32 Goes = 1;       // To its end, or back
 };
