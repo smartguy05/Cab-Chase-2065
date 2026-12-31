@@ -65,7 +65,7 @@ def ledges(blocks, clear, mouths, places, routes, stands):
 
 
 def piers(blocks, routes, places, stands):
-    """The same for each stop that a building is near, and how long the way back to the building is, and whose it is."""
+    """The same for each stop, how long the way back to the building is, and whose it is. A 1 at the end: it floats, because no building is near."""
     t = build.read('tuning.json')['dropoffs']
     wide,deep = t['deck_m'][0]/2,t['deck_m'][1]
     solid,ways = Grid(blocks),Grid(stands)
@@ -89,15 +89,27 @@ def piers(blocks, routes, places, stands):
                 continue
             if best is None or d < best[0]:
                 best = d,deg,parts
-        if not best:
-            continue
-        d,deg,parts = best
-        c,s = turned(deg)
         # The GPS has to get past it
-        if reached((x,y,z+t['below_m']),routes,solid) and not reached((x,y,z+t['below_m']),routes,Grid(blocks+parts)):
-            print('No pier for',p['id'],'because the GPS would find no way')
+        goal = (x,y,z+t['below_m'])
+        could = reached(goal,routes,solid)
+        def passed(parts):
+            return not could or reached(goal,routes,Grid(blocks+parts))
+        if best and passed(best[2]):
+            d,deg,_ = best
+            c,s = turned(deg)
+            made.append([round(v,2) for v in (x+c*front,y+s*front,z,(deg+180)%360,d-back+.6)]+[p['id']])
             continue
-        made.append([round(v,2) for v in (x+c*front,y+s*front,z,(deg+180)%360,d-back+.6)]+[p['id']])
+        # No building to lead to, so it floats, with a cabin at the end of a short walk
+        walk,cabin = t['float']['walk_m'],t['float']['cabin_m']
+        for deg in range(0,360,10):
+            c,s = turned(deg)
+            end = back+walk+cabin
+            parts = [Box((x+c*(front+end)/2,y+s*(front+end)/2,z+.5),((end-front)/2,wide,4),deg)]
+            if not any(solid.hits(parts[0])) and not any(ways.hits(parts[0])) and passed(parts):
+                made.append([round(v,2) for v in (x+c*front,y+s*front,z,(deg+180)%360,walk)]+[p['id'],1])
+                break
+        else:
+            print('No pier for',p['id'],'because nothing fits there')
     return made
 
 

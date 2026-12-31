@@ -940,6 +940,10 @@
   "gap_m": 3.2,
   "below_m": 1.0,
   "longest_m": 110,
+  "float": {
+   "walk_m": 4,
+   "cabin_m": 4
+  },
   "far_m": 900,
   "people_far_m": 260,
   "people": {

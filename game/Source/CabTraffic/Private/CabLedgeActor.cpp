@@ -29,8 +29,8 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
 	if (Deck.Num() != 2 || !Paint) { UE_LOG(LogCabLedgeActor, Error, TEXT("There are no drop-off places: a number or the material M_Vehicle is missing")); return; }
 	constexpr double StairsM = 1.26, WalkWideM = 2.8, RailM = 1.1; // As the models are
-	const double Wide = Deck[0], Deep = Deck[1], FarM = Content->Tuning(TEXT("dropoffs.far_m")).Get(0), PeopleFarM = Content->Tuning(TEXT("dropoffs.people_far_m")).Get(0);
-	enum { Solid, Metal, Warm, Kinds };
+	const double Wide = Deck[0], Deep = Deck[1], FarM = Content->Tuning(TEXT("dropoffs.far_m")).Get(0), PeopleFarM = Content->Tuning(TEXT("dropoffs.people_far_m")).Get(0), CabinM = Content->Tuning(TEXT("dropoffs.float.cabin_m")).Get(0);
+	enum { Solid, Metal, Warm, Cool, Kinds };
 	TArray<FTransform> Boxes[Kinds];
 	TMap<FString, TArray<FTransform>> Models;
 	FRandomStream Random(2165);
@@ -83,6 +83,24 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 			}
 			Box(Metal, 0, End - 1, Sill + 3, FVector(0.4, WalkWideM + 0.3, 0.3));
 			if (Works()) { Box(Warm, 0, End - 1.25, Sill + 2.8, FVector(0.1, WalkWideM - 0.4, 0.12)); }
+			if (One.bFloats)
+			{
+				// A cabin with a lit door, on engines that hold it up
+				const double Half = CabinM / 2;
+				Box(Solid, 0, End + Half, Sill + 1.4, FVector(CabinM, CabinM, 3.6));
+				Box(Metal, 0, End + Half, Sill + 1.45, FVector(CabinM, CabinM, 3.3));
+				Box(Metal, 0, End + Half, Sill + 3.25, FVector(CabinM + 0.8, CabinM + 0.8, 0.3));
+				Box(Warm, 0, End - 0.02, Sill + 1.3, FVector(0.06, 1.9, 2.4));
+				for (const double Side : { -1.0, 1.0 })
+				{
+					Box(Warm, Side * (Half + 0.01), End + Half, Sill + 1.9, FVector(CabinM * 0.7, 0.06, 0.9));
+					for (const double At : { Deep / 2, End + Half })
+					{
+						Box(Metal, Side * (Half - 0.4), At, Sill - 0.85, FVector(1.7, 1.3, 1.1));
+						Box(Cool, Side * (Half - 0.4), At, Sill - 1.45, FVector(1.4, 1.0, 0.14));
+					}
+				}
+			}
 		}
 		else
 		{
@@ -201,7 +219,7 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 			Models.FindOrAdd(FString(TEXT("person_")) + Standing[Random.RandRange(0, UE_ARRAY_COUNT(Standing) - 1)]).Add(FTransform(Looking(Edge.Yaw + Turned), CabUnits::ToUnreal(Edge.At(Random.FRandRange(-0.45f, 0.4f) * Long, Random.FRand() < 0.6 ? Random.FRandRange(5.5f, 6.1f) : Random.FRandRange(0.9f, 1.5f), 0.03))));
 		}
 	}
-	const FLinearColor Colours[Kinds] = { FLinearColor::Black, FLinearColor(0.03f, 0.05f, 0.05f), FLinearColor(1.f, 0.72f, 0.4f) };
+	const FLinearColor Colours[Kinds] = { FLinearColor::Black, FLinearColor(0.03f, 0.05f, 0.05f), FLinearColor(1.f, 0.72f, 0.4f), FLinearColor(0.1f, 0.85f, 0.8f) };
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	auto Show = [&](const FString& Name, UStaticMesh* Mesh, const TArray<FTransform>& Where, double SeenM, bool bSolid)
 	{
@@ -227,9 +245,9 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 		UInstancedStaticMeshComponent* Many = Show(FString::Printf(TEXT("%d"), i), Cube, Boxes[i], FarM, i == Solid);
 		if (i == Solid) { continue; }
 		UMaterialInstanceDynamic* Look = UMaterialInstanceDynamic::Create(Paint, this);
-		Look->SetVectorParameterValue(TEXT("Colour"), i == Warm ? FLinearColor::Black : Colours[i]);
-		Look->SetVectorParameterValue(TEXT("Glow"), i == Warm ? Colours[i] : FLinearColor::Black);
-		Look->SetScalarParameterValue(TEXT("GlowPower"), i == Warm ? 0.6 : 0);
+		Look->SetVectorParameterValue(TEXT("Colour"), i >= Warm ? FLinearColor::Black : Colours[i]);
+		Look->SetVectorParameterValue(TEXT("Glow"), i >= Warm ? Colours[i] : FLinearColor::Black);
+		Look->SetScalarParameterValue(TEXT("GlowPower"), i == Warm ? 0.6 : i == Cool ? 3 : 0);
 		Many->SetMaterial(0, Look);
 	}
 	int32 People = 0;
