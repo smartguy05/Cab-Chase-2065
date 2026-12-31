@@ -41,7 +41,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You, in step 2.2:** fly the five [flight tests](../gameplay/flight-feel.md#testing-it) in the grey Noodle Heights, as in [flying it](../../game/README.md#flying-it). *Done when all five pass. If number 5 fails, stop and fix it.*
 - [x] **Codex, in step 2.2:** [flying with the mouse](../gameplay/gameplay-systems.md#flying-with-the-mouse). Change `controls.csv` in the same commit, because the game reads its buttons from there.
 - [x] **You, in step 2.2:** fly with the mouse and say how quickly the cab should follow it, and whether the mouse speed is right. *Done when it feels natural.*
-- [ ] **Codex:** the [prompts](../gameplay/screens.md#prompts) that teach the controls. The first flight here showed they are needed: nothing on the screen said how to go down. With the mouse flying, "steer", "climb" and "look around" must name the mouse and right click, where `controls.csv` gives only the keys.
+- [x] [Prompts](../gameplay/screens.md#prompts) that teach the controls when they are needed, and "How to fly" on the pause screen to read them again. Done on 30 December 2026.
+- [ ] **Codex:** the prompts for narrow gaps, the respray booth, ordinary passengers, the radio and off duty, as each of those exists, and those that missions name. A switch for all of them, with the settings screen.
 - [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
 - [x] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
 - [ ] **You, in step 2.2:** fly with the [gamepad](../gameplay/gameplay-systems.md#flying-with-a-gamepad) again, now that the right stick points. *Done when it feels as natural as the mouse.*
@@ -117,7 +118,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [x] A first pause screen: it stops the game, and has carry on, remap controls and quit. Done on 29 December 2026.
 - [x] **City map,** asked for on 30 December 2026: garages, jobs, stops for the GPS, and the hiding places and shortcuts found.
-- [ ] **Codex:** the rest of the pause screen: jobs, restart, how to fly, settings and leave, as each of them exists. Show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
+- [ ] **Codex:** the rest of the pause screen: jobs, restart, settings and leave, as each of them exists. Show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
 - [x] The game pauses when the controller of a player who flies with it is unplugged. Done on 30 December 2026.
 - [ ] **Codex, with Steam:** pause when the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say.
 - [ ] **You, in step 2.1:** build and start the [Windows version](../../game/README.md#windows). *Done when it opens and Esc brings up Remap controls.*

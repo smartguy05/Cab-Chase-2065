@@ -37,6 +37,7 @@ void SCabListScreen::Construct(const FArguments& Args, TSharedRef<FCabListMenu> 
 	const TSharedRef<SVerticalBox> List = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Words(Page.Title, 32, FLinearColor::White)];
 	if (!Page.Text.IsEmpty()) { List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 14.f)[Words(Page.Text, 18, Chosen)]; }
+	for (const FString& One : Page.Lines) { List->AddSlot().AutoHeight().Padding(0.f, 6.f)[Words(One, 18, FLinearColor::White)]; }
 	for (const TPair<FString, FString>& One : Page.Facts)
 	{
 		List->AddSlot().AutoHeight().Padding(0.f, 3.f)

@@ -59,13 +59,14 @@ public:
 	const TArray<FCabInputEvent>& CabEvents() const { return Events; }
 
 	// Stops the game for everybody in it, and shows this player's pause screen.
-	void OpenPauseScreen();
+	void OpenPauseScreen(bool bControllerGone = false);
 	void ClosePauseScreen();
 	FCabPauseMenu* PauseMenu() const { return Pausing.Get(); }
 	// Does what was chosen on the pause screen, if anything was.
 	void PauseChosen();
 	// Shows what this player has done, in place of the pause screen. Whoever knows it says so here, and opens pause again afterwards.
 	FSimpleDelegate OnProgress;
+	FSimpleDelegate OnHelp; // How to fly
 	FSimpleDelegate OnTitle; // Saves, and goes back to the title screen
 	FSimpleDelegate OnMap; // The same for the city map
 	// The player's own buttons for an action, on both devices.

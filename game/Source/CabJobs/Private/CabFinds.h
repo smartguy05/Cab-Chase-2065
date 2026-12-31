@@ -17,6 +17,8 @@ public:
 	ACabFinds();
 	// Shows those that are near, and gives the one that is taken now, or nothing
 	const FCabHidden* Look(const FVector& Here, double Kmh, const TArray<FString>& Found);
+	// The set of the nearest one that is not found yet. A cat goes first within CatM. Empty if there is none within M
+	FString NearestSet(const FVector& Here, double M, double CatM, const TArray<FString>& Found) const;
 	virtual void Tick(float DeltaSeconds) override;
 
 private:

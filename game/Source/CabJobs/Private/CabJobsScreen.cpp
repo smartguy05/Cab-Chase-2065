@@ -87,7 +87,7 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
-			Plate([](const UCabJobs& Me) { return (!Me.Offer() || !Me.GarageNear().IsEmpty()) && !Me.Prompt().IsEmpty(); }, Text(17, [](const UCabJobs& Me, const FCabContent&) { return Me.Prompt(); }))
+			Plate([](const UCabJobs& Me) { return !Me.Prompt().IsEmpty(); }, Text(17, [](const UCabJobs& Me, const FCabContent&) { return Me.Prompt(); }))
 		];
 
 	const TSharedRef<SWidget> Offer = Plate([](const UCabJobs& Me) { return Me.Offer() != nullptr; }, SNew(SVerticalBox)
@@ -98,7 +98,7 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Text(15, [](const UCabJobs& Me, const FCabContent& Content)
 		{
 			// The same button opens the garage there, and that goes first
-			return Me.GarageNear().IsEmpty() ? Me.Prompt() : Content.Text(TEXT("job.after_garage")).Get(FString());
+			return Me.GarageNear().IsEmpty() ? Me.PromptText(TEXT("job_offer")) : Content.Text(TEXT("job.after_garage")).Get(FString());
 		}, 330.f)]);
 
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)

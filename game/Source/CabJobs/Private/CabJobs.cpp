@@ -73,6 +73,8 @@ void UCabJobs::BeginPlay()
 		return;
 	}
 	bReady = true;
+	Teacher.Emplace();
+	if (!Teacher->Read(*FCabContent::Current())) { Teacher.Reset(); UE_LOG(LogCabJobs, Error, TEXT("Nothing is taught, because prompts.json lacks its rules")); }
 	Arrive();
 	Pinned = MakeUnique<FCabJobBoard>(Numbers, Finder, FMath::Rand());
 	CallInS = Numbers.TrialFirstS;
@@ -265,15 +267,16 @@ bool UCabJobs::IsNearPlace() const
 double UCabJobs::TimeLeftS() const { return Now && Now->IsAboard() && Now->Job().TargetS > 0 ? FMath::Max(0.0, Now->Job().TargetS - Now->RideS()) : -1; }
 
 // How to do what is asked for now, in this player's own buttons.
+FString UCabJobs::Label() const
+{
+	return !GarageNear().IsEmpty() ? TEXT("garage") : !bEverPickedUp && Now && Now->Step() && Now->Step()->Type == "pickup" && IsNearPlace() ? TEXT("hover")
+		: Now && Now->Step() && Now->Step()->Type == "visit_all" && Now->Job().Stops.Num() - Now->StopsDone() > 1 ? TEXT("next_stop") : TEXT("");
+}
+
 FString UCabJobs::Prompt() const
 {
-	const TCHAR* Id = !GarageNear().IsEmpty() ? TEXT("garage") : Offer() ? TEXT("job_offer") : !bEverPickedUp && Now && Now->Step() && Now->Step()->Type == "pickup" && IsNearPlace() ? TEXT("hover")
-		: Now && Now->Step() && Now->Step()->Type == "visit_all" && Now->Job().Stops.Num() - Now->StopsDone() > 1 ? TEXT("next_stop") : nullptr;
-	const ACabPlayerController* Me = Player();
-	const FCabItem* Found = Id ? FCabContent::Current()->Find(TEXT("prompts/prompts"), Id) : nullptr;
-	UCabInputHost* Host = Me && Me->Cab() && Me->GetGameInstance() ? Me->GetGameInstance()->GetSubsystem<UCabInputHost>() : nullptr;
-	if (!Found || !Host || !Host->IsReady() || !Me->GetLocalPlayer()) { return FString(); }
-	return CabPrompt::Fill(Found->Text(TEXT("text")), Host->Controls(), Host->Choices().Player(FMath::Max(0, Me->GetLocalPlayer()->GetIndexInGameInstance())), Me->Cab()->LastDevice());
+	const FString Fixed = Label();
+	return PromptText(Fixed.IsEmpty() && Teacher ? Teacher->Showing() : Fixed);
 }
 
 // ---- The ride
@@ -731,6 +734,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 		}
 	}
 	if (Player() && !Player()->OnProgress.IsBoundToObject(this)) { Player()->OnProgress.BindUObject(this, &UCabJobs::OpenProgress); }
+	if (Player() && !Player()->OnHelp.IsBoundToObject(this)) { Player()->OnHelp.BindWeakLambda(this, [this] { OpenHelp(); }); }
 	if (Player() && !Player()->OnTitle.IsBoundToObject(this))
 	{
 		// The city opens again from the beginning. EndPlay saves
@@ -738,6 +742,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	}
 	if (Player() && !Player()->OnMap.IsBoundToObject(this)) { Player()->OnMap.BindUObject(this, &UCabJobs::OpenMap); }
 	WatchDeeds(DeltaSeconds);
+	Teach(DeltaSeconds);
 	Explore(DeltaSeconds);
 	Follow();
 	WordsS -= DeltaSeconds;

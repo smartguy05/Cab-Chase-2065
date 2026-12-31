@@ -135,7 +135,7 @@ void ACabPlayerController::DeviceChanged(EInputDeviceConnectionState State, FPla
 		ShopChosen();
 	}
 	if (OwnDrawn) { OwnLetGo.ExecuteIfBound(); }
-	if (bMissed) { OpenPauseScreen(); }
+	if (bMissed) { OpenPauseScreen(true); }
 	if (!Rules) { return; }
 	Rules->ReleaseAll();
 	if (Rules->WantsToClose()) { CloseRemapScreen(); } // It only waited for the last key to be let go
@@ -227,7 +227,7 @@ TSet<FKey> ACabPlayerController::KeysOf(FName Action) const
 	return Mine;
 }
 
-void ACabPlayerController::OpenPauseScreen()
+void ACabPlayerController::OpenPauseScreen(bool bControllerGone)
 {
 	UCabInputHost* Shared = Host();
 	if (IsInScreen() || !Shared || !Input) { return; }
@@ -240,8 +240,9 @@ void ACabPlayerController::OpenPauseScreen()
 	SetPause(true, FCanUnpause::CreateWeakLambda(this, [this] { return !IsInScreen(); }));
 
 	if (!GetLocalPlayer()->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
-	PauseDrawn = SNew(SCabPauseScreen, Pausing.ToSharedRef()).Title(Controls.Word(TEXT("pause.title")))
+	PauseDrawn = SNew(SCabPauseScreen, Pausing.ToSharedRef()).Title(Controls.Word(bControllerGone ? TEXT("pause.controller") : TEXT("pause.title")))
 		.Words({ [Word = Controls.Word(TEXT("pause.resume"))] { return Word; }, [Word = Controls.Word(TEXT("pause.map"))] { return Word; }, [Word = Controls.Word(TEXT("pause.progress"))] { return Word; },
+			[Word = Controls.Word(TEXT("pause.help"))] { return Word; },
 			[Word = Controls.Word(TEXT("set.remap"))] { return Word; },
 			[Word = Controls.Word(TEXT("pause.to_title"))] { return Word; },
 			[Word = Controls.Word(TEXT("title.quit"))] { return Word; } })
@@ -284,6 +285,12 @@ void ACabPlayerController::PauseChosen()
 	{
 		ClosePauseScreen();
 		OnProgress.Execute();
+		return;
+	}
+	if (*Chosen == ECabPauseRow::Help && OnHelp.IsBound())
+	{
+		ClosePauseScreen();
+		OnHelp.Execute();
 		return;
 	}
 	if (*Chosen == ECabPauseRow::Controls)

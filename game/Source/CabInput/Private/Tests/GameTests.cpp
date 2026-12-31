@@ -94,7 +94,7 @@ bool FCabInputGameTest::RunTest(const FString&)
 		Tap(EKeys::Gamepad_Special_Right);
 		TestTrue(TEXT("The same button goes on"), !Players[1]->PauseMenu() && !World->IsPaused());
 		Players[1]->OpenPauseScreen();
-		for (int32 i = 0; i < 3; ++i) { Tap(EKeys::Gamepad_DPad_Down); }
+		for (int32 i = 0; i < 4; ++i) { Tap(EKeys::Gamepad_DPad_Down); }
 		Tap(EKeys::Gamepad_FaceButton_Bottom);
 		TestTrue(TEXT("Remap controls opens from there, and the game stays stopped"), Players[1]->RemapScreen() && World->IsPaused());
 		if (Players[1]->RemapScreen())

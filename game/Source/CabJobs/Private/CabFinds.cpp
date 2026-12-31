@@ -137,6 +137,20 @@ const FCabHidden* ACabFinds::Look(const FVector& Here, double Kmh, const TArray<
 	return Taken;
 }
 
+FString ACabFinds::NearestSet(const FVector& Here, double M, double CatM, const TArray<FString>& Found) const
+{
+	FString Set;
+	for (const FShown& One : Shown)
+	{
+		const double Away = FVector::Dist(One.Its->Place, Here);
+		if (One.TakenS >= 0 || Found.Contains(One.Its->Id)) { continue; }
+		if (One.Its->Set == TEXT("cats") && Away < CatM) { return One.Its->Set; }
+		// A cat that is far away is only something hidden
+		if (Away < M) { M = Away; Set = One.Its->Set == TEXT("cats") ? FString(TEXT("some")) : One.Its->Set; }
+	}
+	return Set;
+}
+
 void ACabFinds::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);

@@ -8,6 +8,7 @@ struct FCabListPage
 {
 	FString Title;
 	FString Text;
+	TArray<FString> Lines; // More to read, each by itself
 	TArray<TPair<FString, FString>> Facts;
 	TArray<FString> Rows; // At least one
 	int32 Focus = 0;      // The row to begin on

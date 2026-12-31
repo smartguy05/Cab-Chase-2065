@@ -649,6 +649,10 @@ progress.boosters,Progress and case file,label,Pirate Boosters,,1
 progress.murals,Progress and case file,label,Murals by Brolly,The painter of nine murals in the Sump,1
 progress.of_hundred,Progress and case file,label,out of 100,Beside progress.factions,1
 progress.earned,Progress and case file,label,Done,Beside an achievement that was earned,1
+help.flying,How to fly,label,How to fly,,1
+help.more_flying,How to fly,label,How to fly: tricks,,1
+help.police,How to fly,label,How to fly: police,,1
+help.work,How to fly,label,How to fly: work,,1
 progress.next_page,Progress and case file,button,Next page,,1
 progress.group,Progress and case file,label,Achievements: {group},,1
 progress.group.story,Progress and case file,label,Story,,1

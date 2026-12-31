@@ -5,6 +5,7 @@
 #include "CabMap.h"
 #include "CabProgress.h"
 #include "CabShopScreen.h"
+#include "CabTeacher.h"
 #include "Components/ActorComponent.h"
 #include "CabJobs.generated.h"
 
@@ -69,6 +70,8 @@ public:
 	void OpenGarage();
 	// Rank, achievements and who knows them. From the pause screen.
 	void OpenProgress();
+	// Every prompt to read again. Also from the pause screen.
+	void OpenHelp(int32 At = 0);
 
 	// started, done and failed.
 	FCabJobEvent OnEvent;
@@ -78,6 +81,7 @@ public:
 	FString Said() const { return Words; }       // Who speaks, and what
 	FString Notice() const { return NoticeText; } // Something that happened, such as a fine
 	FString Prompt() const;
+	FString PromptText(const FString& Id) const; // One of content/prompts.json, in this player's own buttons
 	double TimeLeftS() const;                    // Below 0 if nothing is timed
 	bool IsNearPlace() const;
 
@@ -137,6 +141,18 @@ private:
 	TArray<FString> News; // Notices that wait for their turn
 	double RemarkInS = 0; // Passengers do not remark on everything
 	TMap<FString, int32> Heard;
+
+	// What they are taught, and what they did of it since the game began
+	TOptional<FCabTeacher> Teacher;
+	struct FTaught
+	{
+		bool bStarted = false, bAsked = false, bBoxed = false, bSteam = false, bLowMood = false, bPursued = false, bLightsOff = false;
+		FVector Place = FVector::ZeroVector;
+		double Nose = 0, TurnedDeg = 0, ClimbedM = 0, FollowedM = 0, LaneS = 0, IdleS = 0, HotMost = 0, Health = 100;
+	} Taught;
+	bool bMapOpened = false;
+	void Teach(double Seconds);
+	FString Label() const; // What a button does here, such as opening the garage. Always shown there
 
 	TSharedPtr<SWidget> Shown;
 	TWeakObjectPtr<ULocalPlayer> ShownFor;

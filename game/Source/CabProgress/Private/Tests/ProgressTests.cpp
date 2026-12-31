@@ -262,6 +262,7 @@ bool FCabSaveTest::RunTest(const FString&)
 	Me.HidesFound = { TEXT("hiding_middles_01") };
 	Me.HiddenFound = { TEXT("hidden_sump_20") };
 	Me.ParkingFound = { TEXT("parking_-738_-370_1876") };
+	Me.Learned = { TEXT("climb") };
 	Me.Stops = { { TEXT("last_call"), TEXT("The garage"), FVector(-650, -550, 1592) } };
 	Me.JobsDone = 7;
 	Me.PlayedS = 5400;

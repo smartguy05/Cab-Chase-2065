@@ -140,6 +140,8 @@ Agreed, not tested in play. Nana, Ozzie, Tick and the passengers explain *why*. 
 - **Never while you are hiding still,** unless the prompt is about hiding, and never during story pictures.
 - **Every prompt can be read again** in the pause menu, under "How to fly". They can be switched off in the settings.
 - **Each player has their own,** and the save remembers what they have done.
+- **In the game since 30 December 2026,** without missions: how to fly, one thing after another, then lanes, GPS, boost, police, damage and hidden things as each comes up. A prompt that was shown twice counts as known.
+- **With the mouse flying,** `with_mouse` in the same file has the words, because `controls.csv` only knows the keys. `how_to_fly` lists what each page of "How to fly" shows.
 - `teaches` in a mission step names the prompts for that step. A prompt with `when` can come up at any time. One with `only_if` also waits for that to happen.
 
 ## Rules for all screens

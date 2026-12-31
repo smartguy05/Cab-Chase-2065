@@ -7,6 +7,7 @@
 #include "CabJobModel.h"
 #include "CabMap.h"
 #include "CabRouteNetwork.h"
+#include "CabTeacher.h"
 #include "HAL/PlatformTime.h"
 
 namespace
@@ -364,6 +365,50 @@ bool FCabFindsTest::RunTest(const FString&)
 		TestTrue(Set + TEXT(" has words for when one is found"), FCabContent::Current()->Text(TEXT("flight.found.") + Set).IsSet());
 	}
 	TestEqual("All four sets", Asked, 62);
+	return true;
+}
+
+// docs/gameplay/screens.md, Prompts
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTeacherTest, "CabChase.CabJobs.Prompts.OneAtATimeAndNeverAgain", Flags)
+bool FCabTeacherTest::RunTest(const FString&)
+{
+	FCabTeacher Teacher;
+	TArray<FString> Learned;
+	if (!TestTrue("prompts.json has its rules", Teacher.Read(*FCabContent::Current()))) { return false; }
+	const TArray<FString> Both = { TEXT("steer"), TEXT("climb") };
+	auto Run = [&](double Seconds, const TArray<FString>& Due, bool bSpeaks = false) { for (int32 i = 0; i < FMath::RoundToInt32(Seconds * 10); ++i) { Teacher.Step(0.1, Due, bSpeaks, Learned); } };
+	Run(5, Both, true);
+	TestTrue("Not while anybody speaks", Teacher.Showing().IsEmpty());
+	Run(1, Both);
+	TestEqual("Then the most urgent", Teacher.Showing(), Both[0]);
+	Learned.Add(Both[0]);
+	Run(0.2, Both);
+	TestTrue("It goes as soon as it is done", Teacher.Showing().IsEmpty());
+	Run(5, Both);
+	TestTrue("A pause", Teacher.Showing().IsEmpty());
+	Run(2, Both);
+	TestEqual("The next one", Teacher.Showing(), Both[1]);
+	Run(12, Both);
+	TestTrue("Not for ever", Teacher.Showing().IsEmpty() && !Learned.Contains(Both[1]));
+	Run(40, Both);
+	TestTrue("Not again so soon", Teacher.Showing().IsEmpty());
+	Run(25, Both);
+	TestEqual("Once more after a minute", Teacher.Showing(), Both[1]);
+	Run(13, Both);
+	TestTrue("and then no more", Teacher.Showing().IsEmpty() && Learned.Contains(Both[1]));
+	Run(200, Both);
+	TestTrue("ever", Teacher.Showing().IsEmpty());
+
+	// What is named beside the prompts is there
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	for (const TCHAR* Page : { TEXT("flying"), TEXT("more_flying"), TEXT("police"), TEXT("work") })
+	{
+		TestTrue(FString(Page) + TEXT(" has a title"), Content->Text(FString(TEXT("help.")) + Page).IsSet());
+		const TSharedPtr<FJsonValue> List = Content->Value(TEXT("prompts"), FString(TEXT("how_to_fly.")) + Page);
+		if (!TestTrue(FString(Page) + TEXT(" has prompts"), List && List->Type == EJson::Array && List->AsArray().Num() > 3)) { continue; }
+		for (const TSharedPtr<FJsonValue>& One : List->AsArray()) { TestNotNull(*One->AsString(), Content->Find(TEXT("prompts/prompts"), One->AsString())); }
+	}
+	for (const TCHAR* One : { TEXT("steer"), TEXT("climb"), TEXT("look") }) { TestTrue(FString(One) + TEXT(" has words for the mouse"), Content->Value(TEXT("prompts"), FString(TEXT("with_mouse.")) + One).IsValid()); }
 	return true;
 }
 

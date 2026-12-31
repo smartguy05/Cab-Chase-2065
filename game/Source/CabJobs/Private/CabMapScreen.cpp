@@ -351,6 +351,7 @@ void UCabJobs::OpenMap()
 	ACabPlayerController* Me = Player();
 	const UCabCity* City = UCabCity::Of(this);
 	if (!Me || !bReady || !City || !City->IsOpen() || !Cab() || !Cab()->Flight()) { return; }
+	bMapOpened = true;
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const FCabProgress& Mine = Owns();
 	TArray<FCabMapLayer> Layers;
