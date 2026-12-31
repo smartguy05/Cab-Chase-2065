@@ -41,7 +41,7 @@ SEATS = {
     'hidden_middles_12': ('stopped_clock',(0,6,.14),-90),
 }
 # Those that are placed elsewhere
-ELSEWHERE = {'landmark_middles_07','landmark_sump_04','landmark_sump_05'}
+ELSEWHERE = {'landmark_middles_07','landmark_sump_04','landmark_sump_05','landmark_shade_03'}
 
 
 def turned(at, yaw, x, y, z=0):
@@ -147,6 +147,37 @@ def without_cubes(places):
     print(f'{len(gone)} cubes and {len(also)} beams taken away')
 
 
+def chute_7():
+    """Chute 7 with its mouth, and the Big Pipe under it. They stand exactly where the map has their ways.
+    A row is the model, where it is, and where its own x and z point to. The walls are what a cab in the chute meets: smooth, as joints
+    would catch it. A wall is its middle, where its x and z point to, and half of its size."""
+    ways = {q['id']:q for q in build.DATA[1]}
+    points = {q['id']:q for q in build.read('map/routes.json')['points']}
+    ends = [points[ways['MID_TM_L008'][e]] for e in ('from','to')]
+    (tx,ty,tz),(bx,by,bz) = [build.position(q) for q in ends]
+    long = math.dist((tx,ty,tz),(bx,by,bz))
+    up = (tx-bx)/long,(ty-by)/long,(tz-bz)/long
+    if abs(up[1]) > 1e-6:
+        raise SystemExit('Chute 7 leans another way now, and its mouth is made for the old one')
+    side = up[2],0,-up[0]
+    out = [['junction',bx,by,bz,1,0,0,0,0,1],['seven',bx,by,bz+7,1,0,0,0,0,1]]
+    # The mouth reaches 20.7 m up the chute from 7 m above its end
+    low = 7/up[2]+20.7
+    many = round((long-low)/10)
+    if abs(low+10*many-long) > .5:
+        raise SystemExit('Chute 7 is no longer a whole number of pieces')
+    at = lambda m: (bx+up[0]*m,by+up[1]*m,bz+up[2]*m)
+    out += [['duct',*at(low+10*i),*side,0,-1,0] for i in range(many)]
+    out.append(['rim',*at(long),*side,0,1,0])
+    # From the lip of the mouth to the top of the rim
+    a,b,inner,thick = 7/up[2]+5.3,long+.85,2.45,.3
+    walls = []
+    for x,y in ((1,0),(-1,0),(0,1),(0,-1)):
+        q,o = at((a+b)/2),inner+thick
+        walls.append([round(v,4) for v in (q[0]+side[0]*x*o,q[1]+y*o,q[2]+side[2]*x*o,*side,*up,thick if x else inner+2*thick,thick if y else inner+2*thick,(b-a)/2)])
+    return [[n,*(round(v,4) for v in q)] for n,*q in out],walls
+
+
 def seats():
     """Moves the hidden things onto the landmarks that their names speak of. finds.py put them on a wall near by."""
     path = build.HERE.parents[1]/'game'/'Grey'/'finds.json'
@@ -176,7 +207,8 @@ def main():
         flown.add(Box((x,y,z+8*i-1),(46,8,4.5),yaw+60*i,'track'))
     flown.add(Box((x,y,z+13),(22,22,16),yaw,'track'))
     solid,others = Grid(blocks),[Grid(taken),flown]
-    out = {'models':[],'pieces':[],'boxes':[],'ropes':[]}
+    pipes,walls = chute_7()
+    out = {'models':[],'pipes':pipes,'walls':walls,'pieces':[],'boxes':[],'ropes':[]}
     r = lambda *v: [round(q,2) for q in v]
     for id,it in LANDMARKS.items():
         p = places[id]

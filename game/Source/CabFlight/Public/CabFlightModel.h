@@ -54,6 +54,7 @@ struct CABFLIGHT_API FCabFlightNumbers
 	double CrashFromKmh = 0;     // Slower hits do no damage, so they do not count as crashes
 	double TuckLookAheadS = 0;
 	double TuckRollS = 0;
+	double ChuteLeads = 0;
 	double TiltDegS = 0;     // How fast the player's own tilt goes
 	double LaneTurn = 1;     // The same while lane assist holds it, by its upgrade
 	bool bLaneBoost = false; // Lane assist does not let go for a boost
@@ -195,6 +196,8 @@ public:
 	void Throw(double UpMs, double ForS) { State.Rise = UpMs; State.ThrownS = ForS; }
 	// Rolls the cab onto its side while true, to fit a slot.
 	void WantTuck(bool bTuck);
+	// Holds its nose straight down while true, to fit a hole that is too short for it.
+	void WantNose(bool bDown) { bWantsNose = bDown; }
 
 	// For the flight tests: steps until it has flown for Seconds.
 	void Run(const FCabFlightInput& Input, double Seconds);
@@ -208,6 +211,7 @@ private:
 	FCabLoad Carried;
 	bool bWasDark = false;
 	bool bWantsTuck = false;
+	bool bWantsNose = false;
 	double CatchMs2 = 0;
 	double Level = 0; // How far self-levelling has gone, 0 to 1
 

@@ -39,6 +39,7 @@ struct CABFLIGHT_API FCabCameraNumbers
 	double LookDeg = 0;
 	double FollowS = 0;
 	double ProbeM = 0;
+	double ChuteAboveM = 0;
 	// Around a cab on show in the garage
 	double ShowRadii = 0;    // How far away, in times the size of the cab
 	double ShowViewDeg = 0;
@@ -318,6 +319,10 @@ private:
 	// The cab meets a surface. Gives whether that was a scrape. A scrape that was already counted in this step does no more harm.
 	bool Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* Part, bool bAlreadyScraped);
 	void CheckTuck();
+	// The same for a hole in a floor that is too short for the cab: nose first. True while it does
+	bool CheckNose(bool bWantsDown, double DeltaSeconds);
+	bool bOnNose = false;
+	bool bLed = false; // By the walls of a chute, so only down. The speed ahead waits for the way out
 	bool bOnSide = false; // What it bumps into with. It changes only where there is room
 	void CheckLedge();
 	void Show(float DeltaSeconds);

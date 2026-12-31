@@ -88,6 +88,7 @@ bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out,
 	T.LookDeg = C(TEXT("look_deg"));
 	T.FollowS = C(TEXT("follow_s"));
 	T.ProbeM = C(TEXT("probe_m"));
+	T.ChuteAboveM = C(TEXT("chute_above_m"));
 	T.ShowRadii = C(TEXT("show_radii"));
 	T.ShowViewDeg = C(TEXT("show_view_deg"));
 	T.ShowAside = C(TEXT("show_aside"));
@@ -470,6 +471,7 @@ ECabArea ACabPawn::AreaOf(const FVector& UnrealNormal) const
 {
 	FVector Towards = GetActorQuat().UnrotateVector(-UnrealNormal);
 	// On its side, a wall beside the cab meets the roof or the underside
+	if (bOnNose) { Towards = FRotator(-90, 0, 0).UnrotateVector(Towards); }
 	if (bOnSide) { Towards = FRotator(0, 0, Model->State.TuckSide * 90).UnrotateVector(Towards); }
 	return CabDamage::AreaFor(Towards);
 }
@@ -542,7 +544,8 @@ void ACabPawn::Size()
 {
 	const FVector Half = Model->Numbers().SizeM * CabUnits::CmPerM / 2;
 	// On its side, the cab is as wide as it is tall
-	Box->SetBoxExtent(bOnSide ? FVector(Half.X, Half.Z, Half.Y) : Half, true);
+	// Nose down, it is as tall as it is long
+	Box->SetBoxExtent(bOnNose ? FVector(Half.Z, Half.Y, Half.X) : bOnSide ? FVector(Half.X, Half.Z, Half.Y) : Half, true);
 	// The cube is 1 metre across
 	Body->SetRelativeScale3D(Model->Numbers().SizeM);
 	Nose->SetRelativeScale3D(FVector(0.1, Model->Numbers().SizeM.Y * 0.6, 0.3));
@@ -818,7 +821,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (Steps > 0) { bBoostWaiting = false; }
 	if (bHolds != bHeldLane) { Shakes.Tap(bHolds ? FName("lane_on") : FName("lane_off")); }
 	bHeldLane = bHolds;
-	if (!Clamped) { CheckTuck(); }
+	if (!Clamped && !CheckNose(Now.Climb < -0.3 || Now.bHardDrop, DeltaSeconds)) { CheckTuck(); }
 	if (In.bDark && !Clamped) { CheckLedge(); }
 	ShowDamage(DeltaSeconds);
 	Sound(In);
@@ -882,7 +885,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 	const FVector WantM = Model->Step(Helped);
 	Hurt->Pass(Model->Numbers().StepS);
 	SetActorRotation(FRotator(0, ToUnrealYaw(Model->State.Nose), 0));
-	FVector Delta = CabUnits::ToUnreal(WantM);
+	FVector Delta = CabUnits::ToUnreal(bLed ? FVector(0, 0, WantM.Z) : WantM);
 	bool bScraped = false;
 	// A hit takes the rest of the step along the surface, so a glancing cab slides instead of stopping
 	for (int32 Try = 0; Try < 3 && !Delta.IsNearlyZero(0.01); ++Try)
@@ -1064,6 +1067,89 @@ void ACabPawn::CheckRunInto()
 	if (bMoved) { Model->Moved(CabUnits::FromUnreal(GetActorLocation())); }
 }
 
+bool ACabPawn::CheckNose(bool bWantsDown, double DeltaSeconds)
+{
+	bLed = false;
+	const FCabFlightState& S = Model->State;
+	const FCabFlightNumbers& N = Model->Numbers();
+	if (bOnSide || S.Tuck > 0.1 || (!bOnNose && ((S.Rise > -2 && !bWantsDown) || !bTucks))) { Model->WantNose(false); return false; }
+	UWorld* World = GetWorld();
+	const FVector Flat = N.SizeM * CabUnits::CmPerM / 2, Down(Flat.Z, Flat.Y, Flat.X), From = GetActorLocation();
+	const FQuat Facing = GetActorQuat();
+	const FVector Along = Facing.GetForwardVector() * (Flat.X - Flat.Z);
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabNose), false, this);
+	auto Free = [&](const FVector& Extent, const FVector& Move) { return !World->OverlapBlockingTestByChannel(From + Move, Facing, ECC_Pawn, FCollisionShape::MakeBox(Extent), Params); };
+	auto Shape = [&](bool bNose, const FVector& Move)
+	{
+		bOnNose = bNose;
+		if (!Move.IsZero())
+		{
+			SetActorLocation(From + Move, false, nullptr, ETeleportType::TeleportPhysics);
+			Model->Moved(CabUnits::FromUnreal(GetActorLocation()));
+		}
+		Size();
+	};
+	const FVector Up(0, 0, Flat.X - Flat.Z + 2);
+	// A hole has an edge before the cab and one behind it. On a flat roof nose down does not help, and beside a wall it is not needed
+	const FVector Way = S.Rise > -2 ? FVector(0, 0, -1) : CabUnits::ToUnreal(S.Velocity()).GetSafeNormal();
+	// Far enough to be nose down in time, though it still falls faster and faster
+	const double FarCm = Flat.X * 3 + S.Velocity().Size() * N.TuckLookAheadS * CabUnits::CmPerM;
+	FHitResult Edge;
+	// Only what faces up is the edge of a hole. Along a wall that leans there is none
+	auto Meets = [&](const FVector& Aside) { return World->SweepSingleByChannel(Edge, From + Aside, From + Aside + Way * FarCm, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params) && Edge.ImpactNormal.Z > 0.35; };
+	// A little higher, or a cab that lies on the edge would begin inside of it
+	const FVector Lift(0, 0, 60);
+	bool bHole = Meets(Along + Lift) && Meets(-Along + Lift) && Meets(FVector::ZeroVector);
+	// Nobody meets it in the very middle, so it may move over by as much as it gets shorter
+	const FVector Aside = Facing.GetRightVector() * (Flat.X - Flat.Z);
+	FVector Over = FVector::ZeroVector;
+	auto Fits = [&](const FVector& Move) { return !World->SweepTestByChannel(From + Move, From + Move + Way * (Edge.Distance + Flat.X * 1.2), Facing, ECC_Pawn, FCollisionShape::MakeBox(Down * FVector(1.1, 1.1, 0.2)), Params); };
+	if (bHole)
+	{
+		bHole = false;
+		for (const double Much : { 0.0, 0.25, 0.5, 0.75, 1.0 })
+		{
+			for (const FVector& Move : { Along * Much, Along * -Much, Aside * Much, Aside * -Much, (Along + Aside) * Much, (Along - Aside) * Much, (Aside - Along) * Much, (Along + Aside) * -Much })
+			{
+				if (!bHole && Fits(Move)) { bHole = true; Over = Move; }
+			}
+		}
+	}
+	if (bOnNose)
+	{
+		// Out of the hole, or not in it after all: level as soon as it fits, also moved over a little
+		for (const FVector& Move : { FVector::ZeroVector, Along, -Along })
+		{
+			if (!bHole && Free(Flat * 1.1, Move)) { Shape(false, Move); Model->WantNose(false); return false; }
+		}
+		// Walls on both sides lead it to the middle, so nobody has to steer in there
+		FVector Middle = FVector::ZeroVector;
+		for (const FVector& Side : { Facing.GetForwardVector(), Facing.GetRightVector() })
+		{
+			FHitResult One, Other;
+			const FVector Reach = Side * Flat.X * 2;
+			if (World->LineTraceSingleByChannel(One, From, From + Reach, ECC_Pawn, Params) && World->LineTraceSingleByChannel(Other, From, From - Reach, ECC_Pawn, Params)) 
+			{
+				Middle += Side * (One.Distance - Other.Distance) / 2;
+				bLed = true;
+			}
+		}
+		if (!Middle.IsNearlyZero(1))
+		{
+			SetActorLocation(From + Middle * FMath::Min(1.0, N.ChuteLeads * DeltaSeconds), true);
+			Model->Moved(CabUnits::FromUnreal(GetActorLocation()));
+		}
+		return true;
+	}
+	Model->WantNose(bHole);
+	if (!bHole) { return false; }
+	if (S.Pitch < -55)
+	{
+		for (const FVector& Move : { Over, Over + Up }) { if (Free(Down, Move)) { Shape(true, Move); break; } }
+	}
+	return true;
+}
+
 void ACabPawn::CheckTuck()
 {
 	UWorld* World = GetWorld();
@@ -1163,7 +1249,13 @@ void ACabPawn::Show(float DeltaSeconds)
 		TurnedDeg = bWasBehind ? TurnedDeg + CabFlight::TurnBetween(TurnedDeg, To) * (1 - FMath::Exp(-DeltaSeconds / FMath::Max(0.001, CameraNumbers.FollowS))) : To;
 	}
 
-	const FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraAsSet, LookAt, bBehind ? TurnedDeg : 0, bPointing ? &Pointer : nullptr);
+	FCabCameraAim Want = FCabCameraAim::For(S, Model->Numbers(), CameraAsSet, LookAt, bBehind ? TurnedDeg : 0, bPointing ? &Pointer : nullptr);
+	// Nose down in a chute there is no room behind the cab, so it looks down from above
+	if (bOnNose && !bBehind)
+	{
+		Want.Offset = Dir(S.Nose) * -0.5 + FVector(0, 0, CameraNumbers.ChuteAboveM);
+		Want.Pitch = -88;
+	}
 	// There and back at once, or it would swing through the cab
 	if (!bAimed || bBehind || bWasBehind) { Aimed = Want; bAimed = true; }
 	else

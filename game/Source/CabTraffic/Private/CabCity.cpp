@@ -77,6 +77,12 @@ TArray<TPair<FString, FVector>> UCabCity::GapMarks() const
 		if (Kind == TEXT("slot") && Sights) { At = Sights->MiddleOf(CabGaps::Word(*Content, Id, TEXT("model")), Content->TuningList(TEXT("gaps.those.") + Id + TEXT(".opening_m"))); }
 		else if (Kind == TEXT("wheel") && Lights) { At = Lights->WheelMark(); }
 		else if (Kind == TEXT("trams") && Trolleys) { At = Trolleys->WaitingPlace(); }
+		else if (Kind == TEXT("into"))
+		{
+			// Where the first way begins, for whoever is still up there
+			const FString First = CabGaps::Word(*Content, Id, TEXT("from"));
+			if (const FCabRouteLine* Line = Routes.Lines().FindByPredicate([&](const FCabRouteLine& Its) { return Its.Id == First; })) { At = Line->Path.At(Content->Tuning(TEXT("gaps.mark_in_m")).Get(0)); }
+		}
 		else if (Kind == TEXT("way"))
 		{
 			const FString Way = CabGaps::Word(*Content, Id, TEXT("route"));
@@ -108,6 +114,18 @@ TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, d
 	for (const auto& One : (*Those)->Values)
 	{
 		const FString Id(One.Key), Its = TEXT("gaps.those.") + Id + TEXT("."), Kind = CabGaps::Word(*Content, Id, TEXT("kind"));
+		if (Kind == TEXT("into"))
+		{
+			const FString First = CabGaps::Word(*Content, Id, TEXT("from")), Second = CabGaps::Word(*Content, Id, TEXT("route"));
+			const FCabLaneSpot Spot = Routes.Nearest(ToM, [&](int32 Line) { return Routes.Lines()[Line].Id == First || Routes.Lines()[Line].Id == Second; }, 30);
+			CabGaps::FRun& Run = Runs.FindOrAdd(Id);
+			const FCabRouteLine* Line = Spot.IsSet() ? &Routes.Lines()[Spot.Line] : nullptr;
+			if (!Line || FVector::Dist(ToM, Line->Path.At(Spot.AlongM)) > Line->WidthM / 2 + 3) { Run.Leave(); continue; }
+			const double EachM = Content->Tuning(Its + TEXT("each_m")).Get(1);
+			const bool bSecond = Line->Id == Second;
+			if (Run.Step(CabGaps::Joined(bSecond, Spot.AlongM, Line->Path.LengthM(), EachM), EachM * 2, 1, bQuick) && bSecond) { Out.Add(Id); }
+			continue;
+		}
 		if (Kind == TEXT("way"))
 		{
 			const FString Way = CabGaps::Word(*Content, Id, TEXT("route"));

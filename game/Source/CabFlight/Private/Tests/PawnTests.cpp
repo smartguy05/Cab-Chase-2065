@@ -203,6 +203,48 @@ bool FCabPawnTiltTest::RunTest(const FString&)
 	return true;
 }
 
+// flight-feel.md, Flying helpers: a rubbish chute is shorter than the cab is long, so it goes in nose first.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabChuteTest, "CabChase.CabFlight.Cab.GoesDownAChuteNoseFirst", Flags)
+bool FCabChuteTest::RunTest(const FString&)
+{
+	auto Block = [](FWallWorld& In, const FVector& AtM, const FVector& SizeM)
+	{
+		AStaticMeshActor* One = In.World->SpawnActor<AStaticMeshActor>(CabUnits::ToUnreal(In.Start + AtM), FRotator::ZeroRotator);
+		One->GetStaticMeshComponent()->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+		One->SetActorScale3D(SizeM);
+	};
+	FCabFlightInput Down;
+	Down.Climb = -1;
+	{
+		// 4.9 m from wall to wall and 160 m deep. The cab comes down a metre beside the middle, and pushes ahead too
+		FWallWorld Chute(0, 20);
+		for (const double Side : { -1.0, 1.0 })
+		{
+			Block(Chute, FVector(1 + Side * 2.6, 0, -100), FVector(0.3, 5.5, 160));
+			Block(Chute, FVector(1, Side * 2.6, -100), FVector(4.9, 0.3, 160));
+		}
+		Down.Accelerate = 0.5;
+		Chute.Cab->Script = Down;
+		Chute.Fly(3);
+		TestTrue("It is in the chute", Chute.Where().Z < Chute.Start.Z - 50 && FMath::Abs(Chute.Where().X - 1) < 1.5);
+		TestTrue("nose down", Chute.Cab->Flight()->State.Pitch < -80);
+		TestEqual("and unhurt", Chute.Cab->Damage()->Health(), 100.0);
+		Chute.Fly(3);
+		TestTrue("Out of it, level again", Chute.Where().Z < Chute.Start.Z - 185 && Chute.Cab->Flight()->State.Pitch > -80);
+	}
+	{
+		// A roof has no hole
+		FWallWorld Roof(0, 20);
+		Block(Roof, FVector(0, 0, -20), FVector(60, 60, 2));
+		Down.Accelerate = 0;
+		Roof.Cab->Script = Down;
+		double Lowest = 0;
+		for (int32 i = 0; i < 30; ++i) { Roof.Fly(0.1); Lowest = FMath::Min(Lowest, Roof.Cab->Flight()->State.Pitch); }
+		TestTrue("Over a roof it stays level", Lowest > -30 && Roof.Where().Z > Roof.Start.Z - 20);
+	}
+	return true;
+}
+
 // The developer: banking with the shoulder buttons turns the cab faster and tighter.
 // cabs-and-garage.md, Rank rewards: the wall clamp.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabClampTest, "CabChase.CabFlight.Cab.ClampsToWhatIsBesideIt", Flags)

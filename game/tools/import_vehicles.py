@@ -262,7 +262,7 @@ def paintable(glb, name, instance):
 
 
 # How much of their own light these places give. The camera opens up in the dark of the Shade, where full light turns white
-DIMMED = {'tiger': 0.55, 'bins': 0.5, 'mile': 0.5, 'organ': 0.6, 'heart': 0.4, 'heart_wheel': 0.3, 'heart_crosshead': 0.4}
+DIMMED = {'tiger': 0.55, 'bins': 0.5, 'mile': 0.5, 'organ': 0.6, 'seven': 0.6, 'junction': 0.6, 'duct': 0.6, 'rim': 0.6, 'heart': 0.4, 'heart_wheel': 0.3, 'heart_crosshead': 0.4}
 
 
 def parent(name='M_Vehicle', bumps=None, wear=None, paint=False, age=None, shines=None):
@@ -504,7 +504,7 @@ def main():
     for name in ('stopped_clock', 'line_9_memorial', 'big_scale', 'tuna', 'lantern_net'):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', 'middles', 'landmarks', f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'lantern_net')
-    for folder, name in (('lantern_row', 'tiger'), ('lantern_row', 'bins'), ('lantern_row', 'mile'), ('pipeworks', 'organ')):
+    for folder, name in (('lantern_row', 'tiger'), ('lantern_row', 'bins'), ('lantern_row', 'mile'), ('pipeworks', 'organ'), ('pipeworks', 'seven'), ('pipeworks', 'junction'), ('middles/alleys', 'duct'), ('middles/alleys', 'rim')):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', folder, f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'mile')
     # The wheel of the Heart turns and its crosshead goes up and down, so they come by themselves

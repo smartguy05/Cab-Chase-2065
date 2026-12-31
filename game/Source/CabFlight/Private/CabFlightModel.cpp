@@ -120,6 +120,7 @@ bool FCabFlightNumbers::Read(const FCabContent& Content, const FCabBuilt& Built,
 	T.ScrapeLossPerS = F(TEXT("assists.scrape_speed_loss_per_s"));
 	T.TuckLookAheadS = F(TEXT("assists.tuck_look_ahead_s"));
 	T.TuckRollS = F(TEXT("assists.tuck_roll_s"));
+	T.ChuteLeads = F(TEXT("assists.chute_leads"));
 	T.TiltDegS = F(TEXT("assists.tilt_deg_s"));
 	T.TiltTurn = F(TEXT("assists.tilt_turn"));
 	T.DeadShare = FMath::Clamp(Built.Changed(TEXT("dead_zone_effect"), 1), 0.0, 1.0);
@@ -418,7 +419,8 @@ void FCabFlightModel::Looks(const FCabFlightInput& In, double Dt)
 	if (!bDives && State.Speed > 0) { Nose = FMath::RadiansToDegrees(FMath::Atan2(State.Rise, State.Speed)) * FMath::Min(1.0, State.Speed / NoseFullMs); }
 	if (In.bLift && !bDives) { Nose = FMath::Clamp(Nose, -NoseLiftDeg, NoseLiftDeg); }
 	if (State.bPerched) { Nose = 0; }
-	State.Pitch = CabFlight::Ease(State.Pitch, FMath::Clamp(Nose - Dip, -NoseDownDeg, NoseUpDeg), Dt, bLetGo ? Tuned.LevelS / 3 : SteerEaseS);
+	if (bWantsNose) { State.Pitch = CabFlight::Ease(State.Pitch, -90, Dt, Tuned.TuckRollS / 3); }
+	else { State.Pitch = CabFlight::Ease(State.Pitch, FMath::Clamp(Nose - Dip, -NoseDownDeg, NoseUpDeg), Dt, bLetGo ? Tuned.LevelS / 3 : SteerEaseS); }
 	const bool bTilts = FMath::Abs(In.Tilt) > 0.5;
 	if (bTilts || (FMath::Abs(In.Bank) > 0.02 && !bWantsTuck))
 	{

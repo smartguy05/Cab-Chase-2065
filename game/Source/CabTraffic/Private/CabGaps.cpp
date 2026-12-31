@@ -46,6 +46,11 @@ bool CabGaps::FRun::Step(double AlongM, double LongM, double Share, bool bQuick)
 	return true;
 }
 
+double CabGaps::Joined(bool bSecond, double AlongM, double LongM, double EachM)
+{
+	return bSecond ? FMath::Min(AlongM, EachM) : FMath::Max(AlongM - LongM, -EachM);
+}
+
 bool CabGaps::BetweenTwo(const FVector& FromA, const FVector& FromB, double LongM, double HighM, double AsideM)
 {
 	auto Beside = [&](const FVector& One) { return FMath::Abs(One.X) < LongM / 2 && FMath::Abs(One.Z) < HighM / 2 && FMath::Abs(One.Y) < AsideM; };

@@ -129,7 +129,7 @@ These four sets are in the city since 30 December 2026: 62 things. The numbers a
 
 ### Daredevil Gaps
 
-The first seven are in the game since 31 December 2026. First draft, not tested by playing. The numbers are `gaps` in `content/tuning.json`.
+The first eight are in the game since 31 December 2026. First draft, not tested by playing. The numbers are `gaps` in `content/tuning.json`.
 
 - **Over the pan, under the beam:** through the left pan of the Big Scale, between its rods.
 - **Through the Big Wheel:** between two spokes, with at least 1.1 metres to each.
@@ -138,9 +138,10 @@ The first seven are in the game since 31 December 2026. First draft, not tested 
 - **Vault Alley at full speed:** the same there, without dropping below 120 km/h. For both, up to 18 metres above or below the way still counts.
 - **Down the throat of the Organ:** between its two banks of pipes, which are 5.5 metres apart.
 - **Under the tiger:** between the front and back legs of the Paper Tiger.
+- **Chute 7 into the Big Pipe:** the last 60 metres of the chute and the first 60 of the pipe, without dropping below 40 km/h. Slow down a little before the end, and push forward early.
 - **All that are a single opening need 40 km/h or more.** Nobody is daring who creeps through.
 - **Each gives experience** like every hidden thing. Progress shows how many you have.
-- **The other 11 wait for the buildings they are in.** Until then nobody can finish the set, and its reward, stunt trails for the boost, is not built.
+- **The other 10 wait for the buildings they are in.** Until then nobody can finish the set, and its reward, stunt trails for the boost, is not built.
 - **A small mark** hangs at each one until you have done it: two orange arrows, one over the other. You see it from 180 metres, and only you do. It says that something is possible here, and not what.
 
 ### Line 9 Records

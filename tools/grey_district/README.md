@@ -77,6 +77,8 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `platforms.py` hangs the platforms at the six ends of the tram lines and writes `game/Grey/platforms.json`. Run it after `trams.py`. It takes a few seconds. `trams.py line_9` lays only what is left of Line 9.
 
+`landmarks.py` also lays Chute 7 and the Big Pipe exactly along their ways on the map. The pieces of the chute lean, so their rows (`pipes`) say where their own x and z point to. A cab meets four smooth `walls` in there, because the joints between the pieces would catch it. The tool stops if the map moves the chute, as its mouth is made for this slope.
+
 `glows.py` finds walls for the lit landmarks of the Sump and writes `game/Grey/glows.json`. Run it after `city.py`, if the city has changed.
 
 `parks.py` hangs parks between the towers. From a point beside a lane it lets a deck grow until towers hold it on enough sides, and leaves it out if anything flies there. Murals, lanes, lifts and freight ways stay clear. How many, how large and how far apart they are is `greenery.parks` in `content/tuning.json`. The Halo asks for 50 and finds 25, because few towers reach that high.

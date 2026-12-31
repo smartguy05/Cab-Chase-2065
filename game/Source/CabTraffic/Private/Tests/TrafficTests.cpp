@@ -776,15 +776,35 @@ bool FCabGapsTest::RunTest(const FString&)
 	TestTrue("A whole way without slowing down", Whole(-100, 500));
 	TestFalse("Slow in the middle of it", Whole(250, 500));
 	TestFalse("Only half of it", Whole(-100, 250));
+	auto Into = [](double FromM, double ToM, double SlowAtM)
+	{
+		// A way of 600 m, and then the next
+		CabGaps::FRun Run;
+		bool bDone = false;
+		for (double M = FromM; M <= ToM; M += 3) { bDone |= Run.Step(CabGaps::Joined(M > 600, M > 600 ? M - 600 : M, 600, 60), 120, 1, FMath::Abs(M - SlowAtM) > 2) && M > 600; }
+		return bDone;
+	};
+	TestTrue("Out of one and into the next", Into(500, 700, -9));
+	TestFalse("Only down the first", Into(0, 600, -9));
+	TestFalse("Only along the second", Into(601, 900, -9));
+	TestFalse("Braking at the bend", Into(500, 700, 602));
 	// Every one in the data is a gap of the map
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	FCabRouteNetwork Network;
 	FString Why;
 	if (!FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
-	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_middles_23"), TEXT("hidden_glassline_08"), TEXT("hidden_shade_06"), TEXT("hidden_shade_13"), TEXT("hidden_sump_18") })
+	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_middles_23"), TEXT("hidden_glassline_08"), TEXT("hidden_shade_06"), TEXT("hidden_shade_07"), TEXT("hidden_shade_13"), TEXT("hidden_sump_18") })
 	{
 		const FCabItem* Item = Content->Find(TEXT("map/places/places"), Id);
-		TestTrue(FString(Id) + TEXT(" is a gap"), Item && Item->Text(TEXT("set")) == TEXT("gaps") && TArray<FString>{ TEXT("slot"), TEXT("wheel"), TEXT("trams"), TEXT("way") }.Contains(CabGaps::Word(*Content, Id, TEXT("kind"))));
+		TestTrue(FString(Id) + TEXT(" is a gap"), Item && Item->Text(TEXT("set")) == TEXT("gaps") && TArray<FString>{ TEXT("slot"), TEXT("wheel"), TEXT("trams"), TEXT("way"), TEXT("into") }.Contains(CabGaps::Word(*Content, Id, TEXT("kind"))));
+		if (CabGaps::Word(*Content, Id, TEXT("kind")) == TEXT("into"))
+		{
+			for (const TCHAR* Which : { TEXT("from"), TEXT("route") })
+			{
+				const FString Way = CabGaps::Word(*Content, Id, Which);
+				TestTrue(FString(Id) + TEXT(" joins two ways of the map"), Network.Lines().ContainsByPredicate([&](const FCabRouteLine& One) { return One.Id == Way; }));
+			}
+		}
 		if (CabGaps::Word(*Content, Id, TEXT("kind")) == TEXT("way"))
 		{
 			const FString Way = CabGaps::Word(*Content, Id, TEXT("route"));

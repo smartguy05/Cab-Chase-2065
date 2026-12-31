@@ -24,6 +24,8 @@ namespace CabGaps
 		double FromM = 0, ToM = 0;
 		bool bIn = false;
 	};
+	// From the end of one way into the beginning of the next, as one number: below 0 on the first, above on the second
+	CABTRAFFIC_API double Joined(bool bSecond, double AlongM, double LongM, double EachM);
 	// How far each has come, one for each player
 	using FRuns = TMap<FString, FRun>;
 	// Between two that pass each other. Each is where somebody is as seen from it: X the way it goes

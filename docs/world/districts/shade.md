@@ -8,7 +8,7 @@ Pipes from the width of an arm to the width of a tram. Acid green lamps, condens
 
 **Used by:** Missions 3, 4, 7, 8 and 13. Where chute 7 lands, so it is the first Shade district players see.
 
-**In the game since 31 December 2026:** the Heart, whose wheel turns once in four seconds, and the Organ, 42 metres south of its place on the map.
+**In the game since 31 December 2026:** the Heart, whose wheel turns once in four seconds, the Organ, 42 metres south of its place on the map, Chute 7 with its mouth, and the Big Pipe.
 
 | Landmark | Floor | What it is |
 |---|---|---|

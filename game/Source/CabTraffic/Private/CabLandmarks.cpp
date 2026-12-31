@@ -150,6 +150,36 @@ void ACabLandmarks::Build()
 		Whole->RegisterComponent();
 	}
 
+	// Chute 7 and the Big Pipe: many pieces that lean, solid, and flown inside
+	TMap<FString, TArray<FTransform>> Pipes;
+	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("pipes")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		const FVector Side(Number(Row, 4), -Number(Row, 5), Number(Row, 6)), Up(Number(Row, 7), -Number(Row, 8), Number(Row, 9));
+		Pipes.FindOrAdd(Row[0]->AsString()).Add(FTransform(FRotationMatrix::MakeFromXZ(Side, Up).ToQuat(), At(Row, 1)));
+	}
+	for (const TPair<FString, TArray<FTransform>>& One : Pipes)
+	{
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *One.Key, *One.Key, *One.Key));
+		if (!Mesh) { UE_LOG(LogCabLandmarks, Error, TEXT("The model of %s was not found"), *One.Key); continue; }
+		UInstancedStaticMeshComponent* All = Many(TEXT("Pipe_") + One.Key, Mesh, One.Value, 0);
+		if (One.Key == TEXT("duct") || One.Key == TEXT("rim")) { continue; } // The walls stand for them
+		All->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+		All->SetCollisionObjectType(ECC_WorldDynamic);
+	}
+	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("walls")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		const FVector Side(Number(Row, 3), -Number(Row, 4), Number(Row, 5)), Up(Number(Row, 6), -Number(Row, 7), Number(Row, 8));
+		UBoxComponent* Wall = NewObject<UBoxComponent>(this);
+		Wall->SetBoxExtent(FVector(Number(Row, 9), Number(Row, 10), Number(Row, 11)) * CabUnits::CmPerM);
+		Wall->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+		Wall->SetCollisionObjectType(ECC_WorldDynamic);
+		Wall->SetupAttachment(RootComponent);
+		Wall->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXZ(Side, Up).ToQuat(), At(Row, 0)));
+		Wall->RegisterComponent();
+	}
+
 	if (const FTransform* Heart = Stands.Find(TEXT("heart")))
 	{
 		BeatS = Content->Tuning(TEXT("heart.beat_s")).Get(0), StrokeM = Content->Tuning(TEXT("heart.stroke_m")).Get(0);

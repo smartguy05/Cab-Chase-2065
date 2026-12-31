@@ -81,6 +81,7 @@ Turning sizes are the radius of the circle. At 260 km/h a Hackney needs about 86
 | **Wall glide** | Hits at under 20 degrees slide along the wall with a scrape |
 | **Lane assist** | Locks you into a lane and follows its bends until you clearly steer out |
 | **Tuck** | Line up with a gap too narrow to fit flat, and the cab rolls onto its side by itself |
+| **Nose first** | Go down onto a hole too short for the cab, such as a rubbish chute, and it tips its nose down by itself |
 | **Tilt** | Hold a shoulder button to do the same yourself, left or right, up to 90 degrees. Steer the same way and you turn tighter |
 | **Catch** | After a heavy hit, the cab steadies itself within a second |
 | **Collision warning** | Tells you when you are about to hit something, and from which side |
@@ -248,6 +249,7 @@ The doc left these open, so the game uses first drafts. All are in `content/tuni
 - **Climbing and diving** reach their full speed in about a quarter of a second.
 - **A crash** is a hit that counts as damage: over 20 degrees, and 30 km/h or more into the surface. The cab crumples first and bounces after, because the developer found a bounce alone too springy: it presses into what it hit for 0.15 seconds, up to 30% shorter in hits of 150 km/h or more, then comes off at 10% of the speed it went in with, 11 km/h at most, and springs back into shape in about a third of a second. The [damage](gameplay-systems.md#visible-damage) stays. Traffic crumples in the same way and keeps 40% of it. Against a vehicle the cab does not stop dead: the two go on together, each with its share by size. A scrape costs 10% of speed a second.
 - **Tuck** looks half a second ahead, and rolls in 0.3 seconds. It needs something on both sides, so a cab beside a single wall stays flat.
+- **Nose first** is the same for a hole below, and the setting for Tuck switches both off. A chute is 5 m wide and the Hackney is longer than that, so level it cannot go in. The hole needs an edge before and behind the cab. The cab may be off the middle by up to its own length less its height. Between the walls it is led to the middle, and pushing forward only gathers speed for the way out. The camera looks down from 10 m above. It levels out where there is room. First draft from 31 December 2026, not tested by the developer.
 - **Tilt** goes at 220 degrees a second for as long as you hold it, so 90 degrees takes 0.4 seconds, and a short press tilts a little. Let go and the cab levels out. If there is no room for that, it stays on its side until there is. From halfway over, the cab is as wide as it is tall: a Hackney needs 1.9 m instead of 2.4, and is 2.4 m tall.
 - **Banking turns you tighter.** Tilt towards the side you steer to and the cab turns up to 80% faster, at the same speed. Steering away from the bank is as usual, and banking alone does not turn.
 - **The camera** tilts up to 10 degrees towards a climb or dive, and 35 degrees down in a hard drop. It catches up with the cab in about 0.15 seconds.

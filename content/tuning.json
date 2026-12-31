@@ -72,6 +72,7 @@
    "scrape_speed_loss_per_s": 0.1,
    "tuck_look_ahead_s": 0.5,
    "tuck_roll_s": 0.3,
+   "chute_leads": 12,
    "collision_warning_s": 1.5,
    "lane_assist": {
     "join_within_m": 10,
@@ -179,6 +180,7 @@
   "look_deg": 120,
   "follow_s": 0.15,
   "probe_m": 0.3,
+  "chute_above_m": 10,
   "climb_lift_deg": 6,
   "tilt_lift_deg": 5,
   "show_radii": 3.6,
@@ -2281,6 +2283,12 @@
      5.5,
      12
     ]
+   },
+   "hidden_shade_07": {
+    "kind": "into",
+    "from": "MID_TM_L008",
+    "route": "SHA_PW_A01",
+    "each_m": 60
    },
    "hidden_shade_13": {
     "kind": "slot",
