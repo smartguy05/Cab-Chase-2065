@@ -129,6 +129,7 @@ void UCabJobs::Teach(double Seconds)
 		const bool bHeavy = Cab()->Flight()->Load().IsHeavy();
 		Lesson(TEXT("weight"), bHeavy, bHeavy && T.ClimbedM - HeavyFromM > HeavyClimbsM);
 		Lesson(TEXT("dead_zones"), CabDeadZones::Near(State.Place, DeadSeenM) != nullptr, bWasDead && !bDead);
+		Lesson(TEXT("tuck"), Cab()->bGapAhead && State.Tuck < 0.1, State.Tuck > 0.8 && Kmh > GoesKmh);
 		Lesson(TEXT("low_mood"), bLow, bWasLow && !bLow && Mood < 100);
 		Lesson(TEXT("damage"), Health < LowHealth, bMended);
 		Lesson(TEXT("headlights"), !Cab()->HasLightsOn() && !Cab()->IsDark(), T.bLightsOff && Cab()->HasLightsOn());

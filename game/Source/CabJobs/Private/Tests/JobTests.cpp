@@ -328,6 +328,14 @@ bool FCabJobBoardTest::RunTest(const FString&)
 			Board.Pin(One);
 		}
 		Boards += Board.IsFull();
+		if (!Board.IsFull()) { continue; }
+		// Whoever leaves a job finds it on the board again, once
+		const FCabJob Left = Board.Jobs()[1];
+		const int32 Many = Board.Jobs().Num();
+		Board.Remove(1);
+		Board.Return(Left);
+		Board.Return(Left);
+		TestTrue("A job that was left hangs there again, first", Board.Jobs()[0].Id == Left.Id && Board.Jobs()[0].To.Id == Left.To.Id && Board.Jobs().Num() == Many);
 		TMap<FString, int32> Types;
 		for (const FCabJob& One : Board.Jobs()) { TestTrue("At most two of one type", ++Types.FindOrAdd(One.Type) <= 2); }
 	}

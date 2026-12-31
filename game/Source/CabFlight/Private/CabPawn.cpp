@@ -1091,7 +1091,7 @@ void ACabPawn::CheckTuck()
 	// A gap has something on both sides. Beside a single wall the cab stays flat
 	const FVector Aside = Facing.GetRightVector() * FMath::Max(0.0, Half.Y - Half.Z);
 	auto BlockedAside = [&](const FVector& Shift) { return World->SweepTestByChannel(From + Shift, To + Shift, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params); };
-	const bool bGapAhead = Blocked(Flat, To) && !Blocked(OnSide, To) && BlockedAside(Aside) && BlockedAside(-Aside);
+	bGapAhead = Blocked(Flat, To) && !Blocked(OnSide, To) && BlockedAside(Aside) && BlockedAside(-Aside);
 	// Once on its side, it stays there until there is room to level out, whoever tilted it
 	Model->WantTuck((bGapAhead && bTucks) || (bOnSide && !Room(Flat)));
 	const bool bNow = Model->State.Tuck > 0.5;

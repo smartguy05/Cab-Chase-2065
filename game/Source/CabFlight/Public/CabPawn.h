@@ -128,6 +128,7 @@ public:
 	void NearMiss();
 	// What this player feels in their controller. Anybody may add to it.
 	FCabRumble& Rumble() { return Shakes; }
+	bool bGapAhead = false; // Too narrow to fly through flat, and wide enough on its side
 	// Leaves a thick trail for so many seconds.
 	void Smoke(double ForS) { SmokeForS = ForS; }
 	// The wall clamp: holds the cab to the nearest wall or vehicle beside it, engine off. The second call lets go, and so does flying on.

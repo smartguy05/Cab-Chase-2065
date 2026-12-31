@@ -399,6 +399,8 @@ void UCabJobs::Leave()
 {
 	if (!Now) { return; }
 	UE_LOG(LogCabJobs, Log, TEXT("Left %s"), *Now->Job().Id);
+	// Somebody who waved finds another cab
+	if (!Now->Job().bOrdinary) { Pinned->Return(FCabJob(Now->Job())); }
 	EndRide();
 }
 

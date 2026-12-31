@@ -104,6 +104,13 @@ public:
 	// Somebody took it, from wherever, so it is not called out again soon.
 	void Took(const FString& Id) { Called.Remove(Id); Called.Add(Id); }
 	void Remove(int32 Index) { Pinned.RemoveAt(Index); }
+	// Somebody left it, so it hangs there again, before the others. On a full board the last one makes room.
+	void Return(const FCabJob& Job)
+	{
+		Pinned.RemoveAll([&](const FCabJob& One) { return One.Id == Job.Id; });
+		if (IsFull()) { Pinned.Pop(); }
+		Pinned.Insert(Job, 0);
+	}
 	void Clear() { Pinned.Reset(); }
 	bool IsFull() const { return Pinned.Num() >= Numbers.BoardOffers; }
 	const TArray<FCabJob>& Jobs() const { return Pinned; }
