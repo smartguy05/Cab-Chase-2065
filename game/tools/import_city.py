@@ -34,6 +34,8 @@ PIECES['booth'] = (os.path.join(MID, 'alleys', 'booth.glb'), ('Apron', 'Extracti
 PIECES.update({f'booth_spray_{n}': (os.path.join(MID, 'alleys', 'booth.glb'), f'Spray {s}') for n, s in (('left', '-1'), ('right', '1'))})
 PIECES.update({f'booth_sign_{n}': (os.path.join(MID, 'alleys', 'shop_signs.glb'), f'respray_booth_{n}') for n in (
     [f'{layer}_0{i}' for layer in ('middles', 'glassline', 'shade') for i in (1, 2, 3)] + [f'{layer}_0{i}' for layer in ('sump', 'halo') for i in (1, 2)])})
+PIECES['tram_rail'] = (os.path.join(MID, 'stops', 'overhead.glb'), None)
+PIECES['star'] = (os.path.join(MID, 'landmarks', 'star.glb'), None)
 PIECES['tram_wreck'] = (os.path.join(MID, 'stops', 'broken_end.glb'), None)
 
 

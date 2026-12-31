@@ -8,6 +8,7 @@
 #include "CabLedgeActor.h"
 #include "CabSigns.h"
 #include "CabTrafficActors.h"
+#include "CabTrams.h"
 #include "CabUnits.h"
 #include "Engine/World.h"
 
@@ -33,12 +34,14 @@ bool UCabCity::Open(FString& OutProblem)
 	Moving = GetWorld()->SpawnActor<ACabTraffic>();
 	Ships = GetWorld()->SpawnActor<ACabGiants>();
 	Rail = GetWorld()->SpawnActor<ACabTrains>();
+	Trolleys = GetWorld()->SpawnActor<ACabTrams>();
 	Markers = GetWorld()->SpawnActor<ACabLaneMarkers>();
 	FString Problem;
 	// The city can be flown in without them, so a problem with one does not stop the rest
 	if (!Moving->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There is no traffic: %s"), *Problem); }
 	if (!Ships->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no giants: %s"), *Problem); }
 	if (!Rail->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no trains: %s"), *Problem); }
+	if (!Trolleys->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no trams: %s"), *Problem); }
 	Couriers = GetWorld()->SpawnActor<ACabDrones>();
 	if (!Couriers->Start(*Ships, Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no delivery drones: %s"), *Problem); }
 	Markers->Build(Routes);
@@ -60,5 +63,6 @@ void UCabCity::Tick(float DeltaSeconds)
 	if (Ships) { Ships->Fly(ClockS); }
 	if (Ships && Couriers) { Couriers->Fly(*Ships, DeltaSeconds); }
 	if (Rail) { Rail->Fly(ClockS); }
+	if (Trolleys) { Trolleys->Fly(ClockS); }
 	if (Moving) { Moving->Fly(Routes, DeltaSeconds); }
 }

@@ -8,6 +8,7 @@
 #include "CabFreightWay.h"
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
+#include "CabTrams.h"
 #include "CabUnits.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -745,6 +746,68 @@ bool FCabDropOffTest::RunTest(const FString&)
 	TestTrue(FString::Printf(TEXT("Many stop there in 40 s: %d"), Stopped.Num()), Stopped.Num() > 20);
 	TestEqual("beside the deck and not in it", OnDeck, 0);
 	TestEqual("and never two at one", Close, 0);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTramTest, "CabChase.CabTraffic.Trams.MeetInTheStarAndNowhereElse", Flags)
+bool FCabTramTest::RunTest(const FString&)
+{
+	FCabTramTracks Tracks;
+	FString Why;
+	if (!FCabTramTracks::Read(Tracks, Why)) { AddError(Why); return false; }
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	auto G = [&](const TCHAR* Name) { return Content->Tuning(FString(TEXT("trams.")) + Name).Get(0); };
+	const double ApartM = G(TEXT("apart_m")), HalfM = G(TEXT("star.half_m"));
+	const int32 Together = FMath::RoundToInt32(G(TEXT("together")));
+	TestEqual("Six lines of the map, two and two", Tracks.Lines.Num(), 3);
+	TArray<int32> Names;
+	for (FCabTramLine& Line : Tracks.Lines)
+	{
+		Names.Append(Line.Names);
+		Line.Plan(G(TEXT("speed_kmh")) / 3.6, G(TEXT("star_kmh")) / 3.6, HalfM, G(TEXT("faster_ms2")), G(TEXT("bend_ms2")), G(TEXT("stop_s")), (Together - 1) * ApartM + 18);
+		double Nearest = 1e9, Fastest = 0, Jump = 0, Off = 1e9;
+		int32 Met = 0;
+		bool bWasMet = false;
+		FVector Last[2] = {};
+		for (double Clock = 0; Clock < 4 * Line.HalfS; Clock += 0.25)
+		{
+			double Along[2], Way[2], Ms[2];
+			for (int32 g = 0; g < 2; ++g)
+			{
+				Along[g] = Line.At(Clock, g, Way[g], Ms[g]);
+				Fastest = FMath::Max(Fastest, Ms[g]);
+				FVector To;
+				const FVector At = Line.Where(Along[g], Way[g], To);
+				if (Clock > 0) { Jump = FMath::Max(Jump, FVector::Dist(At, Last[g])); }
+				Last[g] = At;
+				Off = FMath::Min(Off, FMath::Min(Along[g], Line.LengthM() - Along[g]) - (Together - 1) * ApartM / 2 - 7);
+			}
+			for (int32 a = 0; a < Together; ++a)
+			{
+				for (int32 b = 0; b < Together; ++b)
+				{
+					FVector A, B;
+					const double Mid = (Together - 1) / 2.0;
+					Nearest = FMath::Min(Nearest, FVector::Dist(Line.Where(Along[0] + (a - Mid) * ApartM, Way[0], A), Line.Where(Along[1] + (b - Mid) * ApartM, Way[1], B)));
+				}
+			}
+			const bool bMet = FMath::Abs(Along[0] - Along[1]) < 6;
+			if (bMet)
+			{
+				Met += !bWasMet;
+				TestTrue("They pass each other between the double rails of the Star", FMath::Abs(Along[0] - Line.Star * Line.StepM) < HalfM);
+			}
+			bWasMet = bMet;
+		}
+		AddInfo(FString::Printf(TEXT("Lines %d and %d: every %.0f s, nearest %.1f m, fastest %.0f km/h"), Line.Names[0], Line.Names[1], Line.HalfS, Nearest, Fastest * 3.6));
+		TestTrue("Room between two that pass", Nearest > 6.9);
+		TestTrue("Never faster than allowed", Fastest * 3.6 < G(TEXT("speed_kmh")) + 0.1);
+		TestTrue("They never jump, except from one rail to the other at an end, where there is one", Jump < 6);
+		TestTrue("They stay on the rails", Off > -0.1);
+		TestTrue("They meet each time", Met >= 4);
+	}
+	Names.Sort();
+	TestTrue("The lines of the map", Names == TArray<int32>{ 2, 3, 4, 6, 7, 8 });
 	return true;
 }
 

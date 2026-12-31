@@ -2187,6 +2187,37 @@
    "far_m": 1100
   }
  },
+ "trams": {
+  "tracks_m": 7.1,
+  "rail_up_m": 1.5,
+  "hang_m": 3.907,
+  "end_before_m": 35,
+  "tightest_m": 28,
+  "steepest": 0.2,
+  "merge_m": 40,
+  "wires_every_m": 40,
+  "wires_reach_m": 45,
+  "wire_up_m": 1.4,
+  "star": {
+   "levels_m": [
+    0,
+    8,
+    16
+   ],
+   "half_m": 42
+  },
+  "together": 2,
+  "apart_m": 26,
+  "speed_kmh": 70,
+  "star_kmh": 25,
+  "faster_ms2": 0.9,
+  "bend_ms2": 1.6,
+  "stop_s": 12,
+  "solid": 8,
+  "heard_m": 350,
+  "window_glow": 0.8,
+  "lamp_glow": 12
+ },
  "finds": {
   "sets": {
    "dogs": {

@@ -455,8 +455,8 @@ def main():
         if not os.path.isdir(os.path.join(VEHICLES, pack, 'vehicles')):
             continue
         for vehicle in sorted(os.listdir(os.path.join(VEHICLES, pack, 'vehicles'))):
-            # Trams wait for their tracks
-            if vehicle.startswith('meridian') or not wanted(vehicle):
+            # The wreck of Line 9 does not fly
+            if vehicle == 'meridian_wreck' or not wanted(vehicle):
                 continue
             about = os.path.join(VEHICLES, pack, 'vehicles', vehicle)
             with open(os.path.join(about, 'vehicle.json')) as f:

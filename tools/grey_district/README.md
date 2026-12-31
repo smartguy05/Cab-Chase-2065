@@ -71,6 +71,8 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 ### Parks
 
+`trams.py` lays the tram tracks and hangs up the Star, and writes `game/Grey/trams.json`. Run it after `city.py`, if the city has changed.
+
 `glows.py` finds walls for the lit landmarks of the Sump and writes `game/Grey/glows.json`. Run it after `city.py`, if the city has changed.
 
 `parks.py` hangs parks between the towers. From a point beside a lane it lets a deck grow until towers hold it on enough sides, and leaves it out if anything flies there. Murals, lanes, lifts and freight ways stay clear. How many, how large and how far apart they are is `greenery.parks` in `content/tuning.json`. The Halo asks for 50 and finds 25, because few towers reach that high.

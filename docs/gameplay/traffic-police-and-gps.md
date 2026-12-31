@@ -174,7 +174,19 @@ First draft. The developer asked for them on 30 December 2026: long trains like 
 - **Metro trains stop** at every [station](#stations) of their line, for 10 seconds. Goods trains never do.
 - **They never swerve.** A train sounds its horn 4 seconds before it would hit you. Hitting one is like hitting a building that moves.
 - **They fly by the clock,** as giants do, so in split screen both players see the same ones.
-- **Not yet:** their own sound, and the old [trams](../world/city-map.md) that meet at the Star.
+- **Not yet:** their own sound.
+
+### Trams
+
+In the game since 31 December 2026. First draft, not tested by playing. The numbers are `trams` in `content/tuning.json`.
+
+- The six tram lines of the [map](../world/city-map.md) hang from the Star at Tramway Cross. Lines 3 and 7 are joined through it, and so are 2 and 6, and 4 and 8.
+- **One track, two at the Star.** The slots through the towers are 6 by 6 metres, which is room for one tram. So trams from both ends always meet in the Star, where the rails are double. Trams go in pairs, 12 of them in all, and each line meets about every 3 to 4 minutes.
+- They go 70 km/h, slow down for bends, and pass the Star at 25 km/h. At the end of a line they wait and go back.
+- Trams, rails and the Star are solid. Overhead wires are not. The gap between two passing trams is 4 metres: that is the [Daredevil Gap](../world/districts/middles.md#tramway-cross) there.
+- Flying in a slot is allowed, and nobody can pass a tram in it.
+- `tools/grey_district/trams.py` lays the tracks. Run it again if the city changes.
+- **Not yet:** bell, brake and sparks, platforms at the ends, the timed gap of *Between the Trams*, and the rail of Line 9 that broke.
 
 The numbers are `trains` in `content/tuning.json`.
 
