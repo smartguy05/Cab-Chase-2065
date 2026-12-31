@@ -156,6 +156,7 @@
  "controls": {
   "hold_s": 0.3,
   "double_tap_s": 0.3,
+  "slip_s": 0.1,
   "press_at": 0.5,
   "release_at": 0.4,
   "dead_zone_most": 0.5,

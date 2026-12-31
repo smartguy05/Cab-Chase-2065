@@ -86,6 +86,7 @@ public:
 
 	// For the screen.
 	FString Goal() const;
+	FString GoalFloor() const;                   // Where that is, up or down. Empty if it is nowhere in particular
 	FString Said() const { return Words; }       // Who speaks, and what
 	FString Notice() const { return NoticeText; } // Something that happened, such as a fine
 	FString Prompt() const;

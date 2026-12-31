@@ -93,6 +93,23 @@ bool FCabInputTapHoldTest::RunTest(const FString&)
 		TestEqual(Case.What, Player.Counts({ Case.Tap, Case.Held }), FString(Case.Counts));
 	}
 
+	// The developer changed the radio, and the GPS went off with it.
+	struct FSlip { const TCHAR* What; float UpFirst; float Both; float RightAfter; const TCHAR* Counts; };
+	for (const FSlip& Slip : { FSlip{ TEXT("A slip over D-pad up on the way to the radio"), 0.05f, 0.05f, 0.1f, TEXT("0/0 1/1") },
+		FSlip{ TEXT("A slip over the radio on the way to the GPS"), 0.15f, 0.03f, 0.02f, TEXT("1/1 0/0") }, FSlip{ TEXT("Two presses"), 0.1f, -0.3f, 0.1f, TEXT("1/1 1/1") } })
+	{
+		FPlayer Thumb(Controls, Normal);
+		Thumb.Input.Raw(Up, 1.f);
+		Thumb.Wait(Slip.UpFirst);
+		if (Slip.Both < 0) { Thumb.Input.Raw(Up, 0.f); Thumb.Wait(-Slip.Both); }
+		Thumb.Input.Raw(EKeys::Gamepad_DPad_Right, 1.f);
+		if (Slip.Both > 0) { Thumb.Wait(Slip.Both); Thumb.Input.Raw(Up, 0.f); }
+		Thumb.Wait(Slip.RightAfter);
+		Thumb.Input.Raw(EKeys::Gamepad_DPad_Right, 0.f);
+		Thumb.Wait(1.f);
+		TestEqual(Slip.What, Thumb.Counts({ TEXT("gps"), TEXT("radio") }), FString(Slip.Counts));
+	}
+
 	// Alone on its key, a hold starts at once.
 	FPlayer Player(Controls, Normal);
 	Player.Input.Raw(EKeys::C, 1.f);
@@ -342,6 +359,8 @@ bool FCabInputPressTest::RunTest(const FString&)
 	Radio.Tick(0.02f);
 	Radio.Raw(EKeys::Gamepad_DPad_Left, 0.f); // A tap. Holding it uses an accessory
 	Radio.Tick(0.02f);
+	TestTrue(TEXT("It first sees whether the thumb slipped"), Radio.TakeEvents().IsEmpty());
+	Radio.Tick(0.1f);
 	const TArray<FCabInputEvent> Events = Radio.TakeEvents();
 	TestTrue(TEXT("Radio, one station back"), Events.Num() == 1 && Events[0].Action == "radio" && Events[0].bStarted && Events[0].Value.X == -1.);
 	return true;

@@ -69,6 +69,7 @@ First draft, not tested. The screen is described in [screens](screens.md#remap-c
 
 - **Every player has their own choices,** and each choice is for one device: buttons, inverted climbing, toggles and the dead zone. They are kept on the computer, apart from the saves.
 - **Holding or tapping:** a press of 0.3 seconds or longer is a hold. The second press of a double tap comes within 0.3 seconds.
+- **A thumb that slips on the D-pad** presses two ways at once. Then only the one held longest counts, so changing the radio no longer switches the GPS off. A tap there works 0.1 seconds after letting go (`controls.slip_s`).
 - **With going dark as a toggle on a shared button,** one tap goes dark 0.3 seconds later, because the game must first see that it is not a double tap.
 - **These can be toggles:** accelerate, brake, drift, go dark, look behind and, on the keyboard, looking without turning. The roof light is a switch already.
 - **A clash swaps everything on the two buttons.** So headlights and go dark stay together, and so do GPS and the roof light.

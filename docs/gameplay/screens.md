@@ -23,7 +23,7 @@ Layout and behaviour for every screen. Final art comes later.
 | Part | Shows | When |
 |---|---|---|
 | **Mini-map** | Lanes within 400 m, route, police you know about, hiding places you have found | Always |
-| **Goal mark** | A diamond where the GPS leads, seen through buildings, with the distance and an arrow up or down. At the edge of the screen while it is out of view | With a destination |
+| **Goal mark** | A diamond where the GPS leads, seen through buildings, with the distance, its floor and an arrow up or down. At the edge of the screen while it is out of view | With a destination |
 | **Height strip** | Your floor, target floor, layer borders | Always |
 | **Heat ring** | Six segments. Flashes red and blue in a pursuit. Becomes a countdown during a search | When above 0, or on a job |
 | **Wanted poster** | Passenger portrait, from blurred to clear | On a criminal job |
@@ -34,7 +34,7 @@ Layout and behaviour for every screen. Final art comes later.
 | **Damage** | The cab that you fly, seen from above, in its real shape. Its six areas turn red and their edges crumple. The line around it is the underside | When damaged, or for 5 seconds after a hit |
 | **Accessories** | Icon, uses left, recharge | When fitted |
 | **Job offer card** | One line and the button to review it | For 30 seconds |
-| **Goal** | What to do now, in one line. A bar under it fills while somebody gets in or out | Always on a job, because a goal that goes away was easy to miss |
+| **Goal** | What to do now, in one line, and beside it the floor it is on and how many floors up or down that is. A bar under it fills while somebody gets in or out | Always on a job, because a goal that goes away was easy to miss |
 | **Prompt** | How to do something new. See [prompts](#prompts) | The first time it matters |
 | **Collision warning** | A mark at the edge of the screen, on the side of the danger. See [flight feel](flight-feel.md#collision-warning) | 1.5 seconds before a hit |
 | **Boxed-in ring** | Fills around the cab | When being caught |

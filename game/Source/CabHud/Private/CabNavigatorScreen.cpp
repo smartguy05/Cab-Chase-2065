@@ -225,12 +225,13 @@ namespace
 				Both({ At + FVector2D(-12, Way * 24), At + FVector2D(0, Way * 38), At + FVector2D(12, Way * 24) });
 			}
 			const TSharedRef<const FCabContent> Content = FCabContent::Current();
-			const FString Far = Content->Fill(Content->Text(TEXT("flight.gps_far")).Get(FString()), { { TEXT("metres"), FString::FromInt(FMath::RoundToInt(FVector::Dist(Guide->TargetPlace(), Cab->Flight()->State.Place))) } });
+			const FString Far = Content->Fill(Content->Text(TEXT("flight.gps_mark")).Get(FString()), { { TEXT("metres"), FString::FromInt(FMath::RoundToInt(FVector::Dist(Guide->TargetPlace(), Cab->Flight()->State.Place))) },
+				{ TEXT("floor"), FString::FromInt(FMath::RoundToInt32(Guide->TargetPlace().Z / CabUnits::FloorM)) } });
 			// Beside it, on the side with more room
-			const FVector2D Beside = At + FVector2D(At.X > Size.X - 160 ? -90 : 24, -12);
+			const FVector2D Beside = At + FVector2D(At.X > Size.X - 260 ? -210 : 24, -12);
 			for (const bool bShadow : { true, false })
 			{
-				FSlateDrawElement::MakeText(Out, Layer + (bShadow ? 0 : 1), Geometry.ToPaintGeometry(FVector2D(120, 30), FSlateLayoutTransform(Beside + (bShadow ? FVector2D(2, 2) : FVector2D::ZeroVector))), Far,
+				FSlateDrawElement::MakeText(Out, Layer + (bShadow ? 0 : 1), Geometry.ToPaintGeometry(FVector2D(240, 30), FSlateLayoutTransform(Beside + (bShadow ? FVector2D(2, 2) : FVector2D::ZeroVector))), Far,
 					FCoreStyle::GetDefaultFontStyle("Bold", 18), ESlateDrawEffect::None, bShadow ? Dark : FLinearColor::White);
 			}
 			return Layer + 1;

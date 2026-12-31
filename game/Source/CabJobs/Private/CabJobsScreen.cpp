@@ -81,7 +81,17 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
 			Plate([](const UCabJobs& Me) { return Me.Ride() != nullptr; }, SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(20, [](const UCabJobs& Me, const FCabContent&) { return Me.Goal(); })]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+				[
+					// Beside each other, because what the GPS says comes right below
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(20, [](const UCabJobs& Me, const FCabContent&) { return Me.Goal(); })]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 0.f, 0.f)
+					[
+						SNew(SBox).Visibility_Lambda([Weak] { return Weak.IsValid() && !Weak->GoalFloor().IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+						[Text(17, [](const UCabJobs& Me, const FCabContent&) { return Me.GoalFloor(); })]
+					]
+				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 				[
 					// Fills while they get in or out

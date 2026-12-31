@@ -53,6 +53,7 @@ struct CABINPUT_API FCabInputTuning
 	// In a new block, "controls". First draft, not tested.
 	float HoldSeconds = 0.f;      // controls.hold_s. Shorter is a tap, on a button that does both
 	float DoubleTapSeconds = 0.f; // controls.double_tap_s. From letting go to pressing again
+	float SlipSeconds = 0.f;      // controls.slip_s. Two ways of the D-pad this close together are one press by a thumb that slipped
 	float PressAt = 0.f;          // controls.press_at. How far a stick or trigger goes to count as pressed
 	float ReleaseAt = 0.f;        // controls.release_at. Lower, so that a shaking hand is not many presses
 	float DeadZoneMost = 0.f;     // controls.dead_zone_most. The largest a player can choose

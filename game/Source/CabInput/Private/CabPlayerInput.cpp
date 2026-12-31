@@ -14,6 +14,7 @@ namespace
 	{
 		return Key == EKeys::Gamepad_LeftX || Key == EKeys::Gamepad_LeftY || Key == EKeys::Gamepad_RightX || Key == EKeys::Gamepad_RightY;
 	}
+	const FKey PadKeys[] = { EKeys::Gamepad_DPad_Up, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_DPad_Right };
 	bool IsMouseMovement(const FKey& Key) { return Key == EKeys::MouseX || Key == EKeys::MouseY; }
 
 	FVector2D Direction(ECabPart Part)
@@ -114,10 +115,39 @@ bool FCabPlayerInput::Press(FHeld& Held, bool bDown, bool bWasDown, bool bTap, b
 	return Held.bToggledOn;
 }
 
+// A thumb that slips on the D-pad presses two ways at once, such as the radio and the GPS. Only the one held longest counts.
+bool FCabPlayerInput::Settle(FHeld& Held, bool bTapped, int32 Way)
+{
+	const double Slip = Controls->Tuning().SlipSeconds;
+	if (bTapped)
+	{
+		Held.bPending = true;
+		Held.TapFrom = Pad[Way].From;
+		Held.TapTo = Pad[Way].To;
+	}
+	if (!Held.bPending || Clock < Held.TapTo + Slip) { return false; }
+	Held.bPending = false;
+	const double Mine = Held.TapTo - Held.TapFrom;
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Pad); ++i)
+	{
+		const double To = Pad[i].bDown ? Clock : Pad[i].To, Its = To - Pad[i].From;
+		if (i == Way || Pad[i].From > Held.TapTo + Slip || To < Held.TapFrom - Slip) { continue; }
+		if (Its > Mine || (Its == Mine && (Pad[i].From < Held.TapFrom || (Pad[i].From == Held.TapFrom && i > Way)))) { return false; }
+	}
+	return true;
+}
+
 void FCabPlayerInput::Tick(float Seconds)
 {
 	const FCabInputTuning& Tuning = Controls->Tuning();
 	Seconds = FMath::IsFinite(Seconds) ? FMath::Max(0.f, Seconds) : 0.f;
+	Clock += Seconds;
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Pad); ++i)
+	{
+		const bool bDown = Reads.FindRef(PadKeys[i]) >= (Pad[i].bDown ? Tuning.ReleaseAt : Tuning.PressAt);
+		if (bDown != Pad[i].bDown) { (bDown ? Pad[i].From : Pad[i].To) = Clock; }
+		Pad[i].bDown = bDown;
+	}
 	const FCabLayout& WithMouse = Choices.Keyboard;
 	Moved = FVector2D(Reads.FindRef(EKeys::MouseX), Reads.FindRef(EKeys::MouseY) * (WithMouse.bInvertClimb ? -1.f : 1.f)) * WithMouse.MouseSpeed;
 	for (const FCabAction& Action : Controls->Actions())
@@ -153,7 +183,9 @@ void FCabPlayerInput::Tick(float Seconds)
 				const FCabSlot* Shared = Partner(*Controls, Device, Layout, Slot, *Button);
 				const bool bTap = Shared && How(Action, Device) == TEXT("Tap");
 				const bool bToggle = Layout.Toggled.Contains(bTap ? Shared->Action : Action.Id);
-				const bool bOnHere = Press(Held, Held.bDown, bWasDown, bTap, Shared != nullptr, bToggle, Seconds);
+				bool bOnHere = Press(Held, Held.bDown, bWasDown, bTap, Shared != nullptr, bToggle, Seconds);
+				const int32 PadWay = bTap && !bToggle ? MakeArrayView(PadKeys).Find(Button->Key) : INDEX_NONE;
+				if (PadWay != INDEX_NONE) { bOnHere = Settle(Held, bOnHere, PadWay); }
 				if (bOnHere && !bOn) { EventWay = Way; }
 				bOn |= bOnHere;
 
@@ -202,6 +234,7 @@ TArray<FCabInputEvent> FCabPlayerInput::TakeEvents() { return MoveTemp(Events); 
 void FCabPlayerInput::ReleaseAll(bool bKeepToggles)
 {
 	Reads.Reset();
+	for (FPadPress& One : Pad) { One = FPadPress(); }
 	Eased = 0.;
 	Moved = FVector2D::ZeroVector;
 	for (TMap<FCabSlot, FHeld>& Device : Holds)

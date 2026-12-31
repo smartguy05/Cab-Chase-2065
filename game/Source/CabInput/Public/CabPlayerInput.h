@@ -68,8 +68,13 @@ private:
 		bool bWaiting = false;   // After a tap, for a second one
 		bool bToggledOn = false;
 		float Seconds = 0.f;     // Since it went down, or since the tap while waiting
+		bool bPending = false;   // A tap of the D-pad that may turn out to be a slip
+		double TapFrom = 0, TapTo = 0;
 	};
 	TMap<FKey, float> Reads;
+	struct FPadPress { bool bDown = false; double From = -1000, To = -1000; };
+	FPadPress Pad[4]; // The last press of each way of the D-pad
+	double Clock = 0;
 	TMap<FCabSlot, FHeld> Holds[2]; // By device
 	TMap<FCabSlot, FVector2D> On;   // Started and not yet ended, and which way
 	TMap<FName, FCabActionState> States;
@@ -79,6 +84,7 @@ private:
 
 	float Amount(ECabDevice Device, const FCabButton& Button) const;
 	bool Press(FHeld& Held, bool bDown, bool bWasDown, bool bTap, bool bShares, bool bToggle, float Seconds);
+	bool Settle(FHeld& Held, bool bTapped, int32 Way);
 	void SetOn(const FCabSlot& Slot, bool bOn, const FVector2D& Way);
 };
 

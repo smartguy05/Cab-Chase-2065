@@ -159,7 +159,7 @@ bool FCabInputTuning::Read(const FString& TuningJson, FCabInputTuning& Out, FStr
 	struct FNumber { const TCHAR* Group; const TCHAR* Name; float& Into; };
 	const FNumber Numbers[] = {
 		{ TEXT("flight"), TEXT("stick_dead_zone"), T.DeadZone }, { TEXT("flight"), TEXT("keyboard_ease_s"), T.KeyboardEaseSeconds },
-		{ TEXT("controls"), TEXT("hold_s"), T.HoldSeconds }, { TEXT("controls"), TEXT("double_tap_s"), T.DoubleTapSeconds },
+		{ TEXT("controls"), TEXT("hold_s"), T.HoldSeconds }, { TEXT("controls"), TEXT("double_tap_s"), T.DoubleTapSeconds }, { TEXT("controls"), TEXT("slip_s"), T.SlipSeconds },
 		{ TEXT("controls"), TEXT("press_at"), T.PressAt }, { TEXT("controls"), TEXT("release_at"), T.ReleaseAt },
 		{ TEXT("controls"), TEXT("dead_zone_most"), T.DeadZoneMost }, { TEXT("controls"), TEXT("dead_zone_step"), T.DeadZoneStep },
 		{ TEXT("controls"), TEXT("steer_power"), T.SteerPower }, { TEXT("controls"), TEXT("mouse_push"), T.MousePush },
@@ -192,6 +192,7 @@ bool FCabInputTuning::Read(const FString& TuningJson, FCabInputTuning& Out, FStr
 		{ T.DeadZoneStep > 0.f, TEXT("controls.dead_zone_step must be above 0") },
 		{ T.HoldSeconds > 0.f && T.HoldSeconds <= 2.f, TEXT("controls.hold_s must be above 0, and at most 2") },
 		{ T.DoubleTapSeconds > 0.f && T.DoubleTapSeconds <= 2.f, TEXT("controls.double_tap_s must be above 0, and at most 2") },
+		{ T.SlipSeconds <= 0.5f, TEXT("controls.slip_s must be at most 0.5") },
 		{ T.MousePush <= 1000.f, TEXT("controls.mouse_push must be at most 1000") },
 		{ T.MouseSpeedLeast > 0.f && T.MouseSpeedMost <= 100.f, TEXT("controls.mouse_speed_least must be above 0, and controls.mouse_speed_most at most 100") },
 		{ T.MouseSpeed >= T.MouseSpeedLeast && T.MouseSpeed <= T.MouseSpeedMost, TEXT("controls.mouse_speed must be from mouse_speed_least to mouse_speed_most") },

@@ -41,6 +41,7 @@ namespace CabInputTest
 		T.KeyboardEaseSeconds = 0.15f;
 		T.HoldSeconds = 0.3f;
 		T.DoubleTapSeconds = 0.3f;
+		T.SlipSeconds = 0.1f;
 		T.PressAt = 0.5f;
 		T.ReleaseAt = 0.4f;
 		T.DeadZoneMost = 0.5f;

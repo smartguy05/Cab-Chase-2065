@@ -293,6 +293,15 @@ FString UCabJobs::Goal() const
 		{ TEXT("total"), FString::FromInt(Job.Stops.Num()) }, { TEXT("seconds"), FString::FromInt(FMath::CeilToInt(Now->ChaseLeftS())) } });
 }
 
+FString UCabJobs::GoalFloor() const
+{
+	const FCabJobPlace* To = Now && !Now->IsWaitingForPolice() && !Now->IsUnnoticed() ? Now->Target() : nullptr;
+	if (!To || !Cab()->Flight()) { return FString(); }
+	// The cab's own floor is counted as on the screen
+	const int32 Floor = FMath::RoundToInt32(To->Place.Z / CabUnits::FloorM), Up = Floor - FMath::FloorToInt32(Cab()->Flight()->State.Place.Z / CabUnits::FloorM);
+	return Word(Up > 1 ? TEXT("goal.floor_up") : Up < -1 ? TEXT("goal.floor_down") : TEXT("goal.floor_here"), { { TEXT("floor"), FString::FromInt(Floor) }, { TEXT("count"), FString::FromInt(FMath::Abs(Up)) } });
+}
+
 bool UCabJobs::IsNearPlace() const
 {
 	const FCabJobPlace* To = Now ? Now->Target() : nullptr;

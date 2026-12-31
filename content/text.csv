@@ -26,6 +26,9 @@ goal.M04.chase,Goals,goal,Stay ahead of the police,,1
 goal.M04.hide,Goals,goal,Lose the police,,1
 goal.M04.to_shelter,Goals,goal,Take the machine to the shelter,,1
 goal.M04.dropoff,Goals,goal,Stop at the shelter,,1
+goal.floor_up,Goals,label,"Floor {floor}, {count} up","Beside the goal of a job: where it is, seen from the cab",1
+goal.floor_down,Goals,label,"Floor {floor}, {count} down",,1
+goal.floor_here,Goals,label,"Floor {floor}, your height",,1
 goal.job.to_pickup,Goals,goal,Pick up {name},,1
 goal.job.to_cargo,Goals,goal,Collect the cargo at {place},,1
 goal.job.pickup,Goals,goal,"Stop, and let them in",,1
@@ -237,6 +240,7 @@ flight.gps_off,In flight,label,GPS off,,1
 flight.gps_in,In flight,label,In {metres} m: {what},What the GPS voice says before a turn,1
 flight.gps_left,In flight,label,"{metres} m, {time}","How far to go, and the time left as minutes and seconds",1
 flight.gps_to,In flight,label,Next stop: {place},What the GPS shows when it has a new destination,1
+flight.gps_mark,In flight,label,"{metres} m, floor {floor}",Beside the mark of the place where the GPS leads,1
 flight.gps_far,In flight,label,{metres} m,"Straight there, without a route",1
 flight.stop_reached,In flight,label,You reached {place},A stop that the player set on the map,1
 flight.found_hiding,In flight,label,Hiding place found: {name},"It is on the map from now on",1
