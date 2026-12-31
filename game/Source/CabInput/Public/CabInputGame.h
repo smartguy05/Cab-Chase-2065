@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabPauseScreen.h"
 #include "CabListScreen.h"
 #include "CabOptions.h"
 #include "CabPlayerInput.h"
@@ -9,7 +10,6 @@
 #include "CabInputGame.generated.h"
 
 class FCabContent;
-class FCabPauseMenu;
 class FCabRemapScreen;
 class SCabPauseScreen;
 class SCabRemapScreen;
@@ -87,6 +87,10 @@ public:
 	// Shows what this player has done, in place of the pause screen. Whoever knows it says so here, and opens pause again afterwards.
 	FSimpleDelegate OnProgress;
 	FSimpleDelegate OnHelp; // How to fly
+	FSimpleDelegate OnJobs; // The board
+	FSimpleDelegate OnAgain; // The same job from the start
+	FSimpleDelegate OnLeave; // Asks first
+	TFunction<TOptional<FCabPauseJob>()> JobNow; // What they are doing, if it is a job
 	FSimpleDelegate OnTitle; // Saves, and goes back to the title screen
 	FSimpleDelegate OnMap; // The same for the city map
 	// The player's own buttons for an action, on both devices.

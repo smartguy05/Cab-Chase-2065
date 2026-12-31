@@ -55,7 +55,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Case file** | Line 9 Records, to read or hear |
 | **Bulletins** | Important radio news to replay |
 | **Progress** | Rank, achievements, hidden sets, reputation |
-| **Pause** | Resume, map, restart, settings, leave. For now: carry on, map, progress, how to fly, settings, title screen and quit. The whole game stops, for every player in it, until everybody who paused is done |
+| **Pause** | Carry on, map, progress, how to fly, settings, title screen and quit. During a job it says which one and what to do now, with buttons to start it again or to leave it, which asks first. Otherwise there is a button for the job board. Somebody who waved cannot be started again. The whole game stops, for every player in it, until everybody who paused is done |
 | **Settings** | Controls, picture, sound, language and subtitles, comfort, GPS, difficulty. See [below](#settings) |
 | **Remap controls** | List of actions, press to change, warning on clashes, reset, separate layouts for each device |
 | **Stills** | Story pictures with subtitles. Pause, skip |

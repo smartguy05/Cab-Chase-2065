@@ -136,7 +136,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, in steps 2.2 to 2.9:** each system adds its own commands to the debug menu: Heat, ID, routes, police sight, time, marks and mission steps. They say "not built yet" until then.
 - [x] A first pause screen: it stops the game, and has carry on, remap controls and quit. Done on 29 December 2026.
 - [x] **City map,** asked for on 30 December 2026: garages, jobs, stops for the GPS, and the hiding places and shortcuts found.
-- [ ] **Codex:** the rest of the pause screen: jobs, restart, settings and leave, as each of them exists. Show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
+- [ ] **Codex:** the pause screen has everything since 31 December 2026. Show the message about damaged button choices at once. Now that message waits until the Remap screen is opened.
 - [x] The game pauses when the controller of a player who flies with it is unplugged. Done on 30 December 2026.
 - [ ] **Codex, with Steam:** pause when the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say.
 - [ ] **You, in step 2.1:** build and start the [Windows version](../../game/README.md#windows). *Done when it opens and Esc brings up Remap controls.*

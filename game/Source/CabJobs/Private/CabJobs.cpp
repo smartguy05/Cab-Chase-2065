@@ -832,6 +832,18 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	}
 	if (Player() && !Player()->OnProgress.IsBoundToObject(this)) { Player()->OnProgress.BindUObject(this, &UCabJobs::OpenProgress); }
 	if (Player() && !Player()->OnHelp.IsBoundToObject(this)) { Player()->OnHelp.BindWeakLambda(this, [this] { OpenHelp(); }); }
+	if (Player() && !Player()->OnJobs.IsBoundToObject(this))
+	{
+		Player()->OnJobs.BindWeakLambda(this, [this] { OpenBoard(); });
+		Player()->OnLeave.BindWeakLambda(this, [this] { if (Now) { AskToLeave(); } });
+		Player()->OnAgain.BindWeakLambda(this, [this] { if (Now) { Start(FCabJob(Now->Job())); } });
+		Player()->JobNow = [Me = TWeakObjectPtr<UCabJobs>(this)]() -> TOptional<FCabPauseJob>
+		{
+			if (!Me.IsValid() || !Me->Now || Me->Now->IsDone()) { return {}; }
+			// Somebody who waved is not there to be picked up a second time
+			return FCabPauseJob{ Me->Now->Job().Title, Me->Goal(), !Me->Now->Job().bOrdinary };
+		};
+	}
 	if (Player() && !Player()->OnTitle.IsBoundToObject(this))
 	{
 		// The city opens again from the beginning. EndPlay saves

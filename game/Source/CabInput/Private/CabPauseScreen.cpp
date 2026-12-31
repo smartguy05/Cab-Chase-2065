@@ -8,19 +8,29 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
+FCabPauseMenu::FCabPauseMenu(TSet<FKey> InPauseKeys, const TOptional<FCabPauseJob>& Job) : PauseKeys(MoveTemp(InPauseKeys))
+{
+	using ERow = ECabPauseRow;
+	All = { ERow::Resume, ERow::Map };
+	if (!Job) { All.Add(ERow::Jobs); }
+	else if (Job->bAgain) { All.Add(ERow::Again); }
+	if (Job) { All.Add(ERow::Leave); }
+	All.Append({ ERow::Progress, ERow::Help, ERow::Settings, ERow::Title, ERow::Quit });
+}
+
 void FCabPauseMenu::Down(FKey Key, bool bRepeat)
 {
 	const ECabMenuKey Does = CabMenuKey(Key);
 	if (Does == ECabMenuKey::Up || Does == ECabMenuKey::Down)
 	{
-		Focused = (Focused + (Does == ECabMenuKey::Down ? 1 : Rows - 1)) % Rows;
+		Focused = (Focused + (Does == ECabMenuKey::Down ? 1 : All.Num() - 1)) % All.Num();
 		return;
 	}
 	if (bRepeat) { return; }
 	const bool bBack = Does == ECabMenuKey::Back || PauseKeys.Contains(Key);
 	if (!bBack && Does != ECabMenuKey::Accept) { return; }
 	Held.Add(Key);
-	Chosen = bBack ? ECabPauseRow::Resume : (ECabPauseRow)Focused;
+	Chosen = bBack ? ECabPauseRow::Resume : All[Focused];
 }
 
 void FCabPauseMenu::Up(FKey Key) { Held.Remove(Key); }
@@ -38,7 +48,14 @@ void SCabPauseScreen::Construct(const FArguments& Args, TSharedRef<FCabPauseMenu
 		[
 			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 34)).Text(FText::FromString(Args._Title))
 		];
-	for (int32 i = 0; i < FMath::Min(FCabPauseMenu::Rows, Args._Words.Num()); ++i)
+	if (!Args._About.IsEmpty())
+	{
+		List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 24.f)
+		[
+			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Regular", 20)).Justification(ETextJustify::Center).Text(FText::FromString(Args._About))
+		];
+	}
+	for (int32 i = 0; i < FMath::Min(InMenu->Rows().Num(), Args._Words.Num()); ++i)
 	{
 		const TSharedRef<FCabPauseMenu> Mine = InMenu;
 		List->AddSlot().AutoHeight().Padding(0.f, 4.f)
@@ -60,7 +77,7 @@ void SCabPauseScreen::Construct(const FArguments& Args, TSharedRef<FCabPauseMenu
 					SNew(SBorder).BorderImage(White).HAlign(HAlign_Center).VAlign(VAlign_Center)
 					.BorderBackgroundColor_Lambda([Mine, i, Chosen] { return Mine->Focus() == i ? Chosen : FLinearColor(0.06f, 0.08f, 0.12f, 1.f); })
 					[
-						SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 20)).Text_Lambda([Word = Args._Words[i]] { return FText::FromString(Word()); })
+						SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 20)).Text(FText::FromString(Args._Words[i]))
 						.ColorAndOpacity_Lambda([Mine, i, Dark] { return FSlateColor(Mine->Focus() == i ? Dark : FLinearColor::White); })
 					]
 				]

@@ -14,6 +14,21 @@
 
 using namespace CabInputTest;
 
+// screens.md, Pause: what it offers depends on whether there is a job.
+CAB_INPUT_TEST(FCabInputPauseRowsTest, "Screen.PauseOffersWhatFitsTheJob")
+bool FCabInputPauseRowsTest::RunTest(const FString&)
+{
+	using ERow = ECabPauseRow;
+	const FCabPauseMenu Free({}), Job({}, FCabPauseJob{ TEXT("A"), TEXT("B"), true }), Waved({}, FCabPauseJob{ TEXT("A"), TEXT("B"), false });
+	TestTrue(TEXT("Without a job, the board"), Free.Rows().Contains(ERow::Jobs) && !Free.Rows().Contains(ERow::Leave) && !Free.Rows().Contains(ERow::Again));
+	TestTrue(TEXT("During one, again or leave"), !Job.Rows().Contains(ERow::Jobs) && Job.Rows().Contains(ERow::Leave) && Job.Rows().Contains(ERow::Again));
+	TestTrue(TEXT("Whoever waved can only be left"), Waved.Rows().Contains(ERow::Leave) && !Waved.Rows().Contains(ERow::Again));
+	FCabPauseMenu Menu({}, FCabPauseJob{});
+	Menu.Down(EKeys::Up);
+	TestTrue(TEXT("Up from the first is the last"), Menu.Rows()[Menu.Focus()] == ERow::Quit);
+	return true;
+}
+
 // The parts joined together in a running game with two players, from Unreal's own keys to the actions. CLAUDE.md: never assume
 // a single player. build-guide.md, 2.1: an action is remapped on the screen that pause opens. PlayerInputTests.cpp does them all.
 CAB_INPUT_TEST(FCabInputGameTest, "Game.KeysReachTheirOwnPlayer")
@@ -95,7 +110,7 @@ bool FCabInputGameTest::RunTest(const FString&)
 		Tap(EKeys::Gamepad_Special_Right);
 		TestTrue(TEXT("The same button goes on"), !Players[1]->PauseMenu() && !World->IsPaused());
 		Players[1]->OpenPauseScreen();
-		for (int32 i = 0; i < 4; ++i) { Tap(EKeys::Gamepad_DPad_Down); }
+		while (Players[1]->PauseMenu()->Rows()[Players[1]->PauseMenu()->Focus()] != ECabPauseRow::Settings) { Tap(EKeys::Gamepad_DPad_Down); }
 		Tap(EKeys::Gamepad_FaceButton_Bottom);
 		// docs/gameplay/screens.md, Settings
 		TestTrue(TEXT("The settings open from there, and the game stays stopped"), Players[1]->ListMenu() && !Players[1]->PauseMenu() && World->IsPaused());

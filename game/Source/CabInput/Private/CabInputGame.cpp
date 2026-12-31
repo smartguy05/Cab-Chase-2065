@@ -348,7 +348,8 @@ void ACabPlayerController::OpenPauseScreen(bool bControllerGone)
 	UCabInputHost* Shared = Host();
 	if (IsInScreen() || !Shared || !Input) { return; }
 	const FCabControls& Controls = Shared->Controls();
-	Pausing = MakeShared<FCabPauseMenu>(KeysOf("pause"));
+	const TOptional<FCabPauseJob> Job = JobNow ? JobNow() : TOptional<FCabPauseJob>();
+	Pausing = MakeShared<FCabPauseMenu>(KeysOf("pause"), Job);
 	Input->ReleaseAll(true);
 	FlushPressedKeys();
 	Before.Reset();
@@ -356,12 +357,15 @@ void ACabPlayerController::OpenPauseScreen(bool bControllerGone)
 	SetPause(true, FCanUnpause::CreateWeakLambda(this, [this] { return !IsInScreen(); }));
 
 	if (!GetLocalPlayer()->ViewportClient || !FSlateApplication::IsInitialized()) { return; }
+	TArray<FString> Rows;
+	for (const ECabPauseRow Row : Pausing->Rows())
+	{
+		static const TCHAR* const Ids[] = { TEXT("pause.resume"), TEXT("pause.map"), TEXT("pause.jobs"), TEXT("pause.restart"), TEXT("pause.leave"), TEXT("pause.progress"), TEXT("pause.help"), TEXT("pause.settings"), TEXT("pause.to_title"), TEXT("title.quit") };
+		static_assert(UE_ARRAY_COUNT(Ids) == (int32)ECabPauseRow::Quit + 1);
+		Rows.Add(Controls.Word(Ids[(int32)Row]));
+	}
 	PauseDrawn = SNew(SCabPauseScreen, Pausing.ToSharedRef()).Title(Controls.Word(bControllerGone ? TEXT("pause.controller") : TEXT("pause.title")))
-		.Words({ [Word = Controls.Word(TEXT("pause.resume"))] { return Word; }, [Word = Controls.Word(TEXT("pause.map"))] { return Word; }, [Word = Controls.Word(TEXT("pause.progress"))] { return Word; },
-			[Word = Controls.Word(TEXT("pause.help"))] { return Word; },
-			[Word = Controls.Word(TEXT("pause.settings"))] { return Word; },
-			[Word = Controls.Word(TEXT("pause.to_title"))] { return Word; },
-			[Word = Controls.Word(TEXT("title.quit"))] { return Word; } })
+		.About(Job ? Job->Title + TEXT("\n") + Controls.Word(TEXT("pause.goal")) + TEXT(": ") + Job->Goal : FString()).Words(Rows)
 		.OnChosen(FSimpleDelegate::CreateUObject(this, &ACabPlayerController::PauseChosen));
 	ShowScreen(PauseDrawn.ToSharedRef());
 }
@@ -385,28 +389,13 @@ void ACabPlayerController::PauseChosen()
 		UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false);
 		return;
 	}
-	if (*Chosen == ECabPauseRow::Title && OnTitle.IsBound())
+	const TPair<ECabPauseRow, const FSimpleDelegate*> Elsewhere[] = { { ECabPauseRow::Title, &OnTitle }, { ECabPauseRow::Map, &OnMap }, { ECabPauseRow::Progress, &OnProgress }, { ECabPauseRow::Help, &OnHelp },
+		{ ECabPauseRow::Jobs, &OnJobs }, { ECabPauseRow::Again, &OnAgain }, { ECabPauseRow::Leave, &OnLeave } };
+	for (const auto& [Row, Does] : Elsewhere)
 	{
+		if (*Chosen != Row || !Does->IsBound()) { continue; }
 		ClosePauseScreen();
-		OnTitle.Execute();
-		return;
-	}
-	if (*Chosen == ECabPauseRow::Map && OnMap.IsBound())
-	{
-		ClosePauseScreen();
-		OnMap.Execute();
-		return;
-	}
-	if (*Chosen == ECabPauseRow::Progress && OnProgress.IsBound())
-	{
-		ClosePauseScreen();
-		OnProgress.Execute();
-		return;
-	}
-	if (*Chosen == ECabPauseRow::Help && OnHelp.IsBound())
-	{
-		ClosePauseScreen();
-		OnHelp.Execute();
+		Does->Execute();
 		return;
 	}
 	if (*Chosen == ECabPauseRow::Settings)
