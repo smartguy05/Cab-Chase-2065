@@ -19,6 +19,8 @@ public:
 	void Hurting(double Health, const FVector& PlaceM, const FVector& VelocityMs, double Seconds);
 	// A thick trail that nobody behind sees through. Every frame
 	void Screen(const FVector& PlaceM, const FVector& VelocityMs, double Seconds);
+	// Smog that it tears open behind it, from hardly to as much as it can. Every frame
+	void Stir(const FVector& PlaceM, const FVector& VelocityMs, double Much, double Seconds);
 	// A crash: sparks away from what was hit, more of them the harder it was, from 0 to 1
 	void Knock(const FVector& PlaceM, const FVector& AwayM, const FVector& VelocityMs, double Hard);
 	// The cab goes up in fire, which turns into smoke
@@ -40,7 +42,7 @@ private:
 	TObjectPtr<UInstancedStaticMeshComponent> Clouds;
 	UPROPERTY()
 	TObjectPtr<UInstancedStaticMeshComponent> Streaks;
-	double ScreenOwed = 0;
+	double ScreenOwed = 0, StirOwed = 0;
 	double SmokeOwed = 0, FlameOwed = 0, SparksInS = 1;
 
 	bool Make();

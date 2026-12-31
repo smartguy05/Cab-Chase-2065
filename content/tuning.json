@@ -2085,7 +2085,11 @@
   "smoke_thick": 0.8,
   "flames_below": 10,
   "flames_per_s": 40,
-  "screen_per_s": 26
+  "screen_per_s": 26,
+  "stir_per_s": {
+   "least": 5,
+   "most": 22
+  }
  },
  "sounds": {
   "loud": {

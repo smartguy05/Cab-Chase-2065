@@ -5,6 +5,7 @@
 #include "CabDamageModel.h"
 #include "CabEcho.h"
 #include "CabMouths.h"
+#include "CabSmog.h"
 #include "CabLaneAssist.h"
 #include "CabLaw.h"
 #include "CabInputGame.h"
@@ -411,6 +412,33 @@ void UCabWanted::UseGadgets(double Seconds)
 	}
 }
 
+// systems-reference.md, Smog. Noticing a trail is not seeing the cab.
+void UCabWanted::TearSmog(double Seconds)
+{
+	constexpr double EveryS = 0.25, SniffEveryS = 0.5;
+	const CabSmog::FNumbers& Smog = CabSmog::Numbers();
+	const FCabFlightState& State = Cab()->Flight()->State;
+	for (FTorn& One : Torn) { One.LeftS -= Seconds; }
+	Torn.RemoveAll([](const FTorn& One) { return One.LeftS <= 0; });
+	TornInS -= Seconds;
+	if (TornInS <= 0 && CabSmog::In(State.Place) && !Cab()->IsDark())
+	{
+		TornInS = EveryS;
+		if (const double Much = CabSmog::Trail(State.Velocity().Size()); Much >= 0) { Torn.Add({ State.Place, FMath::Lerp(Smog.NoticedM, Smog.NoticedFullM, Much), Smog.LastsS }); }
+	}
+	SniffInS -= Seconds;
+	if (Torn.IsEmpty() || SniffInS > 0 || Hunted->Hunt() != ECabHunt::Search || !Law()->Model()) { return; }
+	SniffInS = SniffEveryS;
+	Law()->Model()->Notice((int32)GetUniqueID(), MAX_int32, [this](const FVector& From) -> TOptional<FVector>
+	{
+		for (int32 i = Torn.Num() - 1; i >= 0; --i)
+		{
+			if (FVector::Dist(Torn[i].Place, From) < Torn[i].NoticedM && Law()->Clear(From, Torn[i].Place)) { return Torn[i].Place; }
+		}
+		return {};
+	});
+}
+
 void UCabWanted::ShowEcho(double Seconds)
 {
 	const double WithinM = Cab()->Built().Changed(TEXT("show_openings_m"), 0);
@@ -632,6 +660,7 @@ void UCabWanted::Told(const FCabSuspect& Told, double Seconds)
 		if (FCabHeatNumbers::Read(*FCabContent::Current(), FCabDamageNumbers::Hardness(ACabPlayerController::OptionOf(Cab(), "difficulty")), Heats, Problem)) { Hunted->SetNumbers(Heats); }
 	}
 	Hunted->Step(Step, Seconds, Events);
+	TearSmog(Seconds);
 	for (const FName One : Events)
 	{
 		UE_LOG(LogCabWanted, Log, TEXT("%s: Heat %.0f, ID %.0f"), *One.ToString(), Hunted->Heat(), Hunted->Id());

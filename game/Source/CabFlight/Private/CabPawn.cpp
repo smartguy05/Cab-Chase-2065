@@ -6,6 +6,7 @@
 #include "CabFumes.h"
 #include "CabContent.h"
 #include "CabDeadZones.h"
+#include "CabSmog.h"
 #include "CabDamageOutline.h"
 #include "CabInputGame.h"
 #include "CabObstacle.h"
@@ -463,6 +464,10 @@ void ACabPawn::ShowDamage(float DeltaSeconds)
 		const double Turn = FMath::DegreesToRadians(Model->State.Nose);
 		Fumes->Screen(Model->State.Place - FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0) * (Model->Numbers().SizeM.X / 2 + 1), Model->State.Velocity(), DeltaSeconds);
 	}
+	if (const double Torn = CabSmog::In(Model->State.Place) ? CabSmog::Trail(Model->State.Velocity().Size()) : -1; Torn >= 0 && !Hurt->IsWrecked())
+	{
+		Fumes->Stir(Model->State.Place - Model->State.Velocity().GetSafeNormal() * (Model->Numbers().SizeM.X / 2 + 1), Model->State.Velocity(), Torn, DeltaSeconds);
+	}
 	if (!Hurt->IsWrecked()) { Fumes->Hurting(Hurt->Health(), WorstPlace(), Model->State.Velocity(), DeltaSeconds); }
 	if (!bHasModel) { return; }
 	if (!DressedAs.Equals(CabNow)) {} // Another cab on show is whole
@@ -825,6 +830,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 	FCabFlightInput Helped = Input;
 	if (StopHelp) { StopHelp(Model->State, Model->Numbers(), Helped); }
 	Helped.bDead = CabDeadZones::At(Model->State.Place) != nullptr;
+	Helped.bSmog = CabSmog::In(Model->State.Place);
 	const FVector WantM = Model->Step(Helped);
 	Hurt->Pass(Model->Numbers().StepS);
 	SetActorRotation(FRotator(0, ToUnrealYaw(Model->State.Nose), 0));

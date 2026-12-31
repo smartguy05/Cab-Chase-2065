@@ -428,6 +428,35 @@ bool FCabPoliceBoostTest::RunTest(const FString&)
 }
 
 // cabs-and-garage.md, Bug zapper: drones near by hang still and see nothing, then start again. Cars do not mind.
+// systems-reference.md, Smog: a trail draws whoever searches, and is no sighting.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceTrailTest, "CabChase.CabPolice.Police.GoToLookAtATrail", Flags)
+bool FCabPoliceTrailTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	if (!S.bReady) { return false; }
+	TArray<FCabSuspect> Us = { S.Cab() };
+	Us[0].Place += FVector(0, 0, 200);
+	Us[0].Level = 1;
+	Us[0].Hunt = ECabHunt::Search;
+	Us[0].LimitM = 45;
+	const FVector Trail = Us[0].Place + FVector(0, 400, 0), From = Trail + FVector(140, 0, 0);
+	const int32 Id = S.Model->Put(ECabUnit::Wrench, From, 90, ECabDuty::Search, 1);
+	S.Model->Tip(1, From + FVector(300, 0, 0)); // They look the other way
+	auto Newest = [&](const FVector& Eye) { return FVector::Dist(Eye, Trail) < 150 ? TOptional<FVector>(Trail) : TOptional<FVector>(); };
+	TestEqual("It notices the trail", S.Model->Notice(1, MAX_int32, Newest), 1);
+	double Nearest = 1e9, Seen = 0;
+	for (double T = 0; T < 12; T += 0.03)
+	{
+		S.Model->Step(S.Network, S.World, Us, 0.03);
+		if (const FCabPoliceUnit* One = S.Model->Find(Id)) { Nearest = FMath::Min(Nearest, FVector::Dist(One->Place, Trail)); }
+		Seen += Us[0].bSeen;
+	}
+	TestTrue(FString::Printf(TEXT("and goes to look there: %.0f m"), Nearest), Nearest < 30);
+	TestTrue("without having seen the cab", Seen == 0);
+	TestEqual("Nobody else's trouble", S.Model->Notice(2, MAX_int32, Newest), 0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceZapTest, "CabChase.CabPolice.Police.TheZapperStopsDronesOnly", Flags)
 bool FCabPoliceZapTest::RunTest(const FString&)
 {

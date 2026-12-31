@@ -6,6 +6,7 @@
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "CabMoving.h"
+#include "CabSmog.h"
 
 namespace
 {
@@ -99,6 +100,17 @@ void UCabFumes::Screen(const FVector& PlaceM, const FVector& VelocityMs, double 
 	}
 }
 
+void UCabFumes::Stir(const FVector& PlaceM, const FVector& VelocityMs, double Much, double Seconds)
+{
+	const FVector Side = FVector::CrossProduct(VelocityMs, FVector::UpVector).GetSafeNormal();
+	for (StirOwed += Seconds * FMath::Lerp(Of(TEXT("stir_per_s.least")), Of(TEXT("stir_per_s.most")), Much); StirOwed >= 1; --StirOwed)
+	{
+		// Curls away to both sides
+		const double Way = FMath::RandBool() ? 1 : -1;
+		Puff(PlaceM + Side * Way * 0.8 + FMath::VRand() * 0.5, VelocityMs * 0.08 + Side * Way * Between(1, 2 + 4 * Much) + FMath::VRand() * 1.2, Between(0.8, 1.4), Between(3, 4 + 4 * Much), CabSmog::Numbers().LastsS * Between(0.7, 1), -1, FMath::Lerp(0.3, 0.7, Much));
+	}
+}
+
 void UCabFumes::Knock(const FVector& PlaceM, const FVector& AwayM, const FVector& VelocityMs, double Hard)
 {
 	for (int32 i = FMath::RoundToInt32(6 + 60 * Hard); i > 0; --i) { Spark(PlaceM, VelocityMs * 0.5 + (AwayM * 0.7 + FMath::VRand()) * Between(3, 8 + 14 * Hard)); }
@@ -139,7 +151,7 @@ void UCabFumes::Draw()
 		const double U = One.AgeS / One.LastS;
 		Now.Add(FTransform(FQuat::Identity, CabUnits::ToUnreal(One.Place), FVector(FMath::Lerp(One.SizeM, One.GrownM, FMath::Sqrt(U)))));
 		// Fire cools down into smoke
-		About.Append({ float(One.Heat * FMath::Square(1 - U)), float(One.Thick * FMath::Min(1.0, One.AgeS / 0.06) * (1 - U) * (1 - 0.3 * U)), float(One.Seed) });
+		About.Append({ float(One.Heat < 0 ? One.Heat : One.Heat * FMath::Square(1 - U)), float(One.Thick * FMath::Min(1.0, One.AgeS / 0.06) * (1 - U) * (1 - 0.3 * U)), float(One.Seed) });
 	}
 	Fit(*Clouds, Now);
 	for (int32 i = 0; i < Puffs.Num(); ++i) { Clouds->SetCustomData(i, MakeArrayView(&About[i * 3], 3), i == Puffs.Num() - 1); }

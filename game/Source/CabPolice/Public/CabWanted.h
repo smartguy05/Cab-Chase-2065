@@ -143,6 +143,11 @@ private:
 	UPROPERTY()
 	TObjectPtr<UCabEcho> Echo; // Once it had an Echo map
 	void ShowEcho(double Seconds);
+	// What it tore open in the smog a moment ago
+	struct FTorn { FVector Place; double NoticedM = 0, LeftS = 0; };
+	TArray<FTorn> Torn;
+	double TornInS = 0, SniffInS = 0;
+	void TearSmog(double Seconds);
 	TArray<FString> FittedAs; // The build that they were read from
 	TSet<FString> EverUsed;
 	double LitS = 0;          // A flash gives the cab away for this long, even with its engine off

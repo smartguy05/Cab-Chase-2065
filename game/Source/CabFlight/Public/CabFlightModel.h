@@ -112,6 +112,7 @@ struct FCabFlightInput
 	double MostTurnMs = 0; // Slows to this for a tight bend, while lane assist steers. 0 for no limit
 	double Bank = 0;       // How far lane assist banks the cab into a bend, from -1 on its left side to 1. The player's own tilt goes first
 	FVector Draw = FVector::ZeroVector; // Drawn gently this way as well, in metres a second, to where it should stop
+	bool bSmog = false;          // It clogs the cab
 	bool bDead = false;          // In a dead zone, where lift hardly works
 	double PullDegS = 0;         // A badly hurt cab turns this much by itself. Right is positive
 	double BoostRefillTimes = 1; // and its boost takes this many times as long to come back. In a lane it is quicker, so this can be below 1
@@ -141,6 +142,7 @@ struct FCabFlightState
 	bool bDropping = false;
 	bool bCatching = false;
 	bool bFalling = false;  // In a dead zone
+	double Clogged = 0;     // By smog, from 0 to 1
 	double DriftCapMs = -1; // Below 0 when not drifting
 	double DriftEntryMs = 0;
 	double StandstillS = 0; // Holding the brake at a standstill

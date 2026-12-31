@@ -114,6 +114,7 @@ struct FCabPoliceUnit
 	double PlanS = 0;
 	int32 Trail = INDEX_NONE;
 	FVector Goal = FVector::ZeroVector;
+	double Clogged = 0;  // By smog
 	bool bGoal = false;
 	double GoalS = 0;
 	double AttackS = 0;   // Until its next pass or nudge
@@ -158,6 +159,8 @@ public:
 	int32 Put(ECabUnit Kind, const FVector& Place, double Heading, ECabDuty Duty = ECabDuty::Patrol, int32 Suspect = 0);
 	// Somebody told them where a cab is, so they search there.
 	void Tip(int32 Suspect, const FVector& Place);
+	// Those who search for this one and notice what it left behind: each goes to look at the newest that it noticed. It adds nothing to what they know.
+	int32 Notice(int32 Suspect, int32 Many, TFunctionRef<TOptional<FVector>(const FVector& From)> Newest);
 	void Clear() { All.Reset(); Known.Reset(); }
 	int32 CountAfter(int32 Suspect, ECabUnit Kind) const;
 

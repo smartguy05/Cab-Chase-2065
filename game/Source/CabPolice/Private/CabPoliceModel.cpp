@@ -2,6 +2,7 @@
 
 #include "CabContent.h"
 #include "CabDeadZones.h"
+#include "CabSmog.h"
 #include "CabFlightModel.h"
 #include "CabLaneAssist.h"
 
@@ -159,6 +160,25 @@ void FCabPoliceModel::Tip(int32 Suspect, const FVector& Place)
 	Knows.LastVelocity = FVector::ZeroVector;
 	Knows.TrailFrom += Knows.Trail.Num();
 	Knows.Trail.Reset();
+}
+
+int32 FCabPoliceModel::Notice(int32 Suspect, int32 Many, TFunctionRef<TOptional<FVector>(const FVector&)> Newest)
+{
+	int32 Count = 0;
+	for (FCabPoliceUnit& One : All)
+	{
+		if (Count >= Many || One.Suspect != Suspect || One.Duty != ECabDuty::Search || One.StunS > 0 || One.bSees) { continue; }
+		const TOptional<FVector> There = Newest(One.Place);
+		if (!There) { continue; }
+		++Count;
+		if (One.bGoal && FVector::Dist(One.Goal, *There) < 25) { continue; } // On its way already
+		One.Goal = *There;
+		One.bGoal = true;
+		One.AttackS = 0;
+		One.DutyS = 1;
+		One.Path = FCabPath();
+	}
+	return Count;
 }
 
 void FCabPoliceModel::Hit(int32 Id, const FVector& Push)
@@ -618,7 +638,11 @@ void FCabPoliceModel::Fly(FCabPoliceUnit& Unit, const FCabPoliceWorld& World, co
 		if (Between > 25 && Unit.Kind != ECabUnit::Snake) { WantMs = FMath::Min(WantMs, FMath::Max(12.0, Kind.TopMs * (1 - Between / 120))); }
 		Unit.Way = TurnTo(Unit.Way, Want, (Unit.RecoverS > 0 ? 0.25 : 1) * Kind.TurnDegS * Seconds);
 	}
-	const double Change = Numbers.SpeedUpMs2 * Seconds;
+	// systems-reference.md, Smog: it clogs them as well
+	Unit.Clogged = CabSmog::Clog(Unit.Clogged, CabSmog::In(Unit.Place), Seconds);
+	const double Thin = 1 - CabSmog::Numbers().Loses * Unit.Clogged;
+	if (Unit.Clogged > 0) { WantMs = FMath::Min(WantMs, FMath::Max(Kind.TopMs * (1 + Numbers.CatchUp), Numbers.BoostMs) * Thin); }
+	const double Change = Numbers.SpeedUpMs2 * Thin * Seconds;
 	Unit.SpeedMs = FMath::Clamp(WantMs, Unit.SpeedMs - Change * 1.5, Unit.SpeedMs + Change);
 
 	Unit.FallsMs = CabDeadZones::At(Unit.Place) ? FMath::Min(Numbers.DeadMostMs, Unit.FallsMs + Numbers.DeadPullMs2 * Seconds) : FMath::Max(0.0, Unit.FallsMs - Numbers.DeadPullMs2 * 3 * Seconds);

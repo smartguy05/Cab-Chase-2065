@@ -1,5 +1,6 @@
 #include "CabFlightModel.h"
 
+#include "CabSmog.h"
 #include "CabContent.h"
 #include "CabUnits.h"
 #include "Dom/JsonObject.h"
@@ -245,6 +246,7 @@ FVector FCabFlightModel::Step(const FCabFlightInput& In)
 		State.BoostLeftS = FMath::Min(Tuned.BoostSeconds, State.BoostLeftS + Tuned.BoostSeconds / (Tuned.BoostRefillSeconds * FMath::Max(0.1, In.BoostRefillTimes)) * Dt);
 	}
 
+	State.Clogged = CabSmog::Clog(State.Clogged, In.bSmog, Dt);
 	Speeds(In, Dt);
 	Turn(In, Dt, Lift);
 	Height(In, Dt, Lift);
@@ -269,6 +271,8 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 {
 	double& V = State.Speed;
 	const double Before = V;
+	const double Thin = 1 - CabSmog::Numbers().Loses * State.Clogged;
+	const double Top = Tuned.TopMs * Thin, BoostTop = Tuned.BoostTopMs * Thin, PushMs2 = Tuned.PushMs2 * Thin, BoostPushMs2 = Tuned.BoostPushMs2 * Thin;
 	if (State.bPerched)
 	{
 		V = CabFlight::Ease(V, 0, Dt, PerchStopS);
@@ -285,7 +289,7 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 	else if (!bDrift && State.DriftCapMs >= 0)
 	{
 		State.DriftCapMs = -1;
-		if (!In.bDark && V > 0) { V = FMath::Min(V + State.DriftEntryMs * Tuned.DriftPush, FMath::Max(V, Tuned.TopMs)); }
+		if (!In.bDark && V > 0) { V = FMath::Min(V + State.DriftEntryMs * Tuned.DriftPush, FMath::Max(V, Top)); }
 	}
 
 	const double Push = In.bDark ? 0 : (State.bBoosting ? 1 : In.Accelerate);
@@ -300,7 +304,7 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 	else if (Brake > 0 && State.StandstillS >= Tuned.ReverseAfterS)
 	{
 		// Holding the brake at a standstill backs out of a dead end
-		V = FMath::Max(-Tuned.ReverseMs, V - Brake * Tuned.PushMs2 * Dt);
+		V = FMath::Max(-Tuned.ReverseMs, V - Brake * PushMs2 * Dt);
 	}
 	else if (Push > 0 && V < 0)
 	{
@@ -308,12 +312,12 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 	}
 	else if (Push > 0 && Brake <= 0)
 	{
-		const double Cap = State.bBoosting ? Tuned.BoostTopMs : Tuned.TopMs;
+		const double Cap = State.bBoosting ? BoostTop : Top;
 		if (V < Cap)
 		{
-			const double Share = FMath::Min(V, Tuned.TopMs) / Tuned.TopMs;
-			double A = Push * Tuned.PushMs2 * (1 - Share * Share);
-			if (State.bBoosting) { A = FMath::Max(A, Tuned.BoostPushMs2); }
+			const double Share = FMath::Min(V, Top) / Top;
+			double A = Push * PushMs2 * (1 - Share * Share);
+			if (State.bBoosting) { A = FMath::Max(A, BoostPushMs2); }
 			V = FMath::Min(Cap, V + A * Dt);
 		}
 		else
@@ -325,7 +329,7 @@ void FCabFlightModel::Speeds(const FCabFlightInput& In, double Dt)
 	else if (Brake <= 0)
 	{
 		// Coasting, and gliding while dark
-		const double Slows = In.bDark || (In.bRolls && !In.bStraightUp && V <= Tuned.TopMs) ? Tuned.GlideMs2 : In.bStraightUp ? Tuned.BrakeMs2 : V > Tuned.TopMs ? FMath::Max(Tuned.CoastMs2, Tuned.BoostFadeMs2) : Tuned.CoastMs2;
+		const double Slows = In.bDark || (In.bRolls && !In.bStraightUp && V <= Top) ? Tuned.GlideMs2 : In.bStraightUp ? Tuned.BrakeMs2 : V > Top ? FMath::Max(Tuned.CoastMs2, Tuned.BoostFadeMs2) : Tuned.CoastMs2;
 		V = V > 0 ? FMath::Max(0.0, V - Slows * Dt) : FMath::Min(0.0, V + Slows * Dt);
 	}
 	if (State.DriftCapMs >= 0 && V > State.DriftCapMs) { V = FMath::Max(State.DriftCapMs, V - Tuned.BrakeMs2 * 0.5 * Dt); }

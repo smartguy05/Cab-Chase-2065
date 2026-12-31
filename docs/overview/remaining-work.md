@@ -116,7 +116,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex:** measure loading again with the first real buildings, which come from the disk, and with two players. The five real models of Noodle Heights are still loaded all the time.
 - [x] The whole city stands in grey, [down to the old ground](../../tools/grey_district/README.md#the-whole-city). The developer asked for that on 29 December 2026. Since then nothing in it floats.
 - [x] Haze thickens on the way down, and the Shade and the Sump are dark and smoggy. The developer asked for more smog on 30 December 2026.
-- [ ] **Codex, with day, night and weather:** swirls and drifting banks in the smog, headlights to see by down there, and the [slowing](../gameplay/systems-reference.md#smog).
+- [ ] **Codex, with day, night and weather:** drifting banks in the smog. It [slows the cab and keeps its trail](../gameplay/systems-reference.md#smog) since 31 December 2026, and the police notice the trail.
 - [x] The Last Call garage stands in Noodle Heights as a real model that you can fly into. Its screen comes with step 2.8.
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
 - [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: far lights, gates, junction signs, lying signs and sounds.

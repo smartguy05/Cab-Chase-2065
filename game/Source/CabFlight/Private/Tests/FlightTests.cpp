@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CabContent.h"
+#include "CabSmog.h"
 #include "CabDeadZones.h"
 #include "CabFlightModel.h"
 #include "CabPawn.h"
@@ -97,6 +98,32 @@ bool FCabWeightTest::RunTest(const FString&)
 	TestTrue("Still heavy", Climbs(Heavy) < Climbs(Light) * 0.8);
 	Heavy.Carry({});
 	TestEqual("As before once they are out", Climbs(Heavy), Climbs(Light));
+	return true;
+}
+
+// systems-reference.md, Smog.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSmogTest, "CabChase.CabFlight.Smog.ItClogsTheCab", Flags)
+bool FCabSmogTest::RunTest(const FString&)
+{
+	FCabFlightNumbers N;
+	if (!Numbers(*this, TEXT("hackney"), N)) { return false; }
+	FCabFlightModel Model(N);
+	Model.State.Speed = N.TopMs;
+	FCabFlightInput In;
+	In.Accelerate = 1;
+	In.bSmog = true;
+	Model.Run(In, 2.5);
+	TestTrue("Half clogged after 2.5 seconds", FMath::IsNearlyEqual(Model.State.Clogged, 0.5, 0.01));
+	Model.Run(In, 25);
+	TestTrue(FString::Printf(TEXT("182 km/h instead of 260: %.0f"), Model.State.Kmh()), FMath::IsNearlyEqual(Model.State.Kmh(), 182.0, 2.0));
+	In.bSmog = false;
+	Model.Run(In, 4);
+	TestTrue("It wears off evenly over 8 seconds", FMath::IsNearlyEqual(Model.State.Clogged, 0.5, 0.01));
+	Model.Run(In, 60);
+	TestTrue("and then it is as fast as ever", Model.State.Kmh() > 250);
+	TestTrue("No trail below 40 km/h", CabSmog::Trail(39 / 3.6) < 0);
+	TestTrue("Half a trail at 95", FMath::IsNearlyEqual(CabSmog::Trail(95 / 3.6), 0.5, 0.001));
+	TestTrue("All of it from 150", CabSmog::Trail(200 / 3.6) == 1);
 	return true;
 }
 

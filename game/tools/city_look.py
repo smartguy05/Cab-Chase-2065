@@ -275,6 +275,8 @@ float Soft = pow(Face, 1.6) * smoothstep(0.18, 0.72, Lump * 0.75 + Face * 0.45);
 // Nothing hangs right before the camera
 Opacity = saturate(Soft * Thick * 2.4) * smoothstep(3, 9, Far);
 float3 Fire = lerp(float3(0.75, 0.05, 0.003), float3(1.0, 0.36, 0.04), saturate(Face * Lump * 2.4 * Heat - 0.15));
+// Below 0 it is smog that somebody tore open, a little paler than what hangs there
+if (Heat < -0.5) return float3(0.105, 0.125, 0.118) * (0.55 + 0.9 * Lump);
 return lerp(float3(0.014, 0.014, 0.016) * (0.4 + 1.3 * Lump), Fire * Power, smoothstep(0.08, 0.6, Heat));
 """
 
