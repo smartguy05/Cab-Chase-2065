@@ -86,8 +86,9 @@ private:
 namespace CabPrompt
 {
 	// "Press A", "Push Left stick left or right". Matches controls.csv word for word until something is changed.
-	CABINPUT_API FString Action(const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device, FName Action);
+	CABINPUT_API FString Action(const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device, FName Action, bool bPictures = false);
 
+	// With bPictures, each button is marked for SCabWords to draw.
 	// Fills in {boost} and the other actions once. Leaves other brackets for whoever knows them.
-	CABINPUT_API FString Fill(const FString& Text, const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device);
+	CABINPUT_API FString Fill(const FString& Text, const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device, bool bPictures = false);
 }

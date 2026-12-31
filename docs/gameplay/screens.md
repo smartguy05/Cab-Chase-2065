@@ -176,7 +176,7 @@ Agreed, not tested in play. Nana, Ozzie, Tick and the passengers explain *why*. 
 ## Rules for all screens
 
 - Everything works with a gamepad alone, a keyboard alone, or a mouse.
-- Button pictures match the device used last.
+- Button pictures match the device used last. The game draws them itself since 31 December 2026: letters in rings, a D-pad with the lit arm, a stick with L or R and a dot where to push it, and a cap with the name for every other button and key.
 - Text is at least 20 pixels tall at 1280 × 800, so it reads on a Steam Deck.
 - Back always goes back one step. Nothing is bought without a clear confirmation or an undo before leaving.
 - The game pauses if a controller disconnects or the Steam overlay opens.

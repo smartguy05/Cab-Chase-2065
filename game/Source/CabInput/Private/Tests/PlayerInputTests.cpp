@@ -395,6 +395,11 @@ bool FCabInputPromptTest::RunTest(const FString&)
 		CabPrompt::Fill(TEXT("{boost}, {boost}. {name} {=escape.unseen_s} {step:beyond_m} {"), Controls, Normal, ECabDevice::Gamepad),
 		FString(TEXT("Hold Left stick, Hold Left stick. {name} {=escape.unseen_s} {step:beyond_m} {")));
 
+	TestEqual(TEXT("Marked for a picture"), CabPrompt::Fill(TEXT("{horn}."), Controls, Normal, ECabDevice::Gamepad, true), FString(TEXT("Press <key id=\"Gamepad_FaceButton_Bottom\">A</>.")));
+	TestEqual(TEXT("Each way of a stick has its own"), CabPrompt::Fill(TEXT("{steer}"), Controls, Normal, ECabDevice::Gamepad, true),
+		FString(TEXT("Push <key id=\"Gamepad_LeftX_less\">Left stick left</> or <key id=\"Gamepad_LeftX_more\">Left stick right</>")));
+	TestEqual(TEXT("A letter needs no id"), CabPrompt::Fill(TEXT("{horn}"), Controls, Normal, ECabDevice::Keyboard, true), FString(TEXT("Press <key id=\"\">H</>")));
+
 	// The device used last. A worn stick that drifts must not flicker the pictures.
 	FPlayer Player(Controls, Normal);
 	struct FTouch { FKey Key; float Value; ECabDevice Expected; };

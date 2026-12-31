@@ -232,8 +232,21 @@ float FCabPlayerInput::ShapeSteering(float Push, float Power)
 	return FMath::Sign(Push) * FMath::Pow(FMath::Min(1.f, FMath::Abs(Push)), Power);
 }
 
-FString CabPrompt::Action(const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device, FName Action)
+namespace
 {
+	// As SCabWords reads it. A few keys are signs that mean something there
+	FString Marked(const FCabButton& Button, FString Name)
+	{
+		Name.ReplaceInline(TEXT("&"), TEXT("&amp;"));
+		Name.ReplaceInline(TEXT("<"), TEXT("&lt;"));
+		Name.ReplaceInline(TEXT(">"), TEXT("&gt;"));
+		return FString::Printf(TEXT("<key id=\"%s\">%s</>"), *FCabControls::ButtonWordId(Button).RightChop(4), *Name);
+	}
+}
+
+FString CabPrompt::Action(const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device, FName Action, bool bPictures)
+{
+	auto Named = [&](const FCabButton& Button) { const FString Name = Controls.ButtonName(Button); return bPictures ? Marked(Button, Name) : Name; };
 	const FCabAction* Found = Controls.Find(Action);
 	if (!Found) { return {}; }
 	const FCabLayout& Layout = Choices.For(Device);
@@ -245,7 +258,7 @@ FString CabPrompt::Action(const FCabControls& Controls, const FCabPlayerControls
 	for (ECabPart Part : Found->Parts) { Buttons.Add(Layout.Buttons.FindRef({ Action, Part })); }
 	if (Buttons.Num() == 1)
 	{
-		const FString Name = Controls.ButtonName(Buttons[0]);
+		const FString Name = Named(Buttons[0]);
 		const FCabSlot* Shared = Partner(Controls, Device, Layout, { Action }, Buttons[0]);
 		const FString& Usual = How(*Found, Device);
 		const bool bTap = Usual == TEXT("Tap");
@@ -261,18 +274,18 @@ FString CabPrompt::Action(const FCabControls& Controls, const FCabPlayerControls
 		return Buttons.Num() == 4 && Buttons[0] == FCabButton{ X, -1 } && Buttons[1] == FCabButton{ X, 1 } && Buttons[2] == FCabButton{ Y, 1 } && Buttons[3] == FCabButton{ Y, -1 };
 	};
 	if (Is(EKeys::MouseX, EKeys::MouseY)) { return With(TEXT("controls.move"), Controls.Word(TEXT("key.mouse"))); }
-	if (Is(EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY)) { return With(TEXT("controls.move"), Controls.ButtonName({ EKeys::Gamepad_LeftThumbstick })); }
-	if (Is(EKeys::Gamepad_RightX, EKeys::Gamepad_RightY)) { return With(TEXT("controls.move"), Controls.ButtonName({ EKeys::Gamepad_RightThumbstick })); }
+	if (Is(EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY)) { return With(TEXT("controls.move"), Named({ EKeys::Gamepad_LeftThumbstick })); }
+	if (Is(EKeys::Gamepad_RightX, EKeys::Gamepad_RightY)) { return With(TEXT("controls.move"), Named({ EKeys::Gamepad_RightThumbstick })); }
 
 	// "Left stick left or right", not "Left stick left or Left stick right"
 	auto Group = [](const FCabButton& Button) { return Button.Way ? Button.Key.ToString() : Button.Key.ToString().StartsWith(TEXT("Gamepad_DPad_")) ? FString(TEXT("D-pad")) : FString(); };
-	FString Names = Controls.ButtonName(Buttons[0]);
+	FString Names = Named(Buttons[0]);
 	for (int32 i = 1; i < Buttons.Num(); ++i)
 	{
 		const FString Before = Controls.ButtonName(Buttons[i - 1]);
-		FString Name = Controls.ButtonName(Buttons[i]);
+		FString Name = Named(Buttons[i]);
 		int32 Space;
-		if (!Group(Buttons[i]).IsEmpty() && Group(Buttons[i]) == Group(Buttons[i - 1]) && Name.FindLastChar(TEXT(' '), Space) && Before.StartsWith(Name.Left(Space + 1)))
+		if (!bPictures && !Group(Buttons[i]).IsEmpty() && Group(Buttons[i]) == Group(Buttons[i - 1]) && Name.FindLastChar(TEXT(' '), Space) && Before.StartsWith(Name.Left(Space + 1)))
 		{
 			Name.RightChopInline(Space + 1);
 		}
@@ -285,7 +298,7 @@ FString CabPrompt::Action(const FCabControls& Controls, const FCabPlayerControls
 	return With(bSticks ? TEXT("controls.push") : bMouse ? TEXT("controls.move") : Pressed, Names);
 }
 
-FString CabPrompt::Fill(const FString& Text, const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device)
+FString CabPrompt::Fill(const FString& Text, const FCabControls& Controls, const FCabPlayerControls& Choices, ECabDevice Device, bool bPictures)
 {
 	FString Made;
 	int32 At = 0;
@@ -295,7 +308,7 @@ FString CabPrompt::Fill(const FString& Text, const FCabControls& Controls, const
 		const int32 Close = Open == INDEX_NONE ? INDEX_NONE : Text.Find(TEXT("}"), ESearchCase::CaseSensitive, ESearchDir::FromStart, Open);
 		if (Close == INDEX_NONE) { break; }
 		const FString Name = Text.Mid(Open + 1, Close - Open - 1);
-		const FString Words = Name.Len() < NAME_SIZE ? CabPrompt::Action(Controls, Choices, Device, FName(*Name, FNAME_Find)) : FString();
+		const FString Words = Name.Len() < NAME_SIZE ? CabPrompt::Action(Controls, Choices, Device, FName(*Name, FNAME_Find), bPictures) : FString();
 		Made += Text.Mid(At, Open - At) + (Words.IsEmpty() ? TEXT("{") + Name + TEXT("}") : Words);
 		At = Close + 1;
 	}

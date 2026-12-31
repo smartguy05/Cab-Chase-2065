@@ -2,6 +2,7 @@
 
 #include "CabContent.h"
 #include "CabJobs.h"
+#include "CabWords.h"
 #include "CabSignals.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
@@ -27,6 +28,11 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 	{
 		return SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", Size)).ShadowOffset(FVector2D(2, 2)).WrapTextAt(Wide)
 			.Text_Lambda([Weak, What] { return Weak.IsValid() ? FText::FromString(What(*Weak, *FCabContent::Current())) : FText::GetEmpty(); });
+	};
+	// The same with pictures of buttons
+	auto Words = [Weak](int32 Size, FWhat What, float Wide = 0)
+	{
+		return SNew(SCabWords).Size(Size).Wide(Wide).Text_Lambda([Weak, What] { return Weak.IsValid() ? FText::FromString(What(*Weak, *FCabContent::Current())) : FText::GetEmpty(); });
 	};
 	auto Plate = [Weak](TFunction<bool(const UCabJobs&)> When, const TSharedRef<SWidget>& Inside)
 	{
@@ -92,7 +98,7 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
-			Plate([](const UCabJobs& Me) { return !Me.Prompt().IsEmpty(); }, Text(17, [](const UCabJobs& Me, const FCabContent&) { return Me.Prompt(); }))
+			Plate([](const UCabJobs& Me) { return !Me.Prompt().IsEmpty(); }, Words(17, [](const UCabJobs& Me, const FCabContent&) { return Me.Prompt(); }))
 		];
 
 	const TSharedRef<SWidget> Offer = Plate([](const UCabJobs& Me) { return Me.Offer() != nullptr; }, SNew(SVerticalBox)
@@ -100,7 +106,7 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 		{
 			return Me.Offer() ? Content.Text(TEXT("job.title")).Get(FString()) + TEXT(": ") + Me.Offer()->Title : FString();
 		})]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Text(15, [](const UCabJobs& Me, const FCabContent& Content)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Words(15, [](const UCabJobs& Me, const FCabContent& Content)
 		{
 			// The same button opens the garage there, and that goes first
 			return Me.GarageNear().IsEmpty() ? Me.PromptText(TEXT("job_offer")) : Content.Text(TEXT("job.after_garage")).Get(FString());
