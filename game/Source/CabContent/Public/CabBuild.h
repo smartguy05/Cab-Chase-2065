@@ -11,6 +11,7 @@ struct CABCONTENT_API FCabLook
 	FString Pattern; // In the second colour, over the first
 	FString Glow;    // A colour, under the cab
 	FString Horn;
+	FString Trail;   // What a boost leaves behind
 	struct FPart { const TCHAR* Name; FString FCabLook::* Is; };
 	static TConstArrayView<FPart> Parts(); // With their names in a save
 	bool operator==(const FCabLook& Other) const;
@@ -27,6 +28,19 @@ struct FCabFinish
 };
 
 struct FCabPattern { int32 Kind = 0; double SizeCm = 0; }; // The kinds are in tools/import_vehicles.py
+
+// What a boost leaves behind: a line for each colour, or paper if it has bits.
+struct FCabTrail
+{
+	TArray<FLinearColor> Colours;
+	double WideM = 0;
+	double ApartM = 0;   // From line to line, or how wide the paper flies
+	double LastsS = 1;
+	double Glow = 0;
+	double BitsPerS = 0;
+	bool bTakesGlow = false; // The colour of the underglow, if there is one
+	bool bNarrows = false;   // The lines come together as they fade, so that no gap shows between them
+};
 
 // Chords that follow each other for as long as a horn is held.
 struct FCabTune
@@ -45,12 +59,14 @@ namespace CabPaint
 	CABCONTENT_API TArray<FString> Finishes(const FCabContent& Content, FOpen Open = Nobody);
 	CABCONTENT_API TArray<FString> Patterns(const FCabContent& Content, FOpen Open = Nobody);
 	CABCONTENT_API TArray<FString> Horns(const FCabContent& Content, FOpen Open = Nobody);
-	// fare:ID or reputation:FACTION:N, or empty for one that is for sale
+	CABCONTENT_API TArray<FString> Trails(const FCabContent& Content, FOpen Open = Nobody);
+	// achievement:ID, fare:ID or reputation:FACTION:N, or empty for one that is for sale
 	CABCONTENT_API FString From(const FCabContent& Content, const FString& Id);
 	// Unset for one that does not exist, as from a pack that was removed.
 	CABCONTENT_API TOptional<FLinearColor> Colour(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabFinish> Finish(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabPattern> Pattern(const FCabContent& Content, const FString& Id);
+	CABCONTENT_API TOptional<FCabTrail> Trail(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabTune> Horn(const FCabContent& Content, const FString& Id);
 }
 

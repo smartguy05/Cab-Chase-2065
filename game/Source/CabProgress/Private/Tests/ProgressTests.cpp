@@ -75,6 +75,22 @@ bool FCabGarageTest::RunTest(const FString&)
 			}
 		}
 	}
+	{
+		FCabProgress Daring = Me;
+		FCabLook Boasts = Me.Mine()->Build.Look;
+		Boasts.Trail = TEXT("rainbow");
+		TestEqual(TEXT("No trail is for sale"), CabPaint::Trails(*Content).Num(), 0);
+		Is(TEXT("A trail is earned"), CabGarage::Repaint(*Content, Daring, Boasts), ENo::Locked);
+		Daring.Achievements.Add(TEXT("mind_the_gap"));
+		Is(TEXT("with all the gaps"), CabGarage::Repaint(*Content, Daring, Boasts), ENo::Fine);
+		const TArray<FString> Gives = CabGarage::EarnedLooks(*Content, Daring);
+		TestEqual(TEXT("Three trails"), Gives.Num(), 3);
+		for (const FString& One : Gives)
+		{
+			const TOptional<FCabTrail> Made = CabPaint::Trail(*Content, One.RightChop(6));
+			TestTrue(One, Made && Made->Colours.Num() >= 2 && Content->Text(One).IsSet());
+		}
+	}
 	for (const FString& One : CabPaint::Colours(*Content)) { TestTrue(One, CabPaint::Colour(*Content, One).IsSet() && Content->Text(TEXT("colour.") + One).IsSet()); }
 	for (const FString& One : CabPaint::Finishes(*Content)) { TestTrue(One, CabPaint::Finish(*Content, One).IsSet() && Content->Text(TEXT("finish.") + One).IsSet()); }
 
@@ -309,6 +325,8 @@ bool FCabSaveTest::RunTest(const FString&)
 	Look.Pattern = TEXT("flames");
 	Look.Glow = TEXT("pink");
 	Look.Horn = TEXT("duck");
+	Me.Achievements.AddUnique(TEXT("mind_the_gap"));
+	Look.Trail = TEXT("confetti");
 	TestEqual(TEXT("Painted"), (int32)CabGarage::Repaint(*Content, Me, Look), (int32)ENo::Fine);
 	Me.Mine()->Damage = { 1.25, 0, 7.5, 0, 0, 2 };
 	TestTrue("Saved", File.Save(Me));

@@ -357,6 +357,8 @@ bool ACabGiants::Start(FString& OutProblem)
 			Ships.Add(Ship);
 		}
 	}
+	HornBeforeS = Content->Tuning(TEXT("giants.locks.horn_before_s")).Get(0);
+	HornHeardM = Content->Tuning(TEXT("giants.locks.horn_m")).Get(0);
 	BuildLocks();
 	Fly(0);
 	return true;
@@ -376,6 +378,25 @@ void ACabGiants::Fly(double ClockS)
 		int32 Lock = INDEX_NONE;
 		Ship.Place = Ways[Ship.Way].At(Ship.StartS + ClockS, To, Ship.Velocity, Lock);
 		Ship.Facing = To;
+		// Whoever hangs over or under it in the shaft has a moment to get out
+		bool bWarns = false;
+		if (Lock != INDEX_NONE)
+		{
+			FVector Soon, SoonMs;
+			int32 SoonLock = INDEX_NONE;
+			Ways[Ship.Way].At(Ship.StartS + ClockS + HornBeforeS, Soon, SoonMs, SoonLock);
+			bWarns = FMath::Max(FMath::Abs(Ship.Velocity.Z), FMath::Abs(SoonMs.Z)) > 0.01;
+		}
+		if (bWarns && !Ship.bWarns && ClockS > 0)
+		{
+			const FVector Here = CabUnits::ToUnreal(Ship.Place);
+			if (Players.ContainsByPredicate([&](const FVector& One) { return FVector::Dist(One, Here) < HornHeardM * CabUnits::CmPerM; }))
+			{
+				UE_LOG(LogCabTraffic, Log, TEXT("The giant %s sounds its horn in a lock"), *Ship.Id);
+				CabHorn::Blast(this, Here, Ship.SizeM.X * 2);
+			}
+		}
+		Ship.bWarns = bWarns;
 		const FQuat Turn = Facing(To);
 		if (UInstancedStaticMeshComponent* Ring = Rings.IsValidIndex(i) ? Rings[i].Get() : nullptr)
 		{

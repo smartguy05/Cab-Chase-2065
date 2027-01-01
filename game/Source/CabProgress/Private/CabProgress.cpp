@@ -262,6 +262,7 @@ bool CabGarage::IsOpen(const FCabContent& Content, const FCabProgress& Me, const
 	if (Parts.Num() == 1) { return Parts[0] == TEXT("shop") || Parts[0] == TEXT("start"); }
 	if (Parts.Num() == 2 && Parts[0] == TEXT("rank")) { return Me.Rank(Content) >= FCString::Atoi(*Parts[1]); }
 	if (Parts.Num() == 2 && Parts[0] == TEXT("mission")) { return Me.Missions.Contains(Parts[1]); }
+	if (Parts.Num() == 2 && Parts[0] == TEXT("achievement")) { return Me.Achievements.Contains(Parts[1]); }
 	if (Parts.Num() == 2 && Parts[0] == TEXT("fare")) { return Me.Carried.Contains(Parts[1]); }
 	return Parts.Num() == 3 && Parts[0] == TEXT("reputation") && Me.Known(Parts[1]) >= FCString::Atoi(*Parts[2]);
 }
@@ -405,7 +406,8 @@ ENo CabGarage::Repaint(const FCabContent& Content, FCabProgress& Me, const FCabL
 	auto Sold = [](const TArray<FString>& All, const FString& New, const FString& Old) { return New.IsEmpty() || New.Equals(Old) || All.Contains(New); };
 	const FCabLook& Old = Mine->Build.Look;
 	if (!Sold(Colours, Look.Main, Old.Main) || !Sold(Colours, Look.Second, Old.Second) || !Sold(Finishes, Look.Finish, Old.Finish)
-		|| !Sold(CabPaint::Patterns(Content, Open), Look.Pattern, Old.Pattern) || !Sold(Colours, Look.Glow, Old.Glow) || !Sold(CabPaint::Horns(Content, Open), Look.Horn, Old.Horn)) { return ENo::Locked; }
+		|| !Sold(CabPaint::Patterns(Content, Open), Look.Pattern, Old.Pattern) || !Sold(Colours, Look.Glow, Old.Glow) || !Sold(CabPaint::Horns(Content, Open), Look.Horn, Old.Horn)
+		|| !Sold(CabPaint::Trails(Content, Open), Look.Trail, Old.Trail)) { return ENo::Locked; }
 	const ENo Paid = Pay(Me, RepaintCost(Content, Me));
 	if (Paid == ENo::Fine) { Mine->Build.Look = Look; }
 	return Paid;
@@ -416,7 +418,8 @@ TArray<FString> CabGarage::EarnedLooks(const FCabContent& Content, const FCabPro
 	auto Open = [&](const FString& From) { return IsOpen(Content, Me, From); };
 	TArray<FString> Out;
 	for (const TPair<FString, TArray<FString>>& Kind : TArray<TPair<FString, TArray<FString>>>{ TPair<FString, TArray<FString>>(TEXT("colour."), CabPaint::Colours(Content, Open)), TPair<FString, TArray<FString>>(TEXT("finish."), CabPaint::Finishes(Content, Open)),
-		TPair<FString, TArray<FString>>(TEXT("pattern."), CabPaint::Patterns(Content, Open)), TPair<FString, TArray<FString>>(TEXT("horn."), CabPaint::Horns(Content, Open)) })
+		TPair<FString, TArray<FString>>(TEXT("pattern."), CabPaint::Patterns(Content, Open)), TPair<FString, TArray<FString>>(TEXT("horn."), CabPaint::Horns(Content, Open)),
+		TPair<FString, TArray<FString>>(TEXT("trail."), CabPaint::Trails(Content, Open)) })
 	{
 		for (const FString& One : Kind.Value) { if (!CabPaint::From(Content, One).IsEmpty()) { Out.Add(Kind.Key + One); } }
 	}

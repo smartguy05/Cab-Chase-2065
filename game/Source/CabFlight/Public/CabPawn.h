@@ -15,6 +15,7 @@
 class UBoxComponent;
 class UCabBlast;
 class UCabFumes;
+class UCabTrail;
 class UCameraComponent;
 class USpotLightComponent;
 class UStaticMeshComponent;
@@ -215,6 +216,9 @@ private:
 	TObjectPtr<UCabBlast> Blast;
 	UPROPERTY()
 	TObjectPtr<UCabFumes> Fumes;
+	UPROPERTY()
+	TObjectPtr<UCabTrail> Wake;
+	void LeaveTrail(double Seconds);
 	FVector WorstPlace() const;
 	UPROPERTY()
 	TObjectPtr<USpotLightComponent> Lamps;

@@ -96,7 +96,9 @@ private:
 		FVector SizeM = FVector::ZeroVector;
 		FVector Place = FVector::ZeroVector;
 		FVector Velocity = FVector::ZeroVector;
+		bool bWarns = false; // It goes up or down a lock, or is about to
 	};
+	double HornHeardM = 0, HornBeforeS = 0;
 	TArray<FCabFreightWay> Ways;
 	TArray<FShip> Ships;
 	// The lights of the locks, and the ring of lights that goes up and down with each ship

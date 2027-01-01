@@ -5,6 +5,7 @@
 
 #include "CabBlast.h"
 #include "CabFumes.h"
+#include "CabTrail.h"
 #include "CabMoving.h"
 #include "CabContent.h"
 #include "CabDeadZones.h"
@@ -190,6 +191,8 @@ ACabPawn::ACabPawn()
 	Blast->SetupAttachment(Box);
 	Fumes = CreateDefaultSubobject<UCabFumes>(TEXT("Fumes"));
 	Fumes->SetupAttachment(Box);
+	Wake = CreateDefaultSubobject<UCabTrail>(TEXT("Wake"));
+	Wake->SetupAttachment(Box);
 	Lamps = CreateDefaultSubobject<USpotLightComponent>(TEXT("Lamps"));
 	Lamps->SetupAttachment(Look);
 	Lamps->SetMobility(EComponentMobility::Movable);
@@ -373,6 +376,7 @@ void ACabPawn::Paint(const FCabLook& Is)
 		if (Under) { Its->SetVectorParameterValue(TEXT("Glow"), *Under * (1 / FMath::Max(0.05f, Under->GetMax()))); }
 	}
 	UnderLight->SetVisibility(Under.IsSet());
+	Wake->Use(CabPaint::Trail(*Content, Is.Trail), Under);
 	if (Under)
 	{
 		UnderLight->SetLightColor(*Under * (1 / FMath::Max(0.05f, Under->GetMax())));
@@ -462,6 +466,7 @@ void ACabPawn::SeeNow()
 void ACabPawn::ShowCase(double Seconds)
 {
 	ShowDamage(0);
+	LeaveTrail(Seconds);
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
 	if (FCabShopMenu* Menu = Player ? Player->ShopMenu() : nullptr)
 	{
@@ -551,6 +556,19 @@ void ACabPawn::ShowBubble(double Seconds)
 	Bubble->SetRelativeScale3D(Model->Numbers().SizeM * Room);
 	BubblePaint->SetScalarParameterValue(TEXT("Strength"), 0.25 + 0.75 * Share);
 	BubblePaint->SetScalarParameterValue(TEXT("Flash"), CabSofter::Lights() ? BubbleFlash * 0.4 : BubbleFlash);
+}
+
+// While it boosts, and while somebody in the garage looks at how it would be
+void ACabPawn::LeaveTrail(double Seconds)
+{
+	if (!Wake->HasAny()) { return; }
+	constexpr double ShowMs = 6;
+	FTransform Tail = Look->GetComponentTransform();
+	Tail.SetScale3D(FVector::OneVector);
+	const FVector Nosewards = Tail.GetUnitAxis(EAxis::X);
+	Tail.AddToTranslation(-Nosewards * Model->Numbers().SizeM.X / 2 * CabUnits::CmPerM);
+	Wake->Step(Tail, OnShow ? FVector::ZeroVector : CabUnits::ToUnreal(Model->State.Velocity()), OnShow ? -Nosewards * ShowMs * CabUnits::CmPerM : FVector::ZeroVector,
+		OnShow || (Model->State.bBoosting && !Hurt->IsWrecked()), Seconds);
 }
 
 void ACabPawn::ShowDamage(float DeltaSeconds)
@@ -908,6 +926,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (!Clamped && !CheckNose(Now.Climb < -0.3 || Now.bHardDrop, DeltaSeconds)) { CheckTuck(); }
 	if (In.bDark && !Clamped) { CheckLedge(); }
 	ShowDamage(DeltaSeconds);
+	LeaveTrail(DeltaSeconds);
 	Sound(In);
 	Show(DeltaSeconds);
 	ShowLine();

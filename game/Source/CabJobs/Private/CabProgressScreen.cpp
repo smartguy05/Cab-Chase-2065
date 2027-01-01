@@ -67,9 +67,14 @@ void UCabJobs::Reward(const FCabJob& Job, double Mood, double Health, TArray<TPa
 	TArray<FString> Earned;
 	Deeds.Done(Job.Fare, Mood, Health, Owns(), Earned);
 	// A present from a passenger, or from friends
-	for (const FString& One : CabGarage::EarnedLooks(*Content, Owns())) { if (!Looks.Contains(One)) { News.Add(Word(TEXT("flight.look_earned"), { { TEXT("name"), Word(One) } })); } }
+	TellLooks(Looks);
 	Announce(Earned);
 	Promote(Ranks);
+}
+
+void UCabJobs::TellLooks(const TArray<FString>& Had)
+{
+	for (const FString& One : CabGarage::EarnedLooks(*FCabContent::Current(), Owns())) { if (!Had.Contains(One)) { News.Add(Word(TEXT("flight.look_earned"), { { TEXT("name"), Word(One) } })); } }
 }
 
 void UCabJobs::Promote(const TArray<int32>& Ranks)
@@ -113,10 +118,12 @@ void UCabJobs::FoundHidden(const FCabItem& Thing)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	TArray<FString> Earned;
+	const TArray<FString> Looks = CabGarage::EarnedLooks(*Content, Owns());
 	if (!Deeds.Find(Thing.Id, Owns(), Earned)) { return; }
 	const FString Set = Deeds.SetOf(Thing.Id);
 	UE_LOG(LogCabJobs, Log, TEXT("Found %s"), *Thing.Id);
 	News.Add(Word(TEXT("flight.found.") + Set, { { TEXT("name"), Thing.Text(TEXT("name")) }, { TEXT("done"), Number(Deeds.FoundIn(Set, Owns())) }, { TEXT("total"), Number(Deeds.InSet(Set)) } }));
+	TellLooks(Looks);
 	Announce(Earned);
 	const bool bWhole = Deeds.FoundIn(Set, Owns()) >= Deeds.InSet(Set);
 	Promote(Owns().Earn(*Content, FMath::RoundToInt(Content->Tuning(TEXT("experience.hidden")).Get(0) + (bWhole ? Content->Tuning(TEXT("experience.set")).Get(0) : 0))));

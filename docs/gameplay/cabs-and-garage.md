@@ -164,4 +164,12 @@ These cannot be bought. They arrive free with [driver rank](exploration-and-prog
 | The Understory | Undergrowth | Vines | Owl |
 | The Lowtide | Deep water | Waves | Foghorn |
 
+**Boost trails,** since 1 January 2027. They come with all 18 [Daredevil Gaps](exploration-and-progress.md), and are never for sale. First draft:
+
+- **Twin lights:** two bands of light from the sides of the cab, in the colour of the underglow, or yellow without one.
+- **Rainbow:** six bands side by side.
+- **Confetti:** paper in five colours that flutters down.
+
+A trail shows only while you boost, and it fades in one to two seconds. In the garage it streams behind the cab as you choose. It is for show: police and cameras do not see you any better. The numbers are `paint.trails` in `content/tuning.json`.
+
 Looks do not change stats, so players can choose what they like. Repainting has one practical use: at 150 marks, it clears a **burned** cab so it stops starting jobs at 25 ID.

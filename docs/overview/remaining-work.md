@@ -118,9 +118,9 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] All eighteen [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), the last five since 1 January 2027.
 - [x] A small mark at each gap that you have not flown yet.
 - [x] Five landmarks of the [Shade](../world/districts/shade.md): the Heart, which beats, the Organ, the Paper Tiger, the Red Mile and the Bass Bins. 31 December 2026.
+- [x] The 16 landmarks of the [Halo](../world/districts/halo.md), the [Glassline](../world/districts/glassline.md) and the Slant have a first shape, since 1 January 2027: the Dome, the Whale, the Needle, the Wheel, the Woman with the Soap, the Ticker, the Kiss and the others. Codex may still make finer ones.
 - [x] Stand-in sounds for three of them: the beat of the Heart, the whistling Organ and the Bass Bins. The beat is felt in the controller too.
 - [x] Chute 7 with its mouth and the whole Big Pipe under it, solid and flown inside. The cab goes in nose first.
-- [x] The 16 landmarks of the [Halo](../world/districts/halo.md), the [Glassline](../world/districts/glassline.md) and the Slant have a first shape, since 1 January 2027: the Dome, the Whale, the Needle, the Wheel, the Woman with the Soap, the Ticker, the Kiss and the others. Codex may still make finer ones.
 - [x] The compactor in Chute 7, open for 5 seconds and shut for 3.
 - [x] The rubbish that falls down Chute 7 about every minute, with a yellow light and a stand-in rattle before it. 31 December 2026.
 - [x] [Doors, washing and awnings](../gameplay/systems-reference.md#rules-added-for-act-2) in the alleys, frames at the slots and lamps at the forks, 31 December 2026. *To try:* shake off a chase behind a door.
@@ -135,13 +135,11 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Shapes for the five hidden garages of the factions, with their rule, 1 January 2027. *To try:* they need 60 reputation with their faction.
 - [x] Shapes for the last three hiding places, Condenser stack, Laundry room and Under the lawn, 18 to 34 m from where they were on the map, 1 January 2027.
 - [ ] Behind the curtain, a hiding place, has only a plain shelf.
-- [ ] **You:** hide in a parking tower during a chase. Is it fun to fly into, and is the camera good inside?
-- [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.
 - [x] Real places for 24 named stops, 1 January 2027: the party terrace, Posy's door, the Middles Mutual Bank, and fronts with a sign and a door for 21 others. *To try:* J28 from the terrace to Posy's door. Do you know each place at a glance?
 - [ ] Still a plain pier: the Pell residence, the tramway platform, the Line 9 memorial and Roe's terrace. Codex's model of the platform is ready.
 - [x] [Tangle Market](../world/districts/middles.md#tangle-market) has its stalls and its north gate, with people, 1 January 2027. *To try:* fly through the gate, and between the five tiers.
-- [x] Real places for 24 named stops, 1 January 2027: the party terrace, Posy's door, the Middles Mutual Bank, and fronts with a sign and a door for 21 others. *To try:* J28 from the terrace to Posy's door. Do you know each place at a glance?
-- [ ] Still a plain pier: the Pell residence, the tramway platform, the two market stops, the Line 9 memorial and Roe's terrace. Codex's models of the platform and the market are ready.
+- [ ] **You:** hide in a parking tower during a chase. Is it fun to fly into, and is the camera good inside?
+- [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.
 - [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.
 - [x] **[The edge of the city](../world/city.md#the-edge-of-the-city)** and [the airship terminal](../world/districts/halo.md#the-long-goodbye), 31 December 2026. *To decide after playing:* is the warning early enough, and should anything out there be worth the risk?
 - [x] A first radio, with songs only. Done on 31 December 2026, ahead of step 2.9. [What is still missing](../audio/radio-voice-and-sound.md#radio-stations).
@@ -150,7 +148,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Jobs that need the roads, asked for by the developer on 31 December 2026,** are built: the [straight ride](../gameplay/systems-reference.md#cover), with J06, J07 and three new jobs, J38 to J40. *To decide after playing:* are 12 seconds without a road too many or too few, is the unmarked car noticed, and should more quiet rides become straight ones?
 - [ ] In the editor's own game, not in the packaged one, Unreal stops with `SkeletalRenderGPUSkin.cpp` line 337 when a cab scrapes along a wall. It is about the dents of the cab. `-dpcvars=r.MorphTarget.Enable=0` gets round it for a film. Noticed on 31 December 2026.
 - [x] No windows or drainpipes of the towers reach into the Big Pipe. 31 December 2026.
-- [ ] The records and the other 5 gaps, each when its building stands, and what each whole set of hidden things earns.
+- [x] All 18 gaps, and three [boost trails](../gameplay/cabs-and-garage.md#looks) for whoever has flown them all, 1 January 2027.
+- [ ] The Line 9 records, and what the other whole sets of hidden things earn.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.
 - [ ] The rest of the title screen: two players, and Dell's look and voice.
 - [x] [Softer flashing lights](../gameplay/screens.md#settings), and the warning about them before the title. Done on 30 December 2026.

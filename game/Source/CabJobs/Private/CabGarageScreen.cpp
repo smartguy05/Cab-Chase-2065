@@ -374,6 +374,8 @@ void UCabJobs::AddPaint(const FAddRow& Add)
 	Option(TEXT("paint.pattern"), TEXT("pattern."), &FCabLook::Pattern, [Open] { return CabPaint::Patterns(*FCabContent::Current(), Open); });
 	Option(TEXT("paint.glow"), TEXT("colour."), &FCabLook::Glow, Colours);
 	Option(TEXT("paint.horn"), TEXT("horn."), &FCabLook::Horn, [Open] { return CabPaint::Horns(*FCabContent::Current(), Open); });
+	// Not for sale, so it is no use to anybody who has none
+	if (CabPaint::Trails(*Content, Open).Num()) { Option(TEXT("paint.trail"), TEXT("trail."), &FCabLook::Trail, [Open] { return CabPaint::Trails(*FCabContent::Current(), Open); }); }
 	const int32 Cost = CabGarage::RepaintCost(*Content, Owns());
 	const bool bNew = !(Shop.Look == Owns().Mine()->Build.Look);
 	Add({ bNew ? Word(TEXT("garage.paint_it"), { { TEXT("cost"), Number(Cost) } }) : Word(TEXT("garage.paint")), bNew ? FString() : Word(TEXT("garage.owned")), About }, [this, Cost, bNew]

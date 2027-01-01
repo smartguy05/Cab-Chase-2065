@@ -92,10 +92,11 @@ TArray<FString> CabPaint::Colours(const FCabContent& Content, FOpen Open) { retu
 TArray<FString> CabPaint::Finishes(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.finishes."), Open); }
 TArray<FString> CabPaint::Patterns(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.patterns."), Open); }
 TArray<FString> CabPaint::Horns(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.horns."), Open); }
+TArray<FString> CabPaint::Trails(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.trails."), Open); }
 
 TConstArrayView<FCabLook::FPart> FCabLook::Parts()
 {
-	static const FPart All[] = { { TEXT("main"), &FCabLook::Main }, { TEXT("second"), &FCabLook::Second }, { TEXT("finish"), &FCabLook::Finish }, { TEXT("pattern"), &FCabLook::Pattern }, { TEXT("glow"), &FCabLook::Glow }, { TEXT("horn"), &FCabLook::Horn } };
+	static const FPart All[] = { { TEXT("main"), &FCabLook::Main }, { TEXT("second"), &FCabLook::Second }, { TEXT("finish"), &FCabLook::Finish }, { TEXT("pattern"), &FCabLook::Pattern }, { TEXT("glow"), &FCabLook::Glow }, { TEXT("horn"), &FCabLook::Horn }, { TEXT("trail"), &FCabLook::Trail } };
 	return All;
 }
 
@@ -109,6 +110,25 @@ TOptional<FCabPattern> CabPaint::Pattern(const FCabContent& Content, const FStri
 {
 	const TOptional<double> Kind = Id.IsEmpty() ? TOptional<double>() : Content.Tuning(TEXT("paint.patterns.") + Id + TEXT(".kind"));
 	return Kind ? FCabPattern{ FMath::RoundToInt32(*Kind), Content.Tuning(TEXT("paint.patterns.") + Id + TEXT(".size_cm")).Get(20) } : TOptional<FCabPattern>();
+}
+
+TOptional<FCabTrail> CabPaint::Trail(const FCabContent& Content, const FString& Id)
+{
+	if (Id.IsEmpty()) { return {}; }
+	const FString In = TEXT("paint.trails.") + Id + TEXT(".");
+	auto Number = [&](const TCHAR* Name) { return Content.Tuning(In + Name).Get(0); };
+	FCabTrail Out;
+	TArray<FString> Names;
+	Content.TuningText(In + TEXT("colours")).Get(FString()).TrimQuotes().ParseIntoArray(Names, TEXT(" "));
+	for (const FString& One : Names) { if (const TOptional<FLinearColor> Is = Colour(Content, One)) { Out.Colours.Add(*Is); } }
+	Out.WideM = Number(TEXT("wide_m"));
+	Out.ApartM = Number(TEXT("apart_m"));
+	Out.LastsS = FMath::Max(0.1, Number(TEXT("lasts_s")));
+	Out.Glow = Number(TEXT("glow"));
+	Out.BitsPerS = Number(TEXT("bits_per_s"));
+	Out.bTakesGlow = Number(TEXT("takes_glow")) > 0;
+	Out.bNarrows = Number(TEXT("narrows")) > 0;
+	return Out.Colours.Num() && Out.WideM > 0 ? Out : TOptional<FCabTrail>();
 }
 
 TOptional<FCabTune> CabPaint::Horn(const FCabContent& Content, const FString& Id)

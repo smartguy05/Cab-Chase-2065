@@ -97,6 +97,6 @@ namespace CabGarage
 	CABPROGRESS_API ENo Repaint(const FCabContent& Content, FCabProgress& Me, const FCabLook& Look);
 	// Paint, patterns and horns that are not for sale but theirs, as they are called in text.csv
 	CABPROGRESS_API TArray<FString> EarnedLooks(const FCabContent& Content, const FCabProgress& Me);
-	// shop, start, rank:N, mission:ID, fare:ID or reputation:FACTION:N, as in cabs.csv, accessories.csv and paint.from.
+	// shop, start, rank:N, mission:ID, achievement:ID, fare:ID or reputation:FACTION:N, as in cabs.csv, accessories.csv and paint.from.
 	CABPROGRESS_API bool IsOpen(const FCabContent& Content, const FCabProgress& Me, const FString& Unlock);
 }

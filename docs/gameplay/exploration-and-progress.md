@@ -151,7 +151,7 @@ All eighteen are in the game since 1 January 2027. First draft, not tested by pl
 - **Through the Kiss:** under the place where the two towers touch.
 - **All that are a single opening need 40 km/h or more.** Nobody is daring who creeps through.
 - **Each gives experience** like every hidden thing. Progress shows how many you have.
-- **The reward for the whole set,** stunt trails for the boost, is not built yet.
+- **The reward for the whole set** is three trails for the boost. You choose one under Looks in the garage. See [Looks](cabs-and-garage.md#looks).
 - **A small mark** hangs at each one until you have done it: two orange arrows, one over the other. You see it from 180 metres, and only you do. It says that something is possible here, and not what.
 
 ### Line 9 Records

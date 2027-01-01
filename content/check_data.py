@@ -25,6 +25,9 @@ def unlock(i):
     kind, *v = i['unlock'].split(':')
     ok = {'start': lambda: True, 'shop': lambda: True, 'rank': lambda: tune['rank_rewards'].get(v[0]) == i['id'], 'mission': lambda: v[0] in missions, 'reputation': lambda: v[0] in fac and 0 < int(v[1]) <= 100}.get(kind)
     need(ok and ok(), f"{i['id']}: unlock {i['unlock']!r} is not valid")
+for looks, start in tune['paint']['from'].items():
+    if start.startswith('achievement:'): need(start[12:] in {a['id'] for a in ach}, f'paint.from.{looks}: there is no achievement {start[12:]!r}')
+for name, t in tune['paint']['trails'].items(): need(all(c in tune['paint']['colours'] for c in t['colours'].split()) and name in tune['paint']['from'], f'paint.trails.{name}: a colour does not exist, or it is not earned')
 STATS = ['speed', 'acceleration', 'handling', 'toughness', 'low_profile']
 for c in cabs:
     unlock(c)

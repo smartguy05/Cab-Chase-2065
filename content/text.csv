@@ -587,6 +587,7 @@ paint.pattern,Garage,label,Pattern,,1
 paint.sign,Garage,label,Roof sign,,1
 paint.glow,Garage,label,Underglow,,1
 paint.horn,Garage,label,Horn,,1
+paint.trail,Garage,label,Boost trail,,1
 paint.ornament,Garage,label,Dashboard,,1
 paint.seats,Garage,label,Seat covers,,1
 paint.slogan,Garage,label,Door slogan,,1
@@ -644,6 +645,9 @@ horn.doorbell,Garage,label,Doorbell,Of the Velvet Table,1
 horn.fanfare,Garage,label,Fanfare,Of the Brass Choir,1
 horn.owl,Garage,label,Owl,Of the Understory,1
 horn.foghorn,Garage,label,Foghorn,Of the Lowtide,1
+trail.twin_lights,Garage,label,Twin lights,"What a boost leaves behind, for all the gaps",1
+trail.rainbow,Garage,label,Rainbow,"What a boost leaves behind, for all the gaps",1
+trail.confetti,Garage,label,Confetti,"What a boost leaves behind, for all the gaps",1
 garage.go,Jobs,button,Guide me to the garage,Under the jobs. Sets the GPS,1
 tow.go,Jobs,button,Tow home,Back to the garage at once. Under the jobs and on the city map,1
 tow.ask,Jobs,text,Ozzie comes with the truck and tows the cab back to the garage. No charge.,,1

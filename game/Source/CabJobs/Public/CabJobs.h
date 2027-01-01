@@ -253,6 +253,7 @@ private:
 	void LookForHidden(const FVector& Here);
 	void FoundHidden(const FCabItem& Thing);
 	void Promote(const TArray<int32>& Ranks);
+	void TellLooks(const TArray<FString>& Had); // Those that are new in the garage
 	void MapChose(FCabMapMenu& Menu);
 	void Follow();
 	void Explore(double Seconds);
