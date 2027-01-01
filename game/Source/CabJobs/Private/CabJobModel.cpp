@@ -254,17 +254,33 @@ FCabJob FCabJobBoard::ThinkOf(const FCabContent& Content, const FCabRouteNetwork
 		From = One[0]->AsString();
 		To = One[1]->AsString();
 	}
-	if (From == To || !PlaceOf(Content, From, Job.From) || (!To.IsEmpty() && !PlaceOf(Content, To, Job.To))) { return FCabJob(); }
+	// Marguerite calls on old friends and goes home again. Without a stop between, that is no journey
+	if ((From == To && Template->Number(TEXT("stop_count")).Get(0) < 1) || !PlaceOf(Content, From, Job.From) || (!To.IsEmpty() && !PlaceOf(Content, To, Job.To))) { return FCabJob(); }
 
 	TArray<FString> Stops = Pool(Content, Words(*Template, TEXT("stops")));
 	Stops.Remove(From);
 	Stops.Remove(To);
-	for (int32 i = Template->Number(TEXT("stop_count")).Get(0); i > 0; --i)
+	const int32 StopCount = Template->Number(TEXT("stop_count")).Get(0);
+	if (Stops.Num() < StopCount) { return FCabJob(); }
+	// Stops that lie so that the whole round is not too long. By road it is about twice as long as through the air
+	constexpr double ByRoad = 2.1;
+	for (int32 Try = 0; StopCount > 0 && Try < 30; ++Try)
 	{
-		if (Stops.IsEmpty()) { return FCabJob(); }
-		const FString One = Pick(Stops);
-		Stops.Remove(One);
-		if (!PlaceOf(Content, One, Job.Stops.AddDefaulted_GetRef())) { return FCabJob(); }
+		TArray<FString> Left = Stops;
+		Job.Stops.Reset();
+		FVector Here = Job.From.Place;
+		double LongM = 0;
+		for (int32 i = 0; i < StopCount; ++i)
+		{
+			const FString One = Pick(Left);
+			Left.Remove(One);
+			FCabJobPlace& At = Job.Stops.AddDefaulted_GetRef();
+			if (!PlaceOf(Content, One, At)) { return FCabJob(); }
+			LongM += FVector::Dist(Here, At.Place);
+			Here = At.Place;
+		}
+		if (Job.HasEnd()) { LongM += FVector::Dist(Here, Job.To.Place); }
+		if (LongM * ByRoad < Numbers.FurthestKm * 1000) { break; }
 	}
 
 	TArray<FString> Layers = { Job.From.Layer };

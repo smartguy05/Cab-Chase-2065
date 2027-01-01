@@ -409,12 +409,23 @@ bool FCabJobBoardTest::RunTest(const FString&)
 		TestTrue("What was just done is not called out again", One.Id != TEXT("J03"));
 		++i;
 	}
-	TestTrue("Every template comes up, but none that needs reputation", Kinds.Num() == 25 && Kinds.Contains(TEXT("J28")) && !Kinds.Contains(TEXT("J10")));
+	TestTrue("Every template comes up, but none that needs reputation", Kinds.Num() == 26 && Kinds.Contains(TEXT("J28")) && !Kinds.Contains(TEXT("J10")));
 	Board.Reputation.Add(TEXT("velvet_table"), 20);
 	TSet<FString> Better;
 	for (int32 i = 0; i < 200; ++i) { Better.Add(Board.Think(*Content, Network, true).Id); }
 	TestTrue("With 20 the better ones come too", Better.Contains(TEXT("J10")) && Better.Contains(TEXT("J11")));
 	TestTrue("Never felt", Slowest < 0.03);
+	// "Old Friends" begins and ends at one door, and for that it never came up
+	FString Hard;
+	for (const FCabItem* One : Content->All(TEXT("jobs/templates")))
+	{
+		constexpr int32 Trials = 60;
+		int32 Made = 0;
+		for (int32 i = 0; i < Trials; ++i) { Made += Board.ThinkOf(*Content, Network, One->Id).IsSet(); }
+		TestTrue(FString::Printf(TEXT("%s can be had"), *One->Id), Made > 0);
+		if (Made < Trials / 3) { Hard += FString::Printf(TEXT(" %s %d%%"), *One->Id, Made * 100 / Trials); }
+	}
+	UE_LOG(LogTemp, Display, TEXT("Seldom possible:%s"), *Hard);
 	return true;
 }
 
