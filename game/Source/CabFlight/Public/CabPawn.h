@@ -273,11 +273,13 @@ private:
 	TOptional<FLine> Line;
 	bool WayRound(const FVector& Corner, double Side, double RopeM, double ClearM, double& OutHeading) const;
 	double LastSteer = 0; // Right is positive
-	double GrappleLeastM = 0, GrappleGapM = 0, GrappleClearM = 0, GrappleFromDeg = 0, GrappleMostDeg = 0, GrappleMostS = 0, GrappleTowM3 = 0;
+	double GrappleLeastM = 0, GrappleGapM = 0, GrappleClearM = 0, GrappleFromDeg = 0, GrappleMostDeg = 0, GrappleMostS = 0, GrappleTowM3 = 0, HookSizeX = 1;
 	mutable double AskedAt = -1;
 	mutable bool bCouldGrapple = false;
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Cord;
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Hook; // At the far end of it
 	bool FindLine(double ReachM, FLine& Out) const;
 	void HoldLine(const FCabFlightInput& In, double Seconds);
 	void ShowLine();

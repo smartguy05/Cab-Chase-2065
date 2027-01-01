@@ -228,7 +228,12 @@ void ACabPawn::HoldLine(const FCabFlightInput& In, double Seconds)
 
 void ACabPawn::ShowLine()
 {
-	if (!Line) { if (Cord) { Cord->SetVisibility(false); } return; }
+	if (!Line)
+	{
+		if (Cord) { Cord->SetVisibility(false); }
+		if (Hook) { Hook->SetVisibility(false); }
+		return;
+	}
 	if (!Cord)
 	{
 		Cord = NewObject<UStaticMeshComponent>(this, TEXT("GrappleLine"));
@@ -250,9 +255,29 @@ void ACabPawn::ShowLine()
 		Cord->SetUsingAbsoluteScale(true);
 		Cord->SetupAttachment(RootComponent);
 		Cord->RegisterComponent();
+
+		Hook = NewObject<UStaticMeshComponent>(this, TEXT("GrappleHook"));
+		CabMoves(*Hook);
+		Hook->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Places/grapple_hook/SM_grapple_hook.SM_grapple_hook")));
+		if (!Hook->GetStaticMesh()) { UE_LOG(LogCabGrapple, Error, TEXT("The hook has no model: run tools/import_vehicles.sh grapple_hook")); }
+		Hook->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Hook->SetCanEverAffectNavigation(false);
+		Hook->SetUsingAbsoluteLocation(true);
+		Hook->SetUsingAbsoluteRotation(true);
+		Hook->SetUsingAbsoluteScale(true);
+		Hook->SetupAttachment(RootComponent);
+		Hook->RegisterComponent();
 	}
 	const FVector Size = Model->Numbers().SizeM * CabUnits::CmPerM;
 	const FVector From = GetActorLocation() + GetActorQuat().RotateVector(FVector(Size.X * 0.3, 0, -Size.Z * 0.35)), To = CabUnits::ToUnreal(Line->Rope.To);
 	Cord->SetVisibility(true);
 	Cord->SetWorldTransform(FTransform(FQuat::FindBetweenVectors(FVector::UpVector, To - From), (From + To) / 2, FVector(0.08, 0.08, FVector::Dist(From, To) / 100)));
+	if (const UStaticMesh* Mesh = Hook->GetStaticMesh())
+	{
+		// Its point is the end of the model that looks along x
+		const FBox Its = Mesh->GetBoundingBox();
+		const FQuat Turn = FRotationMatrix::MakeFromX(To - From).ToQuat();
+		Hook->SetVisibility(true);
+		Hook->SetWorldTransform(FTransform(Turn, To - Turn.RotateVector(FVector(Its.Max.X, Its.GetCenter().Y, Its.GetCenter().Z)) * HookSizeX, FVector(HookSizeX)));
+	}
 }

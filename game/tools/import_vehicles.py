@@ -621,6 +621,7 @@ def main():
     parts.update({'freight_lift': ('../routes/freight_lift', ['Carriage', 'Lift machinery'], False)})
     parts.update({f'freight_door_{s}{k}': ('../routes/freight_lift', [f'Door {s}{k}'], False) for s in 'LR' for k in (1, 2, 3)})
     parts.update({f'sight_drop_{n}': ('../../rooms/drop', [f'drop_{n}'], False) for n in ('crown', 'glass', 'mid', 'shade', 'sump', 'broken', 'landing', *(f'figure_{k}' for k in range(10)))})
+    parts['grapple_hook'] = ('../../vehicles/cabs/cab_parts/gear/grapple_line', ['Hook stem', 'Fluke', 'Fluke.001', 'Barb', 'Barb.001'], False)
     parts['hide_rank'] = ('../stops/cab_rank', None, False)
     for name, (file, nodes, hard) in parts.items():
         if wanted(name):

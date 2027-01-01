@@ -292,6 +292,7 @@ void ACabPawn::BeginPlay()
 		GrappleMostDeg = G(TEXT("most_deg"));
 		GrappleMostS = G(TEXT("most_s"));
 		GrappleTowM3 = G(TEXT("tow_from_m3"));
+		HookSizeX = G(TEXT("hook_size_x"));
 	}
 	ClampWithinM = FCabContent::Current()->Tuning(TEXT("flight.clamp.within_m")).Get(0);
 	ClampMostMs = FCabContent::Current()->Tuning(TEXT("flight.clamp.below_kmh")).Get(0) / 3.6;

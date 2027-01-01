@@ -150,7 +150,8 @@
    "from_deg": 45,
    "most_deg": 130,
    "most_s": 6,
-   "tow_from_m3": 60
+   "tow_from_m3": 60,
+   "hook_size_x": 5
   }
  },
  "controls": {
