@@ -1114,7 +1114,14 @@
   "straight_within_m": 200,
   "clear_m": 5,
   "no_road_s": 1,
-  "sharp_cost_s": 25
+  "sharp_cost_s": 25,
+  "shortcut": {
+   "looks_ahead_m": 450,
+   "looks_again_m": 200,
+   "wrong_share": 0.25,
+   "wrong_m": 90,
+   "sees_wrong_m": 35
+  }
  },
  "mood": {
   "start": 70,

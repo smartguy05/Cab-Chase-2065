@@ -140,6 +140,31 @@ double FCabDamageModel::Pull() const
 	return At(ECabArea::Left) > At(ECabArea::Right) ? -Stage().PullDegS : Stage().PullDegS;
 }
 
+void FCabDamageModel::Pass(double Seconds)
+{
+	CrashLeftS = FMath::Max(0.0, CrashLeftS - Seconds);
+	UnhurtS += Seconds;
+	if (UnhurtS >= ShieldBackS) { ShieldNow = ShieldMost; }
+}
+
+void FCabDamageModel::SetShield(double Most, double Takes, double BackS)
+{
+	if (ShieldMost == Most && ShieldTakes == Takes && ShieldBackS == BackS) { return; }
+	ShieldMost = ShieldNow = Most;
+	ShieldTakes = FMath::Clamp(Takes, 0.0, 1.0);
+	ShieldBackS = BackS;
+}
+
+// What is left of a hit for the cab.
+double FCabDamageModel::Shielded(double Percent)
+{
+	if (Percent <= 0) { return Percent; }
+	UnhurtS = 0;
+	const double Its = FMath::Min(Percent * ShieldTakes, ShieldNow);
+	ShieldNow -= Its;
+	return Percent - Its;
+}
+
 double FCabDamageModel::Crash(double IntoKmh, ECabArea Area, bool bGivesWay)
 {
 	// The time runs from the first hit, so a cab that stays wedged does not get the rest for nothing
@@ -150,12 +175,12 @@ double FCabDamageModel::Crash(double IntoKmh, ECabArea Area, bool bGivesWay)
 	}
 	const double More = FMath::Max(0.0, Tuned.Percent(IntoKmh) * (bGivesWay ? Tuned.GivesWay : 1) - CrashCost);
 	CrashCost += More;
-	return Take(More * Tuned.Taken, Area);
+	return Take(Shielded(More * Tuned.Taken), Area);
 }
 
 double FCabDamageModel::Scrape(double Seconds, double AlongKmh, ECabArea Area)
 {
-	return AlongKmh < Tuned.ScrapeFromKmh ? 0 : Take(Tuned.ScrapePerS * Seconds * Tuned.Taken, Area);
+	return AlongKmh < Tuned.ScrapeFromKmh ? 0 : Take(Shielded(Tuned.ScrapePerS * Seconds * Tuned.Taken), Area);
 }
 
 double FCabDamageModel::Take(double Percent, ECabArea Area)

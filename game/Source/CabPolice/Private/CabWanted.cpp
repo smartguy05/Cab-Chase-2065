@@ -227,6 +227,12 @@ TOptional<FVector> UCabWanted::SpotBehind(double FromM) const
 	return {};
 }
 
+double UCabWanted::ShieldSeen() const
+{
+	const FCabDamageModel* Damage = Cab()->Damage();
+	return Damage && Damage->ShieldShare() > 0 && !Cab()->IsDark() ? Cab()->Built().Changed(TEXT("shield_seen"), 1) : 1;
+}
+
 FCabSuspect UCabWanted::Suspect() const
 {
 	const ACabPawn* Pawn = Cab();
@@ -241,7 +247,7 @@ FCabSuspect UCabWanted::Suspect() const
 	Out.bDark = Pawn->IsDark() && LitS <= 0; // The flash can be seen from far away
 	Out.DarkS = DarkS;
 	Out.bHidden = bHidden;
-	Out.DroneRangeTimes = Pawn->Built().Changed(TEXT("drone_range"), 1);
+	Out.DroneRangeTimes = Pawn->Built().Changed(TEXT("drone_range"), 1) + ShieldSeen() - 1;
 	Out.bSmoke = SmokeS > 0;
 	Out.bLikeOthers = GhostS > 0;
 	Out.Ahead = FVector(FMath::Cos(FMath::DegreesToRadians(State.Nose)), FMath::Sin(FMath::DegreesToRadians(State.Nose)), 0);
@@ -594,7 +600,7 @@ bool UCabWanted::Watch(double Seconds)
 	UCabLaw* Police = Law();
 	const FCabSuspect Me = Suspect();
 	bool bCamera = false;
-	double Range = Senses.CameraM * Senses.LowProfileTimes(Me.LowProfile);
+	double Range = Senses.CameraM * Senses.LowProfileTimes(Me.LowProfile) * ShieldSeen();
 	if (Me.bDark) { Range = FMath::Min(Range, Senses.DarkM); }
 	for (TPair<int32, double>& One : CameraWaitS) { One.Value -= Seconds; }
 	for (int32 i = 0; i < Police->Cameras().Num() && !bHidden; ++i)

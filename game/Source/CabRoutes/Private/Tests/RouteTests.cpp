@@ -380,6 +380,63 @@ bool FCabLaneKeeperTest::RunTest(const FString&)
 	return true;
 }
 
+// cabs-and-garage.md, Cousin Vik's Shortcuts.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabShortcutTest, "CabChase.CabRoutes.Guide.ShortcutsTakeNoNoticeOfRoads", Flags)
+bool FCabShortcutTest::RunTest(const FString&)
+{
+	const FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	const FVector From = Map.Point(TEXT("noodle_heights_hub")), To = From + FVector(1500, 900, 200);
+	// A wall in the way, open at its sides
+	const FBox Wall(From + FVector(600, -200, -2000), From + FVector(640, 900, 2000));
+	auto Trip = [&](double Wrong, bool bWall, TArray<FCabGuideLine>& Said)
+	{
+		FCabGuideNumbers Numbers = Map.Guide;
+		Numbers.WrongShare = Wrong;
+		FCabGuide Guide(Map.Finder, Numbers);
+		if (bWall) { Guide.Clear = [Wall](const FVector& A, const FVector& B) { return !FMath::LineBoxIntersection(Wall.ExpandBy(5), A, B, B - A) && !Wall.ExpandBy(5).IsInside(A); }; }
+		else { Guide.Clear = [](const FVector&, const FVector&) { return true; }; }
+		Guide.Shortcut(true);
+		Guide.GoTo(To, TEXT("There"));
+		FVector Here = From;
+		double Flown = 0;
+		for (int32 i = 0; i < 3000 && !Has(Said, "arrived"); ++i)
+		{
+			Guide.Update(Map.Network, Here, 0, 40, 0.1, Said);
+			if (bWall && Wall.IsInside(Here)) { AddError(TEXT("It leads through a wall")); break; }
+			const FVector Next = Guide.Route().Path.At(Guide.AlongM() + 6);
+			const FVector Step = (Next - Here).GetClampedToMaxSize(4);
+			Here += Step;
+			Flown += Step.Size();
+			TestTrue("Never along a road", Guide.Route().Legs.IsEmpty() && Guide.Route().Turns.IsEmpty());
+		}
+		return Flown;
+	};
+	const double Straight = FVector::Dist(From, To);
+	TArray<FCabGuideLine> Said;
+	const double Open = Trip(0, false, Said);
+	TestTrue(FString::Printf(TEXT("Straight there: %.0f of %.0f m"), Open, Straight), Has(Said, "arrived") && Open < Straight * 1.05 && !Has(Said, "off_route"));
+	Said.Reset();
+	const double Round = Trip(0, true, Said);
+	TestTrue(FString::Printf(TEXT("Round a wall: %.0f m"), Round), Has(Said, "arrived") && Round < Straight * 1.8);
+	// From a place with its nose against the wall, where the cab itself has no room
+	{
+		FCabGuideNumbers Numbers = Map.Guide;
+		Numbers.WrongShare = 0;
+		FCabGuide Guide(Map.Finder, Numbers);
+		Guide.Clear = [Wall](const FVector& A, const FVector& B) { return !Wall.ExpandBy(5).IsInside(A) && (A.Equals(B) || !FMath::LineBoxIntersection(Wall.ExpandBy(5), A, B, B - A)); };
+		Guide.Shortcut(true);
+		Guide.GoTo(To, TEXT("There"));
+		TArray<FCabGuideLine> None;
+		Guide.Update(Map.Network, FVector(Wall.Min.X - 2, From.Y + 300, From.Z), 0, 0, 0.1, None);
+		for (double At = 0; At < 120; At += 5) { TestFalse("Not through the wall in front of it", Wall.IsInside(Guide.Route().Path.At(At))); }
+	}
+	Said.Reset();
+	const double Wrong = Trip(1, false, Said);
+	TestTrue(FString::Printf(TEXT("Wrong first, and then there: %.0f m"), Wrong), Has(Said, "wrong") && Has(Said, "arrived") && Wrong > Open + 20);
+	return true;
+}
+
 // flight-feel.md, Speed colours: whoever stays in the green keeps to the lane.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSpeedSignTest, "CabChase.CabRoutes.LaneAssist.KnowsTheRightSpeed", Flags)
 bool FCabSpeedSignTest::RunTest(const FString&)

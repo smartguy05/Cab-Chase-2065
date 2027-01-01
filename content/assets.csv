@@ -24,6 +24,7 @@ accessory_grip-fins,Grip fins,model,Accessories,2.D,must,1,accessory:grip_fins,R
 accessory_long-burn-tank,Long-burn tank,model,Accessories,2.D,must,1,accessory:long_burn_tank,Rear,"An extra tank, strapped on",Blender,Own work,to make
 accessory_aerials,Scanner lead and police radio,model,Accessories,2.D,must,2,accessory:scanner_lead accessory:police_radio,Roof,A lead box and a bent aerial,Blender,Own work,to make
 accessory_under-parts,"Kickstart coil, quick-charge cell and shock cradle",model,Accessories,2.D,must,3,accessory:kickstart_coil accessory:quick_charge_cell accessory:shock_cradle,Under the cab,Small parts that glow or move a little,Blender,Own work,to make
+accessory_vik-bubble,Cousin Vik's Shortcuts and Bubble,model,Accessories,2.D,can wait,2,accessory:viks_shortcuts accessory:bubble,Dashboard and roof,A home-made box with tape on it and a ring that hums,Blender,Own work,to make
 accessory_wall-clamp,Wall clamp,model,Accessories,2.D,can wait,1,accessory:wall_clamp,Side of the cab. Rank 9,Folding claw,Blender,Own work,to make
 accessory_echo-second,Echo map and second wind,model,Accessories,2.D,can wait,2,accessory:echo_map accessory:second_wind,Ranks 13 and 17,Small box and small bottle. Few people get this far in Act 1,Blender,Own work,to make
 accessory_lift-stabiliser,Lift stabiliser,model,Accessories,2.D,can wait,1,accessory:lift_stabiliser,Needs Lowtide reputation,"Lowtide gives no jobs in Act 1, so this is not needed yet",Blender,Own work,to make
@@ -238,7 +239,7 @@ effect_wet-lens,Lens glow and outline,effect,Effects,2.A,must,2,,Whole picture,T
 voice_nana,Nana Quill,voice,Voices,3.4,must,81,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
 voice_dell,Dell Marrow,voice,Voices,3.4,must,108,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_tick,Tick,voice,Voices,3.4,must,103,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
-voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,38,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
+voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,40,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Police radio, then a loudhailer. Four lines, and one of them matters most. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make

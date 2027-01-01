@@ -237,6 +237,11 @@ flight.made,In flight,label,They know who it is,,1
 flight.boxed_in,In flight,label,Boxed in,,1
 flight.no_road_data,In flight,label,No road data,The GPS is on an unofficial route,1
 flight.gps_off,In flight,label,GPS off,,1
+vik.on,In flight,text,Cousin Vik: Trust me. I know a way.,"On the GPS, when his shortcuts take over",1
+vik.off,In flight,text,Cousin Vik: Fine. Take the tourist way.,When the ordinary GPS takes over,1
+vik.arriving,In flight,text,Cousin Vik: Nearly. Probably.,,1
+vik.arrived,In flight,text,Cousin Vik: See? Never doubted it.,,1
+vik.wrong,In flight,text,"Cousin Vik: It was here last week. Other side, then.",He led to the wrong place,1
 flight.gps_in,In flight,label,In {metres} m: {what},What the GPS voice says before a turn,1
 flight.gps_left,In flight,label,"{metres} m, {time}","How far to go, and the time left as minutes and seconds",1
 flight.gps_to,In flight,label,Next stop: {place},What the GPS shows when it has a new destination,1
@@ -843,6 +848,10 @@ accessory.scanner_lead.good,Accessories,text,ID from gates and drones −30%,,1
 accessory.scanner_lead.catch,Accessories,text,Acceleration −1,,1
 accessory.police_radio.good,Accessories,text,Shows units and roadblocks on the map,,1
 accessory.police_radio.catch,Accessories,text,Emits a signal: drones find you faster,,1
+accessory.bubble.good,Accessories,text,"Takes 60% of each hit until it bursts, back after 12 seconds without one",,1
+accessory.bubble.catch,Accessories,text,Drones and cameras see it from 30% further away,,1
+accessory.viks_shortcuts.good,Accessories,text,"Leads straight through open air, and takes no notice of roads",,1
+accessory.viks_shortcuts.catch,Accessories,text,"Knows no speed limits, and is sometimes wrong",,1
 accessory.lift_stabiliser.good,Accessories,text,Dead zones barely affect you,,1
 accessory.lift_stabiliser.catch,Accessories,text,Boost is 0.5 seconds shorter,,1
 accessory.plate_flipper.good,Accessories,text,"−40 ID, once per job",,1

@@ -271,6 +271,27 @@ def beam():
     unreal.log('CabImport: M_Beam is ready')
 
 
+def bubble():
+    """What the Bubble puts round a cab: seen best at its edge, like soap."""
+    made = fresh('M_Bubble')
+    made.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    made.set_editor_property('blend_mode', unreal.BlendMode.BLEND_ADDITIVE)
+    number = lambda name, usual, y: (node(made, unreal.MaterialExpressionScalarParameter, -1000, y, parameter_name=name, default_value=usual), '')
+    look = code(made, '''
+float Edge = pow(1 - saturate(abs(dot(normalize(N), normalize(V)))), 3);
+float Wave = 0.75 + 0.25 * sin(P.z * 5 + P.x * 2 + T * 2.2);
+float3 Colour = lerp(float3(0.05, 0.75, 1), float3(0.55, 0.35, 1), 0.5 + 0.5 * sin(Edge * 6 + T));
+return Colour * (Edge * Wave * 1.1 * Strength + Flash * (0.25 + Edge * 4));
+''', dict(
+        N=(node(made, unreal.MaterialExpressionPixelNormalWS, -1000, 0), ''), V=(node(made, unreal.MaterialExpressionCameraVectorWS, -1000, 200), ''), P=(metres(made), ''),
+        T=(node(made, unreal.MaterialExpressionTime, -1000, 500), ''), Strength=number('Strength', 1, 600), Flash=number('Flash', 0, 700)))
+    if not EDIT.connect_material_property(look, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR):
+        raise RuntimeError('M_Bubble has a loose end')
+    EDIT.recompile_material(made)
+    ASSETS.save_loaded_asset(made)
+    unreal.log('CabImport: M_Bubble is ready')
+
+
 def plate():
     """What hangs in the air behind words. Seen through, so that no board ever hides traffic or a wall."""
     made = fresh('M_Plate')
@@ -431,7 +452,7 @@ def boards():
 
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'board_paint', 'boards', 'puff', 'beam', 'glow', 'water', 'plate', 'people'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'board_paint', 'boards', 'puff', 'beam', 'bubble', 'glow', 'water', 'plate', 'people'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
@@ -444,6 +465,8 @@ def main():
         puff()
     if not asked or 'beam' in asked:
         beam()
+    if not asked or 'bubble' in asked:
+        bubble()
     if not asked or 'glow' in asked:
         glow()
     if not asked or 'water' in asked:

@@ -78,6 +78,9 @@ private:
 	FString Goal, GoalName;
 	FVector GoalPlace = FVector::ZeroVector;
 	bool bOff = false;
+	bool bVik = true; // The shortcuts of Cousin Vik, if the cab has them, and not the ordinary GPS
+	bool HasVik() const;
+	void AskVik();
 	bool bThere = false;
 	double NextStopS = 0;
 	TArray<FString> Toured;

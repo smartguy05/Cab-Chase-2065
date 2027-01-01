@@ -13,6 +13,8 @@ struct FCabGuideNumbers
 	double SettledS = 0;
 	double ArrivingM = 0;
 	double ArrivedM = 0;
+	// Without roads: how far it looks for a way, how much of that is left when it looks again, and how often and by how much it is wrong
+	double ShortM = 0, ShortAgainM = 0, WrongShare = 0, WrongM = 0, SeesWrongM = 0;
 
 	static CABROUTES_API bool Read(const FCabContent& Content, FCabGuideNumbers& Out, FString& OutProblem);
 };
@@ -44,6 +46,9 @@ public:
 
 	void GoTo(const FVector& Place, const FString& InName);
 	void Stop();
+	// The shortest way through the air, whatever the roads do. It knows the next few hundred metres, and is sometimes wrong.
+	void Shortcut(bool bNow);
+	bool IsShortcut() const { return bShort; }
 
 	// Call it every frame. Anything to say is added to Lines.
 	void Update(const FCabRouteNetwork& Network, const FVector& Place, double Heading, double SpeedMs, double Seconds, TArray<FCabGuideLine>& Lines);
@@ -77,9 +82,16 @@ private:
 	int32 NetworkVersion = -1;
 	int32 Said = 0;       // How many turns are behind, or were said for the last time
 	int32 SaidEarly = -1; // The turn that was said for the first time
+	bool bShort = false;
+	TOptional<FVector> WrongBy; // Where it thinks the place is, from where it is
+	double ShortKnownM = 0;     // Further along, the way is only a guess
+	double ShortWaitS = 0;
 	bool bArriving = false;
 	bool bArrived = false;
 
 	bool IsOnLanes() const { return Way.Legs.Num() && Along >= Way.Legs[0].FromM && Along <= Way.Legs.Last().ToM; }
+	void Arrive(const FVector& Place, TArray<FCabGuideLine>& Lines);
+	void GoShort(const FVector& Place, double SpeedMs, double Seconds, TArray<FCabGuideLine>& Lines);
+	void PlanShort(const FVector& Place, const FVector& Aim);
 	void Plan(const FCabRouteNetwork& Network, const FVector& Place, double Heading);
 };

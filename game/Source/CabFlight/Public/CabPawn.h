@@ -194,6 +194,13 @@ private:
 	TObjectPtr<USceneComponent> Look;
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Body;
+	// What an accessory puts round it. Null without
+	UPROPERTY()
+	TObjectPtr<UStaticMeshComponent> Bubble;
+	UPROPERTY()
+	TObjectPtr<class UMaterialInstanceDynamic> BubblePaint;
+	double BubbleWas = 0, BubbleFlash = 0;
+	void ShowBubble(double Seconds);
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Nose;
 	// The cab's own model. Its damage shapes are switched on place by place

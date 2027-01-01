@@ -20,6 +20,11 @@ bool FCabGuideNumbers::Read(const FCabContent& Content, FCabGuideNumbers& Out, F
 	T.SettledS = G(TEXT("settled_s"));
 	T.ArrivingM = G(TEXT("arriving_m"));
 	T.ArrivedM = G(TEXT("arrived_m"));
+	T.ShortM = G(TEXT("shortcut.looks_ahead_m"));
+	T.ShortAgainM = G(TEXT("shortcut.looks_again_m"));
+	T.WrongShare = G(TEXT("shortcut.wrong_share"));
+	T.WrongM = G(TEXT("shortcut.wrong_m"));
+	T.SeesWrongM = G(TEXT("shortcut.sees_wrong_m"));
 	T.SpeakBeforeS = Content.TuningList(TEXT("gps.speak_before_s"));
 	if (T.SpeakBeforeS.Num() != 2) { Missing.Add(TEXT("gps.speak_before_s")); }
 	if (!Missing.IsEmpty())
@@ -36,17 +41,116 @@ void FCabGuide::GoTo(const FVector& Place, const FString& InName)
 	Stop();
 	Target = Place;
 	Name = InName;
+	if (FMath::FRand() < Numbers.WrongShare)
+	{
+		const double Turn = FMath::FRandRange(0.0, UE_DOUBLE_TWO_PI);
+		WrongBy = FVector(FMath::Cos(Turn), FMath::Sin(Turn), 0) * Numbers.WrongM;
+	}
 }
 
 void FCabGuide::Stop()
 {
 	Target.Reset();
+	WrongBy.Reset();
+	ShortKnownM = ShortWaitS = 0;
 	Name.Reset();
 	Now = ECabGuideState::Off;
 	Way = FCabRoute();
 	Along = AwayS = OnS = LostS = 0;
 	InARow = Found = 0;
 	bArriving = bArrived = false;
+}
+
+void FCabGuide::Shortcut(bool bNow)
+{
+	if (bShort == bNow) { return; }
+	bShort = bNow;
+	Way = FCabRoute();
+	Along = AwayS = ShortKnownM = ShortWaitS = 0;
+	Now = ECabGuideState::Off;
+}
+
+// A way through the next few hundred metres, and then straight on, whatever is there.
+void FCabGuide::PlanShort(const FVector& Place, const FVector& Aim)
+{
+	TArray<FVector> Air;
+	// With its nose against a wall there is no way on. First a step back from it
+	FVector Start = Place;
+	if (Clear && !Clear(Place, Place))
+	{
+		for (int32 i = 0; i < 24 && Start.Equals(Place); ++i)
+		{
+			const FVector Step = Place + FVector(8 * (1 + i / 8), 0, 0).RotateAngleAxis(45 * (i % 8), FVector::UpVector);
+			if (Clear(Step, Step)) { Start = Step; }
+		}
+	}
+	const FVector To = Aim - Start;
+	const double Far = To.Size();
+	if (Far <= Numbers.ShortM) { Air = CabFindAirWay(Start, Aim, Clear); }
+	else if (Clear)
+	{
+		// Straight ahead if it can, a little to one side if not
+		TArray<FVector> Free;
+		for (const double Share : { 1.0, 0.6, 0.3 })
+		{
+			for (const double Deg : { 0.0, 12.0, -12.0, 25.0, -25.0, 40.0, -40.0, 60.0, -60.0, 85.0, -85.0 })
+			{
+				const FVector There = Start + To.RotateAngleAxis(Deg, FVector::UpVector) / Far * Numbers.ShortM * Share;
+				if (!Clear(There, There)) { continue; }
+				if (Clear(Start, There)) { Air = { Start, There }; break; }
+				Free.Add(There);
+			}
+			if (Air.Num()) { break; }
+		}
+		// Nothing in sight, so round the corner. Two tries, because each takes time
+		for (int32 i = 0; i < FMath::Min(2, Free.Num()) && Air.IsEmpty(); ++i) { Air = CabFindAirWay(Start, Free[i], Clear); }
+	}
+	Way = FCabRoute();
+	double Seconds = 0;
+	auto Go = [&](const FVector& Next)
+	{
+		const double Before = Way.Path.LengthM();
+		const int32 Count = Way.Path.Places.Num();
+		Way.Path.Add(Next);
+		if (Way.Path.Places.Num() == Count) { return; }
+		Seconds += Finder.OffLaneMs > 0 ? (Way.Path.LengthM() - Before) / Finder.OffLaneMs : 0;
+		Way.SecondsAt.Add(Seconds);
+	};
+	Go(Place);
+	for (const FVector& One : Air) { Go(One); }
+	ShortKnownM = Way.Path.LengthM();
+	Go(Aim);
+	Along = AwayS = 0;
+	++Found;
+}
+
+void FCabGuide::GoShort(const FVector& Place, double SpeedMs, double Seconds, TArray<FCabGuideLine>& Lines)
+{
+	if (WrongBy)
+	{
+		// So near to it, nobody would believe it
+		if (!Way.IsSet() && FVector::Dist(Place, *Target) < Numbers.WrongM * 3) { WrongBy.Reset(); }
+		else if (FVector::Dist(Place, *Target + *WrongBy) < Numbers.SeesWrongM)
+		{
+			WrongBy.Reset();
+			Way = FCabRoute();
+			Lines.Add({ "wrong" });
+		}
+	}
+	Now = ECabGuideState::OnRoute;
+	double Near = 0;
+	const double Away = Way.IsSet() ? Way.Path.Nearest(Place, Near, Along - 50, Along + FMath::Max(150.0, SpeedMs * 4)) : 0;
+	if (Away <= Numbers.OffRouteM * 2) { Along = FMath::Max(Along, Near); }
+	AwayS = Away <= Numbers.OffRouteM ? 0 : AwayS + Seconds;
+	ShortWaitS -= Seconds;
+	const bool bWhole = ShortKnownM >= Way.Path.LengthM() - 1;
+	// He never complains. He only thinks again
+	if (!Way.IsSet() || (ShortWaitS <= 0 && (AwayS >= 1 || (!bWhole && ShortKnownM - Along < Numbers.ShortAgainM))))
+	{
+		ShortWaitS = 1;
+		PlanShort(Place, WrongBy ? *Target + *WrongBy : *Target);
+	}
+	Arrive(Place, Lines);
 }
 
 void FCabGuide::Plan(const FCabRouteNetwork& Network, const FVector& Place, double Heading)
@@ -80,6 +184,13 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 		Now = ECabGuideState::NoCoverage;
 		if (Before != Now) { Lines.Add({ "no_coverage" }); }
 		Way = FCabRoute();
+		return;
+	}
+
+	if (bShort)
+	{
+		if (Before == ECabGuideState::NoCoverage) { Lines.Add({ "coverage_restored" }); }
+		GoShort(Place, SpeedMs, Seconds, Lines);
 		return;
 	}
 
@@ -147,17 +258,7 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 		}
 	}
 
-	const double Left = FVector::Dist(Place, *Target);
-	if (!bArrived && Left <= Numbers.ArrivedM)
-	{
-		bArrived = bArriving = true;
-		Lines.Add({ "arrived" });
-	}
-	else if (!bArriving && MetresLeft() <= Numbers.ArrivingM && Left <= Numbers.ArrivingM)
-	{
-		bArriving = true;
-		Lines.Add({ "arriving" });
-	}
+	Arrive(Place, Lines);
 
 	while (Way.Turns.IsValidIndex(Said) && Way.Turns[Said].AtM < Along) { ++Said; }
 	if (!Way.Turns.IsValidIndex(Said) || SpeedMs < 1 || IsQuiet() || AwayS > 0) { return; }
@@ -175,5 +276,20 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 		for (const int32 One : { 100, 200, 300, 500, 1000 }) { if (FMath::Abs(AheadM - One) < FMath::Abs(AheadM - Round)) { Round = One; } }
 		Lines.Add({ Turn.Say, Turn.Floor, Round });
 		SaidEarly = Said;
+	}
+}
+
+void FCabGuide::Arrive(const FVector& Place, TArray<FCabGuideLine>& Lines)
+{
+	const double Left = FVector::Dist(Place, *Target);
+	if (!bArrived && Left <= Numbers.ArrivedM)
+	{
+		bArrived = bArriving = true;
+		Lines.Add({ "arrived" });
+	}
+	else if (!bArriving && MetresLeft() <= Numbers.ArrivingM && Left <= Numbers.ArrivingM)
+	{
+		bArriving = true;
+		Lines.Add({ "arriving" });
 	}
 }

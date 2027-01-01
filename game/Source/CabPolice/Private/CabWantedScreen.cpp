@@ -181,6 +181,26 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 			]
 		];
 	}
+	// What is left of the bubble, if the cab has one
+	auto Shield = [Weak]() -> const FCabDamageModel* { const FCabDamageModel* One = Weak.IsValid() && Weak->Cab() ? Weak->Cab()->Damage() : nullptr; return One && One->HasShield() ? One : nullptr; };
+	Gadgets->InsertSlot(0).AutoHeight().HAlign(HAlign_Right)
+	[
+		SNew(SVerticalBox).Visibility_Lambda([Shield] { return Shield() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
+		[
+			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ShadowOffset(FVector2D(1, 1))
+			.ColorAndOpacity_Lambda([Shield]() -> FSlateColor { const FCabDamageModel* One = Shield(); return One && One->ShieldShare() > 0 ? FLinearColor::White : FLinearColor(0.6f, 0.65f, 0.7f); })
+			.Text_Lambda([] { const FCabItem* One = FCabContent::Current()->Find(TEXT("accessories"), TEXT("bubble")); return One ? FText::FromString(One->Text(TEXT("name"))) : FText::GetEmpty(); })
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 4.f, 0.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(150.f).HeightOverride(8.f)
+			[
+				SNew(SProgressBar).Percent_Lambda([Shield] { const FCabDamageModel* One = Shield(); return TOptional<float>(One ? One->ShieldShare() : 0); })
+				.FillColorAndOpacity_Lambda([]() -> FSlateColor { return FLinearColor(0.2f, 0.9f, 1.f); })
+			]
+		]
+	];
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 430.f, 32.f)[Gadgets]
 		+ SOverlay::Slot()[SNew(SCabBoxedRing, For)]

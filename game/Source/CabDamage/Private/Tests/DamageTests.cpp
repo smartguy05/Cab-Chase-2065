@@ -74,6 +74,31 @@ bool FCabDamageSameCrashTest::RunTest(const FString&)
 }
 
 // gameplay-systems.md, Visible damage: damage shows where the hit landed.
+// cabs-and-garage.md, Bubble.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDamageShieldTest, "CabChase.CabDamage.Shield.TakesItsShareAndComesBack", Flags)
+bool FCabDamageShieldTest::RunTest(const FString&)
+{
+	const FCabDamageNumbers N = NumbersOf(*this, TEXT("hackney"));
+	FCabDamageModel Bare(N), Model(N);
+	TestTrue("No cab has one from the start", !Model.HasShield() && Model.ShieldShare() == 0);
+	Model.SetShield(1000, 0.6, 12);
+	const double Whole = Bare.Crash(90, ECabArea::Front), Left = Model.Crash(90, ECabArea::Front);
+	TestTrue("It hurts", Whole > 0);
+	TestEqual("It takes 60%", Left, Whole * 0.4, 0.001);
+	TestEqual("and has that much less", Model.ShieldShare(), 1 - Whole * 0.6 / 1000, 0.0001);
+	FCabDamageModel Small(N);
+	Small.SetShield(1, 0.6, 12);
+	TestEqual("When it bursts, the rest is for the cab", Small.Crash(90, ECabArea::Front), Whole - 1, 0.001);
+	Small.Pass(11);
+	TestEqual("Not back yet", Small.ShieldShare(), 0.0);
+	Small.Scrape(0.1, 100, ECabArea::Left);
+	Small.Pass(11);
+	TestEqual("Another touch, and the time begins again", Small.ShieldShare(), 0.0);
+	Small.Pass(1.1);
+	TestEqual("Back", Small.ShieldShare(), 1.0);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDamageAreaTest, "CabChase.CabDamage.Area.IsWhereTheHitLanded", Flags)
 bool FCabDamageAreaTest::RunTest(const FString&)
 {

@@ -88,6 +88,12 @@ Rules:
 | **Scanner lead** | ID from gates and drones −30% | Acceleration −1 | 1,500 |
 | **Police radio** | Shows units and roadblocks on the map | Emits a signal: drones find you faster | 1,800 |
 | **Lift stabiliser** | Dead zones barely affect you | Boost is 0.5 seconds shorter | 1,500 |
+| **Cousin Vik's Shortcuts** | Leads straight through open air, and takes no notice of roads | Knows no speed limits, and is sometimes wrong | 2,400 |
+| **Bubble** | Takes 60% of each hit until it bursts, back after 12 seconds without one | Drones and cameras see it from 30% further away | 3,200 |
+
+**Cousin Vik's Shortcuts** is the developer's idea of a shady GPS. Its line is orange. It knows a way for the next 450 m and looks again as you fly, so it can lead into a dead end. One time in four it leads 90 m wrong, and only notices when you are there. While it leads, the speedometer shows no limit. The GPS button goes from his way to the ordinary one, then to none. Through chutes and the Sump it knows nothing. The ordinary GPS never suggests a shortcut. `gps.shortcut`.
+
+**Bubble** is the developer's idea of a force field: a skin of light that can take hits worth 20% of the cab's health. It flares when it is hit, and its bar is at the bottom right. Going dark hides it.
 
 ### Button-activated
 

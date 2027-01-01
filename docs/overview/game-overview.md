@@ -56,7 +56,7 @@ Funny, grubby and fast. The criminals are colourful and the police are competent
 | Split-screen modes for two players, each in their own vehicle | |
 | Repeatable side jobs and ordinary passengers | Leaving the cab on foot (reach goal) |
 | One seamless city: 5 layers, 13 districts | Player-fired weapons |
-| 7 cabs, 5 upgrade tracks, 19 accessories | Real-money purchases |
+| 7 cabs, 5 upgrade tracks, 21 accessories | Real-money purchases |
 | 12 fares with quirks, plus 2 special story passengers | A randomly generated city |
 | Free flight, 109 hidden things, 31 achievements | Consoles and phones |
 | GPS navigation, 10 radio stations, full voice acting | |

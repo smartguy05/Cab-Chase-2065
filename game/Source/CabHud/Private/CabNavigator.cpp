@@ -21,6 +21,9 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabHud, Log, All);
 
 namespace
 {
+	// It begins at the cab and not on a lane, so the cab would hide it if it were lower
+	constexpr double ShortAboveM = 3.5;
+	const FLinearColor RibbonGlow(0.95f, 0.15f, 1.f), VikGlow(1.f, 0.16f, 0.f);
 	constexpr double SubtitleS = 4;
 	constexpr double MarkEveryM = 6, MarkToM = 110, MarkAsideM = 1.6; // The way of lane assist. First draft
 	constexpr double RibbonEveryM = 10;
@@ -124,7 +127,7 @@ void UCabNavigator::BeginPlay()
 		};
 	}
 
-	Ribbon = MakeStrip(TEXT("Ribbon"), FLinearColor(0.95f, 0.15f, 1.f), 4);
+	Ribbon = MakeStrip(TEXT("Ribbon"), RibbonGlow, 4);
 	LaneMark = MakeStrip(TEXT("LaneMark"), FLinearColor(0.1f, 0.9f, 1.f), 2.5);
 }
 
@@ -207,6 +210,20 @@ void UCabNavigator::SwitchOff(bool bNow)
 	Words.Reset();
 }
 
+bool UCabNavigator::HasVik() const { return Cab() && Cab()->Built().Changed(TEXT("shortcuts"), 0) > 0; }
+
+void UCabNavigator::AskVik()
+{
+	const bool bNow = HasVik() && bVik;
+	if (bNow == Way->IsShortcut()) { return; }
+	Way->Shortcut(bNow);
+	// His line has another colour, so that nobody takes it for a road
+	if (UMaterialInstanceDynamic* Lamp = Cast<UMaterialInstanceDynamic>(Ribbon->GetMaterial(0))) { Lamp->SetVectorParameterValue(TEXT("Glow"), bNow ? VikGlow : RibbonGlow); }
+	UE_LOG(LogCabHud, Log, TEXT("GPS: %s"), bNow ? TEXT("shortcuts") : TEXT("roads"));
+	Words = FCabContent::Current()->Text(bNow ? TEXT("vik.on") : TEXT("vik.off")).Get(FString());
+	WordsS = SubtitleS;
+}
+
 void UCabNavigator::NextStop()
 {
 	const FCabFlightState& State = Cab()->Flight()->State;
@@ -237,6 +254,11 @@ void UCabNavigator::Say(const FCabGuideLine& Line)
 {
 	// The standard voice's own words, until the voices are recorded and the settings have a choice
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	if (Way->IsShortcut())
+	{
+		if (const TOptional<FString> His = Content->Text(TEXT("vik.") + Line.Say.ToString())) { Words = *His; WordsS = SubtitleS; }
+		return;
+	}
 	TArray<FString> Choices;
 	for (const FCabItem* One : Content->All(TEXT("script")))
 	{
@@ -296,7 +318,7 @@ void UCabNavigator::DrawRibbon()
 			{
 				FVector Along;
 				const FVector Middle = Route.Path.At(At, &Along);
-				Piece(Middle + CabLane::Right(Along) * (3 + AsideAt(At)) - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * (LineAs > 1 ? 0.6 : 0.15), LineAs > 1 ? 0.8 : 0.4, 0.08));
+				Piece(Way->IsShortcut() ? Middle + FVector(0, 0, ShortAboveM) : Middle + CabLane::Right(Along) * (3 + AsideAt(At)) - FVector(0, 0, 2.2), Along, FVector(RibbonEveryM * (LineAs > 1 ? 0.6 : 0.15), LineAs > 1 ? 0.8 : 0.4, 0.08));
 			}
 		}
 		// A beam marks the place itself from far away
@@ -354,13 +376,24 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 	}
 	if (const ACabPlayerController* Player = Cast<ACabPlayerController>(Pawn->GetController()))
 	{
-		for (const FCabInputEvent& Event : Player->CabEvents()) { if (Event.bStarted && Event.Action == "gps") { SwitchOff(!bOff); } }
+		for (const FCabInputEvent& Event : Player->CabEvents()) 
+		{
+			if (!Event.bStarted || Event.Action != "gps") { continue; }
+			// With Cousin Vik aboard: his way, the ordinary one, none
+			if (HasVik() && !bOff && bVik) { bVik = false; }
+			else
+			{
+				SwitchOff(!bOff);
+				bVik |= !bOff;
+			}
+		}
 	}
 	if (bTours && !bOff)
 	{
 		NextStopS -= DeltaSeconds;
 		if (NextStopS <= 0 && (!Way->HasTarget() || bThere)) { NextStop(); }
 	}
+	AskVik();
 	TArray<FCabGuideLine> Lines;
 	Way->Update(Here->Network(), State.Place, State.Travel, FMath::Abs(State.Speed), DeltaSeconds, Lines);
 	WordsS -= DeltaSeconds;
@@ -391,7 +424,8 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 		Sign.NoticeX = NoticeX;
 		const FCabRoute* Route = Way->Route().IsSet() ? &Way->Route() : nullptr;
 		ACabPawn* Mine = CastChecked<ACabPawn>(GetOwner());
-		if (!Pawn->IsDark() && !Pawn->IsInTube() && Lane->SafeSpeed(Here->Network(), State, Pawn->Flight()->Numbers(), Route, Sign.NowMs, Sign.SignMs, Sign.bCurve)) { Mine->SpeedSign = Sign; }
+		// Cousin Vik has never heard of a limit
+		if (!(Way->IsShortcut() && Way->HasTarget()) && !Pawn->IsDark() && !Pawn->IsInTube() && Lane->SafeSpeed(Here->Network(), State, Pawn->Flight()->Numbers(), Route, Sign.NowMs, Sign.SignMs, Sign.bCurve)) { Mine->SpeedSign = Sign; }
 		else { Mine->SpeedSign.Reset(); }
 	}
 	DrawRibbon();

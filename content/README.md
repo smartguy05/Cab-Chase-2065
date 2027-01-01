@@ -52,6 +52,11 @@ python3 content/map/check_map.py
 | `show_police` | Units and roadblocks appear on the map |
 | `drone_range` | How far away drones notice you |
 | `dead_zone_effect` | How much lift dead zones pull you down |
+| `shield_health` | How much damage the field round the cab can take, in percent of health |
+| `shield_takes` | The share of each hit that it takes |
+| `shield_back_s` | Seconds without a hit until it is whole again |
+| `shield_seen` | How far away drones and cameras notice you while it is up |
+| `shortcuts` | The GPS leads straight through the air, not by the roads |
 | `id` | Added to ID |
 | `needs_unseen` | Works only when nobody can see you |
 | `block_sight_seconds` | Nobody behind can see through it for this long |

@@ -5,9 +5,11 @@
 
 #include "CabBlast.h"
 #include "CabFumes.h"
+#include "CabMoving.h"
 #include "CabContent.h"
 #include "CabDeadZones.h"
 #include "CabSmog.h"
+#include "CabSofter.h"
 #include "CabDamageOutline.h"
 #include "CabInputGame.h"
 #include "CabObstacle.h"
@@ -298,6 +300,7 @@ bool ACabPawn::UseCab(const FCabBuild& Build, FString& OutProblem)
 	EngineVoice.Numbers = FCabEngineNumbers::Read(*FCabContent::Current(), Build.Cab);
 	BuildNow = FCabBuild(Build);
 	BuiltNow = MoveTemp(Made);
+	Hurt->SetShield(BuiltNow.Changed(TEXT("shield_health"), 0), BuiltNow.Changed(TEXT("shield_takes"), 0), BuiltNow.Changed(TEXT("shield_back_s"), 0));
 	Dress();
 	Size();
 	const FCabCab& Is = BuiltNow.Cab;
@@ -513,8 +516,41 @@ FTransform ACabPawn::Portrait(TArray<UPrimitiveComponent*>& OutParts) const
 	return FTransform(Skin->GetComponentQuat(), Box->GetComponentLocation());
 }
 
+// A skin of light round the cab, as long as it takes hits. It flares when it does.
+void ACabPawn::ShowBubble(double Seconds)
+{
+	const double Share = Hurt->IsWrecked() || bDark ? 0 : Hurt->ShieldShare();
+	if (!Bubble && Hurt->HasShield())
+	{
+		UMaterialInterface* Soap = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Bubble.M_Bubble"));
+		if (!Soap) { return; }
+		Bubble = NewObject<UStaticMeshComponent>(this);
+		CabMoves(*Bubble);
+		Bubble->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")));
+		Bubble->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Bubble->SetCanEverAffectNavigation(false);
+		Bubble->SetCastShadow(false);
+		Bubble->SetupAttachment(Look);
+		Bubble->RegisterComponent();
+		BubblePaint = UMaterialInstanceDynamic::Create(Soap, this);
+		Bubble->SetMaterial(0, BubblePaint);
+	}
+	if (!Bubble) { return; }
+	if (Hurt->ShieldShare() < BubbleWas - 0.001) { BubbleFlash = 1; }
+	BubbleWas = Hurt->ShieldShare();
+	BubbleFlash = FMath::Max(0.0, BubbleFlash - Seconds * 2.5);
+	const bool bShows = Share > 0 || BubbleFlash > 0;
+	Bubble->SetVisibility(bShows);
+	if (!bShows) { return; }
+	constexpr double Room = 1.55; // So that the corners of the cab stay inside
+	Bubble->SetRelativeScale3D(Model->Numbers().SizeM * Room);
+	BubblePaint->SetScalarParameterValue(TEXT("Strength"), 0.25 + 0.75 * Share);
+	BubblePaint->SetScalarParameterValue(TEXT("Flash"), CabSofter::Lights() ? BubbleFlash * 0.4 : BubbleFlash);
+}
+
 void ACabPawn::ShowDamage(float DeltaSeconds)
 {
+	ShowBubble(DeltaSeconds);
 	SinceHurtS += DeltaSeconds;
 	SinceKnockS += DeltaSeconds;
 	if (SmokeForS > 0 && !Hurt->IsWrecked())

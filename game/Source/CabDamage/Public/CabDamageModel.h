@@ -74,7 +74,11 @@ public:
 	double Pull() const;
 
 	// Time goes by, so that the next hit can be a new crash.
-	void Pass(double Seconds) { CrashLeftS = FMath::Max(0.0, CrashLeftS - Seconds); }
+	void Pass(double Seconds);
+	// Something round the cab takes this share of each hit, until it has taken Most. It is back BackS after the last hit. 0 is none.
+	void SetShield(double Most, double Takes, double BackS);
+	bool HasShield() const { return ShieldMost > 0; }
+	double ShieldShare() const { return ShieldMost > 0 ? ShieldNow / ShieldMost : 0; } // From 0 to 1
 	// A crash is still going on, so another hit is part of it.
 	bool IsCrashing() const { return CrashLeftS > 0; }
 
@@ -94,6 +98,8 @@ private:
 	FCabDamageNumbers Tuned;
 	double HealthNow = 100;
 	double CrashLeftS = 0;
+	double ShieldMost = 0, ShieldTakes = 0, ShieldBackS = 0, ShieldNow = 0, UnhurtS = 0;
+	double Shielded(double Percent);
 	double CrashCost = 0; // Of the crash that is going on, before Toughness
 	double Hurt[CabDamage::Areas] = {};
 };

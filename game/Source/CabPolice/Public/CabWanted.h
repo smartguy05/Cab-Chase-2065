@@ -104,6 +104,8 @@ public:
 	bool bAlwaysWitnessed = false;
 	// Calm flying in a lane, which passengers like.
 	bool IsOrderly() const { return Manners.IsOrderly(); }
+	// From how much further away drones and cameras see what glows round the cab. 1 is no further.
+	double ShieldSeen() const;
 	// The police have lost it, and it goes with the traffic.
 	bool IsBlending() const { return Blend.Works(Numbers); }
 
