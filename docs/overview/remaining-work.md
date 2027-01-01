@@ -7,7 +7,7 @@ Everything still open, in one list, so nothing is missed. Tick a line in the sam
 ## Do these next
 
 1. **You:** the rest of the engine test, step 2.0. Unreal 5.9.0 is chosen, so building goes on meanwhile.
-2. **You:** read Act 1 aloud, one mission at a sitting.
+2. **You:** the voice audition, 2.B. The words of Act 1 are approved, so nothing else holds up the recordings.
 
 Smaller things that wait for a later milestone are in [four later items](four-later-items.md).
 
@@ -15,10 +15,10 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 
 ### Words and rules
 
-- [ ] **You:** read missions 1 to 4 aloud. [How to do it](#reading-act-1-aloud). *Done when you laugh in the right places.*
+- [x] **You:** Act 1's script is done and approved, 1 January 2027.
 - [x] **You:** review the Act 1 screen text and [prompts](../gameplay/screens.md#prompts), and settle D96. All agreed.
 - [x] **You:** read Act 1's script from start to finish, against the later acts. Six changes, all made.
-- [ ] **Cloud:** make the changes from reading aloud. *Done when the checkers pass and the asset list has the new recording counts.*
+- [x] **Cloud:** changes after that. None were asked for.
 - [x] **You:** read and agree the four rule pages in [before coding starts](plan-and-decisions.md#before-coding-starts).
 
 ### Tests that hold up other work

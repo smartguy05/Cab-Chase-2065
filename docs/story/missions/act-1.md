@@ -1,6 +1,6 @@
 # Act 1 missions
 
-Missions 1 to 4, step by step. First draft. The game reads `content/missions/` and `content/script/`, and this page explains the thinking.
+Missions 1 to 4, step by step. The script was approved by the developer on 1 January 2027. Numbers and times are still a first draft. The game reads `content/missions/` and `content/script/`, and this page explains the thinking.
 
 | # | Mission | Teaches | The feeling |
 |---|---|---|---|

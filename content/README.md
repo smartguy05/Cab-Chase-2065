@@ -6,13 +6,13 @@ The numbers, words and places the game reads. Made in phase 1. How each file is 
 |---|---|
 | `cabs.csv`, `accessories.csv`, `fares.json`, `tuning.json`, `achievements.csv` | First draft |
 | `map/` | First draft. See the [city map](../docs/world/city-map.md), including the [freight ways](../docs/world/city-map.md#freight-ways) for giants and the [train lines](../docs/world/city-map.md#train-lines) |
-| `missions/`, `script/` | First draft of all 18 missions, and scripts for all of them. See [Act 1](../docs/story/missions/act-1.md), [Act 2](../docs/story/missions/act-2.md), [Act 3](../docs/story/missions/act-3.md) and [Act 4 missions](../docs/story/missions/act-4.md), and the [Act 2](../docs/story/act-2-script.md), [Act 3](../docs/story/act-3-script.md) and [Act 4 scripts](../docs/story/act-4-script.md) |
+| `missions/`, `script/` | Act 1's script is approved. The rest is a first draft of all 18 missions and their scripts. See [Act 1](../docs/story/missions/act-1.md), [Act 2](../docs/story/missions/act-2.md), [Act 3](../docs/story/missions/act-3.md) and [Act 4 missions](../docs/story/missions/act-4.md), and the [Act 2](../docs/story/act-2-script.md), [Act 3](../docs/story/act-3-script.md) and [Act 4 scripts](../docs/story/act-4-script.md) |
 | `jobs.json`, `script/jobs.csv` | First draft. See [side jobs](../docs/story/side-jobs.md) |
 | `lessons.json`, `script/lessons.csv` | First draft of all six lessons. See [route lessons](../docs/gameplay/exploration-and-progress.md#route-lessons) |
 | `gear.json` | Where each [accessory](../docs/gameplay/cabs-and-garage.md#accessories) sits on each cab. Made by `tools/vehicles/cabs/cab_parts/places.py` |
 | `records.json` | First draft of all twenty [Line 9 Records](../docs/gameplay/exploration-and-progress.md#line-9-records) |
 | `billboards.json` | First draft. Businesses that advertise only on [billboards](../docs/world/city.md). The rest are in `radio.json` |
-| `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | First draft for Act 1, plus the news for Act 2. See the [Act 1 script](../docs/story/act-1-script/README.md) |
+| `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | Approved for Act 1. The news for Act 2 is a first draft. See the [Act 1 script](../docs/story/act-1-script/README.md) |
 | `dell.json` | First draft. Dell's looks and voices. See [new game](../docs/gameplay/screens.md#starting-a-new-game) |
 | `text.csv`, `prompts.json`, `controls.csv` | Words and prompts agreed for all 18 missions, not tested in play. Default buttons are a first draft. See [words on the screen](../docs/gameplay/screens.md#words-on-the-screen) |
 | `stills.json` | Agreed for Acts 3 and 4. Every [story picture](../docs/story/story-pictures.md), and the lines under it |

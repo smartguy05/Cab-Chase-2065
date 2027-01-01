@@ -1,6 +1,6 @@
 # Act 1 script: radio and everyday lines
 
-Everything said in Act 1 outside the missions and side jobs. Second draft: 591 lines, in `content/script/`. Nothing has been read aloud yet, and that is the test: [step 1.5](../../overview/build-guide.md#phase-1-story-and-world) is finished when you laugh in the right places.
+Everything said in Act 1 outside the missions and side jobs. **Done and approved by the developer on 1 January 2027:** 591 lines, in `content/script/`. That finishes [step 1.5](../../overview/build-guide.md#phase-1-story-and-world). From now on a line changes only if the developer asks.
 
 **To review it,** use the script review page, kept in `review-site/script/`. After changing any line, run `python3 review-site/script/build.py` and publish the page again. Notes stay with their lines.
 
