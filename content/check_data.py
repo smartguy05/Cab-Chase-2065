@@ -30,7 +30,10 @@ for looks, start in tune['paint']['from'].items():
     if start.startswith('rank:'): need(start[5:].isdigit() and 1 < int(start[5:]) <= tune['experience']['max_rank'], f'paint.from.{looks}: no such rank as {start!r}')
 board = tune['paint']['signs']; TEXT_IDS = {r['id'] for r in rows('text.csv')}
 need(board['ready'].split() and all('roof.'+w in TEXT_IDS for w in board['ready'].split()+['usual']), 'paint.signs.ready: a sign has no words in text.csv')
-need(set(board['boards']) == {c['id'] for c in cabs}, 'paint.signs.boards: every cab needs its board, and no other')
+need(set(board['boards']) == {c['id'] for c in cabs} | {'decoy_sign'}, 'paint.signs.boards: every cab and the decoy sign need a board, and no other')
+gear = load('gear.json')
+need(set(gear) == {c['id'] for c in cabs} and len({tuple(g) for g in gear.values()}) == 1, 'gear.json: every cab needs a place for the same accessories')
+for c, g in gear.items(): need(set(g) <= {a['id'] for a in acc} and all(len(r) == 7 for s in g.values() for r in s), f'gear.json: {c} has an accessory that does not exist, or a place without its 7 numbers')
 need(tune['rank_rewards'].get(board['from'][5:]) == 'custom_sign', 'paint.signs.from differs from rank_rewards')
 for name, t in tune['paint']['trails'].items(): need(all(c in tune['paint']['colours'] for c in t['colours'].split()) and name in tune['paint']['from'], f'paint.trails.{name}: a colour does not exist, or it is not earned')
 STATS = ['speed', 'acceleration', 'handling', 'toughness', 'low_profile']

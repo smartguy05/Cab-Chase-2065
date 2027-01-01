@@ -359,13 +359,14 @@ void UCabJobs::AddAccessories(const FAddRow& Add)
 		FCabBuild Then = Mine.Build;
 		if (bFitted) { Then.Fitted.Remove(Id); }
 		else { Then.Fitted.Add(Id); }
+		const TOptional<FCabBuild> OnCab = bFitted ? Mine.Build : Then; // So that it can be seen before it is bought
 		const TArray<double> Would = BarsOf(Then, Mine.Health());
 		if (bMine)
 		{
 			Add({ Name, Word(bFitted ? TEXT("garage.fitted") : TEXT("garage.owned")), About, Would }, [this, Id, bFitted]
 			{
 				Changed(bFitted ? CabGarage::TakeOff(Owns(), Id) : CabGarage::Fit(*FCabContent::Current(), Owns(), Id), 0);
-			}, {}, nullptr);
+			}, OnCab, nullptr);
 			continue;
 		}
 		const int32 Cost = CabGarage::Price(*Content, Owns(), FMath::RoundToInt(One->Number(TEXT("price")).Get(0)));
@@ -380,7 +381,7 @@ void UCabJobs::AddAccessories(const FAddRow& Add)
 				if (Said != ENo::Fine) { Rebuild(); }
 				return Said;
 			} });
-		}, {}, nullptr);
+		}, OnCab, nullptr);
 	}
 }
 

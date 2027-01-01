@@ -667,4 +667,58 @@ bool FCabBankTest::RunTest(const FString&)
 	return true;
 }
 
+// Whatever can be fitted sits on every cab, and not beside it
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabGearTest, "CabChase.CabFlight.Cab.WearsWhatIsFitted", Flags)
+bool FCabGearTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	ACabPawn* Cab = World->SpawnActor<ACabPawn>();
+	FString Why;
+	auto Worn = [&](const FString& Id)
+	{
+		TArray<UStaticMeshComponent*> All;
+		Cab->GetComponents(All);
+		return All.FilterByPredicate([&](const UStaticMeshComponent* One) { return One->GetStaticMesh() && One->GetStaticMesh()->GetName() == TEXT("SM_gear_") + Id; });
+	};
+	for (const FCabCab& Kind : Content->Cabs())
+	{
+		FCabBuild Build = FCabBuild::Stock(Kind.Id);
+		int32 Seen = 0;
+		for (const FCabItem* One : Content->All(TEXT("accessories")))
+		{
+			const TSharedPtr<FJsonValue> Rows = Content->Value(TEXT("gear"), Kind.Id + TEXT(".") + One->Id);
+			if (!Rows) { continue; } // A program, the bubble and the zapper have nothing to show
+			++Seen;
+			Build.Fitted = { One->Id };
+			if (!Cab->UseCab(Build, Why)) { AddError(Why); continue; }
+			const TArray<UStaticMeshComponent*> Its = Worn(One->Id);
+			TestEqual(*FString::Printf(TEXT("%s on the %s"), *One->Id, *Kind.Id), Its.Num(), Rows->AsArray().Num());
+			const FVector Half = FVector(Kind.LengthM, Kind.WidthM, Kind.HeightM) / 2 + FVector(0.6);
+			for (const UStaticMeshComponent* Each : Its)
+			{
+				const FVector At = (Each->Bounds.Origin - Cab->GetActorLocation()) / CabUnits::CmPerM;
+				TestTrue(*FString::Printf(TEXT("%s of the %s is on it, at %s"), *One->Id, *Kind.Id, *At.ToCompactString()), FMath::Abs(At.X) < Half.X && FMath::Abs(At.Y) < Half.Y && FMath::Abs(At.Z) < Half.Z);
+			}
+		}
+		TestEqual(*(Kind.Id + TEXT(" shows all that have a model")), Seen, 18);
+	}
+	FCabBuild Two = FCabBuild::Stock(TEXT("hackney"));
+	Two.Fitted = { TEXT("smoke_pot"), TEXT("long_burn_tank") };
+	TestTrue("Two at the back", Cab->UseCab(Two, Why));
+	const TArray<UStaticMeshComponent*> Pot = Worn(TEXT("smoke_pot")), Tank = Worn(TEXT("long_burn_tank"));
+	TestTrue("sit side by side", Pot.Num() == 1 && Tank.Num() == 1 && FMath::Abs(Pot[0]->GetRelativeLocation().Y - Tank[0]->GetRelativeLocation().Y) > 40);
+	Two.Fitted = { TEXT("decoy_sign") };
+	TestTrue("The decoy", Cab->UseCab(Two, Why));
+	const TArray<UStaticMeshComponent*> Decoy = Worn(TEXT("decoy_sign"));
+	TestTrue("is the sign on the roof", Decoy.Num() == 1 && Decoy[0]->IsVisible());
+	Cab->LoseSign(true);
+	TestFalse("until it flies off", Decoy[0]->IsVisible());
+	Cab->LoseSign(false);
+	TestTrue("and then it is back", Decoy[0]->IsVisible());
+	TestTrue("and come off again", Cab->UseCab(TEXT("hackney"), Why) && Worn(TEXT("smoke_pot")).IsEmpty());
+	World->DestroyWorld(false);
+	return true;
+}
+
 #endif

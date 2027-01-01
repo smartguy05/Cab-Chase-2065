@@ -480,6 +480,7 @@ void UCabWanted::UseGadgets(double Seconds)
 	for (FCabGadget& One : Fitted) { One.WaitS = FMath::Max(0.0, One.WaitS - Seconds); }
 	if (Pawn->Flight()->State.bBoosting && GhostS > 0 && Fitted.ContainsByPredicate([](const FCabGadget& One) { return One.Get(TEXT("fool_drones_seconds")) > 0 && One.Get(TEXT("ends_on_boost")) > 0; })) { GhostS = 0; }
 	if (DecoyS > 0 && !Fake()) { DecoyS = 0; }
+	CastChecked<ACabPawn>(GetOwner())->LoseSign(Fitted.ContainsByPredicate([](const FCabGadget& One) { return One.Used > 0 && One.Has(TEXT("decoy_seconds")); }));
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(Pawn->GetController());
 	if (!Player) { return; }
 	const FName Actions[] = { "accessory_1", "accessory_2" };

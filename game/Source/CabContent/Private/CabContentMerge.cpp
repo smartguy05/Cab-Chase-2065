@@ -11,7 +11,7 @@ using namespace CabContent;
 namespace
 {
 	const TCHAR* CsvFiles[] = {TEXT("cabs"), TEXT("accessories"), TEXT("achievements"), TEXT("controls"), TEXT("text")};
-	const TCHAR* JsonFiles[] = {TEXT("tuning"), TEXT("fares"), TEXT("jobs"), TEXT("lessons"), TEXT("records"), TEXT("radio"), TEXT("billboards"),
+	const TCHAR* JsonFiles[] = {TEXT("tuning"), TEXT("fares"), TEXT("jobs"), TEXT("lessons"), TEXT("records"), TEXT("radio"), TEXT("billboards"), TEXT("gear"),
 		TEXT("dell"), TEXT("music"), TEXT("stills"), TEXT("prompts"), TEXT("map/districts"), TEXT("map/routes"), TEXT("map/freight_ways"), TEXT("map/train_ways"), TEXT("map/places")};
 	const FString Missions = TEXT("missions");
 	const FString Script = TEXT("script");

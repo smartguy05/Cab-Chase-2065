@@ -377,23 +377,87 @@ void ACabPawn::Dress()
 		}
 	};
 	Light(*Skin);
+	FitGear(Is);
 	Light(*Sign);
+	for (UStaticMeshComponent* One : Gear) { Light(*One); }
 	Paint(Is.Look);
 	WriteSign(Is);
+}
+
+// What is fitted sits on the cab where content/gear.json has it. The decoy sign takes the place of the cab's own.
+void ACabPawn::FitGear(const FCabBuild& Is)
+{
+	for (UStaticMeshComponent* One : Gear) { One->DestroyComponent(); }
+	Gear.Reset();
+	DressedWith = Is.Fitted;
+	Sign->SetRelativeTransform(FTransform::Identity);
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	struct FSpot { FVector At; int32 Before; };
+	TArray<FSpot> Taken;
+	for (const FString& Id : Is.Fitted)
+	{
+		const TSharedPtr<FJsonValue> Rows = Content->Value(TEXT("gear"), Is.Cab + TEXT(".") + Id);
+		if (!Rows || Rows->Type != EJson::Array) { continue; } // Some are only programs
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Vehicles/Gear/%s/SM_gear_%s.SM_gear_%s"), *Id, *Id, *Id), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (!Mesh) { UE_LOG(LogCabFlight, Warning, TEXT("%s has no model: run tools/import_vehicles.sh gear"), *Id); continue; }
+		for (const TSharedPtr<FJsonValue>& Row : Rows->AsArray())
+		{
+			const TArray<TSharedPtr<FJsonValue>>& V = Row->AsArray();
+			if (V.Num() != 7) { continue; }
+			auto N = [&V](int32 i) { return V[i]->AsNumber(); };
+			FVector At(N(0), N(1), N(2));
+			// Two at the same place sit side by side
+			constexpr double SameM = 0.12, BesideM = 0.5;
+			FSpot* Same = Taken.FindByPredicate([&](const FSpot& One) { return FVector::Dist(One.At, At) < SameM; });
+			if (Same)
+			{
+				++Same->Before;
+				const double Aside = BesideM * ((Same->Before + 1) / 2) * (Same->Before % 2 ? 1 : -1);
+				(FMath::Abs(At.Y) > SameM ? At.X : At.Y) += Aside;
+			}
+			else { Taken.Add({ At, 0 }); }
+			// Blender turns about x, then y, then z. Unreal's y is the other way round
+			auto About = [](const FVector& Axis, double Degrees) { return FQuat(Axis, FMath::DegreesToRadians(Degrees)); };
+			const FQuat Turn = About(FVector::ZAxisVector, -N(5)) * About(FVector::YAxisVector, N(4)) * About(FVector::XAxisVector, -N(3));
+			const FTransform Spot(Turn, FVector(At.X, -At.Y, At.Z) * CabUnits::CmPerM, FVector(N(6)));
+			if (Id == TEXT("decoy_sign"))
+			{
+				Sign->SetStaticMesh(Mesh);
+				Sign->SetRelativeTransform(Spot);
+				continue;
+			}
+			UStaticMeshComponent* Its = NewObject<UStaticMeshComponent>(this);
+			CabMoves(*Its);
+			Its->SetStaticMesh(Mesh);
+			Its->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Its->SetCanEverAffectNavigation(false);
+			Its->SetupAttachment(Skin);
+			Its->SetRelativeTransform(Spot);
+			Its->RegisterComponent();
+			Gear.Add(Its);
+		}
+	}
+}
+
+void ACabPawn::LoseSign(bool bGone)
+{
+	if (bSignGone == bGone) { return; }
+	bSignGone = bGone;
+	Sign->SetVisibility(!bGone, true);
 }
 
 // Dark letters on the lit boards of the roof sign, one for those ahead and one for those behind
 void ACabPawn::WriteSign(const FCabBuild& Is)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
-	const TOptional<FCabSignBoard> Board = CabPaint::SignBoard(*Content, Is.Cab);
+	const TOptional<FCabSignBoard> Board = CabPaint::SignBoard(*Content, Is.Fitted.Contains(TEXT("decoy_sign")) ? FString(TEXT("decoy_sign")) : Is.Cab);
 	static const TCHAR* const Letters = TEXT("/Game/City/M_Letters.M_Letters");
 	UMaterialInterface* Ink = LoadObject<UMaterialInterface>(nullptr, Letters, nullptr, LOAD_NoWarn | LOAD_Quiet);
 	const FString Words = CabPaint::SignWords(*Content, Is.Look.Sign);
 	for (int32 i = 0; i < 2; ++i)
 	{
 		UTextRenderComponent* Text = SignWords[i];
-		Text->SetVisibility(Board.IsSet() && Ink && Sign->GetStaticMesh());
+		Text->SetVisibility(Board.IsSet() && Ink && Sign->GetStaticMesh() && !bSignGone);
 		if (!Board || !Ink) { continue; }
 		Text->SetTextMaterial(Ink);
 		Text->SetTextRenderColor(FColor::Black);
@@ -500,7 +564,7 @@ void ACabPawn::ShowOff(const FCabBuild* Is)
 		// It stands level, however it hovered
 		Look->SetRelativeTransform(FTransform::Identity);
 	}
-	if (DressedAs.Equals(Is->Cab)) { Paint(Is->Look); WriteSign(*Is); }
+	if (DressedAs.Equals(Is->Cab) && DressedWith == Is->Fitted) { Paint(Is->Look); WriteSign(*Is); }
 	else { Dress(); }
 }
 

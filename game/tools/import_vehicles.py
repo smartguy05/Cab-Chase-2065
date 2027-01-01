@@ -30,18 +30,19 @@ def header(path):
 
 def only(glb, nodes, name, at_origin=False):
     """A copy of a model file with only these of its nodes, each straight ahead, for parts that turn or change in the game.
-    at_origin also takes away where a library shows them."""
+    at_origin also takes away where a library shows them. Without nodes, all of them as they are, but standing still: Unreal leaves out what moves."""
     with open(glb, 'rb') as f:
         data = f.read()
     size = struct.unpack('<I', data[12:16])[0]
     whole = json.loads(data[20:20 + size])
     whole.pop('animations', None)
     old = whole['nodes']
-    kept = [n for n in old if n['name'] in nodes]
-    if len(kept) != len(nodes):
+    kept = [n for n in old if nodes is None or n['name'] in nodes]
+    if nodes is not None and len(kept) != len(nodes):
         raise RuntimeError(f'{glb} has {[n["name"] for n in old]}, and not all of {nodes}')
     for node in kept:
-        node.pop('rotation', None)
+        if nodes is not None:
+            node.pop('rotation', None)
         if at_origin:
             node.pop('translation', None)
         node['children'] = [kept.index(old[c]) for c in node.get('children', []) if old[c] in kept]
@@ -506,6 +507,13 @@ def main():
             cab = file[:-4]
             bring(os.path.join(parts, 'damage', file), f'{ROOT}/Cabs/{cab}/Body', f'SK_{cab}', True, base)
             bring(os.path.join(parts, 'signs', file), f'{ROOT}/Cabs/{cab}/Sign', f'SM_{cab}_sign', False, base)
+    # What can be fitted to them. Where it sits is in content/gear.json
+    for file in sorted(os.listdir(os.path.join(parts, 'gear'))):
+        if file.endswith('.glb') and (wanted(f'gear_{file[:-4]}') or 'gear' in asked):
+            still = only(os.path.join(parts, 'gear', file), None, file[:-4])
+            bring(still, f'{ROOT}/Gear/{file[:-4]}', f'SM_gear_{file[:-4]}', False, base)
+            os.remove(still)
+    known.append('gear')
     # Other people's cabs. One in ten vehicles is a cab
     if wanted('other_hackney'):
         bring(os.path.join(VEHICLES, 'cabs', 'hackney', 'cab_hackney_body_v01.glb'), f'{ROOT}/Traffic/other_hackney', 'SM_other_hackney', False, base)

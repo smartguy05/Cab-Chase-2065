@@ -136,6 +136,8 @@ public:
 	bool bGapAhead = false; // Too narrow to fly through flat, and wide enough on its side
 	// Leaves a thick trail for so many seconds.
 	void Smoke(double ForS) { SmokeForS = ForS; }
+	// The decoy sign flies off with the fake cab, and is back after the next refill
+	void LoseSign(bool bGone);
 	// The wall clamp: holds the cab to the nearest wall or vehicle beside it, engine off. The second call lets go, and so does flying on.
 	bool CanClamp() const;
 	bool Clamp(double ReleaseS);
@@ -214,6 +216,11 @@ private:
 	TObjectPtr<UStaticMeshComponent> Sign;
 	UPROPERTY()
 	TObjectPtr<class UTextRenderComponent> SignWords[2]; // In front and behind
+	UPROPERTY()
+	TArray<TObjectPtr<UStaticMeshComponent>> Gear; // What is fitted, as far as it can be seen
+	TArray<FString> DressedWith;
+	bool bSignGone = false;
+	void FitGear(const FCabBuild& Is);
 	UPROPERTY()
 	TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY()

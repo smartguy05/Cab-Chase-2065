@@ -75,6 +75,7 @@ Rules:
 - At most **two** can be button-activated, because there are two buttons.
 - No duplicates.
 - Every accessory has a catch, so leaving one off is a real choice.
+- **You see what is fitted,** since 1 January 2027: all 18 that have a model sit on every cab, where `content/gear.json` has them. Two at the same place sit side by side. The garage shows one on the cab while you look at it, before you buy it. The decoy sign takes the place of the roof sign, carries its words, and is gone once it has flown off. Nothing shows for the Bug zapper, the Bubble and Cousin Vik.
 
 ### Always on
 

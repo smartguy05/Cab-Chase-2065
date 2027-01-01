@@ -2048,6 +2048,13 @@
    "letters": 10,
    "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?.-&'",
    "boards": {
+    "decoy_sign": {
+     "front_m": 0.185,
+     "back_m": -0.185,
+     "up_m": 0.173,
+     "wide_m": 0.6,
+     "high_m": 0.16
+    },
     "hackney": {
      "front_m": 0.021,
      "back_m": -0.261,

@@ -9,6 +9,7 @@ The numbers, words and places the game reads. Made in phase 1. How each file is 
 | `missions/`, `script/` | First draft of all 18 missions, and scripts for all of them. See [Act 1](../docs/story/missions/act-1.md), [Act 2](../docs/story/missions/act-2.md), [Act 3](../docs/story/missions/act-3.md) and [Act 4 missions](../docs/story/missions/act-4.md), and the [Act 2](../docs/story/act-2-script.md), [Act 3](../docs/story/act-3-script.md) and [Act 4 scripts](../docs/story/act-4-script.md) |
 | `jobs.json`, `script/jobs.csv` | First draft. See [side jobs](../docs/story/side-jobs.md) |
 | `lessons.json`, `script/lessons.csv` | First draft of all six lessons. See [route lessons](../docs/gameplay/exploration-and-progress.md#route-lessons) |
+| `gear.json` | Where each [accessory](../docs/gameplay/cabs-and-garage.md#accessories) sits on each cab. Made by `tools/vehicles/cabs/cab_parts/places.py` |
 | `records.json` | First draft of all twenty [Line 9 Records](../docs/gameplay/exploration-and-progress.md#line-9-records) |
 | `billboards.json` | First draft. Businesses that advertise only on [billboards](../docs/world/city.md). The rest are in `radio.json` |
 | `radio.json`, `script/radio.csv`, `common.csv`, `passengers.csv`, `gps.csv`, `gps_numbers.csv` | First draft for Act 1, plus the news for Act 2. See the [Act 1 script](../docs/story/act-1-script/README.md) |
