@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 
 import build
+import lanes
 from geometry import Box, Grid
 from landmarks import all_ways, fittings, standing_there, write_city
 from rooms import OUT, id_of, take_away
@@ -63,8 +64,9 @@ def spots(kind, aim, own, far=0):
 def main():
     path = OUT/'city.json'
     city = json.loads(path.read_text())
-    if TARGET.exists():
-        take_away(path, city, json.loads(TARGET.read_text()))
+    before = json.loads(TARGET.read_text()) if TARGET.exists() else {}
+    if before:
+        take_away(path, city, before)
     kinds = city['kinds']
     places = [p for p in build.read('map/places.json')['places'] if p.get('hiding') in ('ledge', 'steam_vent', 'parking_tower', 'cab_rank', 'crowd', 'garage') and p['id'] not in NO]
     solid = standing_there()[0]
@@ -77,10 +79,28 @@ def main():
     grid = Grid([b for b in solid if tuple(round(v, 1) for v in b.centre) not in slabs and b.kind != 'cover'])
     flown = all_ways()
     fittings(flown)
+    flies = Grid()
+    for b in lanes.air():                      # all_ways() knows neither the second lane nor where a lane rises before a junction
+        flies.add(b)
+        flown.add(b)
     free = lambda b: not any(True for _ in grid.hits(b)) and not any(True for _ in flown.hits(b))
     r = lambda *v: [round(q, 2) for q in v]
     about = json.loads((Path(__file__).resolve().parents[1]/'rooms'/'dens.json').read_text())
     rooms = []
+    # Whoever has a place keeps it, unless it is in a lane
+    stood = {m[-1]: (tuple(m[1:4]), m[4]) for m in before.get('models', [])} | {m['id']: (tuple(m['at'][:3]), m['at'][3]) for m in before.get('rooms', [])}
+    for m in before.get('crowds', []):
+        stood[m[-1]] = (turned(m[1:4], m[4], 0, -11, -.02), m[4])
+    keeps = {}
+    for room, house in zip(before.get('clear', []), before.get('houses', [])):
+        a, b = (Box(tuple(q[:3]), tuple(q[3:6]), q[6]) for q in (room, house))
+        mine = min(stood, key=lambda id: math.dist(stood[id][0], room[:3]))
+        if not any(True for q in (a, b) for _ in flies.hits(q)):
+            keeps[mine] = (*stood[mine], a, b)
+            grid.add(a)
+            grid.add(b)
+        else:
+            print(mine, 'stands in a lane')
     models, houses, spot, clear, inside, crowds, missed = [], [], {}, [], {}, [], []
     for p in sorted(places, key=lambda p: (p['id'] in FAR, p['hiding'] not in ('parking_tower', 'cab_rank', 'crowd', 'garage'))):
         id, aim = p['id'], build.position(p)
@@ -92,7 +112,7 @@ def main():
             body = ((0, 11, 4.2), (square[0]+1.3, square[1]+1.3, 4.1))
         slab = old.get(id)
         own = slab if slab and abs(slab.centre[2]-aim[2]) < 6 else None
-        for at, yaw in spots(kind, aim, own, FAR.get(id, 0)):
+        for at, yaw in [] if id in keeps else spots(kind, aim, own, FAR.get(id, 0)):
             room = part(at, yaw, *body)
             # The middle alone first. That is quick, and rules out most
             if at[2] < 4 or not free(Box(room.centre, (.5, .5, room.half[2]), 0)) or not free(room) or not free(part(at, yaw, *WAY_IN[kind])):
@@ -114,12 +134,17 @@ def main():
             if stands:
                 break
         else:
-            missed.append(p['name'])
-            continue
-        pillar = Box(turned(at, yaw, 0, middle, top-down*STOREY/2), (deep, wide, down*STOREY/2), yaw)
+            if id not in keeps:
+                missed.append(p['name'])
+                continue
+            at, yaw, room, pillar = keeps[id]
+            down = round(pillar.half[2]*2/STOREY)
+        if id not in keeps:
+            pillar = Box(turned(at, yaw, 0, middle, top-down*STOREY/2), (deep, wide, down*STOREY/2), yaw)
         houses.append([*r(*pillar.centre, *pillar.half, yaw), kinds.index('tower')])
-        for b in (room, pillar):
-            grid.add(b)
+        if id not in keeps:
+            grid.add(room)
+            grid.add(pillar)
         if kind == 'crowd':
             crowds.append([CROWDS[id], *r(*turned(at, yaw, 0, 11, .02), yaw), *square, id])
         elif kind == 'den':

@@ -62,6 +62,8 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	double HonkAsideM = 0;
 	double HonkHurry = 1;    // Those ahead going the same way speed up by this
 	double HonkSlow = 1;     // and the others slow down
+	double SlideMs = 0;      // How fast they move over to the side, with the nose straight ahead
+	double HonkGapM = 0;     // Free room before and behind that it takes to change lanes for a horn
 	double HonkAnswers = 0;  // The share who sound theirs too
 	double TurnMs2 = 0;      // How hard it dares to turn
 	double SharpMs = 0;      // Where there is no ramp
@@ -122,6 +124,7 @@ struct FCabTrafficVehicle
 	double HonkedS = 0;   // Still minding somebody's horn for this long
 	double HonkSide = 0;  // Where it makes room, right above 0
 	double HonkPace = 1;
+	bool bGaveWay = false; // Changed lanes for this horn, and not back again
 	FVector Thrown = FVector::ZeroVector; // After a hit, in metres a second
 	FVector Dent = FVector::ForwardVector; // Towards what hit it
 	double DentDeep = 0;  // Shown only. How much it crumples at most

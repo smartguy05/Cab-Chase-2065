@@ -14,6 +14,7 @@ namespace
 	constexpr double RoundDegS = 40; // In a column, to face the way out
 	constexpr double SteepWay = 0.8; // Up or down more than this is a column
 	constexpr double SwerveM = 2.6;
+	constexpr double SlideFromM = 4; // Further beside its way than this it steers there
 	constexpr double PullAsideM = 2;
 	constexpr double JamMs = 4, JamS = 5; // Slower than this for so long is a jam
 	constexpr double SoonM = 60; // Whoever goes first counts from so far before the end
@@ -96,6 +97,8 @@ bool FCabTrafficNumbers::Read(const FCabContent& Content, bool bSteamDeck, FCabT
 	T.HonkBesideM = G(TEXT("traffic.honk.beside_m"));
 	T.HonkForS = G(TEXT("traffic.honk.for_s"));
 	T.HonkAsideM = G(TEXT("traffic.honk.aside_m"));
+	T.SlideMs = G(TEXT("traffic.slide_ms"));
+	T.HonkGapM = G(TEXT("traffic.honk.gap_m"));
 	T.HonkHurry = G(TEXT("traffic.honk.hurry"));
 	T.HonkSlow = G(TEXT("traffic.honk.slow"));
 	T.HonkAnswers = G(TEXT("traffic.honk.answers"));
@@ -606,6 +609,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 
 		const FCabRouteLine& Line = Network.Lines()[V.Line];
 		V.HonkedS = FMath::Max(0.0, V.HonkedS - Seconds);
+		V.bGaveWay &= V.HonkedS > 0;
 		for (int32 w = 0; V.bNear && w < Watchers.Num(); ++w)
 		{
 			// The player's horn: whoever is ahead makes room, to the side that they are already on
@@ -627,6 +631,23 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 				}
 			}
 			V.HonkedS = Numbers.HonkForS;
+			// Where there are two lanes it changes to the other one as soon as there is a gap. Until then it only hurries: beside it somebody flies
+			if (Line.Rows < 2 || V.bGaveWay || Line.IsColumn()) { continue; }
+			if (V.Row == 0) { V.HonkSide = 0; }
+			const double Beside = FMath::Abs(FVector::DotProduct(Off, CabLane::Right(V.Way))), HalfM = Numbers.Kinds[V.Kind].SizeM.X / 2;
+			if (Beside > (Numbers.Kinds[V.Kind].SizeM.Y + Watcher.SizeM.Y) / 2 + 1) { continue; }
+			const int32 Other = 1 - V.Row, Key = LaneKey(Network, V.Line, V.bForwards, Other);
+			const bool bFull = All.ContainsByPredicate([&](const FCabTrafficVehicle& One)
+			{
+				return One.Id != V.Id && One.Line == V.Line && LaneKey(Network, One.Line, One.bForwards, One.Row) == Key && FMath::Abs(One.AlongM - V.AlongM) < HalfM + Numbers.Kinds[One.Kind].SizeM.X / 2 + Numbers.HonkGapM;
+			});
+			const double OverM = (Line.RowAside(Other) - Line.RowAside(V.Row));
+			const bool bCab = Watchers.ContainsByPredicate([&](const FCabTrafficWatcher& One)
+			{
+				const FVector Its = One.Place - V.Place;
+				return FMath::Abs(Its.Z) < 5 && FMath::Abs(FVector::DotProduct(Its, CabLane::Right(V.Way)) - OverM) < Numbers.Kinds[V.Kind].SizeM.Y / 2 + 2 && FMath::Abs(FVector::DotProduct(Its, V.Way)) < HalfM + Numbers.HonkGapM;
+			});
+			if (!bFull && !bCab) { V.Row = Other; V.bGaveWay = true; V.HonkSide = 0; }
 		}
 		const bool bLifted = Line.IsColumn() && V.AlongM > Line.ColumnFromM && V.AlongM < Line.ColumnToM;
 		double Want = Line.LimitMs(V.AlongM) * V.Pace * (V.HonkedS > 0 ? V.HonkPace : 1);
@@ -663,6 +684,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			Want = FMath::Min(Want, FMath::Max(0.0, FMath::Min(Gap / Numbers.GapS, FMath::Sqrt(AheadMs[i] * AheadMs[i] + 1.4 * BrakeMs2 * FMath::Max(0.0, Gap)))));
 		}
 		const double Keeps = Line.RowAside(V.Row);
+		bool bSwerves = false;
 		double AsideWant = Keeps + (V.HonkedS > 0 ? V.HonkSide * Numbers.HonkAsideM : 0);
 		if (V.bNear)
 		{
@@ -705,9 +727,19 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 				const FVector Apart = V.Place - Watcher.Place;
 				const double Speed2 = Closing.SizeSquared();
 				const double When = Speed2 > 1 ? -FVector::DotProduct(Apart, Closing) / Speed2 : -1;
-				if (When > 0 && When < Numbers.SwerveS && (Apart + Closing * When).Size() < Longs * 0.5 + Wides && FMath::Abs(ClosingAlong) > 5 && Watcher.Velocity.Size() > 8)
+				FVector LaneWay = V.Way;
+				const bool bSoon = When > 0 && When < Numbers.SwerveS;
+				if (bSoon) { V.Trip().At(Network, V.AlongM, LaneWay); }
+				// By its lane and not by its nose: that one turns as it swerves, and led trucks further and further across into the lane of the other way
+				const FVector LaneRight = CabLane::Right(LaneWay), Then = Apart + Closing * When;
+				const double PastM = FMath::Abs(FVector::DotProduct(Then, LaneRight)), ItsSide = -FVector::DotProduct(Then, LaneRight);
+				const bool bMeets = PastM < Wides + 1 && FMath::Abs(FVector::DotProduct(Then, LaneWay)) < Longs && (Then - LaneRight * FVector::DotProduct(Then, LaneRight) - LaneWay * FVector::DotProduct(Then, LaneWay)).Size() < Highs + 1;
+				if (bSoon && bMeets && FMath::Abs(ClosingAlong) > 5 && Watcher.Velocity.Size() > 8)
 				{
-					AsideWant = V.Aside + (Side > 0 ? -SwerveM : SwerveM);
+					// Whoever meets somebody head-on gives way to the right, as far as there is a choice
+					const bool bHeadOn = FVector::DotProduct(Watcher.Velocity, LaneWay) < -5;
+					AsideWant = Keeps + (ItsSide > (bHeadOn ? 1 : 0) ? -SwerveM : SwerveM);
+					bSwerves = true;
 					if (V.HornS <= 0 && Watcher.bPlayer)
 					{
 						V.HornS = Numbers.HornAgainS;
@@ -739,7 +771,8 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		}
 		V.SpeedMs = V.SpeedMs < Want ? FMath::Min(Want, V.SpeedMs + (bLifted ? LiftMs2 : PushMs2) * Seconds) : FMath::Max(Want, V.SpeedMs - (bLifted ? LiftMs2 * 2 : BrakeMs2) * Seconds);
 		V.AlongM += V.SpeedMs * Seconds * Counts;
-		V.Aside += (AsideWant - V.Aside) * (1 - FMath::Exp(-Seconds * 3));
+		const double Over = (AsideWant - V.Aside) * (1 - FMath::Exp(-Seconds * 3)), MostOver = bSwerves ? UE_DOUBLE_BIG_NUMBER : Numbers.SlideMs * Seconds;
+		V.Aside += FMath::Clamp(Over, -MostOver, MostOver);
 
 		const double Length = Line.Path.LengthM();
 		if (V.AlongM >= Length)
@@ -764,8 +797,11 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		const double Ahead = FMath::Max(6.0, V.SpeedMs * 0.5);
 		const FCabLaneTrip Trip = V.Trip();
 		FVector Aim = Trip.At(Network, V.AlongM + Ahead, AimWay);
-		Aim += CabLane::Right(AimWay) * V.Aside;
 		const FVector Here = Trip.At(Network, V.AlongM, HereWay);
+		// It moves over level, with its nose straight ahead. Steering there would turn a slow truck across the lane. Only from further away it steers
+		const bool bSlides = FMath::Abs(HereWay.Z) < SteepWay;
+		const double Off = bSlides ? FMath::Clamp(FVector::DotProduct(V.Place - Here, CabLane::Right(HereWay)) - V.Aside, -SlideFromM, SlideFromM) : 0;
+		Aim += CabLane::Right(AimWay) * (V.Aside + Off);
 		const FVector To = Aim - V.Place;
 		if (To.Size() > 1)
 		{
@@ -775,6 +811,7 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			V.Way = Turn > SwingDegS * Seconds ? FMath::Lerp(V.Way, Want1, SwingDegS * Seconds / Turn).GetSafeNormal(UE_SMALL_NUMBER, AimWay) : Want1;
 		}
 		V.Place += To.GetSafeNormal() * V.SpeedMs * Seconds;
+		if (bSlides) { V.Place -= CabLane::Right(HereWay) * Off * (1 - FMath::Exp(-Seconds * 6)); }
 		const double Round = CabFlight::TurnBetween(V.Heading, HeadingFor(Network, V)), MostRound = (FMath::Abs(V.Way.Z) > SteepWay ? RoundDegS : SwingDegS * 2) * Seconds;
 		V.Heading = FMath::UnwindDegrees(V.Heading + FMath::Clamp(Round, -MostRound, MostRound));
 		// Cutting corners gets ahead of the count along the line, so the two are kept together

@@ -273,6 +273,11 @@ void ACabTraffic::WasHit(const UPrimitiveComponent* Part, ACabPawn& By, const FV
 {
 	const int32 Box = Boxes.IndexOfByPredicate([Part](const TObjectPtr<UBoxComponent>& One) { return One == Part; });
 	if (Box == INDEX_NONE || !Vehicles) { return; }
+	if (const FCabTrafficVehicle* One = bCrash ? Vehicles->Find(BoxVehicle[Box]) : nullptr)
+	{
+		UE_LOG(LogCabTraffic, Log, TEXT("Hit number %d, kind %d, line %d %s at %.0f m, lane %d, %.1f m aside, %.0f km/h, %s, state %d, horn %.1f s"), One->Id, One->Kind, One->Line, One->bForwards ? TEXT("with") : TEXT("against"), One->AlongM,
+			One->Row, One->Aside, One->SpeedMs * 3.6, *One->Place.ToCompactString(), static_cast<int32>(One->Driver), One->HonkedS);
+	}
 	if (bCrash) { Vehicles->Hit(BoxVehicle[Box], Push, Share); }
 	else { Vehicles->Shove(BoxVehicle[Box], Push, Share); }
 }

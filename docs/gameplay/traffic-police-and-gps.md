@@ -141,8 +141,10 @@ The numbers are `ramps` in `content/tuning.json`.
 
 First draft. The developer asked for an effect on 29 December 2026.
 
-- **Whoever is within 70 m ahead of you makes room,** to the side they are already on, for 2.5 seconds or as long as you hold it. Those going your way also speed up by a quarter. Oncoming ones slow down.
+- **Whoever is in your way changes to the other lane,** if there is one with a gap of 8 m before and behind them, and stays there. Everybody else within 70 m ahead moves 3 m aside, for 2.5 seconds or as long as you hold it.
+- **They slide over with the nose straight ahead,** at up to 4 m/s, also when they stand still. Nobody turns across the lane, however long they are. Those going your way also speed up by a quarter. Oncoming ones slow down.
 - **About one in three honks back.**
+- **Whoever is about to meet you head-on swerves,** to their own right and at most half a lane, never into the lane of the other way.
 - **Giants and police ignore it,** and it costs no Heat. Whether it should give you away while you hide is not decided.
 - **The sound is a stand-in,** two plain notes made by the game, until the horns are recorded in step 2.E.
 

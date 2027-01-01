@@ -492,8 +492,114 @@ bool FCabTrafficHonkTest::RunTest(const FString&)
 		TestEqual("It makes room only for the horn", Aside > 2, bHonks);
 		TestEqual("and hurries", Fastest > Before * 1.1, bHonks);
 		TestEqual("It answers once", Events.Num(), bHonks ? 1 : 0);
-		TestTrue("and then goes back to its lane", FMath::Abs(Model.Find(Same)->Aside) < 0.3);
+		TestTrue("It changed to the free lane and stays there", FMath::IsNearlyEqual(Model.Find(Same)->Aside, bHonks ? Street.Network.Lines()[Line].RowAside(1) : 0, 0.3));
 	}
+
+	// "When I honk at big trucks they turn sideways, preventing me from getting around and causing a traffic jam."
+	int32 Long = 0;
+	for (int32 i = 0; i < Street.Numbers.Kinds.Num(); ++i) { if (Street.Numbers.Kinds[i].SizeM.X > Street.Numbers.Kinds[Long].SizeM.X) { Long = i; } }
+	FCabTrafficNumbers Trucks = Street.Numbers;
+	Trucks.Kinds[Long].SizeM = FVector(14, 4, 4);
+	const double LongM = 14;
+	for (const bool bBeside : { false, true })
+	{
+		FCabTrafficModel Model(Trucks, 5);
+		const int32 Truck = Model.Put(Street.Network, Long, Line, true, 200), Other = bBeside ? Model.Put(Street.Network, Long, Line, true, 200, 1) : INDEX_NONE;
+		const FVector Way = Model.Find(Truck)->Way, Right = CabLane::Right(Way);
+		const double Nose = Model.Find(Truck)->Heading;
+		// Something stands in both lanes ahead, so nobody gets on
+		FCabTrafficWatcher Wall, Me;
+		Wall.Place = Model.Find(Truck)->Place + Way * (LongM / 2 + 60) + Right * 2.6;
+		Wall.Ahead = Right;
+		Wall.SizeM = FVector(4, 12, 4);
+		Me.Place = Model.Find(Truck)->Place - Way * (LongM / 2 + 12);
+		Me.Ahead = Way;
+		Me.SizeM = FVector(5, 2, 1.5);
+		TArray<FCabTrafficEvent> Events;
+		double Turned = 0, FastestAside = 0;
+		for (int32 i = 0; i < 60 * 14; ++i)
+		{
+			Me.bHonks = i > 420 && i < 600;
+			Me.Place = Model.Find(Truck)->Place - Way * (LongM / 2 + 12);
+			const FVector Was = Model.Find(Truck)->Place;
+			Model.Step(Street.Network, { Wall, Me }, 1.0 / 60, Events);
+			Turned = FMath::Max(Turned, FMath::Abs(FMath::FindDeltaAngleDegrees(Nose, Model.Find(Truck)->Heading)));
+			FastestAside = FMath::Max(FastestAside, FMath::Abs(FVector::DotProduct(Model.Find(Truck)->Place - Was, Right)) * 60);
+		}
+		const FCabTrafficVehicle& It = *Model.Find(Truck);
+		TestTrue(FString::Printf(TEXT("A standing truck of %.0f m keeps its nose straight, turned %.1f"), LongM, Turned), It.SpeedMs < 1 && Turned < 3);
+		TestTrue(FString::Printf(TEXT("It moves over without a jump, %.1f m/s"), FastestAside), FastestAside < Street.Numbers.SlideMs * 1.3);
+		TestTrue(bBeside ? TEXT("It stays where it is while somebody is beside it") : TEXT("It clears the lane"), FMath::IsNearlyEqual(It.Aside, bBeside ? 0 : Street.Network.Lines()[Line].RowAside(1), 0.3));
+		if (bBeside) { TestTrue("The one beside it stays too", FMath::Abs(FVector::DotProduct(Model.Find(Other)->Place - It.Place, Right)) > 4.5); }
+	}
+	return true;
+}
+
+// On film a truck came head-on into the cab's lane. Whoever comes the other way keeps to their side, whether somebody honks or not
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficOncomingTest, "CabChase.CabTraffic.Traffic.StaysOnItsSide", Flags)
+bool FCabTrafficOncomingTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	const int32 Line = Street.Network.FindLine(TEXT("MID_NH_L001"));
+	int32 Seen = 0, Across = 0;
+	FString First;
+	for (int32 Seed = 0; Seed < 12; ++Seed)
+	{
+		FCabTrafficModel Model(Street.Numbers, 20 + Seed);
+		TArray<FCabTrafficEvent> Events;
+		FCabTrafficWatcher Me;
+		Me.Ahead = FVector(0.67, 0.74, 0).GetSafeNormal();
+		Me.Place = FVector(-550, -451, 1611);
+		Me.SizeM = FVector(5, 2, 1.5);
+		Me.bPlayer = true;
+		for (int32 i = 0; i < 60 * 12; ++i)
+		{
+			Me.Velocity = Me.Ahead * 20;
+			Me.Place += Me.Velocity / 60;
+			Me.bHonks = Seed % 2 && i > 120;
+			Model.Step(Street.Network, { Me }, 1.0 / 60, Events);
+			for (const FCabTrafficVehicle& One : Model.Vehicles())
+			{
+				if (One.Line != Line || One.Driver != ECabDriver::Flying || FVector::DotProduct(One.Way, Me.Ahead) > -0.5 || FVector::Dist(One.Place, Me.Place) > 120) { continue; }
+				++Seen;
+				const double Side = FVector::DotProduct(One.Place - Me.Place, CabLane::Right(Me.Ahead));
+				if (Side > -3) { ++Across; if (First.IsEmpty()) { First = FString::Printf(TEXT("seed %d at %.1f s, number %d, %.1f m beside, row %d, aside %.1f, honked %.1f side %.0f, along %.0f, forwards %d, %s"), Seed, i / 60.0, One.Id, Side, One.Row, One.Aside, One.HonkedS, One.HonkSide, One.AlongM, One.bForwards, *One.Place.ToCompactString()); } }
+			}
+		}
+	}
+	TestTrue("There is traffic the other way", Seen > 1000);
+	// As on film: a long truck that is just changing lanes
+	FCabTrafficNumbers Long = Street.Numbers;
+	Long.Fill = 0;
+	Long.Kinds[0].SizeM = FVector(14, 4, 4);
+	const FCabRouteLine& Road = Street.Network.Lines()[Line];
+	for (const int32 Row : { 0, 1 })
+	{
+		for (double Gap = 70; Gap < 170; Gap += 10)
+		{
+			FCabTrafficModel Model(Long, 7);
+			const int32 Truck = Model.Put(Street.Network, 0, Line, false, Road.Path.LengthM() / 2 - Gap / 2, Row);
+			const FVector Way = Model.Find(Truck)->Way, Right = CabLane::Right(Way), From = Model.Find(Truck)->Place;
+			FCabTrafficWatcher Me;
+			Me.Ahead = -Way;
+			Me.Place = From + Way * Gap - Right * (6 + Road.RowAside(Row));
+			Me.SizeM = FVector(5, 2, 1.5);
+			Me.Velocity = -Way * 32;
+			Me.bPlayer = true;
+			TArray<FCabTrafficEvent> Events;
+			double Least = 0;
+			for (int32 i = 0; i < 60 * 5; ++i)
+			{
+				Me.Place += Me.Velocity / 60;
+				Me.bHonks = i > 10;
+				Model.Step(Street.Network, { Me }, 1.0 / 60, Events);
+				if (const FCabTrafficVehicle* One = Model.Find(Truck)) { Least = FMath::Min(Least, One->Aside); }
+			}
+			TestTrue(FString::Printf(TEXT("The truck in lane %d, %.0f m away, goes %.1f m towards the other way"), Row, Gap, Least), Least > -1);
+		}
+	}
+	TestEqual(FString::Printf(TEXT("Nobody comes across: %s"), *First), Across, 0);
 	return true;
 }
 
