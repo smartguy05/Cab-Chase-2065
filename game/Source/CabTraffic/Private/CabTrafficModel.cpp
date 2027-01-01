@@ -185,14 +185,22 @@ bool FCabTrafficModel::Belongs(int32 Kind, const FString& Layer) const
 
 int32 FCabTrafficModel::PlaceIn(const FCabRouteNetwork& Network, int32 Kind, const TMap<FString, double>& Layers)
 {
-	double Sum = 0;
-	for (const FCabRoutePoint& One : Network.Points()) { if (Belongs(Kind, One.Layer)) { Sum += Layers.FindRef(One.Layer); } }
-	double At = Random.FRand() * Sum;
-	for (int32 i = 0; i < Network.Points().Num() && Sum > 0; ++i)
+	// By layer, as hundreds of vehicles ask at once when somebody turns up far away
+	if (PlacesFor != Network.Points().Num())
 	{
-		const FCabRoutePoint& One = Network.Points()[i];
-		At -= Belongs(Kind, One.Layer) ? Layers.FindRef(One.Layer) : 0;
-		if (At <= 0 && Belongs(Kind, One.Layer)) { return i; }
+		PlacesFor = Network.Points().Num();
+		PlacesOf.Reset();
+		for (int32 i = 0; i < PlacesFor; ++i) { PlacesOf.FindOrAdd(Network.Points()[i].Layer).Add(i); }
+	}
+	auto Weight = [&](const TPair<FString, double>& One) { const TArray<int32>* Its = PlacesOf.Find(One.Key); return Its && Belongs(Kind, One.Key) ? One.Value * Its->Num() : 0.0; };
+	double Sum = 0;
+	for (const TPair<FString, double>& One : Layers) { Sum += Weight(One); }
+	double At = Random.FRand() * Sum;
+	for (const TPair<FString, double>& One : Layers)
+	{
+		const double Its = Weight(One);
+		At -= Its;
+		if (Its > 0 && At <= 0) { const TArray<int32>& Those = PlacesOf[One.Key]; return Those[Random.RandRange(0, Those.Num() - 1)]; }
 	}
 	return INDEX_NONE;
 }

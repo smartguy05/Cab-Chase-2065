@@ -222,6 +222,8 @@ private:
 	// Where it goes next: out from home, and then nearly always back.
 	void NewGoal(const FCabRouteNetwork& Network, FCabTrafficVehicle& One);
 	int32 PlaceIn(const FCabRouteNetwork& Network, int32 Kind, const TMap<FString, double>& Layers);
+	TMap<FString, TArray<int32>> PlacesOf; // The points of each layer
+	int32 PlacesFor = 0;
 	// Seconds to Goal from every point, by the official lines. Worked out once for each goal
 	const TArray<double>& SecondsTo(const FCabRouteNetwork& Network, int32 Goal);
 	TMap<int32, TArray<double>> Ways;
