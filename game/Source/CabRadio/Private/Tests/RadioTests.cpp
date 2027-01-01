@@ -19,7 +19,10 @@ bool FCabRadioDialTest::RunTest(const FString&)
 	TestEqual("Ten stations", All.Stations.Num(), 10);
 	auto No = [&](const TCHAR* Id) { return All.Stations.IndexOfByPredicate([Id](const FCabRadioStation& One) { return One.Id == Id; }); };
 	const int32 Halo = No(TEXT("halo_classical")), Noodle = No(TEXT("noodle_heights_88")), Tramline = No(TEXT("tramline")), Drip = No(TEXT("the_drip"));
-	TestEqual("A song of one part of the story waits", All.Stations[Halo].Songs.Num(), 5);
+	int32 Songs = 0, InARow = 0, Most = 0, Jingles = 0;
+	for (const FCabRadioSong& One : All.Stations[Halo].Songs) { const bool bSong = One.Name.Len() > 0; Songs += bSong; Jingles += !bSong; InARow = bSong ? InARow + 1 : 0; Most = FMath::Max(Most, InARow); }
+	TestEqual("A song of one part of the story waits", Songs, 5);
+	TestTrue("Its jingle comes after every two songs and at the end", Jingles == 3 && Most == 2 && All.Stations[Halo].Songs.Last().Name.IsEmpty() && All.Stations[Halo].Songs[0].Name.Len());
 	TestEqual("Clear in the middle", All.Signal(Noodle, 480), 1.0);
 	TestEqual("Nothing above", All.Signal(Noodle, 700), 0.0);
 	TestTrue("It crackles near the edge", All.Signal(Noodle, 310) > 0 && All.Signal(Noodle, 310) < 1);
@@ -62,7 +65,7 @@ bool FCabRadioSongTest::RunTest(const FString&)
 	{
 		for (const FCabRadioSong& One : Station.Songs)
 		{
-			const TSharedPtr<FCabRadioReader> Song = FCabRadioReader::Open(UCabRadio::FileOf(One.Id), 60);
+			const TSharedPtr<FCabRadioReader> Song = FCabRadioReader::Open(UCabRadio::FileOf(One.Id), One.Name.IsEmpty() ? 2 : 60);
 			if (!TestTrue(*FString::Printf(TEXT("%s opens"), *One.Id), Song.IsValid())) { continue; }
 			TArray<int16> Second;
 			Second.SetNumZeroed(FCabRadioReader::Rate * FCabRadioReader::Channels);

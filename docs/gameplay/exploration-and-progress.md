@@ -218,7 +218,7 @@ Other ranks give [paint and horns](cabs-and-garage.md#looks).
 
 Thirty-one, stored in the game itself and copied to Steam when it is running there. The game works fully without Steam. None can be missed permanently: missions can be replayed, including both endings.
 
-**Built so far,** in `CabDeeds`: the thirteen that side jobs, flying and murals can earn. They are Long Way Down, Threading It, Wrong Way, Rust Bucket, Smooth Operator, Local, Wet Paint and the six for the police. The others wait for the story, hidden things and flats. Up to 2 seconds away from the oncoming lane do not end Wrong Way. A crash begins it again. Numbers are in `achievements` in `content/tuning.json`.
+**Built so far,** in `CabDeeds`: eighteen of them. They are Long Way Down, Threading It, Wrong Way, Rust Bucket, Smooth Operator, the six for the police, Local, and one for each whole set of hidden things except the Line 9 records. The others wait for the story, the records, the route lessons and flats. Up to 2 seconds away from the oncoming lane do not end Wrong Way. A crash begins it again. Numbers are in `achievements` in `content/tuning.json`.
 
 | Group | Achievement | How to earn it |
 |---|---|---|

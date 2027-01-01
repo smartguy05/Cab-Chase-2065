@@ -157,7 +157,10 @@ namespace CabContentTest
 		Test.TestEqual(Folder + TEXT(", problem"), (int32)Pack->Problem, (int32)Problem);
 		Same(Test, Folder + TEXT(", file"), Pack->ProblemFile, File);
 		Same(Test, Folder + TEXT(", ID"), Pack->ProblemId, Id);
-		Same(Test, Folder + TEXT(", message"), Pack->Message, ShownName + TEXT(" was left out, because part of it is broken. The rest is fine."));
+		const FCabPackReport* Other = Content.Packs().FindByPredicate([&Id](const FCabPackReport& One) { return One.Id == Id; });
+		const FString Why = Problem == ECabPackProblem::GameVersion ? FString(TEXT("it needs another version of the game. Is yours up to date?"))
+			: Problem == ECabPackProblem::MissingNeed ? FString::Printf(TEXT("it needs %s, which isn't here or doesn't work."), Other ? *Other->Name : *Id) : FString(TEXT("part of it is broken. The rest is fine."));
+		Same(Test, Folder + TEXT(", message"), Pack->Message, ShownName + TEXT(" was left out, because ") + Why);
 	}
 
 	/** A pack with one thing wrong. The pack is named after it. */

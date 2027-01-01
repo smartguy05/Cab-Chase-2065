@@ -34,13 +34,14 @@ At least two stations can be heard at any height, and up to four where layers ov
 - **A station is on the air once one of its songs is finished,** whatever `on_air_from` says, until the story decides it. Songs that belong to one part of the story wait.
 - **D-pad left and right, or Z and X,** go through the stations that your height can hear, and "Radio off" has a place among them.
 - **The last 30 floors of a range crackle.** Outside it there is no signal, and the station comes back by itself when you do. The top and the bottom of the city are no edges.
+- **Each station plays its jingle** after every second song, since 1 January 2027. They keep their whole ending, so they last 6 to 9 seconds and not 5.
 - **Every station begins somewhere else in its songs** each time the game starts, and goes on while you hear another one.
 - **Two players share one radio.** Each can change it, and it is as clear as for the one who hears it best.
 - **A Pirate Booster that somebody has found** makes its station clear at every height, since 31 December 2026.
 - **It starts on,** with the station that is clearest where you are. Its volume is in the settings.
-- **Licence:** the songs in `game/Music/`, 37 and the three chase loops on 1 January 2027, were made with ACE-Step 1.5, which has the MIT licence. Selling the game is allowed.
+- **Licence:** the songs in `game/Music/`, 37, six jingles and three chase loops on 1 January 2027, were made with ACE-Step 1.5, which has the MIT licence. Selling the game is allowed.
 - **To add songs:** run `game/tools/import_music.py`, then build. It evens out how loud they are.
-- **Still missing:** hosts, news, adverts, jingles, another station that bleeds in, police announcements, and the dip while somebody speaks.
+- **Still missing:** hosts, news, adverts, another station that bleeds in, police announcements, and the dip while somebody speaks.
 
 **The chase score plays** since 1 January 2027. First draft, heard by nobody yet. The numbers are `chase_music` in `content/tuning.json`.
 

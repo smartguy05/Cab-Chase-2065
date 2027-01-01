@@ -28,6 +28,7 @@ bool FCabRadioDial::Read(const FCabContent& Content, TFunctionRef<bool(const FSt
 	Out.ShowS = N(TEXT("show_s"));
 	Out.HissLoud = N(TEXT("hiss"));
 	Out.TuneS = N(TEXT("tune_s"));
+	const int32 Between = FMath::Max(1, FMath::RoundToInt32(N(TEXT("songs_between_jingles"))));
 	Out.Loud = Content.Tuning(TEXT("sounds.loud.radio")).Get(0);
 	// Songs of one part of the story wait until there is a story
 	TSet<FString> Waits;
@@ -36,6 +37,7 @@ bool FCabRadioDial::Read(const FCabContent& Content, TFunctionRef<bool(const FSt
 		for (const TSharedPtr<FJsonValue>& One : Times->AsArray()) { if (One->AsObject()->HasField(TEXT("stages"))) { Waits.Add(One->AsObject()->GetStringField(TEXT("song"))); } }
 	}
 	FRandomStream Dice(Seed);
+	const TArray<const FCabItem*> Tracks = Content.All(TEXT("music/tracks"));
 	for (const FCabItem* One : Content.All(TEXT("radio/stations")))
 	{
 		FCabRadioStation Its;
@@ -51,6 +53,14 @@ bool FCabRadioDial::Read(const FCabContent& Content, TFunctionRef<bool(const FSt
 			const FCabItem* Track = Content.Find(TEXT("music/tracks"), Song->AsString());
 			if (!Track || Waits.Contains(Track->Id) || !IsThere(Track->Id)) { continue; }
 			Its.Songs.Add({ Track->Id, Track->Text(TEXT("name")), FMath::Max(1.0, Track->Number(TEXT("seconds")).Get(0)) });
+		}
+		// Its jingle comes back after every few songs, but never follows itself
+		const FCabItem* const* Jingle = Its.Songs.IsEmpty() ? nullptr : Tracks.FindByPredicate([&Its](const FCabItem* Track) { return Track->Text(TEXT("asset")) == TEXT("song_station-jingles") && Track->Text(TEXT("used_in")) == Its.Name; });
+		if (Jingle && IsThere((*Jingle)->Id))
+		{
+			const double Seconds = FMath::Max(1.0, (*Jingle)->Number(TEXT("seconds")).Get(0));
+			for (int32 At = Its.Songs.Num() - Its.Songs.Num() % Between; At > 0; At -= Between) { Its.Songs.Insert({ (*Jingle)->Id, FString(), Seconds }, At); }
+			if (Its.Songs.Last().Name.Len()) { Its.Songs.Add({ (*Jingle)->Id, FString(), Seconds }); }
 		}
 		Its.StartS = Dice.FRand() * Its.Length();
 		if (Its.Songs.Num()) { Out.Stations.Add(MoveTemp(Its)); }

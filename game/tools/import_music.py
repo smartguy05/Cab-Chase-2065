@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Brings finished songs of the radio into the game: from tools/music/takes/*.wav to game/Music/*.ogg.
 
-All get the same loudness, and none is made louder than it can be without breaking. Only songs of a station in content/radio.json
-and the loops of a chase, and only what is new. Usage: import_music.py [SONG...]   A song by name is made again. Needs ffmpeg. Build the game afterwards,
+All get the same loudness, and none is made louder than it can be without breaking. Only songs of a station in content/radio.json,
+the jingles and the loops of a chase, and only what is new. Usage: import_music.py [SONG...]   A song by name is made again. Needs ffmpeg. Build the game afterwards,
 or a package does not have the new ones.
 """
 import json, pathlib, re, subprocess, sys, tempfile
@@ -16,6 +16,8 @@ LOUDNESS, PEAK = -18, -1
 # A song fades out at its end, so the loop is a piece of its middle, where it comes back to the same place.
 LOOPS = {'mus_chase_low': (46.015, 64), 'mus_chase_mid': (18.906, 64), 'mus_chase_high': (7.761, 96)}
 BEAT, FADE = 60 / 128, 0.1
+# A station's jingle ends by itself and then is silent for a while. That silence goes
+JINGLES = [f'mus_jingle_{one}' for one in 'halo ledger terrace adstream noodle tramline lantern understory drip oldworld'.split()]
 
 
 def loop(song, to):
@@ -29,6 +31,10 @@ def bring(song):
     wav, ogg = TAKES / f'{song}.wav', OUT / f'{song}.ogg'
     if song in LOOPS:
         loop(song, wav := pathlib.Path(tempfile.gettempdir()) / f'cab_{song}.wav')
+    if song in JINGLES:
+        whole, wav = wav, pathlib.Path(tempfile.gettempdir()) / f'cab_{song}.wav'
+        quiet = 'areverse,silenceremove=start_periods=1:start_threshold=-55dB:start_silence=0.3,areverse'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', whole, '-af', quiet, wav], check=True)
     heard = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', wav, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr.split('Summary:')[1]
     loud, peak = (float(re.search(what, heard)[1]) for what in (r'I:\s+(-?[\d.]+) LUFS', r'Peak:\s+(-?[\d.]+) dBFS'))
     gain = min(LOUDNESS - loud, PEAK - peak)
@@ -37,7 +43,7 @@ def bring(song):
 
 
 OUT.mkdir(exist_ok=True)
-songs = [s for one in json.loads((GAME.parent / 'content/radio.json').read_text(encoding='utf-8'))['stations'] for s in one['songs']] + list(LOOPS)
+songs = [s for one in json.loads((GAME.parent / 'content/radio.json').read_text(encoding='utf-8'))['stations'] for s in one['songs']] + list(LOOPS) + JINGLES
 wrong = set(sys.argv[1:]) - set(songs)
 if wrong:
     sys.exit(f'On no station: {", ".join(sorted(wrong))}')

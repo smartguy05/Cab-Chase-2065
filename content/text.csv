@@ -912,6 +912,8 @@ problem.save,Problems,text,The game couldn't save. Is the disk full? Your last s
 problem.load,Problems,text,"This save won't open. We've kept it, and gone back to the one before.",,1
 problem.newer,Problems,text,This save is from a newer version of the game. Update to open it.,,1
 problem.pack,Problems,text,"{name} was left out, because part of it is broken. The rest is fine.",,1
+problem.pack_game,Problems,text,"{name} was left out, because it needs another version of the game. Is yours up to date?",,1
+problem.pack_needs,Problems,text,"{name} was left out, because it needs {what}, which isn't here or doesn't work.",,1
 problem.look,Problems,text,"The look you chose isn't here any more, so you have the first one for now.",,1
 problem.controls,Problems,text,"Your button choices couldn't be read, so the buttons are back to how they were at first.",,1
 problem.controls_save,Problems,text,Your button choices couldn't be saved. Is the disk full? They work until you quit.,,1

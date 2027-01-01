@@ -3391,7 +3391,8 @@
   "edge_floors": 30,
   "hiss": 0.12,
   "tune_s": 0.35,
-  "show_s": 4
+  "show_s": 4,
+  "songs_between_jingles": 2
  },
  "chase_music": {
   "songs": "mus_chase_low mus_chase_mid mus_chase_high",

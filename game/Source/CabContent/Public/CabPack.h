@@ -47,7 +47,7 @@ struct FCabPackReport
 	FString ProblemFile; // Inside the pack, such as missions/M03.json. Empty for NoPackFile
 	FString ProblemId;   // The ID at fault, or the path of a tuning value or list, if there is one
 
-	/** For the player: the words of problem.pack in content/text.csv. Empty if the pack is on. */
+	/** For the player: the words of problem.pack, problem.pack_game or problem.pack_needs in content/text.csv. Empty if the pack is on. */
 	FString Message;
 
 	/** Files that were not read, because the game has no use for them. Never run, never a reason to refuse. */

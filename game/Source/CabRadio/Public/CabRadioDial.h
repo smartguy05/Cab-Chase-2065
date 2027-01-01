@@ -6,7 +6,7 @@ class FCabContent;
 
 struct FCabRadioSong
 {
-	FString Id, Name;
+	FString Id, Name; // A jingle has no name
 	double Seconds = 0; // As long as it was asked for. The real one may be a few seconds longer or shorter
 };
 

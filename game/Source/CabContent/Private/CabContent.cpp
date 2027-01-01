@@ -47,7 +47,8 @@ TSharedRef<const FCabContent> FCabContent::Load(const FCabContentOptions& Option
 		return Content;
 	}
 
-	const FString Words = Content->Text(TEXT("problem.pack")).Get(FString()); // Before a pack can change them
+	// Before a pack can change them
+	const FString Broken = Content->Text(TEXT("problem.pack")).Get(FString()), Newer = Content->Text(TEXT("problem.pack_game")).Get(FString()), Alone = Content->Text(TEXT("problem.pack_needs")).Get(FString());
 	CabContent::LoadPacks(Options, Loaded->Model, State, Content->PackList);
 	for (FCabPackReport& Pack : Content->PackList)
 	{
@@ -55,7 +56,13 @@ TSharedRef<const FCabContent> FCabContent::Load(const FCabContentOptions& Option
 		{
 			TMap<FString, FString> Values;
 			Values.Add(TEXT("name"), Pack.Name);
-			Pack.Message = Content->Fill(Words, Values);
+			const bool bAlone = Pack.Problem == ECabPackProblem::MissingNeed;
+			if (bAlone)
+			{
+				const FCabPackReport* Other = Content->PackList.FindByPredicate([&Pack](const FCabPackReport& One) { return One.Id == Pack.ProblemId; });
+				Values.Add(TEXT("what"), Other ? Other->Name : Pack.ProblemId);
+			}
+			Pack.Message = Content->Fill(bAlone ? Alone : Pack.Problem == ECabPackProblem::GameVersion ? Newer : Broken, Values);
 		}
 	}
 	Content->OverrideList = State.Overrides;
