@@ -387,6 +387,8 @@ Directs the units, one decision every second:
 - **What you have passed is gone** from the air and the small map, even if you fly beside the route.
 - **No road data:** you are on an unofficial line that is not part of the route, or more than 400 m from any official one.
 - **Directions** are spoken 8 seconds before a turn, and again 3 seconds before.
+- **Each has a symbol** beside its words: left, right, up, down. It stays until the turn is done, with the metres left.
+- **A way that leads back** gets a large bent arrow above the cab, the shorter way round, and "Turn round". It comes after 0.7 seconds and stays until the way is ahead again. On 1 January 2027 the new route started behind the cab, so the ribbon was out of sight and the GPS seemed to have gone. The numbers are `gps.turn_round`.
 - Closed roads are avoided only if the Police radio is fitted or the traffic report has been heard.
 - **Going into the Sump:** routes end at the last official point above it, then switch to the compass.
 

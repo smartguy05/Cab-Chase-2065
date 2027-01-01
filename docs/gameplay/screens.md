@@ -36,6 +36,7 @@ Layout and behaviour for every screen. Final art comes later.
 | **Job offer card** | One line and the button to review it | For 30 seconds |
 | **Goal** | What to do now, in one line, and beside it the floor it is on and how many floors up or down that is. A bar under it fills while somebody gets in or out | Always on a job, because a goal that goes away was easy to miss |
 | **Prompt** | How to do something new. See [prompts](#prompts) | The first time it matters |
+| **Direction** | A symbol beside the words of the GPS, and a large bent arrow above the cab to turn round. See [GPS routes](traffic-police-and-gps.md#gps-routes) | 8 seconds before a turn, and for as long as the way leads back |
 | **Collision warning** | A mark at the edge of the screen, on the side of the danger. See [flight feel](flight-feel.md#collision-warning) | 1.5 seconds before a hit |
 | **Boxed-in ring** | Fills around the cab | When being caught |
 

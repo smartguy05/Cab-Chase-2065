@@ -1372,8 +1372,8 @@ bool ACabPawn::CheckNose(bool bWantsDown, double DeltaSeconds)
 	// Far enough to be nose down in time, though it still falls faster and faster
 	const double FarCm = Flat.X * 3 + S.Velocity().Size() * N.TuckLookAheadS * CabUnits::CmPerM;
 	FHitResult Edge;
-	// Only what faces up is the edge of a hole. Along a wall that leans there is none
-	auto Meets = [&](const FVector& Aside) { return World->SweepSingleByChannel(Edge, From + Aside, From + Aside + Way * FarCm, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params) && Edge.ImpactNormal.Z > 0.35; };
+	// Only what faces up is the edge of a hole. Along a wall that leans there is none. The roof of whoever flies below is none either: behind others in a lift the cab tipped and levelled out five times a second
+	auto Meets = [&](const FVector& Aside) { return World->SweepSingleByChannel(Edge, From + Aside, From + Aside + Way * FarCm, Facing, ECC_Pawn, FCollisionShape::MakeBox(Flat), Params) && Edge.ImpactNormal.Z > 0.35 && !Cast<ICabObstacle>(Edge.GetActor()); };
 	// A little higher, or a cab that lies on the edge would begin inside of it
 	const FVector Lift(0, 0, 60);
 	bool bHole = Meets(Along + Lift) && Meets(-Along + Lift) && Meets(FVector::ZeroVector);

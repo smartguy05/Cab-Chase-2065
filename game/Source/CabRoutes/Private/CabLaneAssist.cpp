@@ -65,6 +65,8 @@ bool FCabLaneAssistNumbers::Read(const FCabContent& Content, FCabLaneAssistNumbe
 	return true;
 }
 
+DEFINE_LOG_CATEGORY_STATIC(LogCabLiftRide, Log, All); // Verbose tells of every step
+
 namespace
 {
 	// 1 for a column that goes up, and -1 for one that goes down
@@ -447,6 +449,18 @@ void FCabLaneAssist::Bend(const FCabRouteNetwork& Network, const FCabFlightState
 	}
 }
 
+double FCabLaneAssist::Behind(const FVector& To, const FVector& Velocity, const FVector& Way, double UntilM, double Ms)
+{
+	constexpr double BesideM = 8, KeepM = 11, CloseInS = 2.5, SlowestMs = 3; // Between the middles of two vehicles
+	const double Ahead = FVector::DotProduct(To, Way), Its = FVector::DotProduct(Velocity, Way);
+	const FVector Beside = To - Way * Ahead;
+	if (Ahead <= 0 || Ahead > UntilM || Beside.Size() > BesideM) { return UE_DOUBLE_BIG_NUMBER; }
+	// Gone by the time that the cab is there
+	const double Until = FMath::Clamp((Ahead - KeepM) / FMath::Max(SlowestMs, Ms - Its), 0.0, CloseInS);
+	if ((Beside + (Velocity - Way * Its) * Until).Size() > BesideM) { return UE_DOUBLE_BIG_NUMBER; }
+	return FMath::Max(0.0, Its) + (Ahead - KeepM) / CloseInS;
+}
+
 bool FCabLaneAssist::Ride(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, double Along, FCabFlightInput& Input)
 {
 	const FCabRouteLine& On = Network.Lines()[Line];
@@ -463,7 +477,10 @@ bool FCabLaneAssist::Ride(const FCabRouteNetwork& Network, const FCabFlightState
 	{
 		FVector Way;
 		On.Path.At(Along, &Way);
-		Free = FMath::Max(0.1, MostBehind(Cab.Place, Way));
+		// What flies past below the exit is not in the lift
+		constexpr double FurthestM = 200, PastM = 12;
+		const bool bUpright = Along > On.ColumnFromM && Along < On.ColumnToM;
+		Free = FMath::Max(0.1, MostBehind(Cab.Place, Way, bUpright ? FMath::Min(FurthestM, Left + PastM) : FurthestM, bUpright ? FMath::Abs(Cab.Rise) : Cab.Speed));
 		Input.MostTurnMs = Input.MostTurnMs > 0 ? FMath::Min(Input.MostTurnMs, Free) : Free;
 	}
 	// Near its ends it takes the cab in and out, so that nobody stops there in the way of the others
@@ -485,7 +502,12 @@ bool FCabLaneAssist::Ride(const FCabRouteNetwork& Network, const FCabFlightState
 	bRides = true;
 	RideLeftM = Left;
 	// Faster than any cab goes up or down by itself, which is why people use it, and gently at the end
-	const double Ms = FMath::Min3(On.ColumnMs, FMath::Sqrt(4 + 2 * Numbers.ColumnMs2 * FMath::Max(0.0, Left - ThereM)), Free);
+	double Ms = FMath::Min3(On.ColumnMs, FMath::Sqrt(4 + 2 * Numbers.ColumnMs2 * FMath::Max(0.0, Left - ThereM)), Free);
+	// Not faster again when somebody ahead has turned out, only to brake for the exit a moment later
+	constexpr double SoonS = 3, CalmMs = 15;
+	const double Has = FMath::Abs(Cab.Rise);
+	if (Ms > Has && Left < FMath::Max(Has, CalmMs) * SoonS) { Ms = FMath::Min(Ms, FMath::Max(Has, CalmMs)); }
+	UE_LOG(LogCabLiftRide, Verbose, TEXT("%s left %.1f free %.1f wants %.1f has %.1f off %.1f"), *On.Id, Left, FMath::Min(Free, 999.0), Ms, FMath::Abs(Cab.Rise), Off.Size());
 	Input.LiftMs = Up * (1 - Input.Brake) * Ms;
 	Input.LiftMs2 = Numbers.ColumnMs2;
 	Input.Climb = 0;

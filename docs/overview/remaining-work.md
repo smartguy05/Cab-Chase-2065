@@ -173,7 +173,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **Codex, after step 2.5:** what the [police doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25) lists as not built.
 - [ ] **Codex, after step 2.4:** what the [police and GPS doc](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-24) lists as not built: gates, crosses and sounds. Junction signs and lying signs are done since 31 December 2026. A few signs may stick into a wall: say where if you see one.
 - [x] A script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, in one place in each layer: `game/tools/measure_speed.sh`. Done on 30 December 2026.
-- [ ] Run it on the Steam Deck.
+- [x] Run it on the Steam Deck: it starts and can be played, 1 January 2027. Frame rate not measured yet.
 - [x] [Settings](../gameplay/screens.md#settings): picture, sound, comfort, flying help, GPS and difficulty, from the pause screen and the title. Done on 30 December 2026.
 - [ ] The rest of the settings, once there is something to set: subtitles and voices.
 - [ ] **You:** try the settings, above all quality and frame limit on the Steam Deck.

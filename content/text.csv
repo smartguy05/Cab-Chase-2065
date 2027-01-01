@@ -265,6 +265,7 @@ flight.gps_in,In flight,label,In {metres} m: {what},What the GPS voice says befo
 flight.gps_left,In flight,label,"{metres} m, {time}","How far to go, and the time left as minutes and seconds",1
 flight.gps_to,In flight,label,Next stop: {place},What the GPS shows when it has a new destination,1
 flight.gps_mark,In flight,label,"{metres} m, floor {floor}",Beside the mark of the place where the GPS leads,1
+flight.turn_round,In flight,label,Turn round,Beside the symbol for as long as the way leads back,1
 flight.gps_far,In flight,label,{metres} m,"Straight there, without a route",1
 flight.stop_reached,In flight,label,You reached {place},A stop that the player set on the map,1
 flight.found_hiding,In flight,label,Hiding place found: {name},"It is on the map from now on",1

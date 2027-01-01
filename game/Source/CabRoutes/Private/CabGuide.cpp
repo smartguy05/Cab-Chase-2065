@@ -20,6 +20,10 @@ bool FCabGuideNumbers::Read(const FCabContent& Content, FCabGuideNumbers& Out, F
 	T.SettledS = G(TEXT("settled_s"));
 	T.ArrivingM = G(TEXT("arriving_m"));
 	T.ArrivedM = G(TEXT("arrived_m"));
+	T.BackAheadM = G(TEXT("turn_round.looks_ahead_m"));
+	T.BackFromDeg = G(TEXT("turn_round.from_deg"));
+	T.BackUntilDeg = G(TEXT("turn_round.until_deg"));
+	T.BackAfterS = G(TEXT("turn_round.after_s"));
 	T.ShortM = G(TEXT("shortcut.looks_ahead_m"));
 	T.ShortAgainM = G(TEXT("shortcut.looks_again_m"));
 	T.WrongShare = G(TEXT("shortcut.wrong_share"));
@@ -56,7 +60,8 @@ void FCabGuide::Stop()
 	Name.Reset();
 	Now = ECabGuideState::Off;
 	Way = FCabRoute();
-	Along = AwayS = OnS = LostS = 0;
+	Along = AwayS = OnS = LostS = BackS = 0;
+	Shows.Reset();
 	InARow = Found = 0;
 	bSaidBack = false;
 	bArriving = bArrived = false;
@@ -278,6 +283,27 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 		Lines.Add({ Turn.Say, Turn.Floor, Round });
 		SaidEarly = Said;
 	}
+}
+
+void FCabGuide::Point(const FVector& Place, double Nose, double SpeedMs, double Seconds)
+{
+	const bool bWas = Shows.IsSet() && Shows->Say == "u_turn";
+	Shows.Reset();
+	if (!Target || Now != ECabGuideState::OnRoute || !Way.IsSet() || bArrived) { BackS = 0; return; }
+	// In a lift the way is straight above or below, and that is neither ahead nor behind
+	constexpr double LeastM = 10;
+	const FVector2D To(Way.Path.At(FMath::Min(Along + Numbers.BackAheadM, Way.Path.LengthM())) - Place);
+	const double Deg = To.Size() < LeastM ? 0 : FMath::UnwindDegrees(FMath::RadiansToDegrees(FMath::Atan2(To.Y, To.X)) - Nose);
+	BackS = FMath::Abs(Deg) > (bWas ? Numbers.BackUntilDeg : Numbers.BackFromDeg) ? BackS + Seconds : 0;
+	if (BackS >= Numbers.BackAfterS && BackS > 0)
+	{
+		Shows = FCabTurnSign{ "u_turn", Deg > 0, 0 };
+		return;
+	}
+	double AheadM = 0;
+	const FCabTurn* Next = NextTurn(AheadM);
+	constexpr double SlowestMs = 10; // Whoever stands before a turn still sees it
+	if (Next && AheadM / FMath::Max(SlowestMs, SpeedMs) <= Numbers.SpeakBeforeS[0]) { Shows = FCabTurnSign{ Next->Say, Next->Say != "turn_right", AheadM }; }
 }
 
 void FCabGuide::Arrive(const FVector& Place, TArray<FCabGuideLine>& Lines)

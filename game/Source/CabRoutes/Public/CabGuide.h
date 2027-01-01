@@ -8,6 +8,7 @@ struct FCabGuideNumbers
 	double OffRouteS = 0;
 	double NoRoadM = 0;
 	double NoRoadS = 0; // Crossing a hidden way is not being on it
+	double BackAheadM = 0, BackFromDeg = 0, BackUntilDeg = 0, BackAfterS = 0; // When it shows that the way leads back
 	TArray<double> SpeakBeforeS; // The first time, then the last
 	int32 QuietAfter = 0;        // Turning off this often in a row silences the voice until you settle
 	double SettledS = 0;
@@ -35,6 +36,14 @@ enum class ECabGuideState : uint8
 	NoCoverage  // In the Sump: a compass arrow, a distance and a floor difference
 };
 
+// What the cab should do next, for a symbol on the screen.
+struct FCabTurnSign
+{
+	FName Say;          // As in FCabTurn, or u_turn
+	bool bLeft = true;  // Which way round
+	double AheadM = 0;
+};
+
 // The GPS of one player: shows the legal way, says when to turn, and finds a new way when ignored.
 // docs/gameplay/exploration-and-progress.md, GPS. It knows nothing of the world.
 class CABROUTES_API FCabGuide
@@ -52,6 +61,10 @@ public:
 
 	// Call it every frame. Anything to say is added to Lines.
 	void Update(const FCabRouteNetwork& Network, const FVector& Place, double Heading, double SpeedMs, double Seconds, TArray<FCabGuideLine>& Lines);
+
+	// Call it after Update, with where the nose points. A way that starts behind the cab is out of sight, so this tells of it.
+	void Point(const FVector& Place, double Nose, double SpeedMs, double Seconds);
+	const TOptional<FCabTurnSign>& Sign() const { return Shows; }
 
 	ECabGuideState State() const { return Now; }
 	bool HasTarget() const { return Target.IsSet(); }
@@ -75,6 +88,8 @@ private:
 	FCabRoute Way;
 	double Along = 0;
 	double AwayS = 0;
+	TOptional<FCabTurnSign> Shows;
+	double BackS = 0; // For how long the way has led back
 	double OnS = 0;
 	double LostS = 0;
 	int32 InARow = 0;        // Times off the route since the cab was last settled on it. Only the first is said

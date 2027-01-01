@@ -3,6 +3,7 @@
 #include "CabCity.h"
 #include "CabContent.h"
 #include "CabNavigator.h"
+#include "CabTurnSign.h"
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
 #include "CabUnits.h"
@@ -292,12 +293,20 @@ TSharedRef<SWidget> CabNavigatorScreen::Make(const UCabNavigator* For)
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
 		+ SOverlay::Slot()[SNew(SCabGoalMark, For)]
 		+ SOverlay::Slot()[SNew(SCabWarningMark, For)]
+		+ SOverlay::Slot()[CabTurnSign::Make(For, true)]
 		// Above the cab, never over it, and on a dark plate so that it can be read against the sky
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 70.f, 0.f, 0.f)
 		[
 			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("GenericWhiteBox")).BorderBackgroundColor(Back).Padding(FMargin(20.f, 8.f))
-			.Visibility_Lambda([Weak] { return Weak.IsValid() && !Weak->Subtitle().IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-			[Text(24, [](const UCabNavigator& Me, const FCabContent&) { return Me.Subtitle(); })]
+			.Visibility_Lambda([Weak] { return Weak.IsValid() && (!Weak->Subtitle().IsEmpty() || Weak->TurnSign()) ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
+				[
+					SNew(SBox).Visibility_Lambda([Weak] { return Weak.IsValid() && Weak->TurnSign() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[CabTurnSign::Make(For, false)]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Text(24, [](const UCabNavigator& Me, const FCabContent&) { return Me.SignWords(); })]
+			]
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(32.f)
 		[

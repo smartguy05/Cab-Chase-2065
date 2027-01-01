@@ -97,6 +97,7 @@ First draft. The numbers are `flight.assists.lane_assist` in `content/tuning.jso
 
 - **Straight up and down between levels:** a [lane up or down](../world/city-map.md#official-ways-between-layers) carries the cab by itself, so nobody has to accelerate there. The developer asked for it on 30 December 2026.
   - It slows the cab to 35 km/h, lifts it straight up or down at 220 km/h, turns it to face the way out and takes it out at the other end.
+  - It keeps behind whoever is in the lift, but not behind traffic that crosses on the road at the exit, or that is turning out. In the last 3 seconds it does not speed up again. Before that it stuttered near the exit, on 1 January 2027. It also took the roof of the vehicle below for the edge of a hole, and tipped five times a second. Only things that stand still count as a hole now.
   - It keeps its distance from the vehicle ahead, police too. Traffic and police on patrol wait behind the cab. In a chase the police may still ram it.
   - The brake stops the cab. Steering away for a moment, or pushing against the way of the lane, leaves it.
   - It never takes anybody up or down unasked: only if the GPS leads there, or the player turns or flies into it.
@@ -273,5 +274,3 @@ First drafts, not tested by playing. The numbers are under `damage` in `content/
 **Smoke, sparks and flames** come from the side that took the most damage: sparks now and then below 50% health, smoke below 25%, flames below 10%. A crash throws sparks and thuds, more of both the harder it is. The numbers are `fumes` in `content/tuning.json`. The rattle, the coughing thruster and the alarms are not built.
 
 **Lights:** thrusters brighten in a boost, tail lights when braking, all go out when you go dark, and a bent roof sign flickers.
-
-Not built yet: lane assist and the collision warning, which need the route network of step 2.4; smog; and passengers.

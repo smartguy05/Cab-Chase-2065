@@ -104,6 +104,20 @@ bool FCabGuideTest::RunTest(const FString&)
 	}
 	TestTrue("It says when you are there", bArrived);
 
+	// The way was behind the cab and nothing showed it, 1 January 2027
+	Guide.GoTo(Map.Point(TEXT("middles_junction_2")), TEXT("There"));
+	Guide.Update(Map.Network, Start, 0, 0, 0.1, Lines);
+	const FVector On = Guide.Route().Path.At(40);
+	const double Towards = FMath::RadiansToDegrees(FMath::Atan2((On - Start).Y, (On - Start).X));
+	auto Shown = [&](double Nose, double Seconds) { for (double T = 0; T < Seconds; T += 0.1) { Guide.Point(Start, Nose, 0, 0.1); } return Guide.Sign().IsSet() && Guide.Sign()->Say == "u_turn"; };
+	TestFalse("With the way ahead there is nothing to turn for", Shown(Towards, 2));
+	TestFalse("A glance back is no reason either", Shown(Towards + 170, 0.5));
+	TestTrue("A way that leads back is shown", Shown(Towards + 170, 1));
+	TestFalse("by the shorter way round", Guide.Sign()->bLeft);
+	TestTrue("for as long as it is not ahead", Shown(Towards + 90, 20));
+	TestTrue("and the other way round from the other side", Shown(Towards - 170, 1) && Guide.Sign()->bLeft);
+	TestFalse("Then it goes", Shown(Towards + 30, 0.2));
+
 	// 40 m beside it for more than 3 seconds
 	Guide.GoTo(Map.Point(TEXT("middles_junction_2")), TEXT("There"));
 	Guide.Update(Map.Network, Start, 0, 30, 0.1, Lines);
@@ -794,6 +808,50 @@ bool FCabRampTest::RunTest(const FString&)
 	return true;
 }
 
+// The cab stuttered before a lift's exit: it braked for the road below and for whoever had just turned out, 1 January 2027
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLiftExitTest, "CabChase.CabRoutes.Columns.LeaveWithoutAStutter", Flags)
+bool FCabLiftExitTest::RunTest(const FString&)
+{
+	const FVector Down(0, 0, -1);
+	auto Most = [&](const FVector& To, const FVector& Velocity, double UntilM = 200) { return FCabLaneAssist::Behind(To, Velocity, Down, UntilM, 25); };
+	TestEqual("Somebody in the lift is followed", Most({ 0, 0, -36 }, { 0, 0, -20 }), 30.0);
+	TestEqual("and somebody who stands there stopped for", Most({ 2, 0, -11 }, FVector::ZeroVector), 0.0);
+	TestTrue("A small swing aside is not leaving", Most({ 1, 0, -36 }, { 1, 0, -20 }) < 100);
+	TestTrue("Crossing traffic is gone in time", Most({ 0, 0, -50 }, { 20, 0, 0 }) > 1000);
+	TestTrue("but not if it is right there", Most({ 0, 0, -11 }, { 20, 0, 0 }) < 1);
+	TestTrue("Nobody below the exit counts", Most({ 0, 0, -54 }, FVector::ZeroVector, 39) > 1000);
+
+	const FMap Map(*this);
+	if (!Map.bReady) { return false; }
+	const FCabRouteLine* Line = Map.Network.Lines().FindByPredicate([](const FCabRouteLine& One) { return One.Id == TEXT("GLA_XX_L037"); });
+	if (!TestNotNull("The lift", Line)) { return false; }
+	FVector Way;
+	FCabFlightModel Cab(Map.Flight);
+	Cab.State.Place = CabLane::Spot(*Line, true, 10, &Way);
+	Cab.State.Nose = Cab.State.Travel = FMath::RadiansToDegrees(FMath::Atan2(Way.Y, Way.X));
+	Cab.State.Speed = 80 / 3.6;
+	FCabLaneAssist Assist(Map.Assist);
+	// Somebody ahead goes slowly until 45 m before the exit, and turns out
+	double Left = 1000, Lowest = 1000, Gained = 0;
+	Assist.MostBehind = [&](const FVector&, const FVector&, double UntilM, double) { Left = UntilM; return UntilM > 57 && UntilM < 150 ? 20.0 : UE_DOUBLE_BIG_NUMBER; };
+	bool bOut = false;
+	for (double T = 0; T < 80 && !bOut; T += Map.Flight.StepS)
+	{
+		FCabFlightInput In;
+		double Along = 0;
+		Line->Path.Nearest(Cab.State.Place, Along);
+		In.Accelerate = Cab.State.Speed < 80 / 3.6 && Along < Line->ColumnFromM - 60 ? 0.6 : 0;
+		Assist.Step(Map.Network, Cab.State, Map.Flight, nullptr, In);
+		Cab.Moved(Cab.State.Place + Cab.Step(In));
+		const double Has = FMath::Abs(Cab.State.Rise);
+		if (Left < 57 && In.bLift) { Lowest = FMath::Min(Lowest, Has); Gained = FMath::Max(Gained, Has - Lowest); }
+		bOut = Along > Line->ColumnToM && FVector::Dist2D(Cab.State.Place, Line->Path.At(Line->ColumnToM)) > 40;
+	}
+	TestTrue("It comes out", bOut);
+	TestTrue(FString::Printf(TEXT("and only slows down before that: it gained %.1f m/s"), Gained), Lowest < 100 && Gained < 1);
+	return true;
+}
+
 // city-map.md, Official ways between layers: a lane straight up and one straight down, and lane assist carries the cab from level to level.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabClimbTest, "CabChase.CabRoutes.Columns.CarryBetweenTheLevels", Flags)
 bool FCabClimbTest::RunTest(const FString&)
@@ -828,7 +886,7 @@ bool FCabClimbTest::RunTest(const FString&)
 				Cab.State.Speed = Round == 4 ? 30 / 3.6 : 0;
 			}
 			FCabLaneAssist Assist(Map.Assist);
-			if (Round == 2) { Assist.MostBehind = [](const FVector&, const FVector&) { return 9.0; }; }
+			if (Round == 2) { Assist.MostBehind = [](const FVector&, const FVector&, double, double) { return 9.0; }; }
 			double Furthest = 0, Fastest = 0, Before = 0, Took = 0;
 			for (double T = 0; T < 80 && !Took; T += Map.Flight.StepS)
 			{

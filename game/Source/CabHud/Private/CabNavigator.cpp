@@ -80,17 +80,13 @@ void UCabNavigator::BeginPlay()
 	const double ClearM = Content->Tuning(TEXT("gps.clear_m")).Get(0);
 	Way->Clear = ClearAir(GetOwner(), ClearM);
 	Lane = MakeUnique<FCabLaneAssist>(Assist);
-	Lane->MostBehind = [Me = TWeakObjectPtr<UCabNavigator>(this)](const FVector& Place, const FVector& Way)
+	Lane->MostBehind = [Me = TWeakObjectPtr<UCabNavigator>(this)](const FVector& Place, const FVector& Way, double UntilM, double Ms)
 	{
-		constexpr double BesideM = 8, KeepM = 11, CloseInS = 2.5, FurthestM = 200; // Between the middles of two vehicles
 		double Most = UE_DOUBLE_BIG_NUMBER;
 		const UCabCity* Here = Me.IsValid() ? Me->City() : nullptr;
 		auto Behind = [&](const FVector& Its, const FVector& Velocity)
 		{
-			const FVector To = Its - Place;
-			const double Ahead = FVector::DotProduct(To, Way);
-			if (Ahead <= 0 || Ahead > FurthestM || (To - Way * Ahead).SizeSquared() > BesideM * BesideM) { return; }
-			Most = FMath::Min(Most, FMath::Max(0.0, FVector::DotProduct(Velocity, Way)) + (Ahead - KeepM) / CloseInS);
+			Most = FMath::Min(Most, FCabLaneAssist::Behind(Its - Place, Velocity, Way, UntilM, Ms));
 		};
 		if (Here && Here->Traffic() && Here->Traffic()->Model()) { for (const FCabTrafficVehicle& One : Here->Traffic()->Model()->Vehicles()) { Behind(One.Place, One.Velocity()); } }
 		if (Me.IsValid() && Me->Others) { Me->Others(Behind); }
@@ -283,6 +279,17 @@ void UCabNavigator::Say(const FCabGuideLine& Line)
 	WordsS = SubtitleS;
 }
 
+FString UCabNavigator::SignWords() const
+{
+	const FCabTurnSign* Sign = TurnSign();
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	// Whatever comes after it, turning round is first
+	if (Sign && Sign->Say == "u_turn") { return Content->Text(TEXT("flight.turn_round")).Get(FString()); }
+	if (!Words.IsEmpty() || !Sign) { return Words; }
+	const FString Far = FString::FromInt(FMath::RoundToInt32(Sign->AheadM / 10) * 10);
+	return Content->Fill(Content->Text(TEXT("flight.gps_far")).Get(FString()), { { TEXT("metres"), Far } });
+}
+
 // docs/gameplay/flight-feel.md, Collision warning: something solid on the present course, met hard enough to hurt.
 void UCabNavigator::LookAhead()
 {
@@ -408,6 +415,7 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 	AskVik();
 	TArray<FCabGuideLine> Lines;
 	Way->Update(Here->Network(), State.Place, State.Travel, FMath::Abs(State.Speed), DeltaSeconds, Lines);
+	Way->Point(State.Place, State.Nose, FMath::Abs(State.Speed), DeltaSeconds);
 	WordsS -= DeltaSeconds;
 	if (WordsS <= 0) { Words.Reset(); }
 	for (const FCabGuideLine& One : Lines)

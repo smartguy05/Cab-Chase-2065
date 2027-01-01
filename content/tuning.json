@@ -1185,6 +1185,12 @@
   "settled_s": 20,
   "arriving_m": 300,
   "arrived_m": 15,
+  "turn_round": {
+   "looks_ahead_m": 40,
+   "from_deg": 115,
+   "until_deg": 70,
+   "after_s": 0.7
+  },
   "join_within_m": 150,
   "off_lane_kmh": 50,
   "straight_within_m": 200,

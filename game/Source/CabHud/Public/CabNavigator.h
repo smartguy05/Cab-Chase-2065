@@ -54,6 +54,10 @@ public:
 	bool bTours = false;
 	// What the voice would say now, as words. Empty most of the time.
 	const FString& Subtitle() const { return Words; }
+	// What the cab should do next as a symbol, or null. Words go away, and this stays until it is done.
+	const FCabTurnSign* TurnSign() const { return bOff || !Way || !Way->Sign() ? nullptr : &*Way->Sign(); }
+	// What is written beside it
+	FString SignWords() const;
 	const UCabCity* City() const;
 	const ACabPawn* Cab() const;
 

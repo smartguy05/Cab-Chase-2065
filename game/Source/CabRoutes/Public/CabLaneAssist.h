@@ -53,7 +53,10 @@ public:
 
 	ECabAssist Setting = ECabAssist::Full;
 	// The most that the cab may do behind whoever is ahead of a place on this way, in metres a second. Only asked for near a column
-	TFunction<double(const FVector& Place, const FVector& Way)> MostBehind;
+	// It looks UntilM ahead, for a cab that goes at Ms.
+	TFunction<double(const FVector& Place, const FVector& Way, double UntilM, double Ms)> MostBehind;
+	// The same for one other vehicle, To away. Whoever only crosses, or is turning out of the way, holds nobody up.
+	static double Behind(const FVector& To, const FVector& Velocity, const FVector& Way, double UntilM, double Ms);
 
 	// Changes Input for one step. Route is the way of the GPS, or null.
 	void Step(const FCabRouteNetwork& Network, const FCabFlightState& Cab, const FCabFlightNumbers& Flight, const FCabRoute* Route, FCabFlightInput& Input);
