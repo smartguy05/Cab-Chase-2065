@@ -29,4 +29,8 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 
 `blender -b -P tools/rooms/market.py` writes `market.glb`: the landings of the upper stalls and the north gate. The stalls themselves come from [Tangle Market](../middles/market/README.md).
 
+## Steel of the freight locks
+
+`blender -b -P tools/rooms/locks.py` writes `locks.glb`: a piece of mast, a ring, the two gates and the wheels on top. `game/tools/import_vehicles.sh alley_lock_mast` and so on brings them in.
+
 Everything is made by these scripts, without pictures or parts from elsewhere.

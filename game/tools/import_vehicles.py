@@ -598,13 +598,14 @@ def main():
     # The fronts of the side streets: with the name of each, and one of each kind without
     with open(os.path.join(REPO, 'game', 'Grey', 'streets.json')) as f:
         for name in sorted({row[0] for row in json.load(f)['models']}):
-            if name.startswith(('scene_', 'market_')):
+            if name.startswith(('scene_', 'market_', 'lock_')):
                 continue  # These come from files of their own
             parts[f'alley_{name}'] = ('../../rooms/stops', [name], True) if name.startswith('stop_') else (f"../../rooms/{'zigzags' if name[0] == 'z' else 'sump'}", [name], False) if name.startswith(('zig_', 'sump_')) else (name, None, False)
     for n, file in (('terrace', 'glassline/party_terrace'), ('guests', 'glassline/guests'), ('posy', 'glassline/posys_door'), ('bank', 'middles/bank/shut')):
         parts[f'alley_scene_{n}'] = (f'../../{file}', None, n != 'guests')
     for n in ('fish', 'pots', 'fruit', 'lamps', 'watches', 'spices', 'radios', 'flowers', 'gate'):
         parts[f'alley_market_{n}'] = (f'../../middles/market/{n}', None, True)
+    parts.update({f'alley_lock_{n}': ('../../rooms/locks', [f'lock_{n}'], False) for n in ('mast', 'ring', 'gate_low', 'gate_high', 'crown')})
     parts['alley_market_cables'] = ('../../middles/market/market', ['Catenaries'], False)  # Lanterns and flags give way
     parts.update({f'alley_market_{n}': ('../../rooms/market', [f'market_{n}'], True) for n in ('upper', 'north')})
     parts.update({f'alley_falls_{n}': ('../../rooms/falls', [f'falls_{n}'], True) for n in ('main', 'basin')})

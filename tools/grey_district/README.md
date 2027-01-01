@@ -95,6 +95,8 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `market.py` hangs Tangle Market at its two stops: tiers of the stalls in `tools/middles/market`, with a landing from `tools/rooms/market.py`. Run it after `scenes.py`. Without `market.json` it looks for new places.
 
+`locks.py` builds the steel round the shafts of the freight locks, from the pieces of `tools/rooms/locks.py`. Run `streets.py` after it.
+
 `glows.py` finds walls for the lit landmarks of the Sump, with their fronts from `tools/rooms/sump.py`, and writes `game/Grey/glows.json`. Run it after `hides.py`, and then `streets.py`, which takes the fronts into its own list.
 
 `parks.py` hangs parks between the towers. From a point beside a lane it lets a deck grow until towers hold it on enough sides, and leaves it out if anything flies there. Murals, lanes, lifts and freight ways stay clear. How many, how large and how far apart they are is `greenery.parks` in `content/tuning.json`. The Halo asks for 50 and finds 25, because few towers reach that high.

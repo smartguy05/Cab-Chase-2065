@@ -214,7 +214,7 @@ First draft. The developer's idea: giants are too big for a ramp, so they change
 - **Nothing shuts you in.** You can fly into the frame, beside or under the ship, and ride along. The usual rules for hiding under a giant count there too.
 - **Two ships share the loop,** one on the Steam Deck, and never two in one shaft.
 
-The numbers are `giants.locks` in `content/tuning.json`, and the places are on the [map](../world/city-map.md#freight-ways). Still to come: solid frames, a warning horn, and a real model.
+The numbers are `giants.locks` in `content/tuning.json`, and the places are on the [map](../world/city-map.md#freight-ways). **Since 1 January 2027 they are built of steel:** four masts round each shaft with the wheels of the cables on top, a ring of girders every 50 m, and a gate with its name and the lock keeper's house where ships come in and go out. Masts and girders are solid. They stand outside the frames of light, so the room inside is as it was. Still to come: a warning horn.
 
 ## Lane markers
 
