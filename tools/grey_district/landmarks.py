@@ -147,6 +147,57 @@ def without_cubes(places):
     print(f'{len(gone)} cubes and {len(also)} beams taken away')
 
 
+def without_part(r, span):
+    """The pieces of a block that are left when a part is taken out of it. span is that part, from and to, along each of its own axes."""
+    c,s = math.cos(math.radians(r[6])),math.sin(math.radians(r[6]))
+    # What is left on each side of the opening, then what is under and over it. Nothing thinner than 1.5 m is kept
+    low,top,out = [-v for v in r[3:6]],list(r[3:6]),[]
+    for i,(a,b) in enumerate(span):
+        for l,h in ((low[i],a),(b,top[i])):
+            if h-l < 1.5:
+                continue
+            m,k = [(p+q)/2 for p,q in zip(low,top)],[(q-p)/2 for p,q in zip(low,top)]
+            m[i],k[i] = (l+h)/2,(h-l)/2
+            out.append([*(round(v,2) for v in (r[0]+m[0]*c-m[1]*s,r[1]+m[0]*s+m[1]*c,r[2]+m[2],*k)),*r[6:]])
+        low[i],top[i] = a if a-low[i] >= 1.5 else low[i],b if top[i]-b >= 1.5 else top[i]
+    return out
+
+
+def chute_rooms():
+    """Takes away what stands in the mouths of the chutes, right under them, or over their openings. A second run finds nothing more."""
+    path = build.HERE.parents[1]/'game'/'Grey'/'city.json'
+    ways = {q['id']:q for q in build.DATA[1]}
+    points = {q['id']:q for q in build.read('map/routes.json')['points']}
+    rooms = []
+    for id in build.read('tuning.json')['map']['chutes']:
+        (tx,ty,tz),(bx,by,bz) = [build.position(points[ways[id][e]]) for e in ('from','to')]
+        # Over the opening for the arrows and for whoever comes down on it. Round the mouth, and where the cab comes to rest
+        rooms += [Box((tx,ty,tz+17.5),(8.5,8.5,18.5)),Box((bx-1.6,by,bz+9),(6.3,5.8,19.5))]
+    city = grey('city')
+    kept,cut = [],0
+    for r in city['blocks']:
+        rest = [r]
+        for room in rooms:
+            if math.dist(r[:2],room.centre[:2]) > 500 or abs(r[2]-room.centre[2]) > r[5]+room.half[2]:
+                continue
+            left = []
+            for q in rest:
+                # Where buildings only touch, they stay
+                if not Box(tuple(q[:3]),tuple(v-.3 for v in q[3:6]),q[6]).overlaps(room):
+                    left.append(q)
+                    continue
+                cut += 1
+                c,s = math.cos(math.radians(q[6])),math.sin(math.radians(q[6]))
+                x,y,z = (p-o for p,o in zip(room.centre,q))
+                wide = [abs(c)*room.half[0]+abs(s)*room.half[1],abs(s)*room.half[0]+abs(c)*room.half[1],room.half[2]]
+                left += without_part(q,[(m-h,m+h) for m,h in zip((x*c+y*s,y*c-x*s,z),wide)])
+            rest = left
+        kept += rest
+    if cut:
+        write_city(path,city,kept)
+    print(f'{cut} pieces of building made room for the chutes')
+
+
 def openings():
     """Opens the buildings where a round bend of the Big Pipe goes through them. A second run finds nothing more to open."""
     sys.path.append(str(build.HERE.parent/'pipeworks'))
@@ -176,17 +227,7 @@ def openings():
             rows.append(r)
             continue
         opened += 1
-        # What is left on each side of the opening, then what is under and over it. Nothing thinner than 1.5 m is kept
-        low,top = [-v for v in r[3:6]],list(r[3:6])
-        for i in range(3):
-            a,b = min(p[i] for p in hits)-room[i],max(p[i] for p in hits)+room[i]
-            for l,h in ((low[i],a),(b,top[i])):
-                if h-l < 1.5:
-                    continue
-                m,k = [(p+q)/2 for p,q in zip(low,top)],[(q-p)/2 for p,q in zip(low,top)]
-                m[i],k[i] = (l+h)/2,(h-l)/2
-                rows.append([*(round(v,2) for v in (r[0]+m[0]*c-m[1]*s,r[1]+m[0]*s+m[1]*c,r[2]+m[2],*k)),*r[6:]])
-            low[i],top[i] = a if a-low[i] >= 1.5 else low[i],b if top[i]-b >= 1.5 else top[i]
+        rows += without_part(r,[(min(p[i] for p in hits)-room[i],max(p[i] for p in hits)+room[i]) for i in range(3)])
     if opened:
         write_city(path,city,rows)
     print(f'{opened} pieces of building opened for the Big Pipe')
@@ -197,25 +238,36 @@ def write_city(path, city, rows):
                     +',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]}\n')
 
 
-def chute_7():
-    """Chute 7 with its mouth, and the Big Pipe under it. They stand exactly where the map has their ways.
+def chutes():
+    """The eight rubbish chutes with their mouths, and the Big Pipe under Chute 7. They stand exactly where the map has their ways.
     A row is the model, where it is, and where its own x and z point to. The walls are what a cab in the chute meets: smooth, as joints
     would catch it. A wall is its middle, where its x and z point to, and half of its size."""
     ways = {q['id']:q for q in build.DATA[1]}
     points = {q['id']:q for q in build.read('map/routes.json')['points']}
-    ends = [points[ways['MID_TM_L008'][e]] for e in ('from','to')]
+    out,walls,rows = [],[],[]
+    for id in build.read('tuning.json')['map']['chutes']:
+        chute(points,ways[id],out,walls,rows)
+    return [[n,*(round(v,4) for v in q)] for n,*q in out],walls,rows
+
+
+def chute(points, way, out, walls, rows):
+    """One of them. Chute 7 has its number on the model, and the game writes those of the others"""
+    number = int(way['name'].split()[-1])
+    ends = [points[way[e]] for e in ('from','to')]
     (tx,ty,tz),(bx,by,bz) = [build.position(q) for q in ends]
     long = math.dist((tx,ty,tz),(bx,by,bz))
     up = (tx-bx)/long,(ty-by)/long,(tz-bz)/long
     if abs(up[1]) > 1e-6:
-        raise SystemExit('Chute 7 leans another way now, and its mouth is made for the old one')
+        raise SystemExit(f'Chute {number} leans another way now, and its mouth is made for the old one')
     side = up[2],0,-up[0]
-    out = [['junction',bx,by,bz,1,0,0,0,0,1],['seven',bx,by,bz+7,1,0,0,0,0,1]]
+    if number == 7:
+        out.append(['junction',bx,by,bz,1,0,0,0,0,1])
+    out.append(['seven' if number == 7 else 'mouth',bx,by,bz+7,1,0,0,0,0,1])
     # The mouth reaches 20.7 m up the chute from 7 m above its end
     low = 7/up[2]+20.7
     many = round((long-low)/10)
     if abs(low+10*many-long) > .5:
-        raise SystemExit('Chute 7 is no longer a whole number of pieces')
+        raise SystemExit(f'Chute {number} is no longer a whole number of pieces')
     at = lambda m: (bx+up[0]*m,by+up[1]*m,bz+up[2]*m)
     out += [['duct',*at(low+10*i),*side,0,-1,0] for i in range(many)]
     out.append(['rim',*at(long),*side,0,1,0])
@@ -223,11 +275,10 @@ def chute_7():
     out.append(['press',*at(low+10*(many-4)),*side,0,1,0])
     # From the lip of the mouth to the top of the rim
     a,b,inner,thick = 7/up[2]+5.3,long+.85,2.45,.3
-    walls = []
     for x,y in ((1,0),(-1,0),(0,1),(0,-1)):
         q,o = at((a+b)/2),inner+thick
         walls.append([round(v,4) for v in (q[0]+side[0]*x*o,q[1]+y*o,q[2]+side[2]*x*o,*side,*up,thick if x else inner+2*thick,thick if y else inner+2*thick,(b-a)/2)])
-    return [[n,*(round(v,4) for v in q)] for n,*q in out],walls
+    rows.append([number,*(round(v,4) for v in (*at(low-5),bx-60*7/665,by,bz+7))])
 
 
 def seats():
@@ -248,6 +299,7 @@ def main():
     places = {p['id']:p for p in build.read('map/places.json')['places']}
     without_cubes([places[i] for i in (*LANDMARKS,*ELSEWHERE)])
     openings()
+    chute_rooms()
     blocks,taken = standing_there()
     flown = Grid()
     for leg in legs(e for e in build.DATA[1] if e['kind'] not in ('air',)):
@@ -260,8 +312,8 @@ def main():
         flown.add(Box((x,y,z+8*i-1),(46,8,4.5),yaw+60*i,'track'))
     flown.add(Box((x,y,z+13),(22,22,16),yaw,'track'))
     solid,others = Grid(blocks),[Grid(taken),flown]
-    pipes,walls = chute_7()
-    out = {'models':[],'pipes':pipes,'walls':walls,'pieces':[],'boxes':[],'ropes':[]}
+    pipes,walls,rows = chutes()
+    out = {'models':[],'pipes':pipes,'walls':walls,'chutes':rows,'pieces':[],'boxes':[],'ropes':[]}
     r = lambda *v: [round(q,2) for q in v]
     for id,it in LANDMARKS.items():
         p = places[id]

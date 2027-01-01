@@ -1276,7 +1276,14 @@
   "stops_most": 8,
   "arrived_m": 20,
   "chutes": [
-   "MID_TM_L008"
+   "MID_NH_L007",
+   "MID_NH_L009",
+   "MID_NH_L011",
+   "MID_TC_L007",
+   "MID_TC_L009",
+   "MID_TM_L006",
+   "MID_TM_L008",
+   "MID_XX_L050"
   ],
   "chute_above_m": 8,
   "snap_m": 150,

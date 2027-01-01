@@ -122,7 +122,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Chute 7 with its mouth and the whole Big Pipe under it, solid and flown inside. The cab goes in nose first.
 - [x] The compactor in Chute 7, open for 5 seconds and shut for 3.
 - [x] The rubbish that falls down Chute 7 about every minute, with a yellow light and a stand-in rattle before it. 31 December 2026.
-- [ ] The other seven chutes.
+- [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.
 - [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.
 - [x] **[The edge of the city](../world/city.md#the-edge-of-the-city)** and [the airship terminal](../world/districts/halo.md#the-long-goodbye), 31 December 2026. *To decide after playing:* is the warning early enough, and should anything out there be worth the risk?
 - [x] A first radio, with songs only. Done on 31 December 2026, ahead of step 2.9. [What is still missing](../audio/radio-voice-and-sound.md#radio-stations).

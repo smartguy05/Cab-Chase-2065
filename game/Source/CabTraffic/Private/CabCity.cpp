@@ -86,6 +86,24 @@ bool UCabCity::Open(FString& OutProblem)
 	{
 		for (const auto& One : (*Pipes)->Values) { Built(FString(One.Key), One.Value->AsNumber(), false); }
 	}
+	for (FTube& One : Tubes)
+	{
+		if (!One.bChute) { continue; }
+		const FVector Start = Routes.Lines()[One.Line].Path.Places[0], End = Routes.Lines()[One.Line].Path.Places.Last();
+		One.Leaves = FVector(End.X - Start.X, End.Y - Start.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+		One.bStops = !Tubes.ContainsByPredicate([&](const FTube& Its) { return !Its.bChute && FVector::Dist(Routes.Lines()[Its.Line].Path.Places[0], End) < 1; });
+		// Where no pipe begins, it looks into the alley that leads away. Straight on there may be a wall
+		for (const FCabRouteLine& Its : Routes.Lines())
+		{
+			if (!One.bStops || Its.Id == Routes.Lines()[One.Line].Id) { continue; }
+			const bool bFrom = FVector::Dist(Its.Path.Places[0], End) < 1;
+			if (!bFrom && FVector::Dist(Its.Path.Places.Last(), End) > 1) { continue; }
+			constexpr double LooksM = 30;
+			const FVector To = Its.Path.At(bFrom ? LooksM : Its.Path.LengthM() - LooksM) - End;
+			One.Leaves = FVector(To.X, To.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, One.Leaves);
+			break;
+		}
+	}
 	UE_LOG(LogCabCity, Display, TEXT("The city is open: %d lines, %d giants, %d trains of %d cars, %d lane lights, %d lights far away"), Routes.Lines().Num(), Ships->Count(), Rail->Count(), Rail->Cars(), Markers->Count(), Markers->InStreams());
 	return true;
 }
@@ -136,15 +154,16 @@ bool UCabCity::TubeAt(const FVector& PlaceM, double Ms, bool bOnNose, FCabTube& 
 		{
 			// Level with the cab, also above the opening
 			const double Above = PlaceM.Z - Start.Z;
-			if (Above > TubeAboveM || PlaceM.Z < End.Z - 15) { continue; }
+			if (Above > TubeAboveM || PlaceM.Z < End.Z + (One.bStops ? 1 : -15)) { continue; }
 			Out.Way = (End - Start).GetSafeNormal();
 			Out.AlongM = Above / Out.Way.Z;
 			Out.Middle = Start + Out.Way * FMath::Max(0.0, Out.AlongM);
 			Out.LeftM = Path.LengthM() - Out.AlongM;
 			// Level and below the opening: beside the chute, unless it is between the walls
-			const bool bBetween = Out.LeftM > TubeLipM && FVector::DistSquaredXY(Out.Middle, PlaceM) < FMath::Square(Routes.Lines()[One.Line].WidthM / 2);
+			const bool bBetween = (One.bStops || Out.LeftM > TubeLipM) && FVector::DistSquaredXY(Out.Middle, PlaceM) < FMath::Square(Routes.Lines()[One.Line].WidthM / 2);
 			if (FVector::DistSquaredXY(Out.Middle, PlaceM) > 60 * 60 || (!bOnNose && Above < -3 && !bBetween)) { continue; }
-			Out.Out = FVector(Out.Way.X, Out.Way.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
+			Out.Out = One.Leaves;
+			Out.bStops = One.bStops;
 			Out.FreeM = Sights ? Sights->FreeBelow(PlaceM, Ms) : UE_DOUBLE_BIG_NUMBER;
 			return true;
 		}

@@ -112,7 +112,7 @@ A place that already stands near a junction, such as the Last Call roof sign, wa
 |---|---|---|
 | **The Drop** | 1 | Glassline to Sump. Enter from the north or south of any Drop Circle |
 | **Freight lifts** | 4 | Glassline, Middles and Shade |
-| **Rubbish chutes** | 8 | Middles to Shade, one way. Chute 7 is the one in mission 3, and comes out in Pipeworks |
+| **Rubbish chutes** | 8 | Middles to Shade, one way. All have the same slope and length, as they share their pieces. Chute 7 is the one in mission 3, and comes out in Pipeworks |
 | **Linen chute** | 1 | The Aviary to Billboard Gorge, one way, with no compactors. See [mission 12](../story/missions/act-3.md#12-the-honourable-gentleman) |
 | **The Overflow** | 1 | Shade to the Outfall, one way |
 | **Service spine** | 1 | Sump to Halo. Sealed until mission 18 |

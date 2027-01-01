@@ -371,6 +371,35 @@ bool FCabTubeTest::RunTest(const FString&)
 		TestEqual("and never bumped into the rim", In.Cab->Damage()->Health(), 100.0);
 	}
 	{
+		// A chute with no pipe below it, 80 m long. The cab comes to rest at its end, level, and looks into the alley there
+		FWallWorld In(0, 20);
+		const FVector Top = In.Start + FVector(0, 0, -6);
+		In.Cab->Tube = [&](const FVector& Place, double, bool, FCabTube& Out)
+		{
+			Out = FCabTube();
+			Out.bChute = Out.bStops = true;
+			Out.Way = FVector(0, 0, -1);
+			Out.Out = FVector(0, 1, 0);
+			Out.AlongM = Top.Z - Place.Z;
+			Out.Middle = FVector(Top.X, Top.Y, FMath::Min(Top.Z, Place.Z));
+			Out.LeftM = 80 - Out.AlongM;
+			return Out.LeftM > 1;
+		};
+		FCabFlightInput Down;
+		Down.Climb = -1;
+		In.Cab->Script = Down;
+		In.Fly(9); // They never let go of down
+		const FCabFlightState& Its = In.Cab->Flight()->State;
+		const double Below = Top.Z - 80 - In.Where().Z;
+		TestTrue(FString::Printf(TEXT("It rests at the end of an open chute: %.1f m below it, at %.1f m/s"), Below, Its.Velocity().Size()), Below > -4 && Below < 3 && Its.Velocity().Size() < 1);
+		TestTrue(FString::Printf(TEXT("level, and turned to the alley: nose %.0f, pitch %.0f"), Its.Nose, Its.Pitch), FMath::Abs(Its.Nose - 90) < 5 && FMath::Abs(Its.Pitch) < 10);
+		In.Cab->Script = FCabFlightInput();
+		In.Fly(0.2);
+		In.Cab->Script = Down;
+		In.Fly(1);
+		TestTrue("Down counts again after they let go of it", Top.Z - 80 - In.Where().Z > Below + 5);
+	}
+	{
 		// A pipe that goes down and turns 50 degrees after 100 m. The cab begins 4 m beside the middle and only accelerates
 		FWallWorld In(20, 180);
 		const FVector Bend = In.Start + FVector(-100, 0, -60), End = Bend + FVector(-64, 77, 0) * 1.5;

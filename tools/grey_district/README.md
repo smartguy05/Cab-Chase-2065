@@ -77,7 +77,7 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `platforms.py` hangs the platforms at the six ends of the tram lines and writes `game/Grey/platforms.json`. Run it after `trams.py`. It takes a few seconds. `trams.py line_9` lays only what is left of Line 9.
 
-`landmarks.py` also lays Chute 7 and the Big Pipe exactly along their ways on the map. The pieces of the chute lean, so their rows (`pipes`) say where their own x and z point to. A cab meets four smooth `walls` in there, because the joints between the pieces would catch it. The tool stops if the map moves the chute, as its mouth is made for this slope.
+`landmarks.py` also lays the eight rubbish chutes, which are in `map.chutes` of `content/tuning.json`, and the Big Pipe exactly along their ways on the map. It takes away what stands in the mouths and over the openings. Seven share one mouth without a number, from `tools/pipeworks/mouth.py`, and the game writes the number on it. The pieces of the chute lean, so their rows (`pipes`) say where their own x and z point to. A cab meets four smooth `walls` in there, because the joints between the pieces would catch it. The tool stops if the map moves a chute, as the mouth is made for this slope.
 
 `harbor.py` stands the tower of [the airship terminal](../harbor/README.md) near the edge of the city, takes the ordinary towers there away and writes `game/Grey/harbor.json`. Run it after `landmarks.py`, every time. It takes a second.
 

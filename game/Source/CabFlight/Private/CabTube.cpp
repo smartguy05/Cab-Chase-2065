@@ -37,6 +37,14 @@ bool FCabTubeNumbers::Read(const FCabContent& Content, FCabTubeNumbers& Out, FSt
 	return Missing.IsEmpty();
 }
 
+void FCabTubeRide::Rest(FCabFlightInput& In)
+{
+	bRests &= In.Climb < -Pushes || In.bHardDrop;
+	if (!bRests) { return; }
+	In.Climb = 0;
+	In.bHardDrop = false;
+}
+
 bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOnNose, double Dt, FCabFlightState& S, FCabFlightInput& In)
 {
 	auto TurnTo = [&](double To, double Seconds)
@@ -74,9 +82,12 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 			In.bLift = true;
 			return true;
 		}
+		// Whoever flies past below the mouth is not in the chute
+		if (Tube.bStops && !bCaught && !bOnNose && Tube.LeftM <= N.LipM) { Leave(); return false; }
 		bCaught = bOver = true;
 		// Between its walls the cab keeps to the middle line, also where a chute leans. Without that it scraped down one side
 		bEnters = bInside = Tube.LeftM > N.LipM;
+		bRests = Tube.bStops && !bInside;
 		TurnTo(Heading(Tube.Out), 0.4);
 		if (bInside)
 		{
@@ -86,7 +97,9 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 		else { S.Speed *= FMath::Exp(-4 * Dt); }
 		In.Steer = In.Accelerate = 0;
 		In.bBoost = In.bDrift = false;
-		const double End = By(N.OutMs, Tube.LeftM);
+		constexpr double RestsMs = 1, RestsM = 2; // So slow, and so far before the end, it lets go
+		const double End = Tube.bStops ? By(RestsMs, Tube.LeftM - RestsM) : By(N.OutMs, Tube.LeftM);
+		if (bRests) { In.bHardDrop = false; }
 		// Whoever lets go of everything falls faster, and waits for nothing
 		if (In.bHardDrop && -S.Rise < End) { return true; }
 		In.bHardDrop = false;

@@ -962,7 +962,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 	FCabFlightInput Helped = Input;
 	if (StopHelp) { StopHelp(Model->State, Model->Numbers(), Helped); }
 	bRidden = bTucks && Tube && Tube(Model->State.Place, Model->State.Velocity().Size(), bOnNose, InTube) && Ride.Step(InTube, RideNumbers, bOnNose, Model->Numbers().StepS, Model->State, Helped);
-	if (!bRidden) { Ride.Leave(); }
+	if (!bRidden) { Ride.Leave(); Ride.Rest(Helped); }
 	Helped.bDead = CabDeadZones::At(Model->State.Place) != nullptr;
 	Helped.bSmog = CabSmog::In(Model->State.Place);
 	Helped.Grid = CabEdge::Grid(Model->State.Place);

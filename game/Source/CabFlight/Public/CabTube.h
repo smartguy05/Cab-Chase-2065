@@ -9,6 +9,7 @@ class FCabContent;
 struct FCabTube
 {
 	bool bChute = false;
+	bool bStops = false; // A chute that no pipe goes on from. The cab comes to rest at its end
 	FVector Middle = FVector::ZeroVector; // The nearest place on its middle line. For a chute that is straight below or above
 	FVector Way = FVector::ForwardVector; // Where it goes there, from its start to its end
 	FVector Out = FVector::ForwardVector; // Level, where whoever leaves it is going
@@ -44,6 +45,9 @@ class CABFLIGHT_API FCabTubeRide
 public:
 	// Once in every step, with what the player asks for. True while it carries the cab
 	bool Step(const FCabTube& Tube, const FCabTubeNumbers& Numbers, bool bOnNose, double Dt, FCabFlightState& Cab, FCabFlightInput& Input);
+	// Once in every step in which nothing carries the cab. Whoever still holds down at the end of a chute would fall on what is below it,
+	// so that counts again only after they let go of it
+	void Rest(FCabFlightInput& Input);
 	void Leave() { bCaught = bOver = bAlong = bEnters = bInside = false; }
 	// A chute has it, but it is not over the middle yet
 	bool IsAligning() const { return bCaught && !bOver; }
@@ -57,6 +61,7 @@ private:
 	bool bAlong = false;  // In a pipe
 	bool bEnters = false;
 	bool bInside = false;
+	bool bRests = false;  // At the end of a chute, until they let go of down
 	double MostMs = 0;    // In a pipe, now. After a boost it goes back slowly
 	int32 Goes = 1;       // To its end, or back
 };

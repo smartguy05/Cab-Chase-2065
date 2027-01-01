@@ -131,7 +131,7 @@ The best escapes change layer, so these are landmarks players should learn.
 |---|---|---|
 | **The Drop** | Glassline to Sump | An open shaft down the middle of the city. Fastest way down, watched at the top |
 | **Freight lifts** | Glassline, Middles, Shade | Hide inside a moving lift |
-| **Rubbish chutes** | Middles to Shade | One way, tight, compactors at timed intervals |
+| **Rubbish chutes** | Middles to Shade | One way, tight, compactors at timed intervals. Eight, all in the game. Each has its number on its lower mouth |
 | **The Overflow** | Shade to Sump | Dive with the waterfall. Water blocks scans |
 | **Gate Nine** | Glassline to Halo | Official checkpoint. Bluff, sneak or smash |
 | **Service spine** | Sump to Halo | Sealed maintenance shaft, opened late in the story |
