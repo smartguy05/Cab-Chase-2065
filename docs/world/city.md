@@ -164,7 +164,9 @@ The developer's idea of 31 December 2026. Not built yet. It ends the world in a 
 - **Wrecks are piled up along the wall:** everybody who tried to fly out.
 - **A large warning hangs in the air,** like a hologram, and shows when you come close. It is the last moment to turn back.
 - **If you go on, you lose lift** and crash into the pile, unless you manage to pull back in.
-- **Very large airships** may land on the top layers. They carry people and goods to other places, because no vehicle of the city can.
+- **Intercity dirigibles are the only way out.** They carry passengers and freight between cities and other destinations. Three to seven can dock at once at a terminal atop one of the tallest buildings. See the [ships and rooftop layout](../../tools/vehicles/airships/README.md).
+
+**Built so far:** the terminal, [The Long Goodbye](districts/halo.md#the-long-goodbye), with its ships.
 
 **Still open:** how far from the edge the warning shows and the lift fades, whether the police follow you there, what lies outside, and whether the airships can be used in a job or for hiding.
 

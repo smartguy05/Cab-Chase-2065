@@ -17,6 +17,7 @@ public class CabGrey : ModuleRules
 		RuntimeDependencies.Add("$(ProjectDir)/Grey/glows.json", StagedFileType.NonUFS);
 		RuntimeDependencies.Add("$(ProjectDir)/Grey/trams.json", StagedFileType.NonUFS);
 		RuntimeDependencies.Add("$(ProjectDir)/Grey/landmarks.json", StagedFileType.NonUFS);
+		RuntimeDependencies.Add("$(ProjectDir)/Grey/harbor.json", StagedFileType.NonUFS);
 		RuntimeDependencies.Add("$(ProjectDir)/Grey/platforms.json", StagedFileType.NonUFS);
 	}
 }

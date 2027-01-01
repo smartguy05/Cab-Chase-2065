@@ -14,6 +14,7 @@ class ACabLaneMarkers;
 class ACabTraffic;
 class ACabTrains;
 class ACabTrams;
+class ACabHarbor;
 
 // Something for the mini-map, as a line drawing around its middle, so that colour is never the only signal.
 struct FCabBlip
@@ -72,6 +73,8 @@ private:
 	TObjectPtr<ACabTrains> Rail;
 	UPROPERTY()
 	TObjectPtr<ACabTrams> Trolleys;
+	UPROPERTY()
+	TObjectPtr<ACabHarbor> Harbor;
 	UPROPERTY()
 	TObjectPtr<ACabLaneMarkers> Markers;
 	UPROPERTY()

@@ -10,6 +10,7 @@
 #include "CabTrafficActors.h"
 #include "CabTrams.h"
 #include "CabGaps.h"
+#include "CabHarbor.h"
 #include "CabPress.h"
 #include "CabUnits.h"
 #include "Engine/Engine.h"
@@ -913,6 +914,45 @@ bool FCabTramTest::RunTest(const FString&)
 	}
 	Names.Sort();
 	TestTrue("The lines of the map", Names == TArray<int32>{ 2, 3, 4, 6, 7, 8 });
+	return true;
+}
+
+// docs/world/districts/halo.md, The Long Goodbye.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabAirshipTest, "CabChase.CabTraffic.Airships.LeaveAndComeBack", Flags)
+bool FCabAirshipTest::RunTest(const FString&)
+{
+	FCabAirshipTrip Trip;
+	FString Why;
+	if (!FCabAirshipTrip::Read(*FCabContent::Current(), Trip, Why)) { AddError(Why); return false; }
+	FCabAirshipTrip::FAt Was = Trip.At(0);
+	TestTrue("It begins at its gate", Was.OutM < 0.01 && Was.TurnDeg == 0);
+	double Furthest = 0;
+	bool bGone = false, bSteps = true, bTurnsFree = true, bBowFirst = true;
+	for (double T = 0.5; T <= Trip.EveryS; T += 0.5)
+	{
+		const FCabAirshipTrip::FAt Now = Trip.At(T);
+		// Out of sight it turns round at once
+		if (!Was.bGone && !Now.bGone)
+		{
+			bSteps &= FMath::Abs(Now.OutM - Was.OutM) <= Trip.CruiseMs * 0.5 + 0.01 && FMath::Abs(Now.TurnDeg - Was.TurnDeg) < 4 && FMath::Abs(Now.UpM - Was.UpM) < 1;
+			bSteps &= FMath::Abs((Now.OutM - Was.OutM) / 0.5 - Now.OutMs) < 0.5;
+		}
+		// Half of a ship and half of the next, when it swings round
+		if (Now.TurnDeg > 1) { bTurnsFree &= Now.OutM > 300; }
+		if (Now.OutMs < 0) { bBowFirst &= Now.TurnDeg == 0; }
+		bGone |= Now.bGone;
+		Furthest = FMath::Max(Furthest, Now.OutM);
+		Was = Now;
+	}
+	TestTrue("It moves without a jump, as fast as it says", bSteps);
+	TestTrue("It turns only where there is room", bTurnsFree);
+	TestTrue("It comes back with its bow first", bBowFirst);
+	TestTrue("It was gone", bGone && FMath::IsNearlyEqual(Furthest, Trip.GoneM, 1.0));
+	TestTrue("It is back", Trip.At(Trip.EveryS - 1).bMoored && Trip.At(Trip.AwayS() - 0.01).OutM < 0.1);
+	// Three to seven at once, as the developer asked. At times two
+	double Sum = 0;
+	for (int32 k = 0; k < 200; ++k) { for (int32 i = 0; i < 6; ++i) { Sum += Trip.At(Trip.EveryS * (k / 200.0 + FMath::Frac(i * 0.382))).bMoored; } }
+	TestTrue(FString::Printf(TEXT("About three of six are at their gates: %.1f"), Sum / 200), Sum / 200 > 2.8);
 	return true;
 }
 

@@ -104,6 +104,16 @@ One glass dome, a whole wood inside it, and a lane through the middle. Warm, gre
 | **Pirate Boosters** | Halo Classical mast |
 | **Daredevil Gaps** | In and out of the Louvres: in at one window and out at the next, before they shut |
 
+## The Long Goodbye
+
+The airship terminal, between the outer ring and the [edge of the city](../city.md#the-edge-of-the-city), on the tallest tower there is. White stone, a dome of gold, six gates, and a name that nobody in the council will own up to. Built on 31 December 2026.
+
+- **It is the only way out** that arrives anywhere. The ships are [Meridian and Foundry](../../../tools/harbor/README.md): passengers go under one envelope, freight under two.
+- **Ships come and go by themselves.** About three of the six are at their gates. Every 35 minutes each one blows its horn, backs out, turns round and flies off until nobody can see it, and comes back. They pass over every roof. The numbers are `airships` in `content/tuning.json`.
+- **They are solid,** and as heavy as any [giant](../../gameplay/traffic-police-and-gps.md#giants): flying into one is flying into a wall.
+- **Cabs can land** on the forecourt and on the roof, and people stand about there.
+- **Later:** passengers who want to go there, a job with it, and whether a ship can hide you.
+
 ## Notes for whoever builds them
 
 - **Nothing in the Halo itself may hint that the birdsong is a recording.** Mission 12 turns on it, so no speakers, wires or signs. An Act 1 advert says so out loud, and it stays: everybody will take it for a joke.

@@ -780,6 +780,25 @@
    ]
   }
  },
+ "airships": {
+  "order": [
+   "airship_meridian",
+   "airship_foundry"
+  ],
+  "gate_at_m": 125,
+  "every_s": 2100,
+  "slow_kmh": 29,
+  "cruise_kmh": 126,
+  "faster_slow_ms2": 0.25,
+  "faster_ms2": 0.4,
+  "back_s": 62,
+  "turn_s": 60,
+  "climb_m": 50,
+  "gone_at_m": 10000,
+  "gone_s": 60,
+  "heard_m": 700,
+  "sign_m": 4.2
+ },
  "giants": {
   "speed_kmh": 40,
   "most_within_800_m": {

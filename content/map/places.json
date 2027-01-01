@@ -3951,6 +3951,17 @@
    "note": "Gold glass and forty orange trees. The oranges are for looking at"
   },
   {
+   "id": "landmark_halo_07",
+   "name": "The Long Goodbye",
+   "kind": "landmark",
+   "layer": "halo",
+   "district": null,
+   "x": 2100,
+   "y": 1000,
+   "floor": 1000,
+   "note": "The airship terminal. Six gates, and the only way out of the city that arrives anywhere"
+  },
+  {
    "id": "hiding_halo_04",
    "name": "The Carriage House",
    "kind": "hiding",

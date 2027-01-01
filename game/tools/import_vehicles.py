@@ -483,6 +483,10 @@ def main():
             with open(os.path.join(about, 'vehicle.json')) as f:
                 sheet = json.load(f)
             bring(os.path.join(about, sheet['model']), f'{ROOT}/Traffic/{vehicle}', f'SM_{vehicle}', False, base, sheet['kind'] == 'giant')
+    # Out of the city. A tram is called Meridian too
+    for ship in ('meridian', 'foundry'):
+        if wanted(f'airship_{ship}'):
+            bring(os.path.join(VEHICLES, 'airships', 'vehicles', ship, f'{ship}.glb'), f'{ROOT}/Traffic/airship_{ship}', f'SM_airship_{ship}', False, base, True)
     # Varga's Wrench and Tolliver's Snake wait until they fly
     for unit in ('wrench', 'snake', 'drip'):
         for name in (unit, f'{unit}_damaged'):
@@ -506,7 +510,7 @@ def main():
     for name in ('stopped_clock', 'line_9_memorial', 'big_scale', 'tuna', 'lantern_net'):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', 'middles', 'landmarks', f'{name}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'lantern_net')
-    for folder, name in (('lantern_row', 'tiger'), ('lantern_row', 'bins'), ('lantern_row', 'mile'), ('pipeworks', 'organ'), ('pipeworks', 'seven'), ('pipeworks', 'junction'), ('middles/alleys', 'duct'), ('middles/alleys', 'rim')):
+    for folder, name in (('harbor', 'terminal'), ('lantern_row', 'tiger'), ('lantern_row', 'bins'), ('lantern_row', 'mile'), ('pipeworks', 'organ'), ('pipeworks', 'seven'), ('pipeworks', 'junction'), ('middles/alleys', 'duct'), ('middles/alleys', 'rim')):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', folder, f'{CUT.get(name, name)}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'mile')
     # The wheel of the Heart turns and its crosshead goes up and down, so they come by themselves
