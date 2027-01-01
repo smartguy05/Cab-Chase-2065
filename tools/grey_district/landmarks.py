@@ -291,6 +291,11 @@ def chutes():
     # And the Dead Letter Drain, which drain.py makes along its whole way
     start = build.position(points[ways['SUM_OF_A06']['from']])
     out += [['drain',*start,1,0,0,0,0,1],['drain_mail',*start,1,0,0,0,0,1]]
+    # Where the water of the Overflow comes from, in the recess of the tower behind it, and the culvert that leads up there. overflow.py makes them
+    fall = build.read('tuning.json')['smog']['glows']['falls_water']
+    out.append(['weir',fall['middle_m'][0]+10.9,fall['middle_m'][1],fall['top_m'],0,-1,0,0,0,1])
+    start = build.position(points[ways['SHA_XX_L040']['from']])
+    out += [['culvert',*start,1,0,0,0,0,1],['culvert_wet',*start,1,0,0,0,0,1]]
     return [[n,*(round(v,4) for v in q)] for n,*q in out],walls,rows
 
 

@@ -150,6 +150,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] In the editor's own game, not in the packaged one, Unreal stops with `SkeletalRenderGPUSkin.cpp` line 337 when a cab scrapes along a wall. It is about the dents of the cab. `-dpcvars=r.MorphTarget.Enable=0` gets round it for a film. Noticed on 31 December 2026.
 - [x] No windows or drainpipes of the towers reach into the Big Pipe. 31 December 2026.
 - [x] The Dead Letter Drain is a pipe to fly through in both directions, full of lost post, 1 January 2027.
+- [x] The Overflow has a weir at the top, water all the way down with room for a cab behind it, and a culvert that leads up to it, 1 January 2027.
 - [x] All 18 gaps, and three [boost trails](../gameplay/cabs-and-garage.md#looks) for whoever has flown them all, 1 January 2027.
 - [ ] The Line 9 records, and what the other whole sets of hidden things earn.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.

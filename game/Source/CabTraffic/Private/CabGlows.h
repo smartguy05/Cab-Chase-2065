@@ -21,12 +21,15 @@ public:
 	bool ThroughWheel(const FVector& FromM, const FVector& ToM, double ClearM) const;
 
 private:
+	void NobodySees(const TCHAR* Name, const FVector& FromM, const FVector& ToM, double TopM);
 	void Pour(const FString& Numbers, const FVector& FromM, const FVector& ToM, const FVector& Out);
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Wheel; // It never stops, so nobody takes it for a lift that failed
 	double TurnS = 60, WheelM = 0;
 	FVector Falls = FVector::ZeroVector;
-	double FallsHeardM = 0, FallsLoud = 0;
+	double FallsHeardM = 0, FallsLoud = 0, FallsTopM = 0;
+	UPROPERTY()
+	TObjectPtr<USceneComponent> FallsAt;
 	FCabLoop Water;
 	double Low = 0, Mid = 0, High = 0, Surge = 0;
 	FRandomStream Dice{ 60 };

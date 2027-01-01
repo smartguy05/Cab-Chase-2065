@@ -991,6 +991,8 @@ bool FCabCurtainTest::RunTest(const FString&)
 	TestTrue("The water hides who is behind it", Blocked(In, Outside, ECC_Visibility) && Blocked(Outside, In, ECC_Visibility));
 	TestTrue("as high as it falls from", Blocked(In + FVector(0, 0, 900), Outside + FVector(0, 0, 900), ECC_Visibility));
 	TestFalse("It stops no cab", Blocked(In, Outside, ECC_Pawn));
+	// And down the whole Overflow, where a cab has room between the water and the wall
+	for (const double Z : { 60.0, 500.0, 1100.0 }) { TestTrue(FString::Printf(TEXT("The great fall hides whoever dives behind it, at %.0f m"), Z), Blocked(FVector(-1170.5, -150, Z), FVector(-1200, -160, Z + 5), ECC_Visibility)); }
 	TestFalse("Along the alley the view is free", Blocked(FVector(-1205, -147, 73), FVector(-1285, -93, 83), ECC_Visibility));
 	World->DestroyWorld(false);
 	return true;

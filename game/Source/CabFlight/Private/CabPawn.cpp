@@ -196,6 +196,10 @@ ACabPawn::ACabPawn()
 		CabMoves(*Text);
 	}
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	// The eye never closes further than Unreal can keep light for. It said so in red on the screen, with the camera squeezed in between lit walls
+	constexpr float BrightestEv = 7;
+	Camera->PostProcessSettings.bOverride_AutoExposureMaxBrightness = true;
+	Camera->PostProcessSettings.AutoExposureMaxBrightness = BrightestEv;
 	Camera->SetupAttachment(Box);
 	Camera->SetUsingAbsoluteLocation(true);
 	Camera->SetUsingAbsoluteRotation(true);

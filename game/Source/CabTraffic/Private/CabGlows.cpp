@@ -207,10 +207,10 @@ void ACabGlows::Build()
 		Falls = FVector(One.Number(TEXT("x")).Get(0), One.Number(TEXT("y")).Get(0), One.Number(TEXT("floor")).Get(0) * CabUnits::FloorM / 2);
 		FallsHeardM = One.Number(TEXT("heard_m")).Get(0);
 		FallsLoud = G(TEXT("falls_loud"));
-		USceneComponent* At = NewObject<USceneComponent>(this);
-		At->SetupAttachment(RootComponent);
-		At->SetWorldLocation(CabUnits::ToUnreal(Falls));
-		At->RegisterComponent();
+		FallsAt = NewObject<USceneComponent>(this);
+		FallsAt->SetupAttachment(RootComponent);
+		FallsAt->SetWorldLocation(CabUnits::ToUnreal(Falls));
+		FallsAt->RegisterComponent();
 		// Down the back wall of the Overflow
 		const TArray<double> Foot = Content->TuningList(TEXT("smog.glows.falls_water.middle_m"));
 		if (Foot.Num() != 3) { UE_LOG(LogCabGlows, Error, TEXT("The Falls have no water: smog.glows.falls_water is not right")); }
@@ -218,6 +218,9 @@ void ACabGlows::Build()
 		{
 			const FVector Out = FRotator(0, G(TEXT("falls_water.faces")), 0).Vector(), Half = FVector(-Out.Y, Out.X, 0) * G(TEXT("falls_water.wide_m")) / 2, Lands(Foot[0], Foot[1], Foot[2]);
 			Pour(TEXT("falls_water."), Lands - Half, Lands + Half, Out);
+			// A cab has room behind it, all the way down
+			FallsTopM = G(TEXT("falls_water.top_m"));
+			NobodySees(TEXT("FallsWater"), Lands - Half, Lands + Half, FallsTopM);
 		}
 		// And in front of the alley Behind the Falls, out of a broken main far above
 		const FCabItem* Way = Content->Find(TEXT("map/routes/lines"), TEXT("SUM_OF_A01"));
@@ -229,22 +232,28 @@ void ACabGlows::Build()
 			const FVector Start(Falls.X, Falls.Y, G(TEXT("curtain.foot_m"))), Next((*Via)[0]->AsObject()->GetNumberField(TEXT("x")), (*Via)[0]->AsObject()->GetNumberField(TEXT("y")), Start.Z);
 			const FVector On = (Next - Start).GetSafeNormal(), Left(-On.Y, On.X, 0), Away = Left * G(TEXT("curtain.away_m"));
 			Pour(TEXT("curtain."), Start + On * Along[0] + Away, Start + On * Along[1] + Away, Left);
-			// Nobody sees or scans through it
-			const double TallM = G(TEXT("curtain.top_m")) - Start.Z;
-			UBoxComponent* Blind = NewObject<UBoxComponent>(this, TEXT("Curtain"));
-			Blind->SetBoxExtent(FVector((Along[1] - Along[0]) / 2, 0.5, TallM / 2) * CabUnits::CmPerM);
-			Blind->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-			Blind->SetCollisionObjectType(ECC_Destructible);
-			Blind->SetCollisionResponseToAllChannels(ECR_Ignore);
-			Blind->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-			Blind->SetCanEverAffectNavigation(false);
-			Blind->SetupAttachment(RootComponent);
-			Blind->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXZ(FVector(On.X, -On.Y, 0), FVector::UpVector).ToQuat(), CabUnits::ToUnreal(Start + On * (Along[0] + Along[1]) / 2 + Away + FVector(0, 0, TallM / 2))));
-			Blind->RegisterComponent();
+			NobodySees(TEXT("Curtain"), Start + On * Along[0] + Away, Start + On * Along[1] + Away, G(TEXT("curtain.top_m")));
 		}
-		Water.Fit(At, TEXT("Falls"), G(TEXT("falls_near_m")), FallsHeardM - G(TEXT("falls_near_m")));
+		Water.Fit(FallsAt, TEXT("Falls"), G(TEXT("falls_near_m")), FallsHeardM - G(TEXT("falls_near_m")));
 	}
 	UE_LOG(LogCabGlows, Display, TEXT("%d lit landmarks, and the Falls are heard from %.0f m"), List->Num(), FallsHeardM);
+}
+
+// No eye and no beam of the police gets through the water. Everything else does
+void ACabGlows::NobodySees(const TCHAR* Name, const FVector& FromM, const FVector& ToM, double TopM)
+{
+	const double TallM = TopM - FromM.Z;
+	const FVector On = (ToM - FromM).GetSafeNormal();
+	UBoxComponent* Blind = NewObject<UBoxComponent>(this, Name);
+	Blind->SetBoxExtent(FVector(FVector::Dist(FromM, ToM) / 2, 0.5, TallM / 2) * CabUnits::CmPerM);
+	Blind->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Blind->SetCollisionObjectType(ECC_Destructible);
+	Blind->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Blind->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Blind->SetCanEverAffectNavigation(false);
+	Blind->SetupAttachment(RootComponent);
+	Blind->SetWorldTransform(FTransform(FRotationMatrix::MakeFromXZ(FVector(On.X, -On.Y, 0), FVector::UpVector).ToQuat(), CabUnits::ToUnreal((FromM + ToM) / 2 + FVector(0, 0, TallM / 2))));
+	Blind->RegisterComponent();
 }
 
 // Two sheets of water from one end of its foot to the other, and spray where they land. Out: to the side that they are seen from
@@ -315,12 +324,18 @@ void ACabGlows::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (Wheel) { Wheel->AddLocalRotation(FRotator(0, 0, 360 / TurnS * DeltaSeconds)); }
-	bool bHeard = false;
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It && !bHeard; ++It)
+	// It roars along its whole height, so it is heard from where it is nearest to a player
+	double Nearest = FallsHeardM;
+	FVector From = Falls;
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 	{
 		const APawn* Who = It->IsValid() ? (*It)->GetPawn() : nullptr;
-		bHeard = Who && FVector::Dist(Who->GetActorLocation(), CabUnits::ToUnreal(Falls)) < FallsHeardM * CabUnits::CmPerM;
+		if (!Who) { continue; }
+		const FVector Here = CabUnits::ToMetres(Who->GetActorLocation()), Level(Falls.X, Falls.Y, FMath::Clamp(Here.Z, Falls.Z, FMath::Max(Falls.Z, FallsTopM)));
+		if (const double Far = FVector::Dist(Here, Level); Far < Nearest) { Nearest = Far; From = Level; }
 	}
+	const bool bHeard = Nearest < FallsHeardM;
+	if (bHeard) { FallsAt->SetWorldLocation(CabUnits::ToUnreal(From)); }
 	if (!bHeard || FallsHeardM <= 0) { Water.Stop(); return; }
 	// Much low rumble, some spray, and it swells a little
 	auto Keep = [](double Hz) { return 1 - FMath::Exp(-2 * UE_DOUBLE_PI * Hz / CabVoices::Rate); };

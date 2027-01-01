@@ -510,16 +510,16 @@
    "falls_loud": 0.8,
    "falls_water": {
     "middle_m": [
-     -1175.5,
+     -1176.1,
      -150,
      31.7
     ],
     "faces": 180,
     "wide_m": 57,
-    "top_m": 400,
+    "top_m": 1136,
     "bright": 1.0,
     "spray": 16,
-    "lip_m": 18,
+    "lip_m": 3,
     "spray_seen_m": 300
    },
    "curtain": {
@@ -2673,10 +2673,12 @@
   "camera_up_m": 1.8,
   "pipes": {
    "SHA_PW_A01": 53,
-   "SUM_OF_A06": 36
+   "SUM_OF_A06": 36,
+   "SHA_XX_L040": 40
   },
   "mouths": {
-   "SUM_OF_A06": 26
+   "SUM_OF_A06": 26,
+   "SHA_XX_L040": 45
   },
   "mail": {
    "in": "SUM_OF_A06",

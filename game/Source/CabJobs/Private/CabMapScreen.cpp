@@ -696,5 +696,5 @@ void UCabJobs::Explore(double Seconds)
 	if (const FCabMouth* In = CabMouths::Within(Here, MapNumbers.RoomM)) { Find(Owns().ParkingFound, In->Id(), TEXT("flight.found_parking"), NameOf(*In)); }
 	LookForHidden(Here);
 	const int32 Line = Ways.Step(Network, Here, MapNumbers);
-	if (Line != INDEX_NONE) { Find(Owns().Shortcuts, Network.Lines()[Line].Id, TEXT("flight.found_shortcut"), Network.Lines()[Line].Name); }
+	if (Line != INDEX_NONE) { Find(Owns().Shortcuts, Network.Lines()[Line].Id, TEXT("flight.found_shortcut"), Network.Lines()[Line].Name.IsEmpty() ? Word(TEXT("flight.no_name")) : Network.Lines()[Line].Name); }
 }

@@ -77,7 +77,7 @@ Each important route appears in the story, then opens a short optional lesson of
 |---|---|---|---|
 | **Rubbish chutes** | Mission 3 | Astrid Lindqvist | The quickest way out of the Middles. Interceptors will not follow |
 | **Freight lifts** | Mission 5 | Sixpence | Changes your floor while you are hidden |
-| **The Overflow** | Mission 7 | Dr. Sorrel | Falling water blocks scans, so it protects a high ID |
+| **The Overflow** | Mission 7 | Dr. Sorrel | Falling water blocks scans, so it protects a high ID. There is room for a cab behind it, all the way down |
 | **The Drop** | Mission 9 | Ozzie Fen | Four layers in seconds, but the top is watched |
 | **Gate Nine** | Mission 12 | Father Grin | The only legal way into the Halo, and how to bluff it |
 | **Service spine** | Mission 18 | Tobias Hask | Bottom to top with no police at all |

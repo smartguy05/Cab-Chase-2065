@@ -268,6 +268,7 @@ flight.stop_reached,In flight,label,You reached {place},A stop that the player s
 flight.found_hiding,In flight,label,Hiding place found: {name},"It is on the map from now on",1
 flight.found_parking,In flight,label,Parking garage found: {name},"It is on the map from now on",1
 flight.found_shortcut,In flight,label,Shortcut found: {name},"It is on the map from now on",1
+flight.no_name,In flight,label,an alley with no name,"In place of the name, for the small ways that have none",1
 flight.paid,In flight,label,Your passenger paid {count} marks,An ordinary passenger paid,1
 flight.new_address,In flight,label,"Not there, they say. They mean {place}",The student forgot the address,1
 flight.hint,In flight,label,A passenger told you a secret. See the map,It is on the city map from now on,1

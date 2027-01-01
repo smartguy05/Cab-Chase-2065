@@ -553,10 +553,10 @@ def main():
     for folder, name in (('harbor', 'terminal'), ('lantern_row', 'tiger'), ('lantern_row', 'bins'), ('lantern_row', 'mile'), ('pipeworks', 'organ'), ('pipeworks', 'seven'), ('pipeworks', 'mouth'), ('pipeworks', 'junction'), ('middles/alleys', 'duct'), ('middles/alleys', 'rim')):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', folder, f'{CUT.get(name, name)}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'mile')
-    for name in ('drain', 'drain_mail'):
+    for file, name, hard in (('drain', 'drain', True), ('drain', 'drain_mail', False), ('overflow', 'weir', True), ('overflow', 'culvert', True), ('overflow', 'culvert_wet', False)):
         if wanted(name):
-            part = only(os.path.join(REPO, 'tools', 'pipeworks', 'drain.glb'), [name], name)
-            bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base, name == 'drain')
+            part = only(os.path.join(REPO, 'tools', 'pipeworks', f'{file}.glb'), [name], name)
+            bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base, hard)
             os.remove(part)
     # The wheel of the Heart turns and its crosshead goes up and down, so they come by themselves
     for name, nodes in (('heart', ['Pressure vessels', 'Ram housings']), ('heart_wheel', ['Flywheel']), ('heart_crosshead', ['Crosshead'])):

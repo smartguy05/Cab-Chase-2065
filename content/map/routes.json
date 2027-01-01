@@ -5825,7 +5825,8 @@
    "length_m": 459,
    "width_m": 18,
    "height_m": 8,
-   "open": true
+   "open": true,
+   "name": "Overflow Culvert"
   },
   {
    "id": "SHA_OF_L001",
