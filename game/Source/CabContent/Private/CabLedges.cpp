@@ -46,7 +46,12 @@ namespace
 				Each(Kind, [&](const FCabLedge& Edge, const TArray<TSharedPtr<FJsonValue>>& Row)
 				{
 					FCabLedge& Its = Into.Add_GetRef(Edge);
-					if (Row.Num() > 5) { Its.WalkM = Row[4]->AsNumber(); Its.Stop = Row[5]->AsString(); Its.bFloats = Row.Num() > 6; }
+					if (Row.Num() > 5) { Its.WalkM = Row[4]->AsNumber(); Its.Stop = Row[5]->AsString(); Its.bFloats = Row.Num() > 6 && Row[6]->AsNumber() != 0; }
+					for (const TSharedPtr<FJsonValue>& Step : Row.Num() > 7 ? Row[7]->AsArray() : TArray<TSharedPtr<FJsonValue>>())
+					{
+						const TArray<TSharedPtr<FJsonValue>>& At = Step->AsArray();
+						Its.Way.Add(FVector(At[0]->AsNumber(), At[1]->AsNumber(), At[2]->AsNumber()));
+					}
 				});
 			}
 			Each(TEXT("platforms"), [&](const FCabLedge& Edge, const TArray<TSharedPtr<FJsonValue>>& Row)

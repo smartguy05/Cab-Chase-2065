@@ -100,6 +100,8 @@ bool ACabPassenger::Find(const FString& PlaceId, const FVector& Place)
 	Way.Reset();
 	if (const FCabLedge* Pier = CabLedges::OfStop(PlaceId))
 	{
+		for (const FVector& Step : Pier->Way) { Way.Add(Pier->At(Step.X, Step.Y, Step.Z)); }
+		if (Way.Num()) { return true; }
 		// Beside the call post, round it to the stairs, and up to the walkway
 		Way = { Pier->At(-2.7, BesideM, 0.03), Pier->At(-1.4, 1.5, 0.03), Pier->At(0, 1.9, 0.03), Pier->At(0, 4, 1.29), Pier->At(0, 4 + Pier->WalkM, 1.29) };
 		return true;

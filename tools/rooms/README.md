@@ -21,4 +21,8 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 
 `blender -b -P tools/rooms/sump.py` writes `sump.glb`: the fronts of the Department Store, the Picture House, the Car Park, ON AIR and the Sorting Office. The game hangs the lit signs on them. `game/tools/import_vehicles.sh alley_sump_store` and so on brings them in.
 
+## Fronts of the stops
+
+`blender -b -P tools/rooms/stops.py` writes `stops.glb`: 22 fronts of 16 m with a deck, one for each named stop that has no finished model. `python3 tools/grey_district/scenes.py` finds their places, and `game/tools/import_vehicles.sh alley_stop_florist` and so on brings them in.
+
 Everything is made by these scripts, without pictures or parts from elsewhere.

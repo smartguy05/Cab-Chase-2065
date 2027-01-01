@@ -1002,10 +1002,16 @@ bool FCabStreetTest::RunTest(const FString&)
 	TSharedPtr<FJsonObject> Streets;
 	if (!TestTrue("The file of the streets is there", FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/streets.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Streets) && Streets)) { return false; }
 	TSet<FString> Kinds;
-	for (const TSharedPtr<FJsonValue>& One : Streets->GetArrayField(TEXT("models"))) { Kinds.Add(One->AsArray()[0]->AsString()); }
+	int32 Boxed = 0; // The places of the stops are solid themselves
+	for (const TSharedPtr<FJsonValue>& One : Streets->GetArrayField(TEXT("models")))
+	{
+		const FString Kind = One->AsArray()[0]->AsString();
+		Kinds.Add(Kind);
+		if (!Kind.StartsWith(TEXT("scene_")) && !Kind.StartsWith(TEXT("stop_"))) { ++Boxed; }
+	}
 	TestTrue("Every street has its own sign", Kinds.Num() > 17);
 	for (const FString& Kind : Kinds) { TestNotNull(*Kind, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/alley_%s/SM_alley_%s.SM_alley_%s"), *Kind, *Kind, *Kind))); }
-	TestEqual("All are solid", Streets->GetArrayField(TEXT("solid")).Num(), Streets->GetArrayField(TEXT("models")).Num());
+	TestEqual("All are solid", Streets->GetArrayField(TEXT("solid")).Num(), Boxed);
 	return true;
 }
 

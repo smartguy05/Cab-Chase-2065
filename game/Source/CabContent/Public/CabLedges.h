@@ -11,6 +11,7 @@ struct FCabLedge
 	double WalkM = 0;  // From the back of a pier to the building. A deck on a wall has none
 	FString Stop;      // Whose pier it is, in map/places
 	bool bFloats = false; // No building is near, so the pier ends at a cabin of its own
+	TArray<FVector> Way;  // A model of its own stands here instead of the pier, and this is how people walk in: metres left, back and up
 
 	// Metres to the left as it looks out, back from the edge, and up. The models are made in these.
 	FVector At(double Left, double Back, double Up) const { return Place - Out * Back + FVector(-Out.Y, Out.X, 0) * Left + FVector(0, 0, Up); }

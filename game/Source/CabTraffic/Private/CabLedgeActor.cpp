@@ -58,6 +58,7 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 	int32 Lobbies = 0;
 	for (const FCabLedge& One : CabLedges::All())
 	{
+		if (One.Way.Num()) { continue; } // It has its own model, from Grey/scenes.json
 		const bool bPier = One.WalkM > 0, bStairs = bPier || Random.FRand() < 0.4;
 		const FQuat Turn = Along(One.Out);
 		const FString Layer = Network.LayerAt(One.Place.Z);

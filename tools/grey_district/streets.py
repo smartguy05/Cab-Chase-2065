@@ -49,9 +49,9 @@ def main():
     for p in build.read('map/places.json')['places']:
         if 'floor' in p and p.get('kind') in ('hidden', 'hiding', 'garage', 'stop', 'pickup', 'landmark'):
             used.add(Box(build.position(p), (4, 4, 4), 0, 'place'))
-    # The houses of the lit landmarks stand in the same lists
-    lit = grey('glows')
-    fronts, clear, solids, count = lit['models'], lit['clear'], lit['solid'], {}
+    # The houses of the lit landmarks and the scenes at three stops stand in the same lists
+    lit, scenes = grey('glows'), grey('scenes')
+    fronts, clear, solids, count = lit['models']+scenes['models'], lit['clear']+scenes['clear'], lit['solid'], {}
     for row in clear:
         used.add(Box(tuple(row[:3]), tuple(row[3:6]), row[6], 'landmark'))
     for e in build.DATA[1]:

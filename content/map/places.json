@@ -21,8 +21,8 @@
    "kind": "stop",
    "layer": "middles",
    "district": "noodle_heights",
-   "x": -450,
-   "y": -300,
+   "x": -465,
+   "y": -306,
    "floor": 462
   },
   {
@@ -32,7 +32,7 @@
    "layer": "middles",
    "district": "noodle_heights",
    "x": -850,
-   "y": -700,
+   "y": -682,
    "floor": 480
   },
   {
@@ -51,8 +51,8 @@
    "kind": "stop",
    "layer": "middles",
    "district": "tramway_cross",
-   "x": 550,
-   "y": 450,
+   "x": 544,
+   "y": 456,
    "floor": 465
   },
   {
@@ -83,7 +83,7 @@
    "layer": "middles",
    "district": "noodle_heights",
    "x": -300,
-   "y": -800,
+   "y": -818,
    "floor": 500
   },
   {
@@ -92,7 +92,7 @@
    "kind": "stop",
    "layer": "middles",
    "district": "tramway_cross",
-   "x": 750,
+   "x": 759,
    "y": 750,
    "floor": 455
   },
@@ -102,8 +102,8 @@
    "kind": "stop",
    "layer": "middles",
    "district": "tangle_market",
-   "x": 900,
-   "y": -650,
+   "x": 879,
+   "y": -659,
    "floor": 450
   },
   {
@@ -132,8 +132,8 @@
    "kind": "stop",
    "layer": "glassline",
    "district": "billboard_gorge",
-   "x": -900,
-   "y": 650,
+   "x": -903,
+   "y": 662,
    "floor": 790
   },
   {
@@ -143,7 +143,7 @@
    "layer": "glassline",
    "district": "ledger_row",
    "x": 850,
-   "y": 550,
+   "y": 565,
    "floor": 680
   },
   {
@@ -152,8 +152,8 @@
    "kind": "stop",
    "layer": "glassline",
    "district": "ledger_row",
-   "x": 500,
-   "y": 350,
+   "x": 506,
+   "y": 359,
    "floor": 650
   },
   {
@@ -162,8 +162,8 @@
    "kind": "stop",
    "layer": "glassline",
    "district": "billboard_gorge",
-   "x": -400,
-   "y": 500,
+   "x": -397,
+   "y": 485,
    "floor": 720
   },
   {
@@ -172,8 +172,8 @@
    "kind": "stop",
    "layer": "glassline",
    "district": "ascendant_plaza",
-   "x": 200,
-   "y": -700,
+   "x": 209,
+   "y": -697,
    "floor": 690
   },
   {
@@ -183,7 +183,7 @@
    "layer": "glassline",
    "district": "ascendant_plaza",
    "x": 350,
-   "y": -1000,
+   "y": -982,
    "floor": 840
   },
   {
@@ -193,7 +193,7 @@
    "layer": "glassline",
    "district": "billboard_gorge",
    "x": -1100,
-   "y": 500,
+   "y": 485,
    "floor": 660
   },
   {
@@ -202,8 +202,8 @@
    "kind": "stop",
    "layer": "glassline",
    "district": "billboard_gorge",
-   "x": -880,
-   "y": 600,
+   "x": -862,
+   "y": 615,
    "floor": 700
   },
   {
@@ -212,7 +212,7 @@
    "kind": "stop",
    "layer": "halo",
    "district": "crown_terrace",
-   "x": 300,
+   "x": 291,
    "y": 500,
    "floor": 985
   },
@@ -254,7 +254,7 @@
    "layer": "shade",
    "district": "lantern_row",
    "x": -350,
-   "y": -700,
+   "y": -676,
    "floor": 245
   },
   {
@@ -263,8 +263,8 @@
    "kind": "stop",
    "layer": "shade",
    "district": "pipeworks",
-   "x": 850,
-   "y": -400,
+   "x": 862,
+   "y": -409,
    "floor": 230
   },
   {
@@ -273,7 +273,7 @@
    "kind": "stop",
    "layer": "shade",
    "district": "pipeworks",
-   "x": 1000,
+   "x": 1024,
    "y": -800,
    "floor": 215
   },
@@ -283,8 +283,8 @@
    "kind": "stop",
    "layer": "shade",
    "district": "slant",
-   "x": -700,
-   "y": 500,
+   "x": -697,
+   "y": 509,
    "floor": 180
   },
   {
@@ -294,7 +294,7 @@
    "layer": "shade",
    "district": null,
    "x": 200,
-   "y": 850,
+   "y": 826,
    "floor": 235
   },
   {
@@ -303,8 +303,8 @@
    "kind": "stop",
    "layer": "shade",
    "district": null,
-   "x": 1100,
-   "y": 500,
+   "x": 1109,
+   "y": 494,
    "floor": 250
   },
   {
@@ -313,8 +313,8 @@
    "kind": "stop",
    "layer": "sump",
    "district": "old_street",
-   "x": 500,
-   "y": 300,
+   "x": 509,
+   "y": 297,
    "floor": 6
   },
   {
@@ -323,8 +323,8 @@
    "kind": "stop",
    "layer": "sump",
    "district": "outfall",
-   "x": -1350,
-   "y": -400,
+   "x": -1341,
+   "y": -403,
    "floor": 12
   },
   {
@@ -3226,8 +3226,8 @@
    "kind": "stop",
    "layer": "halo",
    "district": "crown_terrace",
-   "x": 700,
-   "y": 215,
+   "x": 715,
+   "y": 233,
    "floor": 932,
    "note": "Behind the Pell residence, by the bins. No sign, because guests might read it"
   },
