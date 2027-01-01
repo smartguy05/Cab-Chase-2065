@@ -123,7 +123,7 @@ These four sets are in the city since 30 December 2026: 62 things. The numbers a
 - **A turquoise glint every 2.6 seconds** from up to 140 m, with a small bell when you are nearer than about 85 m.
 - **To take one, fly up to it,** within 12 to 14 m. Dogs, signs and boosters allow a fair speed. **Cats want less than 25 km/h.** Dogs and cats jump into the cab. Signs and masts stay where they are.
 - **Each player finds their own,** and sees only what they have not found yet.
-- **Progress lists each set.** The rewards for a whole set are not built yet, and a booster changes nothing until there is a radio.
+- **Progress lists each set.** The rewards for a whole set are not built yet. Each booster works by itself: from then on its [station](../audio/radio-voice-and-sound.md#radio-stations) is clear at every height. With two players, what one has found counts for both, as they share a radio.
 
 **Still to come:** Line 9 Records, which wait for the story.
 

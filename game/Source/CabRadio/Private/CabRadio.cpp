@@ -6,6 +6,8 @@
 #include "CabFlightModel.h"
 #include "CabInputGame.h"
 #include "CabPawn.h"
+#include "CabProgress.h"
+#include "CabSaves.h"
 #include "CabUnits.h"
 #include "Components/AudioComponent.h"
 #include "Engine/GameViewportClient.h"
@@ -120,6 +122,25 @@ void UCabRadio::Tune(int32 NewStation)
 	Load(Its1, AtS);
 }
 
+void UCabRadio::Boost()
+{
+	UCabSaves* Saves = UCabSaves::Of(this);
+	if (!Saves || Boosters.IsEmpty()) { return; }
+	TSet<FString> Found;
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		const ULocalPlayer* Local = It->IsValid() ? (*It)->GetLocalPlayer() : nullptr;
+		if (!Local) { continue; }
+		for (const FString& One : Saves->Player(Local->GetIndexInGameInstance()).HiddenFound) { if (const FString* Station = Boosters.Find(One)) { Found.Add(*Station); } }
+	}
+	for (FCabRadioStation& One : Its.Stations)
+	{
+		const bool bIs = Found.Contains(One.Id);
+		if (bIs != One.bEverywhere) { UE_LOG(LogCabRadio, Display, TEXT("%s is heard %s"), *One.Id, bIs ? TEXT("everywhere") : TEXT("only at its own height")); }
+		One.bEverywhere = bIs;
+	}
+}
+
 void UCabRadio::Tick(float DeltaSeconds)
 {
 	double Best = 0;
@@ -147,11 +168,17 @@ void UCabRadio::Tick(float DeltaSeconds)
 		FCabRadioReader::Prepare();
 		FString Problem;
 		if (!FCabRadioDial::Read(*FCabContent::Current(), [](const FString& Id) { return IFileManager::Get().FileExists(*FileOf(Id)); }, FPlatformTime::Cycles(), Its, Problem)) { UE_LOG(LogCabRadio, Error, TEXT("No radio: %s"), *Problem); Its.Stations.Reset(); }
+		for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/places/places")))
+		{
+			if (One->Text(TEXT("set")) == TEXT("boosters")) { Boosters.Add(One->Id, One->Text(TEXT("station"))); }
+		}
 		FString All;
 		for (const FCabRadioStation& One : Its.Stations) { All += FString::Printf(TEXT(" %s %d"), *One.Id, One.Songs.Num()); }
 		UE_LOG(LogCabRadio, Display, TEXT("%d stations have songs:%s"), Its.Stations.Num(), *All);
 	}
 	if (Its.Stations.IsEmpty()) { return; }
+	// A mast is found now and then, and another save may begin. Once a second is soon enough
+	if (FMath::FloorToInt64(ClockS) != FMath::FloorToInt64(ClockS + DeltaSeconds) || !bBegun) { Boost(); }
 	ClockS += DeltaSeconds;
 	ShownS = FMath::Max(0.0, ShownS - DeltaSeconds);
 	if (!bBegun) { bBegun = true; Tune(Its.Clearest(Floor)); }

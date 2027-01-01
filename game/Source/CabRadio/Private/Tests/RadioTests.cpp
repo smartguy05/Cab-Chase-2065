@@ -34,6 +34,11 @@ bool FCabRadioDialTest::RunTest(const FString&)
 		TestEqual("Each of them once", Steps, Heard + 1);
 		TestEqual("Back is the other way", All.Step(All.Step(FCabRadioDial::Off, 1, Floor), -1, Floor), int32(FCabRadioDial::Off));
 	}
+	All.Stations[Noodle].bEverywhere = true;
+	TestTrue("With its booster one is clear everywhere, and the others are as before", All.Signal(Noodle, 5) == 1 && All.Signal(Noodle, 990) == 1 && All.Signal(Drip, 990) == 0);
+	bool bChosen = false;
+	for (int32 At = All.Step(FCabRadioDial::Off, 1, 990); At != FCabRadioDial::Off; At = All.Step(At, 1, 990)) { bChosen |= At == Noodle; }
+	TestTrue("So it can be chosen there", bChosen);
 	double AtS = 0, LaterS = 0;
 	const int32 Song = All.SongAt(Tramline, 100, AtS), Later = All.SongAt(Tramline, 100 + All.Stations[Tramline].Length(), LaterS);
 	TestTrue("Once through all of its songs it is there again", Song == Later && FMath::IsNearlyEqual(AtS, LaterS, 0.001));

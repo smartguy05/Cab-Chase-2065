@@ -284,7 +284,7 @@ flight.found.murals,In flight,label,"Found: {name}, {done} of {total}",,1
 flight.found.dogs,In flight,label,"Dog: {name}, {done} of {total}",A nodding dog,1
 flight.found.cats,In flight,label,"Cat: {name}, {done} of {total}",,1
 flight.found.signs,In flight,label,"Old sign: {name}, {done} of {total}",,1
-flight.found.boosters,In flight,label,"Booster: {name}, {done} of {total}",,1
+flight.found.boosters,In flight,label,"{name} works again, {done} of {total}","A pirate booster. From now on its station is heard everywhere, and the radio shows that",1
 flight.found.gaps,In flight,label,"Gap: {name}, {done} of {total}",Flown through a Daredevil Gap,1
 flight.shortcut,In flight,label,New shortcut: {name},,1
 flight.rank_up,In flight,label,Driver rank {rank},,1

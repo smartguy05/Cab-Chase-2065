@@ -62,6 +62,7 @@ double FCabRadioDial::Signal(int32 Station, double Floor) const
 {
 	if (!Stations.IsValidIndex(Station)) { return 0; }
 	const FCabRadioStation& Its = Stations[Station];
+	if (Its.bEverywhere) { return 1; }
 	// The ends of the city are no edges: nobody can leave a station there
 	const double Up = Its.High >= TopFloor ? EdgeFloors : Its.High - Floor, Down = Its.Low <= 0 ? EdgeFloors : Floor - Its.Low;
 	return FMath::Clamp(FMath::Min(Up, Down) / FMath::Max(1.0, EdgeFloors), 0.0, 1.0);

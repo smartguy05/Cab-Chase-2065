@@ -14,6 +14,7 @@ struct FCabRadioStation
 {
 	FString Id, Name;
 	double Low = 0, High = 0; // Floors
+	bool bEverywhere = false; // Somebody has found its booster
 	double StartS = 0;        // Where in its songs it was when the game began
 	TArray<FCabRadioSong> Songs;
 	double Length() const;

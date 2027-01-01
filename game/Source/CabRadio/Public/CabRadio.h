@@ -57,6 +57,7 @@ protected:
 private:
 	FCabRadioDial Its;
 	int32 On = FCabRadioDial::Off, SongNo = INDEX_NONE;
+	TMap<FString, FString> Boosters; // Their places on the map, and the station of each
 	double Clear = 0, ClockS = 0, ShownS = 0, TuningS = 0, Fade = 0;
 	bool bRead = false, bBegun = false, bNoSound = false;
 	TSharedPtr<FCabRadioReader> Now;
@@ -67,6 +68,7 @@ private:
 	double Crackle = 0, Low = 0;
 
 	void Load(int32 NewSong, double AtS);
+	void Boost();
 	void Feed(double Loud);
 	void Make(TArrayView<int16> Out);
 	void ShowNames();

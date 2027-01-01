@@ -36,10 +36,11 @@ At least two stations can be heard at any height, and up to four where layers ov
 - **The last 30 floors of a range crackle.** Outside it there is no signal, and the station comes back by itself when you do. The top and the bottom of the city are no edges.
 - **Every station begins somewhere else in its songs** each time the game starts, and goes on while you hear another one.
 - **Two players share one radio.** Each can change it, and it is as clear as for the one who hears it best.
+- **A Pirate Booster that somebody has found** makes its station clear at every height, since 31 December 2026.
 - **It starts on,** with the station that is clearest where you are. Its volume is in the settings.
 - **Licence:** the twelve songs in `game/Music/` were made with ACE-Step 1.5, which has the MIT licence. Selling the game is allowed.
 - **To add songs:** run `game/tools/import_music.py`, then build. It evens out how loud they are.
-- **Still missing:** hosts, news, adverts, jingles, another station that bleeds in, Pirate Boosters, police announcements, the dip while somebody speaks, and the chase score.
+- **Still missing:** hosts, news, adverts, jingles, another station that bleeds in, police announcements, the dip while somebody speaks, and the chase score.
 
 ### News, traffic and adverts
 
