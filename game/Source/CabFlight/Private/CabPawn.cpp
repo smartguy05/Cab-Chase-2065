@@ -665,6 +665,26 @@ void ACabPawn::Size()
 	Nose->SetRelativeLocation(FVector(Half.X + 5, 0, 0));
 }
 
+void ACabPawn::TakeAlong(const FVector& Cm, double TurnDeg)
+{
+	if (!Model) { return; }
+	AddActorWorldOffset(Cm, false, nullptr, ETeleportType::TeleportPhysics);
+	Model->State.Place = CabUnits::FromUnreal(GetActorLocation());
+	// What is seen of it is somewhere between its last two places, so both move
+	BeforeAt += Cm;
+	SeenAt += Cm;
+	if (TurnDeg == 0) { return; }
+	FCabFlightState& S = Model->State;
+	S.Nose = FMath::UnwindDegrees(S.Nose + TurnDeg);
+	S.Travel = FMath::UnwindDegrees(S.Travel + TurnDeg);
+	if (LastStep) { LastStep->Nose = FMath::UnwindDegrees(LastStep->Nose + TurnDeg); }
+	// So does where its player points and looks, or the cab would turn back
+	Pointer.Heading = FMath::UnwindDegrees(Pointer.Heading + TurnDeg);
+	Pointer.Pitch *= 0.95;
+	if (bAimed) { Aimed.Swing(FVector2D(TurnDeg, 0)); }
+	SetActorRotation(FRotator(0, ToUnrealYaw(S.Nose), 0));
+}
+
 void ACabPawn::PutAt(const FVector& Metres, double Heading)
 {
 	SetActorLocationAndRotation(CabUnits::ToUnreal(Metres), FRotator(0, ToUnrealYaw(Heading), 0), false, nullptr, ETeleportType::TeleportPhysics);

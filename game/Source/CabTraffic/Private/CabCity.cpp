@@ -11,6 +11,7 @@
 #include "CabHarbor.h"
 #include "CabDens.h"
 #include "CabDoors.h"
+#include "CabLifts.h"
 #include "CabCrowds.h"
 #include "CabHides.h"
 #include "CabFacing.h"
@@ -118,6 +119,8 @@ bool UCabCity::Open(FString& OutProblem)
 			GetWorld()->SpawnActor<ACabRooms>()->Build(*Streets); // The people of the market
 			Statues = GetWorld()->SpawnActor<ACabSights>();
 			Statues->Build(*Streets);
+			Hoists = GetWorld()->SpawnActor<ACabLifts>();
+			Hoists->Build(*Streets);
 			for (const TSharedPtr<FJsonValue>& One : Rooms ? Rooms->GetArrayField(TEXT("rooms")) : TArray<TSharedPtr<FJsonValue>>())
 			{
 				const TSharedPtr<FJsonObject>& Its = One->AsObject();

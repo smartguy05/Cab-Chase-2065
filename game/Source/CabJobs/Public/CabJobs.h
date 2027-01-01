@@ -202,6 +202,10 @@ private:
 	bool bDenPaid = false, bDenShut = false;
 	FString DenSaid;
 	void KnockAtDen();
+	// What to know in a freight lift
+	void RideLift();
+	FString LiftSaid;
+	bool bRodeLift = false;
 	void ShowDens(const FString& Faction, int32 Before);
 	double HeavyFromM = 0; // How high it had climbed when somebody heavy got in
 	int32 TaughtGadget = 0; // Which accessory a prompt is about

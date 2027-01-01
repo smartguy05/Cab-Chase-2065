@@ -41,6 +41,7 @@ struct FCabHeatStep
 	bool bBoxed = false;    // Slow, with police close enough. See FCabHeat::Boxed
 	bool bPatrolNear = false; // Somebody who could check the cab
 	double Kmh = 0;
+	bool bAwaited = false;  // They know where it must come out, so the search does not end before it does
 };
 
 // How much the police want one cab, and how sure they are of who is in the back.

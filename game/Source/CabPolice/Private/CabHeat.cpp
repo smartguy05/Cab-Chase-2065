@@ -224,7 +224,7 @@ void FCabHeat::Step(const FCabHeatStep& Seen, double Seconds, TArray<FName>& Eve
 			Events.Add("spotted");
 			break;
 		}
-		SearchLeft -= Seconds * (Seen.bHidden ? Numbers.HidingSpeed : 1);
+		SearchLeft -= Seen.bAwaited ? 0 : Seconds * (Seen.bHidden ? Numbers.HidingSpeed : 1);
 		if (SearchLeft <= 0)
 		{
 			Now = ECabHunt::None;

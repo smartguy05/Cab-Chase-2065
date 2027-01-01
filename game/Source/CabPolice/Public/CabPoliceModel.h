@@ -172,6 +172,8 @@ public:
 	// Where the police think this cab is. Nothing if they never saw it.
 	TOptional<FVector> LastSeen(int32 Suspect) const;
 	int32 Put(ECabUnit Kind, const FVector& Place, double Heading, ECabDuty Duty = ECabDuty::Patrol, int32 Suspect = 0);
+	// A car that stands still and looks that way for so long, because this cab will come out there.
+	int32 PutWaiting(const FVector& Place, double Heading, int32 Suspect, double ForS);
 	// A car without signs, which follows this cab for that long, with nothing against it.
 	int32 PutTail(const FVector& Place, double Heading, int32 Suspect, double ForS);
 	bool IsTailed(int32 Suspect) const { return All.ContainsByPredicate([Suspect](const FCabPoliceUnit& One) { return One.Suspect == Suspect && One.TailsS > 0 && One.bSees; }); }

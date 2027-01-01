@@ -133,10 +133,13 @@ First draft, not tested. They come from the [Act 2 missions](../story/missions/a
 
 **Freight lifts**
 
-- Fly within 30 m and the doors open. If the lift is elsewhere, it arrives within 10 seconds.
+- It comes when you are within 120 m of a stop, in 10 seconds at most. The doors open at 30 m.
 - The doors shut 3 seconds after you are in. It moves at 45 km/h: 67 seconds from the Glassline to the Middles, 62 from there to the Shade.
-- **With the doors shut it is a hiding place,** and nothing can follow you in.
-- **If a unit within 100 m saw you go in,** one patrol waits at the next doors. Stay in for the stop after.
+- Meanwhile it turns your cab to face the doors. At the stop they stay open for 8 seconds, then it goes on with you.
+- **Honk on board to choose:** at a middle stop it turns round, and on the way it rides through the next stop, if there is one behind it.
+- **With the doors shut it is a hiding place,** and nothing can follow you in. Police stay out even while they are open.
+- **If a unit within 100 m saw you go in,** one patrol waits at the next doors, and the search lasts until you get there. You are told so. Ride through and they have lost you.
+- **Built** on 1 January 2027. The calling distance, the 8 seconds, the turning and the honk are first suggestions.
 
 **Shutters** open by timetable, or when Sixpence opens one. In a lockdown they stay shut. One that Sixpence opened drops again behind you.
 

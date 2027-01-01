@@ -199,6 +199,9 @@ private:
 
 	UCabLaw* Law() const;
 	void LookForHides(double Seconds);
+	void RideLift();
+	int32 LiftSeen = INDEX_NONE; // Somebody saw it go into this freight lift
+	bool bAwaited = false; // It is on its way to where they wait
 	bool Watch(double Seconds);
 	void UseGadgets(double Seconds);
 	bool SetOff(const FCabGadget& One);

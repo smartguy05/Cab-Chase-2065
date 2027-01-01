@@ -7,6 +7,7 @@
 
 class ACabBooths;
 class ACabDens;
+class ACabLifts;
 class ACabDrones;
 class ACabGiants;
 class ACabGlows;
@@ -65,6 +66,7 @@ public:
 	ACabGiants* Giants() const { return Ships; }
 	ACabBooths* Booths() const { return Painters; }
 	ACabDens* Dens() const { return Hidden; }
+	ACabLifts* Lifts() const { return Hoists; }
 	ACabTrains* Trains() const { return Rail; }
 	// The Daredevil Gaps that somebody flew through between these two places. Data metres, asked in every frame
 	// Null for a hiding place without a shape of its own, like a cab rank
@@ -105,6 +107,8 @@ private:
 	TObjectPtr<ACabBooths> Painters;
 	UPROPERTY()
 	TObjectPtr<ACabDens> Hidden;
+	UPROPERTY()
+	TObjectPtr<ACabLifts> Hoists;
 	UPROPERTY()
 	TObjectPtr<ACabDrones> Couriers;
 	UPROPERTY()

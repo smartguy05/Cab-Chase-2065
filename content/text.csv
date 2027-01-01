@@ -307,6 +307,12 @@ flight.booth_nobody,In flight,text,Nobody in the back is wanted. Come back when 
 flight.booth_unknown,In flight,text,The police don't know your passenger yet. Save the paint for later.,In a respray booth at 0 ID,1
 flight.booth_seen,In flight,text,The booth won't open while the police can see you.,,1
 flight.booth_used,In flight,text,The booth has already seen you once tonight.,Once per job,1
+lift.board,Signs,label,{name}: floor {floor},Over the doors of a freight lift,1
+lift.next,Signs,label,Next stop: floor {floor},On the back wall of a freight lift,1
+flight.lift_shut,In flight,text,"The doors are shut, and nobody can see you in here. Honk to choose another stop.",In a freight lift,1
+flight.lift_shut_end,In flight,text,"The doors are shut, and nobody can see you in here.","In a freight lift, on the way to its last stop",1
+flight.lift_watched,In flight,text,The police are waiting at floor {floor}. Honk to ride on.,"In a freight lift, when one of them saw you go in",1
+flight.lift_watched_end,In flight,text,The police are waiting at floor {floor}. Be quick when the doors open.,The same at the last stop,1
 flight.den_open,In flight,text,"A door opens. The garage of {faction} costs {cost} marks.",At a hidden garage,1
 flight.den_in,In flight,text,"Paid: {cost} marks. Come further in, and the door will shut behind you.",,1
 flight.den_shut,In flight,text,"The door is shut. Nobody followed you, and nobody saw a thing.",,1

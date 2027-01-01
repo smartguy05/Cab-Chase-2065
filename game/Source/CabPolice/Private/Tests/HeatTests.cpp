@@ -57,7 +57,10 @@ bool FCabHeatChaseTest::RunTest(const FString&)
 	TestTrue("Seen again, at the same Heat", C.Heat->Hunt() == ECabHunt::Pursuit && C.Heat->Heat() >= 55);
 	C.Now.bSeen = false;
 	C.Run(5.1);
-	C.Now.bHidden = true;
+	C.Now.bHidden = C.Now.bAwaited = true;
+	C.Run(40);
+	TestTrue("They wait for a lift that they saw it go into", C.Heat->Hunt() == ECabHunt::Search);
+	C.Now.bAwaited = false;
 	C.Run(14.5);
 	TestTrue("Still searching", C.Heat->Hunt() == ECabHunt::Search);
 	C.Run(1);

@@ -163,6 +163,19 @@ int32 FCabPoliceModel::Put(ECabUnit Kind, const FVector& Place, double Heading, 
 	return One.Id;
 }
 
+int32 FCabPoliceModel::PutWaiting(const FVector& Place, double Heading, int32 Suspect, double ForS)
+{
+	const int32 Id = Put(ECabUnit::Wrench, Place, Heading, ECabDuty::Search, Suspect);
+	FCabPoliceUnit& One = All.Last();
+	One.SpeedMs = 0;
+	One.bGoal = true;
+	One.Goal = Place;
+	One.AttackS = -ForS; // It has looked round for that much less
+	// Counted first: if there is one too many after it, another goes home
+	All.Swap(0, All.Num() - 1);
+	return Id;
+}
+
 int32 FCabPoliceModel::PutTail(const FVector& Place, double Heading, int32 Suspect, double ForS)
 {
 	const int32 Id = Put(ECabUnit::Wrench, Place, Heading, ECabDuty::Follow, Suspect);

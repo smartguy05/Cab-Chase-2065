@@ -177,6 +177,8 @@ public:
 	void ResetCrashes() { CrashCount = 0; }
 	// Moves the cab without flying there, as the debug menu does. Metres.
 	void PutAt(const FVector& Metres, double Heading);
+	// What it is in, such as a lift, went this far, took it along and turned it. Unreal centimetres, and degrees to the left
+	void TakeAlong(const FVector& Cm, double TurnDeg = 0);
 	// Repaired, stopped, and where it was shortly before it exploded. False if something is in the way everywhere.
 	bool PutBack();
 	// Where the player points with the mouse or right stick, as a place far ahead in the world. None if nothing should be shown.

@@ -3,6 +3,7 @@
 #include "CabDens.h"
 #include "CabHorn.h"
 #include "CabJobs.h"
+#include "CabLifts.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
 #include "CabWanted.h"
@@ -62,6 +63,24 @@ void UCabJobs::KnockAtDen()
 	case ACabDens::EAnswer::Poor: SayOnce(TEXT("flight.den_poor")); break;
 	default: SayOnce(TEXT("flight.den_open")); Dens->Ask(Here); break;
 	}
+}
+
+void UCabJobs::RideLift()
+{
+	const UCabCity* City = UCabCity::Of(this);
+	const ACabLifts* Lifts = City ? City->Lifts() : nullptr;
+	const int32 In = Lifts ? Lifts->In(Cab()->Flight()->State.Place) : INDEX_NONE;
+	if (In == INDEX_NONE) { LiftSaid.Reset(); return; }
+	const ACabLifts::FLift& Lift = Lifts->All()[In];
+	if (!Lift.Car.bGoes) { return; }
+	bRodeLift = true;
+	const bool bWatched = Lift.Watched == Lift.Car.At, bOn = Lift.Car.Stops.IsValidIndex(Lift.Car.At + Lift.Car.Way);
+	const FString Says = bWatched ? bOn ? TEXT("flight.lift_watched") : TEXT("flight.lift_watched_end") : bOn ? TEXT("flight.lift_shut") : TEXT("flight.lift_shut_end");
+	// After a warning there is nothing more to say about it
+	if (LiftSaid == Says || (!LiftSaid.IsEmpty() && !bWatched)) { return; }
+	LiftSaid = Says;
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	Tell(Content->Fill(Content->Text(Says).Get(FString()), { { TEXT("floor"), FString::FromInt(Lift.Floors[Lift.Car.At]) } }));
 }
 
 // As soon as a faction trusts them, its garages are on their map

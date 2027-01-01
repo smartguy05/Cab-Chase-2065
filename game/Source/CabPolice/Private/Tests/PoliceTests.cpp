@@ -308,6 +308,26 @@ bool FCabPoliceTailTest::RunTest(const FString&)
 	return true;
 }
 
+// systems-reference.md, Freight lifts: one patrol waits at the next doors, also when as many as allowed are after the cab already
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceWaitsTest, "CabChase.CabPolice.Police.OneWaitsAtTheLift", Flags)
+bool FCabPoliceWaitsTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	if (!S.Model) { return false; }
+	TArray<FCabSuspect> Us = { S.Cab() };
+	Us[0].Place += FVector(0, 0, 200);
+	Us[0].Hunt = ECabHunt::Search;
+	Us[0].Level = 2;
+	Us[0].bHidden = true;
+	for (int32 i = 0; i < S.Model->Tuned().Most[1][(int32)ECabUnit::Wrench]; ++i) { S.Model->Put(ECabUnit::Wrench, Us[0].Place + FVector(400, i * 20, 0), 0, ECabDuty::Search, 1); }
+	const FVector There = Us[0].Place + FVector(28, 0, 0);
+	const int32 Id = S.Model->PutWaiting(There, 180, 1, 8);
+	for (double T = 0; T < 5; T += 1.0 / 30) { S.Model->Step(S.Network, S.World, Us, 1.0 / 30); }
+	const FCabPoliceUnit* It = S.Model->Find(Id);
+	TestTrue("It is still there", It && It->Duty == ECabDuty::Search && FVector::Dist(It->Place, There) < 10);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceModelsTest, "CabChase.CabPolice.Police.HaveModelsOfTheirSize", Flags)
 bool FCabPoliceModelsTest::RunTest(const FString&)
 {

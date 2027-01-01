@@ -83,6 +83,10 @@ The Dead Letter Drain is one piece along its whole way: `tools/pipeworks/bends.p
 
 `drop.py` hangs the rings of [`tools/rooms/drop.py`](../rooms/drop.py) in the Drop and lays the landing under them. Run it before `streets.py`.
 
+`lifts.py` puts up the rails and stops of the freight lifts, from [`tools/rooms/lifts.py`](../rooms/lifts.py), and writes `game/Grey/lifts.json`. Run it before `streets.py`. It stops if anything is in the way.
+
+**Laying the city out again moves things.** One changed point in `content/map/routes.json` and a run of `city.py` shifted towers, rooms and hidden things far away from it, and `scenes.py` and its like then moved stops on the map. If the new way is free as the city stands, leave `city.py` out.
+
 `alleys.py` furnishes the alleys with the [shortcut models](../middles/alleys/README.md): doors, frames at the slots, lamps at the forks, the Three Smiles, the walls of the chimneys, washing and awnings. It writes `game/Grey/alleys.json` and puts a wall over and under each door. Run it after `landmarks.py`, every time. It takes a second, and a second run gives the same.
 
 `rooms.py` comes after it. It finds the places of the [rooms](../rooms/README.md) that alleys go through, gives each a house, takes away the thin walls that stood there and writes `game/Grey/rooms.json`. A second run gives the same here too. `harbor.py` still comes last.

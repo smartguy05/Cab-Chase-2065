@@ -6,6 +6,7 @@
 #include "CabContent.h"
 #include "CabGreyDistrict.h"
 #include "CabHeat.h"
+#include "CabLifts.h"
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
 #include "CabUnits.h"
@@ -429,6 +430,8 @@ bool UCabLaw::Open(FString& OutProblem)
 	World.Clear = [this](const FVector& From, const FVector& To) { return Clear(From, To); };
 	World.Sweep = [this](const FVector& From, const FVector& To, const FVector& Half, double Heading, FVector& OutNormal)
 	{
+		const UCabCity* Around = UCabCity::Of(this);
+		if (FVector Out; Around && Around->Lifts() && Around->Lifts()->KeepsOut(To, Half.X * 2, Out) && FVector::DotProduct(To - From, Out) < 0) { OutNormal = Out; return 0.0; }
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(CabPoliceMove), false, Shown);
 		for (TActorIterator<ACabPawn> It(GetWorld()); It; ++It) { Params.AddIgnoredActor(*It); }
 		FHitResult Hit;

@@ -88,7 +88,7 @@ kit_far-towers,Far-away towers,model,Building kits,2.D,must,12,,Anything more th
 kit_lane-signs,Lane signs and markers,model,Building kits,2.D,must,10,route:lane,Every official lane,"Floating markers, arrows, speed signs, floor numbers, and one dead-end sign for each district",Blender,Own work,started
 kit_ramps-shafts,Ramps and shafts,model,Building kits,2.D,must,6,route:ramp route:shaft,Ways between layers,"Spiral ramp pieces, and long shaft walls that look right at falling speed",Blender,Own work,started
 kit_chutes,Rubbish chute and compactor,model,Building kits,2.D,must,3,route:chute,Mission 3 and the shortcuts,"Chute wall, mouth, and jaws that open for 5 seconds and shut for 3",Blender,Own work,started
-kit_freight-lift,Freight lift,model,Building kits,2.D,must,1,route:freight_lift,Four lifts,A platform that carries the cab,Blender,Own work,started
+kit_freight-lift,Freight lift,model,Building kits,2.D,must,1,route:freight_lift,Four lifts,A platform that carries the cab,Blender,Own work,done
 kit_tram-line,Tram lines and stops,model,Building kits,2.D,must,5,route:tram,Tramway Cross,"Overhead line, posts, platform, shelter, and one broken end",Blender,Own work,started
 kit_slot,Slot alley pieces,model,Building kits,2.D,must,4,route:slot,Nine alleys,Tight walls that only the narrow can pass,Blender,Own work,started
 kit_fork,Fork alley pieces,model,Building kits,2.D,must,3,route:fork,Three forks,"Two ways that look alike, and the lamp that tells you",Blender,Own work,started

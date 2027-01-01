@@ -16,6 +16,7 @@
 #include "CabEdge.h"
 #include "CabEdgeWall.h"
 #include "CabHarbor.h"
+#include "CabLifts.h"
 #include "CabPress.h"
 #include "CabCity.h"
 #include "CabCrowds.h"
@@ -1015,9 +1016,9 @@ bool FCabStreetTest::RunTest(const FString&)
 	}
 	TestTrue("Every street has its own sign", Kinds.Num() > 17);
 	for (const FString& Kind : Kinds) { TestNotNull(*Kind, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/alley_%s/SM_alley_%s.SM_alley_%s"), *Kind, *Kind, *Kind))); }
-	// The locks, the landmarks and the Drop have boxes of their own
+	// The locks, the landmarks, the Drop and the freight lifts have boxes of their own
 	int32 Theirs = 0;
-	for (const TCHAR* File : { TEXT("locks"), TEXT("sights"), TEXT("drop") })
+	for (const TCHAR* File : { TEXT("locks"), TEXT("sights"), TEXT("drop"), TEXT("lifts") })
 	{
 		TSharedPtr<FJsonObject> Its;
 		if (FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey") / File + TEXT(".json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Its) && Its) { Theirs += Its->GetArrayField(TEXT("solid")).Num(); }
@@ -1211,6 +1212,89 @@ bool FCabAirshipTest::RunTest(const FString&)
 	double Sum = 0;
 	for (int32 k = 0; k < 200; ++k) { for (int32 i = 0; i < 6; ++i) { Sum += Trip.At(Trip.EveryS * (k / 200.0 + FMath::Frac(i * 0.382))).bMoored; } }
 	TestTrue(FString::Printf(TEXT("About three of six are at their gates: %.1f"), Sum / 200), Sum / 200 > 2.8);
+	return true;
+}
+
+// docs/gameplay/systems-reference.md, Freight lifts
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLiftTest, "CabChase.CabTraffic.Lifts.ComeShutAndGo", Flags)
+bool FCabLiftTest::RunTest(const FString&)
+{
+	const FCabLiftNumbers N = FCabLiftNumbers::Read(*FCabContent::Current());
+	FCabLiftCar Car;
+	Car.Stops = { 857.5, 1627.5, 2467.5 };
+	Car.Z = Car.Stops[0];
+	constexpr double Dt = 0.02;
+	// For as long as it takes, or a hundred seconds
+	auto Until = [&](int32 Called, bool bIn, TFunctionRef<bool()> bDone) { double S = 0; for (; S < 100 && !bDone(); S += Dt) { Car.Step(N, Called, true, bIn, false, Dt); } return S; };
+	const double Came = Until(2, false, [&] { return Car.At == 2 && !Car.bGoes && Car.Z == Car.Stops[2]; });
+	TestTrue(FString::Printf(TEXT("From anywhere it is there in time, %.1f s"), Came), Came <= N.ArrivesS);
+	TestTrue("Its doors open for whoever waits", Until(2, false, [&] { return Car.Open >= 1; }) < 3);
+	const double Shut = Until(INDEX_NONE, true, [&] { return Car.bGoes; });
+	TestTrue(FString::Printf(TEXT("Three seconds, and then the doors, %.1f s"), Shut), Shut > N.ShutsS && Shut < N.ShutsS + N.SlideS + 0.3);
+	TestTrue("They are shut on the way", Car.IsShut());
+	const double Took = Until(INDEX_NONE, true, [&] { return !Car.bGoes; });
+	TestEqual("It stops at the middle", Car.At, 1);
+	TestTrue(FString::Printf(TEXT("After 67 seconds, %.1f"), Took), FMath::Abs(Took - 67.2) < 4);
+	TestEqual("and goes on down", Car.Next(), 0);
+	TestTrue("unless somebody honks", Car.Change());
+	TestEqual("Then it goes up again", Car.Next(), 2);
+	Car.Change();
+	// Whoever stays gets time to leave, and rides on if they do not
+	TestTrue("It waits at the stop", Until(INDEX_NONE, true, [&] { return Car.bGoes; }) > N.StaysS);
+	Until(INDEX_NONE, true, [&] { return !Car.bGoes; });
+	TestEqual("The bottom", Car.At, 0);
+	TestFalse("There is nothing to choose there", Car.Change());
+	// From the bottom up, past the middle
+	Until(INDEX_NONE, true, [&] { return Car.bGoes; });
+	TestTrue("On through the next stop", Car.Change());
+	Until(INDEX_NONE, true, [&] { return !Car.bGoes; });
+	TestEqual("to the top", Car.At, 2);
+	// Nobody is shut in the doors
+	Until(2, false, [&] { return Car.Open >= 1; });
+	for (int32 i = 0; i < 500; ++i) { Car.Step(N, INDEX_NONE, false, true, true, Dt); }
+	TestTrue("Somebody between the doors keeps them open", Car.Open >= 1);
+	return true;
+}
+
+// The cab goes with it, and nobody sees it in there
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLiftRideTest, "CabChase.CabTraffic.Lifts.TakeACabAlong", Flags)
+bool FCabLiftRideTest::RunTest(const FString&)
+{
+	FString Text;
+	TSharedPtr<FJsonObject> Streets;
+	if (!FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/streets.json"))) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Streets)) { AddError(TEXT("There are no streets")); return false; }
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	ACabLifts* Lifts = World->SpawnActor<ACabLifts>();
+	Lifts->Build(*Streets);
+	TestEqual("Four lifts", Lifts->All().Num(), 4);
+	for (const ACabLifts::FLift& One : Lifts->All())
+	{
+		TestEqual("Six leaves", One.Leaves.Num(), 6);
+		for (const TPair<UStaticMeshComponent*, double>& Leaf : One.Leaves)
+		{
+			const double X = Leaf.Key->GetStaticMesh()->GetBoundingBox().GetCenter().X;
+			TestTrue("Open, it leaves the way free", FMath::Abs(X) > 700);
+			TestTrue("Shut, it is in the way", FMath::Abs(X + Leaf.Value) < 700);
+		}
+	}
+	double Heading;
+	const int32 Stop = Lifts->All()[0].Car.At;
+	const FVector Inside = Lifts->Before(0, Stop, -7, Heading);
+	ACabPawn* Cab = World->SpawnActor<ACabPawn>();
+	FString Why;
+	if (!Cab->UseCab(TEXT("hackney"), Why)) { AddError(Why); World->DestroyWorld(false); return false; }
+	Cab->PutAt(Inside, Heading);
+	TestEqual("It is in", Lifts->In(Inside), 0);
+	FVector Out;
+	TestTrue("The police stay out", Lifts->KeepsOut(Inside, 5, Out) && FVector::DotProduct(Out, Inside - Lifts->Before(0, Stop, 8, Heading)) < 0);
+	TestFalse("but may wait outside", Lifts->KeepsOut(Lifts->Before(0, Stop, 8, Heading), 5, Out));
+	TestEqual("In front of it, it is not", Lifts->In(Lifts->Before(0, Stop, 8, Heading)), (int32)INDEX_NONE);
+	for (int32 i = 0; i < 60 * 20; ++i) { Lifts->Tick(1 / 60.f); }
+	const FVector Now = Cab->Flight()->State.Place;
+	TestTrue("It went along", FMath::Abs(Now.Z - Inside.Z) > 100);
+	TestTrue("It looks out now", FMath::Abs(FMath::FindDeltaAngleDegrees(Cab->Flight()->State.Nose, Heading)) > 175);
+	TestTrue("and is still in there", Lifts->In(Now) == 0 && Lifts->Hides(Now));
+	World->DestroyWorld(false);
 	return true;
 }
 

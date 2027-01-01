@@ -37,4 +37,8 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 
 `blender -b -P tools/rooms/sights.py` writes `sights.glb`: the Whale, the Sundial, the Council Hall, the Dome, the Peacock Stairs, the Orangery, the Needle, the Golden Door, the Blank, the Promise, the Wheel, the Balance, the Kiss, the Plumb Line and the arm of the Woman with the Soap. `-- --picture FILE.png` also draws them. They look at their own −y. `python3 tools/grey_district/sights.py` finds their places and says what of them is solid, and `game/tools/import_vehicles.sh sight_whale` and so on brings them in.
 
+## Rails of the freight lifts
+
+`blender -b -P tools/rooms/lifts.py` writes `lifts.glb`: a piece of the two rails and the frame of a stop. The carriage and its doors come from `tools/middles/routes/`. `game/tools/import_vehicles.sh sight_lift_rail`, `sight_lift_stop`, `freight_lift` and `freight_door_L1` and so on bring them in.
+
 Everything is made by these scripts, without pictures or parts from elsewhere.

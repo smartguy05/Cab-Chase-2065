@@ -3,6 +3,7 @@
 #include "CabCity.h"
 #include "CabContent.h"
 #include "CabDens.h"
+#include "CabLifts.h"
 #include "CabDamageModel.h"
 #include "CabEcho.h"
 #include "CabWantedBoards.h"
@@ -589,6 +590,7 @@ void UCabWanted::LookForHides(double Seconds)
 			if (FVector2D(To.X, To.Y).Size() < Size.X * 0.4 && Below > 0 && Below < Numbers.HaulerM) { Hide = "hauler"; bWorks = true; }
 		}
 	}
+	if (Hide.IsNone() && City && City->Lifts() && City->Lifts()->Hides(State.Place)) { Hide = "freight_lift"; bWorks = true; }
 	const bool bNow = !Hide.IsNone() && bWorks;
 	if (bNow && (!bHidden || LastHide != Hide) && Hunted->Hunt() == ECabHunt::Search) { ++Used.FindOrAdd(Hide); }
 	bHidden = bNow;
@@ -598,6 +600,39 @@ void UCabWanted::LookForHides(double Seconds)
 		FCabDamageModel* Hurt = Cast<ACabPawn>(GetOwner())->Damage();
 		if (Hurt && Hurt->Health() > Numbers.SteamLeast) { Hurt->Take(FMath::Min(Numbers.SteamHealthPerS * Seconds, Hurt->Health() - Numbers.SteamLeast), ECabArea::Underside); }
 	}
+}
+
+// Whoever is seen going into a freight lift is awaited where it stops next. docs/gameplay/systems-reference.md, Freight lifts.
+void UCabWanted::RideLift()
+{
+	bAwaited = false;
+	const UCabCity* City = UCabCity::Of(this);
+	ACabLifts* Lifts = City ? City->Lifts() : nullptr;
+	FCabPoliceModel* Police = Law()->Model();
+	if (!Lifts || !Police) { return; }
+	const FVector Place = Cab()->Flight()->State.Place;
+	const int32 In = Lifts->In(Place), Me = Suspect().Id;
+	if (In == INDEX_NONE || !Hunted->IsHunted()) { LiftSeen = INDEX_NONE; return; }
+	const ACabLifts::FLift& Lift = Lifts->All()[In];
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	if (!Lift.Car.bGoes)
+	{
+		const double WithinM = Content->Tuning(TEXT("freight_lift.seen_entering_m")).Get(0);
+		if (Lift.Car.StayS <= 0 && Police->Units().ContainsByPredicate([&](const FCabPoliceUnit& One) { return One.Suspect == Me && One.bSees && FVector::Dist(One.Place, Place) < WithinM; })) { LiftSeen = In; }
+		return;
+	}
+	if (LiftSeen != In) { return; }
+	if (Lift.Watched == INDEX_NONE) { Lifts->Watch(In, Lift.Car.At); }
+	// They come just before the doors open, which nobody in there can see. Whoever rides on leaves them behind
+	constexpr double NearM = 30, FrontM = 28;
+	bAwaited = Lift.Car.At == Lift.Watched;
+	if (!bAwaited || FMath::Abs(Lift.Car.Stops[Lift.Watched] - Lift.Car.Z) > NearM) { return; }
+	double Heading;
+	const FVector Before = Lifts->Before(In, Lift.Watched, FrontM, Heading);
+	const int32 Many = FMath::RoundToInt32(Content->Tuning(TEXT("freight_lift.waiting_units")).Get(1));
+	for (int32 i = 0; i < Many; ++i) { Police->PutWaiting(Before + FVector(0, 0, i * 6), Heading, Me, Content->Tuning(TEXT("freight_lift.stays_s")).Get(0)); }
+	UE_LOG(LogCabWanted, Log, TEXT("%d wait at floor %d of %s"), Many, Lift.Floors[Lift.Watched], *Lift.Name);
+	LiftSeen = INDEX_NONE;
 }
 
 // Cameras and gates. True if a camera saw the cab in this step.
@@ -713,6 +748,7 @@ void UCabWanted::Told(const FCabSuspect& Told, double Seconds)
 		return;
 	}
 	LookForHides(Seconds);
+	RideLift();
 	const FCabFlightState& State = Pawn->Flight()->State;
 	Manners.Step(City->Network(), Numbers, State.Place, State.Velocity(), Seconds);
 	bSeen = Watch(Seconds) || Seen.bSeen;
@@ -737,6 +773,7 @@ void UCabWanted::Told(const FCabSuspect& Told, double Seconds)
 	Step.bLawful = Manners.IsLawful();
 	// The Foreman remembers the kind of place. The second time, hiding no longer hurries the search
 	Step.bHidden = bHidden && Used.FindRef(Hide) < 2;
+	Step.bAwaited = bAwaited;
 	Step.bBoxed = Seen.bBoxed;
 	Step.bPatrolNear = Seen.bPatrolNear;
 	Step.Kmh = State.Velocity().Size() * 3.6;

@@ -151,6 +151,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] No windows or drainpipes of the towers reach into the Big Pipe. 31 December 2026.
 - [x] The Dead Letter Drain is a pipe to fly through in both directions, full of lost post, 1 January 2027.
 - [x] The Overflow has a weir at the top, water all the way down with room for a cab behind it, and a culvert that leads up to it, 1 January 2027.
+- [x] The four [freight lifts](../gameplay/systems-reference.md#rules-added-for-act-2) carry cabs and hide them, 1 January 2027. Hettie's favour that holds one open waits for a later act.
+- [ ] **You:** ride one in a chase. Is a minute in there exciting or too long, and is it clear that honking rides on?
 - [x] The Drop has its name at the top, a ring every 50 floors and a landing, 1 January 2027. An airship that lay at the bottom of it is gone.
 - [x] All 18 gaps, and three [boost trails](../gameplay/cabs-and-garage.md#looks) for whoever has flown them all, 1 January 2027.
 - [ ] The Line 9 records, and what the other whole sets of hidden things earn.

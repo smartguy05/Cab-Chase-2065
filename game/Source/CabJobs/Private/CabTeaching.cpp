@@ -2,6 +2,7 @@
 #include "CabDeadZones.h"
 #include "CabInputGame.h"
 #include "CabJobs.h"
+#include "CabLifts.h"
 #include "CabCity.h"
 #include "CabListScreen.h"
 #include "CabNavigator.h"
@@ -129,6 +130,8 @@ void UCabJobs::Teach(double Seconds)
 		const bool bHeavy = Cab()->Flight()->Load().IsHeavy();
 		Lesson(TEXT("weight"), bHeavy, bHeavy && T.ClimbedM - HeavyFromM > HeavyClimbsM);
 		Lesson(TEXT("dead_zones"), CabDeadZones::Near(State.Place, DeadSeenM) != nullptr, bWasDead && !bDead);
+		const UCabCity* City = UCabCity::Of(this);
+		Lesson(TEXT("freight_lifts"), City && City->Lifts() && City->Lifts()->Near(State.Place, Content->Tuning(TEXT("freight_lift.prompt_m")).Get(0)), bRodeLift);
 		Lesson(TEXT("tuck"), Cab()->bGapAhead && State.Tuck < 0.1, State.Tuck > 0.8 && Kmh > GoesKmh);
 		Lesson(TEXT("low_mood"), bLow, bWasLow && !bLow && Mood < 100);
 		Lesson(TEXT("damage"), Health < LowHealth, bMended);

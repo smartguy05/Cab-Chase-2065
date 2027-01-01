@@ -933,6 +933,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	WatchDeeds(DeltaSeconds);
 	PaintInBooth(DeltaSeconds);
 	KnockAtDen();
+	RideLift();
 	Teach(DeltaSeconds);
 	Explore(DeltaSeconds);
 	Follow();
