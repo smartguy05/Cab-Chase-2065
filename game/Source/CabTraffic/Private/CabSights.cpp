@@ -79,6 +79,27 @@ void ACabSights::Build(const FJsonObject& Streets)
 		Its->RegisterComponent();
 		Stands.Add(Name, Where);
 	}
+	// What there are many of, such as the rings in the Drop and the figures on them
+	const TArray<TSharedPtr<FJsonValue>>* Many = nullptr;
+	TMap<FString, TArray<FTransform>> Alike;
+	if (!Streets.TryGetArrayField(TEXT("many"), Many)) { UE_LOG(LogCabSights, Error, TEXT("The Drop has no rings: run tools/grey_district/drop.py and streets.py")); return; }
+	for (const TSharedPtr<FJsonValue>& One : *Many)
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		Alike.FindOrAdd(Row[0]->AsString()).Add(CabFacing(FVector(Row[1]->AsNumber(), Row[2]->AsNumber(), Row[3]->AsNumber()), Row[4]->AsNumber(), 0));
+	}
+	for (const TPair<FString, TArray<FTransform>>& One : Alike)
+	{
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/sight_%s/SM_sight_%s.SM_sight_%s"), *One.Key, *One.Key, *One.Key));
+		if (!Mesh) { UE_LOG(LogCabSights, Error, TEXT("The model %s was not found"), *One.Key); continue; }
+		UInstancedStaticMeshComponent* All = NewObject<UInstancedStaticMeshComponent>(this, *One.Key);
+		All->SetStaticMesh(Mesh);
+		All->SetCollisionEnabled(ECollisionEnabled::NoCollision); // Plain boxes stand for them
+		All->SetCanEverAffectNavigation(false);
+		All->SetupAttachment(RootComponent);
+		All->RegisterComponent();
+		All->AddInstances(One.Value, false, true);
+	}
 	// What they stand on, where there was no roof as large
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));

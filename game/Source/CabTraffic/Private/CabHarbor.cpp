@@ -181,7 +181,6 @@ void ACabHarbor::Fly(double ClockS)
 		Ship.Is = Trip.At(ClockS + Ship.StartS);
 		const double Turn = FMath::DegreesToRadians(Ship.OutDeg);
 		const FVector Out(FMath::Cos(Turn), FMath::Sin(Turn), 0);
-		const FVector Was = Ship.Place;
 		Ship.Place = Middle + Out * (Ship.MooredM + Ship.Is.OutM) + FVector(0, 0, Ship.Is.UpM);
 		Ship.Velocity = Out * Ship.Is.OutMs;
 		double Away = UE_DOUBLE_BIG_NUMBER;
@@ -199,9 +198,15 @@ void ACabHarbor::Fly(double ClockS)
 			Hulls[i]->SetVisibility(!Ship.Is.bGone);
 			Hulls[i]->SetCollisionEnabled(Ship.Is.bGone ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics);
 		}
+		// Measured from where its hull really is: one that was left out in its first frame lay at the bottom of the Drop for ever
+		const FVector To = CabUnits::ToUnreal(Ship.Place);
+		const FRotator Turned(0, -(Ship.OutDeg + 180 + Ship.Is.TurnDeg), 0);
+		const double StepCm = FVector::Dist(Hulls[i]->GetComponentLocation(), To);
+		if (StepCm < 0.01 && Hulls[i]->GetComponentQuat().Equals(Turned.Quaternion(), 1e-6)) { continue; }
 		// Far away nobody sees a small step
-		if (Was.Equals(Ship.Place, 0.0001) || (Away > 2500 && (GFrameCounter + i) % 4)) { continue; }
-		Hulls[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place), FRotator(0, -(Ship.OutDeg + 180 + Ship.Is.TurnDeg), 0), false, nullptr, ETeleportType::TeleportPhysics);
+		constexpr double SmallCm = 1000;
+		if (StepCm < SmallCm && Away > 2500 && (GFrameCounter + i) % 4) { continue; }
+		Hulls[i]->SetWorldLocationAndRotation(To, Turned, false, nullptr, ETeleportType::TeleportPhysics);
 	}
 	Around.Sort([](const FCabPassers::FOne& A, const FCabPassers::FOne& B) { return A.AwayM < B.AwayM; });
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();

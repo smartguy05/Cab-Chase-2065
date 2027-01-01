@@ -1015,11 +1015,14 @@ bool FCabStreetTest::RunTest(const FString&)
 	}
 	TestTrue("Every street has its own sign", Kinds.Num() > 17);
 	for (const FString& Kind : Kinds) { TestNotNull(*Kind, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/alley_%s/SM_alley_%s.SM_alley_%s"), *Kind, *Kind, *Kind))); }
-	TSharedPtr<FJsonObject> Locks;
-	const bool bLocks = FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/locks.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Locks) && Locks;
-	TSharedPtr<FJsonObject> Sights;
-	const bool bSights = FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/sights.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Sights) && Sights;
-	TestEqual("All are solid", Streets->GetArrayField(TEXT("solid")).Num(), Boxed + (bLocks ? Locks->GetArrayField(TEXT("solid")).Num() : 0) + (bSights ? Sights->GetArrayField(TEXT("solid")).Num() : 0));
+	// The locks, the landmarks and the Drop have boxes of their own
+	int32 Theirs = 0;
+	for (const TCHAR* File : { TEXT("locks"), TEXT("sights"), TEXT("drop") })
+	{
+		TSharedPtr<FJsonObject> Its;
+		if (FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey") / File + TEXT(".json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Its) && Its) { Theirs += Its->GetArrayField(TEXT("solid")).Num(); }
+	}
+	TestEqual("All are solid", Streets->GetArrayField(TEXT("solid")).Num(), Boxed + Theirs);
 	return true;
 }
 
@@ -1041,6 +1044,11 @@ bool FCabSightsTest::RunTest(const FString&)
 		if (Name != TEXT("ticker") && Name != TEXT("soap")) { TestNotNull(*(Name + TEXT(" has a model")), LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/sight_%s/SM_sight_%s.SM_sight_%s"), *Name, *Name, *Name))); }
 	}
 	TestEqual("All of them", Stands.Num(), 19);
+	// docs/world/city-map.md, Shortcuts between layers: a ring every 50 floors in the Drop, and its name at the top
+	TMap<FString, int32> Many;
+	for (const TSharedPtr<FJsonValue>& One : Streets->GetArrayField(TEXT("many"))) { ++Many.FindOrAdd(One->AsArray()[0]->AsString()); }
+	for (const TPair<FString, int32>& One : Many) { TestNotNull(*(One.Key + TEXT(" has a model")), LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/sight_%s/SM_sight_%s.SM_sight_%s"), *One.Key, *One.Key, *One.Key))); }
+	TestEqual("Rings in the Drop", Many.FindRef(TEXT("drop_glass")) + Many.FindRef(TEXT("drop_mid")) + Many.FindRef(TEXT("drop_shade")) + Many.FindRef(TEXT("drop_sump")) + Many.FindRef(TEXT("drop_broken")), 13);
 	// A cab fits through the middle of each opening: nothing solid within two metres, from 12 m before it to 12 m behind
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	for (const TCHAR* Id : { TEXT("hidden_halo_12"), TEXT("hidden_glassline_07"), TEXT("hidden_shade_20") })
@@ -1203,6 +1211,25 @@ bool FCabAirshipTest::RunTest(const FString&)
 	double Sum = 0;
 	for (int32 k = 0; k < 200; ++k) { for (int32 i = 0; i < 6; ++i) { Sum += Trip.At(Trip.EveryS * (k / 200.0 + FMath::Frac(i * 0.382))).bMoored; } }
 	TestTrue(FString::Printf(TEXT("About three of six are at their gates: %.1f"), Sum / 200), Sum / 200 > 2.8);
+	return true;
+}
+
+// One whose first step was left out, because nobody was near, lay at the bottom of the Drop for ever
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabHarborTest, "CabChase.CabTraffic.Airships.AreWhereTheyShouldBe", Flags)
+bool FCabHarborTest::RunTest(const FString&)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	ACabHarbor* Harbor = World->SpawnActor<ACabHarbor>();
+	FString Why;
+	if (!Harbor->Start(Why)) { AddError(Why); World->DestroyWorld(false); return false; }
+	Harbor->Fly(0);
+	TArray<UStaticMeshComponent*> Hulls;
+	Harbor->GetComponents(Hulls);
+	int32 Lost = 0;
+	for (const UStaticMeshComponent* One : Hulls) { Lost += One->GetComponentLocation().Size() < 50000; }
+	TestTrue("There are some", Harbor->Count() > 0 && Hulls.Num() >= Harbor->Count());
+	TestEqual("None lies in the middle of the city", Lost, 0);
+	World->DestroyWorld(false);
 	return true;
 }
 

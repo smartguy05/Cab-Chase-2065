@@ -615,6 +615,7 @@ def main():
     parts.update({f'alley_market_{n}': ('../../rooms/market', [f'market_{n}'], True) for n in ('upper', 'north')})
     parts.update({f'alley_falls_{n}': ('../../rooms/falls', [f'falls_{n}'], True) for n in ('main', 'basin')})
     parts.update({f'sight_{n}': ('../../rooms/sights', [f'sight_{n}'], False) for n in ('whale', 'sundial', 'council', 'dome', 'stairs', 'orangery', 'needle', 'needle_tip', 'golden_door', 'blank', 'promise', 'wheel', 'wheel_stand', 'soap_arm', 'balance', 'kiss', 'plumb')})
+    parts.update({f'sight_drop_{n}': ('../../rooms/drop', [f'drop_{n}'], False) for n in ('crown', 'glass', 'mid', 'shade', 'sump', 'broken', 'landing', *(f'figure_{k}' for k in range(10)))})
     parts['hide_rank'] = ('../stops/cab_rank', None, False)
     for name, (file, nodes, hard) in parts.items():
         if wanted(name):
