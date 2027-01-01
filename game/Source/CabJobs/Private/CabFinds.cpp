@@ -25,6 +25,24 @@ namespace
 	FVector MiddleOf(const FCabHidden& Its) { return OnRoof(Its.Set) ? Its.Place + FVector(0, 0, Of(TEXT("mast_m"))) : Its.Place + Its.Out * ShelfM + FVector(0, 0, Its.Set == TEXT("signs") ? 0 : 0.7); }
 }
 
+bool CabWallBetween(const UWorld& World, const FVector& From, const FVector& To, const AActor* Cab, FHitResult* Unreal)
+{
+	FCollisionQueryParams Skip;
+	Skip.AddIgnoredActor(Cab);
+	FHitResult Hit;
+	for (int32 Boxes = 0; Boxes < 8 && World.LineTraceSingleByObjectType(Hit, CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), FCollisionObjectQueryParams(ECC_WorldStatic), Skip); ++Boxes)
+	{
+		const UPrimitiveComponent* Part = Hit.GetComponent();
+		if (!Part || Part->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block)
+		{
+			if (Unreal) { *Unreal = Hit; }
+			return true;
+		}
+		Skip.AddIgnoredComponent(Part);
+	}
+	return false;
+}
+
 ACabFinds::ACabFinds()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -162,9 +180,13 @@ const FCabHidden* ACabFinds::Look(const FVector& Here, double Kmh, const TArray<
 		const FString Set = TEXT("sets.") + Its.Set;
 		const FVector Middle = MiddleOf(Its);
 		if (FVector::Dist(Middle, Here) > Of(Set + TEXT(".reach_m")) || Kmh > Of(Set + TEXT(".below_kmh"))) { continue; }
-		FCollisionQueryParams Skip;
-		Skip.AddIgnoredActor(GetOwner());
-		if (GetWorld()->LineTraceTestByObjectType(CabUnits::ToUnreal(Here), CabUnits::ToUnreal(Middle + Its.Out * 0.5), FCollisionObjectQueryParams(ECC_WorldStatic), Skip)) { continue; }
+		FHitResult Hit;
+		if (CabWallBetween(*GetWorld(), Here, Middle + Its.Out * 0.5, GetOwner(), &Hit))
+		{
+			if (!Shown[At].bBlocked) { UE_LOG(LogCabJobs, Display, TEXT("%s is near, but %s is in between, %.1f m before it"), *Its.Id, *GetNameSafe(Hit.GetComponent()), FVector::Dist(Hit.ImpactPoint, Hit.TraceEnd) / CabUnits::CmPerM); }
+			Shown[At].bBlocked = true;
+			continue;
+		}
 		Taken = &Its;
 		if (UInstancedStaticMeshComponent* Star = Shown[At].Glint.Get()) { Star->DestroyComponent(); }
 		if (Takes(Its)) { Shown[At].TakenS = 0; }

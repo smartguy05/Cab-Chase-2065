@@ -4,6 +4,7 @@
 
 #include "CabBooths.h"
 #include "CabContent.h"
+#include "../CabFinds.h"
 #include "CabHidden.h"
 #include "CabJobModel.h"
 #include "CabLedges.h"
@@ -11,6 +12,10 @@
 #include "CabRouteNetwork.h"
 #include "CabTeacher.h"
 #include "CabUnits.h"
+#include "Components/BoxComponent.h"
+#include "Engine/CollisionProfile.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
 #include "HAL/PlatformTime.h"
 #include "Misc/PackageName.h"
 
@@ -665,6 +670,37 @@ bool FCabOrdinaryTest::RunTest(const FString&)
 		const TArray<FCabPayLine> Lines = Ride->Pay(40, 9, Total);
 		TestTrue("Paid for the ride and the mood, and never less for a hurt cab", Ride->IsDone() && Lines.Num() == 2 && Total > Job.Pay && Total <= Job.Pay * 1.2 + 1);
 	}
+	return true;
+}
+
+// The developer could not take the dog on the nose of the Paper Tiger, 1 January 2027
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabWallBetweenTest, "CabChase.CabJobs.LandmarksHideNothing", Flags)
+bool FCabWallBetweenTest::RunTest(const FString&)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+	World->InitializeActorsForPlay(FURL());
+	AActor* Landmark = World->SpawnActor<AActor>();
+	auto Box = [&](double X, bool bWall)
+	{
+		UBoxComponent* One = NewObject<UBoxComponent>(Landmark);
+		One->SetBoxExtent(FVector(100, 500, 500));
+		One->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+		One->SetCollisionObjectType(ECC_WorldStatic);
+		if (!bWall) { One->SetCollisionEnabled(ECollisionEnabled::QueryOnly); One->SetCollisionResponseToAllChannels(ECR_Ignore); }
+		One->SetWorldLocation(CabUnits::ToUnreal(FVector(X, 0, 0)));
+		One->RegisterComponent();
+	};
+	const FVector From(-10, 0, 0), To(10, 0, 0);
+	TestFalse("Nothing there", CabWallBetween(*World, From, To, nullptr));
+	Box(0, false);
+	Box(1, false);
+	TestTrue("Whoever looks for a way sees the box round a landmark", World->LineTraceTestByObjectType(CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), ECC_WorldStatic));
+	TestFalse("but it hides nothing from a cab", CabWallBetween(*World, From, To, nullptr));
+	Box(5, true);
+	TestTrue("A wall behind it does", CabWallBetween(*World, From, To, nullptr));
+	GEngine->DestroyWorldContext(World);
+	World->DestroyWorld(false);
 	return true;
 }
 

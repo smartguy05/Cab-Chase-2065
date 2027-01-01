@@ -1,4 +1,5 @@
 #include "CabCity.h"
+#include "CabFinds.h"
 #include "CabContent.h"
 #include "CabHidden.h"
 #include "CabInputGame.h"
@@ -50,9 +51,7 @@ FCabJob UCabJobs::SomebodyNear()
 		// Nobody waves at two cabs
 		bool bTaken = false;
 		for (TObjectIterator<UCabJobs> Other; Other; ++Other) { bTaken |= *Other != this && Other->GetWorld() == GetWorld() && Other->Hailing.IsSet() && FVector::Dist(Other->Hailing->From.Place, Place) < 20; }
-		FCollisionQueryParams Skip;
-		Skip.AddIgnoredActor(Cab());
-		if (bTaken || GetWorld()->LineTraceTestByObjectType(CabUnits::ToUnreal(State.Place), CabUnits::ToUnreal(Place), FCollisionObjectQueryParams(ECC_WorldStatic), Skip)) { continue; }
+		if (bTaken || CabWallBetween(*GetWorld(), State.Place, Place, Cab())) { continue; }
 		return Pinned->ThinkOrdinary(*FCabContent::Current(), City->Network(), { TEXT("hail"), Word(TEXT("goal.ordinary.here")), City->Network().LayerAt(Place.Z), Place });
 	}
 	return FCabJob();

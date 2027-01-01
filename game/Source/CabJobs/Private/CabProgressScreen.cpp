@@ -107,9 +107,7 @@ void UCabJobs::LookForHidden(const FVector& Here)
 		const FVector There(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * CabUnits::FloorM), Out = FRotator(0, *Faces, 0).Vector();
 		const FVector Off = Here - There;
 		if (Off.Size() > Within || (Off.GetSafeNormal() | Out) < 0.35) { continue; }
-		FCollisionQueryParams Skip;
-		Skip.AddIgnoredActor(Cab());
-		if (GetWorld()->LineTraceTestByObjectType(CabUnits::ToUnreal(Here), CabUnits::ToUnreal(There + Out * 0.5), FCollisionObjectQueryParams(ECC_WorldStatic), Skip)) { continue; }
+		if (CabWallBetween(*GetWorld(), Here, There + Out * 0.5, Cab())) { continue; }
 		FoundHidden(*One);
 	}
 	if (!Finds)

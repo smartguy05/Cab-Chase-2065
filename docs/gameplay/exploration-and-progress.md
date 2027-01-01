@@ -117,7 +117,7 @@ Added on 30 December 2026, because the developer wants graffiti to be one of the
 
 ### Dogs, cats, signs and boosters
 
-These four sets are in the city since 30 December 2026: 62 things. The numbers are `finds` in `content/tuning.json`.
+These four sets are in the city since 30 December 2026: 62 things. The numbers are `finds` in `content/tuning.json`. A test flight collected every one of them on 1 January 2027. Until then the five on landmarks, such as the dog on the tiger's nose, could not be taken, because the game counted the plain box round a landmark as a wall.
 
 - **Until the real districts are built, each is on the nearest wall or roof** to its place on the map that a cab can get to. The dog and the cat sit on a small shelf, and a booster is a mast with a red lamp.
 - **A turquoise glint every 2.6 seconds** from up to 140 m, with a small bell when you are nearer than about 85 m.

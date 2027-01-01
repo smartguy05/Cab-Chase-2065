@@ -36,7 +36,7 @@ LANDMARKS = {
 # Hidden things that belong on a landmark: which one, where on it, and the way they look, in degrees from the landmark's own x
 SEATS = {
     'hidden_middles_08': ('big_scale',(-12.3,3,4.97),-90),
-    'hidden_middles_10': ('tuna',(-9,4.4,.14-13.5),90),
+    'hidden_middles_10': ('tuna',(-12,1.5,.14-13.5),180),
     'hidden_shade_08': ('tiger',(-15.6,-8,6.84),-90),
     'hidden_shade_01': ('heart',(0,-16.7,21.16),-90),
     'hidden_middles_12': ('stopped_clock',(0,6,.14),-90),
