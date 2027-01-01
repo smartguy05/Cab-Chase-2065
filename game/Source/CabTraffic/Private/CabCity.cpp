@@ -7,6 +7,7 @@
 #include "CabGaps.h"
 #include "CabGates.h"
 #include "CabGlows.h"
+#include "CabEdgeWall.h"
 #include "CabHarbor.h"
 #include "CabLandmarks.h"
 #include "CabTube.h"
@@ -52,6 +53,8 @@ bool UCabCity::Open(FString& OutProblem)
 	if (!Harbor->Start(Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no airships: %s"), *Problem); }
 	Couriers = GetWorld()->SpawnActor<ACabDrones>();
 	if (!Couriers->Start(*Ships, Problem)) { UE_LOG(LogCabCity, Error, TEXT("There are no delivery drones: %s"), *Problem); }
+	Around = GetWorld()->SpawnActor<ACabEdgeWall>();
+	Around->Build();
 	Markers->Build(Routes);
 	GetWorld()->SpawnActor<ACabSigns>()->Build(Routes);
 	GetWorld()->SpawnActor<ACabGates>()->Build(Routes);
@@ -249,5 +252,6 @@ void UCabCity::Tick(float DeltaSeconds)
 	if (Rail) { Rail->Fly(ClockS); }
 	if (Trolleys) { Trolleys->Fly(ClockS); }
 	if (Harbor) { Harbor->Fly(ClockS); }
+	if (Around) { Around->Fly(ClockS, DeltaSeconds); }
 	if (Moving) { Moving->Fly(Routes, DeltaSeconds); }
 }

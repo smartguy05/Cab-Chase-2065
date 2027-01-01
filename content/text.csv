@@ -234,6 +234,13 @@ flight.checking,In flight,label,Being checked,,1
 flight.id,In flight,label,ID {number},"Under the wanted poster, 0 to 100",1
 flight.flagged,In flight,label,Flagged,,1
 flight.made,In flight,label,They know who it is,,1
+edge.ahead,In flight,label,The lift grid ends in {metres} m,"At the edge of the city, for whoever flies out of it",1
+edge.fading,In flight,label,Losing lift. Turn back!,Where the lift fades,1
+edge.none,In flight,label,No lift! Turn back!,"Beyond the lift grid, where the cab falls",1
+edge.sign,Signs,label,Turn back,"The large sign of light at the edge of the city, first line",1
+edge.sign.more,Signs,label,The lift grid ends here,Its second line,1
+edge.home,Signs,label,This way home,The same sign from outside,1
+edge.home.more,Signs,label,Lift starts here,Its second line,1
 flight.boxed_in,In flight,label,Boxed in,,1
 flight.no_road_data,In flight,label,No road data,The GPS is on an unofficial route,1
 flight.gps_off,In flight,label,GPS off,,1

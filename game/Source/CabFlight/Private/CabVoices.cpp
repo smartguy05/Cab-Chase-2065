@@ -278,6 +278,26 @@ void FCabPlaceVoice::Make(TArrayView<int16> Out, FName Kind)
 			const double Steam = T > 1.1 ? FMath::Min(1.0, (T - 1.1) * 6) * FMath::Exp(-(T - 1.1) * 2.6) : 0;
 			Sum = Much * (0.85 * FMath::Sin(Tau * Phase) + 0.2 * FMath::Sin(Tau * 2 * Phase)) + 0.16 * Steam * (Noise - Breath);
 		}
+		else if (Kind == "fans")
+		{
+			// Seven blades go by, and each one pushes a little air before it
+			const double Beat = 0.5 + 0.5 * FMath::Sin(Tau * 0.93 * Clock);
+			Breath += (Noise - Breath) * Keep(260);
+			Bass += (Noise - Bass) * Keep(1100);
+			Phase = FMath::Fmod(Phase + 41 * Step, 1.0);
+			Phase2Of = FMath::Fmod(Phase2Of + 61.7 * Step, 1.0);
+			Sum = (0.25 + 0.75 * Beat * Beat) * (2.1 * Breath + 0.22 * Bass) + 0.16 * FMath::Sin(Tau * Phase) + 0.08 * FMath::Sin(Tau * Phase2Of);
+		}
+		else if (Kind == "alarm")
+		{
+			// Two notes down, and a breath
+			const double T = FMath::Fmod(Clock, 0.62);
+			const bool bLow = T > 0.2;
+			const double U = bLow ? T - 0.2 : T;
+			Phase = FMath::Fmod(Phase + (bLow ? 622.3 : 830.6) * Step, 1.0);
+			const double Much = T < 0.4 ? FMath::Min(1.0, U * 200) * FMath::Min(1.0, FMath::Max(0.0, 0.2 - U) * 60) : 0;
+			Sum = Much * (0.4 * FMath::Sin(Tau * Phase) + 0.16 * FMath::Sin(Tau * 3 * Phase));
+		}
 		else if (Kind == "rubbish")
 		{
 			// Each knock lets one of four sheets ring, at another pitch each time

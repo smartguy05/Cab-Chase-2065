@@ -115,6 +115,7 @@ struct FCabFlightInput
 	FVector Draw = FVector::ZeroVector; // Drawn gently this way as well, in metres a second, to where it should stop
 	bool bSmog = false;          // It clogs the cab
 	bool bDead = false;          // In a dead zone, where lift hardly works
+	double Grid = 1;             // How much of the lift grid there is. Less at the edge of the city, and none outside
 	double PullDegS = 0;         // A badly hurt cab turns this much by itself. Right is positive
 	double BoostRefillTimes = 1; // and its boost takes this many times as long to come back. In a lane it is quicker, so this can be below 1
 };
@@ -143,6 +144,7 @@ struct FCabFlightState
 	bool bDropping = false;
 	bool bCatching = false;
 	bool bFalling = false;  // In a dead zone
+	bool bOffGrid = false;  // At the edge of the city, where the lift fades
 	double Clogged = 0;     // By smog, from 0 to 1
 	double DriftCapMs = -1; // Below 0 when not drifting
 	double DriftEntryMs = 0;

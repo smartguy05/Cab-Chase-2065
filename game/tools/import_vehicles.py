@@ -483,6 +483,9 @@ def main():
             with open(os.path.join(about, 'vehicle.json')) as f:
                 sheet = json.load(f)
             bring(os.path.join(about, sheet['model']), f'{ROOT}/Traffic/{vehicle}', f'SM_{vehicle}', False, base, sheet['kind'] == 'giant')
+    for name in ('edge_wall', 'edge_corner', 'edge_fan', 'edge_pile_a', 'edge_pile_b'):
+        if wanted(name):
+            bring(os.path.join(os.path.dirname(VEHICLES), 'edge', f'{name}.glb'), f'{ROOT.replace("Vehicles", "Places")}/{name}', f'SM_{name}', False, base, name != 'edge_fan')
     # Out of the city. A tram is called Meridian too
     for ship in ('meridian', 'foundry'):
         if wanted(f'airship_{ship}'):

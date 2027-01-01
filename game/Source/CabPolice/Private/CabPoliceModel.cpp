@@ -2,6 +2,7 @@
 
 #include "CabContent.h"
 #include "CabDeadZones.h"
+#include "CabEdge.h"
 #include "CabSmog.h"
 #include "CabFlightModel.h"
 #include "CabLaneAssist.h"
@@ -698,8 +699,11 @@ FVector FCabPoliceModel::Aim(FCabPoliceUnit& Unit, const FCabRouteNetwork& Netwo
 	return Reach(Target, Soon);
 }
 
-void FCabPoliceModel::Fly(FCabPoliceUnit& Unit, const FCabPoliceWorld& World, const FVector& To, double WantMs, double Seconds)
+void FCabPoliceModel::Fly(FCabPoliceUnit& Unit, const FCabPoliceWorld& World, const FVector& Where, double WantMs, double Seconds)
 {
+	// They are paid to catch you, not to fall out of the city after you
+	const FVector To = CabEdge::Inside(Where, CabEdge::Numbers().PoliceStopM);
+	if (!To.Equals(Where, 1)) { WantMs = FMath::Min(WantMs, FVector::Dist(To, Unit.Place) * 0.5); }
 	const FCabUnitKind& Kind = Numbers.Kinds[(int32)Unit.Kind];
 	FVector Half = Kind.SizeM / 2;
 	if (Kind.NarrowestM > 0) { Half.Y = FMath::Max(Half.Y, Kind.NarrowestM / 2); }

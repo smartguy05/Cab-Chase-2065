@@ -10,6 +10,8 @@
 #include "CabTrafficActors.h"
 #include "CabTrams.h"
 #include "CabGaps.h"
+#include "CabEdge.h"
+#include "CabEdgeWall.h"
 #include "CabHarbor.h"
 #include "CabPress.h"
 #include "CabUnits.h"
@@ -953,6 +955,33 @@ bool FCabAirshipTest::RunTest(const FString&)
 	double Sum = 0;
 	for (int32 k = 0; k < 200; ++k) { for (int32 i = 0; i < 6; ++i) { Sum += Trip.At(Trip.EveryS * (k / 200.0 + FMath::Frac(i * 0.382))).bMoored; } }
 	TestTrue(FString::Printf(TEXT("About three of six are at their gates: %.1f"), Sum / 200), Sum / 200 > 2.8);
+	return true;
+}
+
+// docs/world/city.md, The edge of the city: the sign hangs in the air wherever somebody comes, and stays where it is.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabEdgeSignTest, "CabChase.CabTraffic.Edge.ASignForEveryWayOut", Flags)
+bool FCabEdgeSignTest::RunTest(const FString&)
+{
+	ACabEdgeWall::FLattice Lattice;
+	Lattice.AtM = CabEdge::Numbers().FullM;
+	TestEqual("None in the middle", Lattice.Near(FVector(0, 0, 900)).Num(), 0);
+	bool bAlways = true, bClose = true;
+	for (double At = -2500; At <= 2500; At += 37)
+	{
+		for (const double Up : { 5.0, 240.0, 1500.0, 3500.0 })
+		{
+			for (const FVector& Place : { FVector(2400, At, Up), FVector(-2400, At, Up), FVector(At, 2400, Up), FVector(At, -2400, Up) })
+			{
+				const TArray<ACabEdgeWall::FSpot> Near = Lattice.Near(Place);
+				bAlways &= Near.Num() > 0;
+				double Best = 1e9;
+				for (const ACabEdgeWall::FSpot& One : Near) { Best = FMath::Min(Best, FVector::Dist(Lattice.PlaceOf(One), Place)); }
+				bClose &= Best < 190;
+			}
+		}
+	}
+	TestTrue("At every height and all along", bAlways);
+	TestTrue("One of them is straight ahead", bClose);
 	return true;
 }
 

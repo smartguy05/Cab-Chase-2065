@@ -79,7 +79,7 @@ private:
 };
 
 // A place that is heard before it is seen: heart, a pump that beats; organ, broken pipes in the wind; bins, a club through a wall of speakers;
-// rubbish, light things that knock against sheet metal.
+// rubbish, light things that knock against sheet metal; fans, as big as houses; alarm, two notes in the cab.
 class CABFLIGHT_API FCabPlaceVoice
 {
 public:
@@ -89,7 +89,7 @@ public:
 	double Share = 1; // Rubbish: from a rattle to all of it at once
 
 private:
-	double Clock = 0, Phase = 0, Phases[4] = {}, Breath = 0, Bass = 0, Bass2 = 0, Hat = 0, Knocks[4] = {}, Rings[4] = { 300, 520, 810, 1240 };
+	double Clock = 0, Phase = 0, Phase2Of = 0, Phases[4] = {}, Breath = 0, Bass = 0, Bass2 = 0, Hat = 0, Knocks[4] = {}, Rings[4] = { 300, 520, 810, 1240 };
 	FRandomStream Dice{ 11 };
 };
 

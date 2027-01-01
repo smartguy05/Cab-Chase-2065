@@ -799,6 +799,36 @@
   "heard_m": 700,
   "sign_m": 4.2
  },
+ "edge": {
+  "full_m": 2560,
+  "none_m": 2680,
+  "wall_m": 2750,
+  "gas_m": 540,
+  "pull_ms2": 16,
+  "drop_ms": 110,
+  "lost_s": 8,
+  "back_from_m": 60,
+  "turned_within_m": 500,
+  "police_stop_m": 30,
+  "tell_from_m": 260,
+  "sign": {
+   "seen_m": 300,
+   "along_m": 120,
+   "apart_m": 60,
+   "wide_m": 60,
+   "tall_m": 24,
+   "grows_s": 0.35
+  },
+  "fans_at_m": [
+   215,
+   528
+  ],
+  "fan_deg_s": 48,
+  "fans_turn_within_m": 1400,
+  "fans_heard_m": 420,
+  "fans_loud": 0.8,
+  "alarm_loud": 0.5
+ },
  "giants": {
   "speed_kmh": 40,
   "most_within_800_m": {

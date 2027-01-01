@@ -123,8 +123,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The compactor in Chute 7, open for 5 seconds and shut for 3.
 - [x] The rubbish that falls down Chute 7 about every minute, with a yellow light and a stand-in rattle before it. 31 December 2026.
 - [ ] The other seven chutes.
-- [ ] A red text of Unreal's was on the developer's screen a few times on 31 December 2026, and its words are not known. Unreal hid it in the first pictures of F4. Since then F4 shows it too, and the log has "On the screen". It is not the texture memory, ray tracing, or too many lights with shadows.
-- [ ] **[The edge of the city](../world/city.md#the-edge-of-the-city):** the wall with its fans, the piles of wrecks, the warning, the lift that fades, and the airships. **Codex:** models for the wall, a fan, the piles and an airship. *Done when you can fly at any edge, are warned in time, and can still pull back.*
+- [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.
+- [x] **[The edge of the city](../world/city.md#the-edge-of-the-city)** and [the airship terminal](../world/districts/halo.md#the-long-goodbye), 31 December 2026. *To decide after playing:* is the warning early enough, and should anything out there be worth the risk?
 - [x] A first radio, with songs only. Done on 31 December 2026, ahead of step 2.9. [What is still missing](../audio/radio-voice-and-sound.md#radio-stations).
 - [ ] **You:** listen to the twelve songs on the radio, and say which to make again.
 - [x] **Two accessories, the developer's ideas of 31 December 2026,** are built: [Cousin Vik's Shortcuts and Bubble](../gameplay/cabs-and-garage.md#always-on). *Still to do:* a voice for Vik, models for both, and ways through chutes.

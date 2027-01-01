@@ -157,18 +157,20 @@ You can see into closed layers from the start, which is half the fun of finally 
 
 ## The edge of the city
 
-The developer's idea of 31 December 2026. Not built yet. It ends the world in a way that belongs to it, with nothing invisible to fly into.
+The developer's idea of 31 December 2026, and built that night. It ends the world in a way that belongs to it, with nothing invisible to fly into. The numbers are `edge` in `content/tuning.json`.
 
-- **The lift grid ends where the city ends.** Vehicles stay in the air only inside it. Beyond it they fall.
-- **A wall goes round the city, with huge fans.** They blow the gas away, the same as in the Sump, so it does not come in from outside.
-- **Wrecks are piled up along the wall:** everybody who tried to fly out.
-- **A large warning hangs in the air,** like a hologram, and shows when you come close. It is the last moment to turn back.
-- **If you go on, you lose lift** and crash into the pile, unless you manage to pull back in.
-- **Intercity dirigibles are the only way out.** They carry passengers and freight between cities and other destinations. Three to seven can dock at once at a terminal atop one of the tallest buildings. See the [ships and rooftop layout](../../tools/vehicles/airships/README.md).
+- **The lift grid ends where the city ends.** All of the lift is there up to 2,560 m from the middle of the city, towards any side. From there it fades, and at 2,680 m there is none. The engine still drives the cab, so it can turn round, but nothing holds it up. A lift stabiliser does not help.
+- **Large signs of light hang in the air** along that line, at every height, and open when you are 300 m away: *Turn back. The lift grid ends here.* From outside they say *This way home*. On the screen a red line counts the metres, and then says that you lose lift. An alarm sounds.
+- **Turning back works.** A cab at the top speed of a boost that turns at the sign hardly feels the edge. One that turns only when the lift fades drops a little and is caught.
+- **A wall goes round the city,** 2,750 m out and 171 floors high, with 400 huge fans. They blow the gas away, the same as in the Sump, so it does not come in. Outside it lies nearly as high as the wall.
+- **Wrecks are piled up along the wall,** at its foot and on a shelf at floor 123: everybody who tried to fly out. A few still have their lamps on.
+- **If you go on, the cab is lost:** when it touches anything out there, sinks into the gas, or has been without lift for 8 seconds. Then it is like any explosion: you are back inside, facing the city, with a bill.
+- **The police stop at the edge.** They still see you.
+- **Intercity dirigibles are the only way out.** They carry passengers and freight between cities and other destinations. Three to seven can dock at once at a terminal atop one of the tallest buildings, [The Long Goodbye](districts/halo.md#the-long-goodbye). Whoever clamps a cab to one is let go at the edge. See the [ships and rooftop layout](../../tools/harbor/README.md).
 
-**Built so far:** the terminal, [The Long Goodbye](districts/halo.md#the-long-goodbye), with its ships.
+The models are in [tools/edge](../../tools/edge/README.md).
 
-**Still open:** how far from the edge the warning shows and the lift fades, whether the police follow you there, what lies outside, and whether the airships can be used in a job or for hiding.
+**Still open:** what lies outside, and whether the airships can be used in a job or for hiding.
 
 ## Alley types
 

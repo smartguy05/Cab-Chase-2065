@@ -2,6 +2,7 @@
 
 #include "CabSmog.h"
 #include "CabContent.h"
+#include "CabEdge.h"
 #include "CabUnits.h"
 #include "Dom/JsonObject.h"
 
@@ -354,6 +355,16 @@ void FCabFlightModel::Turn(const FCabFlightInput& In, double Dt, double Lift)
 void FCabFlightModel::Height(const FCabFlightInput& In, double Dt, double Lift)
 {
 	double& R = State.Rise;
+	State.bOffGrid = In.Grid < 1 && !State.bPerched;
+	if (State.bOffGrid)
+	{
+		// The cab still drives, so it can turn back. What holds it up fades, whatever it has on board
+		const CabEdge::FNumbers& Edge = CabEdge::Numbers();
+		State.bDropping = State.bCatching = false;
+		const double Want = In.bDark || In.bHardDrop ? -Tuned.DropMs : In.Climb >= 0 ? In.Climb * Tuned.ClimbMs * Lift * In.Grid : In.Climb * Tuned.DiveMs;
+		R = FMath::Max(-Edge.DropMs, FMath::Lerp(R, CabFlight::Ease(R, Want, Dt, Tuned.ClimbEaseS), In.Grid) - Edge.PullMs2 * (1 - In.Grid) * Dt);
+		return;
+	}
 	if (In.bHardDrop && !In.bDark)
 	{
 		// Lift cuts out

@@ -346,6 +346,36 @@ def glow():
     unreal.log('CabImport: M_Glow is ready')
 
 
+def gas():
+    """The sea of gas outside the city, which the fans keep there. It lies on everything, so nobody sees the ground."""
+    made = fresh('M_Gas')
+    look = code(made, '''
+struct FWaves
+{
+    float Hash(float2 P) { return frac(sin(dot(P, float2(127.1, 311.7))) * 43758.5453); }
+    float Soft(float2 P)
+    {
+        float2 I = floor(P), F = frac(P);
+        F = F * F * (3 - 2 * F);
+        return lerp(lerp(Hash(I), Hash(I + float2(1, 0)), F.x), lerp(Hash(I + float2(0, 1)), Hash(I + float2(1, 1)), F.x), F.y);
+    }
+    float Cloud(float2 P) { return Soft(P) * 0.5 + Soft(P * 2.1 + 7) * 0.25 + Soft(P * 4.3 + 3) * 0.16 + Soft(P * 9.1) * 0.09; }
+} Its;
+float2 P = W.xy / 260;
+float2 Bent = P + 1.3 * float2(Its.Cloud(P * 0.7 + T * 0.010), Its.Cloud(P * 0.7 + 31 - T * 0.008));
+float Much = smoothstep(0.25, 0.78, Its.Cloud(Bent + T * 0.02));
+return lerp(float3(0.016, 0.010, 0.004), float3(0.12, 0.072, 0.028), Much);
+''', dict(W=(metres(made), ''), T=(node(made, unreal.MaterialExpressionTime, -1000, 500), '')))
+    rough = node(made, unreal.MaterialExpressionConstant, -400, 300, r=1.0)
+    none = node(made, unreal.MaterialExpressionConstant, -400, 400, r=0.0)
+    for pin, prop in ((look, unreal.MaterialProperty.MP_BASE_COLOR), (rough, unreal.MaterialProperty.MP_ROUGHNESS), (none, unreal.MaterialProperty.MP_SPECULAR)):
+        if not EDIT.connect_material_property(pin, '', prop):
+            raise RuntimeError('M_Gas has a loose end')
+    EDIT.recompile_material(made)
+    ASSETS.save_loaded_asset(made)
+    unreal.log('CabImport: M_Gas is ready')
+
+
 def water():
     """The Falls. Seen from both sides, because a way leads behind them."""
     made = fresh('M_Water')
@@ -452,7 +482,7 @@ def boards():
 
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'board_paint', 'boards', 'puff', 'beam', 'bubble', 'glow', 'water', 'plate', 'people'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'board_paint', 'boards', 'puff', 'beam', 'bubble', 'glow', 'water', 'gas', 'plate', 'people'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
@@ -471,6 +501,8 @@ def main():
         glow()
     if not asked or 'water' in asked:
         water()
+    if not asked or 'gas' in asked:
+        gas()
     if not asked or 'plate' in asked:
         plate()
     person = people() if not asked or 'people' in asked or any(n.startswith('person_') for n in asked) else None

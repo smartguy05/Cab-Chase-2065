@@ -14,3 +14,5 @@ tools/middles/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
 tools/glassline/**/*.jpg filter=lfs diff=lfs merge=lfs -text
 tools/glassline/**/*.png filter=lfs diff=lfs merge=lfs -text
 tools/glassline/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+tools/edge/**/*.glb filter=lfs diff=lfs merge=lfs -text
+tools/edge/**/*.png filter=lfs diff=lfs merge=lfs -text

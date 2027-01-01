@@ -5,6 +5,7 @@
 #include "CabContent.h"
 #include "CabSmog.h"
 #include "CabDeadZones.h"
+#include "CabEdge.h"
 #include "CabFlightModel.h"
 #include "CabPawn.h"
 
@@ -464,6 +465,55 @@ bool FCabNoseTest::RunTest(const FString&)
 	TestTrue("A hard drop is nose first", Fly(0, [](FCabFlightInput& In) { In.bHardDrop = true; }).Pitch < -70);
 	TestTrue("So is a steep dive", Fly(3, [](FCabFlightInput& In) { In.Climb = -1; In.Accelerate = 1; In.MostForwardMs = 2; }).Pitch < -70);
 	TestEqual("Level flight is level", Fly(25, [](FCabFlightInput& In) { In.Accelerate = 0.5; }).Pitch, 0.0, 1.0);
+	return true;
+}
+
+// docs/world/city.md, The edge of the city: you are warned in time, and can still pull back.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabEdgeTest, "CabChase.CabFlight.Edge.TurningBackInTimeWorks", Flags)
+bool FCabEdgeTest::RunTest(const FString&)
+{
+	const CabEdge::FNumbers& Edge = CabEdge::Numbers();
+	TestEqual("All of the lift inside", CabEdge::Grid(FVector(Edge.FullM - 1, -900, 500)), 1.0);
+	TestEqual("None outside, on any side", CabEdge::Grid(FVector(40, -Edge.NoneM - 1, 500)), 0.0);
+	TestEqual("Home is west of the east side", CabEdge::Inward(FVector(Edge.FullM, 30, 0)), 180.0);
+	TestTrue("The police stay inside", CabEdge::Grid(CabEdge::Inside(FVector(4000, -4000, 900), Edge.PoliceStopM)) == 1);
+	const double SeenM = FCabContent::Current()->Tuning(TEXT("edge.sign.seen_m")).Get(0);
+	for (const TCHAR* Cab : { TEXT("hackney"), TEXT("brick"), TEXT("longboat"), TEXT("wasp"), TEXT("comet"), TEXT("plumbers_special"), TEXT("niner") })
+	{
+		FCabFlightNumbers N;
+		if (!FCabContent::Current()->Find(TEXT("cabs"), Cab) || !Numbers(*this, Cab, N)) { continue; }
+		// How far out it gets and how far it falls, if the player turns round so many metres before the lift begins to fade
+		auto Fly = [&](double BeforeM, bool bTurns, double Kmh3, double& OutMost, double& Fell)
+		{
+			FCabFlightModel Model(N);
+			Model.State.Place = FVector(Edge.FullM - SeenM, 0, 3000);
+			Model.State.Speed = Kmh3 / 3.6;
+			OutMost = Fell = 0;
+			for (double T = 0; T < 40; T += N.StepS)
+			{
+				FCabFlightInput In;
+				const bool bNow = bTurns && Model.State.Place.X > Edge.FullM - BeforeM;
+				const bool bHome = FMath::Abs(Model.State.Nose) > 150;
+				In.Accelerate = bNow && !bHome ? 0 : 1;
+				In.Brake = bNow && !bHome && Model.State.Speed > 15 ? 1 : 0;
+				In.Steer = bNow && !bHome ? 1 : 0;
+				In.Grid = CabEdge::Grid(Model.State.Place);
+				Model.Run(In, N.StepS);
+				OutMost = FMath::Max(OutMost, Model.State.Place.X);
+				Fell = FMath::Max(Fell, 3000 - Model.State.Place.Z);
+				if (bHome && Model.State.Place.X < Edge.FullM - 20) { return true; }
+			}
+			return false;
+		};
+		double OutMost = 0, Fell = 0;
+		const double Top = N.BoostTopMs * 3.6;
+		TestTrue(FString::Printf(TEXT("The %s turns at the sign, at the speed of a boost"), Cab), Fly(SeenM * 0.6, true, Top, OutMost, Fell));
+		TestTrue(FString::Printf(TEXT("and hardly feels it: %.0f m out, %.0f m down"), OutMost - Edge.FullM, Fell), Fell < 15);
+		TestTrue(FString::Printf(TEXT("The %s turns when the lift begins to fade"), Cab), Fly(0, true, N.TopMs * 3.6, OutMost, Fell));
+		TestTrue(FString::Printf(TEXT("and is back: %.0f m out, %.0f m down"), OutMost - Edge.FullM, Fell), OutMost < Edge.WallM && Fell > 1 && Fell < 250);
+		TestFalse(FString::Printf(TEXT("The %s that goes on does not come back"), Cab), Fly(0, false, N.TopMs * 3.6, OutMost, Fell));
+		TestTrue(FString::Printf(TEXT("and falls: %.0f m"), Fell), Fell > 1000);
+	}
 	return true;
 }
 

@@ -2,6 +2,7 @@
 #include "CabSofter.h"
 
 #include "CabContent.h"
+#include "CabEdge.h"
 #include "CabWanted.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBox.h"
@@ -201,7 +202,27 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 			]
 		]
 	];
+	// The edge of the city. docs/world/city.md
+	auto Edge = [](const UCabWanted& Me, const FCabContent& Content)
+	{
+		const FCabFlightModel* Flight = Me.Cab() ? Me.Cab()->Flight() : nullptr;
+		if (!Flight || (Me.Cab()->Damage() && Me.Cab()->Damage()->IsWrecked())) { return FString(); }
+		const CabEdge::FNumbers& Its = CabEdge::Numbers();
+		const double Out = CabEdge::OutM(Flight->State.Place), ToM = Its.FullM - Out;
+		if (ToM <= 0) { return Content.Text(Out < Its.NoneM ? TEXT("edge.fading") : TEXT("edge.none")).Get(FString()); }
+		// Only for somebody who is on the way out
+		const double Inward = FMath::DegreesToRadians(CabEdge::Inward(Flight->State.Place));
+		const FVector Goes = Flight->State.Velocity();
+		if (ToM > Content.Tuning(TEXT("edge.tell_from_m")).Get(0) || Goes.X * FMath::Cos(Inward) + Goes.Y * FMath::Sin(Inward) > -2) { return FString(); }
+		return Content.Fill(Content.Text(TEXT("edge.ahead")).Get(FString()), { { TEXT("metres"), FString::FromInt(FMath::CeilToInt(ToM / 10) * 10) } });
+	};
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 290.f, 0.f, 0.f)
+		[
+			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.35f, 0.01f, 0.f, 0.8f)).Padding(FMargin(26.f, 10.f))
+			.Visibility_Lambda([Weak, Edge] { return Weak.IsValid() && !Edge(*Weak, *FCabContent::Current()).IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[Text(30, Edge)]
+		]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 430.f, 32.f)[Gadgets]
 		+ SOverlay::Slot()[SNew(SCabBoxedRing, For)]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 244.f, 0.f, 0.f)[Text(26, State)]

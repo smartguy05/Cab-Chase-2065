@@ -8,6 +8,7 @@
 #include "CabMoving.h"
 #include "CabContent.h"
 #include "CabDeadZones.h"
+#include "CabEdge.h"
 #include "CabSmog.h"
 #include "CabSofter.h"
 #include "CabDamageOutline.h"
@@ -660,10 +661,25 @@ bool ACabPawn::PutBack()
 	}
 	for (int32 i = 0; i < Trail.Num() && !Best; ++i) { if (IsFree(Trail[i])) { Best = &Trail[i]; } }
 	if (!Best) { return false; }
-	const FTrail Where = *Best;
+	FTrail Where = *Best;
+	if (CabEdge::OutM(Where.Place) > CabEdge::Numbers().FullM - CabEdge::Numbers().TurnedWithinM) { Where.Heading = CabEdge::Inward(Where.Place); }
 	PutAt(Where.Place, Where.Heading);
 	Hurt->RepairTo(100);
 	return true;
+}
+
+// docs/world/city.md, The edge of the city: whoever is out there for too long, or touches anything, is one more wreck on the pile.
+void ACabPawn::CheckEdge(double Seconds)
+{
+	const CabEdge::FNumbers& Edge = CabEdge::Numbers();
+	const double Out = CabEdge::OutM(Model->State.Place);
+	const bool bTouched = bTouchedOutside || (Out > Edge.WallM && Model->State.Place.Z < Edge.GasM);
+	bTouchedOutside = false;
+	OutsideS = Out > Edge.NoneM ? OutsideS + Seconds : 0;
+	if (OutsideS <= 0 || (!bTouched && OutsideS < Edge.LostS)) { return; }
+	UE_LOG(LogCabFlight, Log, TEXT("The cab is lost outside the city, %s at %s"), bTouched ? TEXT("on the wrecks") : TEXT("falling"), *Model->State.Place.ToCompactString());
+	OutsideS = 0;
+	Hurt->Take(100, ECabArea::Underside);
 }
 
 // Remembers where the cab was, to put it back there after an explosion.
@@ -671,7 +687,8 @@ void ACabPawn::Remember(double Seconds)
 {
 	TrailClockS += Seconds;
 	TrailS -= Seconds;
-	if (TrailS > 0) { return; }
+	// Nobody is put back where they would only fall again
+	if (TrailS > 0 || CabEdge::OutM(Model->State.Place) > CabEdge::Numbers().FullM - CabEdge::Numbers().BackFromM) { return; }
 	TrailS = TrailEveryS;
 	if (Trail.Num() >= TrailMost) { Trail.RemoveAt(0); }
 	Trail.Add({ Model->State.Place, Model->State.Nose, TrailClockS });
@@ -817,6 +834,11 @@ void ACabPawn::Tick(float DeltaSeconds)
 	WreckedForS = 0;
 	if (bExploded) { Unexplode(); }
 	Remember(DeltaSeconds);
+	if (Clamped && CabEdge::Grid(Model->State.Place) < 1)
+	{
+		// An airship would carry it out of the city. What holds on needs the grid too
+		Unclamp();
+	}
 	if (Clamped) { Hang(In, DeltaSeconds); }
 	LastSteer = bPointing && FMath::Abs(In.Steer) < 0.1 ? FMath::Clamp(-CabFlight::TurnBetween(Model->State.Nose, Pointer.Heading) / 20, -1.0, 1.0) : In.Steer;
 	if (Line) { HoldLine(In, DeltaSeconds); }
@@ -873,6 +895,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	}
 	if (bHolds != bHeldLane) { Shakes.Tap(bHolds ? FName("lane_on") : FName("lane_off")); }
 	bHeldLane = bHolds;
+	CheckEdge(DeltaSeconds);
 	if (!Clamped && !CheckNose(Now.Climb < -0.3 || Now.bHardDrop, DeltaSeconds)) { CheckTuck(); }
 	if (In.bDark && !Clamped) { CheckLedge(); }
 	ShowDamage(DeltaSeconds);
@@ -942,6 +965,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 	if (!bRidden) { Ride.Leave(); }
 	Helped.bDead = CabDeadZones::At(Model->State.Place) != nullptr;
 	Helped.bSmog = CabSmog::In(Model->State.Place);
+	Helped.Grid = CabEdge::Grid(Model->State.Place);
 	const double WasPitch = Model->State.Pitch;
 	const FVector WantM = Model->Step(Helped);
 	if (bRidden && Ride.IsAlong())
@@ -974,6 +998,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 
 bool ACabPawn::Meet(const FVector& Normal, AActor* Whose, UPrimitiveComponent* Part, bool bAlreadyScraped)
 {
+	bTouchedOutside |= CabEdge::OutM(Model->State.Place) > CabEdge::Numbers().NoneM;
 	ICabObstacle* Other = Cast<ICabObstacle>(Whose);
 	const FVector Moving = Other ? Other->VelocityOf(Part) : FVector::ZeroVector;
 	const FName Kind = Other ? Other->KindOf(Part) : FName("building");

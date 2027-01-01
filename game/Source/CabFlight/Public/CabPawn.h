@@ -280,6 +280,9 @@ private:
 	double SinceKnockS = 1; // One crash is many small ones
 	double WreckedForS = 0;
 	bool bExploded = false;
+	double OutsideS = 0;          // For how long it has been beyond the lift grid
+	bool bTouchedOutside = false; // and it met something there
+	void CheckEdge(double Seconds);
 	struct FTrail { FVector Place; double Heading = 0; double At = 0; };
 	TArray<FTrail> Trail; // Where it was in the last seconds, oldest first
 	double TrailS = 0;
