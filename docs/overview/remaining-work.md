@@ -98,7 +98,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Headlights, switched with Y on a gamepad or L. Flying without them is no offence yet: that waits for night and weather.
 - [x] Billboards turn over to a second advert, slat by slat, since 31 December 2026.
 - [x] [Wanted pictures](../world/city.md#wanted-pictures) of your own cab on the billboards near you, since 31 December 2026.
-- [x] The lit landmarks of the [Sump](../world/districts/sump.md#finding-your-way-in-the-smog) glow through the smog, and the Falls can be heard, since 31 December 2026. Stand-ins until their models are made.
+- [x] The lit landmarks of the [Sump](../world/districts/sump.md#finding-your-way-in-the-smog) glow through the smog, and the Falls can be heard, since 31 December 2026. Their real fronts came on 1 January 2027.
 - [x] The Falls themselves: a wall of brown water and foam. Done on 31 December 2026.
 - [ ] Easter eggs that follow the story, and the passenger's face on the wanted pictures.
 - [x] Delivery drones, 30 December 2026.
@@ -122,8 +122,6 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Chute 7 with its mouth and the whole Big Pipe under it, solid and flown inside. The cab goes in nose first.
 - [x] The compactor in Chute 7, open for 5 seconds and shut for 3.
 - [x] The rubbish that falls down Chute 7 about every minute, with a yellow light and a stand-in rattle before it. 31 December 2026.
-- [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.
-- [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.
 - [x] [Doors, washing and awnings](../gameplay/systems-reference.md#rules-added-for-act-2) in the alleys, frames at the slots and lamps at the forks, 31 December 2026. *To try:* shake off a chase behind a door.
 - [x] The Three Smiles, half as large as planned because of the lanes beside them, and the walls of the five chimneys, 31 December 2026.
 - [x] [Seven rooms to fly through](../gameplay/systems-reference.md#rules-added-for-act-2): a kitchen, a ticket hall, a canteen, the kitchens of the Paper Tiger, the tilted ballroom, the Arcade and the Lily House, with everybody in them. 31 December 2026. *Still to do:* voices for them, above all for Mrs. Okafor, and their own looks.
@@ -131,10 +129,11 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [The Maze](../world/districts/halo.md), a garden with solid hedges and a dead end. 31 December 2026.
 - [x] [Behind the Falls](../world/districts/sump.md): a curtain of water 1,050 m tall that nobody sees through, 1 January 2027. *To try:* lose a drone behind it.
 - [x] Fronts for the 17 [side streets](../gameplay/systems-reference.md#rules-added-for-act-2), with their names, 1 January 2027. *To try:* are they still wide enough at speed?
-- [ ] Still bare: the other zigzags, and the Sideways Lift.
+- [x] Walls for the other seven zigzags and the Sideways Lift, 1 January 2027: front doors behind the adverts, frosted pipes, car park ramps, steps with water, roots and lost balls, fountains, treetops, and a lift shaft on its side.
 - [x] Shapes for 55 [hiding places](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25): ledges, steam, parking towers, cab ranks and crowds, 31 December 2026.
 - [x] Shapes for the five hidden garages of the factions, with their rule, 1 January 2027. *To try:* they need 60 reputation with their faction.
-- [ ] Shapes for the three hiding places without room: Condenser stack, Laundry room and Under the lawn. Behind the curtain has only a plain shelf.
+- [x] Shapes for the last three hiding places, Condenser stack, Laundry room and Under the lawn, 18 to 34 m from where they were on the map, 1 January 2027.
+- [ ] Behind the curtain, a hiding place, has only a plain shelf.
 - [ ] **You:** hide in a parking tower during a chase. Is it fun to fly into, and is the camera good inside?
 - [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.
 - [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.

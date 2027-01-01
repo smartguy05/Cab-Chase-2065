@@ -13,4 +13,12 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 
 `blender -b -P tools/rooms/dens.py` writes `dens.glb` and `dens.json`: five garages of the factions (`den_choir`, `den_velvet`, `den_plumbing`, `den_cousin`, `den_tidemark`), each with a door of two leaves that slide behind its front. `python3 tools/grey_district/hides.py` finds their places, and `game/tools/import_vehicles.sh den_choir den_choir_left den_choir_right` and so on brings them in.
 
+## Walls of zigzags
+
+`blender -b -P tools/rooms/zigzags.py` writes `zigzags.glb`: pieces of 10 × 10 m for seven zigzags and the Sideways Lift, two of each kind. `-- --picture FILE.png` also draws them all. `python3 tools/grey_district/streets.py` finds their places, and `game/tools/import_vehicles.sh alley_zig_boards_a` and so on brings them in.
+
+## Landmarks of the Sump
+
+`blender -b -P tools/rooms/sump.py` writes `sump.glb`: the fronts of the Department Store, the Picture House, the Car Park, ON AIR and the Sorting Office. The game hangs the lit signs on them. `game/tools/import_vehicles.sh alley_sump_store` and so on brings them in.
+
 Everything is made by these scripts, without pictures or parts from elsewhere.

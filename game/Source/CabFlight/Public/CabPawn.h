@@ -300,6 +300,10 @@ private:
 	bool bWasBehind = false;
 	double TurnedDeg = 180; // While look behind is held
 	double Carry = 0;
+	// As it was before its last step. What the player sees lies between that and now, or the picture would jump from step to step
+	TOptional<FCabFlightState> LastStep;
+	FVector BeforeAt = FVector::ZeroVector, SeenAt = FVector::ZeroVector; // In Unreal's world
+	FCabFlightState Blended();
 	int32 CrashCount = 0;
 	int32 NearMissCount = 0;
 	double NearMissGivesS = 0;

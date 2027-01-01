@@ -87,11 +87,11 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `hides.py` comes after that. It puts the [shelters, vents and parking towers](../middles/alleys/README.md#pipeworks-and-hiding-places) at the hiding places, each on a pillar down to a roof or to the ground, and writes `game/Grey/hides.json`. Run all three again after any one of them, in this order, and `harbor.py` last.
 
-`streets.py` dresses the 17 side streets with [fronts](../middles/alleys/README.md#chimneys-zigzags-closing-gaps-and-side-streets) of 20 × 20 m wherever 20 m of wall are flat, nothing else hangs there and 9.2 m stay free to the middle of the street. Every third one carries the name of its street from the map. It writes `game/Grey/streets.json`. Run it after `hides.py`. `streets.py --models` first makes the 23 fronts in Blender, in about a minute.
+`streets.py` dresses the 17 side streets with [fronts](../middles/alleys/README.md#chimneys-zigzags-closing-gaps-and-side-streets) of 20 × 20 m wherever 20 m of wall are flat, nothing else hangs there and 9.2 m stay free to the middle of the street. Every third one carries the name of its street from the map. It hangs smaller pieces from `tools/rooms/zigzags.py` in the zigzags and the Sideways Lift in the same way. It writes `game/Grey/streets.json`. Run it after `hides.py`. `streets.py --models` first makes the 23 fronts in Blender, in about a minute.
 
 `harbor.py` stands the tower of [the airship terminal](../harbor/README.md) near the edge of the city, takes the ordinary towers there away and writes `game/Grey/harbor.json`. Run it after `landmarks.py`, every time. It takes a second.
 
-`glows.py` finds walls for the lit landmarks of the Sump and writes `game/Grey/glows.json`. Run it after `city.py`, if the city has changed.
+`glows.py` finds walls for the lit landmarks of the Sump, with their fronts from `tools/rooms/sump.py`, and writes `game/Grey/glows.json`. Run it after `hides.py`, and then `streets.py`, which takes the fronts into its own list.
 
 `parks.py` hangs parks between the towers. From a point beside a lane it lets a deck grow until towers hold it on enough sides, and leaves it out if anything flies there. Murals, lanes, lifts and freight ways stay clear. How many, how large and how far apart they are is `greenery.parks` in `content/tuning.json`. The Halo asks for 50 and finds 25, because few towers reach that high.
 

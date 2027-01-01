@@ -19,6 +19,7 @@ SQUARES = {'hiding_shade_21': (9, 7)}            # Half of the square that a cro
 SQUARE = (13, 10)
 DENS = {'hiding_middles_06': 'choir', 'hiding_glassline_06': 'velvet', 'hiding_shade_06': 'plumbing', 'hiding_shade_12': 'cousin', 'hiding_sump_10': 'tidemark'}   # Hidden garages, from tools/rooms/dens.py
 TOWERS = {'middles': 'soup', 'glassline': 'shareholder', 'halo': 'carriage'}
+FAR = {'hiding_shade_02': 90, 'hiding_shade_14': 90, 'hiding_halo_01': 90}      # These find no room near their mark, and choose last
 NO = {'hiding_shade_07': 'in the kitchens of the Paper Tiger'}
 # Where a cab stands on the model, and what has to be free: middle and half of its size. y goes from its front edge inwards
 STANDS = {'deck': (0, 2.83, 1.1), 'vent': (0, 0, 1.36), 'tower': (0, 10.5, 18), 'rank': (2, 4.8, 1.1), 'crowd': (0, 11, 2.2), 'den': (0, 13, 2.2)}     # Bay 06 of a rank is always free
@@ -39,13 +40,13 @@ def part(at, yaw, middle, half):
     return Box(turned(at, yaw, *middle), (half[1], half[0], half[2]), yaw)
 
 
-def spots(kind, aim, own):
+def spots(kind, aim, own, far=0):
     """Every place and turn to try, the best first: on its own old pillar, then further and further away."""
     stand = STANDS[kind]
     if own:
         for yaw in (90, -90):
             yield turned((own.centre[0], own.centre[1], own.centre[2]+own.half[2]), yaw, 0, -3, 0), yaw
-    step, far = {'tower': 9, 'den': 6, 'vent': 2, 'deck': 2, 'rank': 8, 'crowd': 6}[kind], KEEP_M[kind]
+    step, far = {'tower': 9, 'den': 6, 'vent': 2, 'deck': 2, 'rank': 8, 'crowd': 6}[kind], far or KEEP_M[kind]
     n = int(far/step)
     up = (0, -6, 6, -12, 12) if kind in ('tower', 'rank', 'crowd', 'den') else (0, -2, 2, -4, 4)
     if kind == 'den':
@@ -81,7 +82,7 @@ def main():
     about = json.loads((Path(__file__).resolve().parents[1]/'rooms'/'dens.json').read_text())
     rooms = []
     models, houses, spot, clear, inside, crowds, missed = [], [], {}, [], {}, [], []
-    for p in sorted(places, key=lambda p: p['hiding'] not in ('parking_tower', 'cab_rank', 'crowd', 'garage')):
+    for p in sorted(places, key=lambda p: (p['id'] in FAR, p['hiding'] not in ('parking_tower', 'cab_rank', 'crowd', 'garage'))):
         id, aim = p['id'], build.position(p)
         kind = {'ledge': 'deck', 'steam_vent': 'vent', 'parking_tower': 'tower', 'cab_rank': 'rank', 'crowd': 'crowd', 'garage': 'den'}[p['hiding']]
         name = {'deck': LEDGES.get(id, 'deck'), 'vent': VENTS.get(id, 'grille'), 'tower': TOWERS.get(p['layer']), 'rank': 'rank', 'crowd': 'crowd', 'den': 'den'}[kind]
@@ -91,7 +92,7 @@ def main():
             body = ((0, 11, 4.2), (square[0]+1.3, square[1]+1.3, 4.1))
         slab = old.get(id)
         own = slab if slab and abs(slab.centre[2]-aim[2]) < 6 else None
-        for at, yaw in spots(kind, aim, own):
+        for at, yaw in spots(kind, aim, own, FAR.get(id, 0)):
             room = part(at, yaw, *body)
             # The middle alone first. That is quick, and rules out most
             if at[2] < 4 or not free(Box(room.centre, (.5, .5, room.half[2]), 0)) or not free(room) or not free(part(at, yaw, *WAY_IN[kind])):

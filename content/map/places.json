@@ -2361,8 +2361,8 @@
    "kind": "hiding",
    "layer": "shade",
    "district": "pipeworks",
-   "x": 960,
-   "y": -450,
+   "x": 958,
+   "y": -432,
    "floor": 240,
    "hiding": "steam_vent",
    "note": "Always on"
@@ -2824,8 +2824,8 @@
    "kind": "hiding",
    "layer": "shade",
    "district": "slant",
-   "x": -520,
-   "y": 560,
+   "x": -536,
+   "y": 590,
    "floor": 245,
    "hiding": "steam_vent",
    "note": "Everything slides to one end"
@@ -3237,8 +3237,8 @@
    "kind": "hiding",
    "layer": "halo",
    "district": "crown_terrace",
-   "x": 520,
-   "y": 330,
+   "x": 494,
+   "y": 336,
    "floor": 886,
    "hiding": "ledge",
    "note": "Roots, pipes and a lost croquet ball. The party is on top"

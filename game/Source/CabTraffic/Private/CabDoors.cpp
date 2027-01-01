@@ -195,7 +195,7 @@ void ACabDoors::Build(const FJsonObject& Alleys)
 		UInstancedStaticMeshComponent* All = NewObject<UInstancedStaticMeshComponent>(this, *One.Key);
 		All->SetStaticMesh(Mesh);
 		// The blocks behind a lining stop a cab, and plain boxes in front of a street's galleries
-		const bool bSolid = !One.Key.EndsWith(TEXT("_liner")) && !One.Key.StartsWith(TEXT("alley_street_"));
+		const bool bSolid = !One.Key.EndsWith(TEXT("_liner")) && !One.Key.StartsWith(TEXT("alley_street_")) && !One.Key.StartsWith(TEXT("alley_zig_"));
 		All->SetCollisionProfileName(bSolid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
 		if (bSolid) { All->SetCollisionObjectType(ECC_WorldDynamic); }
 		All->SetCanEverAffectNavigation(false);

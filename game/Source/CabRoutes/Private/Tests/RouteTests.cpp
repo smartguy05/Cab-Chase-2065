@@ -389,6 +389,7 @@ bool FCabShortcutTest::RunTest(const FString&)
 	const FVector From = Map.Point(TEXT("noodle_heights_hub")), To = From + FVector(1500, 900, 200);
 	// A wall in the way, open at its sides
 	const FBox Wall(From + FVector(600, -200, -2000), From + FVector(640, 900, 2000));
+	double WrongAt = -1; // How far from the real place it noticed its mistake
 	auto Trip = [&](double Wrong, bool bWall, TArray<FCabGuideLine>& Said)
 	{
 		FCabGuideNumbers Numbers = Map.Guide;
@@ -403,6 +404,7 @@ bool FCabShortcutTest::RunTest(const FString&)
 		for (int32 i = 0; i < 3000 && !Has(Said, "arrived"); ++i)
 		{
 			Guide.Update(Map.Network, Here, 0, 40, 0.1, Said);
+			if (WrongAt < 0 && Has(Said, "wrong")) { WrongAt = FVector::Dist(Here, To); }
 			if (bWall && Wall.IsInside(Here)) { AddError(TEXT("It leads through a wall")); break; }
 			const FVector Next = Guide.Route().Path.At(Guide.AlongM() + 6);
 			const FVector Step = (Next - Here).GetClampedToMaxSize(4);
@@ -433,7 +435,9 @@ bool FCabShortcutTest::RunTest(const FString&)
 	}
 	Said.Reset();
 	const double Wrong = Trip(1, false, Said);
-	TestTrue(FString::Printf(TEXT("Wrong first, and then there: %.0f m"), Wrong), Has(Said, "wrong") && Has(Said, "arrived") && Wrong > Open + 20);
+	// The wrong place lies in any direction, so it can also be on the way there, and then the trip is no longer
+	TestTrue(FString::Printf(TEXT("Wrong first, and then there: %.0f m"), Wrong), Has(Said, "wrong") && Has(Said, "arrived"));
+	TestTrue(FString::Printf(TEXT("It was wrong by as much as it should be: %.0f m"), WrongAt), FMath::Abs(WrongAt - Map.Guide.WrongM) <= Map.Guide.SeesWrongM + 1);
 	return true;
 }
 

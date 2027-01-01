@@ -90,7 +90,7 @@ Grey boxes are quick to make. Real buildings also have to come from the disk, so
 - **The picture is drawn at 810 lines** and enlarged by Unreal's own upscaling. Bounced light is one level lower than Unreal's best, and shadows are a little softer. Side by side it is hard to tell. "Best" and more lines are in the [settings](../gameplay/screens.md#settings).
 - Coarser shapes far away would save half a millisecond more, but curtains then turn into bottles.
 
-Flight runs at a fixed 60 steps a second whatever the frame rate, so the cab handles the same everywhere.
+Flight runs at a fixed 60 steps a second whatever the frame rate, so the cab handles the same everywhere. Since 1 January 2027 the cab and the camera are shown between two steps, so the picture moves evenly at any frame rate. What the cab bumps into is always where the last step left it.
 
 ## Data files
 

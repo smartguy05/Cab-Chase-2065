@@ -606,6 +606,8 @@ void ACabPawn::Size()
 void ACabPawn::PutAt(const FVector& Metres, double Heading)
 {
 	SetActorLocationAndRotation(CabUnits::ToUnreal(Metres), FRotator(0, ToUnrealYaw(Heading), 0), false, nullptr, ETeleportType::TeleportPhysics);
+	LastStep.Reset();
+	SeenAt = GetActorLocation();
 	if (!Model) { return; }
 	Clamped.Reset();
 	Line.Reset();
@@ -854,8 +856,11 @@ void ACabPawn::Tick(float DeltaSeconds)
 	FCabFlightInput Now = In;
 	bool bHolds = Steps == 0 && bHeldLane;
 	if (Steps > 0 && !Clamped) { CheckRunInto(); }
+	if (Clamped) { LastStep.Reset(); }
 	for (int32 i = 0; i < Steps && !Clamped; ++i)
 	{
+		LastStep = Model->State;
+		BeforeAt = GetActorLocation();
 		if (Line)
 		{
 			if (bPointing) { Pointer.Fly(Now, bSteerKey, bClimbKey, Model->State, Model->Numbers(), PointNumbers); }
@@ -1328,16 +1333,33 @@ void ACabPawn::CheckLedge()
 	}
 }
 
+FCabFlightState ACabPawn::Blended()
+{
+	FCabFlightState S = Model->State;
+	SeenAt = GetActorLocation();
+	const double StepS = Model->Numbers().StepS;
+	// Further than it can fly in one step: somebody put it there
+	if (!LastStep || StepS <= 0 || FVector::Dist(BeforeAt, SeenAt) > (FMath::Max(LastStep->Velocity().Size(), S.Velocity().Size()) * StepS * 2 + 0.5) * CabUnits::CmPerM) { return S; }
+	const double Share = FMath::Clamp(Carry / StepS, 0.0, 1.0);
+	SeenAt = FMath::Lerp(BeforeAt, SeenAt, Share);
+	S.Nose = FMath::UnwindDegrees(LastStep->Nose + CabFlight::TurnBetween(LastStep->Nose, S.Nose) * Share);
+	for (double FCabFlightState::* Each : { &FCabFlightState::Pitch, &FCabFlightState::Roll, &FCabFlightState::Tuck, &FCabFlightState::Speed, &FCabFlightState::Rise, &FCabFlightState::Crush })
+	{
+		S.*Each = FMath::Lerp((*LastStep).*Each, S.*Each, Share);
+	}
+	return S;
+}
+
 void ACabPawn::Show(float DeltaSeconds)
 {
-	const FCabFlightState& S = Model->State;
+	const FCabFlightState S = Blended();
 	// Leaning and tucking are shown on the body only, so they never change what the cab bumps into
 	const double TuckRoll = S.Tuck * 90 * S.TuckSide;
-	Look->SetRelativeRotation(FRotator(S.Pitch, 0, S.Roll * (1 - S.Tuck) + TuckRoll));
+	Look->SetRelativeRotation(FRotator(S.Pitch, ToUnrealYaw(S.Nose) - ToUnrealYaw(Model->State.Nose), S.Roll * (1 - S.Tuck) + TuckRoll));
 	// So is crumpling. The side that hit stays against what it hit
 	const FVector Into = GetActorQuat().UnrotateVector(-ToData(S.CrushOut));
 	Look->SetRelativeScale3D(CabFlight::Crumpled(Into, S.Crush));
-	Look->SetRelativeLocation(Into * S.Crush * FVector::DotProduct(Into.GetAbs(), Model->Numbers().SizeM * CabUnits::CmPerM / 2));
+	Look->SetRelativeLocation(GetActorQuat().UnrotateVector(SeenAt - GetActorLocation()) + Into * S.Crush * FVector::DotProduct(Into.GetAbs(), Model->Numbers().SizeM * CabUnits::CmPerM / 2));
 
 	const ACabPlayerController* Player = Cast<ACabPlayerController>(GetController());
 	const FCabPlayerInput* Cab = Player ? Player->Cab() : nullptr;
@@ -1385,7 +1407,7 @@ void ACabPawn::Show(float DeltaSeconds)
 	// Under a sloping ceiling there is no room behind and above the cab, and it swings lower. Over a sloping floor higher
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabCamera), false, this);
 	const FCollisionShape Ball = FCollisionShape::MakeSphere(CameraNumbers.ProbeM * CabUnits::CmPerM);
-	const FVector Cab3 = GetActorLocation();
+	const FVector Cab3 = SeenAt;
 	const double Level = FMath::RadiansToDegrees(FMath::Atan2(Want.Offset.Z, Want.Offset.Size2D()));
 	auto Swung = [&](double Deg)
 	{
@@ -1436,7 +1458,7 @@ TOptional<FVector> ACabPawn::PointsAt() const
 	// In a hard drop only the heading counts, so the mark stays at the height of the view
 	const double Up = FMath::DegreesToRadians(Model->State.bDropping || Model->State.bCatching ? Aimed.Pitch : Pointer.Pitch);
 	const FVector Way = Dir(Pointer.Heading) * FMath::Cos(Up) + FVector(0, 0, FMath::Sin(Up));
-	return GetActorLocation() + CabUnits::ToUnreal(Way * MarkAheadM);
+	return SeenAt + CabUnits::ToUnreal(Way * MarkAheadM);
 }
 
 namespace

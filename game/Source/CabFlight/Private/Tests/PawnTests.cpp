@@ -5,6 +5,8 @@
 #include "CabContent.h"
 #include "CabPawn.h"
 #include "CabUnits.h"
+#include "Camera/CameraComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
@@ -68,6 +70,34 @@ namespace
 
 		FVector Where() const { return CabUnits::FromUnreal(Cab->GetActorLocation()); }
 	};
+}
+
+// It flies in 60 steps a second, and pictures come when they come. What the player sees must still move evenly.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPawnEvenTest, "CabChase.CabFlight.Cab.MovesEvenlyAtAnyFrameRate", Flags)
+bool FCabPawnEvenTest::RunTest(const FString&)
+{
+	FWallWorld Open(50, 180); // Away from the wall
+	if (!TestTrue("A cab that can fly", Open.Cab && Open.Cab->Flight())) { return false; }
+	Open.Cab->Script.Emplace();
+	Open.Cab->Script->Accelerate = 1;
+	Open.Fly(1);
+	const UCameraComponent* Eye = Open.Cab->FindComponentByClass<UCameraComponent>();
+	const USceneComponent* Seen = Open.Cab->FindComponentByClass<USpotLightComponent>();
+	if (!TestTrue("With a camera and lamps", Eye && Seen)) { return false; }
+	AActor* Flying = Open.Cab;
+	double EyeWas = 0, SeenWas = 0, Worst = 0;
+	FVector EyeAt = Eye->GetComponentLocation(), SeenPlace = Seen->GetComponentLocation();
+	for (int32 i = 0; i < 400; ++i)
+	{
+		const double Frame = 1.0 / TArray<double>({ 144, 50, 75, 61, 240, 33 })[i % 6];
+		Flying->Tick(Frame);
+		const double EyeNow = FVector::Dist(EyeAt, Eye->GetComponentLocation()) / Frame, SeenNow = FVector::Dist(SeenPlace, Seen->GetComponentLocation()) / Frame;
+		if (i > 1) { Worst = FMath::Max3(Worst, FMath::Abs(EyeNow / EyeWas - 1), FMath::Abs(SeenNow / SeenWas - 1)); }
+		EyeWas = EyeNow, SeenWas = SeenNow;
+		EyeAt = Eye->GetComponentLocation(), SeenPlace = Seen->GetComponentLocation();
+	}
+	TestTrue(FString::Printf(TEXT("From picture to picture its speed changes by %.1f%% at most"), Worst * 100), Worst < 0.05);
+	return true;
 }
 
 // flight-feel.md, Crashes: a cab never passes through a tower, and only the speed into the wall counts.
