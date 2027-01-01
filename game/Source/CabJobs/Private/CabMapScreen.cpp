@@ -6,10 +6,10 @@
 #include "CabBooths.h"
 #include "CabContent.h"
 #include "CabLedges.h"
+#include "CabLifts.h"
 #include "CabMouths.h"
 #include "CabDamageModel.h"
 #include "CabGuide.h"
-#include "CabLifts.h"
 #include "CabInputGame.h"
 #include "CabJobs.h"
 #include "CabNavigator.h"
@@ -78,6 +78,7 @@ namespace
 		case ECabMapKind::LiftUp: return { Lift, TEXT("+"), TEXT("map.kind.lift") };
 		case ECabMapKind::LiftDown: return { Lift, TEXT("-"), TEXT("map.kind.lift") };
 		case ECabMapKind::Chute: return { Found, TEXT("C"), TEXT("map.kind.chute") };
+		case ECabMapKind::Freight: return { Lift, TEXT("F"), TEXT("map.kind.freight") };
 		case ECabMapKind::Marker: return { Magenta, TEXT(""), TEXT("map.kind.marker") };
 		default: return { Quiet, TEXT(""), TEXT("map.kind.stop") };
 		}
@@ -99,7 +100,6 @@ namespace
 	double SideY(const FGeometry& Geometry, double HeightM) { const double High = Geometry.GetLocalSize().Y - 120; return 80 + High * (1 - FMath::Clamp(HeightM / (1000 * CabUnits::FloorM), 0.0, 1.0)); }
 	FString Metres(double M) { return M < 1000 ? FString::Printf(TEXT("%d m"), FMath::RoundToInt32(M / 10) * 10) : FString::Printf(TEXT("%.1f km"), M / 1000); }
 	FVector PlaceOf(const FCabItem& One) { return FVector(One.Number(TEXT("x")).Get(0), One.Number(TEXT("y")).Get(0), One.Number(TEXT("floor")).Get(0) * CabUnits::FloorM); }
-		case ECabMapKind::Freight: return { Lift, TEXT("F"), TEXT("map.kind.freight") };
 }
 
 void SCabMapScreen::Construct(const FArguments& Args, TSharedRef<FCabMapMenu> InMenu, const UCabJobs* InFor)
@@ -546,7 +546,8 @@ void UCabJobs::OpenMap()
 	}
 	for (int32 i = 0; City->Lifts() && i < City->Lifts()->All().Num(); ++i)
 	{
-		for (const TSharedPtr<FJsonValue>& Its : Chutes->AsArray())
+		const ACabLifts::FLift& Its = City->Lifts()->All()[i];
+		for (int32 k = 0; k < Its.Floors.Num(); ++k)
 		{
 			double Heading;
 			const FVector Doors = City->Lifts()->Before(i, k, Content->Tuning(TEXT("map.freight_before_m")).Get(0), Heading);
