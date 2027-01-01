@@ -136,7 +136,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Shapes for the last three hiding places, Condenser stack, Laundry room and Under the lawn, 18 to 34 m from where they were on the map, 1 January 2027.
 - [ ] Behind the curtain, a hiding place, has only a plain shelf.
 - [x] Real places for 24 named stops, 1 January 2027: the party terrace, Posy's door, the Middles Mutual Bank, and fronts with a sign and a door for 21 others. *To try:* J28 from the terrace to Posy's door. Do you know each place at a glance?
-- [ ] Still a plain pier: the Pell residence, the tramway platform, the Line 9 memorial and Roe's terrace. Codex's model of the platform is ready.
+- [x] The last four plain piers, 1 January 2027: Codex's West Platform at Tramway Cross, a stop right before the lamps of the Line 9 memorial, Roe's floating terrace, and the Pell residence. *To try:* look at each from the cab.
 - [x] [Tangle Market](../world/districts/middles.md#tangle-market) has its stalls and its north gate, with people, 1 January 2027. *To try:* fly through the gate, and between the five tiers.
 - [ ] **You:** hide in a parking tower during a chase. Is it fun to fly into, and is the camera good inside?
 - [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.

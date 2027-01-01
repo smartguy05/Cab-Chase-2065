@@ -75,7 +75,7 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `landmarks.py` puts the landmarks that have a real model on decks and ropes near their places on the map, takes away the grey cubes that stood for them, and writes `game/Grey/landmarks.json`. Run it last, after `city.py` and `trams.py`, because `city.py` puts the cubes back. It takes 4 minutes. It also moves the hidden things that belong on one of them, such as the dog on the pan of the Big Scale. To add a landmark, import its model with `game/tools/import_vehicles.sh` and give it a line in `LANDMARKS`.
 
-`platforms.py` hangs the platforms at the six ends of the tram lines and writes `game/Grey/platforms.json`. Run it after `trams.py`. It takes a few seconds. `trams.py line_9` lays only what is left of Line 9.
+`platforms.py` hangs the platforms at the six ends of the tram lines, and the west platform where a track passes nearest to its stop, and writes `game/Grey/platforms.json`. Run it after `trams.py`. It takes a few seconds. `trams.py line_9` lays only what is left of Line 9.
 
 `landmarks.py` also lays the eight rubbish chutes, which are in `map.chutes` of `content/tuning.json`, and the Big Pipe exactly along their ways on the map. It takes away what stands in the mouths and over the openings. Seven share one mouth without a number, from `tools/pipeworks/mouth.py`, and the game writes the number on it. The pieces of the chute lean, so their rows (`pipes`) say where their own x and z point to. A cab meets four smooth `walls` in there, because the joints between the pieces would catch it. The tool stops if the map moves a chute, as the mouth is made for this slope.
 
@@ -91,7 +91,7 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `harbor.py` stands the tower of [the airship terminal](../harbor/README.md) near the edge of the city, takes the ordinary towers there away and writes `game/Grey/harbor.json`. Run it after `landmarks.py`, every time. It takes a second.
 
-`scenes.py` puts three finished models and the fronts of `tools/rooms/stops.py` where the piers of the named stops were, and moves the stops on the map with them, at most 24 m. A stop that has its place keeps it. Run it after `hides.py`, then `glows.py` and `streets.py`. It changes rows of `ledges.json`, so run it again after `dropoffs.py`.
+`scenes.py` puts three finished models and the fronts of `tools/rooms/stops.py` where the piers of the named stops were, and moves the stops on the map with them, at most 24 m. A stop that has its place keeps it. Three stops have their floor already, such as the deck of the memorial: see `FIXED`. Run it after `hides.py`, then `glows.py` and `streets.py`. It changes rows of `ledges.json`, so run it again after `dropoffs.py`.
 
 `market.py` hangs Tangle Market at its two stops: tiers of the stalls in `tools/middles/market`, with a landing from `tools/rooms/market.py`. Run it after `scenes.py`. Without `market.json` it looks for new places.
 

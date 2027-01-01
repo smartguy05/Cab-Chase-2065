@@ -34,6 +34,8 @@ PIECES['booth'] = (os.path.join(MID, 'alleys', 'booth.glb'), ('Apron', 'Extracti
 PIECES.update({f'booth_spray_{n}': (os.path.join(MID, 'alleys', 'booth.glb'), f'Spray {s}') for n, s in (('left', '-1'), ('right', '1'))})
 PIECES.update({f'booth_sign_{n}': (os.path.join(MID, 'alleys', 'shop_signs.glb'), f'respray_booth_{n}') for n in (
     [f'{layer}_0{i}' for layer in ('middles', 'glassline', 'shade') for i in (1, 2, 3)] + [f'{layer}_0{i}' for layer in ('sump', 'halo') for i in (1, 2)])})
+# Without its own rail: the line has one
+PIECES['stop_west'] = (os.path.join(MID, 'stops', 'west.glb'), ('Barrel roof and seats', 'Cantilever pair', 'Left luggage', 'Transfer deck', 'West platform fittings'))
 PIECES['tram_rail'] = (os.path.join(MID, 'stops', 'overhead.glb'), None)
 PIECES.update({f'stall_{n}': (os.path.join(MID, 'market', f'{n}.glb'), None) for n in ('fish', 'pots', 'fruit', 'flowers', 'spices', 'lamps', 'watches', 'radios')})
 PIECES.update({n.lower().replace(' ', '_'): (os.path.join(MID, 'routes', 'signs.glb'), n) for n in ('Lane frame', 'Limit 80', 'Limit 110', 'Limit 140')})

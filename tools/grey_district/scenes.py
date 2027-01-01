@@ -28,7 +28,27 @@ DOORS = {'noodle_plaza': (0, 7.5), 'bennys_flat': (0, 7.5), 'marguerites_flat': 
          'ascendant_lobby': (0, 9.1), 'ascendant_roof': (0, 7.5), 'billboard_ledge': (0, 8.5), 'council_hall': (-.8, 9.1), 'pell_residence': (0, 8.1), 'staff_bay': (1.2, 7.5), 'lantern_row_club': (0, 8.5), 'choir_hall': (1.5, 7.5),
          'sorrel_clinic': (0, 7.5), 'slant_refuge': (.4, 7.5), 'shade_shelter': (0, 5.7), 'police_yard': (-5.6, 7.5), 'sump_clinic': (0, 7.5), 'hask_hideout': (0, 6.7)}
 SCENES.update({id: ((f'stop_{id}',), 16.5, -1.7, high, 4.6, 0, ((-1.6, .9, .03), (-.8, 1.5, .03), (x, 2.3, .03), (x, 3.2, .03))) for id, (x, high) in DOORS.items()})
+# These have their floor already: the west platform by the tram, the deck of the memorial, and Roe's terrace, which hangs in the air.
+# The front edge comes from fixed(), then the models, how deep it is, and the way in
+FIXED = {
+    'tram_platform_west': ((), 7, ((-1.6, .9, .03), (-.8, 1.3, .03), (-1.2, 2.7, .03), (-3.2, 3.4, .03), (-3.4, 6.5, .03))),
+    'memorial': ((), 13.5, ((-1.6, .9, .03), (-.8, 1.6, .03), (-1, 4, .03), (-15.9, 6, .03), (-15.9, 12.9, .03))),
+    'roe_terrace': (('stop_roe_terrace',), 10.3, ((-1.6, .9, .03), (-.8, 1.5, .03), (0, 2.4, .03), (0, 6.8, .03))),
+}
 GAP, BELOW, FAR, LONGEST = 3.2, 1, 24, 36         # As in dropoffs.py: a stop is where the cab hovers
+
+
+def fixed(id, places):
+    """The middle of the front edge, and the way in."""
+    if id == 'tram_platform_west':
+        _, x, y, z, yaw = next(v for v in grey('platforms')['pieces'] if v[0] == 'stop_west')
+        return (x, y, z), (yaw+90) % 360
+    if id == 'memorial':
+        _, x, y, z, yaw, _ = next(v for v in grey('landmarks')['models'] if v[0] == 'line_9_memorial')
+        return turned((x, y, z), yaw+90, 0, -11, 0), (yaw+90) % 360
+    yaw = next(v for v in grey('ledges')['piers'] if v[5] == id)[3]
+    x, y, z = build.position(places[id])
+    return turned((x, y, z-BELOW), yaw+180, 0, GAP, 0), (yaw+180) % 360
 
 
 def main():
@@ -96,6 +116,17 @@ def main():
         stop = turned(edge, inwards, 0, -GAP, 0)
         words, n = re.subn(r'("id": "'+id+r'",.*?"x": )-?[\d.]+(,\s*"y": )-?[\d.]+', lambda k: f'{k[1]}{round(stop[0])}{k[2]}{round(stop[1])}', words, count=1, flags=re.S)
         assert n == 1, id
+    for id, (names, deep, way) in FIXED.items():
+        edge, inwards = fixed(id, places)
+        for name in names:
+            models.append([name, *r(*edge, inwards), 0, ''])
+            clear.append(r(*turned(edge, inwards, 0, deep/2-1, 1.5), deep/2+1, 8.3, 5, inwards))
+        for row in [v for v in ledges['piers'] if v[5] == id]:
+            row[:] = [*r(*edge, (inwards+180) % 360, deep), id, 0, way]
+        x, y, z = turned(edge, inwards, 0, -GAP, BELOW)
+        words, n = re.subn(r'("id": "'+id+r'",.*?"x": )-?[\d.]+(,\s*"y": )-?[\d.]+(,\s*"floor": )-?[\d.]+', lambda k: f'{k[1]}{round(x, 2):g}{k[2]}{round(y, 2):g}{k[3]}{round(z/build.FLOOR, 3):g}', words, count=1, flags=re.S)
+        assert n == 1, id
+        print(f"{places[id]['name']}: {math.dist((x, y, z), build.position(places[id])):.0f} m from where it was")
     write_city(path, city, city['blocks']+houses)
     json.loads(words)
     PLACES.write_text(words)

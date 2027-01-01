@@ -2,6 +2,7 @@
 x to the right, y the way in, z up. The front edge of the deck is at y = 0 and its floor at z = 0, and the wall stands DEEP behind the edge.
 A cab hovers before the middle, so the rail is open there, and the first two metres of the deck stay free for whoever waits."""
 import math
+import os
 import pathlib
 import sys
 
@@ -455,6 +456,83 @@ def pell_residence():
     return r
 
 
+def roe_terrace():
+    """It hangs in the air by itself: two chairs, two glasses, and a view of nothing below."""
+    r = blank('stop_roe_terrace')
+    def disc(y, z, rx, ry, h, paint, n=40, taper=1):
+        for i in range(n):
+            a, b = (2*math.pi*k/n for k in (i, i+1))
+            p = [(rx*math.cos(t), y+ry*math.sin(t)) for t in (a, b)]
+            mid = [(u+v)/2 for u, v in zip(*p)]
+            long = math.dist(*p)
+            deep = math.hypot(mid[0], mid[1]-y)
+            t = math.degrees(math.atan2(p[1][1]-p[0][1], p[1][0]-p[0][0]))
+            r.box(mid[0]/2, y+(mid[1]-y)/2, z, long*1.02, deep, h, paint, t)
+    # The deck is flat in front, where the cabs stop, and round behind
+    r.box(0, 2.5, -.3, 16, 5, .3, 'Marble')
+    disc(5, -.32, 8, 5.2, .31, 'Marble')
+    r.box(0, 2.5, -.55, 15.4, 4.8, .25, 'Gilt')
+    disc(5, -.56, 7.7, 4.9, .25, 'Gilt')
+    for k, (rx, ry, z) in enumerate(((6.6, 4.4, -1.15), (4.8, 3.3, -1.85), (2.6, 2, -2.6))):
+        disc(4.6, z, rx, ry, .7, 'Pale' if k % 2 == 0 else 'Steel dark', 28)
+    for x, y in ((-5.2, 2), (5.2, 2), (-4.4, 7.4), (4.4, 7.4)):   # What holds it up
+        r.rod((x, y, -.55), (x, y, -1.5), .7, 'Steel dark', n=18)
+        r.rod((x, y, -1.5), (x, y, -1.62), .58, 'Calm glow', n=18)
+        r.rod((x, y, -1.15), (x, y, -1.25), .78, 'Gilt', n=18)
+    # The rail: open in front of the cab, and low where the two chairs are, so that nothing stands before the view
+    for s in (-1, 1):
+        for a, b in (((s*2.4, .15), (s*7.9, .15)), ((s*7.9, .15), (s*7.9, 5))):
+            r.rod((*a, .95), (*b, .95), .05, 'Gilt', n=8)
+            for k in range(8):
+                x, y = (a[i]+(b[i]-a[i])*k/7 for i in (0, 1))
+                r.rod((x, y, 0), (x, y, .95), .035, 'Gilt', n=6)
+    ring = [(7.9*math.cos(t), 5+5.1*math.sin(t)) for t in [math.pi*k/24 for k in range(25)]]
+    for p, q in zip(ring, ring[1:]):
+        r.rod((*p, .95), (*q, .95), .05, 'Gilt', n=8)
+        r.rod((*p, 0), (*p, .95), .035, 'Gilt', n=6)
+    # A glass house for the lift, small and bright, with the only door
+    r.box(0, 8.1, 0, 3.4, 2.4, .12, 'Gilt')
+    for x in (-1.6, 1.6):
+        for y in (7, 9.2):
+            r.box(x, y, 0, .14, .14, 3, 'Gilt')
+    for x in (-1.6, 1.6):
+        r.box(x, 8.1, .1, .05, 2.1, 2.8, 'Blue curtain glow')
+    r.box(0, 9.2, .1, 3.1, .05, 2.8, 'Curtain glow')
+    r.box(0, 8.1, 3, 3.9, 2.9, .16, 'Gilt')
+    for k, w in enumerate((3, 2, 1)):
+        r.box(0, 8.1, 3.16+k*.22, w, w*.75, .22, 'Pale' if k % 2 == 0 else 'Gilt')
+    door(r, 0, 'Hedge', 1.4, 2.5, 'Gilt', 'Curtain glow', 7.05)
+    # Two chairs side by side with their backs to the door, and the table between them
+    for x in (-5.9, -3.7):
+        r.box(x, 2.3, .42, .72, .7, .1, 'Rose')
+        r.box(x, 2.66, .5, .72, .1, .95, 'Rose')
+        for s in (-1, 1):
+            r.box(x+s*.4, 2.3, .66, .08, .74, .06, 'Gilt')
+            for y in (1.98, 2.64):
+                r.rod((x+s*.36, y, 0), (x+s*.36, y, .68), .03, 'Gilt', n=6)
+    r.rod((-4.8, 2.2, 0), (-4.8, 2.2, .68), .05, 'Gilt', n=10)
+    r.rod((-4.8, 2.2, 0), (-4.8, 2.2, .05), .26, 'Gilt', n=18)
+    r.rod((-4.8, 2.2, .68), (-4.8, 2.2, .73), .44, 'Marble', n=24)
+    for x in (-5, -4.6):
+        r.rod((x, 2.05, .73), (x, 2.05, .82), .012, 'Pale', n=6)
+        r.ball(x, 2.05, .89, .065, 'Blue curtain glow')
+    r.rod((-4.8, 2.4, .73), (-4.8, 2.4, .98), .05, 'Hedge', n=10)
+    r.rod((-4.8, 2.4, .98), (-4.8, 2.4, 1.1), .02, 'Gilt', n=8)
+    # Box trees cut to balls, a rose bed, and lamps in the floor
+    for x, y in ((5.9, 1.6), (6.6, 6.2), (-6.6, 6.2), (3.2, 8.8), (-3.2, 8.8)):
+        r.box(x, y, 0, .8, .8, .55, 'Marble')
+        for j, size in enumerate((.6, .44, .28)):
+            leaves(r, x, y, .98+j*.72, size, 'Crown dark')
+    r.box(4.1, 1, 0, 2.2, .7, .5, 'Marble')
+    for k in range(9):
+        r.ball(3.2+k*.22, 1+rng.uniform(-.2, .2), .62+rng.uniform(-.05, .08), .12, ('Rose', 'Petal white', 'Hedge light')[k % 3])
+    for x in (-7, -2.4, 2.4, 7):
+        r.box(x, .5, .005, .3, .3, .02, 'Warm lamp')
+    for k in range(7):
+        r.box(-6+k*2, -.02, -.24, 1.3, .06, .1, 'Warm lamp')
+    return r
+
+
 def staff_bay():
     r = blank('stop_staff_bay')
     base(r, 'Tile', 'Concrete', 'Teal', 'Steel', light='Cold lamp')
@@ -685,7 +763,7 @@ def hask_hideout():
 
 
 STOPS = (noodle_plaza, bennys_flat, marguerites_flat, florist, bingo_hall, ledger_vault, ledger_service_door, chapel_of_calm, ascendant_lobby, ascendant_roof, billboard_ledge, council_hall, pell_residence, staff_bay,
-         lantern_row_club, choir_hall, sorrel_clinic, slant_refuge, shade_shelter, police_yard, sump_clinic, hask_hideout)
+         lantern_row_club, choir_hall, sorrel_clinic, slant_refuge, shade_shelter, police_yard, sump_clinic, hask_hideout, roe_terrace)
 
 if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -698,6 +776,7 @@ if __name__ == '__main__':
         print(it.name, len(it.data.polygons), 'faces', [round(f(v.co[i] for v in n), 2) for f in (min, max) for i in range(3)])
     bpy.ops.export_scene.gltf(filepath=str(HERE/'stops.glb'), export_apply=True, export_yup=True)
     if '--picture' in sys.argv:
+        made = [o for o in made if not os.environ.get('ONLY') or o.name == os.environ['ONLY'] or o.hide_set(True) or o.__setattr__('hide_render', True)]
         for i, o in enumerate(made):
             o.location = (i % 4*18, 0, -(i//4)*12)
         scene = bpy.context.scene
