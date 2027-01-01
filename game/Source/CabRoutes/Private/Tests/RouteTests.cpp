@@ -116,6 +116,26 @@ bool FCabGuideTest::RunTest(const FString&)
 	for (int32 i = 0; i < 5; ++i) { Guide.Update(Map.Network, Beside, 0, 30, 0.1, Lines); }
 	TestTrue("Then it says so", Has(Lines, "off_route"));
 	TestEqual("and has a new route", Guide.NewRoutes(), Before + 1);
+	// The developer heard it four times in ten seconds, 1 January 2027
+	auto Count = [&Lines](FName What) { int32 Many = 0; for (const FCabGuideLine& One : Lines) { Many += One.Say == What; } return Many; };
+	for (int32 Time = 0; Time < 4; ++Time)
+	{
+		FVector Along;
+		const FVector Off = Guide.Route().Path.At(20, &Along) + CabLane::Right(Along) * 40;
+		for (int32 i = 0; i < 33; ++i) { Guide.Update(Map.Network, Off, 0, 30, 0.1, Lines); }
+	}
+	TestTrue("It finds more routes", Guide.NewRoutes() > Before + 2);
+	TestEqual("but says so once", Count("off_route"), 1);
+	TestTrue("and a U-turn at most once", Count("u_turn") <= 1);
+	// Back on it for a while, and then off again
+	const double Settled = Map.Guide.SettledS;
+	const FCabPath Back = Guide.Route().Path;
+	for (double T = 0; T <= Settled + 1; T += 0.1) { Guide.Update(Map.Network, Back.At(FMath::Min(T * 10, 60.0)), 0, 10, 0.1, Lines); }
+	Lines.Reset();
+	const FVector Again = Back.At(100, &Way) + CabLane::Right(Way) * 40;
+	for (int32 i = 0; i < 33; ++i) { Guide.Update(Map.Network, Again, 0, 30, 0.1, Lines); }
+	TestTrue(FString::Printf(TEXT("Close to the end it would be no matter: %.0f m, lanes from %.0f m"), FVector::Dist(Again, Guide.TargetPlace()), Guide.Route().Legs.Num() ? Guide.Route().Legs[0].FromM : -1), FVector::Dist(Again, Guide.TargetPlace()) > Map.Guide.NoRoadM);
+	TestEqual("The next time it speaks again", Count("off_route"), 1);
 
 	Lines.Reset();
 	const FCabRouteLine* Hidden = Map.Network.Lines().FindByPredicate([&](const FCabRouteLine& One) { return !One.bOfficial && Map.Network.LayerAt(One.Path.At(One.Path.LengthM() / 2).Z) != TEXT("sump") && Map.Network.NearestOfficial(One.Path.At(One.Path.LengthM() / 2)).AwayM > 40; });

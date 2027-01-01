@@ -18,10 +18,10 @@ Every trip has a GPS that shows the "correct" way to go. It behaves like a real 
 
 **When you leave the route:**
 
-1. You are off route after 3 seconds away from the ribbon. The voice says so.
+1. You are off route after 3 seconds away from the ribbon. The voice says so once.
 2. A new official route appears within 1 second, starting from where you are and the way you are facing.
 3. It asks for a U-turn only if there is no reasonable way forward.
-4. If you turn off five times in a row, the voice stops talking and just updates the line until you settle.
+4. If you turn off again before you have settled on the new route for 20 seconds, the voice stays quiet and just updates the line. After five times in a row it also stops giving directions until you settle.
 
 **Unofficial routes:**
 

@@ -77,7 +77,8 @@ private:
 	double AwayS = 0;
 	double OnS = 0;
 	double LostS = 0;
-	int32 InARow = 0;
+	int32 InARow = 0;        // Times off the route since the cab was last settled on it. Only the first is said
+	bool bSaidBack = false; // The same for turning round
 	int32 Found = 0;
 	int32 NetworkVersion = -1;
 	int32 Said = 0;       // How many turns are behind, or were said for the last time

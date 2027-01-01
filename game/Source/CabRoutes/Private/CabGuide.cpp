@@ -58,6 +58,7 @@ void FCabGuide::Stop()
 	Way = FCabRoute();
 	Along = AwayS = OnS = LostS = 0;
 	InARow = Found = 0;
+	bSaidBack = false;
 	bArriving = bArrived = false;
 }
 
@@ -231,7 +232,7 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 	{
 		AwayS = 0;
 		OnS += Seconds;
-		if (OnS >= Numbers.SettledS) { InARow = 0; }
+		if (OnS >= Numbers.SettledS) { InARow = 0; bSaidBack = false; }
 	}
 	else
 	{
@@ -243,17 +244,17 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 			const bool bLeft = IsOnLanes() && !bNear;
 			if (bLeft)
 			{
-				++InARow;
-				if (!IsQuiet()) { Lines.Add({ "off_route" }); }
+				// Once is enough. The new line on the map says the rest, until the cab has been back on it for a while
+				if (++InARow == 1) { Lines.Add({ "off_route" }); }
 			}
 			Plan(Network, Place, Heading);
 			// A way that starts behind the cab is the only one left
 			FVector First;
-			if (bLeft && Way.Legs.Num() && Way.Legs[0].FromM < 1 && !IsQuiet())
+			if (bLeft && Way.Legs.Num() && Way.Legs[0].FromM < 1 && !bSaidBack && !IsQuiet())
 			{
 				Way.Path.At(1, &First);
 				const FVector Ahead(FMath::Cos(FMath::DegreesToRadians(Heading)), FMath::Sin(FMath::DegreesToRadians(Heading)), 0);
-				if (FVector::DotProduct(First, Ahead) < -0.3) { Lines.Add({ "u_turn" }); }
+				if (FVector::DotProduct(First, Ahead) < -0.3) { Lines.Add({ "u_turn" }); bSaidBack = true; }
 			}
 		}
 	}
