@@ -779,6 +779,12 @@
    "within_m": 25,
    "push_ms": 6
   },
+  "stops": {
+   "slow_kmh": 40,
+   "below_kmh": 250,
+   "brakes_ms2": 4,
+   "hold_s": 1
+  },
   "wall_slide_deg": 30,
   "stuck_s": 4,
   "speed_up_ms2": 28,

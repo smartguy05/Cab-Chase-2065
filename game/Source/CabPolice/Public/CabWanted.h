@@ -141,6 +141,8 @@ public:
 	double WorkingShare(const FCabGadget& One) const;
 	bool HasUsed(const FString& Id) const { return EverUsed.Contains(Id); }
 	bool HasUsedAny() const { return EverUsed.Num() > 0; }
+	// Whether the game can do it yet. Nobody is promised what it cannot
+	static bool KnowsHelp(const FString& Kind);
 	// What their passenger can do for them, once in a job, by "assist" in fares.json. False if it would be wasted now.
 	bool CanHelp(const FString& Kind, const TMap<FString, double>& Values) const;
 	bool Help(const FString& Kind, const TMap<FString, double>& Values);

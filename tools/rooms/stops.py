@@ -116,6 +116,77 @@ def bench(r, x, paint='Wood'):
 
 
 # ---- The Middles
+def nobody_cafe():
+    """A cafe on a corner that nobody remembers afterwards: steamed windows, one empty chair, and a board without a name."""
+    r = blank('stop_nobody_cafe')
+    base(r, 'Hull', 'Tile', 'Brass', light='Amber glow')
+    board(r, 'CAFE', 6.1, 1.0, 'Night blue', 'Gold glow', 6, font='Serif')
+    door(r, 0, 'Red', 1.4)
+    for x in (-4.5, 4.5):
+        window(r, x, 1, 4.6, 2.3, 'Warm lamp', 'Dark wood', 4, 1)
+        awning(r, x, 4.1, 5.4, 'Night blue', 'Cream')
+        r.box(x, DEEP-.3, .05, 4.6, .3, .75, 'Dark wood')
+    for x in (-6, -3.4, 3.4, 6):                 # Small tables with a cup, and a chair each
+        r.rod((x, DEEP-1.25, 0), (x, DEEP-1.25, .74), .05, 'Iron', n=8)
+        r.rod((x, DEEP-1.25, .74), (x, DEEP-1.25, .79), .42, 'Pale', n=20)
+        r.rod((x+.12, DEEP-1.3, .79), (x+.12, DEEP-1.3, .88), .05, 'White', .07, 10)
+        s = 1 if x > 0 else -1
+        r.box(x+s*.75, DEEP-1.25, .42, .42, .42, .05, 'Wood')
+        r.box(x+s*.95, DEEP-1.25, .47, .05, .42, .5, 'Wood')
+        for a in (-.17, .17):
+            for b in (-.17, .17):
+                r.rod((x+s*.75+a, DEEP-1.25+b, 0), (x+s*.75+a, DEEP-1.25+b, .43), .02, 'Iron', n=5)
+    for x in (-5.8, -2.9, 2.9, 5.8):
+        window(r, x, 4.75, 1.6, .9, rng.choice(('Curtain glow', 'Glass')), 'Dark wood', 2, 1, False)
+    lantern(r, -1.25, 2.5, 'Amber glow')
+    lantern(r, 1.25, 2.5, 'Amber glow')
+    for x in (-7.5, 7.5):
+        plant(r, x, DEEP-.5, 0, .55)
+    return r
+
+
+def landing():
+    """For a passenger stop that has no house of its own: a door, a bench and a lamp."""
+    r = blank('stop_landing')
+    base(r, 'Concrete', 'Concrete', 'Teal')
+    door(r, 0, 'Teal', 1.5)
+    for s in (-1, 1):
+        bench(r, s*3.6)
+        window(r, s*5.6, 3.4, 1.9, 1.5, 'Curtain glow' if s > 0 else 'Glass', 'Cream', 2, 1)
+        window(r, s*2.6, 3.9, 1.3, 1, 'Glass' if s > 0 else 'Curtain glow', 'Cream', 2, 1)
+        lantern(r, s*1.35, 2.3)
+        plant(r, s*6.9, DEEP-.5, 0, .55)
+    r.box(0, DEEP-.75, 3.1, 4, 1.5, .1, 'Teal')
+    for x in (-1.8, 1.8):
+        r.rod((x, DEEP-1.4, 3.15), (x, DEEP, 4.1), .03, 'Iron', n=6)
+    r.rod((-7.6, DEEP-.2, LOW), (-7.6, DEEP-.2, 7), .12, 'Iron', n=10)
+    return r
+
+
+def aviary_dome():
+    """The gate of the dome: white iron like a bird cage, with hedges, and birds of brass."""
+    r = blank('stop_aviary_dome')
+    base(r, 'White', 'Pale', 'Brass', 'Brass', light='Gold glow', braces=False)
+    board(r, 'THE AVIARY', 6.3, .8, 'Hull', 'Gold glow', 8, font='Serif')
+    door(r, 0, 'White', 1.8, 2.9, 'Brass', 'Gold glow')
+    for s in (-1, 1):
+        x = s*4.7
+        r.box(x, DEEP-.06, .9, 4.2, .1, 2.7, 'Hedge dark')
+        for k in range(8):                       # A cage before the leaves
+            r.rod((x-2.1+k*.6, DEEP-.35, 0), (x-2.1+k*.6, DEEP-.35, 3.7), .035, 'White', n=6)
+        for z in (.1, 1.9, 3.7):
+            r.rod((x-2.15, DEEP-.35, z), (x+2.15, DEEP-.35, z), .05, 'Brass', n=8)
+        for k in range(12):
+            leaves(r, x-1.9+k*.34, DEEP-.16, 1.1+(k*7 % 5)*.5, .24, 'Crown light' if k % 3 else 'Blossom')
+        for k, z in ((-1, 2.05), (1.1, 3.85)):
+            r.ball(x+k, DEEP-.35, z+.13, .13, 'Brass', 1, 10)
+            r.ball(x+k+s*.13, DEEP-.35, z+.28, .075, 'Brass', 1, 8)
+            r.rod((x+k, DEEP-.35, z+.13), (x+k-s*.34, DEEP-.35, z+.05), .06, 'Brass', .015, 8)
+        lantern(r, s*1.6, 2.7, 'Gold glow')
+        plant(r, s*7.3, DEEP-.55, 0, .6)
+    return r
+
+
 def noodle_plaza():
     r = blank('stop_noodle_plaza')
     base(r, 'Peach', 'Tile', 'Red', light='Amber glow')
@@ -762,7 +833,7 @@ def hask_hideout():
     return r
 
 
-STOPS = (noodle_plaza, bennys_flat, marguerites_flat, florist, bingo_hall, ledger_vault, ledger_service_door, chapel_of_calm, ascendant_lobby, ascendant_roof, billboard_ledge, council_hall, pell_residence, staff_bay,
+STOPS = (nobody_cafe, landing, aviary_dome, noodle_plaza, bennys_flat, marguerites_flat, florist, bingo_hall, ledger_vault, ledger_service_door, chapel_of_calm, ascendant_lobby, ascendant_roof, billboard_ledge, council_hall, pell_residence, staff_bay,
          lantern_row_club, choir_hall, sorrel_clinic, slant_refuge, shade_shelter, police_yard, sump_clinic, hask_hideout, roe_terrace)
 
 if __name__ == '__main__':

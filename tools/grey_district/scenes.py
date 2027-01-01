@@ -26,8 +26,12 @@ SCENES = {
 # The fronts are all alike: where the door is, and how high the wall goes
 DOORS = {'noodle_plaza': (0, 7.5), 'bennys_flat': (0, 7.5), 'marguerites_flat': (0, 7.5), 'florist': (0, 7.5), 'bingo_hall': (1, 7.5), 'ledger_vault': (0, 7.5), 'ledger_service_door': (1.4, 7.5), 'chapel_of_calm': (-.5, 8.7),
          'ascendant_lobby': (0, 9.1), 'ascendant_roof': (0, 7.5), 'billboard_ledge': (0, 8.5), 'council_hall': (-.8, 9.1), 'pell_residence': (0, 8.1), 'staff_bay': (1.2, 7.5), 'lantern_row_club': (0, 8.5), 'choir_hall': (1.5, 7.5),
-         'sorrel_clinic': (0, 7.5), 'slant_refuge': (.4, 7.5), 'shade_shelter': (0, 5.7), 'police_yard': (-5.6, 7.5), 'sump_clinic': (0, 7.5), 'hask_hideout': (0, 6.7)}
+         'sorrel_clinic': (0, 7.5), 'slant_refuge': (.4, 7.5), 'shade_shelter': (0, 5.7), 'police_yard': (-5.6, 7.5), 'sump_clinic': (0, 7.5), 'hask_hideout': (0, 6.7), 'nobody_cafe': (0, 7.5), 'aviary_dome': (0, 7.5)}
 SCENES.update({id: ((f'stop_{id}',), 16.5, -1.7, high, 4.6, 0, ((-1.6, .9, .03), (-.8, 1.5, .03), (x, 2.3, .03), (x, 3.2, .03))) for id, (x, high) in DOORS.items()})
+# dropoffs.py found no house for these, so people waited in the air. They may move further
+LANDINGS = ('passenger_stop_middles_06', 'passenger_stop_middles_10', 'passenger_stop_shade_09', 'passenger_stop_sump_03', 'passenger_stop_halo_01')
+SCENES.update({id: (('stop_landing',), *SCENES['florist'][1:]) for id in LANDINGS})
+LOST, LOST_FAR = ('nobody_cafe', 'aviary_dome', *LANDINGS), 75
 # These have their floor already: the west platform by the tram, the deck of the memorial, and Roe's terrace, which hangs in the air.
 # The front edge comes from fixed(), then the models, how deep it is, and the way in
 FIXED = {
@@ -76,7 +80,7 @@ def main():
     for id, (names, wide, low, high, deep, origin, way) in SCENES.items():
         aim = build.position(places[id])
         tall, mid, best = (high-low)/2, (high+low)/2, None
-        steps = sorted(((i*3, j*3) for i in range(-8, 9) for j in range(-8, 9) if math.hypot(i, j)*3 <= FAR), key=lambda o: math.hypot(*o))
+        steps = sorted(((i*3, j*3) for i in range(-25, 26) for j in range(-25, 26) if math.hypot(i, j)*3 <= (LOST_FAR if id in LOST else FAR)), key=lambda o: math.hypot(*o))
         kept = next((v for v in ledges['piers'] if v[5] == id and len(v) > 7), None)
         if kept:
             dx, dy, _ = turned((0, 0, 0), kept[3]+180, 0, -GAP, 0)
@@ -111,6 +115,8 @@ def main():
         wing = Box(turned(edge, inwards, 0, deep+(back+1)/2+.05, mid-.3), ((back+1)/2, wide/2-.3, tall-.3), inwards)
         houses.append([*r(*wing.centre, *wing.half, inwards), city['kinds'].index('tower')])
         solid.add(wing)
+        if id in LOST and not kept:
+            ledges['piers'].append([0, 0, 0, 0, 0, id])
         for row in [v for v in ledges['piers'] if v[5] == id]:
             row[:] = [*r(*edge, yaw, deep), id, 0, way]
         stop = turned(edge, inwards, 0, -GAP, 0)

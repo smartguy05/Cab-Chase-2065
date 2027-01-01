@@ -113,7 +113,7 @@
    "layer": "middles",
    "district": null,
    "x": -900,
-   "y": 450,
+   "y": 417,
    "floor": 460
   },
   {
@@ -232,8 +232,8 @@
    "kind": "stop",
    "layer": "halo",
    "district": "aviary",
-   "x": -900,
-   "y": -300,
+   "x": -942,
+   "y": -258,
    "floor": 900
   },
   {
@@ -991,8 +991,8 @@
    "kind": "passenger_stop",
    "layer": "middles",
    "district": "tangle_market",
-   "x": 480,
-   "y": -160,
+   "x": 495,
+   "y": -157,
    "floor": 460
   },
   {
@@ -1224,8 +1224,8 @@
    "kind": "passenger_stop",
    "layer": "middles",
    "district": "tramway_cross",
-   "x": 200,
-   "y": 720,
+   "x": 191,
+   "y": 717,
    "floor": 468
   },
   {
@@ -2903,8 +2903,8 @@
    "kind": "passenger_stop",
    "layer": "shade",
    "district": "slant",
-   "x": -880,
-   "y": 680,
+   "x": -865,
+   "y": 686,
    "floor": 240
   },
   {
@@ -3519,8 +3519,8 @@
    "kind": "passenger_stop",
    "layer": "sump",
    "district": "old_street",
-   "x": 300,
-   "y": 310,
+   "x": 297,
+   "y": 301,
    "floor": 7
   },
   {
@@ -4071,8 +4071,8 @@
    "kind": "passenger_stop",
    "layer": "halo",
    "district": "crown_terrace",
-   "x": 250,
-   "y": 350,
+   "x": 217,
+   "y": 284,
    "floor": 900
   },
   {

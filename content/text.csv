@@ -257,6 +257,7 @@ flight.no_road_data,In flight,label,No road data,The GPS is on an unofficial rou
 flight.gps_off,In flight,label,GPS off,,1
 vik.on,In flight,text,Cousin Vik: Trust me. I know a way.,"On the GPS, when his shortcuts take over",1
 vik.off,In flight,text,Cousin Vik: Fine. Take the tourist way.,When the ordinary GPS takes over,1
+vik.waits,In flight,text,Cousin Vik: I sit this one out. You stay on the road.,"On a straight ride, where a short cut costs the cover",1
 vik.arriving,In flight,text,Cousin Vik: Nearly. Probably.,,1
 vik.arrived,In flight,text,Cousin Vik: See? Never doubted it.,,1
 vik.wrong,In flight,text,"Cousin Vik: It was here last week. Other side, then.",He led to the wrong place,1

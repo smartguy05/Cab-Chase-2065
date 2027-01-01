@@ -150,6 +150,52 @@ bool FCabPoliceChaseTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer wanted to give up and was pushed on, 1 January 2027
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceGiveUpTest, "CabChase.CabPolice.Police.LetWhoeverBrakesStop", Flags)
+bool FCabPoliceGiveUpTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	if (!S.bReady) { return false; }
+	TArray<FCabSuspect> Us = { S.Cab() };
+	Us[0].Hunt = ECabHunt::Pursuit;
+	Us[0].Level = 2;
+	Us[0].Place += FVector(0, 0, 200); // Clear of the lanes
+	Us[0].Velocity = FVector(50, 0, 0);
+	S.Model->Put(ECabUnit::Wrench, Us[0].Place + FVector(-40, 0, 0), 0);
+	S.Model->Put(ECabUnit::Wrench, Us[0].Place + FVector(-60, 8, 0), 0);
+	constexpr double Dt = 1.0 / 30, BrakesMs2 = 14;
+	double Closest = 1e9, BoxedS = 0;
+	auto Run = [&](double Seconds, bool bBrakes)
+	{
+		for (double T = 0; T < Seconds; T += Dt)
+		{
+			if (bBrakes) { Us[0].Velocity.X = FMath::Max(0.0, Us[0].Velocity.X - BrakesMs2 * Dt); }
+			Us[0].Place += Us[0].Velocity * Dt;
+			S.Model->Step(S.Network, S.World, Us, Dt);
+			if (!bBrakes) { continue; }
+			TestTrue("Nobody pushes", !S.Model->Units().ContainsByPredicate([&](const FCabPoliceUnit& One) { return One.bAttacking && Us[0].bStops; }));
+			for (const FCabPoliceUnit& One : S.Model->Units())
+			{
+				// Only from behind, and faster than it
+				const double Gap = (Us[0].Place - One.Place).X;
+				if (Gap > 0 && FMath::Abs(One.Place.Y - Us[0].Place.Y) < 2 && One.Velocity().X > Us[0].Velocity.X + 2) { Closest = FMath::Min(Closest, Gap - 5); }
+			}
+			BoxedS = Us[0].bBoxed ? BoxedS + Dt : 0;
+		}
+	};
+	Run(5, false);
+	TestFalse("It flies on", Us[0].bStops);
+	// Nothing is solid here, so it begins with a clear gap to whoever is right behind
+	double Front = -1e9;
+	for (const FCabPoliceUnit& One : S.Model->Units()) { Front = FMath::Max(Front, One.Place.X); }
+	Us[0].Place.X = Front + 16;
+	Run(12, true);
+	TestTrue("It gives up", Us[0].bStops);
+	TestTrue(FString::Printf(TEXT("Nobody runs into its back: %.1f m"), Closest), Closest > -0.5);
+	TestTrue(FString::Printf(TEXT("They stop beside it: %.1f s"), BoxedS), BoxedS > 4);
+	return true;
+}
+
 // It has to follow a cab around corners, and lose one that it cannot see.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPolicePatrolTest, "CabChase.CabPolice.Police.PatrolsWaitBehindACab", Flags)
 bool FCabPolicePatrolTest::RunTest(const FString&)

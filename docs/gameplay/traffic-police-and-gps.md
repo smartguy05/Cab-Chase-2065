@@ -425,6 +425,7 @@ First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.c
 - **Pull over:** you have 5 seconds to slow below 15 km/h.
 - **Hitting police** counts only if the front of your cab hit them. A nudge from behind is their fault.
 - **Closing in:** police brake as they come near, so a nudge is about 6 m/s and a Snake's pass 14 m/s faster than you.
+- **Giving up:** below 40 km/h, or while you brake hard from up to 250 km/h, nobody nudges or passes. They brake behind you and let you stop, so you can be taken if you want to be. Before 1 January 2027 a nudge pushed the cab on each time. The numbers are `police.stops` in `content/tuning.json`.
 - **Hiding places** work within 15 m, below 5 km/h. A steam vent needs 10 m. Under a giant works at any speed, up to 20 m below it. Going dark on any ledge works, listed or not.
 - **Hiding places have their shape** since 31 December 2026: 35 shelters and decks on pillars, five vents with rising steam, eight parking towers, six cab ranks and four crowds. `tools/grey_district/hides.py` finds room for each, and the numbers are `hides`.
 - **A parking tower hides you anywhere inside it,** below 5 km/h, lights on or off. Fly in at the bottom, climb in the court and back into a free bay of its eight levels. About half of the bays are taken.

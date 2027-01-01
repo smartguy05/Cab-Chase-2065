@@ -320,7 +320,9 @@ FString UCabJobs::Label() const
 FString UCabJobs::Prompt() const
 {
 	const FString Fixed = Label();
-	return PromptText(Fixed.IsEmpty() && Teacher && ACabPlayerController::OptionOf(Cab(), "prompts") > 0 ? Teacher->Showing() : Fixed);
+	const FString Lesson = Fixed.IsEmpty() && Teacher && ACabPlayerController::OptionOf(Cab(), "prompts") > 0 ? Teacher->Showing() : Fixed;
+	// Nobody remembers a button that they were told about once, so it is there whenever it would do something
+	return Lesson.IsEmpty() && CanAsk() ? PromptText(TEXT("assist_now")) + TEXT(" ") + Word(TEXT("assist.") + Now->Job().Fare) : PromptText(Lesson);
 }
 
 // ---- The ride
@@ -371,7 +373,7 @@ void UCabJobs::EndRide()
 	FeelWeight();
 	GoingTo.Reset();
 	Leading.Forget(); // Their own stops take over again
-	if (Navigator()) { Navigator()->GoNowhere(); }
+	if (Navigator()) { Navigator()->KeepToRoads(false); Navigator()->GoNowhere(); }
 	if (Wanted()) { Wanted()->GateIdTimes = 1; Wanted()->bAlwaysWitnessed = Wanted()->bWavedThrough = false; }
 	bTailWaits = false;
 	bForgot = false;
@@ -473,6 +475,7 @@ void UCabJobs::Work(double Seconds)
 	Now->Step(Step, Seconds, Events);
 	if (Now->IsTelling() && Police && Police->Heat()) { Police->Heard(); }
 	if (Police) { Police->bWavedThrough = Now->IsWavedThrough(); }
+	if (Navigator()) { Navigator()->KeepToRoads(Now->HasCover()); }
 	// Behind a corner there is no room for it, so it comes a little later
 	if (bTailWaits && Police && !Step.bHunted && Police->SendTail(Numbers.TailStartsM, Numbers.TailStaysS))
 	{
@@ -539,7 +542,7 @@ void UCabJobs::Work(double Seconds)
 		}
 		FeelWeight();
 		if (Now->Job().bOrdinary) { TookOrdinary(); }
-		else if (const FCabItem* Fare = Now->HasPassenger() ? FCabContent::Current()->Find(TEXT("fares/fares"), Now->Job().Fare) : nullptr; Fare && !Fare->Text(TEXT("assist")).IsEmpty()) { Tell(Word(TEXT("assist.") + Fare->Id)); }
+		else if (const FCabItem* Fare = Now->HasPassenger() ? FCabContent::Current()->Find(TEXT("fares/fares"), Now->Job().Fare) : nullptr; Fare && UCabWanted::KnowsHelp(Fare->Text(TEXT("assist")))) { Tell(PromptText(TEXT("assist_later"), false) + TEXT(" ") + Word(TEXT("assist.") + Fare->Id)); }
 	}
 	if (Now->IsDone() && bPassenger && Now->Job().HasEnd() && Figure) { Figure->Leave(Now->Job().To.Id, Now->Job().To.Place, State.Place); }
 	else { ShowPassenger(); }
@@ -669,7 +672,7 @@ FCabListPage UCabJobs::PageOf(const FCabJob& Job) const
 	if (!Job.Cargo.IsEmpty()) { Fact(TEXT("job.cargo"), Word(TEXT("cargo.") + Job.Cargo)); }
 	if (!Job.Fare.IsEmpty()) { Fact(TEXT("job.quirk"), Word(TEXT("quirk.") + Job.Fare)); }
 	const FCabItem* Fare = Job.bOrdinary ? nullptr : FCabContent::Current()->Find(TEXT("fares/fares"), Job.Fare);
-	if (Fare && !Fare->Text(TEXT("assist")).IsEmpty()) { Fact(TEXT("job.assist"), Word(TEXT("assist.") + Job.Fare)); }
+	if (Fare && UCabWanted::KnowsHelp(Fare->Text(TEXT("assist")))) { Fact(TEXT("job.assist"), Word(TEXT("assist.") + Job.Fare)); }
 	if (!Owns().Favour.IsEmpty() && !Job.bOrdinary)
 	{
 		Fact(TEXT("job.favour"), Word(bWantsFavour && FavourHelps(Job) ? TEXT("job.favour_used") : TEXT("job.favour_from"), { { TEXT("name"), FareName(Owns().Favour) } }) + TEXT(" ") + Word(FavourHelps(Job) ? TEXT("favour.") + Owns().Favour : TEXT("job.favour_no")));

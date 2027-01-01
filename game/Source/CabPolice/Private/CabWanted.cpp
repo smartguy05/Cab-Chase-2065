@@ -439,6 +439,11 @@ int32 UCabWanted::Pursuer(double ReachM, bool bWhoSees) const
 }
 
 // systems-reference.md, Fares in numbers.
+bool UCabWanted::KnowsHelp(const FString& Kind)
+{
+	return Kind == TEXT("throw_jewel") || Kind == TEXT("shove") || Kind == TEXT("smoke_bomb");
+}
+
 bool UCabWanted::CanHelp(const FString& Kind, const TMap<FString, double>& Values) const
 {
 	if (Kind == TEXT("throw_jewel")) { return Pursuer(MAX_dbl, true) != 0; }

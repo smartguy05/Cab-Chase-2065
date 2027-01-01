@@ -28,7 +28,7 @@ namespace
 }
 
 // A prompt in this player's own buttons.
-FString UCabJobs::PromptText(const FString& Id) const
+FString UCabJobs::PromptText(const FString& Id, bool bPictures) const
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const ACabPlayerController* Me = Player();
@@ -46,7 +46,7 @@ FString UCabJobs::PromptText(const FString& Id) const
 		Names.Add(TEXT("name"), Police->Gadgets()[TaughtGadget].Name);
 		if (TaughtGadget == 1) { Said.ReplaceInline(TEXT("{accessory_1}"), TEXT("{accessory_2}")); }
 	}
-	return Content->Fill(CabPrompt::Fill(Said, Host->Controls(), Host->Choices().Player(FMath::Max(0, Me->GetLocalPlayer()->GetIndexInGameInstance())), Me->Cab()->LastDevice(), true), Names);
+	return Content->Fill(CabPrompt::Fill(Said, Host->Controls(), Host->Choices().Player(FMath::Max(0, Me->GetLocalPlayer()->GetIndexInGameInstance())), Me->Cab()->LastDevice(), bPictures), Names);
 }
 
 void UCabJobs::Teach(double Seconds)

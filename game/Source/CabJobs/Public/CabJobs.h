@@ -90,7 +90,7 @@ public:
 	FString Said() const { return Words; }       // Who speaks, and what
 	FString Notice() const { return NoticeText; } // Something that happened, such as a fine
 	FString Prompt() const;
-	FString PromptText(const FString& Id) const; // One of content/prompts.json, in this player's own buttons
+	FString PromptText(const FString& Id, bool bPictures = true) const; // One of content/prompts.json, in this player's own buttons
 	double TimeLeftS() const;                    // Below 0 if nothing is timed
 	bool IsNearPlace() const;
 

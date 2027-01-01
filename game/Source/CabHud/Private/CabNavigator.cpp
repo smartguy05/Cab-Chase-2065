@@ -212,6 +212,18 @@ void UCabNavigator::SwitchOff(bool bNow)
 
 bool UCabNavigator::HasVik() const { return Cab() && Cab()->Built().Changed(TEXT("shortcuts"), 0) > 0; }
 
+void UCabNavigator::KeepToRoads(bool bNow)
+{
+	if (bNow == bRoads) { return; }
+	bRoads = bNow;
+	if (bNow)
+	{
+		bVikBefore = bVik;
+		bVik = false; // The button still brings him back, for whoever wants him
+	}
+	else { bVik = bVikBefore; }
+}
+
 void UCabNavigator::AskVik()
 {
 	const bool bNow = HasVik() && bVik;
@@ -220,7 +232,7 @@ void UCabNavigator::AskVik()
 	// His line has another colour, so that nobody takes it for a road
 	if (UMaterialInstanceDynamic* Lamp = Cast<UMaterialInstanceDynamic>(Ribbon->GetMaterial(0))) { Lamp->SetVectorParameterValue(TEXT("Glow"), bNow ? VikGlow : RibbonGlow); }
 	UE_LOG(LogCabHud, Log, TEXT("GPS: %s"), bNow ? TEXT("shortcuts") : TEXT("roads"));
-	Words = FCabContent::Current()->Text(bNow ? TEXT("vik.on") : TEXT("vik.off")).Get(FString());
+	Words = FCabContent::Current()->Text(bNow ? TEXT("vik.on") : bRoads ? TEXT("vik.waits") : TEXT("vik.off")).Get(FString());
 	WordsS = SubtitleS;
 }
 

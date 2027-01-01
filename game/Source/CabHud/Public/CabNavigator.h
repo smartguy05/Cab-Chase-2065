@@ -47,6 +47,8 @@ public:
 	void GoNowhere();
 	// Off keeps the destination for when it is on again.
 	void SwitchOff(bool bNow);
+	// While somebody is aboard who must not be noticed off the road. Cousin Vik waits, and takes over again afterwards
+	void KeepToRoads(bool bNow);
 	bool IsOff() const { return bOff; }
 	// Sends the player from one stop nearby to the next, as long as nothing else does.
 	bool bTours = false;
@@ -79,6 +81,7 @@ private:
 	FVector GoalPlace = FVector::ZeroVector;
 	bool bOff = false;
 	bool bVik = true; // The shortcuts of Cousin Vik, if the cab has them, and not the ordinary GPS
+	bool bRoads = false, bVikBefore = true;
 	bool HasVik() const;
 	void AskVik();
 	bool bThere = false;

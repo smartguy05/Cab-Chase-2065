@@ -340,7 +340,7 @@ Everyone can buy other accessories from the start. A job that you leave costs no
 
 **Straight rides only.** The developer asked for jobs that give the roads a purpose. The police look for this passenger, and nobody looks twice at a cab that flies like all the others. `jobs.cover`.
 
-- **The cover bar** is full at the pickup. It empties in 12 seconds away from the road, or faster than 1.25 times the limit, where the speedometer is red. So a short cut is possible, but it must be short.
+- **The cover bar** is full at the pickup. It empties in 12 seconds away from the road, or faster than 1.25 times the limit, where the speedometer is red. So a short cut is possible, but it must be short. The GPS keeps to the roads on these jobs, even with Cousin Vik fitted.
 - **On the road** it fills in 20 seconds. Waiting there changes nothing, and neither does flying to or from the door: as far as the road is from it, plus 60 m.
 - **While at least half is left,** nobody who looks at you adds ID: gates, cameras, drones, patrols beside you and the car that follows. Otherwise the road itself would give the passenger away.
 - **An unmarked car,** an ordinary Hearth, comes from behind after 15 seconds and follows for 45, a little to the right and above, so that you can find it with a look behind. While it sees you, the bar empties twice as fast. In a chase its lights go on.

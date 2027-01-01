@@ -23,7 +23,7 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 
 ## Fronts of the stops
 
-`blender -b -P tools/rooms/stops.py` writes `stops.glb`: 22 fronts of 16 m with a deck, one for each named stop that has no finished model, and Roe's floating terrace. `python3 tools/grey_district/scenes.py` finds their places, and `game/tools/import_vehicles.sh alley_stop_florist` and so on brings them in.
+`blender -b -P tools/rooms/stops.py` writes `stops.glb`: 25 fronts of 16 m with a deck, one for each named stop that has no finished model, `landing` for passenger stops that had no building close by, and Roe's floating terrace. `python3 tools/grey_district/scenes.py` finds their places, and `game/tools/import_vehicles.sh alley_stop_florist` and so on brings them in.
 
 ## Landings of the market
 

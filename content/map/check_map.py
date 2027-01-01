@@ -70,7 +70,7 @@ def route(g, a, b):
         levels = sorted((math.dist(pos(p), pos(q)), q['id']) for q in c if 'level' in q)[:3]  # Besides the others, not in place of them
         c = sorted((math.dist(pos(p), pos(q)), q['id']) for q in c if 'level' not in q)
         c, lanes = c[:12 if p['layer'] == 'halo' else None], [i for i in c if i[1] in OFFICIAL]
-        if p['layer'] == 'halo': return c + [i for i in lanes if 'joins' not in PT[i[1]]][:3]
+        if p['layer'] == 'halo': return c + lanes[:12]  # Everything that the official route may start from, or that could seem quicker
         return c[:3] + lanes[:3] + levels
     goal = {i: d for d, i in near(b)}
     best, q, n = {}, [], 0
@@ -286,6 +286,11 @@ for w in WAYS:
 LOCK_AT = [(l['x'], l['y']) for w in WAYS for l in w.get('locks', [])]
 most = lambda kind, at: (G['locks'] if any(math.dist(at[0], l) <= 1600 for l in LOCK_AT) else G)['most_within_800_m'][kind]
 for kind, c in crowd.items(): need(all(n <= most(kind, at) for at, n in c.items()), f'{max(c.values())} giants can be within 800 m at once on {kind}, at {max(c, key=c.get)}')
+
+# Whoever gets in or out needs something to stand on. One stop hung in the open sky until 1 January 2027
+grey = json.loads((H.parent.parent / 'game/Grey/ledges.json').read_text())
+decks = {d[5] for d in grey['piers']} | {p['id'] for p in places if p.get('in_garage') or p.get('at_station')}
+for p in places: need(p['kind'] not in ('stop', 'passenger_stop') or p['id'] in decks, f"{p['id']} ({p['name']}) has no deck: run tools/grey_district/scenes.py")
 
 # Train lines: two tracks that nothing else uses
 TR = json.loads((H.parent / 'tuning.json').read_text())['trains']; RAIL = load('train_ways.json')['ways']; TC = TR['clear_m']

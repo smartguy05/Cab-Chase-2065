@@ -45,6 +45,7 @@
    "going_dark",
    "boxed_in",
    "made",
+   "assist",
    "bug_zapper",
    "steam"
   ],
@@ -171,6 +172,18 @@
    "id": "assist",
    "text": "{assist} to ask your passenger for help. It works once.",
    "done": "Uses it"
+  },
+  {
+   "id": "assist_now",
+   "text": "{assist}: your passenger can help.",
+   "done": "Uses it. It comes back whenever they can help",
+   "when": "help_possible"
+  },
+  {
+   "id": "assist_later",
+   "text": "{assist} in a chase, once:",
+   "done": "Is said after a pickup, before what this passenger does",
+   "when": "pickup"
   },
   {
    "id": "look",

@@ -116,6 +116,10 @@ bool FCabPoliceNumbers::Read(const FCabContent& Content, FCabPoliceNumbers& Out,
 	T.BoostRefillS = G(TEXT("police.units.wrench.boost_refill_s"));
 	T.DecideEveryS = G(TEXT("police.foreman.decide_every_s"));
 	T.NudgeEveryS = G(TEXT("police.nudge.every_s"));
+	T.StopsBelowMs = G(TEXT("police.stops.below_kmh")) / 3.6;
+	T.StopsSlowMs = G(TEXT("police.stops.slow_kmh")) / 3.6;
+	T.StopsMs2 = G(TEXT("police.stops.brakes_ms2"));
+	T.StopsHoldS = G(TEXT("police.stops.hold_s"));
 	T.NudgeM = G(TEXT("police.nudge.within_m"));
 	T.NudgeMs = G(TEXT("police.nudge.push_ms"));
 	T.WallSlideDeg = G(TEXT("police.wall_slide_deg"));
@@ -642,6 +646,7 @@ FVector FCabPoliceModel::Aim(FCabPoliceUnit& Unit, const FCabRouteNetwork& Netwo
 	Unit.AttackS -= Seconds;
 	const FVector Soon = Target + Moving * FMath::Min(1.0, Away / FMath::Max(10.0, Unit.SpeedMs));
 	const bool bSlow = Moving.Size() * 3.6 < Numbers.BoxedKmh;
+	if (Suspect->bStops) { Unit.bAttacking = false; Unit.AttackS = FMath::Max(Unit.AttackS, 1.0); }
 
 	if (Unit.Kind == ECabUnit::Snake)
 	{
@@ -794,6 +799,11 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 		One.IdGained = 0;
 		FKnown& Knows = Known.FindOrAdd(One.Id);
 		Knows.SeenS += Seconds;
+		// Whoever brakes wants to give up. A push would only keep them from it
+		const double Ms = One.Velocity.Size(), Ease = Seconds > 0 ? (Knows.WasMs - Ms) / Seconds : 0;
+		Knows.WasMs = Ms;
+		Knows.StopsS = Ms < Numbers.StopsBelowMs && Ease > Numbers.StopsMs2 ? FMath::Min(Numbers.StopsHoldS, Knows.StopsS + Seconds * 2) : FMath::Max(0.0, Knows.StopsS - Seconds);
+		One.bStops = Ms < Numbers.StopsSlowMs || Knows.StopsS > 0.2;
 		for (FCabPoliceUnit& Unit : All)
 		{
 			if (Unit.Duty == ECabDuty::Disabled) { continue; }
@@ -906,7 +916,9 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 			const double Gap = FMath::Max(0.0, Across.Size() - (After->SizeM.X + Numbers.Kinds[(int32)Unit.Kind].SizeM.X) / 2 - 1);
 			const double Theirs = FVector::DotProduct(After->Velocity, Across.GetSafeNormal());
 			const double Bump = Unit.Kind == ECabUnit::Snake ? Numbers.PassMs : Unit.bAttacking ? Numbers.NudgeMs : 1;
-			if (FVector::DotProduct(Unit.Way, Across) > 0) { WantMs = FMath::Clamp(FMath::Max(0.0, Theirs) + Bump + FMath::Sqrt(2 * Numbers.SpeedUpMs2 * Gap), 0.0, WantMs); }
+			// It brakes earlier behind a cab that stops, or it would push it on
+			if (After->bStops && FVector::DotProduct(Unit.Way, Across) > 0) { WantMs = FMath::Clamp(FMath::Max(0.0, Theirs) * 0.7 + FMath::Sqrt(Numbers.SpeedUpMs2 * FMath::Max(0.0, Gap - 2)), 0.0, WantMs); }
+			else if (FVector::DotProduct(Unit.Way, Across) > 0) { WantMs = FMath::Clamp(FMath::Max(0.0, Theirs) + Bump + FMath::Sqrt(2 * Numbers.SpeedUpMs2 * Gap), 0.0, WantMs); }
 		}
 		if (!After || Unit.Duty == ECabDuty::Patrol || Unit.Duty == ECabDuty::Leave)
 		{

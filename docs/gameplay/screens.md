@@ -176,6 +176,7 @@ Agreed, not tested in play. Nana, Ozzie, Tick and the passengers explain *why*. 
 - **Each player has their own,** and the save remembers what they have done.
 - **In the game since 30 December 2026,** without missions: how to fly, one thing after another, then lanes, GPS, boost, police, damage and hidden things as each comes up. A prompt that was shown twice counts as known.
 - **With the mouse flying,** `with_mouse` in the same file has the words (and `with_gamepad` those that only fit a stick), because `controls.csv` only knows the keys. `how_to_fly` lists what each page of "How to fly" shows.
+- **Help from a passenger** is said with its button at the pickup, and again in every chase for as long as it would do something. It was told once in a game until 1 January 2027, and the developer never found it. Only help that is built is promised: Oriel's, the twins' and Big Lull's so far.
 - `teaches` in a mission step names the prompts for that step. A prompt with `when` can come up at any time. One with `only_if` also waits for that to happen.
 
 ## Rules for all screens

@@ -45,6 +45,8 @@ struct CABPOLICE_API FCabPoliceNumbers
 	double ShareAfterS = 0;
 	double DecideEveryS = 1;
 	double NudgeEveryS = 0, NudgeM = 0, NudgeMs = 0;
+	// Who gives up: slower than this at all, or braking this hard from below that. It counts for a little longer
+	double StopsSlowMs = 0, StopsBelowMs = 0, StopsMs2 = 0, StopsHoldS = 0;
 	double WallSlideDeg = 0, StuckS = 0, SpeedUpMs2 = 0;
 	double DeadPullMs2 = 0, DeadMostMs = 0; // In a dead zone. They have no stabiliser
 	double BoxedKmh = 0, BoxedM = 0;
@@ -72,6 +74,7 @@ struct FCabSuspect
 	FVector SizeM = FVector(5, 2, 2);
 	int32 LowProfile = 5;
 	double DroneIdTimes = 1; // As with a scanner lead
+	bool bStops = false;     // Filled by the model: it slows down, so nobody pushes it any more
 	double DroneRangeTimes = 1; // As with a police radio
 	double AlongsideIdTimes = 1; // As in a cab that nobody suspects
 	bool bSmoke = false;     // Nobody behind it sees through that
@@ -196,6 +199,7 @@ private:
 		double SeenS = 1e9;
 		double ArriveS[3] = {};
 		int32 NextHide = 0;
+		double WasMs = 0, StopsS = 0; // How fast it was, and for how long it has been giving up
 		double SightS = 0; // Seen for this long, before the others know
 	};
 	FCabPoliceNumbers Numbers;

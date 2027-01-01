@@ -41,7 +41,8 @@ void UCabJobs::Ask()
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const FCabItem* Who = Aboard(Now.Get(), *Content);
-	if (!Who || Who->Text(TEXT("assist")).IsEmpty() || !Wanted()) { return; }
+	if (!Who || !Wanted()) { return; }
+	if (!UCabWanted::KnowsHelp(Who->Text(TEXT("assist")))) { Tell(Content->Text(TEXT("job.no_assist")).Get(FString())); return; }
 	if (bHelped) { Tell(Content->Text(TEXT("job.assist_used")).Get(FString())); return; }
 	if (!Wanted()->Help(Who->Text(TEXT("assist")), NumbersOf(*Who, TEXT("assist_values")))) { Tell(Content->Text(TEXT("job.assist_no")).Get(FString())); return; }
 	bHelped = true;

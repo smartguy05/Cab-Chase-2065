@@ -161,23 +161,23 @@ Each journey was traced using lane speeds on official routes, and rough flying s
 
 | Mission | Journey | Official route | Quickest with shortcuts |
 |---|---|---|---|
-| 1. First Fare | Last Call Cabs, and the garage → Tramway west platform → Tangle Market, upper stalls → Benny's flat | 5.2 km, 3:33 | 4.8 km, 2:42 |
-| 2. Smooth Ride | Last Call Cabs, and the garage → Party terrace → Marguerite's flat | 7.1 km, 4:00 | 7.1 km, 4:00 |
-| 3. The Withdrawal | Middles Mutual Bank → Tangle Market, north gate → The Paper Tiger club | 5.7 km, 3:47 | 4.4 km, 2:32 |
-| 4. Heavy Load | The Paper Tiger club → Brass Choir rehearsal hall → Shade shelter | 3.2 km, 2:30 | 3.2 km, 1:33 |
-| 5. Carry-On | Tangle Market, upper stalls → Ledger Row vault → Corner cafe | 7.6 km, 4:05 | 6.4 km, 3:36 |
+| 1. First Fare | Last Call Cabs, and the garage → Tramway west platform → Tangle Market, upper stalls → Benny's flat | 5.2 km, 3:33 | 4.8 km, 2:41 |
+| 2. Smooth Ride | Last Call Cabs, and the garage → Party terrace → Marguerite's flat | 7.1 km, 4:01 | 7.1 km, 4:01 |
+| 3. The Withdrawal | Middles Mutual Bank → Tangle Market, north gate → The Paper Tiger club | 5.7 km, 3:47 | 4.4 km, 2:33 |
+| 4. Heavy Load | The Paper Tiger club → Brass Choir rehearsal hall → Shade shelter | 3.2 km, 2:31 | 3.2 km, 1:35 |
+| 5. Carry-On | Tangle Market, upper stalls → Ledger Row vault → Corner cafe | 7.6 km, 4:06 | 6.5 km, 3:38 |
 | 6. Sermon on the Move | Chapel of Calm → Ledger Row service door → Billboard ledge | 4.0 km, 2:18 | 3.7 km, 1:57 |
-| 7. Do Not Shake | Dr. Sorrel's clinic → Shade shelter → Lowtide clinic | None. Includes the Sump | 4.2 km, 2:20 |
-| 8. Errands | Marguerite's flat → Florist → Bingo hall → Brass Choir rehearsal hall → Line 9 memorial → Marguerite's flat | 15.9 km, 10:35 | 10.8 km, 6:51 |
+| 7. Do Not Shake | Dr. Sorrel's clinic → Shade shelter → Lowtide clinic | None. Includes the Sump | 4.3 km, 2:21 |
+| 8. Errands | Marguerite's flat → Florist → Bingo hall → Brass Choir rehearsal hall → Line 9 memorial → Marguerite's flat | 15.9 km, 10:34 | 10.8 km, 6:51 |
 | 9. Showboat | Ledger Row service door → Lowtide dock and backup garage | None. Includes the Sump | 4.2 km, 1:50 |
-| 10. Blind Spot | Billboard ledge → Ascendant server roof → Ledger Row service door | 4.8 km, 2:50 | 4.6 km, 2:35 |
-| 11. Somebody Else | Corner cafe → Ascendant lobby → Florist → Noodle plaza | 9.4 km, 5:13 | 8.7 km, 4:45 |
-| 12. The Honourable Gentleman | Ledger Row service door → Pell residence → Aviary dome → Chapel of Calm | 9.3 km, 6:01 | 5.5 km, 3:25 |
-| 13. Blackout | Refuge in the Slant → Shade shelter → The Paper Tiger club → Shade shelter → Brass Choir rehearsal hall → Shade shelter | 8.4 km, 6:47 | 8.6 km, 4:09 |
-| 14. Nana's Fare | Last Call Cabs, and the garage → Line 9 memorial → Lowtide dock and backup garage | None. Includes the Sump | 5.0 km, 2:36 |
-| 15. The Witness | Lowtide dock and backup garage → Hask's hideout → Refuge in the Slant | None. Includes the Sump | 5.6 km, 4:27 |
+| 10. Blind Spot | Billboard ledge → Ascendant server roof → Ledger Row service door | 4.8 km, 2:50 | 4.6 km, 2:34 |
+| 11. Somebody Else | Corner cafe → Ascendant lobby → Florist → Noodle plaza | 9.5 km, 5:14 | 8.7 km, 4:43 |
+| 12. The Honourable Gentleman | Ledger Row service door → Pell residence → Aviary dome → Chapel of Calm | 9.4 km, 6:03 | 5.5 km, 3:25 |
+| 13. Blackout | Refuge in the Slant → Shade shelter → The Paper Tiger club → Shade shelter → Brass Choir rehearsal hall → Shade shelter | 8.3 km, 6:42 | 8.7 km, 4:13 |
+| 14. Nana's Fare | Last Call Cabs, and the garage → Line 9 memorial → Lowtide dock and backup garage | None. Includes the Sump | 5.0 km, 2:35 |
+| 15. The Witness | Lowtide dock and backup garage → Hask's hideout → Refuge in the Slant | None. Includes the Sump | 5.6 km, 4:26 |
 | 16. Inspector's Call | Police pound → Refuge in the Slant → Line 9 memorial | 6.5 km, 4:38 | 5.0 km, 3:37 |
-| 17. Favours | Chapel of Calm → The Blank → Posy's door → Ledger Row vault → Ledger Row service door → Ascendant lobby → Visitor cab rank → Pell residence | 9.1 km, 5:20 | 8.7 km, 5:06 |
+| 17. Favours | Chapel of Calm → The Blank → Posy's door → Ledger Row vault → Ledger Row service door → Ascendant lobby → Visitor cab rank → Pell residence | 8.9 km, 5:16 | 8.5 km, 5:03 |
 | 18. All the Way Up | Lowtide dock and backup garage → Service spine, bottom → Service spine → Line 9 memorial → Signal gantry → Service spine → Council hall | None. Includes the Sump | 6.4 km, 4:43 |
 
 These are flying times only, with no chase, hiding or talking. Expect real missions to take two to three times as long.
