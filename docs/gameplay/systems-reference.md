@@ -134,6 +134,7 @@ First draft, not tested. They come from the [Act 2 missions](../story/missions/a
 **Freight lifts**
 
 - It comes when you are within 120 m of a stop, in 10 seconds at most. The doors open at 30 m.
+- **It draws you in** once your nose is through the doors, below 30 km/h. The developer stopped with the tail in the doorway, and the doors waited for ever. Backing out lets you go.
 - The doors shut 3 seconds after you are in. It moves at 45 km/h: 67 seconds from the Glassline to the Middles, 62 from there to the Shade.
 - Meanwhile it turns your cab to face the doors. At the stop they stay open for 8 seconds, then it goes on with you.
 - **Honk on board to choose:** at a middle stop it turns round, and on the way it rides through the next stop, if there is one behind it.
@@ -343,7 +344,7 @@ Everyone can buy other accessories from the start. A job that you leave costs no
 - **On the road** it fills in 20 seconds. Waiting there changes nothing, and neither does flying to or from the door: as far as the road is from it, plus 60 m.
 - **While at least half is left,** gates and cameras let you pass without adding ID. Otherwise the road itself would give the passenger away.
 - **An unmarked car,** an ordinary Hearth, comes from behind after 15 seconds and follows for 45, a little to the right and above, so that you can find it with a look behind. While it sees you, the bar empties twice as fast. In a chase its lights go on.
-- **When it is empty,** they know who is aboard: Heat 40, a patrol from 130 m away, and no clean bonus. The job goes on. Once you have escaped, half the cover is back.
+- **When it is empty,** they know who is aboard: Heat 40, a patrol from 130 m away, and no clean bonus. The job goes on. Once you have escaped, half the cover is back, and it does not drop for 30 seconds, so that you can find the road. Without that the next chase began 6 seconds later (played on 1 January 2027).
 
 ## Private gardens
 

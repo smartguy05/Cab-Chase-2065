@@ -29,7 +29,7 @@ struct CABJOBS_API FCabJobNumbers
 	double TipAfterS = 0, TipHeat = 0, BeforeCameraM = 0; // How somebody who wants to be chased is helped to it
 	double HotFromM = 0; // How far away the police are when a hot passenger gets in
 	// Whoever looks like an ordinary cab is not looked at. jobs.cover in tuning.json
-	double CoverEmptiesS = 0, CoverFillsS = 0, CoverWavedFrom = 0, CoverAfterChase = 0, CoverHeat = 0, CoverAroundM = 0;
+	double CoverEmptiesS = 0, CoverFillsS = 0, CoverWavedFrom = 0, CoverAfterChase = 0, CoverSafeS = 0, CoverHeat = 0, CoverAroundM = 0;
 	double TailAfterS = 0, TailStaysS = 0, TailStartsM = 0, TailTimes = 1;
 	int32 Experience = 0;
 	// Ordinary people who wave
@@ -217,6 +217,7 @@ public:
 
 	bool HasCover() const { return Mine.bCover && HasPassenger(); }
 	double Cover() const { return CoverNow; } // From 0 to 1
+	double CoverSafeS() const { return SafeS; } // After a chase it does not go for so long
 	ECabSlip Slip() const { return Slips; }
 	// Gates and cameras let it pass.
 	bool IsWavedThrough() const { return HasCover() && !bWasHunted && !bKnown && CoverNow >= Numbers.CoverWavedFrom; }
@@ -228,7 +229,7 @@ public:
 	// Adds what happened to Events as "step,trigger" for the lines of content/script, heat when the police should come,
 	// quirk once when an ordinary passenger's complication shows,
 	// tip when nobody has noticed them for too long,
-	// cover_gone when the police know who is aboard, and tail when a car without signs should follow.
+	// cover_back when they have lost it again, cover_gone when the police know who is aboard, and tail when a car without signs should follow.
 	void Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& Events);
 
 	// What it pays. Health is the cab's, and each percent of damage costs RepairEach.
@@ -240,7 +241,7 @@ private:
 	TMap<FString, double> Times; // The fare's own mood multipliers
 	double CargoCrash = 1, CargoDrop = 1;
 	double PingEveryS = 0, PingForS = 0, BatteryS = 0, TalkedS = 0;
-	double CoverNow = 1, KnownS = 0;
+	double CoverNow = 1, KnownS = 0, SafeS = 0;
 	bool bKnown = false, bTail = false;
 	ECabSlip Slips = ECabSlip::None;
 	void Hide(const FCabRideStep& Seen, double Seconds, TArray<FString>& Events);

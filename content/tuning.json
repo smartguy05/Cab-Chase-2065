@@ -1307,6 +1307,7 @@
    "MID_XX_L050"
   ],
   "chute_above_m": 8,
+  "freight_before_m": 25,
   "snap_m": 150,
   "hiding_within_m": 40,
   "shortcut_share": 0.5,
@@ -1382,6 +1383,7 @@
    "fills_s": 20,
    "waved_through_from": 0.5,
    "after_chase": 0.5,
+   "safe_after_chase_s": 30,
    "heat": 40,
    "around_place_m": 60,
    "tail": {
@@ -1570,6 +1572,7 @@
   "waiting_units": 1,
   "stays_s": 8,
   "doors_slide_s": 1.5,
+  "draws_in_below_kmh": 30,
   "comes_from_m": 120,
   "prompt_m": 90,
   "faces": {

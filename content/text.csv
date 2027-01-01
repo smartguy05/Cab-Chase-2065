@@ -449,6 +449,7 @@ cover.gone,Jobs,label,They know who it is,,1
 cover.chased,Jobs,label,Lose them first,,1
 cover.tail,Jobs,text,An unmarked car is behind you. Stay on the road.,,1
 cover.seen,Jobs,text,They know who's aboard. Lose them.,,1
+cover.back,Jobs,text,You lost them. Be back on the road in {seconds} seconds.,After a chase on a straight ride,1
 cargo.ping,Jobs,text,The crate just told the police where you are.,,1
 cargo.battery_dead,Jobs,text,The crate's battery is dead. Now hide.,,1
 cargo.trackable,Jobs,text,"Every so often it tells the police where you are, until its battery dies.",,1
@@ -517,7 +518,9 @@ map.kind.parking,City map,label,Parking garage,,1
 map.kind.stop,City map,label,Stop,,1
 map.kind.landmark,City map,label,Landmark,,1
 map.kind.lift,City map,label,Lift between levels,,1
-map.kind.chute,City map,label,Rubbish chute,,1
+map.kind.chute,City map,label,"Chute, one way down",,1
+map.kind.freight,City map,label,Freight lift,,1
+map.freight,City map,label,"{name}, floor {floor}",One stop of a freight lift,1
 map.lift_up,City map,label,Lift up: {name},,1
 map.lift_down,City map,label,Lift down: {name},,1
 map.kind.hint,City map,label,A passenger told you about it,,1

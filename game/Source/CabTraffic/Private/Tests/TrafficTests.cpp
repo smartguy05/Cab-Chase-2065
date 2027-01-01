@@ -1292,6 +1292,14 @@ bool FCabLiftTest::RunTest(const FString&)
 	Until(2, false, [&] { return Car.Open >= 1; });
 	for (int32 i = 0; i < 500; ++i) { Car.Step(N, INDEX_NONE, false, true, true, Dt); }
 	TestTrue("Somebody between the doors keeps them open", Car.Open >= 1);
+	// The developer's cab stopped with its tail in the doorway, and nothing happened
+	constexpr double LongM = 5;
+	auto Draws = [&](double InM, double Ahead, double Ms) { return FCabLiftCar::DrawsIn(N, InM, LongM, Ahead, Ms); };
+	TestTrue("It draws in whoever stops in the doorway", Draws(0, 1, 0) && Draws(2, 1, 3) && Draws(FCabLiftCar::FarInM(LongM) - 0.1, 1, 0));
+	TestFalse("but nobody outside", Draws(-3, 1, 0));
+	TestFalse("nobody who backs out", Draws(2, 1, -1));
+	TestFalse("nobody who leaves", Draws(2, -1, 0));
+	TestFalse("and nobody who is in", Draws(FCabLiftCar::FarInM(LongM), 1, 0));
 	return true;
 }
 
@@ -1333,6 +1341,14 @@ bool FCabLiftRideTest::RunTest(const FString&)
 	TestTrue("It went along", FMath::Abs(Now.Z - Inside.Z) > 100);
 	TestTrue("It looks out now", FMath::Abs(FMath::FindDeltaAngleDegrees(Cab->Flight()->State.Nose, Heading)) > 175);
 	TestTrue("and is still in there", Lifts->In(Now) == 0 && Lifts->Hides(Now));
+	// Only its nose is in, at every lift
+	for (int32 i = 1; i < Lifts->All().Num(); ++i)
+	{
+		const int32 Its = Lifts->All()[i].Car.At;
+		Cab->PutAt(Lifts->Before(i, Its, 0, Heading), Heading);
+		for (int32 k = 0; k < 60 * 20; ++k) { Lifts->Tick(1 / 60.f); }
+		TestTrue(FString::Printf(TEXT("%s draws it in and goes"), *Lifts->All()[i].Name), Lifts->Hides(Cab->Flight()->State.Place));
+	}
 	World->DestroyWorld(false);
 	return true;
 }

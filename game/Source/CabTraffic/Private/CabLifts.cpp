@@ -36,7 +36,17 @@ FCabLiftNumbers FCabLiftNumbers::Read(const FCabContent& Content)
 	FCabLiftNumbers Out;
 	Out.ArrivesS = N(TEXT("arrives_within_s")), Out.CalledM = N(TEXT("called_within_m")), Out.OpensM = N(TEXT("opens_within_m")), Out.ShutsS = N(TEXT("doors_shut_after_s"));
 	Out.SpeedMs = N(TEXT("speed_ms")), Out.StaysS = N(TEXT("stays_s")), Out.SlideS = FMath::Max(0.1, N(TEXT("doors_slide_s"))), Out.ComesFromM = N(TEXT("comes_from_m"));
+	Out.DrawsMs = N(TEXT("draws_in_below_kmh")) / 3.6;
 	return Out;
+}
+
+double FCabLiftCar::FarInM(double LongM) { return FMath::Max(InM + 0.5, LongM / 2 + FreeM); }
+
+bool FCabLiftCar::DrawsIn(const FCabLiftNumbers& N, double Behind, double LongM, double Ahead, double InMs)
+{
+	// Whoever flies out again is let go, and so is whoever stands there nose first after a ride
+	constexpr double NoseInM = 1, LooksIn = 0.7, LeavesMs = -0.3;
+	return Behind + LongM / 2 > NoseInM && Behind < FarInM(LongM) && Ahead > LooksIn && InMs > LeavesMs && InMs < N.DrawsMs;
 }
 
 int32 FCabLiftCar::Next() const
@@ -322,6 +332,22 @@ void ACabLifts::Tick(float DeltaSeconds)
 			GetWorld()->OverlapMultiByObjectType(Those, Plate, Lift.Plate->GetComponentQuat(), Kinds, FCollisionShape::MakeBox(Lift.Plate->GetUnscaledBoxExtent() + FVector(0, 20, 0)));
 			bDoorway = Those.ContainsByPredicate([](const FOverlapResult& Each) { return Cast<ACabPawn>(Each.GetActor()) || Cast<ICabObstacle>(Each.GetActor()); });
 		}
+		// A cab with its tail in the doorway looks as if it were in, and the doors would wait for it for ever
+		if (!Car.bGoes && Car.Open >= 1)
+		{
+			const FVector Inwards = -Lift.Foot.TransformVectorNoScale(FVector(0, 1, 0));
+			for (ACabPawn* Cab : Cabs)
+			{
+				const FCabFlightState& State = Cab->Flight()->State;
+				const FVector At = Local(Lift, State.Place), Velocity = State.Velocity();
+				const double LongM = Cab->Flight()->Numbers().SizeM.X, Nose = FMath::DegreesToRadians(State.Nose);
+				if (FMath::Abs(At.X) > HalfWideM || At.Z < -0.5 || At.Z > HighM) { continue; }
+				const double Ahead = FMath::Cos(Nose) * Inwards.X - FMath::Sin(Nose) * Inwards.Y, InMs = Velocity.X * Inwards.X - Velocity.Y * Inwards.Y;
+				if (!FCabLiftCar::DrawsIn(Numbers, At.Y, LongM, Ahead, InMs)) { continue; }
+				const FVector Aside = FVector(-FMath::Sign(At.X) * FMath::Max(0.0, FMath::Abs(At.X) - 3), FCabLiftCar::FarInM(LongM) + 0.2 - At.Y, 0).GetClampedToMaxSize(AsideMs * DeltaSeconds);
+				Cab->TakeAlong(Lift.Foot.TransformVectorNoScale(FVector(Aside.X, -Aside.Y, 0)) * CabUnits::CmPerM);
+			}
+		}
 		const double Was = Car.Z, WasOpen = Car.Open;
 		const bool bWent = Car.bGoes;
 		Car.Step(Numbers, Called, Nearest < Numbers.OpensM, Aboard.Num() > 0, bDoorway, DeltaSeconds);
@@ -338,7 +364,7 @@ void ACabLifts::Tick(float DeltaSeconds)
 			{
 				const FCabFlightState& State = Aboard[i]->Flight()->State;
 				const FVector Size = Aboard[i]->Flight()->Numbers().SizeM, Here = Local(Lift, State.Place);
-				const FVector To((i - (Aboard.Num() - 1) * 0.5) * (Size.Y + 1), FMath::Max(InM + 0.5, Size.X / 2 + FreeM), UnderM * 0.75);
+				const FVector To((i - (Aboard.Num() - 1) * 0.5) * (Size.Y + 1), FCabLiftCar::FarInM(Size.X), UnderM * 0.75);
 				FVector Aside = To - Here;
 				Aside.Z += (Was - Car.Z); // Its deck has moved already
 				Aside = Aside.GetClampedToMaxSize(AsideMs * DeltaSeconds);

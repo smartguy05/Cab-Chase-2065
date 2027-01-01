@@ -9,6 +9,7 @@
 #include "CabMouths.h"
 #include "CabDamageModel.h"
 #include "CabGuide.h"
+#include "CabLifts.h"
 #include "CabInputGame.h"
 #include "CabJobs.h"
 #include "CabNavigator.h"
@@ -98,6 +99,7 @@ namespace
 	double SideY(const FGeometry& Geometry, double HeightM) { const double High = Geometry.GetLocalSize().Y - 120; return 80 + High * (1 - FMath::Clamp(HeightM / (1000 * CabUnits::FloorM), 0.0, 1.0)); }
 	FString Metres(double M) { return M < 1000 ? FString::Printf(TEXT("%d m"), FMath::RoundToInt32(M / 10) * 10) : FString::Printf(TEXT("%.1f km"), M / 1000); }
 	FVector PlaceOf(const FCabItem& One) { return FVector(One.Number(TEXT("x")).Get(0), One.Number(TEXT("y")).Get(0), One.Number(TEXT("floor")).Get(0) * CabUnits::FloorM); }
+		case ECabMapKind::Freight: return { Lift, TEXT("F"), TEXT("map.kind.freight") };
 }
 
 void SCabMapScreen::Construct(const FArguments& Args, TSharedRef<FCabMapMenu> InMenu, const UCabJobs* InFor)
@@ -530,14 +532,25 @@ void UCabJobs::OpenMap()
 		Places.Add({ One.Id, Word(bUp ? TEXT("map.lift_up") : TEXT("map.lift_down"), { { TEXT("name"), Word(TEXT("layer.") + City->Network().LayerAt(To.Z)) } }), City->Network().LayerAt(From.Z), FVector(Middle.X, Middle.Y, From.Z), bUp ? ECabMapKind::LiftUp : ECabMapKind::LiftDown });
 	}
 	// The chutes that are built. Nobody finds a hole in a dark corner of the market by chance
-	if (const TSharedPtr<FJsonValue> Chutes = Content->Value(TEXT("tuning"), TEXT("map.chutes")); Chutes && Chutes->Type == EJson::Array)
+	TArray<FString> Chutes = { Content->TuningText(TEXT("tubes.linen.in")).Get(FString()).TrimQuotes() };
+	if (const TSharedPtr<FJsonValue> Those = Content->Value(TEXT("tuning"), TEXT("map.chutes")); Those && Those->Type == EJson::Array)
+	{
+		for (const TSharedPtr<FJsonValue>& Its : Those->AsArray()) { Chutes.Add(Its->AsString()); }
+	}
+	for (const FString& Its : Chutes)
+	{
+		const FCabRouteLine* One = City->Network().Lines().FindByPredicate([&](const FCabRouteLine& Line) { return Line.Id == Its; });
+		if (!One) { continue; }
+		const FVector Mouth = One->Path.Places[0] + FVector(0, 0, Content->Tuning(TEXT("map.chute_above_m")).Get(0));
+		Places.Add({ One->Id, One->Name, City->Network().LayerAt(Mouth.Z), Mouth, ECabMapKind::Chute });
+	}
+	for (int32 i = 0; City->Lifts() && i < City->Lifts()->All().Num(); ++i)
 	{
 		for (const TSharedPtr<FJsonValue>& Its : Chutes->AsArray())
 		{
-			const FCabRouteLine* One = City->Network().Lines().FindByPredicate([&](const FCabRouteLine& Line) { return Line.Id == Its->AsString(); });
-			if (!One) { continue; }
-			const FVector Mouth = One->Path.Places[0] + FVector(0, 0, Content->Tuning(TEXT("map.chute_above_m")).Get(0));
-			Places.Add({ One->Id, One->Name, City->Network().LayerAt(Mouth.Z), Mouth, ECabMapKind::Chute });
+			double Heading;
+			const FVector Doors = City->Lifts()->Before(i, k, Content->Tuning(TEXT("map.freight_before_m")).Get(0), Heading);
+			Places.Add({ FString::Printf(TEXT("%s_%d"), *Its.Id, Its.Floors[k]), Word(TEXT("map.freight"), { { TEXT("name"), Its.Name }, { TEXT("floor"), FString::FromInt(Its.Floors[k]) } }), City->Network().LayerAt(Doors.Z), Doors, ECabMapKind::Freight });
 		}
 	}
 	const TSharedRef<FCabMapMenu> Menu = MakeShared<FCabMapMenu>(MapNumbers, City->Network(), MoveTemp(Layers), MoveTemp(Places), Cab()->Flight()->State.Place, Me->KeysOf("city_map"));

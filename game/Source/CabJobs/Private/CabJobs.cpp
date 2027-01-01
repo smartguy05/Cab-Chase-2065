@@ -488,6 +488,11 @@ void UCabJobs::Work(double Seconds)
 		}
 		if (One == TEXT("quirk")) { ShowQuirk(); continue; }
 		if (One == TEXT("tail")) { bTailWaits = true; continue; }
+		if (One == TEXT("cover_back"))
+		{
+			Tell(FCabContent::Current()->Fill(Word(TEXT("cover.back")), { { TEXT("seconds"), FString::FromInt(FMath::RoundToInt32(Numbers.CoverSafeS)) } }));
+			continue;
+		}
 		if (One == TEXT("cover_gone"))
 		{
 			bTailWaits = false;

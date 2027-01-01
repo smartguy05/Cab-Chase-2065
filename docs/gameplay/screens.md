@@ -72,6 +72,7 @@ The developer asked for it on 30 December 2026: a way to find the garage, set wa
 - **Lifts:** every lane straight up or down, with an arrow, on the level where it begins. The list has those of the level the cab is on.
 - **Your work:** where the job goes next, or where each job on the board starts. Choosing one of those opens its card. Story missions join them in step 2.9.
 - **Rubbish chutes:** a C at the opening of each of the eight. The developer could not find Chute 7 (31 December 2026). The GPS leads to just above the opening, not through it.
+- **The linen chute** has a C too, and **freight lifts** an F at each of their stops. The GPS leads to 25 m before the doors. The developer asked for both on 1 January 2027.
 - **Respray booths:** a B, from mission 2 on.
 - **What you have found:** hiding places once you have been within 40 m, open [parking garages](traffic-police-and-gps.md#parking-garages) once you have been inside, and shortcuts once you have flown half of one. A short message says so.
 - **Go there** makes a place the only destination and closes the map. If no place is under the pointer, it sets a marker on the nearest road within 150 m.

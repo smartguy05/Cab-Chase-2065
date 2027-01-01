@@ -117,6 +117,13 @@ bool FCabJobCoverTest::RunTest(const FString&)
 	C.Now.bOnRoad = true;
 	C.Run(0.1);
 	TestEqual("After it, half is back", C.Ride->Cover(), N.CoverAfterChase, 0.01);
+	TestTrue("and they are told so", C.Had(TEXT("cover_back")));
+	C.Now.bOnRoad = false;
+	C.Run(N.CoverSafeS - 1);
+	TestTrue("There is time to find the road again", C.Ride->Cover() >= N.CoverAfterChase - 0.01 && C.Ride->Slip() == ECabSlip::OffRoad);
+	C.Run(4);
+	TestTrue("but not for ever", C.Ride->Cover() < N.CoverAfterChase - 0.1);
+	C.Now.bOnRoad = true;
 	C.GoTo(C.Job.To, 0.1);
 	C.Now.Kmh = 0;
 	C.Run(2);

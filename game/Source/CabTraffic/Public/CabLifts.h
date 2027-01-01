@@ -13,7 +13,7 @@ class UTextRenderComponent;
 
 struct CABTRAFFIC_API FCabLiftNumbers
 {
-	double ArrivesS = 0, CalledM = 0, OpensM = 0, ShutsS = 0, SpeedMs = 0, StaysS = 0, SlideS = 0, ComesFromM = 0;
+	double ArrivesS = 0, CalledM = 0, OpensM = 0, ShutsS = 0, SpeedMs = 0, StaysS = 0, SlideS = 0, ComesFromM = 0, DrawsMs = 0;
 	static FCabLiftNumbers Read(const FCabContent& Content);
 };
 
@@ -35,6 +35,10 @@ struct CABTRAFFIC_API FCabLiftCar
 	bool Change();
 	int32 Next() const;   // The stop where its doors open next, if it leaves now
 	bool IsShut() const { return Open <= 0; }
+	// How far behind the doors the middle of a cab of that length has to be, so that they can shut
+	static double FarInM(double LongM);
+	// Whether it helps a cab in that has only its nose in there. InM: how far its middle is behind the doors. Ahead and InMs: how much it looks and flies inwards
+	static bool DrawsIn(const FCabLiftNumbers& N, double InM, double LongM, double Ahead, double InMs);
 };
 
 // The four freight lifts. They come when a cab is near, take it to another layer and hide it on the way.

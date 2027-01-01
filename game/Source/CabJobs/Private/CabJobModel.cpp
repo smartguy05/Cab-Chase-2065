@@ -111,6 +111,7 @@ bool FCabJobNumbers::Read(const FCabContent& Content, FCabJobNumbers& Out, FStri
 	T.CoverFillsS = FMath::Max(0.1, G(TEXT("jobs.cover.fills_s")));
 	T.CoverWavedFrom = G(TEXT("jobs.cover.waved_through_from"));
 	T.CoverAfterChase = G(TEXT("jobs.cover.after_chase"));
+	T.CoverSafeS = G(TEXT("jobs.cover.safe_after_chase_s"));
 	T.CoverHeat = G(TEXT("jobs.cover.heat"));
 	T.CoverAroundM = G(TEXT("jobs.cover.around_place_m"));
 	T.TailAfterS = G(TEXT("jobs.cover.tail.after_s"));
@@ -584,12 +585,19 @@ void FCabRide::Hide(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 	// The police need a moment to begin
 	constexpr double BeginS = 3;
 	if (bKnown && !bWasHunted && KnownS < BeginS) { return; }
-	if (bKnown || bWasHunted) { CoverNow = FMath::Max(CoverNow, Numbers.CoverAfterChase); }
+	SafeS = FMath::Max(0.0, SafeS - Seconds);
+	if (bKnown || bWasHunted)
+	{
+		// Time to find the road again, or the next chase begins at once
+		CoverNow = FMath::Max(CoverNow, Numbers.CoverAfterChase);
+		SafeS = Numbers.CoverSafeS;
+		Events.Add(TEXT("cover_back"));
+	}
 	bKnown = false;
 	KnownS = 0;
 	const bool bAtDoor = FVector::Dist(Seen.Place, Mine.From.Place) < Mine.CoverFromM || FVector::Dist(Seen.Place, Mine.To.Place) < Mine.CoverToM;
 	Slips = bAtDoor ? ECabSlip::None : Seen.bSpeeding ? ECabSlip::Fast : !Seen.bOnRoad ? ECabSlip::OffRoad : ECabSlip::None;
-	if (Slips != ECabSlip::None) { CoverNow -= Seconds / Numbers.CoverEmptiesS * (Seen.bTailed ? Numbers.TailTimes : 1); }
+	if (Slips != ECabSlip::None) { CoverNow -= (SafeS > 0 ? 0 : Seconds) / Numbers.CoverEmptiesS * (Seen.bTailed ? Numbers.TailTimes : 1); }
 	// Standing still is no flying
 	else if (Seen.bOnRoad && !Seen.bSpeeding && Seen.Kmh > Numbers.BelowKmh * 2) { CoverNow += Seconds / Numbers.CoverFillsS; }
 	CoverNow = FMath::Clamp(CoverNow, 0.0, 1.0);
