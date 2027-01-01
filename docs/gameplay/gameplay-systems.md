@@ -89,6 +89,7 @@ First draft, not tested. The screen is described in [screens](screens.md#remap-c
 - **Boost refills twice as fast** in a lane, because Lift is strongest there. Charge up on the road, then leave it to spend the boost.
 - **Passengers relax.** Only calm flying in a lane cheers them up, so that is where the best tips are.
 - **You blend in.** Once the police have lost you, fly with the traffic at its speed and they notice you from much closer only.
+- **Some jobs need it.** On a [straight ride](systems-reference.md#cover) the police check whoever does not fly like everybody else.
 - **Outside the lanes is not lawful.** It adds no Heat by itself, but Heat does not fall while somebody sees you there. Hovering is fine, and so is the Sump, which has no lanes.
 
 **Lift** is the city-wide field that everything hovers on. It is strong at the top and patchy at the bottom, so the cab feels crisp in the Halo and loose in the Sump. Dead zones make the cab fall until you clear them.
@@ -251,6 +252,7 @@ Job types:
 
 - **Getaway:** pickup is already hot.
 - **Quiet ride:** pays only if never Made.
+- **Straight ride:** stay on the road, or your cover runs out.
 - **Errands:** several stops.
 - **Package:** fragile, heavy or trackable cargo.
 - **Decoy:** get chased on purpose, for a set time.

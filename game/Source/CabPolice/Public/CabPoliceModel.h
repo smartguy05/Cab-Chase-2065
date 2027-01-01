@@ -29,6 +29,7 @@ struct CABPOLICE_API FCabPoliceNumbers
 	double DarkM = 0, HiddenM = 0;
 	double LowProfileBase = 0, LowProfilePer = 0;
 	double DroneIdPerS = 0, AlongsideIdPerS = 0, CameraId = 0, GateId = 0;
+	FVector2D TailAside = FVector2D::ZeroVector; // How far to the side and above a car without signs follows
 	double FollowM = 0, FollowS = 0;
 	double PassEveryS[2] = {}, RecoverS = 0, PassMs = 0;
 	double DroneCheckS = 0;
@@ -128,6 +129,8 @@ struct FCabPoliceUnit
 	double BoostedS = 0;  // Of a Wrench's boost, used up
 	double Side = 1;      // Which side of the cab it likes
 	bool bPassing = false;
+	bool bPlain = false;  // It looks like anybody's car until it has somebody to chase
+	double TailsS = 0;    // It follows its suspect for this long, whatever they did
 	double StunS = 0;     // Of a drone: it hangs there and sees nothing for this long
 
 	double LureS = 0;     // It goes after something shiny for this long, and sees nobody
@@ -169,6 +172,9 @@ public:
 	// Where the police think this cab is. Nothing if they never saw it.
 	TOptional<FVector> LastSeen(int32 Suspect) const;
 	int32 Put(ECabUnit Kind, const FVector& Place, double Heading, ECabDuty Duty = ECabDuty::Patrol, int32 Suspect = 0);
+	// A car without signs, which follows this cab for that long, with nothing against it.
+	int32 PutTail(const FVector& Place, double Heading, int32 Suspect, double ForS);
+	bool IsTailed(int32 Suspect) const { return All.ContainsByPredicate([Suspect](const FCabPoliceUnit& One) { return One.Suspect == Suspect && One.TailsS > 0 && One.bSees; }); }
 	// Somebody told them where a cab is, so they search there.
 	void Tip(int32 Suspect, const FVector& Place);
 	// Those who search for this one and notice what it left behind: each goes to look at the newest that it noticed. It adds nothing to what they know.

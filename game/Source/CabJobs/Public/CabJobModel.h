@@ -28,6 +28,9 @@ struct CABJOBS_API FCabJobNumbers
 	double StopFromM = 0, StopBrake = 0, StopDrawMs = 0; // How the cab helps to stop at a place
 	double TipAfterS = 0, TipHeat = 0, BeforeCameraM = 0; // How somebody who wants to be chased is helped to it
 	double HotFromM = 0; // How far away the police are when a hot passenger gets in
+	// Whoever looks like an ordinary cab is not looked at. jobs.cover in tuning.json
+	double CoverEmptiesS = 0, CoverFillsS = 0, CoverWavedFrom = 0, CoverAfterChase = 0, CoverHeat = 0, CoverAroundM = 0;
+	double TailAfterS = 0, TailStaysS = 0, TailStartsM = 0, TailTimes = 1;
 	int32 Experience = 0;
 	// Ordinary people who wave
 	double OrdinaryLeast = 0, OrdinaryMost = 0;
@@ -69,6 +72,8 @@ struct FCabJob
 	double Heat = 0;
 	double TwistHeat = 0;  // The last stop goes wrong. Decided already, so that nobody can load it again
 	double ChaseS = 0;
+	bool bCover = false;   // The police look for the passenger, and must not find a reason to look at this cab
+	double CoverFromM = 0, CoverToM = 0; // So near to where it begins and ends, nobody can expect it to be on the road
 	double Km = 0;
 	double OfficialS = 0;
 	double TargetS = 0;    // For the quick bonus
@@ -149,6 +154,9 @@ struct FCabRideStep
 	bool bHunted = false; // A pursuit or a search
 	bool bSeen = false;
 	bool bOrderly = true; // Lawful, and in a lane where there are any
+	bool bOnRoad = true;   // In a lane or on a ramp, also while it waits there
+	bool bSpeeding = false;
+	bool bTailed = false;  // A car without signs watches it
 	bool bMade = false;
 	int32 HeatLevel = 0;
 	double CrashLost = 0;  // Percent of health, by a crash in this step
@@ -163,6 +171,9 @@ struct FCabPayLine
 	FName Words; // results.WORDS in text.csv
 	int32 Marks = 0;
 };
+
+// What gives away a cab that must look ordinary.
+enum class ECabSlip : uint8 { None, OffRoad, Fast, Known, Chased };
 
 // A job that is being done: which step it is at, how the passenger feels and what it will pay. It knows nothing of the world.
 class CABJOBS_API FCabRide
@@ -204,13 +215,20 @@ public:
 	double BatteryLeftS() const { return BatteryS > 0 && bAboard ? FMath::Max(0.0, BatteryS - TalkedS) : -1; }
 	bool IsTelling() const { return BatteryLeftS() > 0 && TalkedS >= PingEveryS && FMath::Fmod(TalkedS, PingEveryS) < PingForS; }
 
+	bool HasCover() const { return Mine.bCover && HasPassenger(); }
+	double Cover() const { return CoverNow; } // From 0 to 1
+	ECabSlip Slip() const { return Slips; }
+	// Gates and cameras let it pass.
+	bool IsWavedThrough() const { return HasCover() && !bWasHunted && !bKnown && CoverNow >= Numbers.CoverWavedFrom; }
+
 	// Of an ordinary passenger: what makes the ride hard.
 	const FString& Complication() const { return Hard; }
 	double HardValue(const TCHAR* Name) const { return HardValues.FindRef(Name); }
 
 	// Adds what happened to Events as "step,trigger" for the lines of content/script, heat when the police should come,
 	// quirk once when an ordinary passenger's complication shows,
-	// and tip when nobody has noticed them for too long.
+	// tip when nobody has noticed them for too long,
+	// cover_gone when the police know who is aboard, and tail when a car without signs should follow.
 	void Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& Events);
 
 	// What it pays. Health is the cab's, and each percent of damage costs RepairEach.
@@ -222,6 +240,10 @@ private:
 	TMap<FString, double> Times; // The fare's own mood multipliers
 	double CargoCrash = 1, CargoDrop = 1;
 	double PingEveryS = 0, PingForS = 0, BatteryS = 0, TalkedS = 0;
+	double CoverNow = 1, KnownS = 0;
+	bool bKnown = false, bTail = false;
+	ECabSlip Slips = ECabSlip::None;
+	void Hide(const FCabRideStep& Seen, double Seconds, TArray<FString>& Events);
 	FString Hard;
 	TMap<FString, double> HardValues;
 	bool bQuirked = false;

@@ -162,3 +162,16 @@ J37_NANA_001,nana,offer,start,"Ada's finished work, and she'd like to go home. I
 J37_ADA_001,ada,pickup,start,I used to empty that man's bins. Now I read them first.,Steady. A full bag on her knees
 J37_ADA_002,ada,dropoff,end,"Curtains, and a wine bill. Nothing yet. But he's never once looked up, dear, and I've got all year.",Folding the last page away
 J15_NANA_003,nana,offer,start:if:broadcast,"The Twins need the Shade, quickly. I asked why. I rather wish I hadn't.",Alarmingly calm
+J38_NANA_001,nana,offer,start,"The Twins are expected for dinner, and every gate has their picture. Fly as if you'd never met them.",Dry
+J38_NANA_002,nana,offer,start,"Dinner at six. Stay on the road, and don't let Anders bring his own cutlery.",Dry
+J38_ASTRID_001,astrid,pickup,start,"Tonight we are accountants. Anders, what do we do all day?",Flat
+J38_ANDERS_001,anders,pickup,start,We count things! Then we run!,Proud
+J38_ASTRID_002,astrid,dropoff,end,We were overtaken by a bread van. It was horrible. Well done.,"Flat, almost warm"
+J39_NANA_001,nana,offer,start,Lull is visiting his mother. She thinks he sings for a living. Keep it that way.,Kind
+J39_NANA_002,nana,offer,start,"Lull's taking his mother a plant. Use the road, like somebody with nothing to hide.",Kind
+J39_BIG_LULL_001,big_lull,pickup,start,"She must not hear a siren. She worries, and then she cooks.","Low, serious"
+J39_BIG_LULL_002,big_lull,dropoff,end,The plant looked bigger in the shop. Everything does.,Shy
+J40_NANA_001,nana,offer,start,"Sixpence has an inspection today. Sixpence isn't meant to exist, so drive nicely.",Brisk
+J40_NANA_002,nana,offer,start,One robot to be inspected. It's been practising being a toaster. Don't draw attention.,Brisk
+J40_SIXPENCE_001,sixpence,pickup,start,I have practised being a toaster! Ding!,"Bright, crackling"
+J40_SIXPENCE_002,sixpence,dropoff,end,They will say I am a very good toaster! I have brought my own bread!,Hopeful

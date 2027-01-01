@@ -36,6 +36,7 @@ struct CABPOLICE_API FCabLaneManners
 	bool bSpeeding = false;
 	bool bAgainst = false;
 	bool bLeft = false; // In this step only
+	bool bOnRoad = false; // In a lane or on a ramp, at any speed. Where there are no lanes, everywhere
 	bool bInLane = false; // Flying along one the right way, or a moment ago
 	bool bRoams = false;  // Flying outside them, where there are lanes to use. Hovering is not roaming
 	double LimitMs = 0;   // Of the lane it is in
@@ -92,6 +93,8 @@ public:
 	// Otherwise the police take their time, and the chase may end before they come.
 	// The patrol starts at most FromM away, or nearer where there is no room.
 	bool StartChase(double AtHeat, double FromM = 60);
+	// A free place behind the cab, at most this far away.
+	TOptional<FVector> SpotBehind(double FromM) const;
 	// Whether it did nothing in this step that the police would mind, seen or not.
 	bool IsLawful() const { return Manners.IsLawful(); }
 	bool IsAgainstTraffic() const { return Manners.bAgainst; }
@@ -103,6 +106,16 @@ public:
 	bool IsOrderly() const { return Manners.IsOrderly(); }
 	// The police have lost it, and it goes with the traffic.
 	bool IsBlending() const { return Blend.Works(Numbers); }
+
+	// On the road, also while it waits there.
+	bool IsOnRoad() const { return Manners.bOnRoad; }
+	bool IsSpeeding() const { return Manners.bSpeeding; }
+	// Nobody at a gate or a camera looks twice at this cab. jobs.cover in tuning.json.
+	bool bWavedThrough = false;
+	// A car without signs comes from behind and follows for this long. False if there was no room for it.
+	bool SendTail(double FromM, double ForS);
+	// It follows, and sees what the cab does.
+	bool IsTailed() const;
 
 	// Tells the police where this cab is now, as a tip-off does.
 	void TipOff();

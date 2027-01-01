@@ -107,6 +107,16 @@ bool FCabJobNumbers::Read(const FCabContent& Content, FCabJobNumbers& Out, FStri
 	T.TipAfterS = G(TEXT("jobs.decoy_help.tip_after_s"));
 	T.TipHeat = G(TEXT("jobs.decoy_help.tip_heat"));
 	T.BeforeCameraM = G(TEXT("jobs.decoy_help.before_camera_m"));
+	T.CoverEmptiesS = FMath::Max(0.1, G(TEXT("jobs.cover.empties_s")));
+	T.CoverFillsS = FMath::Max(0.1, G(TEXT("jobs.cover.fills_s")));
+	T.CoverWavedFrom = G(TEXT("jobs.cover.waved_through_from"));
+	T.CoverAfterChase = G(TEXT("jobs.cover.after_chase"));
+	T.CoverHeat = G(TEXT("jobs.cover.heat"));
+	T.CoverAroundM = G(TEXT("jobs.cover.around_place_m"));
+	T.TailAfterS = G(TEXT("jobs.cover.tail.after_s"));
+	T.TailStaysS = G(TEXT("jobs.cover.tail.stays_s"));
+	T.TailStartsM = G(TEXT("jobs.cover.tail.starts_m"));
+	T.TailTimes = G(TEXT("jobs.cover.tail.empties_times"));
 	T.HotFromM = G(TEXT("jobs.hot_from_m"));
 	T.StopFromM = G(TEXT("jobs.stop_help.from_m"));
 	T.StopBrake = G(TEXT("jobs.stop_help.brake_share"));
@@ -122,7 +132,7 @@ bool FCabJobNumbers::Read(const FCabContent& Content, FCabJobNumbers& Out, FStri
 	T.HailQuirkS = G(TEXT("jobs.hail.quirk_after_s"));
 	Pair(TEXT("jobs.hail.every_s"), T.HailFromS, T.HailToS);
 	for (const TCHAR* Layer : { TEXT("halo"), TEXT("glassline"), TEXT("middles"), TEXT("shade"), TEXT("sump") }) { T.LayerBonus.Add(Layer, G(*(FString(TEXT("pay.layer_bonus.")) + Layer))); }
-	for (const TCHAR* Type : { TEXT("getaway"), TEXT("quiet_ride"), TEXT("errands"), TEXT("package"), TEXT("rush"), TEXT("decoy") }) { T.TypeTimes.Add(Type, G(*(FString(TEXT("pay.job_types.")) + Type))); }
+	for (const TCHAR* Type : { TEXT("getaway"), TEXT("quiet_ride"), TEXT("straight_ride"), TEXT("errands"), TEXT("package"), TEXT("rush"), TEXT("decoy") }) { T.TypeTimes.Add(Type, G(*(FString(TEXT("pay.job_types.")) + Type))); }
 	if (!Missing.IsEmpty())
 	{
 		OutProblem = TEXT("These numbers are missing: ") + FString::Join(Missing, TEXT(", "));
@@ -288,6 +298,14 @@ FCabJob FCabJobBoard::ThinkOf(const FCabContent& Content, const FCabRouteNetwork
 	TArray<FString> Fails;
 	(*Rules)->TryGetStringArrayField(TEXT("fail_if"), Fails);
 	for (const FString& One : Fails) { Job.FailIf.Add(*One); }
+	(*Rules)->TryGetBoolField(TEXT("cover"), Job.bCover);
+	if (Job.bCover)
+	{
+		// As far as the road is from the door, and a little more
+		auto Room = [&](const FVector& Place) { const FCabLaneSpot Spot = Network.NearestOfficial(Place); return Numbers.CoverAroundM + (Spot.IsSet() ? Spot.AwayM : 0); };
+		Job.CoverFromM = Room(Job.From.Place);
+		Job.CoverToM = Room(Job.To.Place);
+	}
 	double StopsS = 0;
 	for (const TSharedPtr<FJsonValue>& Value : (*Rules)->GetArrayField(TEXT("steps")))
 	{
@@ -537,6 +555,39 @@ void CabStopHelp(const FCabJobNumbers& Numbers, const FVector& Place, const FCab
 	if (Away <= Numbers.HoverM && State.Speed < 1) { Input.Brake = 0; }
 }
 
+// systems-reference.md, Cover.
+void FCabRide::Hide(const FCabRideStep& Seen, double Seconds, TArray<FString>& Events)
+{
+	if (!HasCover()) { return; }
+	if (bKnown) { KnownS += Seconds; }
+	if (Seen.bHunted)
+	{
+		Slips = bKnown ? ECabSlip::Known : ECabSlip::Chased;
+		return;
+	}
+	// The police need a moment to begin
+	constexpr double BeginS = 3;
+	if (bKnown && !bWasHunted && KnownS < BeginS) { return; }
+	if (bKnown || bWasHunted) { CoverNow = FMath::Max(CoverNow, Numbers.CoverAfterChase); }
+	bKnown = false;
+	KnownS = 0;
+	const bool bAtDoor = FVector::Dist(Seen.Place, Mine.From.Place) < Mine.CoverFromM || FVector::Dist(Seen.Place, Mine.To.Place) < Mine.CoverToM;
+	Slips = bAtDoor ? ECabSlip::None : Seen.bSpeeding ? ECabSlip::Fast : !Seen.bOnRoad ? ECabSlip::OffRoad : ECabSlip::None;
+	if (Slips != ECabSlip::None) { CoverNow -= Seconds / Numbers.CoverEmptiesS * (Seen.bTailed ? Numbers.TailTimes : 1); }
+	// Standing still is no flying
+	else if (Seen.bOnRoad && !Seen.bSpeeding && Seen.Kmh > Numbers.BelowKmh * 2) { CoverNow += Seconds / Numbers.CoverFillsS; }
+	CoverNow = FMath::Clamp(CoverNow, 0.0, 1.0);
+	if (!bTail && !bAtDoor && Clock >= Numbers.TailAfterS)
+	{
+		bTail = true;
+		Events.Add(TEXT("tail"));
+	}
+	if (CoverNow > 0) { return; }
+	bKnown = bMade = true;
+	Slips = ECabSlip::Known;
+	Events.Add(TEXT("cover_gone"));
+}
+
 bool FCabRide::Hovers(const FCabRideStep& Seen, const FVector& Where, double Seconds, double Need)
 {
 	const bool bHere = FVector::Dist(Seen.Place, Where) <= Numbers.HoverM && Seen.Kmh < Numbers.BelowKmh;
@@ -582,6 +633,7 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 				Feel(TEXT("smooth"), Numbers.Smooth);
 			}
 		}
+		Hide(Seen, Seconds, Events);
 		bMade |= Seen.bMade;
 		if (bMade) { Fail("made"); }
 		const double Low = IsCargo() ? Numbers.CargoLowAt : Numbers.MoodWarnAt;

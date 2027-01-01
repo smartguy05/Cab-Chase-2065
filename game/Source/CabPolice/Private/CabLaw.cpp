@@ -87,7 +87,13 @@ ACabPoliceUnits::FBody ACabPoliceUnits::Build(const FCabPoliceUnit& Unit, const 
 	Look->SetupAttachment(Box);
 	Look->RegisterComponent();
 	Out.Look = Look;
-	if (UStaticMesh* Model = ModelOf(Unit.Kind, false))
+	UStaticMesh* Plain = nullptr;
+	if (Unit.bPlain)
+	{
+		const FString Its = FCabContent::Current()->TuningText(TEXT("police.unmarked")).Get(FString()).TrimQuotes();
+		Plain = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Vehicles/Traffic/%s/SM_%s.SM_%s"), *Its, *Its, *Its), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
+	if (UStaticMesh* Model = Plain ? Plain : ModelOf(Unit.Kind, false))
 	{
 		Look->SetStaticMesh(Model);
 		Look->SetRelativeLocation(-Model->GetBoundingBox().GetCenter());
@@ -170,7 +176,7 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		if (UStaticMeshComponent* Red = Body->Red.Get()) { Red->SetVisibility(bOn && bFirst); }
 		if (UStaticMeshComponent* Blue = Body->Blue.Get()) { Blue->SetVisibility(bOn && !bFirst); }
 		Shine(*Body, Unit, Model.Tuned());
-		if (Unit.Hits > 0 && !Body->bDented)
+		if (Unit.Hits > 0 && !Body->bDented && !Unit.bPlain)
 		{
 			Body->bDented = true;
 			UStaticMesh* Dented = ModelOf(Unit.Kind, true);

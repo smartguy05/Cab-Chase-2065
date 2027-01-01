@@ -86,6 +86,8 @@ bool FCabPoliceNumbers::Read(const FCabContent& Content, FCabPoliceNumbers& Out,
 	T.CameraId = G(TEXT("id.camera"));
 	T.GateId = G(TEXT("id.gate"));
 	T.FollowM = G(TEXT("police.units.wrench.follow_m"));
+	const TArray<double> Aside = Content.TuningList(TEXT("police.unmarked_aside_m"));
+	if (Aside.Num() == 2) { T.TailAside = FVector2D(Aside[0], Aside[1]); } else { Missing.Add(TEXT("police.unmarked_aside_m")); }
 	T.FollowS = G(TEXT("police.units.wrench.follow_s"));
 	const TArray<double> Every = Content.TuningList(TEXT("police.units.snake.pass_every_s"));
 	if (Every.Num() == 2) { T.PassEveryS[0] = Every[0]; T.PassEveryS[1] = Every[1]; }
@@ -158,6 +160,16 @@ int32 FCabPoliceModel::Put(ECabUnit Kind, const FVector& Place, double Heading, 
 	One.AttackS = Random.FRandRange(1, 3);
 	One.PlanS = Random.FRandRange(0, 0.2);
 	return One.Id;
+}
+
+int32 FCabPoliceModel::PutTail(const FVector& Place, double Heading, int32 Suspect, double ForS)
+{
+	const int32 Id = Put(ECabUnit::Wrench, Place, Heading, ECabDuty::Follow, Suspect);
+	FCabPoliceUnit& One = All.Last();
+	One.bPlain = true;
+	One.TailsS = ForS;
+	One.bBeam = false;
+	return Id;
 }
 
 void FCabPoliceModel::Tip(int32 Suspect, const FVector& Place)
@@ -383,6 +395,18 @@ void FCabPoliceModel::Decide(const FCabRouteNetwork& Network, const FCabPoliceWo
 			for (FCabPoliceUnit& Unit : All)
 			{
 				if (Unit.Suspect != One.Id || Unit.Kind != Kind || Unit.Duty == ECabDuty::Disabled || Unit.Duty == ECabDuty::Patrol || Unit.Duty == ECabDuty::Leave) { continue; }
+				if (Unit.TailsS > 0 && !bHunt)
+				{
+					if (Unit.DutyS < Unit.TailsS) { continue; }
+					Unit.TailsS = 0;
+					Unit.Duty = ECabDuty::Leave;
+					Unit.DutyS = 0;
+					Unit.Suspect = 0;
+					Unit.Path = FCabPath();
+					Unit.bGoal = false;
+					continue;
+				}
+				Unit.TailsS = 0; // From now on it is one of them
 				const bool bBored = Unit.Duty == ECabDuty::Follow && Now == ECabDuty::Follow && !One.bChecked && Unit.DutyS > Numbers.FollowS;
 				if (++Have > Most || bBored)
 				{
@@ -595,7 +619,9 @@ FVector FCabPoliceModel::Aim(FCabPoliceUnit& Unit, const FCabRouteNetwork& Netwo
 		const FVector Behind = Moving.Size() > 3 ? -Moving.GetSafeNormal() : (Unit.Place - Target).GetSafeNormal();
 		const double Gap = Suspect->bChecked ? 12 : Numbers.FollowM;
 		OutSpeedMs = FMath::Clamp(Moving.Size() + (Away - Gap) * 0.6, 0.0, Kind.TopMs);
-		return Reach(Target, Target + Behind * FMath::Min(Gap * 0.6, Away));
+		// A car without signs keeps to the right, where the cab does not hide it from a look behind
+		const FVector Aside = Unit.TailsS > 0 ? FVector(-Behind.Y, Behind.X, 0).GetSafeNormal() * Numbers.TailAside.X + FVector(0, 0, Numbers.TailAside.Y) : FVector::ZeroVector;
+		return Reach(Target, Target + Aside + Behind * FMath::Min(Gap * 0.6, Away));
 	}
 
 	// ---- Chase

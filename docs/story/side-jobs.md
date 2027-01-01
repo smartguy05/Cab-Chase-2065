@@ -1,15 +1,16 @@
 # Side jobs
 
-37 templates, 19 of them for Act 1 and four for after the ending. The game fills each one with places, so one template gives many journeys. First draft, in `content/jobs.json` and `content/script/jobs.csv`.
+40 templates, 21 of them for Act 1 and four for after the ending. The game fills each one with places, so one template gives many journeys. First draft, in `content/jobs.json` and `content/script/jobs.csv`.
 
 The map checker traces every journey and works out its pay. Errands are the exception: they have thousands of combinations of stops, so it checks one set of stops for each start and finish, and their distances and pay below are a sample.
 
-## The six types
+## The seven types
 
 | Type | How it goes | Fails if | On paper |
 |---|---|---|---|
 | **Getaway** | Pickup is hot. Lose the police, then deliver | Caught, wrecked, bailed out | Heat 40: search 30 seconds, or 15 hidden. Heat 60: 40, or 20 hidden |
 | **Quiet ride** | Deliver without the passenger being identified | Also if Made | Two gates in the open is 50 ID and a police check, which makes 80. A third fails it |
+| **Straight ride** | Deliver while looking like an ordinary cab | Caught, wrecked, bailed out | Stay on the road and under the limit, or your [cover](../gameplay/systems-reference.md#cover) runs out and a chase starts |
 | **Errands** | Three stops in any order, 3 seconds each | Caught, wrecked, bailed out | Choosing the order is the skill. The game does not suggest one |
 | **Package** | Cargo instead of a passenger | Also if the cargo is lost | Below |
 | **Decoy** | Get chased on purpose, keep it up, then vanish | Caught, wrecked | The clock runs only at Heat 40 or more with police in sight. A 60-second chase adds 20 Heat, so expect to end at level 3. [If nobody notices you](../gameplay/systems-reference.md#job-rules), Nana helps |
@@ -56,8 +57,8 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J03 **Mrs. Okafor's Soup** | Package | Cargo: fragile | Anyone | 9 | 1.7–2.2 km | 360–400 |
 | J04 **Before They Close** | Rush | Benny Two-Coats | Anyone | 6 | 1.6–2.4 km | 350–410 |
 | J05 **Look at Me** | Decoy | Empty cab | Anyone | 13 | 4.0–4.0 km | 480–480 |
-| J06 **The Alibi** | Quiet ride | Benny Two-Coats | Anyone | 33 | 3.9–6.8 km | 530–710 |
-| J07 **The Opera** | Quiet ride | Madame Oriel Vance | Velvet Table | 11 | 1.8–5.7 km | 410–640 |
+| J06 **The Alibi** | Straight ride | Benny Two-Coats | Anyone | 48 | 2.2–5.5 km | 540–790 |
+| J07 **The Opera** | Straight ride | Madame Oriel Vance | Velvet Table | 11 | 1.8–4.4 km | 510–700 |
 | J08 **An Early Night** | Getaway | Madame Oriel Vance | Velvet Table | 9 | 4.4–5.8 km | 730–840 |
 | J09 **The Vase** | Package | Cargo: fragile | Velvet Table | 9 | 1.6–2.4 km | 480–530 |
 | J10 **Curtain Up** | Rush | Madame Oriel Vance | Velvet Table, reputation 20 | 7 | 5.5–5.9 km | 950–980 |
@@ -69,6 +70,8 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J16 **Subscriptions** | Errands | Big Lull | Brass Choir | 168 | 3.4–5.5 km | 560–740 |
 | J17 **Rehearsal** | Quiet ride | Big Lull | Brass Choir | 4 | 1.4–2.3 km | 280–340 |
 | J18 **The Piano** | Package | Cargo: heavy | Brass Choir, reputation 20 | 4 | 5.3–8.7 km | 780–1,230 |
+| J38 **Dinner at Six** | Straight ride | The Lindqvist Twins | Understory | 44 | 2.7–5.0 km | 450–620 |
+| J39 **The Good Son** | Straight ride | Big Lull | Brass Choir | 8 | 3.6–5.7 km | 520–680 |
 | J28 **Leftovers** | Errands | Posy | The help | 165 | 5.6–5.6 km | 450–450 |
 
 - **After mission 1** there are five jobs, all in the Middles and none about ID.
@@ -163,6 +166,15 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J18 | load, end | Tick | The suspension has asked me to pass on a message. | Strained |
 | J18 | drive, crash | Tick | B flat. | After a crash and a chord |
 | J18 | deliver, cargo perfect | Nana | Still in tune. They're crying, the big soft things. | Touched |
+| J38 | offer, start | Nana | The Twins are expected for dinner, and every gate has their picture. Fly as if you'd never met them. | Dry |
+| J38 | offer, start | Nana | Dinner at six. Stay on the road, and don't let Anders bring his own cutlery. | Dry |
+| J38 | pickup, start | Astrid | Tonight we are accountants. Anders, what do we do all day? | Flat |
+| J38 | pickup, start | Anders | We count things! Then we run! | Proud |
+| J38 | dropoff, end | Astrid | We were overtaken by a bread van. It was horrible. Well done. | Flat, almost warm |
+| J39 | offer, start | Nana | Lull is visiting his mother. She thinks he sings for a living. Keep it that way. | Kind |
+| J39 | offer, start | Nana | Lull's taking his mother a plant. Use the road, like somebody with nothing to hide. | Kind |
+| J39 | pickup, start | Big Lull | She must not hear a siren. She worries, and then she cooks. | Low, serious |
+| J39 | dropoff, end | Big Lull | The plant looked bigger in the shop. Everything does. | Shy |
 | J28 | offer, start | Nana | Posy wants a lift home. Ninety floors, straight down. It won't be straight. She can't pay much, but she'll see you right. | Fond |
 | J28 | offer, start | Nana | Posy's off shift, and she's bringing the leftovers. You did promise. She'll pay what she can, and she'll remember it. | Fond |
 | J28 | pickup, start | Posy | Straight down, only there's people on nights who haven't eaten. Three stops. Little ones. | Low and quick, arms full of boxes |
@@ -190,6 +202,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J25 **Slow Pass** | Quiet ride | Wren Adair | Lowtide | 6 | 2.1–2.7 km | 420–460 |
 | J26 **Three Addresses** | Rush | Nobody | Velvet Table | 4 | 5.3–6.3 km | 740–810 |
 | J27 **The Other Duchess** | Quiet ride | Madame Oriel Vance | Velvet Table, reputation 20 | 9 | 4.5–9.1 km | 900–1,250 |
+| J40 **Inspection Day** | Straight ride | Sixpence | Lowtide | 9 | 2.9–6.6 km | 590–870 |
 | J29 **The Good Cake** | Package | Hettie Lum | The help | 12 | 1.6–2.4 km | 240–270 |
 | J30 **Never Late** | Rush | Teddy Voss | The help | 5 | 5.8–6.2 km | 390–400 |
 | J31 **Through the Glass** | Quiet ride | Colm Reddy | The help | 9 | 1.7–5.3 km | 200–310 |
@@ -209,6 +222,10 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 | J19 | offer, start | Nana | Sixpence has opened something. Now it won't shut. | Brisk |
 | J19 | pickup, start | Sixpence | Hello! I have been a good robot, mostly! | Bright, crackling |
 | J19 | escape, end | Sixpence | There is a spoon on our roof. May I keep it? | Hopeful |
+| J40 | offer, start | Nana | Sixpence has an inspection today. Sixpence isn't meant to exist, so drive nicely. | Brisk |
+| J40 | offer, start | Nana | One robot to be inspected. It's been practising being a toaster. Don't draw attention. | Brisk |
+| J40 | pickup, start | Sixpence | I have practised being a toaster! Ding! | Bright, crackling |
+| J40 | dropoff, end | Sixpence | They will say I am a very good toaster! I have brought my own bread! | Hopeful |
 | J20 | offer, start | Nana | Father Grin is visiting the sick. He's not a priest and they're not sick. | Dry |
 | J20 | pickup, start | Father Grin | Bless you, my child. Is that a police car? | Rich, warm |
 | J20 | drive, start, once, if you kept the plate | Father Grin | That plate, my child. Still in the boot, is it? I do understand. It is a very nice plate. | Gentle. No blame at all, which is worse |

@@ -259,6 +259,8 @@ bool FCabMannersTest::RunTest(const FString&)
 	TestFalse("The wrong way is not in the lane", After(Theirs, Lawful, 3).bInLane);
 	const FCabLaneManners Hovers = After(Middle + FVector(0, 0, 70), FVector::ZeroVector, 3);
 	TestTrue("Hovering outside is allowed, but no calm ride", Hovers.IsLawful() && !Hovers.IsOrderly());
+	TestTrue("On the road, flying or waiting", After(Mine, Lawful, 3).bOnRoad && After(Mine, FVector::ZeroVector, 3).bOnRoad && After(Mine, Lawful * 1.5, 3).bOnRoad);
+	TestTrue("Not above it, nor the wrong way", !Hovers.bOnRoad && !After(Theirs, Lawful, 3).bOnRoad);
 	TestTrue("The Sump has no lanes to stay in", After(FVector(Middle.X, Middle.Y, 100), Lawful, 3).IsOrderly());
 
 	const TArray<FVector> Others = { Mine + Way * 20, Mine - Way * 25 };
@@ -274,6 +276,35 @@ bool FCabMannersTest::RunTest(const FString&)
 	TestFalse("Not while they see it", Blends(1, 2, true, 4));
 	TestFalse("Not much too fast", Blends(1.6, 2, false, 4));
 	TestFalse("Not on an empty road", Blends(1, 0, false, 4));
+	return true;
+}
+
+// systems-reference.md, Cover.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceTailTest, "CabChase.CabPolice.Police.AnUnmarkedCarFollows", Flags)
+bool FCabPoliceTailTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	if (!S.bReady) { return false; }
+	constexpr double TailsS = 20;
+	TArray<FCabSuspect> Us = { S.Cab() };
+	Us[0].Place += FVector(0, 0, 200);
+	Us[0].Velocity = FVector(20, 0, 0);
+	const int32 Id = S.Model->PutTail(Us[0].Place - FVector(130, 0, 0), 0, 1, TailsS);
+	auto Run = [&](double Seconds) { for (double T = 0; T < Seconds; T += 1.0 / 30) { Us[0].Place += Us[0].Velocity / 30; S.Model->Step(S.Network, S.World, Us, 1.0 / 30); } };
+	S.Model->Tip(1, Us[0].Place);
+	Run(12);
+	const FCabPoliceUnit* It = S.Model->Find(Id);
+	if (!TestTrue("It is still there, though nothing is wrong", It && It->Duty == ECabDuty::Follow && S.Model->IsTailed(1))) { return false; }
+	TestTrue(FString::Printf(TEXT("Behind, but not close: %.0f m"), FVector::Dist(It->Place, Us[0].Place)), FVector::Dist(It->Place, Us[0].Place) > 15 && FVector::Dist(It->Place, Us[0].Place) < 80);
+	Run(TailsS - 10);
+	It = S.Model->Find(Id);
+	TestTrue("Then it turns away", !S.Model->IsTailed(1) && (!It || It->Duty == ECabDuty::Leave));
+	const int32 Second = S.Model->PutTail(Us[0].Place - FVector(60, 0, 0), 0, 1, TailsS);
+	Us[0].Hunt = ECabHunt::Pursuit;
+	Us[0].Level = 2;
+	Run(2);
+	It = S.Model->Find(Second);
+	TestTrue("In a chase it is one of them", It && It->Duty == ECabDuty::Chase && It->bPlain && !S.Model->IsTailed(1));
 	return true;
 }
 

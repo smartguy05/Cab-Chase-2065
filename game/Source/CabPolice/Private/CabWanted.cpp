@@ -77,6 +77,7 @@ void FCabLaneManners::Step(const FCabRouteNetwork& Network, const FCabWantedNumb
 	ON_SCOPE_EXIT
 	{
 		bInLane = SinceS <= Numbers.LaneGraceS && !bAgainst;
+		bOnRoad = bNoLanes || (OffS <= Numbers.LaneGraceS && !bAgainst);
 		bRoams = !bInLane && !bNoLanes && Velocity.Size() > Numbers.InLaneMs;
 	};
 	const FCabLaneSpot Spot = Network.NearestOfficial(Place, 120);
@@ -193,6 +194,25 @@ bool UCabWanted::StartChase(double AtHeat, double FromM)
 	if (!Hunted || !Police || !Police->Model() || !Cab() || !Cab()->Flight()) { return false; }
 	Hunted->SetHeat(FMath::Max(Hunted->Heat(), AtHeat));
 	TipOff();
+	if (const TOptional<FVector> Spot = SpotBehind(FromM)) { Police->Model()->Put(ECabUnit::Wrench, *Spot, Cab()->Flight()->State.Nose, ECabDuty::Chase, (int32)GetUniqueID()); }
+	return true;
+}
+
+bool UCabWanted::SendTail(double FromM, double ForS)
+{
+	UCabLaw* Police = Law();
+	if (!Police || !Police->Model() || !Cab() || !Cab()->Flight()) { return false; }
+	const TOptional<FVector> Spot = SpotBehind(FromM);
+	if (!Spot) { return false; }
+	TipOff();
+	Police->Model()->PutTail(*Spot, Cab()->Flight()->State.Nose, (int32)GetUniqueID(), ForS);
+	return true;
+}
+
+bool UCabWanted::IsTailed() const { return Law() && Law()->Model() && Law()->Model()->IsTailed((int32)GetUniqueID()); }
+
+TOptional<FVector> UCabWanted::SpotBehind(double FromM) const
+{
 	const FCabFlightState& State = Cab()->Flight()->State;
 	const double Turn = FMath::DegreesToRadians(State.Nose);
 	const FVector Ahead(FMath::Cos(Turn), FMath::Sin(Turn), 0);
@@ -201,12 +221,10 @@ bool UCabWanted::StartChase(double AtHeat, double FromM)
 		for (const double Up : { 0.0, 12.0, -12.0 })
 		{
 			const FVector Place = State.Place - Ahead * Metres + FVector(0, 0, Up);
-			if (!Police->Clear(State.Place, Place)) { continue; }
-			Police->Model()->Put(ECabUnit::Wrench, Place, State.Nose, ECabDuty::Chase, (int32)GetUniqueID());
-			return true;
+			if (Law()->Clear(State.Place, Place)) { return Place; }
 		}
 	}
-	return true;
+	return {};
 }
 
 FCabSuspect UCabWanted::Suspect() const
@@ -593,7 +611,7 @@ bool UCabWanted::Watch(double Seconds)
 		if (Wait <= 0)
 		{
 			Wait = Senses.CameraAgainS;
-			Hunted->AddId(Cab()->Built().Changed(TEXT("camera_id"), Senses.CameraId));
+			if (!bWavedThrough) { Hunted->AddId(Cab()->Built().Changed(TEXT("camera_id"), Senses.CameraId)); }
 		}
 	}
 	FeltS -= Seconds;
@@ -626,7 +644,7 @@ bool UCabWanted::Watch(double Seconds)
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
 			Police->GateScanned(i);
 			CastChecked<ACabPawn>(GetOwner())->Rumble().Tap("scanned");
-			Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId) * GateIdTimes);
+			if (!bWavedThrough) { Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId) * GateIdTimes); }
 		}
 		else { UE_LOG(LogCabWanted, Log, TEXT("Something was between the cab and the gate")); }
 	}

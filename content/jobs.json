@@ -68,6 +68,37 @@
     "made"
    ]
   },
+  "straight_ride": {
+   "name": "Straight ride",
+   "cover": true,
+   "steps": [
+    {
+     "id": "to_pickup",
+     "type": "reach",
+     "place": "$from"
+    },
+    {
+     "id": "pickup",
+     "type": "pickup",
+     "place": "$from"
+    },
+    {
+     "id": "drive",
+     "type": "reach",
+     "place": "$to"
+    },
+    {
+     "id": "dropoff",
+     "type": "dropoff",
+     "place": "$to"
+    }
+   ],
+   "fail_if": [
+    "busted",
+    "wrecked",
+    "bailed_out"
+   ]
+  },
   "errands": {
    "name": "Errands",
    "steps": [
@@ -330,7 +361,7 @@
   {
    "id": "J06",
    "title": "The Alibi",
-   "type": "quiet_ride",
+   "type": "straight_ride",
    "fare": "benny",
    "faction": null,
    "opens_after": "M02",
@@ -346,7 +377,7 @@
   {
    "id": "J07",
    "title": "The Opera",
-   "type": "quiet_ride",
+   "type": "straight_ride",
    "fare": "oriel",
    "faction": "velvet_table",
    "opens_after": "M02",
@@ -997,6 +1028,57 @@
     "nobody_cafe",
     "marguerites_flat",
     "memorial"
+   ]
+  },
+  {
+   "id": "J38",
+   "title": "Dinner at Six",
+   "type": "straight_ride",
+   "fare": "lindqvist_twins",
+   "faction": "understory",
+   "opens_after": "M03",
+   "from": [
+    "lantern_row_club",
+    "passenger_stop_shade_06"
+   ],
+   "to": [
+    "stops:middles"
+   ]
+  },
+  {
+   "id": "J39",
+   "title": "The Good Son",
+   "type": "straight_ride",
+   "fare": "big_lull",
+   "faction": "brass_choir",
+   "opens_after": "M04",
+   "from": [
+    "choir_hall",
+    "passenger_stop_shade_02"
+   ],
+   "to": [
+    "passenger_stop_middles_02",
+    "passenger_stop_middles_13",
+    "passenger_stop_middles_20",
+    "passenger_stop_middles_22"
+   ]
+  },
+  {
+   "id": "J40",
+   "title": "Inspection Day",
+   "type": "straight_ride",
+   "fare": "sixpence",
+   "faction": "lowtide",
+   "opens_after": "M05",
+   "from": [
+    "tangle_stalls",
+    "bank_middles",
+    "passenger_stop_shade_07"
+   ],
+   "to": [
+    "ledger_service_door",
+    "passenger_stop_glassline_01",
+    "passenger_stop_glassline_14"
    ]
   }
  ]

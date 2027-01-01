@@ -601,6 +601,8 @@
   }
  },
  "police": {
+  "unmarked": "hearth",
+  "unmarked_aside_m": [7, 5],
   "patrols_within_1km": {
    "halo": 5,
    "glassline": 4,
@@ -1144,6 +1146,7 @@
   },
   "job_types": {
    "quiet_ride": 1,
+   "straight_ride": 1.25,
    "decoy": 1.1,
    "package": 1.2,
    "rush": 1.2,
@@ -1289,6 +1292,20 @@
    "tip_after_s": 30,
    "tip_heat": 40,
    "before_camera_m": 40
+  },
+  "cover": {
+   "empties_s": 12,
+   "fills_s": 20,
+   "waved_through_from": 0.5,
+   "after_chase": 0.5,
+   "heat": 40,
+   "around_place_m": 60,
+   "tail": {
+    "after_s": 15,
+    "stays_s": 45,
+    "starts_m": 130,
+    "empties_times": 2
+   }
   },
   "story_mission_waits": true,
   "near_m": 40,

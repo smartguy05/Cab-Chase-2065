@@ -113,6 +113,7 @@
 | D108 | Where can the cab be changed? | Only [in a garage](../gameplay/cabs-and-garage.md#in-the-garage), on a screen of its own with the cab on show |
 | D109 | Can a building float? | No. Every building stands on the old ground or on another building, in the Halo too. A road may lead through one if enough is left at the sides to carry it. Asked for by the developer on 29 December 2026. See the [grey city](../../tools/grey_district/README.md#the-whole-city) |
 | D110 | How do roads lead from one level to another? | Lanes [straight up and straight down](../world/city-map.md#official-ways-between-layers), which carry the cab by themselves. No spirals |
+| D111 | Why use the roads, apart from comfort? | A seventh type of job, the [straight ride](../gameplay/systems-reference.md#cover). Whoever leaves the road for long loses their cover |
 
 Also settled:
 

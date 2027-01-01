@@ -235,7 +235,7 @@ effect_underglow,Underglow,effect,Effects,2.8,can wait,1,look:underglow,"Garage,
 effect_speed,Speed lines and camera shake,effect,Effects,2.D,must,2,,"Boost, falls and hits",Must switch off in the comfort settings,Engine,Own work,to make
 effect_lift-flicker,Lift flicker,effect,Effects,2.D,must,1,,"Mission 4, lift failures",Lights dip and every vehicle drops a little,Engine,Own work,to make
 effect_wet-lens,Lens glow and outline,effect,Effects,2.A,must,2,,Whole picture,The cel-shaded outline and the glow from neon,Engine,Own work,to make
-voice_nana,Nana Quill,voice,Voices,3.4,must,77,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_nana,Nana Quill,voice,Voices,3.4,must,81,speaker:nana,Main cast,Low and unhurried. A hug and a threat. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
 voice_dell,Dell Marrow,voice,Voices,3.4,must,108,speaker:dell,Main cast,"Dry, tired, warm underneath. Every line is recorded twice, once for each voice the player can choose. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_tick,Tick,voice,Voices,3.4,must,103,speaker:tick,Main cast,"Precise and prim, very slightly robotic. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_ozzie,Ozzie Fen,voice,Voices,3.4,must,38,speaker:ozzie,Main cast,"Quick and bright, trips over words. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
@@ -243,9 +243,9 @@ voice_varga,Inspector Varga,voice,Voices,3.4,must,4,speaker:varga,Main cast,"Pol
 voice_foreman,The Foreman,voice,Voices,3.4,must,23,speaker:foreman,Main cast,"Perfectly even, which is the unsettling part. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_benny,Benny Two-Coats,voice,Voices,3.4,must,29,speaker:benny,Fares,Nervous and breathless. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
 voice_oriel,Madame Oriel Vance,voice,Voices,3.4,must,29,speaker:oriel,Fares,Grand accent that slips when she is frightened. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
-voice_astrid,Astrid Lindqvist,voice,Voices,3.4,must,47,speaker:astrid,Fares,Flat and controlled. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
-voice_anders,Anders Lindqvist,voice,Voices,3.4,must,23,speaker:anders,Fares,Loud and delighted. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
-voice_big-lull,Big Lull,voice,Voices,3.4,must,28,speaker:big_lull,Fares,Very low and gentle. His singing is a separate song. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_astrid,Astrid Lindqvist,voice,Voices,3.4,must,49,speaker:astrid,Fares,Flat and controlled. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_anders,Anders Lindqvist,voice,Voices,3.4,must,24,speaker:anders,Fares,Loud and delighted. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
+voice_big-lull,Big Lull,voice,Voices,3.4,must,30,speaker:big_lull,Fares,Very low and gentle. His singing is a separate song. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
 voice_posy,Posy,voice,Voices,3.4,must,22,speaker:posy,Fares,"Low and close, with a party behind her when she rings. Recipe in the voice casting doc.",Kokoro,Kokoro is Apache 2.0,to make
 voice_ledger-news,Ledger FM newsreader,voice,Voices,3.4,must,27,speaker:ledger_news,Radio,Clean broadcast. Recipe in the voice casting doc.,Kokoro,Kokoro is Apache 2.0,to make
 voice_adstream,Adstream,voice,Voices,3.4,must,1,speaker:adstream,Radio,Bright and clipped. One line. Recipe in the voice casting doc.,Piper,Check this exact voice,to make

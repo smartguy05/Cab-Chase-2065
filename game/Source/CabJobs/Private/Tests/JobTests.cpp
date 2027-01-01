@@ -78,6 +78,52 @@ bool FCabJobTalkingCargoTest::RunTest(const FString&)
 	return true;
 }
 
+// systems-reference.md, Cover.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobCoverTest, "CabChase.CabJobs.Rules.AStraightRideNeedsTheRoad", Flags)
+bool FCabJobCoverTest::RunTest(const FString&)
+{
+	for (const TCHAR* Id : { TEXT("J07"), TEXT("J38"), TEXT("J39"), TEXT("J40") }) { FCase One(*this, Id); TestTrue("It needs cover", One.Job.bCover && One.Job.CoverFromM >= One.Numbers.CoverAroundM); }
+	FCase C(*this, TEXT("J06"));
+	if (!C.Ride) { return false; }
+	const FCabJobNumbers& N = C.Numbers;
+	TestFalse("Nobody is aboard yet", C.Ride->HasCover());
+	C.Now.bOnRoad = false;
+	C.GoTo(C.Job.From, 3);
+	TestTrue("At the door nobody can be on the road", C.Ride->HasCover() && C.Ride->Cover() == 1 && C.Ride->Slip() == ECabSlip::None);
+	// Half way, far from both doors
+	C.Now.Place = FVector(0, 0, 5000);
+	C.Now.Kmh = 80;
+	C.Run(N.CoverEmptiesS / 2);
+	TestEqual("Off the road it goes", C.Ride->Cover(), 0.5, 0.01);
+	TestTrue("and says why", C.Ride->Slip() == ECabSlip::OffRoad);
+	C.Now.bOnRoad = true;
+	C.Now.Kmh = 0;
+	C.Run(5);
+	TestEqual("Waiting in the lane does nothing", C.Ride->Cover(), 0.5, 0.02);
+	C.Now.Kmh = 80;
+	C.Run(N.CoverFillsS / 2 + 1);
+	TestTrue("On the road it comes back", C.Ride->Cover() == 1 && C.Ride->IsWavedThrough());
+	TestEqual("One car follows", C.Events.FilterByPredicate([](const FString& One) { return One == TEXT("tail"); }).Num(), 1);
+	C.Now.bSpeeding = C.Now.bTailed = true;
+	C.Run(N.CoverEmptiesS / N.TailTimes - 0.5);
+	TestTrue("Too fast, twice as quick with somebody watching", C.Ride->Slip() == ECabSlip::Fast && C.Ride->Cover() < 0.15 && !C.Ride->IsWavedThrough() && !C.Had(TEXT("cover_gone")));
+	C.Run(0.6);
+	TestTrue("Then they know", C.Had(TEXT("cover_gone")) && C.Ride->WasMade() && !C.Ride->IsOver());
+	C.Now.bHunted = C.Now.bPursuit = true;
+	C.Now.bSpeeding = C.Now.bTailed = C.Now.bOnRoad = false;
+	C.Run(10);
+	TestTrue("Once, and a chase is no time to look ordinary", C.Ride->Slip() == ECabSlip::Known && C.Events.FilterByPredicate([](const FString& One) { return One == TEXT("cover_gone"); }).Num() == 1);
+	C.Now.bHunted = C.Now.bPursuit = false;
+	C.Now.bOnRoad = true;
+	C.Run(0.1);
+	TestEqual("After it, half is back", C.Ride->Cover(), N.CoverAfterChase, 0.01);
+	C.GoTo(C.Job.To, 0.1);
+	C.Now.Kmh = 0;
+	C.Run(2);
+	TestTrue("And the job can still be done", C.Ride->IsDone());
+	return true;
+}
+
 // systems-reference.md, Favours from the help.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobHelpTest, "CabChase.CabJobs.Rules.PosyPaysHalf", Flags)
 bool FCabJobHelpTest::RunTest(const FString&)
@@ -208,13 +254,16 @@ bool FCabJobRideTest::RunTest(const FString&)
 		TestTrue("Done, for the base pay and an unscratched cab only", C.Ride->IsDone() && Total == FMath::RoundToInt(C.Job.Pay * 1.1));
 	}
 	{
-		FCase C(*this, TEXT("J06"));
+		FCase C(*this, TEXT("J17"));
 		if (!C.Ride) { return false; }
 		C.GoTo(C.Job.From);
 		C.Now.bMade = true;
 		C.Run(0.1);
 		TestTrue("A quiet ride fails if they are recognised", C.Ride->Failed() == "made");
-		C.Again();
+	}
+	{
+		FCase C(*this, TEXT("J06"));
+		if (!C.Ride) { return false; }
 		C.GoTo(C.Job.From);
 		C.Now.Place = FVector::ZeroVector;
 		C.Now.bHardDrop = true;
@@ -313,7 +362,8 @@ bool FCabJobBoardTest::RunTest(const FString&)
 	double Slowest = 0;
 	int32 Tries = 0, Boards = 0;
 	TMap<FString, int32> Kinds;
-	for (int32 Round = 0; Round < 12; ++Round)
+	constexpr int32 Rounds = 24;
+	for (int32 Round = 0; Round < Rounds; ++Round)
 	{
 		Board.Clear();
 		for (int32 i = 0; i < 120 && !Board.IsFull(); ++i)
@@ -341,7 +391,7 @@ bool FCabJobBoardTest::RunTest(const FString&)
 	}
 	FString Seen;
 	for (const TPair<FString, int32>& One : Kinds) { Seen += FString::Printf(TEXT(" %s %d"), *One.Key, One.Value); }
-	UE_LOG(LogTemp, Display, TEXT("%d of 12 boards are full after %d tries, slowest %.1f ms:%s"), Boards, Tries, Slowest * 1000, *Seen);
+	UE_LOG(LogTemp, Display, TEXT("%d of %d boards are full after %d tries, slowest %.1f ms:%s"), Boards, Rounds, Tries, Slowest * 1000, *Seen);
 	TArray<FString> Calls;
 	while (Calls.Num() < 20)
 	{
@@ -359,7 +409,7 @@ bool FCabJobBoardTest::RunTest(const FString&)
 		TestTrue("What was just done is not called out again", One.Id != TEXT("J03"));
 		++i;
 	}
-	TestTrue("Every template comes up, but none that needs reputation", Kinds.Num() == 22 && Kinds.Contains(TEXT("J28")) && !Kinds.Contains(TEXT("J10")));
+	TestTrue("Every template comes up, but none that needs reputation", Kinds.Num() == 25 && Kinds.Contains(TEXT("J28")) && !Kinds.Contains(TEXT("J10")));
 	Board.Reputation.Add(TEXT("velvet_table"), 20);
 	TSet<FString> Better;
 	for (int32 i = 0; i < 200; ++i) { Better.Add(Board.Think(*Content, Network, true).Id); }

@@ -156,6 +156,7 @@ private:
 	void ShowQuirk();
 	// What the passenger can do for them, and whether they were asked. CabHelp.cpp
 	bool bHelped = false;
+	bool bTailWaits = false; // A car without signs comes as soon as there is room behind the cab
 	double GunS = 0; // How long Anders has waited
 	bool CanAsk() const;
 	void Ask();

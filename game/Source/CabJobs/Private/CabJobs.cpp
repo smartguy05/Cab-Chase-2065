@@ -372,7 +372,8 @@ void UCabJobs::EndRide()
 	GoingTo.Reset();
 	Leading.Forget(); // Their own stops take over again
 	if (Navigator()) { Navigator()->GoNowhere(); }
-	if (Wanted()) { Wanted()->GateIdTimes = 1; Wanted()->bAlwaysWitnessed = false; }
+	if (Wanted()) { Wanted()->GateIdTimes = 1; Wanted()->bAlwaysWitnessed = Wanted()->bWavedThrough = false; }
+	bTailWaits = false;
 	bForgot = false;
 	StopHailing(false);
 	if (Wanted() && Wanted()->Heat()) { Wanted()->Heat()->Unload(); }
@@ -447,6 +448,9 @@ void UCabJobs::Work(double Seconds)
 		Step.HeatLevel = Heat->Level();
 		Step.bSeen = Police->IsSeen();
 		Step.bOrderly = Police->IsOrderly();
+		Step.bOnRoad = Police->IsOnRoad();
+		Step.bSpeeding = Police->IsSpeeding();
+		Step.bTailed = Police->IsTailed();
 	}
 	AnyShots(Seconds);
 	Step.CrashLost = CrashLost;
@@ -467,6 +471,13 @@ void UCabJobs::Work(double Seconds)
 	TArray<FString> Events;
 	Now->Step(Step, Seconds, Events);
 	if (Now->IsTelling() && Police && Police->Heat()) { Police->Heard(); }
+	if (Police) { Police->bWavedThrough = Now->IsWavedThrough(); }
+	// Behind a corner there is no room for it, so it comes a little later
+	if (bTailWaits && Police && !Step.bHunted && Police->SendTail(Numbers.TailStartsM, Numbers.TailStaysS))
+	{
+		bTailWaits = false;
+		Tell(Word(TEXT("cover.tail")));
+	}
 	for (const FString& One : Events)
 	{
 		UE_LOG(LogCabJobs, Log, TEXT("%s: %s, mood %.0f, %.0f s"), *Now->Job().Id, *One, Now->Mood(), Now->RideS());
@@ -476,6 +487,14 @@ void UCabJobs::Work(double Seconds)
 			continue;
 		}
 		if (One == TEXT("quirk")) { ShowQuirk(); continue; }
+		if (One == TEXT("tail")) { bTailWaits = true; continue; }
+		if (One == TEXT("cover_gone"))
+		{
+			bTailWaits = false;
+			Tell(Word(TEXT("cover.seen")));
+			if (Police) { Police->StartChase(Numbers.CoverHeat, Numbers.HotFromM); }
+			continue;
+		}
 		if (One == TEXT("tip"))
 		{
 			Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("tip_off"));
@@ -640,7 +659,7 @@ FCabListPage UCabJobs::PageOf(const FCabJob& Job) const
 	Fact(TEXT("job.layers"), FString::Join(Layers, TEXT(", ")));
 	Fact(TEXT("job.pay"), MarksOf(Job.Offered()));
 	if (Job.TargetS > 0) { Fact(TEXT("job.time"), TimeOf(Job.TargetS)); }
-	Fact(TEXT("job.police"), Word(Job.Heat > 0 && Job.Steps.ContainsByPredicate([](const FCabJobStep& One) { return One.bSetsHeat; }) ? TEXT("job.police.hot") : Job.Heat > 0 || Job.Type == TEXT("quiet_ride") || Job.Type == TEXT("decoy") || Job.Type == TEXT("errands") ? TEXT("job.police.some") : TEXT("job.police.quiet")));
+	Fact(TEXT("job.police"), Word(Job.Heat > 0 && Job.Steps.ContainsByPredicate([](const FCabJobStep& One) { return One.bSetsHeat; }) ? TEXT("job.police.hot") : Job.Heat > 0 || Job.bCover || Job.Type == TEXT("quiet_ride") || Job.Type == TEXT("decoy") || Job.Type == TEXT("errands") ? TEXT("job.police.some") : TEXT("job.police.quiet")));
 	if (!Job.Cargo.IsEmpty()) { Fact(TEXT("job.cargo"), Word(TEXT("cargo.") + Job.Cargo)); }
 	if (!Job.Fare.IsEmpty()) { Fact(TEXT("job.quirk"), Word(TEXT("quirk.") + Job.Fare)); }
 	const FCabItem* Fare = Job.bOrdinary ? nullptr : FCabContent::Current()->Find(TEXT("fares/fares"), Job.Fare);

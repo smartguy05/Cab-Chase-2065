@@ -269,7 +269,7 @@ Every fare starts at 70 out of 100.
 
 | Highest or lowest layer | Bonus | | Job type | Multiplier |
 |---|---|---|---|---|
-| Shade or Middles | 0 | | Quiet ride | 1.0 |
+| Shade or Middles | 0 | | Quiet ride, or 1.25 for a **straight ride** | 1.0 |
 | Glassline | 100 | | Decoy | 1.1 |
 | Sump | 100 | | Package, Rush | 1.2 |
 | Halo | 250 | | Getaway | 1.3 |
@@ -330,7 +330,17 @@ Everyone can buy other accessories from the start. A job that you leave costs no
 - **Smooth lawful flying** is 10 seconds in a row in a lane, or anywhere in the Sump, with no offence, crash, hard drop or chase. Standing still does not count.
 - **Repairs** are taken off the pay when a job is done, and the cab is whole again.
 
-**Until the story opens jobs one by one** (`jobs.trial` in `content/tuning.json`), the game acts as if missions 1 to 11 were done. It was 1 and 2 until the developer found too little variety, on 31 December 2026. So it offers 22 jobs, and four more with 20 reputation: J01 to J26 without J23, and Posy's J28. The other jobs of the help wait until their passengers are built. Four factions can be got to know. Nana calls 8 seconds after the start and 12 seconds after each job, so that ten can be played in a row.
+**Until the story opens jobs one by one** (`jobs.trial` in `content/tuning.json`), the game acts as if missions 1 to 11 were done. It was 1 and 2 until the developer found too little variety, on 31 December 2026. So it offers 25 jobs, and four more with 20 reputation: J01 to J26 without J23, Posy's J28, and J38 to J40. The other jobs of the help wait until their passengers are built. Four factions can be got to know. Nana calls 8 seconds after the start and 12 seconds after each job, so that ten can be played in a row.
+
+## Cover
+
+**Straight rides only.** The developer asked for jobs that give the roads a purpose. The police look for this passenger, and nobody looks twice at a cab that flies like all the others. `jobs.cover`.
+
+- **The cover bar** is full at the pickup. It empties in 12 seconds away from the road, or faster than 1.25 times the limit, where the speedometer is red. So a short cut is possible, but it must be short.
+- **On the road** it fills in 20 seconds. Waiting there changes nothing, and neither does flying to or from the door: as far as the road is from it, plus 60 m.
+- **While at least half is left,** gates and cameras let you pass without adding ID. Otherwise the road itself would give the passenger away.
+- **An unmarked car,** an ordinary Hearth, comes from behind after 15 seconds and follows for 45, a little to the right and above, so that you can find it with a look behind. While it sees you, the bar empties twice as fast. In a chase its lights go on.
+- **When it is empty,** they know who is aboard: Heat 40, a patrol from 130 m away, and no clean bonus. The job goes on. Once you have escaped, half the cover is back.
 
 ## Private gardens
 

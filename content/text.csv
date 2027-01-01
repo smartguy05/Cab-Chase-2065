@@ -393,6 +393,7 @@ job.time_left,Jobs,label,{time} left,For the quick bonus or the limit,1
 job.time_over,Jobs,label,Running late,,1
 type.getaway,Jobs,text,They're already being chased.,,1
 type.quiet_ride,Jobs,text,You're only paid if the police never find out who it is.,,1
+type.straight_ride,Jobs,text,"The police are looking for them. Stay on the road and under the limit, and nobody looks twice.",,1
 type.errands,Jobs,text,"Several stops, in any order.",,1
 type.package,Jobs,text,No passenger. Get it there in one piece.,,1
 type.decoy,Jobs,text,"Get chased on purpose, so that somebody else isn't.",,1
@@ -401,6 +402,14 @@ cargo.fragile,Jobs,text,Breaks easily. Crashes and drops count for more.,,1
 cargo.heavy,Jobs,text,You climb slowly and turn wide.,,1
 cargo.battery,Jobs,label,Battery: {seconds} s,,1
 cargo.battery_flat,Jobs,label,Battery: dead,,1
+cover.name,Jobs,label,Cover,,1
+cover.good,Jobs,label,Nobody looks twice,,1
+cover.off,Jobs,label,Get back on the road,,1
+cover.fast,Jobs,label,Too fast,,1
+cover.gone,Jobs,label,They know who it is,,1
+cover.chased,Jobs,label,Lose them first,,1
+cover.tail,Jobs,text,An unmarked car is behind you. Stay on the road.,,1
+cover.seen,Jobs,text,They know who's aboard. Lose them.,,1
 cargo.ping,Jobs,text,The crate just told the police where you are.,,1
 cargo.battery_dead,Jobs,text,The crate's battery is dead. Now hide.,,1
 cargo.trackable,Jobs,text,"Every so often it tells the police where you are, until its battery dies.",,1

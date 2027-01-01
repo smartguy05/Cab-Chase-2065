@@ -69,6 +69,29 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 			const double Left = Me.Ride()->BatteryLeftS();
 			return Left < 0 ? FString() : Left > 0 ? Content.Fill(Content.Text(TEXT("cargo.battery")).Get(FString()), { { TEXT("seconds"), FString::FromInt(FMath::CeilToInt(Left)) } }) : Content.Text(TEXT("cargo.battery_flat")).Get(FString());
 		})]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
+		[
+			// How ordinary this cab looks
+			SNew(SVerticalBox).Visibility_Lambda([Weak] { return Weak.IsValid() && Weak->Ride() && Weak->Ride()->HasCover() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			+ SVerticalBox::Slot().AutoHeight()[Text(17, [](const UCabJobs&, const FCabContent& Content) { return Content.Text(TEXT("cover.name")).Get(FString()); })]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 5.f)
+			[
+				SNew(SBox).WidthOverride(230.f).HeightOverride(10.f)
+				[
+					SNew(SProgressBar).Percent_Lambda([Weak] { return TOptional<float>(Weak.IsValid() && Weak->Ride() ? Weak->Ride()->Cover() : 0); })
+					.FillColorAndOpacity_Lambda([Weak]() -> FSlateColor
+					{
+						const double Is = Weak.IsValid() && Weak->Ride() ? Weak->Ride()->Cover() : 0;
+						return Is >= 0.5 ? CabSignals::Good() : Is > 0.25 ? CabSignals::Fair() : CabSignals::Bad();
+					})
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight()[Text(15, [](const UCabJobs& Me, const FCabContent& Content)
+			{
+				const TCHAR* Words[] = { TEXT("cover.good"), TEXT("cover.off"), TEXT("cover.fast"), TEXT("cover.gone"), TEXT("cover.chased") };
+				return Me.Ride() ? Content.Text(Words[(int32)Me.Ride()->Slip()]).Get(FString()) : FString();
+			})]
+		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Text(17, [](const UCabJobs& Me, const FCabContent& Content)
 		{
 			const double Left = Me.TimeLeftS();
