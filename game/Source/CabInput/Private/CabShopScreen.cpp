@@ -6,6 +6,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
@@ -159,14 +160,14 @@ TSharedRef<SWidget> SCabShopScreen::Bar(int32 Index)
 		+ SHorizontalBox::Slot().FillWidth(0.42f).VAlign(VAlign_Center)[Line]
 		+ SHorizontalBox::Slot().FillWidth(0.22f).VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)
 		[
-			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
+			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 14))
 			.Text_Lambda([One, Would, Change]
 			{
 				auto Say = [&One](double Much) { return FString::FromInt(FMath::RoundToInt(Much)) + (One.bPercent ? TEXT("%") : TEXT("")); };
 				const double Then = Would();
 				return FText::FromString(FMath::IsNearlyEqual(Then, One.Is, 0.5) ? Say(One.Is) : Change.Replace(TEXT("{old}"), *Say(One.Is)).Replace(TEXT("{new}"), *Say(Then)));
 			})
-			.ColorAndOpacity_Lambda([One, Would] { const double Then = Would(); return FSlateColor(FMath::IsNearlyEqual(Then, One.Is, 0.5) ? FLinearColor::White : Then > One.Is ? CabSignals::Good() : CabSignals::Bad()); })
+			.ColorAndOpacity_Lambda([One, Would] { const double Then = Would(); return FSlateColor(FMath::IsNearlyEqual(Then, One.Is, 0.5) ? FLinearColor::White : Then > One.Is ? CabSignals::Good() : CabSignals::Bad()); })]
 		];
 }
 
@@ -243,7 +244,7 @@ void SCabShopScreen::Rebuild()
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Words(Page.Title, 26, FLinearColor::White)]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 10.f)[Words(Page.Purse, 17, Amber)]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Tabs]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[Tabs]]
 				+ SVerticalBox::Slot().AutoHeight()[Bars]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 				[

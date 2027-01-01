@@ -38,9 +38,17 @@ At least two stations can be heard at any height, and up to four where layers ov
 - **Two players share one radio.** Each can change it, and it is as clear as for the one who hears it best.
 - **A Pirate Booster that somebody has found** makes its station clear at every height, since 31 December 2026.
 - **It starts on,** with the station that is clearest where you are. Its volume is in the settings.
-- **Licence:** the songs in `game/Music/`, 35 on 1 January 2027, were made with ACE-Step 1.5, which has the MIT licence. Selling the game is allowed.
+- **Licence:** the songs in `game/Music/`, 37 and the three chase loops on 1 January 2027, were made with ACE-Step 1.5, which has the MIT licence. Selling the game is allowed.
 - **To add songs:** run `game/tools/import_music.py`, then build. It evens out how loud they are.
-- **Still missing:** hosts, news, adverts, jingles, another station that bleeds in, police announcements, the dip while somebody speaks, and the chase score.
+- **Still missing:** hosts, news, adverts, jingles, another station that bleeds in, police announcements, and the dip while somebody speaks.
+
+**The chase score plays** since 1 January 2027. First draft, heard by nobody yet. The numbers are `chase_music` in `content/tuning.json`.
+
+- **It comes in with a chase,** in 2.5 seconds: the quiet loop at Heat 1 and 2, the middle one at 3, the wild one at 4 and 5. Another one takes over on a beat, within one bar.
+- **Half as loud while they search,** and gone in 5 seconds while the cab hides and once it is over.
+- **The radio steps back** to an eighth of its loudness meanwhile, and goes on.
+- **Music** in the sound settings is its volume. At 0 there is none, and the radio stays as it is.
+- **The loops are pieces of the songs,** cut on a beat where the music never stops, because each song fades out at its end. Where they begin and how long they are is in `import_music.py`.
 
 ### News, traffic and adverts
 

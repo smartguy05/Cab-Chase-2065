@@ -1,4 +1,5 @@
 #include "CabRadio.h"
+#include "CabChaseScore.h"
 
 #include "CabContent.h"
 #include "HAL/FileManager.h"
@@ -74,6 +75,52 @@ bool FCabRadioSongTest::RunTest(const FString&)
 		}
 	}
 	TestFalse("What is not there does not play", FCabRadioReader::Open(UCabRadio::FileOf(TEXT("nothing")), 0).IsValid());
+	return true;
+}
+
+// assets.csv, Chase music: quiet, middle and loud, fading between them as Heat rises, and gone while the cab hides
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabChaseMusicTest, "CabChase.CabRadio.ChaseMusic", Flags)
+bool FCabChaseMusicTest::RunTest(const FString&)
+{
+	FCabChaseMix Mix;
+	FString Problem;
+	if (!TestTrue(TEXT("It can be read"), FCabChaseMix::Read(*FCabContent::Current(), Mix, Problem))) { AddError(Problem); return false; }
+	double Music = 0;
+	auto Play = [&](int32 Level, double Share, double Seconds) { for (double T = 0; T < Seconds; T += 0.02) { Music += 0.02; Mix.Step(Level, Share, 0.02, Music); } };
+	TestTrue("Nothing without a chase", Mix.IsSilent());
+	TestTrue("Levels 1 and 2 are quiet, 3 is the middle, 4 and 5 are wild", Mix.LoopFor(1) == 0 && Mix.LoopFor(2) == 0 && Mix.LoopFor(3) == 1 && Mix.LoopFor(4) == 2 && Mix.LoopFor(5) == 2);
+	Play(3, 1, 0.1);
+	TestTrue("It begins with the right one, and softly", Mix.Each[1] > 0.99 && Mix.Whole < 0.1);
+	Play(3, 1, 4);
+	TestEqual("Then all of it", Mix.Whole, 1.0);
+	double Least = 1, Most = 0;
+	for (int32 i = 0; i < 150; ++i) { Play(4, 1, 0.02); double Sum = 0; for (const double One : Mix.Each) { Sum += One * One; } Least = FMath::Min(Least, Sum); Most = FMath::Max(Most, Sum); }
+	TestTrue("More Heat brings in the next, just as loud all the way", Mix.Each[2] > 0.99 && Mix.Each[1] < 0.01 && Least > 0.9 && Most < 1.01);
+	Play(4, Mix.SearchShare, 8);
+	TestEqual("Softer while they search", Mix.Whole, Mix.SearchShare);
+	Play(0, 0, 8);
+	TestTrue("and gone while the cab hides", Mix.IsSilent());
+
+	// Round and round without a gap
+	for (const FString& One : Mix.Songs)
+	{
+		const TSharedPtr<FCabRadioReader> Loop = FCabRadioReader::Open(UCabRadio::FileOf(One), 0, true);
+		if (!TestTrue(One + TEXT(" is there"), Loop.IsValid())) { continue; }
+		TArray<int16> Part;
+		Part.SetNumUninitialized(FCabRadioReader::Rate / 20 * FCabRadioReader::Channels);
+		int32 Silent = 0, Longest = 0;
+		bool bOn = true;
+		for (int32 i = 0; i < 20 * 100; ++i)
+		{
+			bOn &= Loop->Read(Part);
+			int64 Sum = 0;
+			for (const int16 Each : Part) { Sum += FMath::Abs(int32(Each)); }
+			Silent = Sum / Part.Num() < 20 ? Silent + 1 : 0;
+			Longest = FMath::Max(Longest, Silent);
+		}
+		TestTrue(One + TEXT(" is never over"), bOn);
+		TestTrue(One + TEXT(" has no gap, only the stops of its rhythm"), Longest * 0.05 < 0.15);
+	}
 	return true;
 }
 

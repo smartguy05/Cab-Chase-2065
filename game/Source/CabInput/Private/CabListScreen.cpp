@@ -6,6 +6,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 
@@ -136,11 +137,12 @@ void SCabListScreen::Construct(const FArguments& Args, TSharedRef<FCabListMenu> 
 	}
 	ChildSlot
 	[
-		SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+		SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.6f)).Padding(0.f)
 		[
-			SNew(SHorizontalBox)
+			// With a large display a long page would end below the picture
+			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(ListWide)[SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.01f, 0.015f, 0.03f, 0.92f)).Padding(34.f)[List]]]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[Beside]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(12.f, 0.f, 0.f, 0.f)[Beside]]
 		]
 	];
 }

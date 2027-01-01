@@ -2,6 +2,7 @@
 
 #include "CabMenuKeys.h"
 #include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -84,7 +85,7 @@ void SCabPauseScreen::Construct(const FArguments& Args, TSharedRef<FCabPauseMenu
 			]
 		];
 	}
-	ChildSlot[SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.7f)).HAlign(HAlign_Center).VAlign(VAlign_Center)[List]];
+	ChildSlot[SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.7f)).Padding(0.f, 12.f)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[List]]];
 }
 
 FReply SCabPauseScreen::OnKeyDown(const FGeometry&, const FKeyEvent& Event)

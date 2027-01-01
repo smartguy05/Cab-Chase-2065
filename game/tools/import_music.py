@@ -1,19 +1,34 @@
 #!/usr/bin/env python3
 """Brings finished songs of the radio into the game: from tools/music/takes/*.wav to game/Music/*.ogg.
 
-All get the same loudness, and none is made louder than it can be without breaking. Only songs of a station in content/radio.json,
-and only what is new. Usage: import_music.py [SONG...]   A song by name is made again. Needs ffmpeg. Build the game afterwards,
+All get the same loudness, and none is made louder than it can be without breaking. Only songs of a station in content/radio.json
+and the loops of a chase, and only what is new. Usage: import_music.py [SONG...]   A song by name is made again. Needs ffmpeg. Build the game afterwards,
 or a package does not have the new ones.
 """
-import json, pathlib, re, subprocess, sys
+import json, pathlib, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 GAME = pathlib.Path(__file__).resolve().parents[1]
 TAKES, OUT = GAME.parent / 'tools/music/takes', GAME / 'Music'
 LOUDNESS, PEAK = -18, -1
 
 
+# The music of a chase goes round and round: from where in the song, on a beat, and for how many beats. All are 128 beats a minute.
+# A song fades out at its end, so the loop is a piece of its middle, where it comes back to the same place.
+LOOPS = {'mus_chase_low': (46.015, 64), 'mus_chase_mid': (18.906, 64), 'mus_chase_high': (7.761, 96)}
+BEAT, FADE = 60 / 128, 0.1
+
+
+def loop(song, to):
+    """Its very end fades into what comes before its beginning, so that nobody hears where it begins again."""
+    start, beats = LOOPS[song]
+    cut = f'[0]atrim={start}:{start + beats * BEAT},asetpts=PTS-STARTPTS[a];[0]atrim={start - FADE}:{start},asetpts=PTS-STARTPTS[b];[a][b]acrossfade=d={FADE}:c1=qsin:c2=qsin,atrim=end_sample={round(beats * BEAT * 48000)}'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', TAKES / f'{song}.wav', '-filter_complex', cut, '-ar', '48000', to], check=True)
+
+
 def bring(song):
     wav, ogg = TAKES / f'{song}.wav', OUT / f'{song}.ogg'
+    if song in LOOPS:
+        loop(song, wav := pathlib.Path(tempfile.gettempdir()) / f'cab_{song}.wav')
     heard = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', wav, '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True, check=True).stderr.split('Summary:')[1]
     loud, peak = (float(re.search(what, heard)[1]) for what in (r'I:\s+(-?[\d.]+) LUFS', r'Peak:\s+(-?[\d.]+) dBFS'))
     gain = min(LOUDNESS - loud, PEAK - peak)
@@ -22,7 +37,7 @@ def bring(song):
 
 
 OUT.mkdir(exist_ok=True)
-songs = [s for one in json.loads((GAME.parent / 'content/radio.json').read_text(encoding='utf-8'))['stations'] for s in one['songs']]
+songs = [s for one in json.loads((GAME.parent / 'content/radio.json').read_text(encoding='utf-8'))['stations'] for s in one['songs']] + list(LOOPS)
 wrong = set(sys.argv[1:]) - set(songs)
 if wrong:
     sys.exit(f'On no station: {", ".join(sorted(wrong))}')

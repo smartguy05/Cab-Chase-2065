@@ -113,16 +113,17 @@ Built on 30 December 2026. Not tested by the developer yet. It opens from the pa
 |---|---|
 | **Controls** | [Remap controls](#remap-controls) |
 | **Picture** | Full screen, resolution, overall quality, frame limit, brightness |
-| **Sound** | Everything, and the radio. Voices and music get their own when they exist |
-| **Comfort** | Softer flashing lights, colour-blind colours, camera lean, keep the view one width, a steady dot in the middle, controller rumble |
+| **Sound** | Everything, the radio, and the music of a chase. Voices get their own when they exist |
+| **Comfort** | Softer flashing lights, colour-blind colours, camera lean, keep the view one width, a steady dot in the middle, controller rumble, size of the display |
 | **Flying help** | [Hold the lane](flight-feel.md#lane-assist), crash warning, slide along walls, tip through narrow gaps, steady after a hit, show how to do things |
 | **GPS** | The line in the air: full, faint or off |
 | **Difficulty** | Easy ride, standard, hard fare. It can change at any time, even in a chase |
 
 - **Softer flashing lights:** police lights and the Heat ring change less than once a second instead of two to four times, and all cars together. The flash of an explosion and of the bug zapper is an eighth as bright, and street lamps do not stutter. Broken lamps and adverts in the Shade and the Sump always fade slowly, never faster than about once a second. It belongs to the computer, because both players see the same city.
 - **Colour-blind colours** turn green, yellow and red into blue, pale yellow and dark orange, wherever they mean good, take care and bad: the speed, the mood of a passenger, waiting at a stop, and the bars in the shop. They differ in how light they are too. Scanner gates keep their own colours, and their signs say it in words. It belongs to the computer.
+- **Size of the display** makes all words, maps and menus 80 to 150% as large, since 1 January 2027. It belongs to the computer. On the Steam Deck everything is small at 100%. At 150% the lights round the speed touch the cab.
 - **Full screen** has no border and fills the desktop. The resolution setting is how many lines are drawn, so a large screen does not slow the game down. It starts at 810, which keeps the developer's computer at [60 frames a second](../production/technical-plan.md#speed-budget).
-- **Not built yet:** language, subtitles, camera shake (there is none), levelling out by itself, the GPS voice, the size of the small map, and the size and parts of the display.
+- **Not built yet:** language, subtitles, camera shake (there is none), levelling out by itself, the GPS voice, the size of the small map, and the parts of the display.
 
 The list, its choices and its starts are `settings` in `content/tuning.json`. What was chosen is saved beside the buttons, and only what somebody changed.
 

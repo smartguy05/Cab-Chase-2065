@@ -834,6 +834,7 @@ set.medium,Settings,label,Medium,,1
 set.high,Settings,label,High,,1
 set.best,Settings,label,Best,For strong computers,1
 set.back,Settings,button,Back,,1
+set.about.display_scale,Settings,text,"Words, maps and menus. Larger is easier to read on a small screen.",,1
 set.about.fullscreen,Settings,text,"The resolution stays, so it does not get slower.",,1
 set.about.resolution,Settings,text,How many lines the game draws. Fewer is faster and less sharp.,,1
 set.about.preset,Settings,text,"Shadows, light and smoke. Lower is faster.",,1
@@ -842,6 +843,7 @@ set.about.lean,Settings,text,How far the view leans with the cab.,,1
 set.about.view_width,Settings,text,"On: the view does not widen when you go fast.",,1
 set.about.vibration,Settings,text,"Crashes, lanes, cameras and what you are about to hit.",,1
 set.about.volume_radio,Settings,text,"Songs from the stations your height can hear. At 0 it is silent.",,1
+set.about.volume_music,Settings,text,"The music of a chase. At 0 there is none, and the radio plays on.",,1
 set.about.flashing,Settings,text,"Police lights change slowly, and explosions are dimmer.",,1
 set.about.colours,Settings,text,"Blue, pale yellow and dark orange instead of green, yellow and red.",,1
 set.about.dot,Settings,text,Something to rest your eyes on.,,1

@@ -7,6 +7,7 @@
 #include "CabInputGame.h"
 #include "CabPawn.h"
 #include "CabProgress.h"
+#include "CabChaseScore.h"
 #include "CabSaves.h"
 #include "CabUnits.h"
 #include "Components/AudioComponent.h"
@@ -36,10 +37,11 @@ namespace
 
 void FCabRadioReader::Prepare() { FModuleManager::Get().LoadModule(TEXT("VorbisAudioDecoder")); }
 
-TSharedPtr<FCabRadioReader> FCabRadioReader::Open(const FString& File, double AtS)
+TSharedPtr<FCabRadioReader> FCabRadioReader::Open(const FString& File, double AtS, bool bLoops)
 {
 	if (IsInGameThread()) { Prepare(); }
 	TSharedRef<FCabRadioReader> Made = MakeShared<FCabRadioReader>();
+	Made->bAgain = bLoops;
 	if (!FFileHelper::LoadFileToArray(Made->Bytes, *File)) { return nullptr; }
 	IAudioInfoFactory* Factory = IAudioInfoFactoryRegistry::Get().Find(TEXT("OGG"));
 	Made->Info.Reset(Factory ? Factory->Create() : nullptr);
@@ -54,7 +56,7 @@ TSharedPtr<FCabRadioReader> FCabRadioReader::Open(const FString& File, double At
 bool FCabRadioReader::Read(TArrayView<int16> Out)
 {
 	if (bOver) { FMemory::Memzero(Out.GetData(), Out.NumBytes()); return false; }
-	bOver = Info->ReadCompressedData(reinterpret_cast<uint8*>(Out.GetData()), false, uint32(Out.NumBytes()));
+	bOver = Info->ReadCompressedData(reinterpret_cast<uint8*>(Out.GetData()), bAgain, uint32(Out.NumBytes())) && !bAgain;
 	return !bOver;
 }
 
@@ -195,27 +197,30 @@ void UCabRadio::Tick(float DeltaSeconds)
 	const UCabInputHost* Host = GetWorld()->GetGameInstance() ? GetWorld()->GetGameInstance()->GetSubsystem<UCabInputHost>() : nullptr;
 	const double Set = Host ? Host->Option(0, "volume_radio") / 100 : 1;
 	TuningS = FMath::Max(0.0, TuningS - DeltaSeconds);
-	Feed(On == FCabRadioDial::Off || (Clear <= 0 && TuningS <= 0) ? 0 : Its.Loud * FMath::Square(Set));
+	// It makes room for the music of a chase
+	const UCabChaseScore* Score = UCabChaseScore::Of(this);
+	const double Loud = On == FCabRadioDial::Off || (Clear <= 0 && TuningS <= 0) ? 0 : Its.Loud * FMath::Square(Set) * (Score ? Score->RadioShare() : 1);
+	CabStream::Feed(this, Speaker, bNoSound, Loud, [this](TArrayView<int16> Out) { Make(Out); });
 }
 
-void UCabRadio::Feed(double Loud)
+void CabStream::Feed(UObject* Owner, TObjectPtr<UAudioComponent>& Speaker, bool& bNoSound, double Loud, TFunctionRef<void(TArrayView<int16>)> Make)
 {
 	if (!Speaker && (Loud <= 0 || bNoSound)) { return; }
 	if (!Speaker)
 	{
-		USoundWaveProcedural* Sound = NewObject<USoundWaveProcedural>(this);
+		USoundWaveProcedural* Sound = NewObject<USoundWaveProcedural>(Owner);
 		Sound->SetSampleRate(FCabRadioReader::Rate);
 		Sound->NumChannels = FCabRadioReader::Channels;
 		Sound->Duration = INDEFINITELY_LOOPING_DURATION;
 		Sound->SoundGroup = SOUNDGROUP_Music;
-		Speaker = UGameplayStatics::CreateSound2D(this, Sound, 1.f, 1.f, 0.f, nullptr, false, false);
+		Speaker = UGameplayStatics::CreateSound2D(Owner, Sound, 1.f, 1.f, 0.f, nullptr, false, false);
 		if (!Speaker) { bNoSound = true; return; } // This computer plays none
 		Speaker->Play();
 	}
 	USoundWaveProcedural* Sound = CastChecked<USoundWaveProcedural>(Speaker->Sound);
 	TArray<int16, TInlineAllocator<int32(PartS * FCabRadioReader::Rate) * FCabRadioReader::Channels>> Part;
 	Part.SetNumUninitialized(int32(PartS * FCabRadioReader::Rate) * FCabRadioReader::Channels);
-	// Also while it is silent: the station goes on
+	// Also while it is silent: the music goes on
 	while (Sound->GetAvailableAudioByteCount() < AheadS * FCabRadioReader::Rate * FCabRadioReader::Channels * sizeof(int16))
 	{
 		Make(Part);

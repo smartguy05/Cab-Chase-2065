@@ -11,6 +11,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
+#include "Engine/UserInterfaceSettings.h"
 #include "GameFramework/GameUserSettings.h"
 #include "HAL/IConsoleManager.h"
 #include "Scalability.h"
@@ -151,6 +152,7 @@ void UCabInputHost::UseShared()
 	CabSignals::SetClear(Option(All, "colours") > 0);
 	CabSofter::SetLights(Option(All, "flashing") > 0);
 	if (!GEngine || !FApp::CanEverRender()) { return; }
+	GetMutableDefault<UUserInterfaceSettings>()->ApplicationScale = float(Option(All, "display_scale") / 100);
 	if (const TOptional<double> Bright = OptionSet(All, "brightness")) { GEngine->DisplayGamma = 2.2 * *Bright / 100; }
 	{
 		// Always, because our levels are not Unreal's

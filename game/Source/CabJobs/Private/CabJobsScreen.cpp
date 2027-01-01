@@ -7,6 +7,7 @@
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -159,7 +160,14 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 		// The GPS speaks between these two
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 128.f, 0.f, 0.f)[Hints]
 		// Beside the mini-map, and what they say across the bottom of the picture
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(320.f, 0.f, 0.f, 60.f)[Offer]
+		+ SOverlay::Slot().VAlign(VAlign_Bottom).Padding(320.f, 0.f, 0.f, 60.f)
+		[
+			// Never over the speed in the middle, however large the display is. In half a picture it may touch it, or nobody could read it
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).MinWidth(210.f)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[Offer]]
+			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(540.f)]
+			+ SHorizontalBox::Slot().FillWidth(1.f)
+		]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 190.f, 0.f, 0.f)
 		[
 			Plate([](const UCabJobs& Me) { return !Me.Said().IsEmpty(); }, Text(20, [](const UCabJobs& Me, const FCabContent&) { return Me.Said(); }, 900.f))
