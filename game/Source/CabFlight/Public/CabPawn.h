@@ -220,6 +220,8 @@ private:
 	TObjectPtr<UCabFumes> Fumes;
 	UPROPERTY()
 	TObjectPtr<UCabTrail> Wake;
+	UPROPERTY()
+	TObjectPtr<UCabTrail> Stirred; // What it stirs up where old post lies
 	void LeaveTrail(double Seconds);
 	FVector WorstPlace() const;
 	UPROPERTY()

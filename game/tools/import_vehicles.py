@@ -301,7 +301,7 @@ def paintable(glb, name, instance):
 # How much of their own light these places give. The camera opens up in the dark of the Shade, where full light turns white
 # What comes in from another file than its name says. tools/pipeworks/outlet.py makes this one
 CUT = {'junction': 'junction_cut'}
-DIMMED = {'tiger': 0.55, 'bins': 0.5, 'mile': 0.5, 'organ': 0.6, 'seven': 0.6, 'mouth': 0.6, 'junction': 0.6, 'duct': 0.6, 'rim': 0.6, 'press': 0.6, 'press_left': 0.6, 'press_right': 0.6, 'heart': 0.4, 'heart_wheel': 0.3, 'heart_crosshead': 0.4}
+DIMMED = {'tiger': 0.55, 'bins': 0.5, 'mile': 0.5, 'organ': 0.6, 'seven': 0.6, 'mouth': 0.6, 'junction': 0.6, 'duct': 0.6, 'rim': 0.6, 'press': 0.6, 'press_left': 0.6, 'press_right': 0.6, 'drain_mail': 0.5, 'heart': 0.4, 'heart_wheel': 0.3, 'heart_crosshead': 0.4}
 
 
 def parent(name='M_Vehicle', bumps=None, wear=None, paint=False, age=None, shines=None):
@@ -553,6 +553,11 @@ def main():
     for folder, name in (('harbor', 'terminal'), ('lantern_row', 'tiger'), ('lantern_row', 'bins'), ('lantern_row', 'mile'), ('pipeworks', 'organ'), ('pipeworks', 'seven'), ('pipeworks', 'mouth'), ('pipeworks', 'junction'), ('middles/alleys', 'duct'), ('middles/alleys', 'rim')):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', folder, f'{CUT.get(name, name)}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'mile')
+    for name in ('drain', 'drain_mail'):
+        if wanted(name):
+            part = only(os.path.join(REPO, 'tools', 'pipeworks', 'drain.glb'), [name], name)
+            bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base, name == 'drain')
+            os.remove(part)
     # The wheel of the Heart turns and its crosshead goes up and down, so they come by themselves
     for name, nodes in (('heart', ['Pressure vessels', 'Ram housings']), ('heart_wheel', ['Flywheel']), ('heart_crosshead', ['Crosshead'])):
         if wanted(name):

@@ -151,9 +151,17 @@ bool UCabCity::Open(FString& OutProblem)
 	{
 		for (const auto& One : (*Pipes)->Values) { Built(FString(One.Key), One.Value->AsNumber(), false); }
 	}
+	const FString Mail = Data->TuningText(TEXT("tubes.mail.in")).Get(FString()).TrimQuotes();
 	for (FTube& One : Tubes)
 	{
-		if (!One.bChute) { continue; }
+		if (!One.bChute)
+		{
+			const FVector Mouth = Routes.Lines()[One.Line].Path.Places[0];
+			One.bUnderChute = Tubes.ContainsByPredicate([&](const FTube& Its) { return Its.bChute && FVector::Dist(Routes.Lines()[Its.Line].Path.Places.Last(), Mouth) < 1; });
+			One.bMail = Routes.Lines()[One.Line].Id == Mail;
+			One.FirstM = Data->Tuning(TEXT("tubes.mouths.") + Routes.Lines()[One.Line].Id).Get(0);
+			continue;
+		}
 		const FVector Start = Routes.Lines()[One.Line].Path.Places[0], End = Routes.Lines()[One.Line].Path.Places.Last();
 		One.Leaves = FVector(End.X - Start.X, End.Y - Start.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector);
 		One.bStops = !Tubes.ContainsByPredicate([&](const FTube& Its) { return !Its.bChute && FVector::Dist(Routes.Lines()[Its.Line].Path.Places[0], End) < 1; });
@@ -240,21 +248,23 @@ bool UCabCity::TubeAt(const FVector& PlaceM, double Ms, bool bOnNose, FCabTube& 
 			return true;
 		}
 		double Along = 0;
-		if (bOnNose || Path.Nearest(PlaceM, Along) > TubeNearM || Along >= One.LongM + TubeClearM) { continue; }
-		// Beside the pipe is not in it. Its first metres are open
+		if (bOnNose || Path.Nearest(PlaceM, Along) > TubeNearM || Along >= One.LongM + TubeClearM || Along < One.FirstM - TubeClearM) { continue; }
+		// Beside the pipe is not in it. Under a chute its first metres are open
 		constexpr double OpenM = 11, EdgeM = 0.5;
 		FVector Way;
 		const FVector Off = PlaceM - Path.At(Along, &Way);
 		const FVector Side = FVector(Way.Y, -Way.X, 0).GetSafeNormal();
 		const double Beside = FVector::DotProduct(Off, Side), Over = (Off - Side * Beside).Size();
 		const FCabRouteLine& Its = Routes.Lines()[One.Line];
-		if (Along > OpenM && FMath::Square(Beside / (Its.WidthM / 2 + EdgeM)) + FMath::Square(Over / (Its.HeightM / 2 + EdgeM)) > 1) { continue; }
+		if (Along > (One.bUnderChute ? OpenM : 0) && FMath::Square(Beside / (Its.WidthM / 2 + EdgeM)) + FMath::Square(Over / (Its.HeightM / 2 + EdgeM)) > 1) { continue; }
 		// Between two places on it, so that the bends are round
 		const FVector Before = Path.At(FMath::Max(0.0, Along - TubeSmoothM)), After = Path.At(Along + TubeSmoothM);
 		Out.Middle = (Before + After) / 2;
 		Out.Way = (After - Before).GetSafeNormal();
-		Out.AlongM = Along;
+		Out.AlongM = Along - One.FirstM;
 		Out.LeftM = FMath::Max(0.0, One.LongM - Along);
+		Out.bUnderChute = One.bUnderChute;
+		Out.bMail = One.bMail;
 		double At = 0;
 		for (int32 i = 1; i + 1 < Path.Places.Num(); ++i)
 		{
@@ -279,7 +289,7 @@ bool UCabCity::MeetsPipe(const FVector& FromM, const FVector& ToM, double HalfM)
 		for (int32 i = 0; i <= Steps; ++i)
 		{
 			double Along = 0;
-			if (Its.Path.Nearest(FMath::Lerp(FromM, ToM, double(i) / Steps), Along) < Near && Along < One.LongM) { return true; }
+			if (Its.Path.Nearest(FMath::Lerp(FromM, ToM, double(i) / Steps), Along) < Near && Along < One.LongM && Along >= One.FirstM) { return true; }
 		}
 	}
 	return false;

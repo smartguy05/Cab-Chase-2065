@@ -468,6 +468,47 @@ bool FCabTubeTest::RunTest(const FString&)
 		for (int32 i = 0; i < 120; ++i) { In.Fly(1.0 / 60); In.Cab->Flight()->State.BoostLeftS = FMath::Min(In.Cab->Flight()->State.BoostLeftS, 0.1); Fastest = FMath::Max(Fastest, In.Cab->Flight()->State.Speed); }
 		TestTrue(FString::Printf(TEXT("but not with an empty bar: %.0f m/s"), Fastest), Fastest < 34.5);
 	}
+	{
+		// A pipe with no chute above it, 150 m long, towards -X. Flown into from both ends, and past
+		FWallWorld In(20, 180);
+		const FVector Mouth = In.Start + FVector(-20, 0, 0), Way(-1, 0, 0);
+		constexpr double LongM = 150;
+		double Worst = 0;
+		In.Cab->Tube = [&](const FVector& Place, double, bool, FCabTube& Out)
+		{
+			const double Along = FVector::DotProduct(Place - Mouth, Way);
+			Out = FCabTube();
+			Out.bUnderChute = false;
+			Out.AlongM = FMath::Clamp(Along, 0.0, LongM);
+			Out.Middle = Mouth + Way * Out.AlongM;
+			Out.Way = Way;
+			Out.LeftM = LongM - Out.AlongM;
+			const double Off = FVector::Dist(Out.Middle, Place);
+			if (Out.AlongM > 30 && Out.LeftM > 1) { Worst = FMath::Max(Worst, Off); }
+			return Off < 5;
+		};
+		FCabFlightInput Ahead;
+		Ahead.Accelerate = 1;
+		In.Cab->PutAt(In.Start + FVector(0, 3, 1), 180);
+		In.Cab->Flight()->State.Speed = 25;
+		In.Cab->Script = Ahead;
+		double Slowest = 1e9;
+		for (int32 i = 0; i < 240; ++i) { In.Fly(1.0 / 60); Slowest = FMath::Min(Slowest, In.Cab->Flight()->State.Speed); }
+		TestTrue(FString::Printf(TEXT("It goes in without a stop: %.0f m/s"), Slowest), Slowest > 16);
+		TestTrue(FString::Printf(TEXT("and to the middle: %.1f m"), Worst), Worst < 1);
+		TestTrue(TEXT("It is carried"), In.Cab->IsInTube() || FVector::DotProduct(In.Cab->Flight()->State.Place - Mouth, Way) > LongM - 5);
+		In.Cab->PutAt(Mouth + Way * (LongM + 15), 0);
+		In.Cab->Flight()->State.Speed = 20;
+		In.Cab->Script = Ahead;
+		In.Fly(11);
+		TestTrue(FString::Printf(TEXT("And back out at the front: %.0f m"), FVector::DotProduct(In.Cab->Flight()->State.Place - Mouth, Way)), FVector::DotProduct(In.Cab->Flight()->State.Place - Mouth, Way) < 2);
+		In.Cab->PutAt(Mouth + FVector(0, -15, 0), 90);
+		In.Cab->Flight()->State.Speed = 15;
+		In.Cab->Script = Ahead;
+		bool bTaken = false;
+		for (int32 i = 0; i < 120; ++i) { In.Fly(1.0 / 60); bTaken |= In.Cab->IsInTube(); }
+		TestFalse(TEXT("Whoever flies past its mouth is left alone"), bTaken);
+	}
 	return true;
 }
 

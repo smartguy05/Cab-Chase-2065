@@ -71,6 +71,7 @@ namespace CabPaint
 	CABCONTENT_API TOptional<FCabFinish> Finish(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabPattern> Pattern(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabTrail> Trail(const FCabContent& Content, const FString& Id);
+	CABCONTENT_API TOptional<FCabTrail> TrailIn(const FCabContent& Content, const FString& Path); // By where it is in tuning.json
 	// Signs are for everybody from some rank on, so they are no list of things to earn
 	CABCONTENT_API TArray<FString> Signs(const FCabContent& Content, FOpen Open = Nobody);
 	CABCONTENT_API FString SignsFrom(const FCabContent& Content);

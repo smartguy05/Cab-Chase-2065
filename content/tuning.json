@@ -2672,7 +2672,22 @@
   "camera_back_m": 8.5,
   "camera_up_m": 1.8,
   "pipes": {
-   "SHA_PW_A01": 53
+   "SHA_PW_A01": 53,
+   "SUM_OF_A06": 36
+  },
+  "mouths": {
+   "SUM_OF_A06": 26
+  },
+  "mail": {
+   "in": "SUM_OF_A06",
+   "colours": "cream white sky_blue pink",
+   "wide_m": 0.34,
+   "apart_m": 5,
+   "lasts_s": 2.4,
+   "glow": 0.02,
+   "bits_per_s": 90,
+   "takes_glow": 0,
+   "narrows": 0
   }
  },
  "rubbish": {

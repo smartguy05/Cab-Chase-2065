@@ -200,12 +200,17 @@ def chute_rooms():
 
 
 def openings():
-    """Opens the buildings where a round bend of the Big Pipe goes through them. A second run finds nothing more to open."""
+    """Opens the buildings where the round bends of the Big Pipe and of the Dead Letter Drain go through them. A second run finds nothing more to open."""
     sys.path.append(str(build.HERE.parent/'pipeworks'))
     import bends
-    line,corners = bends.read()
+    for id in (bends.LINE,bends.DRAIN):
+        opening(bends,id)
+
+
+def opening(bends, id):
+    line,corners = bends.read(id)
     way,middles = bends.rounded(corners,line['bend_m'],2)
-    built = middles[-1]-build.read('tuning.json')['tubes']['pipes'][bends.LINE]
+    built = middles[-1]-build.read('tuning.json')['tubes']['pipes'][id]
     spots,far = [],0
     for a,b in zip(way,way[1:]):
         long = math.dist(a,b)
@@ -231,7 +236,7 @@ def openings():
         rows += without_part(r,[(min(p[i] for p in hits)-room[i],max(p[i] for p in hits)+room[i]) for i in range(3)])
     if opened:
         write_city(path,city,rows)
-    print(f'{opened} pieces of building opened for the Big Pipe')
+    print(opened,'pieces of building opened for',line['name'])
 
 
 def all_ways():
@@ -283,6 +288,9 @@ def chutes():
     out,walls,rows = [],[],[]
     for id in build.read('tuning.json')['map']['chutes']:
         chute(points,ways[id],out,walls,rows)
+    # And the Dead Letter Drain, which drain.py makes along its whole way
+    start = build.position(points[ways['SUM_OF_A06']['from']])
+    out += [['drain',*start,1,0,0,0,0,1],['drain_mail',*start,1,0,0,0,0,1]]
     return [[n,*(round(v,4) for v in q)] for n,*q in out],walls,rows
 
 

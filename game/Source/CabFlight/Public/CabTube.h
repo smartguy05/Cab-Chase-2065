@@ -10,10 +10,12 @@ struct FCabTube
 {
 	bool bChute = false;
 	bool bStops = false; // A chute that no pipe goes on from. The cab comes to rest at its end
+	bool bUnderChute = true; // A pipe that a chute ends in. Others are flown into from in front
+	bool bMail = false; // Letters lie in it, and whirl up behind a cab
 	FVector Middle = FVector::ZeroVector; // The nearest place on its middle line. For a chute that is straight below or above
 	FVector Way = FVector::ForwardVector; // Where it goes there, from its start to its end
 	FVector Out = FVector::ForwardVector; // Level, where whoever leaves it is going
-	double AlongM = 0;                    // From the start. Below 0 above a chute
+	double AlongM = 0;                    // From the start. Below 0 above a chute, and before the mouth of a pipe
 	double LeftM = 0;                     // To the end
 	double BendM = UE_DOUBLE_BIG_NUMBER;  // To the nearest sharp bend, ahead or behind
 	double FreeM = UE_DOUBLE_BIG_NUMBER;  // To something shut in the way that will not open in time

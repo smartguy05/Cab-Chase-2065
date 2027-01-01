@@ -158,7 +158,7 @@ void ACabLandmarks::Build()
 		Whole->RegisterComponent();
 	}
 
-	// The chutes and the Big Pipe: many pieces that lean, solid, and flown inside
+	// The chutes, the Big Pipe and the Dead Letter Drain: many pieces that lean, solid, and flown inside
 	TMap<FString, TArray<FTransform>> Pipes;
 	for (const TSharedPtr<FJsonValue>& One : Root->GetArrayField(TEXT("pipes")))
 	{
@@ -171,7 +171,7 @@ void ACabLandmarks::Build()
 		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *One.Key, *One.Key, *One.Key));
 		if (!Mesh) { UE_LOG(LogCabLandmarks, Error, TEXT("The model of %s was not found"), *One.Key); continue; }
 		UInstancedStaticMeshComponent* All = Many(TEXT("Pipe_") + One.Key, Mesh, One.Value, 0);
-		if (One.Key == TEXT("duct") || One.Key == TEXT("rim") || One.Key == TEXT("press")) { continue; } // The walls stand for them
+		if (One.Key == TEXT("duct") || One.Key == TEXT("rim") || One.Key == TEXT("press") || One.Key.EndsWith(TEXT("_mail"))) { continue; } // The walls stand for them, and letters give way
 		All->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 		All->SetCollisionObjectType(ECC_WorldDynamic);
 	}

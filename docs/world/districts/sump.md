@@ -82,7 +82,7 @@ Where all the city's waste water lands. Brown foam, warm steam, and a noise you 
 | 3 | **The Strainer** | Closing gap | 5 m | A rake that clears the filters. Open 6 seconds, shut 5 |
 | 4 | **Tank Row** | Street | 20 m | Straight between the settling tanks. Do not settle |
 | 5 | **Second Post** | Slot | 2.2 m | Where the post vans went in. They were narrower |
-| 6 | **Dead Letter Drain** | Pipe | 12 m | Goes round the dead zone on the main way in. Everything in it was addressed to somebody |
+| 6 | **Dead Letter Drain** | Pipe | 12 m | Goes round the dead zone on the main way in. Everything in it was addressed to somebody. Letters stick to its walls and whirl up behind a cab, parcels lie in drifts, and each mouth looks like a post box |
 
 | Hiding place | Kind | Notes |
 |---|---|---|

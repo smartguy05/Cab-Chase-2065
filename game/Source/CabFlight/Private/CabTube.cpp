@@ -118,7 +118,7 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 	const FVector Off = Tube.Middle - S.Place;
 	const FVector Across = Off - Tube.Way * FVector::DotProduct(Off, Tube.Way);
 	constexpr double MouthM = 11, ThereM = 1.5;
-	if (!bAlong && Tube.AlongM < MouthM && Across.Size() > ThereM)
+	if (!bAlong && Tube.bUnderChute && Tube.AlongM < MouthM && Across.Size() > ThereM)
 	{
 		// Out of a chute, or beside the mouth. First to the middle, whatever the player pushes, or it would miss the pipe
 		const FVector Ms = Off.GetSafeNormal() * N.OutMs;
@@ -131,12 +131,18 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 		In.bHardDrop = In.bBoost = In.bDrift = false;
 		return true;
 	}
+	// Out of its near end, or before it and on the way to somewhere else
+	if (!Tube.bUnderChute && Tube.AlongM <= 0 && (bAlong ? Goes < 0 : Turned > 90)) { bAlong = false; return false; }
 	if (!bAlong)
 	{
+		// Whoever only passes its mouth, or turns round there, is left alone
+		constexpr double EndsM = 15, AcrossDeg = 60;
+		if (!Tube.bUnderChute && FMath::Min(Tube.AlongM, Tube.LeftM) < EndsM && FMath::Abs(Turned - 90) < 90 - AcrossDeg) { return false; }
 		// Whoever comes out of a chute goes on with the speed of the fall
 		constexpr double StartM = 25;
-		Goes = Tube.AlongM < StartM || Turned < 90 ? 1 : -1;
-		if (Goes > 0 && Tube.AlongM < StartM) { S.Speed = FMath::Max(S.Speed, FMath::Max(N.OutMs, S.Velocity().Size()) * Flat); }
+		const bool bFell = Tube.bUnderChute && Tube.AlongM < StartM;
+		Goes = bFell || Turned < 90 ? 1 : -1;
+		if (bFell) { S.Speed = FMath::Max(S.Speed, FMath::Max(N.OutMs, S.Velocity().Size()) * Flat); }
 		bAlong = true;
 		MostMs = N.PipeMostMs;
 	}
@@ -151,7 +157,7 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 		In.Steer = 0;
 	}
 	if (In.Brake < 0.05 && S.Speed < FMath::Min(N.PipeLeastMs, N.BendMs) && !bTurns) { In.Accelerate = FMath::Max(In.Accelerate, 0.7); }
-	const double Room = FMath::Min(By(N.BendMs, Tube.BendM), By(N.OutMs, Goes > 0 ? Tube.LeftM : Tube.AlongM));
+	const double Room = FMath::Min(By(N.BendMs, Tube.BendM), By(N.OutMs, Goes > 0 ? Tube.LeftM : FMath::Max(0.0, Tube.AlongM)));
 	// No boost where the cab must slow down, or it would look faster than it is
 	if (Room < N.PipeMostMs) { In.bBoost = false; }
 	MostMs = In.bBoost && S.bBoosting ? N.PipeBoostMs : FMath::Max(N.PipeMostMs, MostMs - N.SlowMs2 * Dt);

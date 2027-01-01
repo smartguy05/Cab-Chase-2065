@@ -79,6 +79,8 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `landmarks.py` also lays the eight rubbish chutes, which are in `map.chutes` of `content/tuning.json`, and the Big Pipe exactly along their ways on the map. It takes away what stands in the mouths and over the openings. Seven share one mouth without a number, from `tools/pipeworks/mouth.py`, and the game writes the number on it. The pieces of the chute lean, so their rows (`pipes`) say where their own x and z point to. A cab meets four smooth `walls` in there, because the joints between the pieces would catch it. The tool stops if the map moves a chute, as the mouth is made for this slope.
 
+The Dead Letter Drain is one piece along its whole way: `tools/pipeworks/bends.py SUM_OF_A06` rounds its corners on the map, then `tools/pipeworks/drain.py` makes `drain`, which is solid, and `drain_mail`, which is not. `tubes.mouths` and `tubes.pipes` in `content/tuning.json` say how many metres it begins after the start of its way and ends before the end, so that there is room to turn.
+
 `alleys.py` furnishes the alleys with the [shortcut models](../middles/alleys/README.md): doors, frames at the slots, lamps at the forks, the Three Smiles, the walls of the chimneys, washing and awnings. It writes `game/Grey/alleys.json` and puts a wall over and under each door. Run it after `landmarks.py`, every time. It takes a second, and a second run gives the same.
 
 `rooms.py` comes after it. It finds the places of the [rooms](../rooms/README.md) that alleys go through, gives each a house, takes away the thin walls that stood there and writes `game/Grey/rooms.json`. A second run gives the same here too. `harbor.py` still comes last.

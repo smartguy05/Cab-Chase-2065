@@ -150,10 +150,11 @@ TOptional<FCabPattern> CabPaint::Pattern(const FCabContent& Content, const FStri
 	return Kind ? FCabPattern{ FMath::RoundToInt32(*Kind), Content.Tuning(TEXT("paint.patterns.") + Id + TEXT(".size_cm")).Get(20) } : TOptional<FCabPattern>();
 }
 
-TOptional<FCabTrail> CabPaint::Trail(const FCabContent& Content, const FString& Id)
+TOptional<FCabTrail> CabPaint::Trail(const FCabContent& Content, const FString& Id) { return Id.IsEmpty() ? TOptional<FCabTrail>() : TrailIn(Content, TEXT("paint.trails.") + Id); }
+
+TOptional<FCabTrail> CabPaint::TrailIn(const FCabContent& Content, const FString& Path)
 {
-	if (Id.IsEmpty()) { return {}; }
-	const FString In = TEXT("paint.trails.") + Id + TEXT(".");
+	const FString In = Path + TEXT(".");
 	auto Number = [&](const TCHAR* Name) { return Content.Tuning(In + Name).Get(0); };
 	FCabTrail Out;
 	TArray<FString> Names;

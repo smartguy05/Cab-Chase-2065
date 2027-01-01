@@ -1,24 +1,25 @@
-"""Rounds the corners of the Big Pipe. Its line in content/map/routes.json has `corners`, which the model is made on, and `bend_m`, how wide it
+"""Rounds the corners of the Big Pipe and of the Dead Letter Drain. Its line in content/map/routes.json has `corners`, which the model is made on, and `bend_m`, how wide it
 turns. This works out `via`, the places that the game flies through, and `length_m`. After changing either, from the root of the repository:
-    python3 tools/pipeworks/bends.py
+    python3 tools/pipeworks/bends.py [SUM_OF_A06]
     blender -b --factory-startup -P tools/pipeworks/outlet.py
     python3 tools/grey_district/landmarks.py        # opens the buildings where it goes through them
     game/tools/import_vehicles.sh junction
+For the drain, drain.py takes the place of outlet.py, and `import_vehicles.sh drain drain_mail` that of the last line.
 Standard library only, as Blender uses it too."""
-import json, math, pathlib, re
+import json, math, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FLOOR, EVERY = 3.5, 6      # Metres in a floor, and degrees between two places in a bend
-LINE = 'SHA_PW_A01'
+LINE, DRAIN = 'SHA_PW_A01', 'SUM_OF_A06'
 
 def sub(a, b): return tuple(i - j for i, j in zip(a, b))
 def add(a, b, k=1): return tuple(i + j * k for i, j in zip(a, b))
 def dot(a, b): return sum(i * j for i, j in zip(a, b))
 def unit(a): n = math.sqrt(dot(a, a)); return tuple(i / n for i in a)
 
-def read():
+def read(id=LINE):
     net = json.loads((ROOT / 'content/map/routes.json').read_text())
-    line = next(l for l in net['lines'] if l['id'] == LINE)
+    line = next(l for l in net['lines'] if l['id'] == id)
     points = {p['id']: p for p in net['points']}
     at = lambda p: (p['x'], p['y'], p['floor'] * FLOOR)
     return line, [at(points[line['from']]), *map(at, line['corners']), at(points[line['to']])]
@@ -42,11 +43,12 @@ def rounded(corners, radius, every=EVERY):
     return out, middles
 
 if __name__ == '__main__':
-    line, corners = read()
+    ID = sys.argv[1] if len(sys.argv) > 1 else LINE
+    line, corners = read(ID)
     way, middles = rounded(corners, line['bend_m'])
     file = ROOT / 'content/map/routes.json'
     text = file.read_text()
-    start = text.index(f'"id": "{LINE}"')
+    start = text.index(f'"id": "{ID}"')
     end = text.index('\n  }', start)
     mine = json.loads('{' + text[start:end] + '}')
     mine['length_m'] = round(middles[-1])
