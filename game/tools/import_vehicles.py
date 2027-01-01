@@ -617,6 +617,7 @@ def main():
     parts.update({f'sight_{n}': ('../../rooms/sights', [f'sight_{n}'], False) for n in ('whale', 'sundial', 'council', 'dome', 'stairs', 'orangery', 'needle', 'needle_tip', 'golden_door', 'blank', 'promise', 'wheel', 'wheel_stand', 'soap_arm', 'balance', 'kiss', 'plumb')})
     parts.update({f'sight_{n}': ('../../rooms/lifts', [n], False) for n in ('lift_rail', 'lift_stop')})
     parts.update({f'sight_shaft_{n}': ('../../rooms/shafts', [f'shaft_{n}'], False) for n in ('posts', 'ring', 'gate', 'foot', 'top')})
+    parts['sight_curtain'] = ('../../rooms/curtain', ['sight_curtain'], False)
     parts.update({'freight_lift': ('../routes/freight_lift', ['Carriage', 'Lift machinery'], False)})
     parts.update({f'freight_door_{s}{k}': ('../routes/freight_lift', [f'Door {s}{k}'], False) for s in 'LR' for k in (1, 2, 3)})
     parts.update({f'sight_drop_{n}': ('../../rooms/drop', [f'drop_{n}'], False) for n in ('crown', 'glass', 'mid', 'shade', 'sump', 'broken', 'landing', *(f'figure_{k}' for k in range(10)))})

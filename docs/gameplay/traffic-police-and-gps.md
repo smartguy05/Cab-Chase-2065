@@ -433,7 +433,7 @@ First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.c
 - **Five hidden garages belong to the factions** (`hiding: garage` in `places.json`). Each looks like something ordinary: a concert hall, a painting, a plumber, a tea house and a wreck yard. From [60 reputation](systems-reference.md#reputation) they are on your city map. Come slower than 30 km/h, unseen, and the door slides open. Inside it takes 100 marks and shuts behind you. Once it is shut you are hidden below 5 km/h, and nothing follows you in. Fly towards the door from inside and it opens. One payment lasts until you are 16 metres away. The numbers are `dens`, the rooms come from `tools/rooms/dens.py`. First draft.
 - **A smog bank is a patch of thicker smog,** about 24 metres across, at each place on the map that has one. Most are in the Sump. It lies still.
 - **Nothing of these stands in front of a garage, a drop-off deck, a pier, a platform or a respray booth.** `fittings` in `landmarks.py` keeps the air there free, also for the rooms of the alleys.
-- **Still without a shape:** Behind the curtain, which has only a plain shelf. A lane or an alley is in the way.
+- **Behind the curtain is a small brick vault** in the wall of the alley Behind the Falls, at the height of its mark and 5 m from it. Half of the green lights over its arch have failed. From inside you look out through the water. It stands by itself, from `tools/grey_district/curtain.py`.
 - **Found places** show on your mini-map once you have been within 40 m of them.
 - **A unit that is stuck** for 4 seconds is taken away, once nobody can see it.
 - **On the mini-map** a Wrench is a square, a Snake a triangle and a Drip a small diamond. Red ones are after you, blue ones are not.

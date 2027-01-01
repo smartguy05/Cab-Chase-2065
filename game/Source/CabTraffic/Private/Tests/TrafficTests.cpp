@@ -1057,7 +1057,7 @@ bool FCabStreetTest::RunTest(const FString&)
 	for (const FString& Kind : Kinds) { TestNotNull(*Kind, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/alley_%s/SM_alley_%s.SM_alley_%s"), *Kind, *Kind, *Kind))); }
 	// The locks, the landmarks, the Drop and the freight lifts have boxes of their own
 	int32 Theirs = 0;
-	for (const TCHAR* File : { TEXT("locks"), TEXT("sights"), TEXT("drop"), TEXT("lifts"), TEXT("shafts") })
+	for (const TCHAR* File : { TEXT("locks"), TEXT("sights"), TEXT("drop"), TEXT("lifts"), TEXT("shafts"), TEXT("curtain") })
 	{
 		TSharedPtr<FJsonObject> Its;
 		if (FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey") / File + TEXT(".json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Its) && Its) { Theirs += Its->GetArrayField(TEXT("solid")).Num(); }

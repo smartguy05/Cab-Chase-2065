@@ -85,6 +85,8 @@ The Dead Letter Drain is one piece along its whole way: `tools/pipeworks/bends.p
 
 `lifts.py` puts up the rails and stops of the freight lifts, from [`tools/rooms/lifts.py`](../rooms/lifts.py), and writes `game/Grey/lifts.json`. Run it before `streets.py`. It stops if anything is in the way.
 
+`curtain.py` puts the vault of [`tools/rooms/curtain.py`](../rooms/curtain.py) into the gap in the wall of the alley Behind the Falls, and writes `game/Grey/curtain.json`. Run it after `hides.py` and before `streets.py`.
+
 `shafts.py` puts the frames of [`tools/rooms/shafts.py`](../rooms/shafts.py) round the lanes straight up and down, in the same way, and writes `game/Grey/shafts.json`.
 
 **Laying the city out again moves things.** One changed point in `content/map/routes.json` and a run of `city.py` shifted towers, rooms and hidden things far away from it, and `scenes.py` and its like then moved stops on the map. If the new way is free as the city stands, leave `city.py` out.

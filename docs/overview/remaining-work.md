@@ -136,7 +136,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Shapes for 55 [hiding places](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25): ledges, steam, parking towers, cab ranks and crowds, 31 December 2026.
 - [x] Shapes for the five hidden garages of the factions, with their rule, 1 January 2027. *To try:* they need 60 reputation with their faction.
 - [x] Shapes for the last three hiding places, Condenser stack, Laundry room and Under the lawn, 18 to 34 m from where they were on the map, 1 January 2027.
-- [ ] Behind the curtain, a hiding place, has only a plain shelf.
+- [x] Behind the curtain, a hiding place, has only a plain shelf. It is a brick vault with a few chairs now.
 - [x] Real places for 24 named stops, 1 January 2027: the party terrace, Posy's door, the Middles Mutual Bank, and fronts with a sign and a door for 21 others. *To try:* J28 from the terrace to Posy's door. Do you know each place at a glance?
 - [x] The last four plain piers, 1 January 2027: Codex's West Platform at Tramway Cross, a stop right before the lamps of the Line 9 memorial, Roe's floating terrace, and the Pell residence. *To try:* look at each from the cab.
 - [x] [Tangle Market](../world/districts/middles.md#tangle-market) has its stalls and its north gate, with people, 1 January 2027. *To try:* fly through the gate, and between the five tiers.

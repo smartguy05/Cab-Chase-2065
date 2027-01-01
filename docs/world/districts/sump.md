@@ -86,7 +86,7 @@ Where all the city's waste water lands. Brown foam, warm steam, and a noise you 
 
 | Hiding place | Kind | Notes |
 |---|---|---|
-| **Behind the curtain** | Ledge | A shelf behind the water. Nothing can scan through it, and nobody can hear you shout |
+| **Behind the curtain** | Ledge | A dry brick vault behind the water, where somebody keeps two chairs, a kettle and a fishing rod. Nothing can scan through it, and nobody can hear you shout |
 | **Top of tank six** | Ledge | Tanks one to five are full |
 | **Parcels bay** | Ledge | Collections only. The last one was some time ago |
 | **Foam bank** | Smog bank | It looks like snow. Do not taste it |

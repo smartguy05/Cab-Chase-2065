@@ -43,6 +43,8 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 
 ## Frames of the lanes straight up and down
 
+`blender -b -P tools/rooms/curtain.py` writes `curtain.glb`, the vault of the hiding place Behind the curtain. `game/tools/import_vehicles.sh sight_curtain` brings it in, and `tools/grey_district/curtain.py` says where it stands.
+
 `blender -b -P tools/rooms/shafts.py` writes `shafts.glb`: 20 m of the four posts, a ring, the board over the way in, a foot and a top. `game/tools/import_vehicles.sh sight_shaft_posts` and so on brings them in. The lights and the words come from the game.
 
 Everything is made by these scripts, without pictures or parts from elsewhere.
