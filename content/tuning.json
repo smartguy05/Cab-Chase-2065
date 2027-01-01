@@ -1671,6 +1671,22 @@
   "budget_ms": 2
  },
  "paint": {
+  "from": {
+   "pearlescent": "fare:oriel",
+   "singing": "fare:big_lull",
+   "house_red": "reputation:velvet_table:80",
+   "diamonds": "reputation:velvet_table:80",
+   "doorbell": "reputation:velvet_table:80",
+   "old_brass": "reputation:brass_choir:80",
+   "sheet_music": "reputation:brass_choir:80",
+   "fanfare": "reputation:brass_choir:80",
+   "undergrowth": "reputation:understory:80",
+   "vines": "reputation:understory:80",
+   "owl": "reputation:understory:80",
+   "deep_water": "reputation:lowtide:80",
+   "waves": "reputation:lowtide:80",
+   "foghorn": "reputation:lowtide:80"
+  },
   "colours": {
    "cab_yellow": [
     0.74,
@@ -1741,6 +1757,26 @@
     0.012,
     0.012,
     0.015
+   ],
+   "house_red": [
+    0.2,
+    0.004,
+    0.02
+   ],
+   "old_brass": [
+    0.42,
+    0.22,
+    0.035
+   ],
+   "undergrowth": [
+    0.05,
+    0.085,
+    0.012
+   ],
+   "deep_water": [
+    0.006,
+    0.1,
+    0.13
    ]
   },
   "patterns": {
@@ -1763,6 +1799,22 @@
    "rain_streaks": {
     "kind": 5,
     "size_cm": 7
+   },
+   "diamonds": {
+    "kind": 6,
+    "size_cm": 34
+   },
+   "sheet_music": {
+    "kind": 7,
+    "size_cm": 38
+   },
+   "vines": {
+    "kind": 8,
+    "size_cm": 44
+   },
+   "waves": {
+    "kind": 9,
+    "size_cm": 36
    }
   },
   "horns": {
@@ -1814,8 +1866,61 @@
      587,
      554
     ],
-    "each_s": 0.2,
-    "earned": true
+    "each_s": 0.2
+   },
+   "doorbell": {
+    "low": [
+     659,
+     523
+    ],
+    "high": [
+     784,
+     659
+    ],
+    "each_s": 0.45
+   },
+   "fanfare": {
+    "low": [
+     262,
+     262,
+     262,
+     349,
+     440,
+     523
+    ],
+    "high": [
+     330,
+     330,
+     330,
+     440,
+     523,
+     698
+    ],
+    "each_s": 0.13
+   },
+   "owl": {
+    "low": [
+     294,
+     294,
+     247
+    ],
+    "high": [
+     349,
+     349,
+     294
+    ],
+    "each_s": 0.3
+   },
+   "foghorn": {
+    "low": [
+     65.4,
+     58.3
+    ],
+    "high": [
+     98,
+     87.3
+    ],
+    "each_s": 1.3
    }
   },
   "finishes": {
@@ -1865,8 +1970,7 @@
     "rust": 0,
     "shift": 0.8,
     "shift_deg": 40,
-    "pale": 0.75,
-    "earned": true
+    "pale": 0.75
    }
   }
  },
@@ -2430,6 +2534,14 @@
   "stir_m": 110,
   "seen_m": 260
  },
+ "dens": {
+  "cost": 100,
+  "near_m": 16,
+  "below_kmh": 30,
+  "in_m": 2,
+  "out_m": 7.5,
+  "slides_s": 1.2
+ },
  "hides": {
   "steam_puffs": 14,
   "steam_s": 4.5,
@@ -2449,7 +2561,7 @@
   "rank_same": 0.75
  },
  "picture": {
-  "highlights": 0.7,
+  "highlights": 0.45,
   "shadows": 0.85
  },
  "rooms": {

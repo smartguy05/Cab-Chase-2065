@@ -932,6 +932,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	if (Player() && !Player()->OnMap.IsBoundToObject(this)) { Player()->OnMap.BindUObject(this, &UCabJobs::OpenMap); }
 	WatchDeeds(DeltaSeconds);
 	PaintInBooth(DeltaSeconds);
+	KnockAtDen();
 	Teach(DeltaSeconds);
 	Explore(DeltaSeconds);
 	Follow();

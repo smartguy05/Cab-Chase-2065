@@ -366,13 +366,14 @@ void UCabJobs::AddPaint(const FAddRow& Add)
 		};
 		Add(MoveTemp(Row), [Turn] { Turn(1); }, {}, Turn);
 	};
-	auto Colours = [] { return CabPaint::Colours(*FCabContent::Current()); };
+	auto Open = [this](const FString& From) { return CabGarage::IsOpen(*FCabContent::Current(), Owns(), From); };
+	auto Colours = [Open] { return CabPaint::Colours(*FCabContent::Current(), Open); };
 	Option(TEXT("paint.base"), TEXT("colour."), &FCabLook::Main, Colours);
 	Option(TEXT("paint.second"), TEXT("colour."), &FCabLook::Second, Colours);
-	Option(TEXT("paint.finish"), TEXT("finish."), &FCabLook::Finish, [] { return CabPaint::Finishes(*FCabContent::Current()); });
-	Option(TEXT("paint.pattern"), TEXT("pattern."), &FCabLook::Pattern, [] { return CabPaint::Patterns(*FCabContent::Current()); });
+	Option(TEXT("paint.finish"), TEXT("finish."), &FCabLook::Finish, [Open] { return CabPaint::Finishes(*FCabContent::Current(), Open); });
+	Option(TEXT("paint.pattern"), TEXT("pattern."), &FCabLook::Pattern, [Open] { return CabPaint::Patterns(*FCabContent::Current(), Open); });
 	Option(TEXT("paint.glow"), TEXT("colour."), &FCabLook::Glow, Colours);
-	Option(TEXT("paint.horn"), TEXT("horn."), &FCabLook::Horn, [] { return CabPaint::Horns(*FCabContent::Current()); });
+	Option(TEXT("paint.horn"), TEXT("horn."), &FCabLook::Horn, [Open] { return CabPaint::Horns(*FCabContent::Current(), Open); });
 	const int32 Cost = CabGarage::RepaintCost(*Content, Owns());
 	const bool bNew = !(Shop.Look == Owns().Mine()->Build.Look);
 	Add({ bNew ? Word(TEXT("garage.paint_it"), { { TEXT("cost"), Number(Cost) } }) : Word(TEXT("garage.paint")), bNew ? FString() : Word(TEXT("garage.owned")), About }, [this, Cost, bNew]

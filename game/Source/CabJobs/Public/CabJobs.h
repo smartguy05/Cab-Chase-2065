@@ -197,6 +197,12 @@ private:
 	bool bPainted = false; // Once for each job
 	FString BoothSaid;
 	void PaintInBooth(double Seconds);
+	// The hidden garage they are in or in front of. CabKnock.cpp
+	int32 AtDen = INDEX_NONE;
+	bool bDenPaid = false, bDenShut = false;
+	FString DenSaid;
+	void KnockAtDen();
+	void ShowDens(const FString& Faction, int32 Before);
 	double HeavyFromM = 0; // How high it had climbed when somebody heavy got in
 	int32 TaughtGadget = 0; // Which accessory a prompt is about
 	bool bMapOpened = false;

@@ -38,11 +38,15 @@ struct FCabTune
 
 namespace CabPaint
 {
-	// Those that can be bought, in the order of the file.
-	CABCONTENT_API TArray<FString> Colours(const FCabContent& Content);
-	CABCONTENT_API TArray<FString> Finishes(const FCabContent& Content);
-	CABCONTENT_API TArray<FString> Patterns(const FCabContent& Content);
-	CABCONTENT_API TArray<FString> Horns(const FCabContent& Content);
+	// Those that anybody can buy, in the order of the file, and those that are earned where Open says yes to where they come from.
+	using FOpen = TFunctionRef<bool(const FString& From)>;
+	CABCONTENT_API bool Nobody(const FString& From);
+	CABCONTENT_API TArray<FString> Colours(const FCabContent& Content, FOpen Open = Nobody);
+	CABCONTENT_API TArray<FString> Finishes(const FCabContent& Content, FOpen Open = Nobody);
+	CABCONTENT_API TArray<FString> Patterns(const FCabContent& Content, FOpen Open = Nobody);
+	CABCONTENT_API TArray<FString> Horns(const FCabContent& Content, FOpen Open = Nobody);
+	// fare:ID or reputation:FACTION:N, or empty for one that is for sale
+	CABCONTENT_API FString From(const FCabContent& Content, const FString& Id);
 	// Unset for one that does not exist, as from a pack that was removed.
 	CABCONTENT_API TOptional<FLinearColor> Colour(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabFinish> Finish(const FCabContent& Content, const FString& Id);

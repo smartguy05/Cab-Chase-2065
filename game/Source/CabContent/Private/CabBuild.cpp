@@ -72,19 +72,26 @@ namespace
 	}
 }
 
-TArray<FString> CabPaint::Colours(const FCabContent& Content) { return NamesUnder(Content, TEXT("paint.colours.")); }
+bool CabPaint::Nobody(const FString&) { return false; }
 
-// What somebody leaves behind in the cab cannot be bought.
-static TArray<FString> SoldUnder(const FCabContent& Content, const FString& Under)
+FString CabPaint::From(const FCabContent& Content, const FString& Id)
+{
+	const TSharedPtr<FJsonValue> Found = Content.Value(TEXT("tuning"), TEXT("paint.from.") + Id);
+	return Found ? Found->AsString() : FString();
+}
+
+// What a friend gives, or somebody leaves behind in the cab, cannot be bought before
+static TArray<FString> OpenUnder(const FCabContent& Content, const FString& Under, CabPaint::FOpen Open)
 {
 	TArray<FString> Out = NamesUnder(Content, Under);
-	Out.RemoveAll([&](const FString& One) { return Content.TuningFlag(Under + One + TEXT(".earned")).Get(false); });
+	Out.RemoveAll([&](const FString& One) { const FString From = CabPaint::From(Content, One); return !From.IsEmpty() && !Open(From); });
 	return Out;
 }
 
-TArray<FString> CabPaint::Finishes(const FCabContent& Content) { return SoldUnder(Content, TEXT("paint.finishes.")); }
-TArray<FString> CabPaint::Patterns(const FCabContent& Content) { return SoldUnder(Content, TEXT("paint.patterns.")); }
-TArray<FString> CabPaint::Horns(const FCabContent& Content) { return SoldUnder(Content, TEXT("paint.horns.")); }
+TArray<FString> CabPaint::Colours(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.colours."), Open); }
+TArray<FString> CabPaint::Finishes(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.finishes."), Open); }
+TArray<FString> CabPaint::Patterns(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.patterns."), Open); }
+TArray<FString> CabPaint::Horns(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.horns."), Open); }
 
 TConstArrayView<FCabLook::FPart> FCabLook::Parts()
 {

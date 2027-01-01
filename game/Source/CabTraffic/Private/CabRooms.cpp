@@ -53,10 +53,11 @@ void ACabRooms::Build(const FJsonObject& All)
 	for (const TSharedPtr<FJsonValue>& One : All.GetArrayField(TEXT("rooms")))
 	{
 		const FJsonObject& Its = *One->AsObject();
-		const FString Name = Its.GetStringField(TEXT("model"));
+		// A hidden garage says so in the name of its model
+		const FString Name = Its.GetStringField(TEXT("model")), Model = Name.StartsWith(TEXT("den_")) ? Name : TEXT("room_") + Name;
 		auto Row = [](const TSharedPtr<FJsonValue>& Value) { TArray<double> Out; for (const TSharedPtr<FJsonValue>& V : Value->AsArray()) { Out.Add(V->AsNumber()); } return Out; };
 		const TArray<double> At = Row(Its.TryGetField(TEXT("at"))), Size = Row(Its.TryGetField(TEXT("size")));
-		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/room_%s/SM_room_%s.SM_room_%s"), *Name, *Name, *Name));
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *Model, *Model, *Model));
 		if (!Mesh || At.Num() != 5 || Size.Num() != 5) { UE_LOG(LogCabRooms, Error, TEXT("The room %s has no model or no place"), *Name); continue; }
 		FRoom& Room = Rooms.AddDefaulted_GetRef();
 		Room.At = CabFacing(FVector(At[0], At[1], At[2]), At[3], At[4]);
@@ -93,8 +94,10 @@ void ACabRooms::Build(const FJsonObject& All)
 		}
 		if (bool bSign = false; Letters && Its.TryGetBoolField(TEXT("sign"), bSign) && bSign)
 		{
+			const bool bOneWay = Its.HasField(TEXT("faction")); // A hidden garage has nothing behind it
 			for (const bool bFar : { false, true })
 			{
+				if (bFar && bOneWay) { continue; }
 				UTextRenderComponent* Text = NewObject<UTextRenderComponent>(this);
 				Text->SetupAttachment(RootComponent);
 				Text->SetText(FText::FromString(Its.GetStringField(TEXT("name")).ToUpper()));
@@ -166,7 +169,7 @@ void ACabRooms::Build(const FJsonObject& All)
 		Firm->RegisterComponent();
 		Firm->AddInstances(Solid, false, true);
 	}
-	UE_LOG(LogCabRooms, Display, TEXT("%d rooms to fly through"), Rooms.Num());
+	UE_LOG(LogCabRooms, Display, TEXT("%d rooms with people in them"), Rooms.Num());
 }
 
 FTransform ACabRooms::Stand(const FRoom& Room, const FPerson& Person) const

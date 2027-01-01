@@ -147,12 +147,21 @@ These cannot be bought. They arrive free with [driver rank](exploration-and-prog
 
 **How to get them:** buy them, earn them from fares (Oriel leaves pearl paint, Big Lull a horn that sings), or find them hidden in the city.
 
-**Built so far:** main colour, second colour and finish, for every cab. 14 colours and 5 finishes are for sale. Pearlescent is ready, and waits for Oriel to leave it. A repaint costs 150 marks, however much of it changes, and going back to how the cab came costs the same. The Hackney has no second colour of its own, so there it goes on the patched panel. Everything is in `paint` in `content/tuning.json`.
+**Built so far:** main colour, second colour and finish, for every cab. 14 colours and 5 finishes are for sale. Pearlescent comes once Oriel has ridden with you. A repaint costs 150 marks, however much of it changes, and going back to how the cab came costs the same. The Hackney has no second colour of its own, so there it goes on the patched panel. Everything is in `paint` in `content/tuning.json`.
 
 **Since 31 December 2026** also five patterns, an underglow and three horns, all under the same one price:
 
-- **Patterns** are checks, stripes, flames, circuit and rain streaks. They go over the main colour, in the second colour. Without a second colour they are black on light paint and cream on dark. Faction patterns are still to come.
+- **Patterns** are checks, stripes, flames, circuit and rain streaks. They go over the main colour, in the second colour. Without a second colour they are black on light paint and cream on dark.
 - **Underglow** takes any of the 14 colours. It colours the thrusters, and lights what the cab flies over.
-- **Horns** are Freighter, Tram bell and Duck, and you hear each one as you choose it. Singing is ready, and waits for Big Lull. Traffic minds them all the same. They are stand-ins made by the game, like the usual horn.
+- **Horns** are Freighter, Tram bell and Duck, and you hear each one as you choose it. Singing comes once Big Lull has ridden with you. Traffic minds them all the same. They are stand-ins made by the game, like the usual horn.
+
+**What friends give,** since 1 January 2027. At [80 reputation](systems-reference.md#reputation) a faction gives its paint, pattern and horn. They join the others in the garage, under the same price, and a line says so. What comes from where is `paint.from` in `content/tuning.json`. First draft:
+
+| Faction | Paint | Pattern | Horn |
+|---|---|---|---|
+| The Velvet Table | House red | Diamonds | Doorbell |
+| The Brass Choir | Old brass | Sheet music | Fanfare |
+| The Understory | Undergrowth | Vines | Owl |
+| The Lowtide | Deep water | Waves | Foghorn |
 
 Looks do not change stats, so players can choose what they like. Repainting has one practical use: at 150 marks, it clears a **burned** cab so it stops starting jobs at 25 ID.

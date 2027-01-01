@@ -242,7 +242,7 @@ stateDiagram-v2
 | Smog bank | Sump | You cannot see either, it slows you, and flying fast leaves a trail |
 | Underneath a freight hauler | Glassline, Middles | You go where it goes |
 | Among trees, standing still | Parks and roof gardens, mostly high up | None in the Shade and the Sump |
-| Friendly garage | Unlocked through faction reputation | Costs marks |
+| [Hidden garage](traffic-police-and-gps.md#filled-in-while-building-step-25) of a faction | 60 reputation, and nobody may see you go in | Costs 100 marks |
 
 ## Fares
 

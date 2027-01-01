@@ -16,6 +16,7 @@
 #include "CabPress.h"
 #include "CabCity.h"
 #include "CabCrowds.h"
+#include "CabDens.h"
 #include "CabHides.h"
 #include "CabRooms.h"
 #include "CabUnits.h"
@@ -898,6 +899,35 @@ bool FCabAlleyDoorTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabDensTest, "CabChase.CabTraffic.Hides.HiddenGaragesOpenForFriends", Flags)
+bool FCabDensTest::RunTest(const FString&)
+{
+	using EAnswer = ACabDens::EAnswer;
+	TestTrue("A friend with money gets in", ACabDens::Answer(60, 60, false, false, 100, 100) == EAnswer::Opens);
+	TestTrue("A stranger does not", ACabDens::Answer(59, 60, false, false, 5000, 100) == EAnswer::NotKnown);
+	TestTrue("Nor does anybody the police see", ACabDens::Answer(80, 60, true, true, 5000, 100) == EAnswer::Seen);
+	TestTrue("Nor anybody without money", ACabDens::Answer(80, 60, false, false, 99, 100) == EAnswer::Poor);
+	TestTrue("Who has paid can come back in", ACabDens::Answer(80, 60, false, true, 0, 100) == EAnswer::Opens);
+	FString Text;
+	TSharedPtr<FJsonObject> All;
+	if (!TestTrue("The file of the hiding places is there", FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/hides.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), All) && All)) { return false; }
+	int32 OnMap = 0;
+	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/places/places"))) { OnMap += One->Text(TEXT("hiding")) == TEXT("garage"); }
+	TestEqual("Every one on the map is built", All->GetArrayField(TEXT("rooms")).Num(), OnMap);
+	const double OutM = FCabContent::Current()->Tuning(TEXT("dens.out_m")).Get(0);
+	for (const TSharedPtr<FJsonValue>& Value : All->GetArrayField(TEXT("rooms")))
+	{
+		const TSharedPtr<FJsonObject>& One = Value->AsObject();
+		const FString Id = One->GetStringField(TEXT("id")), Name = One->GetStringField(TEXT("model"));
+		const FCabItem* Its = FCabContent::Current()->Find(TEXT("map/places/places"), Id);
+		TestTrue(*(Id + " belongs to who the map says"), Its && Its->Text(TEXT("faction")) == One->GetStringField(TEXT("faction")));
+		TestTrue(*(Id + " has somebody it belongs to by name"), FCabContent::Current()->Text(TEXT("faction.") + One->GetStringField(TEXT("faction"))).IsSet());
+		for (const TCHAR* Part : { TEXT(""), TEXT("_left"), TEXT("_right") }) { TestNotNull(*(Name + Part), LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s%s/SM_%s%s.SM_%s%s"), *Name, Part, *Name, Part, *Name, Part))); }
+		TestTrue("There is room behind where the door stays open", One->GetArrayField(TEXT("size"))[1]->AsNumber() > OutM + 8);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabHidesTest, "CabChase.CabTraffic.Hides.EachHasItsShapeAndASpot", Flags)
 bool FCabHidesTest::RunTest(const FString&)
 {
@@ -920,6 +950,8 @@ bool FCabHidesTest::RunTest(const FString&)
 	int32 Towers = 0;
 	for (const auto& One : Inside->Values)
 	{
+		const FCabItem* Place = FCabContent::Current()->Find(TEXT("map/places/places"), FString(*One.Key));
+		if (Place && Place->Text(TEXT("hiding")) == TEXT("garage")) { continue; }
 		const TArray<TSharedPtr<FJsonValue>>& In = One.Value->AsArray();
 		auto N = [&](int32 i) { return In[i]->AsNumber(); };
 		FCabHideSpot Its;

@@ -174,11 +174,48 @@ if (Pattern > 0.5)
         On = LINE(D - Cm * 0.055);
         if (Ends == 1) On = max(On, LINE(abs(length(F) - Cm * 0.16) - Cm * 0.05));
     }
-    else
+    else if (Pattern < 5.5)
     {
         // Rain that ran down and left its traces
         float Row = floor(U / Cm), In = abs(frac(U / Cm) - 0.5) * 2, Own2 = ONE(float2(Row, 9)), Along = frac(V / (Cm * (9 + 9 * Own2)) + ONE(float2(Row, 5)));
         On = step(0.35, Own2) * LINE((In - 0.75 * sqrt(saturate(Along * 1.6)) * step(Along, 0.62)) * Cm * 0.5);
+    }
+    else if (Pattern < 6.5)
+    {
+        // Diamonds, as on cards: the Velvet Table
+        float2 Q = abs(frac(float2(U, V) / Cm) - 0.5), R = abs(frac(float2(U, V) / Cm + 0.5) - 0.5);
+        On = max(LINE((Q.x + Q.y * 0.7 - 0.3) * Cm), LINE((R.x + R.y * 0.7 - 0.12) * Cm));
+    }
+    else if (Pattern < 7.5)
+    {
+        // Lines of music with notes on them: the Brass Choir
+        float S = Cm * 0.12, Row = floor(V / Cm), Y = (frac(V / Cm) - 0.5) * Cm;
+        if (abs(Y) < 2.5 * S) On = LINE(abs(frac(Y / S + 0.5) - 0.5) * S - S * 0.1);
+        float W = Cm * 0.42, Cell = floor(U / W), X = (frac(U / W) - 0.5) * W, At = (floor(ONE(float2(Cell, Row)) * 5) - 2) * S;
+        if (ONE(float2(Cell, Row + 31)) > 0.3)
+        {
+            On = max(On, LINE(length(float2(X * 0.75, Y - At)) - S * 0.58));
+            On = max(On, LINE(max(abs(X - S * 0.68) - S * 0.12, abs(Y - At - S * 1.5) - S * 1.5)));
+        }
+    }
+    else if (Pattern < 8.5)
+    {
+        // Runners with leaves on both sides: the Understory
+        float Row = V / Cm + 0.2 * sin(U * 6.2832 / (Cm * 3)), In = (frac(Row) - 0.5) * Cm, W = Cm * 0.42, Side = fmod(abs(floor(U / W)), 2) * 2 - 1;
+        float2 L = float2((frac(U / W) - 0.5) * W, (In - Side * Cm * 0.19) * Side), Q = float2(L.x + L.y, L.y - L.x) * 0.7071;
+        On = max(LINE(abs(In) - Cm * 0.035), LINE((length(Q / float2(0.2, 0.085)) / Cm - 1) * Cm * 0.085));
+    }
+    else
+    {
+        // Waves that lie over each other: the Lowtide
+        float R = Cm * 0.5, H = Cm * 0.25, Row = floor(V / H);
+        for (int k = 0; k < 4; ++k)
+        {
+            float J = Row - 3 + k, D = length(float2((frac(U / Cm + 0.5 * fmod(abs(J), 2)) - 0.5) * Cm, V - J * H));
+            if (D > R) continue;
+            On = max(LINE(abs(D - R * 0.9) - R * 0.08), max(LINE(abs(D - R * 0.58) - R * 0.08), LINE(D - R * 0.27)));
+            break;
+        }
     }
     #undef LINE
     #undef ONE
@@ -368,7 +405,7 @@ def colours(glb, folder, base, place='M_Place'):
         r, g, b = one.get('emissiveFactor', [0, 0, 0])
         EDIT.set_material_instance_vector_parameter_value(instance, 'Glow', unreal.LinearColor(r, g, b, 1))
         strength = one.get('extensions', {}).get('KHR_materials_emissive_strength', {}).get('emissiveStrength', 1)
-        EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength * DIMMED.get(folder.split('/')[-1], 0.6 if re.search('/(gate|alley|room|hide)_', folder) else 1))
+        EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength * DIMMED.get(folder.split('/')[-1], 0.6 if re.search('/(gate|alley|room|hide|den)_', folder) else 1))
         if one.get('alphaMode') == 'BLEND':
             EDIT.set_material_instance_scalar_parameter_value(instance, 'Thick', 0.18)  # The road behind it must stay easy to see
         if name.startswith('paint_') and '/Cabs/' in folder:
@@ -556,6 +593,8 @@ def main():
         parts[f'hide_{n}'] = (file, nodes, True)
     for n in ('soup', 'shareholder', 'carriage'):
         parts[f'hide_{n}'] = (n, None, False)
+    for n in ('choir', 'velvet', 'plumbing', 'cousin', 'tidemark'):
+        parts.update({f'den_{n}{side}': ('../../rooms/dens', [f'den_{n}{side}'], False) for side in ('', '_left', '_right')})
     parts['hide_rank'] = ('../stops/cab_rank', None, False)
     for name, (file, nodes, hard) in parts.items():
         if wanted(name):

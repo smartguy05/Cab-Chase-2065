@@ -426,6 +426,7 @@ First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.c
 - **A parking tower hides you anywhere inside it,** below 5 km/h, lights on or off. Fly in at the bottom, climb in the court and back into a free bay of its eight levels. About half of the bays are taken.
 - **A cab rank has ten bays,** most with a cab like yours. Bay 06 is always free, and it is in the middle of the hiding place. Ranks hang about 12 metres below their road, as lanes go past at the height of the road.
 - **A crowd stands on a square with a parapet,** about 170 people. They make room for a cab that comes slowly. When one comes [too fast](systems-reference.md#hiding-in-a-crowd) they run to the edge, and come back after 20 seconds. The numbers are `crowds`. Nobody in a crowd can be hit.
+- **Five hidden garages belong to the factions** (`hiding: garage` in `places.json`). Each looks like something ordinary: a concert hall, a painting, a plumber, a tea house and a wreck yard. From [60 reputation](systems-reference.md#reputation) they are on your city map. Come slower than 30 km/h, unseen, and the door slides open. Inside it takes 100 marks and shuts behind you. Once it is shut you are hidden below 5 km/h, and nothing follows you in. Fly towards the door from inside and it opens. One payment lasts until you are 16 metres away. The numbers are `dens`, the rooms come from `tools/rooms/dens.py`. First draft.
 - **A smog bank is a patch of thicker smog,** about 24 metres across, at each place on the map that has one. Most are in the Sump. It lies still.
 - **Nothing of these stands in front of a garage, a drop-off deck, a pier, a platform or a respray booth.** `fittings` in `landmarks.py` keeps the air there free, also for the rooms of the alleys.
 - **Still without a shape:** Condenser stack, Laundry room, Under the lawn and Behind the curtain. A lane or an alley is in the way.
@@ -434,7 +435,7 @@ First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.c
 - **On the mini-map** a Wrench is a square, a Snake a triangle and a Drip a small diamond. Red ones are after you, blue ones are not.
 - **When you are caught** the job fails after 4 seconds, you pay the [fine](systems-reference.md#money), and you start again at the start.
 
-Not built yet: Stopper and Plunger (milestone 3), Varga and Tolliver, headlights and their offence, night and rain, private gardens, faction garages, voices. The Wrench, Snake and Drip have their models since 28 December 2026. A unit shows its dented model from the first hard hit.
+Not built yet: Stopper and Plunger (milestone 3), Varga and Tolliver, headlights and their offence, night and rain, private gardens, voices. The Wrench, Snake and Drip have their models since 28 December 2026. A unit shows its dented model from the first hard hit.
 
 ## Lines each GPS voice needs
 

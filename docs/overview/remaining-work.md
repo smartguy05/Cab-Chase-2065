@@ -131,6 +131,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [The Maze](../world/districts/halo.md), a garden with solid hedges and a dead end. 31 December 2026.
 - [ ] Still bare: Behind the Falls, the other zigzags, and the Sideways Lift.
 - [x] Shapes for 55 [hiding places](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25): ledges, steam, parking towers, cab ranks and crowds, 31 December 2026.
+- [x] Shapes for the five hidden garages of the factions, with their rule, 1 January 2027. *To try:* they need 60 reputation with their faction.
 - [ ] Shapes for the four hiding places without room: Condenser stack, Laundry room, Under the lawn and Behind the curtain.
 - [ ] **You:** hide in a parking tower during a chase. Is it fun to fly into, and is the camera good inside?
 - [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.

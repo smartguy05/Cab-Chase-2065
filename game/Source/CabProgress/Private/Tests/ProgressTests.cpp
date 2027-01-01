@@ -53,6 +53,28 @@ bool FCabGarageTest::RunTest(const FString&)
 	}
 	Look.Finish = TEXT("pearlescent");
 	Is(TEXT("Pearl is earned"), CabGarage::Repaint(*Content, Me, Look), ENo::Locked);
+	{
+		// On a copy, as what follows counts marks
+		FCabProgress Friend = Me;
+		Friend.Carried.Add(TEXT("oriel"));
+		Is(TEXT("Once Oriel rode along, pearl is theirs"), CabGarage::Repaint(*Content, Friend, Look), ENo::Fine);
+		TestEqual(TEXT("and nothing else is"), CabGarage::EarnedLooks(*Content, Friend).Num(), 1);
+		for (const TCHAR* Faction : { TEXT("velvet_table"), TEXT("brass_choir"), TEXT("understory"), TEXT("lowtide") })
+		{
+			Friend = Me;
+			Friend.Reputation.Add(Faction, 79);
+			TestEqual(Faction, CabGarage::EarnedLooks(*Content, Friend).Num(), 0);
+			Friend.Reputation.Add(Faction, 80);
+			const TArray<FString> Gives = CabGarage::EarnedLooks(*Content, Friend);
+			TestEqual(*(FString(Faction) + TEXT(" gives a paint, a pattern and a horn")), Gives.Num(), 3);
+			for (const TCHAR* Kind : { TEXT("colour."), TEXT("pattern."), TEXT("horn.") }) { TestTrue(*(FString(Faction) + Kind), Gives.ContainsByPredicate([&](const FString& One) { return One.StartsWith(Kind) && Content->Text(One).IsSet(); })); }
+			for (const FString& One : Gives)
+			{
+				if (One.StartsWith(TEXT("horn."))) { TestTrue(One, CabPaint::Horn(*Content, One.RightChop(5)).IsSet()); }
+				if (One.StartsWith(TEXT("pattern."))) { TestTrue(One, CabPaint::Pattern(*Content, One.RightChop(8)).IsSet()); }
+			}
+		}
+	}
 	for (const FString& One : CabPaint::Colours(*Content)) { TestTrue(One, CabPaint::Colour(*Content, One).IsSet() && Content->Text(TEXT("colour.") + One).IsSet()); }
 	for (const FString& One : CabPaint::Finishes(*Content)) { TestTrue(One, CabPaint::Finish(*Content, One).IsSet() && Content->Text(TEXT("finish.") + One).IsSet()); }
 

@@ -6,6 +6,7 @@
 #include "CabCity.generated.h"
 
 class ACabBooths;
+class ACabDens;
 class ACabDrones;
 class ACabGiants;
 class ACabGlows;
@@ -62,6 +63,7 @@ public:
 	ACabTraffic* Traffic() const { return Moving; }
 	ACabGiants* Giants() const { return Ships; }
 	ACabBooths* Booths() const { return Painters; }
+	ACabDens* Dens() const { return Hidden; }
 	ACabTrains* Trains() const { return Rail; }
 	// The Daredevil Gaps that somebody flew through between these two places. Data metres, asked in every frame
 	// Null for a hiding place without a shape of its own, like a cab rank
@@ -100,6 +102,8 @@ private:
 	TObjectPtr<ACabLaneMarkers> Markers;
 	UPROPERTY()
 	TObjectPtr<ACabBooths> Painters;
+	UPROPERTY()
+	TObjectPtr<ACabDens> Hidden;
 	UPROPERTY()
 	TObjectPtr<ACabDrones> Couriers;
 	UPROPERTY()

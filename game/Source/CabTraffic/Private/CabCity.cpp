@@ -9,6 +9,7 @@
 #include "CabGlows.h"
 #include "CabEdgeWall.h"
 #include "CabHarbor.h"
+#include "CabDens.h"
 #include "CabDoors.h"
 #include "CabCrowds.h"
 #include "CabHides.h"
@@ -80,6 +81,9 @@ bool UCabCity::Open(FString& OutProblem)
 	{
 		GetWorld()->SpawnActor<ACabHides>()->Build(*Shelters);
 		GetWorld()->SpawnActor<ACabCrowds>()->Build(*Shelters);
+		GetWorld()->SpawnActor<ACabRooms>()->Build(*Shelters);
+		Hidden = GetWorld()->SpawnActor<ACabDens>();
+		Hidden->Build(*Shelters);
 		auto Row = [](const TSharedPtr<FJsonValue>& Value) { TArray<double> Out; for (const TSharedPtr<FJsonValue>& V : Value->AsArray()) { Out.Add(V->AsNumber()); } return Out; };
 		for (const auto& One : Shelters->GetObjectField(TEXT("places"))->Values)
 		{

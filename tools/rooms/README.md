@@ -9,4 +9,8 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 - **Then:** `python3 tools/grey_district/rooms.py` puts them into the city, and `game/tools/import_vehicles.sh room_kitchen room_tickets room_canteen room_tiger room_ballroom room_arcade room_lilies alley_hedge alley_lawn` brings the models into Unreal.
 - **Measures:** x to the right, y the way the cab flies, z up, in metres. The cab comes in at y = 0. The clear way at the narrowest is the last number in `ROOMS`.
 
+## Hidden garages
+
+`blender -b -P tools/rooms/dens.py` writes `dens.glb` and `dens.json`: five garages of the factions (`den_choir`, `den_velvet`, `den_plumbing`, `den_cousin`, `den_tidemark`), each with a door of two leaves that slide behind its front. `python3 tools/grey_district/hides.py` finds their places, and `game/tools/import_vehicles.sh den_choir den_choir_left den_choir_right` and so on brings them in.
+
 Everything is made by these scripts, without pictures or parts from elsewhere.

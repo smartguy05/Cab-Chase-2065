@@ -312,7 +312,7 @@ Each faction runs from 0 to 100. Story missions for them add 15, side jobs add 5
 
 Everyone can buy other accessories from the start. A job that you leave costs no reputation.
 
-**Built so far:** side jobs change it, their better jobs come at 20, and their cab goes on sale at 40. The Lift stabiliser can be bought at 40 with the Lowtide. Hidden garages and looks are not built.
+**Built so far:** side jobs change it, their better jobs come at 20, and their cab goes on sale at 40. The Lift stabiliser can be bought at 40 with the Lowtide. The [hidden garages](traffic-police-and-gps.md#filled-in-while-building-step-25) open at 60, and the [looks](cabs-and-garage.md#looks) come at 80.
 
 ## Job rules
 

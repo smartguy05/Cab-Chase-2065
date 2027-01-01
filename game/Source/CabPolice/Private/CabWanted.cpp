@@ -2,6 +2,7 @@
 
 #include "CabCity.h"
 #include "CabContent.h"
+#include "CabDens.h"
 #include "CabDamageModel.h"
 #include "CabEcho.h"
 #include "CabWantedBoards.h"
@@ -545,6 +546,7 @@ void UCabWanted::LookForHides(double Seconds)
 	ScatteredS = FMath::Max(0.0, ScatteredS - Seconds);
 	Hide = NAME_None;
 	bool bWorks = false, bCrowd = false;
+	const UCabCity* City = UCabCity::Of(this);
 	const bool bNoSign = Fitted.ContainsByPredicate([](const FCabGadget& One) { return One.Used > 0 && One.Has(TEXT("cab_rank_hiding")); }); // It flew off with the fake
 	for (const FCabHidePlace& One : Law()->Hides())
 	{
@@ -559,21 +561,25 @@ void UCabWanted::LookForHides(double Seconds)
 			bWorks = bDark && Fast < Numbers.CrowdMs && ScatteredS <= 0;
 		}
 		// Anywhere in a parking tower, and not in front of it
-		else if (!One.Shape.Half.IsZero()) { if (One.Shape.Holds(State.Place)) { Hide = One.Kind; bWorks = bStill; } }
+		else if (!One.Shape.Half.IsZero()) 
+		{
+			if (!One.Shape.Holds(State.Place)) { continue; }
+			Hide = One.Kind;
+			// A hidden garage hides nobody before its door is shut
+			bWorks = bStill && (One.Kind != "garage" || (City && City->Dens() && City->Dens()->IsShut(One.Id)));
+		}
 		else if (One.Kind == "steam_vent" && Away < Numbers.SteamM) { Hide = One.Kind; bWorks = bStill; }
 		else if (Away < Numbers.HideM)
 		{
 			if (One.Kind == "cab_rank") { Hide = One.Kind; bWorks = bStill && !Hunted->IsMade() && !bNoSign; }
 			else if (One.Kind == "parking_tower" || One.Kind == "smog_bank") { Hide = One.Kind; bWorks = bStill; }
 			else if (One.Kind == "ledge") { Hide = One.Kind; bWorks = bStill && bDark; }
-			// A garage needs reputation, which comes in step 2.8
 		}
 	}
 	bWasInCrowd = bCrowd;
 	if (Hide.IsNone() && bDark && State.bPerched) { Hide = "ledge"; bWorks = true; }
 	if (Hide.IsNone() && bStill && CabMouths::IsInside(State.Place, Numbers.RoomM)) { Hide = "parking_tower"; bWorks = true; }
 	if (Hide.IsNone() && bStill && Law()->IsInTrees(State.Place)) { Hide = "trees"; bWorks = true; }
-	const UCabCity* City = UCabCity::Of(this);
 	if (Hide.IsNone() && City && City->Giants())
 	{
 		for (int32 i = 0; i < City->Giants()->Count(); ++i)

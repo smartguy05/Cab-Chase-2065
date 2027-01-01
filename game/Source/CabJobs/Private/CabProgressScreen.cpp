@@ -53,16 +53,21 @@ void UCabJobs::Reward(const FCabJob& Job, double Mood, double Health, TArray<TPa
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
 	const int32 More = FMath::RoundToInt(Content->Tuning(TEXT("experience.side_job")).Get(0));
+	const TArray<FString> Looks = CabGarage::EarnedLooks(*Content, Owns());
 	const TArray<int32> Ranks = Owns().Earn(*Content, More);
 	Facts.Add({ Word(TEXT("results.experience")), Number(More) });
 	Facts.Add({ Word(TEXT("progress.rank")), Number(Owns().Rank(*Content)) });
 	if (!Job.Faction.IsEmpty())
 	{
+		const int32 Before = Owns().Known(Job.Faction);
 		Owns().ChangeReputation(Job.Faction, FMath::RoundToInt(Content->Tuning(TEXT("reputation.side_job")).Get(0)));
+		ShowDens(Job.Faction, Before);
 		Facts.Add({ Word(TEXT("results.reputation_with"), { { TEXT("faction"), Word(TEXT("faction.") + Job.Faction) } }), Number(Owns().Known(Job.Faction)) });
 	}
 	TArray<FString> Earned;
 	Deeds.Done(Job.Fare, Mood, Health, Owns(), Earned);
+	// A present from a passenger, or from friends
+	for (const FString& One : CabGarage::EarnedLooks(*Content, Owns())) { if (!Looks.Contains(One)) { News.Add(Word(TEXT("flight.look_earned"), { { TEXT("name"), Word(One) } })); } }
 	Announce(Earned);
 	Promote(Ranks);
 }
