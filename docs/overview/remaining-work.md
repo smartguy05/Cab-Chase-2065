@@ -61,7 +61,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Freight locks](../gameplay/traffic-police-and-gps.md#freight-locks), where giants change level, as stand-ins made of lights.
 - [x] Steel for the [freight locks](../gameplay/traffic-police-and-gps.md#freight-locks): masts, girders, gates with names and the keeper's house, 1 January 2027. *To try:* ride up beside a ship.
 - [x] **Codex, with the billboards:** adverts or something like them [along the lanes straight up and down](../world/city.md#video-billboards), so that there is something to see on the ride.
-- [ ] **Codex:** the five spiral ramp models in `tools/middles/routes/` no longer fit the map. Make a frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers) instead: one piece to stack, a foot and a top, violet for up and red for down.
+- [x] A frame for the [lanes straight up and down](../world/city-map.md#official-ways-between-layers), in place of the spirals: posts, a ring every 40 m, and a board with the floor over the way in. Done on 1 January 2027.
+- [ ] **You:** ride one. Is it easier to find and to enter than before? Traffic no longer queues in there, and patrols keep their distance.
 - [ ] **All district building:** keep the [space round every junction](../world/city-map.md#road-heights-at-junctions) clear, because each direction has its own height there.
 - [ ] **You:** agree the suggestions for [garages, drop-offs and transit in buildings](../world/districts/README.md#garages-drop-offs-and-transit-in-buildings).
 - [x] [Heavy passengers and cargo](../gameplay/flight-feel.md#passengers-and-cargo) are felt: Big Lull, the Shopper, and heavy cargo. Done on 30 December 2026. Sixpence's metal waits for mission 5, and four passengers for the Longboat's jobs.

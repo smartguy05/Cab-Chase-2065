@@ -62,6 +62,7 @@ Positions are metres east and north of the Drop. Heights are floors.
 - **A lane leads 150 m level out from the junction,** goes straight up or down, and leads level back to the junction right above or below. The up and down lanes stand on different sides, at least 100 m apart.
 - **They are the fastest way up or down,** at 220 km/h, and `speed_kmh` in `column` says so.
 - **They carry you by themselves,** if [lane assist](../gameplay/flight-feel.md#lane-assist) is on.
+- **Each stands in a frame** since 1 January 2027: four posts 26 m apart with a ring every 40 m, violet on the way up and red on the way down. A board over the way in says which floor it goes to. Posts and rings are solid. The lowest and the highest 25 m are open on all sides, to fly in and out.
 - **Keep an open square of 48 m round each one** free of buildings, all the way up.
 - `column` in `routes.json` says which side each is on, how far out, how wide its two corners are and how fast it carries. `length_m` includes the level parts. The checker keeps them at least 25 m from everything else.
 

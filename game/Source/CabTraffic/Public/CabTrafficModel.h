@@ -216,7 +216,7 @@ private:
 	bool GoToLane(const FCabRouteNetwork& Network, FCabTrafficVehicle& V, const FVector* Mouth = nullptr);
 	// Who queues with whom
 	int32 LaneKey(const FCabRouteNetwork& Network, int32 Line, bool bForwards, int32 Row) const { return Line * 4 + (bForwards ? 0 : 1) + (Network.Lines()[Line].Rows > 1 ? Row * 2 : 0); }
-	void ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One);
+	void ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One, int32 Avoid = INDEX_NONE);
 	int32 KindFor(const FString& Layer);
 	bool Belongs(int32 Kind, const FString& Layer) const;
 	// Where it goes next: out from home, and then nearly always back.

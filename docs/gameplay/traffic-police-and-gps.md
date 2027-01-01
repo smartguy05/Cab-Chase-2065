@@ -32,6 +32,8 @@ Each line stores:
 | Up to 550 m | [Outside the lanes](#outside-the-lanes) | 200 | 45 |
 | Beyond 800 m | Streams of lights only | As many as look good | Fewer |
 
+**Jams:** since 1 January 2027, whoever comes out of a lane straight up or down goes first where ways meet, so nobody queues in one. Whoever stands still for 5 seconds on a road takes another way if there is one.
+
 In split screen, each player gets half.
 
 **Behaviour:**

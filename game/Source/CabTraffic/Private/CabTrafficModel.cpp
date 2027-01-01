@@ -15,6 +15,9 @@ namespace
 	constexpr double SteepWay = 0.8; // Up or down more than this is a column
 	constexpr double SwerveM = 2.6;
 	constexpr double PullAsideM = 2;
+	constexpr double JamMs = 4, JamS = 5; // Slower than this for so long is a jam
+	constexpr double SoonM = 60; // Whoever goes first counts from so far before the end
+	constexpr double LetsInM = 25; // and stop this far before it for somebody who goes first
 	constexpr double MergeM = 120; // This far before two ways become one, vehicles look at each other
 	constexpr double SpawnEveryS = 0.25;
 	constexpr double KeepBeyondM = 120; // Past the simple distance, so that nothing appears and disappears at one edge
@@ -243,7 +246,7 @@ const TArray<double>& FCabTrafficModel::SecondsTo(const FCabRouteNetwork& Networ
 	}
 }
 
-void FCabTrafficModel::ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One)
+void FCabTrafficModel::ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVehicle& One, int32 Avoid)
 {
 	const FCabRouteLine& Line = Network.Lines()[One.Line];
 	const int32 Point = One.bForwards ? Line.To : Line.From;
@@ -256,7 +259,7 @@ void FCabTrafficModel::ChooseNext(const FCabRouteNetwork& Network, FCabTrafficVe
 	{
 		const FCabRouteLine& Onto = Network.Lines()[Try];
 		const bool bAlong = Onto.From == Point;
-		if (Try == One.Line || !Onto.IsRoad() || !Network.IsOpen(Try) || Onto.SpeedMs <= 0 || (Onto.bOneWay && !bAlong)) { continue; }
+		if (Try == One.Line || Try == Avoid || !Onto.IsRoad() || !Network.IsOpen(Try) || Onto.SpeedMs <= 0 || (Onto.bOneWay && !bAlong)) { continue; }
 		// Of the exits with a ramp, the one that gets there soonest. Without any, the least sharp
 		const FCabLaneWay Mine{ One.Line, One.bForwards }, Its{ Try, bAlong };
 		const double Bend = Network.IsHard(Mine, Its) ? FMath::Max(Network.RampTuning().SharpDeg + 1, Network.BendDeg(Mine, Its)) : Network.RampTuning().SharpDeg;
@@ -551,7 +554,15 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			{
 				const int32 Its = (*Same)[w];
 				const double Ahead = ToEnd - (LengthOf(Network, All[Its].Line) - All[Its].AlongM);
-				if (Its != Me && (Ahead > 0 || (Ahead == 0 && Its < Me))) { Follow(Its, Ahead); }
+				if (Its == Me) { continue; }
+				// Whoever comes out of a lane up or down goes first, or people would queue in it
+				const bool bLift = Network.Lines()[V.Line].IsColumn(), bItsLift = Network.Lines()[All[Its].Line].IsColumn();
+				if (bLift != bItsLift)
+				{
+					if (bItsLift && ToEnd - Ahead < SoonM) { Follow(Its, FMath::Max(Ahead, FMath::Min(ToEnd, LetsInM))); }
+					continue;
+				}
+				if (Ahead > 0 || (Ahead == 0 && Its < Me)) { Follow(Its, Ahead); }
 			}
 		}
 	}
@@ -708,6 +719,16 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 			}
 		}
 		if (Line.IsColumn() && V.AlongM > Line.ColumnFromM - Line.ColumnTurnM * 3) { AsideWant = 0; } // Upright there is no side to make room on
+		// In a jam some take another way, as far as there is one without turning on the spot
+		V.StuckS = V.SpeedMs < JamMs && V.StalledS <= 0 ? V.StuckS + Seconds : 0;
+		if (V.StuckS > JamS && V.Next != INDEX_NONE && V.Next != V.Line && !Line.IsColumn() && ToEnd > (Ahead1.IsSet() ? Ahead1.CutM : 0) + 10)
+		{
+			V.StuckS = 0;
+			const FCabLaneWay Was{ V.Next, V.bNextForwards };
+			ChooseNext(Network, V, Was.Line);
+			const FCabRamp& New = Network.Ramp({ V.Line, V.bForwards }, { V.Next, V.bNextForwards });
+			if (V.Next == INDEX_NONE || V.Next == V.Line || (New.IsSet() && ToEnd < New.CutM + 10) || Network.IsHard({ V.Line, V.bForwards }, { V.Next, V.bNextForwards }) || Network.Lines()[V.Next].IsColumn()) { V.Next = Was.Line; V.bNextForwards = Was.bForwards; }
+		}
 		V.SpeedMs = V.SpeedMs < Want ? FMath::Min(Want, V.SpeedMs + (bLifted ? LiftMs2 : PushMs2) * Seconds) : FMath::Max(Want, V.SpeedMs - (bLifted ? LiftMs2 * 2 : BrakeMs2) * Seconds);
 		V.AlongM += V.SpeedMs * Seconds * Counts;
 		V.Aside += (AsideWant - V.Aside) * (1 - FMath::Exp(-Seconds * 3));

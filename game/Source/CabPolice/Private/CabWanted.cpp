@@ -708,6 +708,10 @@ void UCabWanted::Crashed(ACabPawn* Pawn, const FCabPawnHit& Hit)
 	{
 		// Only whoever flew into the other is to blame, and a nudge from behind is theirs
 		const ACabPoliceUnits* Them = Cast<ACabPoliceUnits>(Hit.What.Get());
+		for (const FCabPoliceUnit& One : Law()->Model()->Units())
+		{
+			if (FVector::Dist(One.Place, Pawn->Flight()->State.Place) < 9) { UE_LOG(LogCabWanted, Log, TEXT("With police %s %d, duty %s, at %s, flying %s, cab %s"), One.bPlain ? TEXT("plain") : TEXT("unit"), One.Id, *FString::FromInt((int32)One.Duty), *One.Place.ToCompactString(), *One.Velocity().ToCompactString(), *Pawn->Flight()->State.Velocity().ToCompactString()); }
+		}
 		if (Them && Hit.Area == ECabArea::Front) { Hunted->HitPolice(Hit.IntoKmh, Object); }
 	}
 	else if (bSeen || bAlwaysWitnessed) { Hunted->Offence(Hit.Kind == "building" ? "hit_property" : "hit_vehicle", 0, Object); }

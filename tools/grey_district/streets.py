@@ -51,8 +51,8 @@ def main():
             used.add(Box(build.position(p), (4, 4, 4), 0, 'place'))
     # The houses of the lit landmarks, the scenes at the stops, the market, the freight locks and the landmarks stand in the same lists
     lit, scenes, market, locks, sights = grey('glows'), grey('scenes'), grey('market'), grey('locks'), grey('sights')
-    drop, lifts = grey('drop'), grey('lifts')
-    fronts, clear, solids, count = lit['models']+scenes['models']+market['models']+locks['models'], lit['clear']+scenes['clear']+market['clear']+locks['clear']+sights['clear']+drop['clear']+lifts['clear'], lit['solid']+locks['solid']+sights['solid']+drop['solid']+lifts['solid'], {}
+    drop, lifts, shafts = grey('drop'), grey('lifts'), grey('shafts')
+    fronts, clear, solids, count = lit['models']+scenes['models']+market['models']+locks['models'], lit['clear']+scenes['clear']+market['clear']+locks['clear']+sights['clear']+drop['clear']+lifts['clear']+shafts['clear'], lit['solid']+locks['solid']+sights['solid']+drop['solid']+lifts['solid']+shafts['solid'], {}
     for row in clear:
         used.add(Box(tuple(row[:3]), tuple(row[3:6]), row[6], 'landmark'))
     for e in build.DATA[1]:
@@ -100,7 +100,7 @@ def main():
                     count[e['name']] = count.get(e['name'], 0)+1
                     s += LONG
     line = lambda rows: '[\n'+',\n'.join(json.dumps(v, separators=(',', ':')) for v in rows)+'\n]'
-    OUT.write_text('{"models":'+line(fronts)+',\n"clear":'+line(clear)+',\n"solid":'+line(solids)+',\n"rooms":'+line(market['rooms'])+',\n"sights":'+line(sights['sights'])+',\n"plinths":'+line(sights['plinths'])+',\n"many":'+line(drop['many']+lifts['many'])+',\n"lifts":'+line(lifts['lifts'])+'}\n')
+    OUT.write_text('{"models":'+line(fronts)+',\n"clear":'+line(clear)+',\n"solid":'+line(solids)+',\n"rooms":'+line(market['rooms'])+',\n"sights":'+line(sights['sights'])+',\n"plinths":'+line(sights['plinths'])+',\n"many":'+line(drop['many']+lifts['many']+shafts['many'])+',\n"lifts":'+line(lifts['lifts'])+'}\n')
     print(len(fronts), 'fronts:', count)
 
 

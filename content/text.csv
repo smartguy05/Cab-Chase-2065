@@ -308,6 +308,8 @@ flight.booth_unknown,In flight,text,The police don't know your passenger yet. Sa
 flight.booth_seen,In flight,text,The booth won't open while the police can see you.,,1
 flight.booth_used,In flight,text,The booth has already seen you once tonight.,Once per job,1
 lift.board,Signs,label,{name}: floor {floor},Over the doors of a freight lift,1
+shaft.up,Signs,label,Up to floor {floor},Over the way into a lane straight up,1
+shaft.down,Signs,label,Down to floor {floor},Over the way into a lane straight down,1
 lift.next,Signs,label,Next stop: floor {floor},On the back wall of a freight lift,1
 flight.lift_shut,In flight,text,"The doors are shut, and nobody can see you in here. Honk to choose another stop.",In a freight lift,1
 flight.lift_shut_end,In flight,text,"The doors are shut, and nobody can see you in here.","In a freight lift, on the way to its last stop",1

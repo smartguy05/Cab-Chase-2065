@@ -200,6 +200,45 @@ bool FCabTrafficTripsTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer: a lane up or down takes you there faster than your own cab. So nobody may queue in one
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficShaftTest, "CabChase.CabTraffic.Traffic.LanesUpAndDownKeepMoving", Flags)
+bool FCabTrafficShaftTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	TArray<FCabTrafficEvent> Events;
+	double Worst = UE_DOUBLE_BIG_NUMBER;
+	int32 Jams = 0, All = 0;
+	for (const FCabRouteLine& Line : Street.Network.Lines())
+	{
+		if (!Line.IsColumn()) { continue; }
+		FCabTrafficModel Model(Street.Numbers, 7);
+		FCabTrafficWatcher One;
+		One.Place = Line.Path.At(Line.ColumnToM) + FVector(60, 60, 0);
+		const TArray<FCabTrafficWatcher> Players = { One };
+		const int32 Its = int32(&Line - Street.Network.Lines().GetData());
+		double Sum = 0, Count = 0, RoadSum = 0, RoadCount = 0;
+		constexpr int32 PerS = 15, ForS = 150, FromS = 90;
+		for (int32 i = 0; i < PerS * ForS; ++i)
+		{
+			Model.Step(Street.Network, Players, 1.0 / PerS, Events);
+			if (i < PerS * FromS || i % PerS) { continue; }
+			for (const FCabTrafficVehicle& V : Model.Vehicles())
+			{
+				if (V.Line == Its && V.AlongM > Line.ColumnFromM && V.AlongM < Line.ColumnToM) { Sum += V.SpeedMs; ++Count; }
+				else if (V.Line != INDEX_NONE && V.Line != Its) { RoadSum += V.SpeedMs; ++RoadCount; }
+			}
+		}
+		const double Ms = Count > 0 ? Sum / Count : Line.ColumnMs;
+		++All;
+		Jams += Ms < 15;
+		Worst = FMath::Min(Worst, Ms);
+		AddInfo(FString::Printf(TEXT("%s: %.1f m/s, %.1f vehicles in it, %.1f m/s elsewhere, %.0f vehicles"), *Line.Id, Ms, Count / (ForS - FromS), RoadSum / FMath::Max(1.0, RoadCount), RoadCount / (ForS - FromS)));
+	}
+	TestEqual(FString::Printf(TEXT("Lanes of %d where people queue, the slowest at %.1f m/s"), All, Worst), Jams, 0);
+	return true;
+}
+
 // Traffic appears only beyond 800 m once the game has begun, and each player has some.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficFarTest, "CabChase.CabTraffic.Traffic.AppearsFarAwayFromEveryPlayer", Flags)
 bool FCabTrafficFarTest::RunTest(const FString&)
@@ -1018,7 +1057,7 @@ bool FCabStreetTest::RunTest(const FString&)
 	for (const FString& Kind : Kinds) { TestNotNull(*Kind, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/alley_%s/SM_alley_%s.SM_alley_%s"), *Kind, *Kind, *Kind))); }
 	// The locks, the landmarks, the Drop and the freight lifts have boxes of their own
 	int32 Theirs = 0;
-	for (const TCHAR* File : { TEXT("locks"), TEXT("sights"), TEXT("drop"), TEXT("lifts") })
+	for (const TCHAR* File : { TEXT("locks"), TEXT("sights"), TEXT("drop"), TEXT("lifts"), TEXT("shafts") })
 	{
 		TSharedPtr<FJsonObject> Its;
 		if (FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey") / File + TEXT(".json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Its) && Its) { Theirs += Its->GetArrayField(TEXT("solid")).Num(); }

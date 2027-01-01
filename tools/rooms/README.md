@@ -41,4 +41,8 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 
 `blender -b -P tools/rooms/lifts.py` writes `lifts.glb`: a piece of the two rails and the frame of a stop. The carriage and its doors come from `tools/middles/routes/`. `game/tools/import_vehicles.sh sight_lift_rail`, `sight_lift_stop`, `freight_lift` and `freight_door_L1` and so on bring them in.
 
+## Frames of the lanes straight up and down
+
+`blender -b -P tools/rooms/shafts.py` writes `shafts.glb`: 20 m of the four posts, a ring, the board over the way in, a foot and a top. `game/tools/import_vehicles.sh sight_shaft_posts` and so on brings them in. The lights and the words come from the game.
+
 Everything is made by these scripts, without pictures or parts from elsewhere.

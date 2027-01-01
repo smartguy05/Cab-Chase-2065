@@ -181,6 +181,48 @@ bool FCabPolicePatrolTest::RunTest(const FString&)
 	return true;
 }
 
+// Also one that comes from the road, and up as well as down
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceLiftTest, "CabChase.CabPolice.Police.WaitBehindACabInALift", Flags)
+bool FCabPoliceLiftTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	if (!S.bReady) { return false; }
+	S.Numbers.Patrols.Reset();
+	for (const bool bUp : { true, false })
+	{
+		for (const double Ms : { 27.0, 10.0, 2.5, 0.0 })
+		{
+			for (const double Behind : { 90.0, 120.0, 220.0, 400.0 })
+			{
+				const double Aside = Behind == 120 ? -9 : 0;
+				const FCabRouteLine& Lift = *S.Network.Lines().FindByPredicate([&](const FCabRouteLine& One) { return One.IsColumn() && (One.Path.Places.Last().Z > One.Path.Places[0].Z) == bUp && One.ColumnToM - One.ColumnFromM > 700; });
+				FCabPoliceModel Model(S.Numbers, S.Finder, 3);
+				TArray<FCabSuspect> Us = { S.Cab() };
+				Us[0].Place = Lift.Path.At(Lift.ColumnFromM + 300);
+				Us[0].Velocity = FVector(0, 0, bUp ? Ms : -Ms);
+				FVector Way;
+				const double From = FMath::Max(1.0, Lift.ColumnFromM + 300 - Behind);
+				Model.Put(ECabUnit::Wrench, Lift.Path.At(From, &Way), 0);
+				FCabPoliceUnit& Patrol = const_cast<FCabPoliceUnit&>(Model.Units()[0]);
+				Patrol.Way = Way;
+				// Out of the middle too, as it comes out of a bend
+				Patrol.Place += FVector(Aside, Aside * 0.4, 0);
+				for (double Along = From; Along < Lift.Path.LengthM(); Along += 5) { Patrol.Path.Add(Lift.Path.At(Along)); }
+				double Nearest = 1e9, Hardest = 0;
+				for (double T = 0; T < 12; T += 0.02)
+				{
+					Us[0].Place += Us[0].Velocity * 0.02;
+					Model.Step(S.Network, S.World, Us, 0.02);
+					const double Away = FVector::Dist(Model.Units()[0].Place, Us[0].Place);
+					if (Away < Nearest) { Nearest = Away; Hardest = Model.Units()[0].SpeedMs; }
+				}
+				TestTrue(FString::Printf(TEXT("%s at %.1f m/s, from %.0f m behind: %.1f m, at %.1f m/s"), bUp ? TEXT("Up") : TEXT("Down"), Ms, Behind, Nearest, Hardest), Nearest > 5.5);
+			}
+		}
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceFollowTest, "CabChase.CabPolice.Police.FollowRoundCorners", Flags)
 bool FCabPoliceFollowTest::RunTest(const FString&)
 {

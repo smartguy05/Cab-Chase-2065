@@ -910,12 +910,20 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 		}
 		if (!After || Unit.Duty == ECabDuty::Patrol || Unit.Duty == ECabDuty::Leave)
 		{
+			constexpr double BehindM = 160; // At full speed it stops in less
 			// Whoever is after nobody waits behind a cab, as the traffic does, and most of all in a lane straight up or down
 			for (const FCabSuspect& One : Suspects)
 			{
 				const FCabUnitKind& Its = Numbers.Kinds[(int32)Unit.Kind];
 				const FVector Across = One.Place - Unit.Place;
-				const double Ahead = FVector::DotProduct(Across, Unit.Way), Beside = (Across - Unit.Way * Ahead).Size();
+				double Ahead = FVector::DotProduct(Across, Unit.Way), Beside = (Across - Unit.Way * Ahead).Size();
+				if (Unit.Path.Places.Num() > 1 && Across.Size() < BehindM)
+				{
+					// Also on its way, when it points elsewhere because it swings back to the middle of its lane
+					double At = 0;
+					const double Off = Unit.Path.Nearest(One.Place, At, Unit.AlongM, Unit.AlongM + BehindM);
+					if (Off < Beside && At > Unit.AlongM + 1) { Ahead = At - Unit.AlongM; Beside = Off; }
+				}
 				if (Ahead <= 0 || Beside > (One.SizeM.X + Its.SizeM.X) / 2 + 1) { continue; }
 				const double Gap = FMath::Max(0.0, Ahead - (One.SizeM.X + Its.SizeM.X) / 2 - 4);
 				WantMs = FMath::Min(WantMs, FMath::Max(0.0, FVector::DotProduct(One.Velocity, Unit.Way)) + FMath::Sqrt(2 * Numbers.SpeedUpMs2 * Gap));

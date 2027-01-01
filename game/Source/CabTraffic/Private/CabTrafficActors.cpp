@@ -12,6 +12,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -947,6 +948,7 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 	const double EdgeM = Content->Tuning(TEXT("lane_markers.edge_every_m")).Get(0), ArrowM = Content->Tuning(TEXT("lane_markers.arrow_every_m")).Get(0);
 	constexpr double RampM = 8; // Between the lights of a ramp
 	constexpr double ColumnM = 40; // and the rings of a column
+	constexpr double FrameM = 12.45; // So far from its middle
 	const double FadeM = Content->Tuning(TEXT("lane_markers.fade_in_m")).Get(0);
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Vehicles/M_Vehicle.M_Vehicle"));
 	const TArray<double> EdgeBar = Content->TuningList(TEXT("lane_markers.edge_light_m")), ArrowBar = Content->TuningList(TEXT("lane_markers.arrow_light_m"));
@@ -1012,12 +1014,26 @@ void ACabLaneMarkers::Build(const FCabRouteNetwork& Network)
 				for (double Along = Line.ColumnFromM; Along <= Line.ColumnToM; Along += ColumnM)
 				{
 					const FVector Middle = Line.Path.At(Along);
-					for (const double Side : { -Half, Half })
+					// On the beams of its frame, tools/grey_district/shafts.py
+					for (const double Side : { -FrameM, FrameM })
 					{
-						Bar(Middle + Beside * Side, Out, FVector(Line.WidthM, 0.3, 0.3));
-						Bar(Middle + Out * Side, Beside, FVector(Line.WidthM, 0.3, 0.3));
+						Bar(Middle + Beside * Side, Out, FVector(FrameM * 2 - 1, 0.3, 0.35));
+						Bar(Middle + Out * Side, Beside, FVector(FrameM * 2 - 1, 0.3, 0.35));
 					}
 				}
+				// What it is, over the way in
+				const FVector Foot = Line.Path.At((Line.ColumnFromM + Line.ColumnToM) / 2), In = Out.GetSafeNormal2D();
+				UTextRenderComponent* Says = NewObject<UTextRenderComponent>(this);
+				if (UMaterialInterface* Letters = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/City/M_Letters.M_Letters"))) { Says->SetTextMaterial(Letters); }
+				Says->SetText(FText::FromString(Content->Fill(Content->Text(Up.Z > 0 ? TEXT("shaft.up") : TEXT("shaft.down")).Get(FString()), { { TEXT("floor"), FString::FromInt(FMath::RoundToInt32(Line.Path.Places.Last().Z / CabUnits::FloorM)) } }).ToUpper()));
+				Says->SetWorldSize(200);
+				Says->SetHorizontalAlignment(EHTA_Center);
+				Says->SetVerticalAlignment(EVRTA_TextCenter);
+				Says->SetTextRenderColor((Up.Z > 0 ? FLinearColor(0.75f, 0.45f, 1.f) : FLinearColor(1.f, 0.35f, 0.4f)).ToFColor(true));
+				Says->SetWorldLocationAndRotation(CabUnits::ToUnreal(FVector(Foot.X, Foot.Y, Line.Path.Places[0].Z + 13.2) - In * 13.4), Facing(-In));
+				Says->SetupAttachment(RootComponent);
+				Says->SetCullDistance(FadeM * CabUnits::CmPerM);
+				Says->RegisterComponent();
 				Arrow.Add(Up.Z > 0 ? Rising : Sinking, Line.Path.At(Line.ColumnFromM), Up.Z, Line.ColumnToM - Line.ColumnFromM, Out, Half, Half);
 			}
 			for (double Along = EdgeM; Along < Length - EdgeM / 2; Along += EdgeM)
