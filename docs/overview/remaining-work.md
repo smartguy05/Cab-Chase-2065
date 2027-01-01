@@ -70,7 +70,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** use one in a chase. Is it easy to find, and is 3 seconds long enough to be exciting?
 - [x] Eight more [accessories](../gameplay/cabs-and-garage.md#accessories) work: Plate flipper, Smoke pot, Decoy sign, Pulse horn, Ejector cushion, Police radio, Ghost lights and Second wind. Done on 30 December 2026.
 - [ ] **You:** try them in a chase. Is one of them so good that nobody would fly without it?
-- [ ] **Codex:** a model for the hook of the Grapple line. All [accessories](../gameplay/cabs-and-garage.md#accessories) work since 31 December 2026. [Dead zones](../gameplay/systems-reference.md#rules-added-for-act-2) with the Lift stabiliser are done since 30 December 2026, except that traffic does not sink.
+- [ ] **Codex:** show the reel of the Grapple line under the cab. Its hook has a model since 1 January 2027. All [accessories](../gameplay/cabs-and-garage.md#accessories) work since 31 December 2026. [Dead zones](../gameplay/systems-reference.md#rules-added-for-act-2) with the Lift stabiliser are done since 30 December 2026, except that traffic does not sink.
 - [x] A job offer that comes in at the garage says to leave the garage first, because both use the same button. Done on 30 December 2026.
 - [x] Most buildings along a road have [parking garages](../gameplay/traffic-police-and-gps.md#parking-garages) that traffic comes out of and goes into, and there are [more levels of road](../world/city-map.md#more-levels-of-road). Done on 30 December 2026.
 - [ ] **You:** agree the names Upper Middles, Lower Middles and the Underroad.
@@ -145,7 +145,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.
 - [x] **[The edge of the city](../world/city.md#the-edge-of-the-city)** and [the airship terminal](../world/districts/halo.md#the-long-goodbye), 31 December 2026. *To decide after playing:* is the warning early enough, and should anything out there be worth the risk?
 - [x] A first radio, with songs only. Done on 31 December 2026, ahead of step 2.9. [What is still missing](../audio/radio-voice-and-sound.md#radio-stations).
-- [ ] **You:** listen to the 30 songs on the radio, and say which to make again.
+- [ ] **You:** listen to the 32 songs on the radio, and say which to make again.
 - [x] **Two accessories, the developer's ideas of 31 December 2026,** are built: [Cousin Vik's Shortcuts and Bubble](../gameplay/cabs-and-garage.md#always-on). *Still to do:* a voice for Vik, models for both, and ways through chutes.
 - [x] **Jobs that need the roads, asked for by the developer on 31 December 2026,** are built: the [straight ride](../gameplay/systems-reference.md#cover), with J06, J07 and three new jobs, J38 to J40. *To decide after playing:* are 12 seconds without a road too many or too few, is the unmarked car noticed, and should more quiet rides become straight ones?
 - [ ] In the editor's own game, not in the packaged one, Unreal stops with `SkeletalRenderGPUSkin.cpp` line 337 when a cab scrapes along a wall. It is about the dents of the cab. `-dpcvars=r.MorphTarget.Enable=0` gets round it for a film. Noticed on 31 December 2026.
