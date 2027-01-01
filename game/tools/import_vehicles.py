@@ -553,7 +553,7 @@ def main():
     for folder, name in (('harbor', 'terminal'), ('lantern_row', 'tiger'), ('lantern_row', 'bins'), ('lantern_row', 'mile'), ('pipeworks', 'organ'), ('pipeworks', 'seven'), ('pipeworks', 'mouth'), ('pipeworks', 'junction'), ('middles/alleys', 'duct'), ('middles/alleys', 'rim')):
         if wanted(name):
             bring(os.path.join(REPO, 'tools', folder, f'{CUT.get(name, name)}.glb'), f'/Game/Places/{name}', f'SM_{name}', False, base, name != 'mile')
-    for file, name, hard in (('drain', 'drain', True), ('drain', 'drain_mail', False), ('overflow', 'weir', True), ('overflow', 'culvert', True), ('overflow', 'culvert_wet', False)):
+    for file, name, hard in (('drain', 'drain', True), ('drain', 'drain_mail', False), ('overflow', 'weir', True), ('overflow', 'culvert', True), ('overflow', 'culvert_wet', False), ('linen', 'linen', False), ('linen', 'linen_mail', False)):
         if wanted(name):
             part = only(os.path.join(REPO, 'tools', 'pipeworks', f'{file}.glb'), [name], name)
             bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base, hard)

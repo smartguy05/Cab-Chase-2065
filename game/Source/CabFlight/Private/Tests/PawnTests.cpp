@@ -509,6 +509,42 @@ bool FCabTubeTest::RunTest(const FString&)
 		for (int32 i = 0; i < 120; ++i) { In.Fly(1.0 / 60); bTaken |= In.Cab->IsInTube(); }
 		TestFalse(TEXT("Whoever flies past its mouth is left alone"), bTaken);
 	}
+	{
+		// The linen chute: narrow, steep, with a funnel, and air that comes down it
+		FWallWorld In(20, 180);
+		const FVector Mouth = In.Start + FVector(-30, 0, 0), Way = FVector(-1, 0, -0.9).GetSafeNormal();
+		constexpr double LongM = 200;
+		double Worst = 0;
+		In.Cab->Tube = [&](const FVector& Place, double, bool, FCabTube& Out)
+		{
+			const double Along = FVector::DotProduct(Place - Mouth, Way);
+			Out = FCabTube();
+			Out.bUnderChute = false;
+			Out.bFunnel = true;
+			Out.BlowsMs = 12;
+			Out.AlongM = Along;
+			Out.Middle = Mouth + Way * Along;
+			Out.Way = Way;
+			Out.LeftM = FMath::Max(0.0, LongM - Along);
+			const double Off = FVector::Dist(Out.Middle, Place);
+			if (Along > 0 && Out.LeftM > 1) { Worst = FMath::Max(Worst, Off); }
+			return Along > -10 && Along < LongM + 5 && Off < 7;
+		};
+		FCabFlightInput Ahead;
+		Ahead.Accelerate = 1;
+		In.Cab->PutAt(Mouth - Way * 9 + FVector(0, 4, 2), 180);
+		In.Cab->Flight()->State.Speed = 30;
+		In.Cab->Script = Ahead;
+		In.Fly(5);
+		TestTrue(FString::Printf(TEXT("The funnel takes in whoever aims badly: %.1f m from the middle"), Worst), Worst < 1);
+		TestTrue(TEXT("and on it goes"), FVector::DotProduct(In.Cab->Flight()->State.Place - Mouth, Way) > 60);
+		In.Cab->PutAt(Mouth + Way * (LongM - 5), 0);
+		In.Cab->Flight()->State.Speed = 30;
+		double Highest = LongM;
+		for (int32 i = 0; i < 360; ++i) { In.Fly(1.0 / 60); Highest = FMath::Min(Highest, FVector::DotProduct(In.Cab->Flight()->State.Place - Mouth, Way)); }
+		TestTrue(FString::Printf(TEXT("Nobody gets up it: %.0f of %.0f m"), Highest, LongM), Highest > LongM - 50);
+		TestTrue(TEXT("It blows them out"), FVector::DotProduct(In.Cab->Flight()->State.Place - Mouth, Way) > LongM - 15);
+	}
 	return true;
 }
 

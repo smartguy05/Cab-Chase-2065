@@ -114,7 +114,7 @@ A place that already stands near a junction, such as the Last Call roof sign, wa
 | **The Drop** | 1 | Glassline to Sump. Enter from the north or south of any Drop Circle. Its name hangs over the lanes of the Glassline, and below that a ring with its number every 50 floors, in the light of its layer. At the bottom is a target |
 | **Freight lifts** | 4 | Glassline, Middles and Shade. Each stands between two rails, with its name and floor over the doors. See [how they work](../gameplay/systems-reference.md#rules-added-for-act-2) |
 | **Rubbish chutes** | 8 | Middles to Shade, one way. All have the same slope and length, as they share their pieces. Chute 7 is the one in mission 3, and comes out in Pipeworks |
-| **Linen chute** | 1 | The Aviary to Billboard Gorge, one way, with no compactors. See [mission 12](../story/missions/act-3.md#12-the-honourable-gentleman) |
+| **Linen chute** | 1 | The Aviary to Billboard Gorge, one way, with no compactors. A padded tube with a square funnel below the park of the Aviary, in the game since 1 January 2027. See [mission 12](../story/missions/act-3.md#12-the-honourable-gentleman) |
 | **The Overflow** | 1 | Shade to the Outfall, one way. The Overflow Culvert leads up to its top from the lanes at floor 240 |
 | **Service spine** | 1 | Sump to Halo. Sealed until mission 18 |
 

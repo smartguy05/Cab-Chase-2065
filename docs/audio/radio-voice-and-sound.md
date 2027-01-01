@@ -38,7 +38,7 @@ At least two stations can be heard at any height, and up to four where layers ov
 - **Two players share one radio.** Each can change it, and it is as clear as for the one who hears it best.
 - **A Pirate Booster that somebody has found** makes its station clear at every height, since 31 December 2026.
 - **It starts on,** with the station that is clearest where you are. Its volume is in the settings.
-- **Licence:** the songs in `game/Music/`, 21 on the evening of 31 December 2026, were made with ACE-Step 1.5, which has the MIT licence. Selling the game is allowed.
+- **Licence:** the songs in `game/Music/`, 30 on the morning of 1 January 2027, were made with ACE-Step 1.5, which has the MIT licence. Selling the game is allowed.
 - **To add songs:** run `game/tools/import_music.py`, then build. It evens out how loud they are.
 - **Still missing:** hosts, news, adverts, jingles, another station that bleeds in, police announcements, the dip while somebody speaks, and the chase score.
 

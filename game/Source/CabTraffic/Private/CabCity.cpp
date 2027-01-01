@@ -139,6 +139,7 @@ bool UCabCity::Open(FString& OutProblem)
 	TubeNearM = Data->Tuning(TEXT("tubes.near_m")).Get(0);
 	TubeClearM = Data->Tuning(TEXT("tubes.clear_m")).Get(0);
 	TubeAboveM = Data->Tuning(TEXT("tubes.above_m")).Get(0);
+	TubeFunnelM = Data->Tuning(TEXT("tubes.funnel_m")).Get(0);
 	TubeLipM = Data->Tuning(TEXT("tubes.lip_m")).Get(0);
 	auto Built = [&](const FString& Id, double ShortM, bool bChute)
 	{
@@ -154,7 +155,7 @@ bool UCabCity::Open(FString& OutProblem)
 	{
 		for (const auto& One : (*Pipes)->Values) { Built(FString(One.Key), One.Value->AsNumber(), false); }
 	}
-	const FString Mail = Data->TuningText(TEXT("tubes.mail.in")).Get(FString()).TrimQuotes();
+	const FString Mail = Data->TuningText(TEXT("tubes.mail.in")).Get(FString()).TrimQuotes(), Linen = Data->TuningText(TEXT("tubes.linen.in")).Get(FString()).TrimQuotes();
 	for (FTube& One : Tubes)
 	{
 		if (!One.bChute)
@@ -162,6 +163,10 @@ bool UCabCity::Open(FString& OutProblem)
 			const FVector Mouth = Routes.Lines()[One.Line].Path.Places[0];
 			One.bUnderChute = Tubes.ContainsByPredicate([&](const FTube& Its) { return Its.bChute && FVector::Dist(Routes.Lines()[Its.Line].Path.Places.Last(), Mouth) < 1; });
 			One.bMail = Routes.Lines()[One.Line].Id == Mail;
+			One.bLinen = Routes.Lines()[One.Line].Id == Linen;
+			auto Of = [&](const TCHAR* What) { return Data->Tuning(FString::Printf(TEXT("tubes.%s.%s"), What, *Routes.Lines()[One.Line].Id)).Get(0); };
+			One.FunnelM = Of(TEXT("funnels"));
+			One.BlowsMs = Of(TEXT("blows"));
 			One.FirstM = Data->Tuning(TEXT("tubes.mouths.") + Routes.Lines()[One.Line].Id).Get(0);
 			continue;
 		}
@@ -251,23 +256,33 @@ bool UCabCity::TubeAt(const FVector& PlaceM, double Ms, bool bOnNose, FCabTube& 
 			return true;
 		}
 		double Along = 0;
-		if (bOnNose || Path.Nearest(PlaceM, Along) > TubeNearM || Along >= One.LongM + TubeClearM || Along < One.FirstM - TubeClearM) { continue; }
+		// A narrow one has a funnel, and reaches out further before it
+		const double Before = One.FunnelM > 0 ? TubeFunnelM : TubeClearM;
+		const double Away = bOnNose ? UE_DOUBLE_BIG_NUMBER : Path.Nearest(PlaceM, Along);
+		if (Away > FMath::Max(TubeNearM, Before) || Along >= One.LongM + TubeClearM) { continue; }
+		if (Along <= 0) { Along = FVector::DotProduct(PlaceM - Start, (Path.Places[1] - Start).GetSafeNormal()); }
+		if (Along < One.FirstM - Before) { continue; }
 		// Beside the pipe is not in it. Under a chute its first metres are open
 		constexpr double OpenM = 11, EdgeM = 0.5;
 		FVector Way;
-		const FVector Off = PlaceM - Path.At(Along, &Way);
+		const FVector Off = PlaceM - Path.At(FMath::Max(0.0, Along), &Way) - Way * FMath::Min(0.0, Along);
 		const FVector Side = FVector(Way.Y, -Way.X, 0).GetSafeNormal();
 		const double Beside = FVector::DotProduct(Off, Side), Over = (Off - Side * Beside).Size();
 		const FCabRouteLine& Its = Routes.Lines()[One.Line];
-		if (Along > (One.bUnderChute ? OpenM : 0) && FMath::Square(Beside / (Its.WidthM / 2 + EdgeM)) + FMath::Square(Over / (Its.HeightM / 2 + EdgeM)) > 1) { continue; }
+		const double More = EdgeM + One.FunnelM * FMath::Clamp((One.FirstM - Along) / FMath::Max(1.0, TubeClearM), 0.0, 1.0);
+		if (Along > (One.bUnderChute ? OpenM : 0) && FMath::Square(Beside / (Its.WidthM / 2 + More)) + FMath::Square(Over / (Its.HeightM / 2 + More)) > 1) { continue; }
 		// Between two places on it, so that the bends are round
-		const FVector Before = Path.At(FMath::Max(0.0, Along - TubeSmoothM)), After = Path.At(Along + TubeSmoothM);
-		Out.Middle = (Before + After) / 2;
-		Out.Way = (After - Before).GetSafeNormal();
+		const double Mid = FMath::Max(0.0, Along);
+		const FVector Behind = Path.At(FMath::Max(0.0, Mid - TubeSmoothM)), After = Path.At(Mid + TubeSmoothM);
+		Out.Middle = (Behind + After) / 2 + Way * FMath::Min(0.0, Along);
+		Out.Way = (After - Behind).GetSafeNormal();
 		Out.AlongM = Along - One.FirstM;
 		Out.LeftM = FMath::Max(0.0, One.LongM - Along);
 		Out.bUnderChute = One.bUnderChute;
 		Out.bMail = One.bMail;
+		Out.bLinen = One.bLinen;
+		Out.bFunnel = One.FunnelM > 0;
+		Out.BlowsMs = One.BlowsMs;
 		double At = 0;
 		for (int32 i = 1; i + 1 < Path.Places.Num(); ++i)
 		{

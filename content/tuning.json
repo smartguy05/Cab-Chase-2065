@@ -2685,11 +2685,31 @@
   "pipes": {
    "SHA_PW_A01": 53,
    "SUM_OF_A06": 36,
-   "SHA_XX_L040": 40
+   "SHA_XX_L040": 40,
+   "HAL_AV_L006": 12
   },
   "mouths": {
    "SUM_OF_A06": 26,
-   "SHA_XX_L040": 45
+   "SHA_XX_L040": 45,
+   "HAL_AV_L006": 12
+  },
+  "funnel_m": 24,
+  "funnels": {
+   "HAL_AV_L006": 4
+  },
+  "blows": {
+   "HAL_AV_L006": 12
+  },
+  "linen": {
+   "in": "HAL_AV_L006",
+   "colours": "white cream white sky_blue",
+   "wide_m": 0.9,
+   "apart_m": 3,
+   "lasts_s": 1.6,
+   "glow": 0.02,
+   "bits_per_s": 13,
+   "takes_glow": 0,
+   "narrows": 0
   },
   "mail": {
    "in": "SUM_OF_A06",

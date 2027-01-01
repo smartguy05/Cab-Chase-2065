@@ -224,6 +224,7 @@ private:
 	TObjectPtr<UCabTrail> Wake;
 	UPROPERTY()
 	TObjectPtr<UCabTrail> Stirred; // What it stirs up where old post lies
+	UPROPERTY() TObjectPtr<UCabTrail> Sheets; // and in the linen chute
 	void LeaveTrail(double Seconds);
 	FVector WorstPlace() const;
 	UPROPERTY()

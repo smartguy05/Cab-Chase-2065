@@ -135,6 +135,9 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 	if (!Tube.bUnderChute && Tube.AlongM <= 0 && (bAlong ? Goes < 0 : Turned > 90)) { bAlong = false; return false; }
 	if (!bAlong)
 	{
+		// Before a funnel somebody may only look at it
+		constexpr double PullsMs = 2;
+		if (Tube.bFunnel && Tube.AlongM <= 0 && In.Accelerate < 0.1 && FVector::DotProduct(S.Velocity(), Tube.Way) < PullsMs) { return false; }
 		// Whoever only passes its mouth, or turns round there, is left alone
 		constexpr double EndsM = 15, AcrossDeg = 60;
 		if (!Tube.bUnderChute && FMath::Min(Tube.AlongM, Tube.LeftM) < EndsM && FMath::Abs(Turned - 90) < 90 - AcrossDeg) { return false; }
@@ -156,7 +159,17 @@ bool FCabTubeRide::Step(const FCabTube& Tube, const FCabTubeNumbers& N, bool bOn
 		S.Travel = S.Nose;
 		In.Steer = 0;
 	}
-	if (In.Brake < 0.05 && S.Speed < FMath::Min(N.PipeLeastMs, N.BendMs) && !bTurns) { In.Accelerate = FMath::Max(In.Accelerate, 0.7); }
+	if (Goes < 0 && Tube.BlowsMs > 0)
+	{
+		constexpr double BlowsMs2 = 30;
+		In.Accelerate = In.Brake = 0;
+		In.bBoost = false;
+		S.Speed = FMath::Max(-Tube.BlowsMs, S.Speed - BlowsMs2 * Dt);
+	}
+	else if (In.Brake < 0.05 && S.Speed < FMath::Min(N.PipeLeastMs, N.BendMs) && !bTurns) { In.Accelerate = FMath::Max(In.Accelerate, 0.7); }
+	// Into a narrow mouth nobody goes faster than they get to the middle of it
+	const double Aims = Goes > 0 && Tube.AlongM < 0 && Across.Size() > 0.3 ? FMath::Max(N.EnterMs / 2, -Tube.AlongM * N.AlignMs / Across.Size() / 2) : UE_DOUBLE_BIG_NUMBER;
+	if (Tube.bFunnel) { S.Speed = FMath::Min(S.Speed, Aims); }
 	const double Room = FMath::Min(By(N.BendMs, Tube.BendM), By(N.OutMs, Goes > 0 ? Tube.LeftM : FMath::Max(0.0, Tube.AlongM)));
 	// No boost where the cab must slow down, or it would look faster than it is
 	if (Room < N.PipeMostMs) { In.bBoost = false; }

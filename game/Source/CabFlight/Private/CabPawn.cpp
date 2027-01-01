@@ -211,6 +211,8 @@ ACabPawn::ACabPawn()
 	Wake->SetupAttachment(Box);
 	Stirred = CreateDefaultSubobject<UCabTrail>(TEXT("Stirred"));
 	Stirred->SetupAttachment(Box);
+	Sheets = CreateDefaultSubobject<UCabTrail>(TEXT("Sheets"));
+	Sheets->SetupAttachment(Box);
 	Lamps = CreateDefaultSubobject<USpotLightComponent>(TEXT("Lamps"));
 	Lamps->SetupAttachment(Look);
 	Lamps->SetMobility(EComponentMobility::Movable);
@@ -421,6 +423,7 @@ void ACabPawn::Paint(const FCabLook& Is)
 	UnderLight->SetVisibility(Under.IsSet());
 	Wake->Use(CabPaint::Trail(*Content, Is.Trail), Under);
 	if (!Stirred->HasAny()) { Stirred->Use(CabPaint::TrailIn(*Content, TEXT("tubes.mail")), {}); }
+	if (!Sheets->HasAny()) { Sheets->Use(CabPaint::TrailIn(*Content, TEXT("tubes.linen")), {}); }
 	if (Under)
 	{
 		UnderLight->SetLightColor(*Under * (1 / FMath::Max(0.05f, Under->GetMax())));
@@ -611,6 +614,7 @@ void ACabPawn::LeaveTrail(double Seconds)
 	const FVector Nosewards = Tail.GetUnitAxis(EAxis::X);
 	Tail.AddToTranslation(-Nosewards * Model->Numbers().SizeM.X / 2 * CabUnits::CmPerM);
 	Stirred->Step(Tail, CabUnits::ToUnreal(Model->State.Velocity()), FVector::ZeroVector, !OnShow && bRidden && InTube.bMail && Model->State.Velocity().Size() > StirsMs, Seconds);
+	Sheets->Step(Tail, CabUnits::ToUnreal(Model->State.Velocity()), FVector::ZeroVector, !OnShow && bRidden && InTube.bLinen && Model->State.Velocity().Size() > StirsMs, Seconds);
 	Wake->Step(Tail, OnShow ? FVector::ZeroVector : CabUnits::ToUnreal(Model->State.Velocity()), OnShow ? -Nosewards * ShowMs * CabUnits::CmPerM : FVector::ZeroVector,
 		OnShow || (Model->State.bBoosting && !Hurt->IsWrecked()), Seconds);
 }

@@ -296,7 +296,26 @@ def chutes():
     out.append(['weir',fall['middle_m'][0]+10.9,fall['middle_m'][1],fall['top_m'],0,-1,0,0,0,1])
     start = build.position(points[ways['SHA_XX_L040']['from']])
     out += [['culvert',*start,1,0,0,0,0,1],['culvert_wet',*start,1,0,0,0,0,1]]
+    linen(points,ways['HAL_AV_L006'],out,walls)
     return [[n,*(round(v,4) for v in q)] for n,*q in out],walls,rows
+
+
+def linen(points, way, out, walls):
+    """The linen chute, which linen.py makes along its whole way. A cab lies level in a tube that leans, for those who ask what it meets,
+    so its walls stand further out than what you see."""
+    a,b = (build.position(points[way[e]]) for e in ('from','to'))
+    out += [['linen',*a,1,0,0,0,0,1],['linen_mail',*a,1,0,0,0,0,1]]
+    long = math.dist(a,b)
+    on = [(q-p)/long for p,q in zip(a,b)]
+    flat = math.hypot(*on[:2])
+    side = on[1]/flat,-on[0]/flat,0
+    up = side[1]*on[2],-side[0]*on[2],side[0]*on[1]-side[1]*on[0]
+    tubes = build.read('tuning.json')['tubes']
+    first,last,inner,thick = tubes['mouths'][way['id']]+3,long-tubes['pipes'][way['id']],3.4,.3
+    for x,y in ((1,0),(-1,0),(0,1),(0,-1)):
+        o = inner+thick
+        q = [a[i]+on[i]*(first+last)/2+side[i]*x*o+up[i]*y*o for i in range(3)]
+        walls.append([round(v,4) for v in (*q,*side,*on,thick if x else inner+2*thick,thick if y else inner+2*thick,(last-first)/2)])
 
 
 def chute(points, way, out, walls, rows):
