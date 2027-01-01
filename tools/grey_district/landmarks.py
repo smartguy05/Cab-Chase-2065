@@ -248,6 +248,26 @@ def all_ways():
     return flown
 
 
+def fittings(taken=None, out_m=13):
+    """What hangs on the houses, with so many metres of air in front of it: garage mouths, drop-off decks, piers, station platforms and respray booths."""
+    taken = taken or Grid()
+    def front(x, y, z, yaw, wide, deep, low, high, source):
+        a = math.radians(yaw)
+        taken.add(Box((x+math.cos(a)*deep/2,y+math.sin(a)*deep/2,z+(low+high)/2),(deep/2,wide/2,(high-low)/2),yaw,source))
+    for x,y,z,yaw,*_ in grey('garages')['garages']:
+        front(x,y,z,yaw,8,out_m,-.5,5,'garage')
+    decks = grey('ledges')
+    for x,y,z,yaw,*_ in decks['ledges']:
+        front(x,y,z,yaw,11,out_m,-1.5,4.5,'deck')
+    for x,y,z,yaw,long,*_ in decks['piers']:
+        front(x,y,z,yaw,10 if out_m < 5 else 12,long+(out_m-3 if out_m > 5 else 0),-1.5,2.8 if out_m < 5 else 5,'pier')
+    for x,y,z,yaw,*_ in decks['platforms']:
+        front(x,y,z,yaw,72,9,-4,6,'platform')
+    for x,y,z,yaw,*_ in decks['booths']:
+        front(x,y,z,yaw,12,26,-2,10,'booth')
+    return taken
+
+
 def write_city(path, city, rows):
     path.write_text('{"without":'+json.dumps(city['without'])+',"kinds":'+json.dumps(city['kinds'])+',"blocks":[\n'
                     +',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]}\n')

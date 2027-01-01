@@ -558,6 +558,8 @@ void UCabWanted::LookForHides(double Seconds)
 			Hide = One.Kind;
 			bWorks = bDark && Fast < Numbers.CrowdMs && ScatteredS <= 0;
 		}
+		// Anywhere in a parking tower, and not in front of it
+		else if (!One.Shape.Half.IsZero()) { if (One.Shape.Holds(State.Place)) { Hide = One.Kind; bWorks = bStill; } }
 		else if (One.Kind == "steam_vent" && Away < Numbers.SteamM) { Hide = One.Kind; bWorks = bStill; }
 		else if (Away < Numbers.HideM)
 		{

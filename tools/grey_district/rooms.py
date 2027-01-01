@@ -8,7 +8,7 @@ import math
 
 import build
 from geometry import Box, Grid, legs
-from landmarks import all_ways, standing_there, write_city
+from landmarks import all_ways, fittings, standing_there, write_city
 from maze import maze
 
 OUT = build.HERE.parents[1]/'game'/'Grey'
@@ -43,12 +43,15 @@ def main():
     path = OUT/'city.json'
     city = json.loads(path.read_text())
     target = OUT/'rooms.json'
+    if (OUT/'hides.json').exists():
+        take_away(path, city, json.loads((OUT/'hides.json').read_text()))      # hides.py puts them back, and has to run next
     before = json.loads(target.read_text()) if target.exists() else {'houses': [], 'cleared': []}
     take_away(path, city, before)
     kinds = city['kinds']
     solid = [b for b in standing_there()[0]]
     towers = Grid([b for b in solid if b.kind not in ('wall', 'cover')])
-    flown = all_ways()
+    flown = fittings(all_ways(), 1)
+    hung = fittings()                         # For what goes down below a room, which may not even come near
     ways = {}
     for leg in legs(e for e in build.DATA[1] if e['id'] in {p[0] for p in PLACES.values()}):
         ways.setdefault(leg.id, []).append(leg)
@@ -84,7 +87,18 @@ def main():
             continue
         for side in () if name in GLASS else (-1, 1):
             wall = sorted((side*(half+.02), side*(half+SIDE)))
-            mine.append(block(*wall, y0+.15, y1-.15, z0, z1))
+            whole = block(*wall, y0+.15, y1-.15, z0, z1)
+            if fits(whole):
+                mine.append(whole)
+                continue
+            # In pieces, so that only those are left out that something is in the way of
+            n, m = 8, 3
+            for i in range(n):
+                for j in range(m):
+                    a, b, low, top = y0+.15, y1-.15, z0, z1
+                    piece = block(*wall, a+(b-a)*i/n, a+(b-a)*(i+1)/n, low+(top-low)*j/m, low+(top-low)*(j+1)/m)
+                    if fits(piece):
+                        mine.append(piece)
         if leans:
             # Upright walls close the gaps between the leaning room and its house
             low_top, high_bottom = corners[1], corners[2]
@@ -103,7 +117,7 @@ def main():
         down = 0
         # As wide as the house, or narrower where something is in the way
         for inset in (0, 2, 4):
-            while origin[2]+z0-(down+1)*UNDER > 0 and fits(block(-outer+inset, outer-inset, y0+.15+inset, y1-.15-inset, z0-(down+1)*UNDER, z0-down*UNDER-.01)):
+            while origin[2]+z0-(down+1)*UNDER > 0 and fits(low := block(-outer+inset, outer-inset, y0+.15+inset, y1-.15-inset, z0-(down+1)*UNDER, z0-down*UNDER-.01)) and not any(True for _ in hung.hits(low)):
                 down += 1
             if down:
                 mine.append(block(-outer+inset, outer-inset, y0+.15+inset, y1-.15-inset, z0-down*UNDER-.6, z0-.01))

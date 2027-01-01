@@ -29,6 +29,19 @@ struct FCabBlip
 	bool bKeepAtEdge = false; // Shown at the edge when it is further away
 };
 
+// Where a cab stands at a hiding place that has its shape, and for a building the box that it can be in. Data metres.
+struct FCabHideSpot
+{
+	FVector Place = FVector::ZeroVector, Middle = FVector::ZeroVector, Half = FVector::ZeroVector;
+	double Yaw = 0;
+
+	bool Holds(const FVector& At) const
+	{
+		const FVector Off = FVector(FVector2D(At - Middle).GetRotated(-Yaw), At.Z - Middle.Z).GetAbs() - Half;
+		return Off.GetMax() < 0;
+	}
+};
+
 // What moves and what is open in the city of one game. Everybody in the game shares it.
 UCLASS()
 class CABTRAFFIC_API UCabCity : public UTickableWorldSubsystem
@@ -51,6 +64,8 @@ public:
 	ACabBooths* Booths() const { return Painters; }
 	ACabTrains* Trains() const { return Rail; }
 	// The Daredevil Gaps that somebody flew through between these two places. Data metres, asked in every frame
+	// Null for a hiding place without a shape of its own, like a cab rank
+	const FCabHideSpot* HideSpot(const FString& Id) const { return HideSpots.Find(Id); }
 	// Where a small mark hints at each Daredevil Gap, in metres. A way has one near each end
 	TArray<TPair<FString, FVector>> GapMarks() const;
 	// The chute or pipe that is open to cabs and that this place is in, or just above. Ms is how fast they come, to know what will be shut by then
@@ -91,6 +106,7 @@ private:
 	TObjectPtr<ACabGlows> Lights;
 	UPROPERTY()
 	TObjectPtr<ACabLandmarks> Sights;
+	TMap<FString, FCabHideSpot> HideSpots;
 	UPROPERTY()
 	TObjectPtr<ACabDoors> Gateways;
 	UPROPERTY()

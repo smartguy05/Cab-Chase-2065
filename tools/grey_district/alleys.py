@@ -81,6 +81,8 @@ def main():
     path = OUT/'alleys.json'
     before = json.loads(path.read_text())['houses'] if path.exists() else []
     data = grey('city')
+    if (OUT/'hides.json').exists():
+        take_away(OUT/'city.json',data,grey('hides'))
     if (OUT/'rooms.json').exists():
         take_away(OUT/'city.json',data,grey('rooms'))      # rooms.py puts them back, and has to run next
     data['blocks'] = [b for b in data['blocks'] if b not in before]

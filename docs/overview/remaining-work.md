@@ -130,6 +130,11 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Walls for three of the zigzags, where no lane is in the way. 31 December 2026.
 - [x] [The Maze](../world/districts/halo.md), a garden with solid hedges and a dead end. 31 December 2026.
 - [ ] Still bare: Behind the Falls, the other zigzags, and the Sideways Lift.
+- [x] Shapes for 55 [hiding places](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25): ledges, steam, parking towers, cab ranks and crowds, 31 December 2026.
+- [ ] Shapes for the four hiding places without room: Condenser stack, Laundry room, Under the lawn and Behind the curtain.
+- [ ] **You:** hide in a parking tower during a chase. Is it fun to fly into, and is the camera good inside?
+- [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.
+- [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.
 - [x] **[The edge of the city](../world/city.md#the-edge-of-the-city)** and [the airship terminal](../world/districts/halo.md#the-long-goodbye), 31 December 2026. *To decide after playing:* is the warning early enough, and should anything out there be worth the risk?
 - [x] A first radio, with songs only. Done on 31 December 2026, ahead of step 2.9. [What is still missing](../audio/radio-voice-and-sound.md#radio-stations).
 - [ ] **You:** listen to the 21 songs on the radio, and say which to make again.

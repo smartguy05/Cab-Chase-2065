@@ -422,6 +422,13 @@ First drafts, not tested by playing. The numbers are under `heat.noticed`, `id.c
 - **Hitting police** counts only if the front of your cab hit them. A nudge from behind is their fault.
 - **Closing in:** police brake as they come near, so a nudge is about 6 m/s and a Snake's pass 14 m/s faster than you.
 - **Hiding places** work within 15 m, below 5 km/h. A steam vent needs 10 m. Under a giant works at any speed, up to 20 m below it. Going dark on any ledge works, listed or not.
+- **Hiding places have their shape** since 31 December 2026: 34 shelters and decks on pillars, three vents with rising steam, eight parking towers, six cab ranks and four crowds. `tools/grey_district/hides.py` finds room for each, and the numbers are `hides`.
+- **A parking tower hides you anywhere inside it,** below 5 km/h, lights on or off. Fly in at the bottom, climb in the court and back into a free bay of its eight levels. About half of the bays are taken.
+- **A cab rank has ten bays,** most with a cab like yours. Bay 06 is always free, and it is in the middle of the hiding place. Ranks hang about 12 metres below their road, as lanes go past at the height of the road.
+- **A crowd stands on a square with a parapet,** about 170 people. They make room for a cab that comes slowly. When one comes [too fast](systems-reference.md#hiding-in-a-crowd) they run to the edge, and come back after 20 seconds. The numbers are `crowds`. Nobody in a crowd can be hit.
+- **A smog bank is a patch of thicker smog,** about 24 metres across, at each place on the map that has one. Most are in the Sump. It lies still.
+- **Nothing of these stands in front of a garage, a drop-off deck, a pier, a platform or a respray booth.** `fittings` in `landmarks.py` keeps the air there free, also for the rooms of the alleys.
+- **Still without a shape:** Condenser stack, Laundry room, Under the lawn and Behind the curtain. A lane or an alley is in the way.
 - **Found places** show on your mini-map once you have been within 40 m of them.
 - **A unit that is stuck** for 4 seconds is taken away, once nobody can see it.
 - **On the mini-map** a Wrench is a square, a Snake a triangle and a Drip a small diamond. Red ones are after you, blue ones are not.

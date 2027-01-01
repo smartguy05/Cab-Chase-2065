@@ -10,6 +10,8 @@
 #include "CabEdgeWall.h"
 #include "CabHarbor.h"
 #include "CabDoors.h"
+#include "CabCrowds.h"
+#include "CabHides.h"
 #include "CabLandmarks.h"
 #include "CabRooms.h"
 #include "CabWashing.h"
@@ -73,7 +75,25 @@ bool UCabCity::Open(FString& OutProblem)
 	Sights = GetWorld()->SpawnActor<ACabLandmarks>();
 	Sights->Build();
 	FString Words;
-	TSharedPtr<FJsonObject> Alleys, Rooms;
+	TSharedPtr<FJsonObject> Alleys, Rooms, Shelters;
+	if (FFileHelper::LoadFileToString(Words, *(FPaths::ProjectDir() / TEXT("Grey/hides.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Words), Shelters) && Shelters)
+	{
+		GetWorld()->SpawnActor<ACabHides>()->Build(*Shelters);
+		GetWorld()->SpawnActor<ACabCrowds>()->Build(*Shelters);
+		auto Row = [](const TSharedPtr<FJsonValue>& Value) { TArray<double> Out; for (const TSharedPtr<FJsonValue>& V : Value->AsArray()) { Out.Add(V->AsNumber()); } return Out; };
+		for (const auto& One : Shelters->GetObjectField(TEXT("places"))->Values)
+		{
+			const TArray<double> At = Row(One.Value);
+			HideSpots.Add(FString(*One.Key)).Place = FVector(At[0], At[1], At[2]);
+		}
+		for (const auto& One : Shelters->GetObjectField(TEXT("inside"))->Values)
+		{
+			const TArray<double> In = Row(One.Value);
+			FCabHideSpot& Its = HideSpots.FindOrAdd(FString(*One.Key));
+			Its.Middle = FVector(In[0], In[1], In[2]), Its.Half = FVector(In[3], In[4], In[5]), Its.Yaw = In[6];
+		}
+	}
+	else { UE_LOG(LogCabCity, Error, TEXT("The hiding places have no shape: Grey/hides.json is missing")); }
 	if (FFileHelper::LoadFileToString(Words, *(FPaths::ProjectDir() / TEXT("Grey/rooms.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Words), Rooms) && Rooms) { GetWorld()->SpawnActor<ACabRooms>()->Build(*Rooms); }
 	else { UE_LOG(LogCabCity, Error, TEXT("No alley goes through a room: Grey/rooms.json is missing")); }
 	Gateways = GetWorld()->SpawnActor<ACabDoors>();

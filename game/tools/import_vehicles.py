@@ -368,7 +368,7 @@ def colours(glb, folder, base, place='M_Place'):
         r, g, b = one.get('emissiveFactor', [0, 0, 0])
         EDIT.set_material_instance_vector_parameter_value(instance, 'Glow', unreal.LinearColor(r, g, b, 1))
         strength = one.get('extensions', {}).get('KHR_materials_emissive_strength', {}).get('emissiveStrength', 1)
-        EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength * DIMMED.get(folder.split('/')[-1], 0.6 if re.search('/(gate|alley|room)_', folder) else 1))
+        EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength * DIMMED.get(folder.split('/')[-1], 0.6 if re.search('/(gate|alley|room|hide)_', folder) else 1))
         if one.get('alphaMode') == 'BLEND':
             EDIT.set_material_instance_scalar_parameter_value(instance, 'Thick', 0.18)  # The road behind it must stay easy to see
         if name.startswith('paint_') and '/Cabs/' in folder:
@@ -549,9 +549,21 @@ def main():
             parts[name] = (n, [f'Leg {leg} side {"1" if side == "right" else "-1"}'], False)
     face = ['Display rails', 'Enamel', 'Left enamel', 'Smile']
     parts.update({'smile': ('smiles', face + ['Replaceable tooth'], False), 'smile_gold': ('smiles', face + ['Backing', 'Gold cap'], True)})
+    # Hiding places. The towers have plain walls of their own in the game
+    for n, file, nodes in (('deck', 'gantry', ['Deck']), ('gantry', 'gantry', ['Deck', 'Crown']), ('signal', 'signal_deck', ['Deck', 'Crown']), ('canopy', 'canopy', ['Deck', 'Crown']), ('laundry', 'laundry_shelf', ['Deck', 'Crown']),
+                           ('cradle', 'cradle', ['Deck', 'Hoists']), ('letter', 'letter_o', ['Deck', 'Marquee']), ('grille', 'grille', ['Flange', 'Service plinth', 'Service tag', 'Steam outlet grille']),
+                           ('burst', 'burst', ['Flange', 'Service plinth', 'Service tag', 'Steam outlet breach'])):
+        parts[f'hide_{n}'] = (file, nodes, True)
+    for n in ('soup', 'shareholder', 'carriage'):
+        parts[f'hide_{n}'] = (n, None, False)
+    parts['hide_rank'] = ('../stops/cab_rank', None, False)
     for name, (file, nodes, hard) in parts.items():
         if wanted(name):
-            part = only(os.path.join(REPO, 'tools', 'middles', 'alleys', f'{file}.glb'), nodes, name)
+            glb = os.path.join(REPO, 'tools', 'middles', 'alleys', f'{file}.glb')
+            if nodes is None:
+                bring(glb, f'/Game/Places/{name}', f'SM_{name}', False, base, hard)
+                continue
+            part = only(glb, nodes, name)
             bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base, hard)
             os.remove(part)
     # The garage: its walls are plain boxes from solids.json, so the model itself is only to look at

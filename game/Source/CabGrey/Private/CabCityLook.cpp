@@ -142,7 +142,7 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		Its.Places.Add(Place(*To));
 	}
 	// Nor does anything hang into a room that an alley goes through, or through the walls of a zigzag
-	for (const TCHAR* File : { TEXT("Grey/rooms.json"), TEXT("Grey/alleys.json") })
+	for (const TCHAR* File : { TEXT("Grey/rooms.json"), TEXT("Grey/alleys.json"), TEXT("Grey/hides.json") })
 	{
 		FString Text;
 		TSharedPtr<FJsonObject> All;

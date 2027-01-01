@@ -14,6 +14,9 @@
 #include "CabEdgeWall.h"
 #include "CabHarbor.h"
 #include "CabPress.h"
+#include "CabCity.h"
+#include "CabCrowds.h"
+#include "CabHides.h"
 #include "CabRooms.h"
 #include "CabUnits.h"
 #include "Dom/JsonObject.h"
@@ -892,6 +895,53 @@ bool FCabAlleyDoorTest::RunTest(const FString&)
 	TestEqual("A tram between the trams", Many.FindRef(TEXT("MID_TC_A01")), 1);
 	TestEqual("Two windows in the Louvres, for the gap", Many.FindRef(TEXT("HAL_AV_A04")), 2);
 	TestTrue("Washing in the Laundry Line", Alleys->GetArrayField(TEXT("washing")).Num() > 40);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabHidesTest, "CabChase.CabTraffic.Hides.EachHasItsShapeAndASpot", Flags)
+bool FCabHidesTest::RunTest(const FString&)
+{
+	FString Text;
+	TSharedPtr<FJsonObject> All;
+	if (!TestTrue("The file of the hiding places is there", FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/hides.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), All) && All)) { return false; }
+	const TSharedPtr<FJsonObject>& Places = All->GetObjectField(TEXT("places"));
+	const TSharedPtr<FJsonObject>& Inside = All->GetObjectField(TEXT("inside"));
+	for (const TSharedPtr<FJsonValue>& One : All->GetArrayField(TEXT("models")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		const FString Name = Row[0]->AsString(), Id = Row[5]->AsString();
+		TestNotNull(*(Name + " has a model"), LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/hide_%s/SM_hide_%s.SM_hide_%s"), *Name, *Name, *Name)));
+		const FCabItem* Its = FCabContent::Current()->Find(TEXT("map/places/places"), Id);
+		if (!TestNotNull(*(Id + " is on the map"), Its) || !TestTrue(*(Id + " has a spot"), Places->HasField(Id))) { continue; }
+		const TArray<TSharedPtr<FJsonValue>>& At = Places->GetArrayField(Id);
+		const FVector Spot(At[0]->AsNumber(), At[1]->AsNumber(), At[2]->AsNumber()), OnMap(Its->Number(TEXT("x")).Get(0), Its->Number(TEXT("y")).Get(0), Its->Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
+		TestTrue(*FString::Printf(TEXT("%s is %.0f m from its mark on the map"), *Id, FVector::Dist(Spot, OnMap)), FVector::Dist(Spot, OnMap) < 20);
+	}
+	int32 Towers = 0;
+	for (const auto& One : Inside->Values)
+	{
+		const TArray<TSharedPtr<FJsonValue>>& In = One.Value->AsArray();
+		auto N = [&](int32 i) { return In[i]->AsNumber(); };
+		FCabHideSpot Its;
+		Its.Middle = FVector(N(0), N(1), N(2)), Its.Half = FVector(N(3), N(4), N(5)), Its.Yaw = N(6);
+		const FVector Way = FRotator(0, Its.Yaw, 0).Vector();
+		TestTrue("In the middle of a tower nobody sees you", Its.Holds(Its.Middle));
+		TestTrue("Nor in its last bay", Its.Holds(Its.Middle + Way * 5 + FVector(0, 0, 16)));
+		TestFalse("In front of it they do", Its.Holds(Its.Middle - Way * 20));
+		++Towers;
+	}
+	TestEqual("Eight parking towers", Towers, 8);
+	TestEqual("Four crowds", All->GetArrayField(TEXT("crowds")).Num(), 4);
+	// A crowd makes room, and comes back to where it stood
+	const FVector2D Half(13, 10), Cab(1, 0);
+	TestEqual("Left alone they stay", ACabCrowds::Wants(FVector2D(2, 1), Half, false, nullptr, 3.4), FVector2D(2, 1));
+	TestEqual("They make room for a cab", FVector2D::Distance(ACabCrowds::Wants(FVector2D(2, 1), Half, false, &Cab, 3.4), Cab), 3.4, 0.01);
+	TestTrue("They run to the edge", ACabCrowds::Wants(FVector2D(2, 1), Half, true, nullptr, 3.4).X > 10);
+	TestTrue("Nobody runs over the edge", FMath::Abs(ACabCrowds::Wants(FVector2D(12.9, 9.9), Half, true, &Cab, 30).X) <= 13);
+	// Steam comes and goes without a jump
+	TestEqual("A new puff is clear", ACabHides::Puff(0, 15, 2, 8).Z, 0.0);
+	TestEqual("And so is an old one", ACabHides::Puff(1, 15, 2, 8).Z, 0.0, 0.001);
+	TestTrue("It grows as it rises", ACabHides::Puff(0.6, 15, 2, 8).X > ACabHides::Puff(0.3, 15, 2, 8).X && ACabHides::Puff(0.6, 15, 2, 8).Y > ACabHides::Puff(0.3, 15, 2, 8).Y);
 	return true;
 }
 

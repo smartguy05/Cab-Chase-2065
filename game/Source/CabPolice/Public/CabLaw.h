@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabCity.h"
 #include "CabObstacle.h"
 #include "CabPoliceModel.h"
 #include "GameFramework/Actor.h"
@@ -78,6 +79,7 @@ struct FCabHidePlace
 	FString Id;
 	FName Kind;
 	FVector Place = FVector::ZeroVector;
+	FCabHideSpot Shape; // Only with a size for a building that a cab can be in
 };
 
 // The police of one game. Everybody in the game shares them. What they want of each player is in UCabWanted.

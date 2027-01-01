@@ -2420,6 +2420,34 @@
   "lamp_power": 6,
   "heard_m": 160
  },
+ "crowds": {
+  "people": 170,
+  "apart_m": 1.05,
+  "room_m": 3.4,
+  "low_m": 5,
+  "walk_ms": 2.4,
+  "run_ms": 5.5,
+  "stir_m": 110,
+  "seen_m": 260
+ },
+ "hides": {
+  "steam_puffs": 14,
+  "steam_s": 4.5,
+  "steam_up_m": 15,
+  "steam_from_m": 2.6,
+  "steam_to_m": 8,
+  "steam_thick": 0.6,
+  "steam_far_m": 450,
+  "light": 90,
+  "light_far_m": 180,
+  "parked": 0.55,
+  "bank_puffs": 16,
+  "bank_m": 12,
+  "bank_puff_m": 12,
+  "bank_thick": 0.55,
+  "rank_full": 0.85,
+  "rank_same": 0.75
+ },
  "picture": {
   "highlights": 0.7,
   "shadows": 0.85
