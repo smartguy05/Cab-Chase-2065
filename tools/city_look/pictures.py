@@ -16,6 +16,8 @@ FONTS = Path('/usr/share/fonts/truetype/dejavu')
 STRIP = .22     # The part at the bottom of each advert that is kept free for words
 LONG = 1536     # Pixels along the longer side
 LEFT_OUT = {'e': (1,)}     # Looks too much like somebody from a film
+# The share of the width for the words, and how much higher the slogan stands, where the picture has a frame of its own
+FRAMED = {'madame_static': (.76, .1)}
 SAME = {'old car advert': 'own_the_road'}
 
 
@@ -33,6 +35,8 @@ def words():
     out = {b['id']: (b['name'], b['slogan']) for b in data['billboard_only']+data['easter_eggs']}
     for a in json.loads((ROOT/'content'/'radio.json').read_text())['advertisers']:
         out[a['voice'].removeprefix('ad_')] = a['name'], ''
+    # It has no name of its own, only what everybody calls it
+    out['own_the_road'] = out['own_the_road'][1], ''
     out['last_call'] = out.pop('nana')
     out['constabulary'] = out.pop('foreman')
     for i in '123':
@@ -40,20 +44,20 @@ def words():
     return out
 
 
-def lettering(size, name, slogan):
+def lettering(size, name, slogan, wide=.9, higher=0):
     """White on black: how much ink each spot gets."""
     page = Image.new('L', size)
     draw = ImageDraw.Draw(page)
     w,h = size
     lines = [(name.upper(), 'DejaVuSans-Bold.ttf', .5 if slogan else .62, .4 if slogan else .5)]
     if slogan:
-        lines.append((slogan, 'DejaVuSerif-Bold.ttf', .24, .76))
+        lines.append((slogan, 'DejaVuSerif-Bold.ttf', .24, .76-higher))
     for text,font,high,middle in lines:
         points = int(h*high)
         while True:
             f = ImageFont.truetype(str(FONTS/font), points)
             l,t,r,b = draw.textbbox((0,0), text, font=f)
-            if r-l < w*.9:
+            if r-l < w*wide:
                 break
             points -= 2
         draw.text((w/2,h*middle), text, font=f, fill=255, anchor='mm')
@@ -91,7 +95,7 @@ def main():
         picture = picture.resize(tuple(v//4*4 for v in picture.size))
         picture.save(OUT/f'{name}.jpg', quality=92)
         w,h = picture.size
-        lettering((w,int(h*STRIP)//4*4), *said[name]).save(OUT/f'{name}_words.png')
+        lettering((w,int(h*STRIP)//4*4), *said[name], *FRAMED.get(name, ())).save(OUT/f'{name}_words.png')
         below = picture.crop((0,int(h*(1-STRIP)),w,h)).convert('L').resize((1,1)).getpixel((0,0))
         about[name] = dict(wide=w > h, ink='dark' if below > 120 else 'light')
     # What the police put over them, for wide and for tall ones

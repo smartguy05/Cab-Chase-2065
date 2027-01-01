@@ -313,6 +313,7 @@ def plate():
     source = EDIT.get_material_property_input_node(letters, ends.MP_BASE_COLOR)
     out = EDIT.get_material_property_input_node_output_name(letters, ends.MP_BASE_COLOR)
     letters.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
+    letters.set_editor_property('two_sided', False)  # From behind they were the wrong way round
     bright = node(letters, unreal.MaterialExpressionMultiply, -200, 400)
     power = node(letters, unreal.MaterialExpressionScalarParameter, -400, 500, parameter_name='GlowPower', default_value=2.5)
     if not (source and EDIT.connect_material_expressions(source, out, bright, 'A') and EDIT.connect_material_expressions(power, '', bright, 'B') and EDIT.connect_material_property(bright, '', ends.MP_EMISSIVE_COLOR)):
