@@ -103,6 +103,29 @@ bool FCabCityLookTest::RunTest(const FString&)
 	}
 	TestTrue("Most adverts in the Sump are broken", Broken * 2 >= Lowest);
 
+	// Each district has walls of its own, in whatever parts it comes, and a model for all that hangs there
+	TestEqual("Districts with a pattern", Numbers.Styles.Num(), 6);
+	for (const FCabCityLookNumbers::FStyle& Style : Numbers.Styles)
+	{
+		FCabGreyBlock B = Tower(0, 30);
+		B.Centre += FVector(FVector2D(Style.Around.GetCenter()), 0);
+		const FCabCityLook Its(Numbers, { B });
+		TMap<FName, int32> Here, Parts;
+		const double Middle = Style.Around.GetCenter().Z;
+		for (const auto& [Low, High, Into] : TArray<TTuple<double, double, TMap<FName, int32>*>>{ { Middle - 80, Middle + 80, &Here }, { Middle - 80, Middle + 7, &Parts }, { Middle + 7, Middle + 80, &Parts } })
+		{
+			for (const TPair<FName, TArray<FTransform>>& Some : Its.PiecesIn(FBox(FVector(FVector2D(B.Centre) - FVector2D(45, 45), Low), FVector(FVector2D(B.Centre) + FVector2D(45, 45), High)))) { Into->FindOrAdd(Some.Key) += Some.Value.Num(); }
+		}
+		TestTrue("The same in parts", Here.OrderIndependentCompareEqual(Parts));
+		int32 Own = 0;
+		for (const auto& Row : Style.Rows) { for (const auto& Bay : Row) { for (const auto& Hung : Bay) { for (const FName What : Hung) {
+			if (What == "-") { continue; }
+			Own += Here.Contains(What);
+			TestTrue(*(What.ToString() + TEXT(" has a model")), FPackageName::DoesPackageExist(FString::Printf(TEXT("/Game/City/Pieces/%s/SM_%s"), *What.ToString(), *What.ToString())));
+		} } } }
+		TestTrue("Its own walls", Own > 10);
+	}
+
 	// Every mural is on a wall, whole, with room to look at it
 	TArray<FCabGreyBlock> City;
 	FString Json;

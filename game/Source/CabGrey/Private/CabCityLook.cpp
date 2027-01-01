@@ -228,6 +228,48 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		const FVector2D Middle(District->Number(TEXT("x")).Get(0), District->Number(TEXT("y")).Get(0)), Half(District->Number(TEXT("size_x")).Get(0) / 2, District->Number(TEXT("size_y")).Get(0) / 2);
 		T.BoardsIn.Add({ FBox(FVector(Middle - Half, (*Floors)[0]->AsNumber() * CabUnits::FloorM), FVector(Middle + Half, (*Floors)[1]->AsNumber() * CabUnits::FloorM)), One.Value });
 	}
+	const TSharedPtr<FJsonValue> Styles = Content.Value(TEXT("tuning"), TEXT("city_look.districts")), Shifts = Content.Value(TEXT("tuning"), TEXT("city_look.shift_m"));
+	const TSharedPtr<FJsonObject>* Named = nullptr;
+	if (!Shifts || !Shifts->TryGetObject(Named)) { Missing.Add(TEXT("shift_m")); }
+	else
+	{
+		for (const auto& One : (*Named)->Values)
+		{
+			const TArray<TSharedPtr<FJsonValue>>* By = nullptr;
+			if (One.Value->TryGetArray(By) && By->Num() == 2) { T.Shifts.Add(FName(*FString(One.Key)), FVector2D((*By)[0]->AsNumber(), (*By)[1]->AsNumber())); }
+			else { Missing.Add(TEXT("shift_m.") + FString(One.Key)); }
+		}
+	}
+	if (!Styles || !Styles->TryGetObject(Named)) { Missing.Add(TEXT("districts")); }
+	else
+	{
+		for (const auto& One : (*Named)->Values)
+		{
+			const FString Name(One.Key);
+			const FCabItem* District = Content.Find(TEXT("map/districts/districts"), Name);
+			const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr, * Rows = nullptr;
+			const TSharedPtr<FJsonObject>* Its = nullptr;
+			FCabCityLookNumbers::FStyle Style;
+			if (!District || !District->Fields->TryGetArrayField(TEXT("floors"), Floors) || Floors->Num() != 2 || !One.Value->TryGetObject(Its) || !(*Its)->TryGetNumberField(TEXT("share"), Style.Share) || !(*Its)->TryGetArrayField(TEXT("rows"), Rows)) { Missing.Add(TEXT("districts.") + Name); continue; }
+			const FVector2D Middle(District->Number(TEXT("x")).Get(0), District->Number(TEXT("y")).Get(0)), Half(District->Number(TEXT("size_x")).Get(0) / 2, District->Number(TEXT("size_y")).Get(0) / 2);
+			Style.Around = FBox(FVector(Middle - Half, (*Floors)[0]->AsNumber() * CabUnits::FloorM), FVector(Middle + Half, (*Floors)[1]->AsNumber() * CabUnits::FloorM));
+			for (const TSharedPtr<FJsonValue>& Row : *Rows)
+			{
+				TArray<TArray<TArray<FName>>>& Bays = Style.Rows.AddDefaulted_GetRef();
+				for (const TSharedPtr<FJsonValue>& Bay : Row->AsArray())
+				{
+					// "drain_tile|concrete ladder": one of two walls, and a ladder on it
+					TArray<FString> Words, Any;
+					Bay->AsString().ParseIntoArrayWS(Words);
+					TArray<TArray<FName>>& Hung = Bays.AddDefaulted_GetRef();
+					for (const FString& Word : Words) { Word.ParseIntoArray(Any, TEXT("|")); TArray<FName>& Some = Hung.AddDefaulted_GetRef(); for (const FString& Each : Any) { Some.Add(FName(*Each)); } }
+				}
+				if (Bays.IsEmpty()) { Missing.Add(TEXT("districts.") + Name + TEXT(".rows")); }
+			}
+			if (Style.Rows.IsEmpty() || StyleFloors % Style.Rows.Num()) { Missing.Add(FString::Printf(TEXT("districts.%s.rows, a number that %d can be divided by"), *Name, StyleFloors)); continue; }
+			T.Styles.Add(MoveTemp(Style));
+		}
+	}
 	if (T.Layers.IsEmpty() || T.PanelWideM <= 0 || T.PanelHighM <= 0 || T.BoardSlotM <= 0) { Missing.Add(TEXT("layers and sizes")); }
 	if (!Missing.IsEmpty())
 	{
@@ -370,12 +412,23 @@ bool FCabCityLook::IsOpen(const FFace& Face, double AcrossM, double Z, double Aw
 	}
 }
 
+const FCabCityLookNumbers::FStyle* FCabCityLook::StyleAt(const FCabGreyBlock& Block, int32 Which, double Z) const
+{
+	for (const FCabCityLookNumbers::FStyle& One : Numbers.Styles)
+	{
+		if (!One.Around.IsInsideOrOn(FVector(Block.Centre.X, Block.Centre.Y, Z))) { continue; }
+		return Pick(IdOf(Block), Which, FMath::FloorToInt32(Z / CabUnits::FloorM / FCabCityLookNumbers::StyleFloors), 51) < One.Share ? &One : nullptr;
+	}
+	return nullptr;
+}
+
 FName FCabCityLook::PanelAt(const FCabGreyBlock& Block, const FFace& Face, int32 Which, int32 Column, int32 Row) const
 {
 	const int32 Columns = FMath::FloorToInt32(Face.WideM / Numbers.PanelWideM);
 	if (Columns < 1 || Column < 0 || Column >= Columns) { return NAME_None; }
 	const double Low = Row * Numbers.PanelHighM, High = Low + Numbers.PanelHighM;
 	if (Low < Block.Centre.Z - Block.Half.Z || High > Block.Centre.Z + Block.Half.Z) { return NAME_None; }
+	if (StyleAt(Block, Which, Low + 0.1) || StyleAt(Block, Which, High - 0.1)) { return NAME_None; }
 	const FCabLayerLook* Layer = Numbers.LayerAt(Low + 0.1);
 	const uint32 Id = IdOf(Block);
 	// Whole stretches of a wall have them, not one here and one there
@@ -712,6 +765,28 @@ TMap<FName, TArray<FTransform>> FCabCityLook::PiecesIn(const FBox& Part) const
 				const double Z = Floor * CabUnits::FloorM;
 				const FCabLayerLook* Layer = Numbers.LayerAt(Z);
 				if (!Layer) { continue; }
+				if (const FCabCityLookNumbers::FStyle* Style = StyleAt(B, Which, Z + 0.1))
+				{
+					// Each wall begins somewhere else in the pattern, or a whole street would be in step
+					const int32 Later = FMath::FloorToInt32(Pick(Id, Which, 50) * 64);
+					const TArray<TArray<TArray<FName>>>& Row = Style->Rows[(Floor + Later / 8) % Style->Rows.Num()];
+					for (int32 Bay = 0; Bay < Bays; ++Bay)
+					{
+						const double Across = (Bay + 0.5) * Each - Face.WideM / 2;
+						const FVector At(FVector2D(Face.Middle) + Face.Right * Across, Z);
+						const TArray<TArray<FName>>& Hung = Row[(Bay + Later) % Row.Num()];
+						if (Hung.IsEmpty() || !IsMine(At) || IsBehindSign(At + FVector(0, 0, CabUnits::FloorM / 2), 1) || !IsOpen(Face, Across, Z + CabUnits::FloorM / 2, HoldM)) { continue; }
+						const bool bFree = IsOpen(Face, Across, Z + CabUnits::FloorM / 2, Numbers.PieceOpenM);
+						for (int32 k = 0; k < Hung.Num() && (k == 0 || bFree); ++k)
+						{
+							const FName What = Hung[k][FMath::Min(int32(Pick(Id, Which, Floor * 311 + Bay, 52 + k) * Hung[k].Num()), Hung[k].Num() - 1)];
+							if (What == "-") { continue; } // Nothing, now and then
+							const FVector2D By = Numbers.Shifts.FindRef(What);
+							Out.FindOrAdd(What).Add(Facing(At + FVector(Face.Right * By.X * Each / BayM + Face.Out * By.Y, 0), Face.Yaw, FVector(Each / BayM, 1, 1)));
+						}
+					}
+					continue;
+				}
 				for (int32 Bay = 0; Bay < Bays; ++Bay)
 				{
 					const double Across = (Bay + 0.5) * Each - Face.WideM / 2;

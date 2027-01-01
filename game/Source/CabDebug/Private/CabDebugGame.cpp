@@ -686,6 +686,12 @@ void UCabDebugHost::RunScript(double Seconds)
 			const FCabDebugResult Said = Registry->Run(FName(*Words[1]), Local->GetPlatformUserId().GetInternalId(), TArray<FString>(Words.GetData() + 2, Words.Num() - 2));
 			for (const FString& One : Said.Lines) { UE_LOG(LogCabDebug, Display, TEXT("CabDebug: %s"), *One); }
 		}
+		else if (Words[0] == TEXT("console") && Words.Num() >= 2)
+		{
+			// The engine's own commands, such as ProfileGPU
+			Words.RemoveAt(0);
+			GEngine->Exec(GetWorld(), *FString::Join(Words, TEXT(" ")));
+		}
 		else { UE_LOG(LogCabDebug, Error, TEXT("CabDebug: script: this can't be read")); }
 	}
 }

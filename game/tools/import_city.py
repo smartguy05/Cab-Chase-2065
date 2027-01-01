@@ -1,6 +1,7 @@
 """Brings what the city is dressed with into Unreal. Run by import_city.sh, inside Unreal's editor. The materials' code is in city_look.py."""
 import json
 import os
+import re
 import sys
 
 import unreal
@@ -22,6 +23,12 @@ PIECES = {n: (os.path.join(MID, f'{n}.glb'), None) for n in (
     'lantern', 'bowl_sign', 'streetlamp')}
 PIECES.update({n.lower().replace(' ', '_'): (os.path.join(KIT, 'glass_parts.glb'), n) for n in (
     'Curtain', 'Onyx', 'Office', 'Overtime', 'Archive', 'Silver rib', 'Lift spine', 'Stone course', 'Sun fins', 'Cross stay', 'Marble lobby', 'Scanner', 'Landing', 'Glass guard', 'Air return')})
+PIECES.update({n.lower().replace(' ', '_'): (os.path.join(KIT, 'glass_parts.glb'), n) for n in ('Annex', 'Exchange', 'Staff', 'Black course')})
+# The districts of the Shade. content/tuning.json says under city_look.districts what hangs where
+KIT_SHADE = ('Acid strip', 'Apartment', 'Balustrade', 'Basement', 'Black plate', 'Black return', 'Broken sign', 'Catwalk', 'Club', 'Club door', 'Concrete', 'Condenser', 'Damper', 'Drain tile', 'Extractor',
+             'Flow main', 'Horizontal feed', 'Karaoke', 'Ladder', 'Lilac lantern', 'Manifold', 'Oxide', 'Pressure bundle', 'Pressure gauge', 'Pump hatch', 'Pump wall', 'Rehearsal', 'Rose lantern', 'Runoff',
+             'Service deck', 'Shoring', 'Slack loom', 'Stage door', 'Steam', 'Supply', 'Valve', 'Violet strip', 'Washing', 'Weep')
+PIECES.update({n.lower().replace(' ', '_'): (os.path.join(KIT, 'shade_parts.glb'), n) for n in KIT_SHADE})
 PIECES.update({f'wall_{n}': (os.path.join(MID, 'alleys', f'{n}.glb'), 'Block 1') for n in ('shade', 'sump', 'kettle', 'glassline', 'halo')})
 PIECES.update({n.lower().replace(' ', '_'): (os.path.join(MID, 'alleys', 'clutter.glb'), n) for n in (
     'Air compressor', 'Dustbin', 'Wheeled skip', 'Slat crate', 'Bottle crate', 'Television aerial', 'Receiver dish', 'Twin extractor', 'Cafe chair', 'Safety cone', 'Road bicycle', 'Fern', 'Paint pail')})
@@ -484,9 +491,47 @@ def boards():
     unreal.log(f'CabImport: {len(about)} billboards')
 
 
+def share():
+    """One paint for all pieces of the kit that have it. With a copy for each piece the graphics card had 157 to go through instead of 24."""
+    seen, done = {}, 0
+    for name, (glb, _) in PIECES.items():
+        whole = ASSETS.load_asset(f'{ROOT}/Pieces/{name}/SM_{name}') if glb.startswith(KIT) and ASSETS.does_asset_exist(f'{ROOT}/Pieces/{name}/SM_{name}') else None
+        if not whole:
+            continue
+        paints = {re.sub(r'\W', '_', m['name']): (m.get('emissiveFactor'), {k: v for k, v in m.get('pbrMetallicRoughness', {}).items() if k.endswith('Factor')}) for m in lib.header(glb)['materials']}
+        slots, old = [], []
+        for slot in whole.get_editor_property('static_materials'):
+            mine = slot.get_editor_property('material_interface')
+            kind, there = mine.get_name(), f'{ROOT}/Pieces/kit/{mine.get_name()}'
+            if seen.setdefault(kind, paints[kind[3:]]) != paints[kind[3:]]:
+                raise RuntimeError(f'{name}: {kind} is not the same paint everywhere')
+            if not ASSETS.does_asset_exist(there):
+                ASSETS.duplicate_asset(mine.get_path_name().split('.')[0], there)
+            if mine.get_path_name().split('.')[0] != there:
+                old.append(mine.get_path_name().split('.')[0])
+                slot.set_editor_property('material_interface', ASSETS.load_asset(there))
+            slots.append(slot)
+        if old:
+            whole.set_editor_property('static_materials', slots)
+            ASSETS.save_loaded_asset(whole, False)
+            for one in old:
+                ASSETS.delete_asset(one)
+            done += len(old)
+    # Mirror images in every pipe cost the graphics card 1 ms of its 16. Only glass and polished stone keep them
+    for kind, (_, look) in seen.items():
+        made, rough = ASSETS.load_asset(f'{ROOT}/Pieces/kit/{kind}'), look.get('roughnessFactor', 1)
+        # Those with a picture of their wear multiply it. It is 0.35 on average
+        worn = kind in ('MI_bronze', 'MI_foundry')
+        if not re.search('glass|glazing|Polished_basalt', kind):
+            EDIT.set_material_instance_scalar_parameter_value(made, 'Rough', 1.6 if worn else max(rough, 0.55))
+        EDIT.update_material_instance(made)
+        ASSETS.save_loaded_asset(made, False)
+    unreal.log(f'CabImport: {len(seen)} paints for the kit, {done} copies gone')
+
+
 def main():
     asked = os.environ.get('CAB_CITY', '').split()
-    wrong = set(asked) - set(PIECES) - {'looks', 'board_paint', 'boards', 'puff', 'beam', 'bubble', 'glow', 'water', 'gas', 'plate', 'people'}
+    wrong = set(asked) - set(PIECES) - {'looks', 'board_paint', 'boards', 'puff', 'beam', 'bubble', 'glow', 'water', 'gas', 'plate', 'people', 'share'}
     if wrong:
         raise RuntimeError(f'There is no piece called {", ".join(sorted(wrong))}')
     if not asked or 'looks' in asked:
@@ -520,6 +565,8 @@ def main():
         lib.bring(file, f'{ROOT}/Pieces/{name}', f'SM_{name}', False, person if name.startswith('person_') else base, place='M_CityPlace')
         if part:
             os.remove(file)
+    if 'share' in asked or any(PIECES[n][0].startswith(KIT) for n in names):
+        share()
     unreal.log('CabImport: all done')
 
 

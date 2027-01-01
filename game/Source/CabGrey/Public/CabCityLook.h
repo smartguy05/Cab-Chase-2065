@@ -49,6 +49,16 @@ struct CABGREY_API FCabCityLookNumbers
 	TArray<FClear> Clear; // Rooms that an alley goes through, and zigzags with walls of their own
 	TMap<FIntPoint, TArray<int32>> ClearNear; // Which of them are near, by squares
 	TArray<FArea> BoardsIn; // Districts with more billboards than their layer
+	// A district whose walls have a pattern of their own, repeated along the wall and upwards, one bay wide and one floor high each
+	struct FStyle
+	{
+		FBox Around;
+		double Share = 0; // Of the walls. The rest looks like its layer
+		TArray<TArray<TArray<TArray<FName>>>> Rows; // Floor, bay, all that hangs there, and which of these it may be
+	};
+	TArray<FStyle> Styles;
+	static constexpr int32 StyleFloors = 12; // A stretch of wall with a pattern is that high
+	TMap<FName, FVector2D> Shifts; // To the right and outwards, in metres
 	int32 Heaps = 0, HeapLow = 0, HeapHigh = 0, Loose = 0;
 	double HeapM = 0, Wrecks = 0;
 	FCabLayerLook::FMix Litter;
@@ -97,6 +107,7 @@ private:
 	struct FFace { FVector Middle; FVector2D Out, Right; double WideM = 0; double Yaw = 0; };
 	static FFace FaceOf(const FCabGreyBlock& Block, int32 Which);
 	bool IsOpen(const FFace& Face, double AcrossM, double Z, double AwayM) const;
+	const FCabCityLookNumbers::FStyle* StyleAt(const FCabGreyBlock& Block, int32 Which, double Z) const;
 	FName PanelAt(const FCabGreyBlock& Block, const FFace& Face, int32 Which, int32 Column, int32 Row) const;
 	void HangBillboards();
 	void HangBesideLifts();

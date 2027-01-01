@@ -207,6 +207,7 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 | `frames` | Writes to the log how long the frames took since the last time it was asked. Taking a picture makes a pause, so do not measure across one |
 | `police snake 12 3 150 hit` | Puts a police unit 12 m ahead and 3 m to the right, turned by 150 degrees, after a hard hit. The last two can be left out |
 | `shot NAME` | Keeps a picture |
+| `console ProfileGPU` | Gives the engine a command of its own. This one writes to the log what the graphics card spends its time on |
 | `quit` | Closes the game |
 
 ## Models of vehicles

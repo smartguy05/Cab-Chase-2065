@@ -2396,6 +2396,287 @@
     }
    }
   },
+  "districts": {
+   "pipeworks": {
+    "share": 0.6,
+    "rows": [
+     [
+      "drain_tile|black_plate|concrete|pump_wall flow_main",
+      "drain_tile|black_plate|concrete|pump_wall black_return pressure_bundle",
+      "pump_hatch catwalk acid_strip",
+      "drain_tile|black_plate|concrete|pump_wall damper catwalk acid_strip",
+      "drain_tile|black_plate|concrete|pump_wall black_return pressure_bundle",
+      "drain_tile|black_plate|concrete|pump_wall flow_main",
+      "drain_tile|black_plate|concrete|pump_wall manifold",
+      "drain_tile|black_plate|concrete|pump_wall steam"
+     ],
+     [
+      "drain_tile|black_plate|concrete|pump_wall flow_main",
+      "drain_tile|black_plate|concrete|pump_wall black_return pressure_bundle",
+      "drain_tile|black_plate|concrete|pump_wall valve acid_strip",
+      "drain_tile|black_plate|concrete|pump_wall pressure_gauge acid_strip",
+      "drain_tile|black_plate|concrete|pump_wall black_return pressure_bundle",
+      "drain_tile|black_plate|concrete|pump_wall flow_main",
+      "drain_tile|black_plate|concrete|pump_wall extractor",
+      "drain_tile|black_plate|concrete|pump_wall steam"
+     ],
+     [
+      "drain_tile|black_plate|concrete|pump_wall flow_main",
+      "drain_tile|black_plate|concrete|pump_wall black_return pressure_bundle",
+      "drain_tile|black_plate|concrete|pump_wall horizontal_feed",
+      "drain_tile|black_plate|concrete|pump_wall horizontal_feed",
+      "drain_tile|black_plate|concrete|pump_wall black_return pressure_bundle",
+      "drain_tile|black_plate|concrete|pump_wall flow_main",
+      "drain_tile|black_plate|concrete|pump_wall manifold",
+      "drain_tile|black_plate|concrete|pump_wall steam"
+     ],
+     [
+      "drain_tile|black_plate|concrete|pump_wall flow_main",
+      "drain_tile|black_plate|concrete|pump_wall black_return pressure_bundle",
+      "drain_tile|black_plate|concrete|pump_wall condenser",
+      "drain_tile|black_plate|concrete|pump_wall extractor|extractor|extractor|rehearsal",
+      "drain_tile|black_plate|concrete|pump_wall black_return pressure_bundle",
+      "drain_tile|black_plate|concrete|pump_wall flow_main",
+      "drain_tile|black_plate|concrete|pump_wall manifold",
+      "drain_tile|black_plate|concrete|pump_wall steam"
+     ]
+    ]
+   },
+   "lantern_row": {
+    "share": 0.65,
+    "rows": [
+     [
+      "club_door catwalk balustrade lilac_lantern slack_loom",
+      "club_door catwalk rose_lantern slack_loom",
+      "stage_door catwalk balustrade lilac_lantern slack_loom",
+      "club_door catwalk balustrade rose_lantern slack_loom",
+      "club_door catwalk lilac_lantern slack_loom",
+      "stage_door catwalk balustrade rose_lantern slack_loom"
+     ],
+     [
+      "oxide|drain_tile karaoke|club|basement|broken_sign|-|-|-|-",
+      "oxide weep violet_strip",
+      "oxide|drain_tile karaoke|club|basement|broken_sign|-|-|-|-",
+      "oxide weep violet_strip",
+      "oxide|drain_tile karaoke|club|basement|broken_sign|-|-|-|-",
+      "oxide weep violet_strip"
+     ],
+     [
+      "apartment condenser",
+      "apartment service_deck balustrade",
+      "apartment service_deck balustrade",
+      "apartment condenser",
+      "apartment service_deck balustrade",
+      "apartment service_deck balustrade"
+     ]
+    ]
+   },
+   "slant": {
+    "share": 0.6,
+    "rows": [
+     [
+      "drain_tile|black_plate|concrete|pump_wall shoring",
+      "black_plate supply ladder",
+      "apartment service_deck balustrade rose_lantern",
+      "apartment service_deck balustrade",
+      "black_plate supply ladder broken_sign|-|-|-"
+     ],
+     [
+      "drain_tile|black_plate|concrete|pump_wall shoring",
+      "black_plate supply ladder",
+      "apartment service_deck balustrade washing|-",
+      "apartment service_deck balustrade washing",
+      "black_plate supply ladder"
+     ],
+     [
+      "drain_tile|black_plate|concrete|pump_wall shoring",
+      "black_plate supply ladder",
+      "pump_wall service_deck balustrade runoff damper",
+      "pump_wall service_deck balustrade runoff damper",
+      "black_plate supply ladder"
+     ],
+     [
+      "drain_tile|black_plate|concrete|pump_wall shoring",
+      "black_plate supply ladder",
+      "apartment service_deck balustrade",
+      "apartment service_deck balustrade rose_lantern|-",
+      "black_plate supply ladder"
+     ]
+    ]
+   },
+   "ledger_row": {
+    "share": 0.6,
+    "rows": [
+     [
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib cross_stay stone_course",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive stone_course",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib stone_course",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive stone_course",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib stone_course",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive stone_course",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib stone_course",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive cross_stay stone_course"
+     ],
+     [
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib cross_stay",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive cross_stay"
+     ],
+     [
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib cross_stay",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive exchange|staff|-|-|-|-|-|-|-|-|-|-",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive cross_stay"
+     ],
+     [
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib cross_stay",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive silver_rib",
+      "curtain|curtain|curtain|curtain|curtain|office|overtime|archive cross_stay"
+     ]
+    ]
+   },
+   "ascendant_plaza": {
+    "share": 0.6,
+    "rows": [
+     [
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine sun_fins black_course",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive black_course",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine black_course",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive black_course",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine black_course",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive black_course",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine black_course",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive sun_fins black_course"
+     ],
+     [
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine sun_fins",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive sun_fins"
+     ],
+     [
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine sun_fins",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive annex|staff|-|-|-|-|-|-|-|-|-|-",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive sun_fins"
+     ],
+     [
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine sun_fins",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive lift_spine",
+      "onyx|onyx|onyx|onyx|onyx|office|overtime|archive sun_fins"
+     ]
+    ]
+   },
+   "billboard_gorge": {
+    "share": 0.35,
+    "rows": [
+     [
+      "apartment service_deck balustrade",
+      "apartment service_deck balustrade",
+      "air_return"
+     ],
+     [
+      "apartment service_deck balustrade washing",
+      "apartment service_deck balustrade",
+      "archive"
+     ],
+     [
+      "apartment service_deck balustrade",
+      "apartment service_deck balustrade washing|-",
+      "air_return"
+     ]
+    ]
+   }
+  },
+  "shift_m": {
+   "flow_main": [
+    0,
+    -1.9
+   ],
+   "steam": [
+    0,
+    -0.5
+   ],
+   "black_return": [
+    -0.94,
+    0
+   ],
+   "pressure_bundle": [
+    0.65,
+    0
+   ],
+   "catwalk": [
+    0,
+    -1.05
+   ],
+   "service_deck": [
+    0,
+    -0.5
+   ],
+   "balustrade": [
+    0,
+    -0.45
+   ],
+   "acid_strip": [
+    0,
+    0.3
+   ],
+   "violet_strip": [
+    0,
+    0.25
+   ],
+   "rose_lantern": [
+    1.67,
+    -0.2
+   ],
+   "lilac_lantern": [
+    1.67,
+    -0.2
+   ],
+   "slack_loom": [
+    0,
+    0.3
+   ],
+   "supply": [
+    1.19,
+    0
+   ],
+   "silver_rib": [
+    -2,
+    0
+   ],
+   "lift_spine": [
+    -2,
+    0
+   ]
+  },
   "boards_in": {
    "billboard_gorge": 0.3
   },
@@ -2474,7 +2755,49 @@
    "wall_halo",
    "stone_course",
    "balcony_planter",
-   "ivy"
+   "ivy",
+   "acid_strip",
+   "violet_strip",
+   "weep",
+   "runoff",
+   "balustrade",
+   "black_course",
+   "annex",
+   "staff",
+   "exchange",
+   "slack_loom",
+   "apartment",
+   "basement",
+   "black_plate",
+   "black_return",
+   "broken_sign",
+   "catwalk",
+   "club",
+   "club_door",
+   "concrete",
+   "condenser",
+   "damper",
+   "drain_tile",
+   "extractor",
+   "flow_main",
+   "horizontal_feed",
+   "karaoke",
+   "ladder",
+   "lilac_lantern",
+   "manifold",
+   "oxide",
+   "pressure_bundle",
+   "pressure_gauge",
+   "pump_hatch",
+   "pump_wall",
+   "rehearsal",
+   "rose_lantern",
+   "shoring",
+   "stage_door",
+   "steam",
+   "supply",
+   "valve",
+   "washing"
   ]
  },
  "title": {
