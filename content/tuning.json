@@ -518,7 +518,22 @@
     "wide_m": 57,
     "top_m": 400,
     "bright": 1.0,
-    "spray": 16
+    "spray": 16,
+    "lip_m": 18,
+    "spray_seen_m": 300
+   },
+   "curtain": {
+    "along_m": [
+     46,
+     92
+    ],
+    "away_m": 9.5,
+    "foot_m": 37,
+    "top_m": 1087,
+    "bright": 1.0,
+    "spray": 16,
+    "lip_m": 3,
+    "spray_seen_m": 300
    },
    "wheel_turn_s": 90,
    "size_m": {

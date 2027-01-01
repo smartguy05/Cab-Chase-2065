@@ -83,7 +83,11 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `rooms.py` comes after it. It finds the places of the [rooms](../rooms/README.md) that alleys go through, gives each a house, takes away the thin walls that stood there and writes `game/Grey/rooms.json`. A second run gives the same here too. `harbor.py` still comes last.
 
+[`falls.py`](falls.py) is part of it: it takes the houses away on one side of the alley Behind the Falls, where the water comes down.
+
 `hides.py` comes after that. It puts the [shelters, vents and parking towers](../middles/alleys/README.md#pipeworks-and-hiding-places) at the hiding places, each on a pillar down to a roof or to the ground, and writes `game/Grey/hides.json`. Run all three again after any one of them, in this order, and `harbor.py` last.
+
+`streets.py` dresses the 17 side streets with [fronts](../middles/alleys/README.md#chimneys-zigzags-closing-gaps-and-side-streets) of 20 × 20 m wherever 20 m of wall are flat, nothing else hangs there and 9.2 m stay free to the middle of the street. Every third one carries the name of its street from the map. It writes `game/Grey/streets.json`. Run it after `hides.py`. `streets.py --models` first makes the 23 fronts in Blender, in about a minute.
 
 `harbor.py` stands the tower of [the airship terminal](../harbor/README.md) near the edge of the city, takes the ordinary towers there away and writes `game/Grey/harbor.json`. Run it after `landmarks.py`, every time. It takes a second.
 

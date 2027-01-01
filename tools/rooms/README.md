@@ -1,6 +1,6 @@
 # Rooms to fly through
 
-Seven of the eight rooms that an alley goes straight through, as on the [asset list](../../content/assets.csv): `room_okafors-kitchen`, `room_ticket-hall`, `room_staff-canteen`, `room_paper-tiger-kitchens` and `room_tilted-ballroom`, and two that are not on it: the Arcade and the Lily House. *Behind the Falls* is still missing. `rooms.glb` also holds one piece of hedge and one of lawn for the Maze.
+Seven of the eight rooms that an alley goes straight through, as on the [asset list](../../content/assets.csv): `room_okafors-kitchen`, `room_ticket-hall`, `room_staff-canteen`, `room_paper-tiger-kitchens` and `room_tilted-ballroom`, and two that are not on it: the Arcade and the Lily House. The eighth, Behind the Falls, has no room but a broken main and a basin: `falls.py` writes `falls.glb` (`alley_falls_main`, `alley_falls_basin`). `rooms.glb` also holds one piece of hedge and one of lawn for the Maze.
 
 [Kitchen](room_kitchen.jpg) · [Ticket hall](room_tickets.jpg) · [Canteen](room_canteen.jpg) · [Paper Tiger](room_tiger.jpg) · [Ballroom](room_ballroom.jpg) · [Arcade](room_arcade.jpg) · [Lily House](room_lilies.jpg)
 

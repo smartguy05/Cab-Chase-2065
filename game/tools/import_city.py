@@ -391,6 +391,7 @@ def water():
     look = code(made, city_look.WATER, dict(
         W=(metres(made), ''), U=(node(made, unreal.MaterialExpressionTextureCoordinate, -1000, 100), ''), Far=away[0], Behind=away[1], T=(node(made, unreal.MaterialExpressionTime, -1000, 500), ''),
         Seed=(node(made, unreal.MaterialExpressionScalarParameter, -1000, 600, parameter_name='Seed', default_value=1), ''),
+        **{name: (node(made, unreal.MaterialExpressionScalarParameter, -1000, y, parameter_name=name, default_value=usual), '') for name, usual, y in (('Wide', 57, 800), ('Tall', 368, 900), ('Lip', 18, 1000))},
         Power=(node(made, unreal.MaterialExpressionScalarParameter, -1000, 700, parameter_name='GlowPower', default_value=1), '')), (('Opacity', 1),))
     for pin, prop in (('return', unreal.MaterialProperty.MP_EMISSIVE_COLOR), ('Opacity', unreal.MaterialProperty.MP_OPACITY)):
         if not EDIT.connect_material_property(look, pin, prop):

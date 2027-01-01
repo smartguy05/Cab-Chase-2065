@@ -47,6 +47,7 @@ struct CABGREY_API FCabCityLookNumbers
 	TArray<FTube> Tubes;
 	struct FClear { FVector Middle, Half; double Yaw = 0; };
 	TArray<FClear> Clear; // Rooms that an alley goes through, and zigzags with walls of their own
+	TMap<FIntPoint, TArray<int32>> ClearNear; // Which of them are near, by squares
 	TArray<FArea> BoardsIn; // Districts with more billboards than their layer
 	int32 Heaps = 0, HeapLow = 0, HeapHigh = 0, Loose = 0;
 	double HeapM = 0, Wrecks = 0;

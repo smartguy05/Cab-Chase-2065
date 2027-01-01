@@ -464,6 +464,8 @@ Accessories that cost health never take the cab below 1%.
 
 **Washing and awnings** hang across the Laundry Line, the Stall Run, the Tradesmen's Entrance and Under the Flyover. They cost nothing: a cab flies through, they swing and flap. Nobody sees through them, so they hide you from the police as [trees](traffic-police-and-gps.md) do. The numbers are `washing`.
 
+**Side streets** have fronts of their own since 1 January 2027: galleries, pipes and lamps in the style of their layer, and signs with the name of the street. They are solid, and at least 18 m stay free between them.
+
 **Rooms to fly through** stand in seven alleys, in the game since 31 December 2026: Mrs. Okafor's Kitchen, the Ticket Hall, the Staff Canteen, the Paper Tiger Kitchens, the Tilted Ballroom, the Arcade and the Lily House. First draft, not tested by playing.
 
 - **Each has a house of its own** in the open part of its alley, and its name over both openings. Only Mrs. Okafor has none: it is her home.

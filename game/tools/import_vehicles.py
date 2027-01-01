@@ -595,6 +595,11 @@ def main():
         parts[f'hide_{n}'] = (n, None, False)
     for n in ('choir', 'velvet', 'plumbing', 'cousin', 'tidemark'):
         parts.update({f'den_{n}{side}': ('../../rooms/dens', [f'den_{n}{side}'], False) for side in ('', '_left', '_right')})
+    # The fronts of the side streets: with the name of each, and one of each kind without
+    with open(os.path.join(REPO, 'game', 'Grey', 'streets.json')) as f:
+        for name in sorted({row[0] for row in json.load(f)['models']}):
+            parts[f'alley_{name}'] = (name, None, False)
+    parts.update({f'alley_falls_{n}': ('../../rooms/falls', [f'falls_{n}'], True) for n in ('main', 'basin')})
     parts['hide_rank'] = ('../stops/cab_rank', None, False)
     for name, (file, nodes, hard) in parts.items():
         if wanted(name):

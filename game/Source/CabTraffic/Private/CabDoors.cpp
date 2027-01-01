@@ -194,14 +194,34 @@ void ACabDoors::Build(const FJsonObject& Alleys)
 		if (!Mesh) { continue; }
 		UInstancedStaticMeshComponent* All = NewObject<UInstancedStaticMeshComponent>(this, *One.Key);
 		All->SetStaticMesh(Mesh);
-		// The blocks behind a lining stop a cab
-		const bool bSolid = !One.Key.EndsWith(TEXT("_liner"));
+		// The blocks behind a lining stop a cab, and plain boxes in front of a street's galleries
+		const bool bSolid = !One.Key.EndsWith(TEXT("_liner")) && !One.Key.StartsWith(TEXT("alley_street_"));
 		All->SetCollisionProfileName(bSolid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
 		if (bSolid) { All->SetCollisionObjectType(ECC_WorldDynamic); }
 		All->SetCanEverAffectNavigation(false);
 		All->SetupAttachment(RootComponent);
 		All->RegisterComponent();
 		All->AddInstances(One.Value, false, true);
+	}
+	const TArray<TSharedPtr<FJsonValue>>* Solid = nullptr;
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	if (Alleys.TryGetArrayField(TEXT("solid"), Solid) && Cube)
+	{
+		TArray<FTransform> Boxes;
+		for (const TSharedPtr<FJsonValue>& One : *Solid)
+		{
+			const TArray<TSharedPtr<FJsonValue>>& N = One->AsArray();
+			Boxes.Add(FTransform(FRotator(0, -N[6]->AsNumber(), 0), CabUnits::ToUnreal(FVector(N[0]->AsNumber(), N[1]->AsNumber(), N[2]->AsNumber())), FVector(N[3]->AsNumber(), N[4]->AsNumber(), N[5]->AsNumber()) * 2));
+		}
+		UInstancedStaticMeshComponent* All = NewObject<UInstancedStaticMeshComponent>(this, TEXT("Galleries"));
+		All->SetStaticMesh(Cube);
+		All->SetVisibility(false);
+		All->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
+		All->SetCollisionObjectType(ECC_WorldDynamic);
+		All->SetCanEverAffectNavigation(false);
+		All->SetupAttachment(RootComponent);
+		All->RegisterComponent();
+		All->AddInstances(Boxes, false, true);
 	}
 	UE_LOG(LogCabDoors, Display, TEXT("%d doors in the alleys"), Doors.Num());
 }

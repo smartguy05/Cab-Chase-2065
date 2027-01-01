@@ -10,6 +10,7 @@
 #include "CabTrafficActors.h"
 #include "CabTrams.h"
 #include "CabGaps.h"
+#include "CabGlows.h"
 #include "CabEdge.h"
 #include "CabEdgeWall.h"
 #include "CabHarbor.h"
@@ -974,6 +975,37 @@ bool FCabHidesTest::RunTest(const FString&)
 	TestEqual("A new puff is clear", ACabHides::Puff(0, 15, 2, 8).Z, 0.0);
 	TestEqual("And so is an old one", ACabHides::Puff(1, 15, 2, 8).Z, 0.0, 0.001);
 	TestTrue("It grows as it rises", ACabHides::Puff(0.6, 15, 2, 8).X > ACabHides::Puff(0.3, 15, 2, 8).X && ACabHides::Puff(0.6, 15, 2, 8).Y > ACabHides::Puff(0.3, 15, 2, 8).Y);
+	return true;
+}
+
+// docs/world/districts/sump.md, Behind the Falls: nobody sees or scans through the water, and a cab can fly through it
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabCurtainTest, "CabChase.CabTraffic.Alleys.NobodySeesThroughTheFalls", Flags)
+bool FCabCurtainTest::RunTest(const FString&)
+{
+	UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+	World->SpawnActor<ACabGlows>()->Build();
+	auto Blocked = [&](const FVector& A, const FVector& B, ECollisionChannel By) { return World->LineTraceTestByChannel(CabUnits::ToUnreal(A), CabUnits::ToUnreal(B), By); };
+	const FVector In(-1250, -117, 78), Outside(-1262, -137, 80);
+	TestTrue("The water hides who is behind it", Blocked(In, Outside, ECC_Visibility) && Blocked(Outside, In, ECC_Visibility));
+	TestTrue("as high as it falls from", Blocked(In + FVector(0, 0, 900), Outside + FVector(0, 0, 900), ECC_Visibility));
+	TestFalse("It stops no cab", Blocked(In, Outside, ECC_Pawn));
+	TestFalse("Along the alley the view is free", Blocked(FVector(-1205, -147, 73), FVector(-1285, -93, 83), ECC_Visibility));
+	World->DestroyWorld(false);
+	return true;
+}
+
+// The fronts of the side streets leave room for a cab, and every one of them has its model
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabStreetTest, "CabChase.CabTraffic.Alleys.StreetsHaveTheirFronts", Flags)
+bool FCabStreetTest::RunTest(const FString&)
+{
+	FString Text;
+	TSharedPtr<FJsonObject> Streets;
+	if (!TestTrue("The file of the streets is there", FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/streets.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Streets) && Streets)) { return false; }
+	TSet<FString> Kinds;
+	for (const TSharedPtr<FJsonValue>& One : Streets->GetArrayField(TEXT("models"))) { Kinds.Add(One->AsArray()[0]->AsString()); }
+	TestTrue("Every street has its own sign", Kinds.Num() > 17);
+	for (const FString& Kind : Kinds) { TestNotNull(*Kind, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/alley_%s/SM_alley_%s.SM_alley_%s"), *Kind, *Kind, *Kind))); }
+	TestEqual("All are solid", Streets->GetArrayField(TEXT("solid")).Num(), Streets->GetArrayField(TEXT("models")).Num());
 	return true;
 }
 

@@ -14,6 +14,8 @@ You can see [60 metres](../../gameplay/systems-reference.md#smog) down here, so 
 
 **In the game since 31 December 2026,** as stand-ins until the real landmarks are made: the signs of the Department Store, the Picture House and ON AIR, the lamps of the Car Park, the hermit's window, and the Big Wheel, which turns once in 90 seconds. `tools/grey_district/glows.py` hangs each on the nearest free wall, at most 36 m from its place on the map. The Falls come 370 metres down the back wall of the Overflow and land in its pool: two sheets of brown water with foam and spray, 57 m wide, with about 6 m of air behind them. You can fly through the water. The numbers are `smog.glows` in `content/tuning.json`. First draft, not tested by playing.
 
+**The alley Behind the Falls has its own curtain of water** since 1 January 2027. It pours out of a broken sewer main 1,087 m up, 300 floors above, and falls into a basin with green lamps, beside the first 92 m of the alley. The houses on that side are gone. One pillar stands in the water, where the way is narrow. Cabs can fly through the water, and up behind it. **Nobody sees or scans through it,** neither police nor drones nor cameras. Police who follow you into the alley still see you. Hiding place *Behind the curtain* is the shelf in the wall opposite. First draft, not tested by playing.
+
 **There are no cameras.** Nobody thought anything down here was worth watching. The gaps are [dead zones](../../gameplay/systems-reference.md#rules-added-for-act-2) instead, drawn as dark rings on the plan.
 
 ## Old Street

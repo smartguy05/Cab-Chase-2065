@@ -107,6 +107,14 @@ bool UCabCity::Open(FString& OutProblem)
 		// The hedges of the maze stand still like the frames of the slots
 		TArray<TSharedPtr<FJsonValue>> Still = Alleys->GetArrayField(TEXT("models"));
 		if (Rooms) { Still.Append(Rooms->GetArrayField(TEXT("models"))); }
+		// So do the fronts of the side streets
+		TSharedPtr<FJsonObject> Streets;
+		if (FFileHelper::LoadFileToString(Words, *(FPaths::ProjectDir() / TEXT("Grey/streets.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Words), Streets) && Streets)
+		{
+			Still.Append(Streets->GetArrayField(TEXT("models")));
+			Alleys->SetArrayField(TEXT("solid"), Streets->GetArrayField(TEXT("solid")));
+		}
+		else { UE_LOG(LogCabCity, Error, TEXT("The side streets have no fronts: Grey/streets.json is missing")); }
 		Alleys->SetArrayField(TEXT("models"), Still);
 		Gateways->Build(*Alleys);
 		Washing->Build(*Alleys);

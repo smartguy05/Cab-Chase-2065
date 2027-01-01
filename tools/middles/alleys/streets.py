@@ -395,7 +395,8 @@ def drift(name):
             finish(f"Leg {i + 1} side {d}")
 
 
-def street(kind):
+def street(kind, name=None):
+    """name: what stands on the sign, for one front at the origin that looks towards -Y. Without it, the pair for Codex's own preview."""
     surface, glow, title = {
         "halo": (marble, cream, "PROMENADE"),
         "glassline": (glass, blue, "MARBLE   STREET"),
@@ -404,6 +405,8 @@ def street(kind):
         "shade": (basalt, green, "VALVE   STREET"),
         "sump": (iron, cool, "SHOE   LANE"),
     }[kind]
+    alone = name is not None
+    title = name if alone else title
     upper = kind in ("halo", "glassline")
     low = kind in ("shade", "sump")
 
@@ -464,7 +467,7 @@ def street(kind):
                         0.09,
                     )
 
-    for side in [-1, 1]:
+    for side in [1] if alone else [-1, 1]:
         box(0, 3.16, 0, 20, 0.59, 20, basalt)
         for j in range(5):
             z = (j - 2) * 4
@@ -576,18 +579,29 @@ def street(kind):
             for x in [-7.5, 7.5]:
                 for k in range(5):
                     box(x, 0.47, 4 * k - 8, 3.31, 0.266, 0.175, green)
-        plaque(
-            0, 0.29, 3.26, 9.33, 1.31, title, 0.751, glow if kind != "sump" else cotton
-        )
-        for x in [-4.24, 4.24]:
-            box(x, 1.44, 3.26, 0.19, 2.29, 0.76, iron)
-        ob = finish("Block " + str(side))
+        if kind == "sump" and alone:
+            # Most of the tubes are dead. The rest keep the street from being lost in the smog
+            for k, (x, z) in enumerate([(-7.5, -8), (-2.5, -4), (2.5, -8), (7.5, 0), (-7.5, 4), (2.5, 8), (7.5, 8), (-2.5, 8)]):
+                box(x, 0.47, z - 0.25, 3.31, 0.266, 0.175, cool if k in (1, 4) or (title and k == 3) else ink)
+        if title:
+            plaque(
+                0, 0.29, 3.26, 9.33, 1.31, title, 0.751, cotton if kind == "sump" and not alone else glow
+            )
+            for x in [-4.24, 4.24]:
+                box(x, 1.44, 3.26, 0.19, 2.29, 0.76, iron)
+        ob = finish("Front" if alone else "Block " + str(side))
+        if alone:
+            continue
         ob.rotation_euler.z = -side * pi / 2
         ob.location.x = 10 * side
 
 
 name = sys.argv[-1]
-if name in ("stairs", "signal", "fins"):
+if "=" in name:
+    # street_cable=kettle=CABLE STREET: one front for the game, with this name on its sign or none
+    name, kind, title = name.split("=")
+    street(kind, title)
+elif name in ("stairs", "signal", "fins"):
     shaft(name)
 elif name in ("loading", "deposit", "velvet", "strainer"):
     gate(name)
@@ -596,4 +610,5 @@ elif name in ("rope", "vault", "drum"):
 else:
     street(name)
 export(name, list(sc.objects), here)
-bpy.ops.wm.save_as_mainfile(filepath=str(here / (name + ".blend")), compress=True)
+if not name.startswith("street_"):
+    bpy.ops.wm.save_as_mainfile(filepath=str(here / (name + ".blend")), compress=True)

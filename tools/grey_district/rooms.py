@@ -10,6 +10,7 @@ import build
 from geometry import Box, Grid, legs
 from landmarks import all_ways, fittings, standing_there, write_city
 from maze import maze
+from falls import falls
 
 OUT = build.HERE.parents[1]/'game'/'Grey'
 MODELS = build.HERE.parent/'rooms'/'people.json'
@@ -138,10 +139,17 @@ def main():
     houses += [[*r(*b.centre, *b.half), *r(b.yaw), kinds.index('tower')] for b in decks]
     taken += air
     clear.append(r(*box))
+    # Behind the Falls
+    dry, wet, more, shaft, open_ = falls(city)
+    houses += [[*r(*b.centre, *b.half), *r(b.yaw), kinds.index('tower')] for b in wet]
+    models += more
+    taken.append(shaft)
+    clear.append(open_)
     # Nothing thin sticks into a room or its house
     thin = [kinds.index(k) for k in ('wall', 'cover')]
     gone = [row for row in city['blocks'] if row[7] in thin and any(Box(tuple(row[:3]), tuple(row[3:6]), row[6]).overlaps(b) for b in taken)]
     gone += [row for row in city['blocks'] if row[7] == pinch and any(Box(tuple(row[:3]), tuple(row[3:6]), row[6]).overlaps(b) for b in air)]
+    gone += [row for row in dry if row not in gone]
     away = {id_ for id_ in map(id_of, gone)}
     write_city(path, city, [row for row in city['blocks'] if id_of(row) not in away]+houses)
     line = lambda rows: '[\n'+',\n'.join(json.dumps(v, separators=(',', ':')) for v in rows)+'\n]'

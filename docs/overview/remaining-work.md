@@ -129,10 +129,12 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Seven rooms to fly through](../gameplay/systems-reference.md#rules-added-for-act-2): a kitchen, a ticket hall, a canteen, the kitchens of the Paper Tiger, the tilted ballroom, the Arcade and the Lily House, with everybody in them. 31 December 2026. *Still to do:* voices for them, above all for Mrs. Okafor, and their own looks.
 - [x] Walls for three of the zigzags, where no lane is in the way. 31 December 2026.
 - [x] [The Maze](../world/districts/halo.md), a garden with solid hedges and a dead end. 31 December 2026.
-- [ ] Still bare: Behind the Falls, the other zigzags, and the Sideways Lift.
+- [x] [Behind the Falls](../world/districts/sump.md): a curtain of water 1,050 m tall that nobody sees through, 1 January 2027. *To try:* lose a drone behind it.
+- [x] Fronts for the 17 [side streets](../gameplay/systems-reference.md#rules-added-for-act-2), with their names, 1 January 2027. *To try:* are they still wide enough at speed?
+- [ ] Still bare: the other zigzags, and the Sideways Lift.
 - [x] Shapes for 55 [hiding places](../gameplay/traffic-police-and-gps.md#filled-in-while-building-step-25): ledges, steam, parking towers, cab ranks and crowds, 31 December 2026.
 - [x] Shapes for the five hidden garages of the factions, with their rule, 1 January 2027. *To try:* they need 60 reputation with their faction.
-- [ ] Shapes for the four hiding places without room: Condenser stack, Laundry room, Under the lawn and Behind the curtain.
+- [ ] Shapes for the three hiding places without room: Condenser stack, Laundry room and Under the lawn. Behind the curtain has only a plain shelf.
 - [ ] **You:** hide in a parking tower during a chase. Is it fun to fly into, and is the camera good inside?
 - [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.
 - [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.

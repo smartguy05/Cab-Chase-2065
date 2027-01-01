@@ -142,7 +142,7 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		Its.Places.Add(Place(*To));
 	}
 	// Nor does anything hang into a room that an alley goes through, or through the walls of a zigzag
-	for (const TCHAR* File : { TEXT("Grey/rooms.json"), TEXT("Grey/alleys.json"), TEXT("Grey/hides.json") })
+	for (const TCHAR* File : { TEXT("Grey/rooms.json"), TEXT("Grey/alleys.json"), TEXT("Grey/hides.json"), TEXT("Grey/streets.json") })
 	{
 		FString Text;
 		TSharedPtr<FJsonObject> All;
@@ -153,6 +153,12 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		{
 			const TArray<TSharedPtr<FJsonValue>>& N = One->AsArray();
 			T.Clear.Add({ FVector(N[0]->AsNumber(), N[1]->AsNumber(), N[2]->AsNumber()), FVector(N[3]->AsNumber(), N[4]->AsNumber(), N[5]->AsNumber()), N[6]->AsNumber() });
+			const FClear& Its = T.Clear.Last();
+			const double Reach = Its.Half.Size2D() + 1;
+			for (int32 X = FMath::FloorToInt32((Its.Middle.X - Reach) / MouthsNearM); X <= FMath::FloorToInt32((Its.Middle.X + Reach) / MouthsNearM); ++X)
+			{
+				for (int32 Y = FMath::FloorToInt32((Its.Middle.Y - Reach) / MouthsNearM); Y <= FMath::FloorToInt32((Its.Middle.Y + Reach) / MouthsNearM); ++Y) { T.ClearNear.FindOrAdd({ X, Y }).Add(T.Clear.Num() - 1); }
+			}
 		}
 	}
 	for (const FCabItem* One : Content.All(TEXT("map/places/places")))
@@ -244,13 +250,15 @@ bool FCabCityLookNumbers::IsOnMural(const FVector& At, double MoreM) const
 	{
 		for (int32 i = 1; i < One.Places.Num(); ++i) { if (FMath::PointDistToSegmentSquared(At, One.Places[i - 1], One.Places[i]) < FMath::Square(One.AwayM + MoreM)) { return true; } }
 	}
-	for (const FClear& One : Clear)
+	const FIntPoint Square(FMath::FloorToInt32(At.X / MouthsNearM), FMath::FloorToInt32(At.Y / MouthsNearM));
+	const TArray<int32>* Close = ClearNear.Find(Square);
+	for (int32 i = 0; Close && i < Close->Num(); ++i)
 	{
+		const FClear& One = Clear[(*Close)[i]];
 		// A large piece on the outside of the same house may stay
 		const FVector Off = FVector(FVector2D(At - One.Middle).GetRotated(-One.Yaw), At.Z - One.Middle.Z).GetAbs() - One.Half - FVector(FMath::Min(MoreM, 1.0));
 		if (Off.GetMax() < 0) { return true; }
 	}
-	const FIntPoint Square(FMath::FloorToInt32(At.X / MouthsNearM), FMath::FloorToInt32(At.Y / MouthsNearM));
 	for (int32 X = -1; X <= 1; ++X)
 	{
 		for (int32 Y = -1; Y <= 1; ++Y)

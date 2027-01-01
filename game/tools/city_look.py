@@ -326,13 +326,13 @@ return float3(0.78, 0.92, 1.0) * Edge * Dust * Out * Ends * Power;
 
 # Falling waste water on a flat sheet. W in the world, in metres. U across the sheet and down it, 0 to 1. Far and Behind in metres
 WATER = TOOLS + """
-float X = (W.x + W.y) + Seed * 37, Fast = 24 + 5 * Seed;
+float X = U.x * Wide + Seed * 37, Fast = 24 + 5 * Seed;
 // Long threads that come down, thick ones slower than thin ones, and the whole sheet swings a little
 X += 0.7 * sin(W.z * 0.05 + T * 1.1) + 0.25 * sin(W.z * 0.21 + T * 2.3);
 float Threads = 0.55 * H.N(float2(X * 0.45, W.z * 0.035 + T * Fast * 0.035), Seed) + 0.3 * H.N(float2(X * 1.7, W.z * 0.13 + T * Fast * 0.13), Seed + 3) + 0.15 * H.N(float2(X * 5.1, W.z * 0.3 + T * Fast * 0.33), Seed + 9);
-float Foam = pow(smoothstep(0.42, 0.74, Threads + 0.2 * smoothstep(0.8, 1, U.y) + 0.12 * (H.N(float2(X * 2.3, W.z * 0.35 + T * Fast * 0.35), Seed + 21) - 0.5)), 1.5);
+float Foam = pow(smoothstep(0.42, 0.74, Threads + 0.2 * smoothstep(Tall - 75, Tall, U.y * Tall) + 0.12 * (H.N(float2(X * 2.3, W.z * 0.35 + T * Fast * 0.35), Seed + 21) - 0.5)), 1.5);
 float Sides = smoothstep(0, 0.07, U.x + 0.05 * (Threads - 0.5)) * smoothstep(0, 0.07, 1 - U.x + 0.05 * (Threads - 0.5));
-Opacity = saturate(smoothstep(0.2, 0.5, Threads) * 0.72 + Foam * 0.3) * Sides * smoothstep(0, 0.05, U.y) * smoothstep(1, 6, Far) * saturate((Behind - Far) / 1.5);
+Opacity = saturate(smoothstep(0.2, 0.5, Threads) * 0.72 + Foam * 0.3) * Sides * smoothstep(0, Lip, U.y * Tall) * smoothstep(1, 6, Far) * saturate((Behind - Far) / 1.5);
 return lerp(float3(0.011, 0.0095, 0.006), float3(0.24, 0.23, 0.19), Foam) * (0.7 + 0.6 * Threads) * Power;
 """
 

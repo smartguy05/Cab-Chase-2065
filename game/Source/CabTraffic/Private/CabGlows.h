@@ -21,6 +21,7 @@ public:
 	bool ThroughWheel(const FVector& FromM, const FVector& ToM, double ClearM) const;
 
 private:
+	void Pour(const FString& Numbers, const FVector& FromM, const FVector& ToM, const FVector& Out);
 	UPROPERTY()
 	TObjectPtr<USceneComponent> Wheel; // It never stops, so nobody takes it for a lift that failed
 	double TurnS = 60, WheelM = 0;
