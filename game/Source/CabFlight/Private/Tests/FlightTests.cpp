@@ -84,6 +84,17 @@ namespace
 	}
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabCameraSwingTest, "CabChase.CabFlight.Camera.SwingsOutOfTheWayOfACeiling", Flags)
+bool FCabCameraSwingTest::RunTest(const FString&)
+{
+	TestEqual("With room behind it stays", CabFlight::SwingCamera([](double) { return 1.0; }), 0.0);
+	TestEqual("A wall behind is in the way from everywhere", CabFlight::SwingCamera([](double) { return 0.4; }), 0.0);
+	// A ceiling that slopes: the lower, the more room
+	TestTrue("Under a sloping ceiling lower", CabFlight::SwingCamera([](double Deg) { return Deg <= -24 ? 1.0 : 0.3; }) == -24);
+	TestTrue("Over a sloping floor higher", CabFlight::SwingCamera([](double Deg) { return Deg >= 12 ? 1.0 : 0.3; }) == 12);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabWeightTest, "CabChase.CabFlight.Weight.HeavyClimbsSlowerAndTurnsWider", Flags)
 bool FCabWeightTest::RunTest(const FString&)
 {

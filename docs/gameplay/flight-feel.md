@@ -255,6 +255,7 @@ The doc left these open, so the game uses first drafts. All are in `content/tuni
 - **Tilt** goes at 220 degrees a second for as long as you hold it, so 90 degrees takes 0.4 seconds, and a short press tilts a little. Let go and the cab levels out. If there is no room for that, it stays on its side until there is. From halfway over, the cab is as wide as it is tall: a Hackney needs 1.9 m instead of 2.4, and is 2.4 m tall.
 - **Banking turns you tighter.** Tilt towards the side you steer to and the cab turns up to 80% faster, at the same speed. Steering away from the bank is as usual, and banking alone does not turn.
 - **The camera** tilts up to 10 degrees towards a climb or dive, and 35 degrees down in a hard drop. It catches up with the cab in about 0.15 seconds.
+- **Under a low or sloping ceiling** the camera swings down behind the cab, and over a rising floor up, where that gives it much more room. Before that it was pushed right up to the cab, as in the Tilted Ballroom. Since 31 December 2026.
 - **With the [mouse](gameplay-systems.md#flying-with-the-mouse)** the camera swings around the cab with your hand, at once, so the cab keeps its place on the screen. It does not tilt by itself, except when you climb with a key.
 
 ## Filled in while building step 2.3

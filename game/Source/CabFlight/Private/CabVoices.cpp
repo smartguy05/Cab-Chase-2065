@@ -188,6 +188,28 @@ void CabVoices::Whoosh(UObject* World, const FVector& Where)
 	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
 }
 
+void CabVoices::Flap(UObject* World, const FVector& Where, double Hard)
+{
+	if (!World || !World->GetWorld()) { return; }
+	constexpr double LastS = 0.4;
+	const double Loud = FCabContent::Current()->Tuning(TEXT("sounds.loud.flap")).Get(0) * FMath::Lerp(0.35, 1.0, Hard), BeatHz = FMath::FRandRange(13.0, 19.0);
+	TArray<int16> Samples;
+	Samples.SetNumUninitialized(FMath::RoundToInt(LastS * Rate));
+	double High = 0, Low = 0;
+	for (int32 i = 0; i < Samples.Num(); ++i)
+	{
+		// A few quick beats of a wet sheet, each softer than the last
+		const double T = double(i) / Rate, Beat = FMath::Frac(T * BeatHz);
+		const double Swell = FMath::Exp(-Beat * 5) * FMath::Min(1.0, Beat / 0.06) * FMath::Exp(-T * 9);
+		High += (FMath::FRandRange(-1.0, 1.0) - High) * Keep(1500);
+		Low += (High - Low) * Keep(110);
+		Samples[i] = Out16((High - Low) * Swell * Loud);
+	}
+	USoundWaveProcedural* Sound = NewWave(World);
+	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 15, 60))) { Playing->StopDelayed(LastS + 0.2); }
+}
+
 void CabVoices::Thump(UObject* World, const FVector& Where)
 {
 	if (!World || !World->GetWorld()) { return; }

@@ -46,6 +46,27 @@ bool CabGaps::FRun::Step(double AlongM, double LongM, double Share, bool bQuick)
 	return true;
 }
 
+bool CabGaps::FWeave::Step(int32 Opening, bool bToFront, int32 Openings, int32 Ends, int32 Skip)
+{
+	const int32 By = Opening - Last;
+	// On to one of the next, the same way along the row, and back to the side that they came from before
+	const bool bOn = Last != INDEX_NONE && bToFront != bFront && By != 0 && FMath::Abs(By) <= Skip + 1 && (Way == 0 || (By > 0) == (Way > 0));
+	if (bOn)
+	{
+		Way = By > 0 ? 1 : -1;
+		Last = Opening, bFront = bToFront;
+		if (Way > 0 ? Opening < Openings - Ends : Opening >= Ends) { return false; }
+		Last = INDEX_NONE;
+		return true;
+	}
+	// This may be a new beginning
+	const bool bLow = Opening < Ends, bHigh = Opening >= Openings - Ends;
+	Last = bLow || bHigh ? Opening : INDEX_NONE;
+	Way = bLow ? 1 : -1;
+	bFront = bToFront;
+	return false;
+}
+
 double CabGaps::Joined(bool bSecond, double AlongM, double LongM, double EachM)
 {
 	return bSecond ? FMath::Min(AlongM, EachM) : FMath::Max(AlongM - LongM, -EachM);

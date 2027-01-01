@@ -368,7 +368,7 @@ def colours(glb, folder, base, place='M_Place'):
         r, g, b = one.get('emissiveFactor', [0, 0, 0])
         EDIT.set_material_instance_vector_parameter_value(instance, 'Glow', unreal.LinearColor(r, g, b, 1))
         strength = one.get('extensions', {}).get('KHR_materials_emissive_strength', {}).get('emissiveStrength', 1)
-        EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength * DIMMED.get(folder.split('/')[-1], 1))
+        EDIT.set_material_instance_scalar_parameter_value(instance, 'GlowPower', strength * DIMMED.get(folder.split('/')[-1], 0.6 if re.search('/(gate|alley|room)_', folder) else 1))
         if one.get('alphaMode') == 'BLEND':
             EDIT.set_material_instance_scalar_parameter_value(instance, 'Thick', 0.18)  # The road behind it must stay easy to see
         if name.startswith('paint_') and '/Cabs/' in folder:
@@ -526,6 +526,33 @@ def main():
         if wanted(name):
             part = only(os.path.join(REPO, 'tools', 'middles', 'alleys', 'press.glb'), nodes, name)
             bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base)
+            os.remove(part)
+    # The alleys: doors with leaves that move, frames and linings of slots, lamps of forks, and what hangs across
+    parts = {f'gate_{n}': (n, ['Housing'], True) for n in ('loading', 'velvet', 'deposit', 'strainer')}
+    parts.update({f'gate_{n}_{side}': (n, [f'Slide {s}'], False) for n in ('loading', 'velvet') for side, s in (('left', '-1'), ('right', '1'))})
+    parts.update({f'gate_{n}_up': (n, ['Vertical'], False) for n in ('deposit', 'strainer')})
+    for n in ('fish', 'boiler'):
+        parts.update({f'alley_{n}': (n, ['Portal'], True), f'alley_{n}_lamp': (n, ['Signal'], False)})
+    parts.update({f'alley_{n}': (n, ['End 1', 'End -1', 'Gallery 1', 'Gallery -1'], True) for n in ('stairs', 'signal', 'fins')})
+    for n in ('kitchen', 'tickets', 'canteen', 'tiger', 'ballroom', 'arcade', 'lilies'):
+        parts[f'room_{n}'] = ('../../rooms/rooms', [n], False)
+    parts.update({'alley_hedge': ('../../rooms/rooms', ['hedge'], True), 'alley_lawn': ('../../rooms/rooms', ['lawn'], False), 'alley_maze': ('maze', ['Clipped yew', 'Urn'], True)})
+    for n in ('slot', 'cat'):
+        parts.update({f'alley_{n}': (n, ['Gauge'], True), f'alley_{n}_liner': (n, ['Left liner', 'Right liner'], False)})
+    parts.update({'alley_shutter': ('shutter', ['Blind end'], True), 'washing_line': ('washing', ['Laundry cord'], False), 'festoon': ('festoon', ['Festival'], False)})
+    parts.update({f'washing_{i}': ('washing', [f'Laundry {i}'], False) for i in range(1, 6)})
+    parts.update({f'canvas_{side}': ('market', [f'Canvas {s}'], False) for side, s in (('left', 'L'), ('right', 'R'))})
+    # Only those walls of the zigzags that alleys.py found room for
+    with open(os.path.join(REPO, 'game', 'Grey', 'alleys.json')) as f:
+        for name in (row[0] for row in json.load(f)['rails']):
+            n, leg, side = name.split('_')
+            parts[name] = (n, [f'Leg {leg} side {"1" if side == "right" else "-1"}'], False)
+    face = ['Display rails', 'Enamel', 'Left enamel', 'Smile']
+    parts.update({'smile': ('smiles', face + ['Replaceable tooth'], False), 'smile_gold': ('smiles', face + ['Backing', 'Gold cap'], True)})
+    for name, (file, nodes, hard) in parts.items():
+        if wanted(name):
+            part = only(os.path.join(REPO, 'tools', 'middles', 'alleys', f'{file}.glb'), nodes, name)
+            bring(part, f'/Game/Places/{name}', f'SM_{name}', False, base, hard)
             os.remove(part)
     # The garage: its walls are plain boxes from solids.json, so the model itself is only to look at
     for name in ('garage', 'office'):

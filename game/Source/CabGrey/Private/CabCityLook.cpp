@@ -6,6 +6,11 @@
 #include "CabContent.h"
 #include "CabGreyDistrict.h"
 #include "CabUnits.h"
+#include "Dom/JsonObject.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 namespace
 {
@@ -136,6 +141,20 @@ bool FCabCityLookNumbers::Read(const FCabContent& Content, FCabCityLookNumbers& 
 		}
 		Its.Places.Add(Place(*To));
 	}
+	// Nor does anything hang into a room that an alley goes through, or through the walls of a zigzag
+	for (const TCHAR* File : { TEXT("Grey/rooms.json"), TEXT("Grey/alleys.json") })
+	{
+		FString Text;
+		TSharedPtr<FJsonObject> All;
+		if (!FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / File)) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), All) || !All) { Missing.Add(File); continue; }
+		const TArray<TSharedPtr<FJsonValue>>* Clear = nullptr;
+		if (!All->TryGetArrayField(TEXT("clear"), Clear)) { Missing.Add(FString(File) + TEXT(".clear")); continue; }
+		for (const TSharedPtr<FJsonValue>& One : *Clear)
+		{
+			const TArray<TSharedPtr<FJsonValue>>& N = One->AsArray();
+			T.Clear.Add({ FVector(N[0]->AsNumber(), N[1]->AsNumber(), N[2]->AsNumber()), FVector(N[3]->AsNumber(), N[4]->AsNumber(), N[5]->AsNumber()), N[6]->AsNumber() });
+		}
+	}
 	for (const FCabItem* One : Content.All(TEXT("map/places/places")))
 	{
 		if (One->Text(TEXT("set")) != TEXT("murals")) { continue; }
@@ -224,6 +243,12 @@ bool FCabCityLookNumbers::IsOnMural(const FVector& At, double MoreM) const
 	for (const FTube& One : Tubes)
 	{
 		for (int32 i = 1; i < One.Places.Num(); ++i) { if (FMath::PointDistToSegmentSquared(At, One.Places[i - 1], One.Places[i]) < FMath::Square(One.AwayM + MoreM)) { return true; } }
+	}
+	for (const FClear& One : Clear)
+	{
+		// A large piece on the outside of the same house may stay
+		const FVector Off = FVector(FVector2D(At - One.Middle).GetRotated(-One.Yaw), At.Z - One.Middle.Z).GetAbs() - One.Half - FVector(FMath::Min(MoreM, 1.0));
+		if (Off.GetMax() < 0) { return true; }
 	}
 	const FIntPoint Square(FMath::FloorToInt32(At.X / MouthsNearM), FMath::FloorToInt32(At.Y / MouthsNearM));
 	for (int32 X = -1; X <= 1; ++X)
@@ -470,7 +495,7 @@ bool FCabCityLook::HasGarden(const FCabGreyBlock& Block) const
 {
 	const double Top = Block.Centre.Z + Block.Half.Z;
 	const FCabLayerLook* Layer = Numbers.LayerAt(Top - 0.1);
-	return Block.Kind == "tower" && Layer && FMath::Min(Block.Half.X, Block.Half.Y) > 6 && Pick(IdOf(Block), 61) < Layer->RoofGardens && !IsGarageFloor(Block) && !IsBlocked(FVector(Block.Centre.X, Block.Centre.Y, Top + 1.5));
+	return Block.Kind == "tower" && Layer && FMath::Min(Block.Half.X, Block.Half.Y) > 6 && Pick(IdOf(Block), 61) < Layer->RoofGardens && !IsGarageFloor(Block) && !IsBlocked(FVector(Block.Centre.X, Block.Centre.Y, Top + 1.5)) && !Numbers.IsOnMural(FVector(Block.Centre.X, Block.Centre.Y, Top + 1.5), 0);
 }
 
 TMap<FName, TArray<FTransform>> FCabCityLook::Greenery() const
@@ -716,7 +741,7 @@ TMap<FName, TArray<FTransform>> FCabCityLook::PiecesIn(const FBox& Part) const
 		{
 			const FVector2D In((Pick(Id, k, 21) * 2 - 1) * (B.Half.X - 1), (Pick(Id, k, 22) * 2 - 1) * (B.Half.Y - 1));
 			const FVector At(FVector2D(B.Centre) + In.GetRotated(B.Yaw), High);
-			if (!IsMine(At) || IsBlocked(At + FVector(0, 0, 1))) { continue; }
+			if (!IsMine(At) || IsBlocked(At + FVector(0, 0, 1)) || Numbers.IsOnMural(At + FVector(0, 0, 1), 0)) { continue; }
 			Out.FindOrAdd(OneOf(Layer->Roofs, Pick(Id, k, 23))).Add(Facing(At, B.Yaw + FMath::FloorToInt32(Pick(Id, k, 24) * 4) * 90 + (Pick(Id, k, 25) - 0.5) * 20));
 		}
 	}

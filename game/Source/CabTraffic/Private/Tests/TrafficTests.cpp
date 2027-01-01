@@ -14,9 +14,16 @@
 #include "CabEdgeWall.h"
 #include "CabHarbor.h"
 #include "CabPress.h"
+#include "CabRooms.h"
 #include "CabUnits.h"
+#include "Dom/JsonObject.h"
 #include "Engine/Engine.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 #include "CabTrafficModel.h"
 
 namespace
@@ -799,6 +806,16 @@ bool FCabGapsTest::RunTest(const FString&)
 	TestFalse("Into a spoke", Wheel(36, 14) || Wheel(38, 14));
 	TestFalse("Round the wheel", Wheel(18, 24));
 	TestFalse("Near the hub there is no room", Wheel(18, 3));
+	CabGaps::FWeave Weave;
+	// Eleven openings, from one of the first three to one of the last three, leaving out at most two
+	auto Flown = [&](std::initializer_list<int32> Openings, bool bSides = true) { Weave.Leave(); bool bFront = false, bDone = false; for (const int32 One : Openings) { bDone |= Weave.Step(One, bFront, 11, 3, 2); if (bSides) { bFront = !bFront; } } return bDone; };
+	TestTrue("In and out along the whole row", Flown({ 1, 4, 6, 9 }));
+	TestTrue("and the other way", Flown({ 10, 8, 5, 2 }));
+	TestFalse("Not by leaving out three", Flown({ 1, 5, 8, 10 }));
+	TestFalse("Not from the middle", Flown({ 5, 7, 9 }));
+	TestFalse("Not always from the same side", Flown({ 1, 4, 6, 9 }, false));
+	TestFalse("Not back and forth", Flown({ 1, 3, 2, 4, 3, 5 }));
+	TestTrue("A mistake, and then again from the start", Flown({ 1, 4, 9, 2, 4, 7, 9 }));
 	TestTrue("Between two that go opposite ways", CabGaps::BetweenTwo(FVector(2, -3.5, 0), FVector(-2, -3.5, 0), 18, 3, 7.1));
 	TestFalse("Beside both", CabGaps::BetweenTwo(FVector(2, -3.5, 0), FVector(-2, 10, 0), 18, 3, 7.1));
 	TestFalse("After they have passed", CabGaps::BetweenTwo(FVector(-12, -3.5, 0), FVector(-12, -3.5, 0), 18, 3, 7.1));
@@ -848,6 +865,63 @@ bool FCabGapsTest::RunTest(const FString&)
 			TestTrue(FString(Id) + TEXT(" is on a way of the map, long enough to be a dare"), Line && Line->Path.LengthM() > 300 && Content->Tuning(FString(TEXT("gaps.those.")) + Id + TEXT(".from_kmh")).Get(0) > 40);
 		}
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabAlleyDoorTest, "CabChase.CabTraffic.Alleys.EveryDoorHasItsParts", Flags)
+bool FCabAlleyDoorTest::RunTest(const FString&)
+{
+	FString Text;
+	TSharedPtr<FJsonObject> Alleys;
+	if (!TestTrue("The file of the alleys is there", FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/alleys.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Alleys) && Alleys)) { return false; }
+	TMap<FString, int32> Many;
+	auto Mesh = [&](const FString& Name) { return LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *Name, *Name, *Name)); };
+	for (const TSharedPtr<FJsonValue>& One : Alleys->GetArrayField(TEXT("doors")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		const bool bTram = Row[0]->AsString() == TEXT("tram");
+		const FString Name = bTram ? FString(TEXT("gate_loading")) : TEXT("gate_") + Row[0]->AsString(), Alley = Row[1]->AsString();
+		++Many.FindOrAdd(Alley);
+		TestTrue(Alley + " has room for a cab", Row[6]->AsNumber() > 0.95 && Row[6]->AsNumber() < 1.25);
+		TestTrue(Alley + " is open for longer than a cab needs", Row[7]->AsNumber() >= 4 && Row[8]->AsNumber() > 0);
+		const UStaticMesh* Frame = Mesh(Name);
+		if (!TestNotNull(*(Name + " has a frame"), Frame)) { continue; }
+		TestTrue(Name + " has lamps", Frame->GetStaticMaterials().ContainsByPredicate([](const FStaticMaterial& Slot) { return Slot.MaterialSlotName == "Clear"; }));
+		TestTrue(Name + " has leaves", Mesh(Name + TEXT("_up")) || (Mesh(Name + TEXT("_left")) && Mesh(Name + TEXT("_right"))));
+	}
+	TestEqual("A tram between the trams", Many.FindRef(TEXT("MID_TC_A01")), 1);
+	TestEqual("Two windows in the Louvres, for the gap", Many.FindRef(TEXT("HAL_AV_A04")), 2);
+	TestTrue("Washing in the Laundry Line", Alleys->GetArrayField(TEXT("washing")).Num() > 40);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabRoomTest, "CabChase.CabTraffic.Alleys.RoomsLetACabThrough", Flags)
+bool FCabRoomTest::RunTest(const FString&)
+{
+	FString Text;
+	TSharedPtr<FJsonObject> All;
+	if (!TestTrue("The file of the rooms is there", FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/rooms.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), All) && All)) { return false; }
+	TestEqual("Seven rooms", All->GetArrayField(TEXT("rooms")).Num(), 7);
+	for (const TSharedPtr<FJsonValue>& One : All->GetArrayField(TEXT("rooms")))
+	{
+		const FJsonObject& Its = *One->AsObject();
+		const FString Name = Its.GetStringField(TEXT("model"));
+		TestNotNull(*(Name + " has a model"), LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/room_%s/SM_room_%s.SM_room_%s"), *Name, *Name, *Name)));
+		const TArray<TSharedPtr<FJsonValue>>& Size = Its.GetArrayField(TEXT("size"));
+		const double Middle = Its.GetNumberField(TEXT("aside")), Up = Size[3]->AsNumber(), Half = Size[4]->AsNumber() / 2 - 0.01;
+		for (const TSharedPtr<FJsonValue>& Value : Its.GetArrayField(TEXT("solid")))
+		{
+			auto N = [&](int32 i) { return Value->AsArray()[i]->AsNumber(); };
+			if (FMath::Abs(N(0) - Middle) < Half + N(3) / 2 && FMath::Abs(N(2) - Up) < 1.2 + N(5) / 2) { AddError(FString::Printf(TEXT("%s: something solid stands in the way at %.1f, %.1f"), *Name, N(0), N(1))); }
+		}
+	}
+	// They turn their heads to the left and the right, and not behind them
+	TestEqual("Looks along the way at a cab ahead", ACabRooms::Look(0, FVector2D(0, 0), FVector2D(0, 5), 20, 80), 0.0, 0.01);
+	TestEqual("To the left", ACabRooms::Look(0, FVector2D(0, 0), FVector2D(-5, 5), 20, 80), 45.0, 0.01);
+	TestEqual("No further than this", ACabRooms::Look(0, FVector2D(0, 0), FVector2D(5, -5), 20, 80), -80.0, 0.01);
+	TestEqual("Not at one far away", ACabRooms::Look(30, FVector2D(0, 0), FVector2D(50, 0), 20, 80), 30.0, 0.01);
+	TestEqual("Stays for a cab far away", ACabRooms::Aside(20, 16), 0.0, 0.001);
+	TestEqual("Is out of the way in time", ACabRooms::Aside(7, 16), 1.0, 0.001);
 	return true;
 }
 

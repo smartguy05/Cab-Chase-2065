@@ -40,6 +40,7 @@ struct CABFLIGHT_API FCabCameraNumbers
 	double DropLookDownDeg = 0;
 	double LookDeg = 0;
 	double FollowS = 0;
+	double SwingS = 0; // How fast it swings out of the way of a ceiling
 	double ProbeM = 0;
 	double ChuteAboveM = 0;
 	// Around a cab on show in the garage
@@ -238,7 +239,8 @@ private:
 	double DarkBelowM = 0;
 	double SumpTopM = 0;
 	double ClampWithinM = 0, ClampMostMs = 0;
-	double LampsM = 0, LampsSmogM = 0, LampsDipM = 0, LampsNow = 1;
+	double LampsM = 0, LampsSmogM = 0, LampsDipM = 0, LampsNow = 1, LampsRoom = 1, LampsRoomM = 0;
+	double CameraSwing = 0; // In degrees up
 	bool bHonks = false;
 	double SmokeForS = 0;
 	struct FClamped

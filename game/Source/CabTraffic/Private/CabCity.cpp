@@ -9,7 +9,10 @@
 #include "CabGlows.h"
 #include "CabEdgeWall.h"
 #include "CabHarbor.h"
+#include "CabDoors.h"
 #include "CabLandmarks.h"
+#include "CabRooms.h"
+#include "CabWashing.h"
 #include "CabTube.h"
 #include "CabLedgeActor.h"
 #include "CabSigns.h"
@@ -17,7 +20,10 @@
 #include "CabTrams.h"
 #include "CabUnits.h"
 #include "Dom/JsonObject.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabCity, Log, All);
 
@@ -66,6 +72,22 @@ bool UCabCity::Open(FString& OutProblem)
 	Lights->Build();
 	Sights = GetWorld()->SpawnActor<ACabLandmarks>();
 	Sights->Build();
+	FString Words;
+	TSharedPtr<FJsonObject> Alleys, Rooms;
+	if (FFileHelper::LoadFileToString(Words, *(FPaths::ProjectDir() / TEXT("Grey/rooms.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Words), Rooms) && Rooms) { GetWorld()->SpawnActor<ACabRooms>()->Build(*Rooms); }
+	else { UE_LOG(LogCabCity, Error, TEXT("No alley goes through a room: Grey/rooms.json is missing")); }
+	Gateways = GetWorld()->SpawnActor<ACabDoors>();
+	Washing = GetWorld()->SpawnActor<ACabWashing>();
+	if (FFileHelper::LoadFileToString(Words, *(FPaths::ProjectDir() / TEXT("Grey/alleys.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Words), Alleys) && Alleys)
+	{
+		// The hedges of the maze stand still like the frames of the slots
+		TArray<TSharedPtr<FJsonValue>> Still = Alleys->GetArrayField(TEXT("models"));
+		if (Rooms) { Still.Append(Rooms->GetArrayField(TEXT("models"))); }
+		Alleys->SetArrayField(TEXT("models"), Still);
+		Gateways->Build(*Alleys);
+		Washing->Build(*Alleys);
+	}
+	else { UE_LOG(LogCabCity, Error, TEXT("The alleys have no doors: Grey/alleys.json is missing")); }
 	const TSharedRef<const FCabContent> Data = FCabContent::Current();
 	TubeSmoothM = Data->Tuning(TEXT("tubes.smooth_m")).Get(0);
 	TubeNearM = Data->Tuning(TEXT("tubes.near_m")).Get(0);
@@ -121,6 +143,11 @@ TArray<TPair<FString, FVector>> UCabCity::GapMarks() const
 		TOptional<FVector> At;
 		if (Kind == TEXT("slot") && Sights) { At = Sights->MiddleOf(CabGaps::Word(*Content, Id, TEXT("model")), Content->TuningList(TEXT("gaps.those.") + Id + TEXT(".opening_m"))); }
 		else if (Kind == TEXT("wheel") && Lights) { At = Lights->WheelMark(); }
+		else if (Kind == TEXT("posts"))
+		{
+			if (const UStaticMeshComponent* Row = PostsOf(CabGaps::Word(*Content, Id, TEXT("model")))) { At = CabUnits::ToMetres(Row->Bounds.Origin); }
+		}
+		else if (Kind == TEXT("doors") && Gateways) { At = Gateways->MiddleOf(CabGaps::Word(*Content, Id, TEXT("route"))); }
 		else if (Kind == TEXT("trams") && Trolleys) { At = Trolleys->WaitingPlace(); }
 		else if (Kind == TEXT("into"))
 		{
@@ -213,6 +240,19 @@ bool UCabCity::MeetsPipe(const FVector& FromM, const FVector& ToM, double HalfM)
 	return false;
 }
 
+const UStaticMeshComponent* UCabCity::PostsOf(const FString& Model) const
+{
+	if (Posts.IsValid()) { return Posts.Get(); }
+	const FString Called = TEXT("SM_") + Model;
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		TInlineComponentArray<UStaticMeshComponent*> Parts(*It);
+		UStaticMeshComponent** Found = Parts.FindByPredicate([&](const UStaticMeshComponent* One) { return One->GetStaticMesh() && One->GetStaticMesh()->GetName() == Called; });
+		if (Found) { Posts = *Found; return *Found; }
+	}
+	return nullptr;
+}
+
 TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, CabGaps::FRuns& Runs) const
 {
 	TArray<FString> Out;
@@ -249,8 +289,36 @@ TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, d
 			CabGaps::FRun& Run = Runs.FindOrAdd(Id);
 			// Streets are often taller than the way that is drawn in them
 			const FVector Off = Spot.IsSet() ? ToM - Routes.Lines()[Spot.Line].Path.At(Spot.AlongM) : FVector::ZeroVector;
-			if (!Spot.IsSet() || Off.Size2D() > Routes.Lines()[Spot.Line].WidthM / 2 + 2 || FMath::Abs(Off.Z) > Content->Tuning(TEXT("gaps.way_high_m")).Get(0)) { Run.Leave(); }
+			if (!Spot.IsSet() || Off.Size2D() > Routes.Lines()[Spot.Line].WidthM / 2 + 2 || FMath::Abs(Off.Z) > Content->Tuning(Its + TEXT("high_m")).Get(Content->Tuning(TEXT("gaps.way_high_m")).Get(0))
+				// Without touching any washing, where that is the point of it
+				|| (Content->Tuning(Its + TEXT("untouched")).Get(0) > 0 && Washing && Washing->IsTouched(ToM))) { Run.Leave(); }
 			else if (Run.Step(Spot.AlongM, Routes.Lines()[Spot.Line].Path.LengthM(), Content->Tuning(TEXT("gaps.way_share")).Get(1), Kmh >= Content->Tuning(Its + TEXT("from_kmh")).Get(0))) { Out.Add(Id); }
+			continue;
+		}
+		if (Kind == TEXT("posts"))
+		{
+			CabGaps::FWeave& Weave = Runs.FindOrAdd(Id).Weave;
+			const UStaticMeshComponent* Row = PostsOf(CabGaps::Word(*Content, Id, TEXT("model")));
+			if (!Row || Kmh < Content->Tuning(Its + TEXT("from_kmh")).Get(0)) { Weave.Leave(); continue; }
+			// The row stands along its own X
+			const FVector A = Row->GetComponentTransform().InverseTransformPosition(CabUnits::ToUnreal(FromM)) / CabUnits::CmPerM, B = Row->GetComponentTransform().InverseTransformPosition(CabUnits::ToUnreal(ToM)) / CabUnits::CmPerM;
+			if ((A.Y < 0) == (B.Y < 0)) { continue; }
+			const FVector At = FMath::Lerp(A, B, A.Y / (A.Y - B.Y));
+			const double EachM = Content->Tuning(Its + TEXT("each_m")).Get(1);
+			const int32 Count = FMath::RoundToInt32(Content->Tuning(Its + TEXT("posts")).Get(0)), Opening = FMath::FloorToInt32(At.X / EachM + (Count - 1) / 2.0);
+			if (At.Z < 0 || At.Z > Content->Tuning(Its + TEXT("high_m")).Get(0) || Opening < 0 || Opening > Count - 2) { Weave.Leave(); continue; }
+			if (Weave.Step(Opening, B.Y > 0, Count - 1, FMath::RoundToInt32(Content->Tuning(Its + TEXT("ends")).Get(0)), FMath::RoundToInt32(Content->Tuning(Its + TEXT("skip")).Get(0)))) { Out.Add(Id); }
+			continue;
+		}
+		if (Kind == TEXT("doors"))
+		{
+			// In at one and out at the other, before they shut
+			int64 Turn = 0;
+			const int32 Door = Gateways ? Gateways->Through(CabGaps::Word(*Content, Id, TEXT("route")), FromM, ToM, Turn) : INDEX_NONE;
+			if (Door == INDEX_NONE) { continue; }
+			CabGaps::FRun& Run = Runs.FindOrAdd(Id);
+			if (bQuick && Run.Door != INDEX_NONE && Run.Door != Door && Run.Turn == Turn) { Out.Add(Id); }
+			Run.Door = Door, Run.Turn = Turn;
 			continue;
 		}
 		const bool bDone = Kind == TEXT("slot") ? bQuick && Sights && Sights->Through(CabGaps::Word(*Content, Id, TEXT("model")), FromM, ToM, Content->TuningList(Its + TEXT("opening_m")))

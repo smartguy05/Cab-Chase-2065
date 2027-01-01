@@ -9,7 +9,10 @@ class ACabBooths;
 class ACabDrones;
 class ACabGiants;
 class ACabGlows;
+class ACabDoors;
 class ACabLandmarks;
+class ACabWashing;
+class UStaticMeshComponent;
 class ACabLaneMarkers;
 class ACabTraffic;
 class ACabTrains;
@@ -88,6 +91,12 @@ private:
 	TObjectPtr<ACabGlows> Lights;
 	UPROPERTY()
 	TObjectPtr<ACabLandmarks> Sights;
+	UPROPERTY()
+	TObjectPtr<ACabDoors> Gateways;
+	UPROPERTY()
+	TObjectPtr<ACabWashing> Washing;
+	mutable TWeakObjectPtr<UStaticMeshComponent> Posts; // The row that one gap weaves through. Somebody else put it up
+	const UStaticMeshComponent* PostsOf(const FString& Model) const;
 	struct FTube { int32 Line = INDEX_NONE; double LongM = 0; bool bChute = false, bStops = false; FVector Leaves = FVector::ForwardVector; }; // How much of the line is built, and where a cab looks as it leaves
 	TArray<FTube> Tubes;
 	double TubeSmoothM = 0, TubeNearM = 0, TubeAboveM = 0, TubeClearM = 0, TubeLipM = 0;

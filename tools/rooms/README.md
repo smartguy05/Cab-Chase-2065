@@ -1,0 +1,12 @@
+# Rooms to fly through
+
+Seven of the eight rooms that an alley goes straight through, as on the [asset list](../../content/assets.csv): `room_okafors-kitchen`, `room_ticket-hall`, `room_staff-canteen`, `room_paper-tiger-kitchens` and `room_tilted-ballroom`, and two that are not on it: the Arcade and the Lily House. *Behind the Falls* is still missing. `rooms.glb` also holds one piece of hedge and one of lawn for the Maze.
+
+[Kitchen](room_kitchen.jpg) · [Ticket hall](room_tickets.jpg) · [Canteen](room_canteen.jpg) · [Paper Tiger](room_tiger.jpg) · [Ballroom](room_ballroom.jpg) · [Arcade](room_arcade.jpg) · [Lily House](room_lilies.jpg)
+
+- **Make them:** `blender -b -P tools/rooms/build.py` writes `rooms.glb`, `rooms.blend` and `people.json`. Pictures: `blender -b tools/rooms/rooms.blend -P tools/rooms/preview.py`.
+- **`people.json`** holds for each room who sits, stands or dances where, the lights, and the plain boxes that a cab bumps into. The figures are those of the crowd in `tools/city_kit`.
+- **Then:** `python3 tools/grey_district/rooms.py` puts them into the city, and `game/tools/import_vehicles.sh room_kitchen room_tickets room_canteen room_tiger room_ballroom room_arcade room_lilies alley_hedge alley_lawn` brings the models into Unreal.
+- **Measures:** x to the right, y the way the cab flies, z up, in metres. The cab comes in at y = 0. The clear way at the narrowest is the last number in `ROOMS`.
+
+Everything is made by these scripts, without pictures or parts from elsewhere.

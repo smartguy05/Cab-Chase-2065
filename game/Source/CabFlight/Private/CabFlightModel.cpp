@@ -36,6 +36,20 @@ namespace
 
 double CabFlight::TurnBetween(double A, double B) { return FMath::UnwindDegrees(B - A); }
 
+double CabFlight::SwingCamera(TFunctionRef<double(double)> Free)
+{
+	const double Usual = Free(0);
+	if (Usual > 0.9) { return 0; }
+	// Only for much more room, as a wall behind the cab is in the way from everywhere. Of two alike the smaller swing
+	double Best = 0, Most = Usual + 0.15;
+	for (const double Deg : { -12.0, 12.0, -24.0, 24.0, -36.0, 36.0, -48.0, 48.0 })
+	{
+		const double Score = Free(Deg) - FMath::Abs(Deg) * 0.003;
+		if (Score > Most) { Most = Score + 0.02; Best = Deg; }
+	}
+	return Best;
+}
+
 FVector CabFlight::Crumpled(const FVector& Into, double Deep)
 {
 	const FVector Share = Into * Into;

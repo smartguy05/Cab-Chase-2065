@@ -176,13 +176,13 @@ The models are in [tools/edge](../../tools/edge/README.md).
 
 A reusable set of building blocks for level design:
 
-- **Slot:** barely one cab wide, turn sideways to fit.
+- **Slot:** barely one cab wide, turn sideways to fit. A lit frame at each end says how wide.
 - **Zigzag:** repeated drift corners, beats interceptors.
 - **Laundry run:** soft obstacles that hide you and block the view.
-- **Fork:** three exits, with one a dead end that is marked if you know the sign.
+- **Fork:** three exits, with one a dead end that is marked if you know the sign. Two have their lamps.
 - **Through-room:** in one window of an occupied flat and out of another.
-- **Chimney:** a vertical climb in a tight space.
-- **Closing gap:** shutters, trams or lift doors on a timer.
+- **Chimney:** a vertical climb in a tight space: 5 metres wide and 10 long, so turn the cab the long way.
+- **Closing gap:** shutters, trams or lift doors on a timer. [How they work](../gameplay/systems-reference.md#rules-added-for-act-2).
 
 ## How it is divided up
 

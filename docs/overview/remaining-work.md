@@ -110,12 +110,12 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Trams: bell, brake and sparks.
 - [x] The broken rail of Line 9, and its gap through the hole behind it.
 - [x] Trams: platforms at the six ends, with shelters and people.
-- [ ] Trams: the timed gap of *Between the Trams*.
+- [x] Trams: the timed gap of *Between the Trams*, 31 December 2026.
 - [ ] **You:** agree or change the names of the [train lines](../world/city-map.md#train-lines).
 - [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
 - [x] [Dogs, cats, signs and boosters](../gameplay/exploration-and-progress.md#dogs-cats-signs-and-boosters) to find in the city, with a glint and a sound. Done on 30 December 2026.
-- [x] The first eight [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), since 31 December 2026.
+- [x] The first thirteen [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), since 31 December 2026.
 - [x] A small mark at each gap that you have not flown yet.
 - [x] Five landmarks of the [Shade](../world/districts/shade.md): the Heart, which beats, the Organ, the Paper Tiger, the Red Mile and the Bass Bins. 31 December 2026.
 - [x] Stand-in sounds for three of them: the beat of the Heart, the whistling Organ and the Bass Bins. The beat is felt in the controller too.
@@ -124,14 +124,20 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The rubbish that falls down Chute 7 about every minute, with a yellow light and a stand-in rattle before it. 31 December 2026.
 - [x] The other seven chutes, 31 December 2026. *To try:* each ends above an alley of the Shade, where the cab stops by itself.
 - [x] The red texts of Unreal's that the developer saw on 31 December 2026 had two causes, both about how Lumen keeps light: too little room for it, and very dark places. Both are settings in `DefaultEngine.ini`. *Look again* when there is daylight that changes.
+- [x] [Doors, washing and awnings](../gameplay/systems-reference.md#rules-added-for-act-2) in the alleys, frames at the slots and lamps at the forks, 31 December 2026. *To try:* shake off a chase behind a door.
+- [x] The Three Smiles, half as large as planned because of the lanes beside them, and the walls of the five chimneys, 31 December 2026.
+- [x] [Seven rooms to fly through](../gameplay/systems-reference.md#rules-added-for-act-2): a kitchen, a ticket hall, a canteen, the kitchens of the Paper Tiger, the tilted ballroom, the Arcade and the Lily House, with everybody in them. 31 December 2026. *Still to do:* voices for them, above all for Mrs. Okafor, and their own looks.
+- [x] Walls for three of the zigzags, where no lane is in the way. 31 December 2026.
+- [x] [The Maze](../world/districts/halo.md), a garden with solid hedges and a dead end. 31 December 2026.
+- [ ] Still bare: Behind the Falls, the other zigzags, and the Sideways Lift.
 - [x] **[The edge of the city](../world/city.md#the-edge-of-the-city)** and [the airship terminal](../world/districts/halo.md#the-long-goodbye), 31 December 2026. *To decide after playing:* is the warning early enough, and should anything out there be worth the risk?
 - [x] A first radio, with songs only. Done on 31 December 2026, ahead of step 2.9. [What is still missing](../audio/radio-voice-and-sound.md#radio-stations).
-- [ ] **You:** listen to the twelve songs on the radio, and say which to make again.
+- [ ] **You:** listen to the 21 songs on the radio, and say which to make again.
 - [x] **Two accessories, the developer's ideas of 31 December 2026,** are built: [Cousin Vik's Shortcuts and Bubble](../gameplay/cabs-and-garage.md#always-on). *Still to do:* a voice for Vik, models for both, and ways through chutes.
 - [x] **Jobs that need the roads, asked for by the developer on 31 December 2026,** are built: the [straight ride](../gameplay/systems-reference.md#cover), with J06, J07 and three new jobs, J38 to J40. *To decide after playing:* are 12 seconds without a road too many or too few, is the unmarked car noticed, and should more quiet rides become straight ones?
 - [ ] In the editor's own game, not in the packaged one, Unreal stops with `SkeletalRenderGPUSkin.cpp` line 337 when a cab scrapes along a wall. It is about the dents of the cab. `-dpcvars=r.MorphTarget.Enable=0` gets round it for a film. Noticed on 31 December 2026.
 - [x] No windows or drainpipes of the towers reach into the Big Pipe. 31 December 2026.
-- [ ] The records and the other 10 gaps, each when its building stands, and what each whole set of hidden things earns.
+- [ ] The records and the other 5 gaps, each when its building stands, and what each whole set of hidden things earns.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.
 - [ ] The rest of the title screen: two players, and Dell's look and voice.
 - [x] [Softer flashing lights](../gameplay/screens.md#settings), and the warning about them before the title. Done on 30 December 2026.

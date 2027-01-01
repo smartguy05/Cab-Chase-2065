@@ -867,3 +867,8 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 	BuildSmog(*World, Mine);
 	UE_LOG(LogCabGrey, Display, TEXT("Built %d grey blocks"), Count());
 }
+		// One eye for dark streets and for sunlight on the cab: what is much brighter than the rest keeps its colour instead of turning white
+		const TSharedRef<const FCabContent> Content = FCabContent::Current();
+		Air->Settings.bOverride_LocalExposureHighlightContrastScale = Air->Settings.bOverride_LocalExposureShadowContrastScale = true;
+		Air->Settings.LocalExposureHighlightContrastScale = Content->Tuning(TEXT("picture.highlights")).Get(1);
+		Air->Settings.LocalExposureShadowContrastScale = Content->Tuning(TEXT("picture.shadows")).Get(1);

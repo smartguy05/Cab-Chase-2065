@@ -129,7 +129,7 @@ These four sets are in the city since 30 December 2026: 62 things. The numbers a
 
 ### Daredevil Gaps
 
-The first eight are in the game since 31 December 2026. First draft, not tested by playing. The numbers are `gaps` in `content/tuning.json`.
+Thirteen are in the game since 31 December 2026. First draft, not tested by playing. The numbers are `gaps` in `content/tuning.json`.
 
 - **Over the pan, under the beam:** through the left pan of the Big Scale, between its rods.
 - **Through the Big Wheel:** between two spokes, with at least 1.1 metres to each.
@@ -139,9 +139,14 @@ The first eight are in the game since 31 December 2026. First draft, not tested 
 - **Down the throat of the Organ:** between its two banks of pipes, which are 5.5 metres apart.
 - **Under the tiger:** between the front and back legs of the Paper Tiger.
 - **Chute 7 into the Big Pipe:** the last 60 metres of the chute and the first 60 of the pipe, without dropping below 40 km/h. The cab is [carried](flight-feel.md#help-from-the-cab) through both, so just do not brake.
+- **Between the washing poles:** 80% of the Laundry Line at one go, without touching a sheet and without dropping below 40 km/h. Flying more than 4.5 metres above or below the way does not count.
+- **Through the Steam Stacks, in and out:** through the row of twelve chimneys from side to side, from one end to the other. Begin in one of the first three openings, finish in one of the last three, and leave out at most two at a time. No slower than 20 km/h.
+- **In and out of the Louvres:** in at one window and out at the other before they shut, at 40 km/h or more.
+- **Through both light smiles:** the last 50 metres before the Three Smiles and the first 50 after them, from the west, without dropping below 40 km/h. Not through the one with the gold tooth.
+- **Straight through the store:** 80% of the Revolving Door at one go, without dropping below 50 km/h. That is through the loading dock and the revolving door, in either direction.
 - **All that are a single opening need 40 km/h or more.** Nobody is daring who creeps through.
 - **Each gives experience** like every hidden thing. Progress shows how many you have.
-- **The other 10 wait for the buildings they are in.** Until then nobody can finish the set, and its reward, stunt trails for the boost, is not built.
+- **The other 5 wait for the buildings they are in.** Until then nobody can finish the set, and its reward, stunt trails for the boost, is not built.
 - **A small mark** hangs at each one until you have done it: two orange arrows, one over the other. You see it from 180 metres, and only you do. It says that something is possible here, and not what.
 
 ### Line 9 Records

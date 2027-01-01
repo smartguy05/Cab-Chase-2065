@@ -13,12 +13,28 @@ namespace CabGaps
 	CABTRAFFIC_API bool ThroughSlot(const FVector& From, const FVector& To, double WideM, double HighM);
 	// As seen from the axle of a wheel, which is X, turned with it. The first spoke lies along Y
 	CABTRAFFIC_API bool BetweenSpokes(const FVector& From, const FVector& To, int32 Spokes, double HubM, double RimM, double ClearM);
+	// In and out between posts in a row. Openings are counted from 0
+	struct FWeave
+	{
+		// Somebody came through an opening, from one side or the other. Whether that was the last that the row asks for.
+		// Ends is how near to an end it begins and finishes, and Skip how many openings they may leave out each time
+		CABTRAFFIC_API bool Step(int32 Opening, bool bToFront, int32 Openings, int32 Ends, int32 Skip);
+		void Leave() { Last = INDEX_NONE; }
+
+	private:
+		int32 Last = INDEX_NONE, Way = 0;
+		bool bFront = false;
+	};
 	// A whole way that has to be flown at one go
 	struct FRun
 	{
 		// Whether it is done now: so much of the way since they last left it or were too slow
 		CABTRAFFIC_API bool Step(double AlongM, double LongM, double Share, bool bQuick);
 		void Leave() { bIn = false; }
+		// The last of two doors that somebody came through, and how often it had opened
+		int32 Door = INDEX_NONE;
+		FWeave Weave;
+		int64 Turn = 0;
 
 	private:
 		double FromM = 0, ToM = 0;

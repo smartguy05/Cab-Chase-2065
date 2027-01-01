@@ -233,6 +233,21 @@ def openings():
     print(f'{opened} pieces of building opened for the Big Pipe')
 
 
+def all_ways():
+    """Where anything flies: every way on the map, and the trams."""
+    flown = Grid()
+    for leg in legs(e for e in build.DATA[1] if e['kind'] not in ('air',)):
+        leg.reserve(flown)
+    rail = grey('trams')
+    for x,y,z,yaw,_,long in rail['rails']:
+        flown.add(Box((x,y,z-1.2),(long/2+2,3.5,4),yaw,'track'))
+    x,y,z,yaw = rail['star']
+    for i in range(3):
+        flown.add(Box((x,y,z+8*i-1),(46,8,4.5),yaw+60*i,'track'))
+    flown.add(Box((x,y,z+13),(22,22,16),yaw,'track'))
+    return flown
+
+
 def write_city(path, city, rows):
     path.write_text('{"without":'+json.dumps(city['without'])+',"kinds":'+json.dumps(city['kinds'])+',"blocks":[\n'
                     +',\n'.join(json.dumps(r,separators=(',',':')) for r in rows)+'\n]}\n')
@@ -301,16 +316,7 @@ def main():
     openings()
     chute_rooms()
     blocks,taken = standing_there()
-    flown = Grid()
-    for leg in legs(e for e in build.DATA[1] if e['kind'] not in ('air',)):
-        leg.reserve(flown)
-    rail = grey('trams')
-    for x,y,z,yaw,_,long in rail['rails']:
-        flown.add(Box((x,y,z-1.2),(long/2+2,3.5,4),yaw,'track'))
-    x,y,z,yaw = rail['star']
-    for i in range(3):
-        flown.add(Box((x,y,z+8*i-1),(46,8,4.5),yaw+60*i,'track'))
-    flown.add(Box((x,y,z+13),(22,22,16),yaw,'track'))
+    flown = all_ways()
     solid,others = Grid(blocks),[Grid(taken),flown]
     pipes,walls,rows = chutes()
     out = {'models':[],'pipes':pipes,'walls':walls,'chutes':rows,'pieces':[],'boxes':[],'ropes':[]}

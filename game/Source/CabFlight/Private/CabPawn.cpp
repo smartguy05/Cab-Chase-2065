@@ -42,6 +42,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogCabFlight, Log, All);
 
 namespace
 {
+	constexpr double LampsAside = 14; // Degrees to each side, where a wall still counts as in front
 	constexpr double LampCandelas = 40000, LampFadesX = 1.6; // The light runs out a little further away than anybody can see by it
 	constexpr float UnderCandelas = 2500; // The light of an underglow
 	const TCHAR* const FirstCab = TEXT("hackney");
@@ -92,6 +93,7 @@ bool FCabCameraNumbers::Read(const FCabContent& Content, FCabCameraNumbers& Out,
 	T.DropLookDownDeg = C(TEXT("drop_look_down_deg"));
 	T.LookDeg = C(TEXT("look_deg"));
 	T.FollowS = C(TEXT("follow_s"));
+	T.SwingS = C(TEXT("swing_s"));
 	T.ProbeM = C(TEXT("probe_m"));
 	T.ChuteAboveM = C(TEXT("chute_above_m"));
 	T.ShowRadii = C(TEXT("show_radii"));
@@ -247,6 +249,8 @@ void ACabPawn::BeginPlay()
 	TubeBackM = FCabContent::Current()->Tuning(TEXT("tubes.camera_back_m")).Get(0);
 	TubeUpM = FCabContent::Current()->Tuning(TEXT("tubes.camera_up_m")).Get(0);
 	LampsDipM = FCabContent::Current()->Tuning(TEXT("headlights.dip_within_m")).Get(0);
+	LampsRoom = FCabContent::Current()->Tuning(TEXT("headlights.in_room")).Get(1);
+	LampsRoomM = FCabContent::Current()->Tuning(TEXT("headlights.room_high_m")).Get(0);
 	for (const FCabItem* One : FCabContent::Current()->All(TEXT("map/districts/layers")))
 	{
 		const TArray<TSharedPtr<FJsonValue>>* Floors = nullptr;
@@ -912,13 +916,24 @@ void ACabPawn::Tick(float DeltaSeconds)
 	Lamps->SetRelativeLocation(FVector(Model->Numbers().SizeM.X / 2 * CabUnits::CmPerM, 0, 0));
 	if (!Lamps->IsVisible()) { return; }
 	// They dip in front of a wall, or it would be nothing but white
-	const FVector Eye = Lamps->GetComponentLocation(), Ahead = Lamps->GetForwardVector();
-	FHitResult Wall;
+	const FVector Eye = Lamps->GetComponentLocation();
 	// In a chute the walls are so near that even a dim lamp makes them white, and it has lamps of its own
 	const double Share = !bRidden ? 1 : Ride.IsAlong() ? TubeLamps : 0;
-	const bool bWall = GetWorld()->LineTraceSingleByObjectType(Wall, Eye, Eye + Ahead * LampsDipM * CabUnits::CmPerM, FCollisionObjectQueryParams(ECC_WorldStatic));
+	// Indoors, with a floor and a ceiling close by, there is light already
+	auto IsClosed = [&](double Up) { FHitResult Any; return GetWorld()->LineTraceSingleByObjectType(Any, Eye, Eye + FVector(0, 0, Up * LampsRoomM * CabUnits::CmPerM), FCollisionObjectQueryParams(ECC_WorldStatic)); };
+	const double Indoors = !bRidden && IsClosed(1) && IsClosed(-1) ? LampsRoom : 1;
+	// Also for what stands beside the way, such as the frame of a door that is open
+	FCollisionObjectQueryParams Solid(ECC_WorldStatic);
+	Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+	double NearM = LampsDipM;
+	for (const double Aside : { -LampsAside, 0.0, LampsAside })
+	{
+		FHitResult Wall;
+		const FVector Ahead = Lamps->GetComponentQuat().RotateVector(FRotator(0, Aside, 0).Vector());
+		if (GetWorld()->LineTraceSingleByObjectType(Wall, Eye, Eye + Ahead * LampsDipM * CabUnits::CmPerM, Solid, FCollisionQueryParams(SCENE_QUERY_STAT(CabLamps), false, this))) { NearM = FMath::Min(NearM, Wall.Distance / CabUnits::CmPerM); }
+	}
 	if (bRidden) { LampsNow = FMath::Min(LampsNow, Share); } // At once, or they would flash as they come on
-	LampsNow = FMath::FInterpTo(LampsNow, bWall ? FMath::Clamp(FMath::Pow(Wall.Distance / CabUnits::CmPerM / LampsDipM, 2.1), 0.01, 1.0) * Share : Share, GetWorld()->GetDeltaSeconds(), 8.0);
+	LampsNow = FMath::FInterpTo(LampsNow, FMath::Clamp(FMath::Pow(NearM / LampsDipM, 2.1), 0.01, 1.0) * Share * Indoors, GetWorld()->GetDeltaSeconds(), 8.0);
 	Lamps->SetIntensity(LampCandelas * LampsNow);
 }
 
@@ -1367,6 +1382,27 @@ void ACabPawn::Show(float DeltaSeconds)
 		Want.Offset = Along * -TubeBackM + FVector(0, 0, TubeUpM);
 		Want.Pitch = FMath::RadiansToDegrees(FMath::Asin(Along.Z));
 	}
+	// Under a sloping ceiling there is no room behind and above the cab, and it swings lower. Over a sloping floor higher
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabCamera), false, this);
+	const FCollisionShape Ball = FCollisionShape::MakeSphere(CameraNumbers.ProbeM * CabUnits::CmPerM);
+	const FVector Cab3 = GetActorLocation();
+	const double Level = FMath::RadiansToDegrees(FMath::Atan2(Want.Offset.Z, Want.Offset.Size2D()));
+	auto Swung = [&](double Deg)
+	{
+		const double To = FMath::DegreesToRadians(FMath::Clamp(Level + Deg, -60.0, 75.0));
+		return Want.Offset.GetSafeNormal2D() * Want.Offset.Size() * FMath::Cos(To) + FVector(0, 0, Want.Offset.Size() * FMath::Sin(To));
+	};
+	double Swing = 0;
+	if (!bOnNose && !bRidden && !bBehind && Want.Offset.Size2D() > 1)
+	{
+		Swing = CabFlight::SwingCamera([&](double Deg)
+		{
+			FHitResult Hit;
+			return GetWorld()->SweepSingleByChannel(Hit, Cab3, Cab3 + CabUnits::ToUnreal(Swung(Deg)), FQuat::Identity, ECC_Camera, Ball, Params) ? double(Hit.Time) : 1.0;
+		});
+	}
+	CameraSwing = CabFlight::Ease(CameraSwing, Swing, DeltaSeconds, CameraNumbers.SwingS);
+	if (FMath::Abs(CameraSwing) > 0.05 && !bOnNose && !bRidden && !bBehind) { Want.Offset = Swung(CameraSwing); Want.Pitch = FMath::Clamp(Want.Pitch - CameraSwing, -80.0, 60.0); }
 	// There and back at once, or it would swing through the cab
 	if (!bAimed || bBehind || bWasBehind) { Aimed = Want; bAimed = true; }
 	else
@@ -1382,11 +1418,9 @@ void ACabPawn::Show(float DeltaSeconds)
 	bWasBehind = bBehind;
 
 	// Never through a wall: the camera stops where a small ball from the cab would
-	const FVector Cab3 = GetActorLocation();
 	FVector Place = Cab3 + CabUnits::ToUnreal(Aimed.Offset);
 	FHitResult Wall;
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabCamera), false, this);
-	if (GetWorld()->SweepSingleByChannel(Wall, Cab3, Place, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(CameraNumbers.ProbeM * CabUnits::CmPerM), Params))
+	if (GetWorld()->SweepSingleByChannel(Wall, Cab3, Place, FQuat::Identity, ECC_Camera, Ball, Params))
 	{
 		Place = Wall.Location;
 	}

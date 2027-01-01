@@ -181,6 +181,7 @@
   "drop_look_down_deg": 35,
   "look_deg": 120,
   "follow_s": 0.15,
+  "swing_s": 0.25,
   "probe_m": 0.3,
   "chute_above_m": 10,
   "climb_lift_deg": 6,
@@ -420,7 +421,9 @@
   "reach_m": 100,
   "reach_in_smog_m": 40,
   "offence_after_s": 3,
-  "dip_within_m": 24
+  "dip_within_m": 40,
+  "in_room": 0.06,
+  "room_high_m": 8
  },
  "lane_markers": {
   "edge_every_m": 15,
@@ -2410,6 +2413,42 @@
   "lamp_power": 6,
   "heard_m": 160
  },
+ "doors": {
+  "slides_s": 0.6,
+  "warns_s": 1.5,
+  "drop_m": 10.14,
+  "lamp_power": 6,
+  "heard_m": 160
+ },
+ "picture": {
+  "highlights": 0.7,
+  "shadows": 0.85
+ },
+ "rooms": {
+  "look_m": 24,
+  "look_most_deg": 80,
+  "turn_deg_s": 190,
+  "step_m": 0.9,
+  "step_within_m": 16,
+  "steps_per_s": 2.5,
+  "dance_deg_s": 42,
+  "dance_apart_m": 0.75,
+  "stir_m": 60,
+  "people_far_m": 150,
+  "light_times": 1.0,
+  "light_far_m": 220,
+  "letters_m": 1.0
+ },
+ "washing": {
+  "spring": 22,
+  "damp": 2.2,
+  "push": 420,
+  "most_deg": 82,
+  "cab_wide_m": 1.9,
+  "cab_long_m": 4.6,
+  "cab_high_m": 1.4,
+  "far_m": 320
+ },
  "gaps": {
   "from_kmh": 40,
   "way_share": 0.8,
@@ -2467,6 +2506,38 @@
     "kind": "way",
     "route": "GLA_LR_A01",
     "from_kmh": 120
+   },
+   "hidden_middles_06": {
+    "kind": "posts",
+    "model": "stacks",
+    "posts": 12,
+    "each_m": 9,
+    "high_m": 21,
+    "from_kmh": 20,
+    "ends": 3,
+    "skip": 2
+   },
+   "hidden_middles_07": {
+    "kind": "way",
+    "route": "MID_NH_A01",
+    "from_kmh": 40,
+    "high_m": 4.5,
+    "untouched": 1
+   },
+   "hidden_halo_13": {
+    "kind": "doors",
+    "route": "HAL_AV_A04"
+   },
+   "hidden_glassline_12": {
+    "kind": "into",
+    "from": "GLA_BG_A01",
+    "route": "GLA_BG_A02",
+    "each_m": 50
+   },
+   "hidden_sump_17": {
+    "kind": "way",
+    "route": "SUM_OS_A05",
+    "from_kmh": 50
    },
    "hidden_sump_18": {
     "kind": "wheel",
@@ -2544,6 +2615,7 @@
    "heart": 0.9,
    "organ": 0.4,
    "rubbish": 0.8,
+   "flap": 1.2,
    "bins": 0.7,
    "radio": 0.55,
    "thump": 1.0

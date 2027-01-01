@@ -63,7 +63,7 @@ First draft. The player can switch them at any time, and the engine keeps runnin
 - It is not an offence in clear daylight, outside the lanes, or in the Shade and the Sump, where half the traffic has no lights anyway.
 - **Going dark** turns them off with the engine. When the engine comes back, the lights return to how you had them.
 - The dashboard always shows whether they are on, because it is easy to forget.
-- **They dip by themselves in front of a wall,** within `headlights.dip_within_m`, so that it does not turn white.
+- **They dip by themselves in front of a wall,** within `headlights.dip_within_m`, so that it does not turn white. In a room, with a floor and a ceiling close by, they are almost out.
 
 ## Smog
 
@@ -453,6 +453,24 @@ Accessories that cost health never take the cab below 1%.
 **Rubbish falls down each chute about once a minute while a cab is near,** in the game since 31 December 2026. The green frame and arrows turn yellow 5 seconds before, and it rattles. Then about 34 crates, cones, pails and bins fall past, at up to 144 km/h, faster than a carried cab, so they overtake it. They are light: being hit costs 1% once, however many hit you, and never wrecks the cab. They only go when the compactor will be open for them. Whoever comes within 140 m of the mouth sets it off, or 15 seconds after the last one. With nobody there it waits, so nobody misses it: the developer did twice on 31 December 2026. The numbers are `rubbish` in `content/tuning.json`. First draft, not tested by the developer.
 
 **The way into a chute is lit:** a green frame around the opening, and on two sides three green arrows that light up one after another, downward. The developer could not find Chute 7 without them. The numbers are `chute_sign`.
+
+**Doors in the alleys** open and shut by themselves, in the game since 31 December 2026. First draft, not tested by playing.
+
+- **All eight closing gaps have one:** Night Deposit, Loading Bay, the Velvet Rope, Swinging Doors, the Revolving Door, the Strainer and the Louvres. How long each is open and shut is `cycle_s` on the map. Between the Trams has no door but a tram, which crosses from one shed to the other. It rings its bell, and waits while somebody is in its way.
+- **Lamps on both sides say when:** green while it is open, yellow for the last 1.5 seconds, red while it is shut.
+- **Shut, it stops everybody,** also the police behind you. Hitting it is an ordinary crash. It never shuts on a cab or a police car that is in it.
+- **A wall reaches about 30 metres over and under each,** so that nobody just flies over it.
+- **The Louvres have two windows and the Revolving Door a loading dock,** which open and shut together. Each other alley has its own time. The numbers are `doors` in `content/tuning.json`.
+
+**Washing and awnings** hang across the Laundry Line, the Stall Run, the Tradesmen's Entrance and Under the Flyover. They cost nothing: a cab flies through, they swing and flap. Nobody sees through them, so they hide you from the police as [trees](traffic-police-and-gps.md) do. The numbers are `washing`.
+
+**Rooms to fly through** stand in seven alleys, in the game since 31 December 2026: Mrs. Okafor's Kitchen, the Ticket Hall, the Staff Canteen, the Paper Tiger Kitchens, the Tilted Ballroom, the Arcade and the Lily House. First draft, not tested by playing.
+
+- **Each has a house of its own** in the open part of its alley, and its name over both openings. Only Mrs. Okafor has none: it is her home.
+- **People look at you,** from 24 metres on. Cooks and dancers step 90 centimetres towards the wall before you get there. Nobody in a room can be hit.
+- **Walls, counters, tables and columns are solid.** The clear way is 3.5 to 6 metres wide, as the map says.
+- **The hiding place "Kitchen extractor"** is in the Paper Tiger Kitchens. The numbers are `rooms`.
+- **The Maze** is no room but a garden on a deck, with hedges 7 metres high. They are solid. A cab can fly over them.
 
 **Shake meter:** 0 to 100, and it explodes at 100, which wrecks the cab. Each 1% of crash damage adds 5, a hard drop 20, drifting 8 a second and boosting 4 a second. It falls by 5 a second.
 

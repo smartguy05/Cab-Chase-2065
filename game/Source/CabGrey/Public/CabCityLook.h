@@ -45,6 +45,8 @@ struct CABGREY_API FCabCityLookNumbers
 	// Pipes that cabs fly in run close along the walls, so nothing may stick out there
 	struct FTube { TArray<FVector> Places; double AwayM = 0; };
 	TArray<FTube> Tubes;
+	struct FClear { FVector Middle, Half; double Yaw = 0; };
+	TArray<FClear> Clear; // Rooms that an alley goes through, and zigzags with walls of their own
 	TArray<FArea> BoardsIn; // Districts with more billboards than their layer
 	int32 Heaps = 0, HeapLow = 0, HeapHigh = 0, Loose = 0;
 	double HeapM = 0, Wrecks = 0;

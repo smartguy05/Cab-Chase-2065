@@ -43,7 +43,7 @@ Mansions on lawns, each on top of its own tower, white stone, long shadows. Very
 | 3 | **The Underside** | Zigzag | 12 m | Underneath the Croquet Lawn, among roots, pipes and lost balls. The air down here belongs to nobody, so there is no garden Heat |
 | 4 | **The Bell Tower** | Chimney | 5 m | Straight up the inside, 90 floors, to the council hall roof |
 | 5 | **The Cascade** | Zigzag | 12 m | Down again, one stepped fountain at a time |
-| 6 | **The Maze** | Fork, private | 7 m | One way goes through and one does not. A clipped cone marks the dead end |
+| 6 | **The Maze** | Fork, private | 7 m | One way goes through and one does not. A clipped cone marks the dead end. Hedges of two storeys on a lawn of its own |
 
 | Hiding place | Kind | Notes |
 |---|---|---|

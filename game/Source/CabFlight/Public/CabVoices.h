@@ -12,6 +12,8 @@ namespace CabVoices
 	constexpr int32 Rate = 24000;
 	// A vehicle that only just misses
 	CABFLIGHT_API void Whoosh(UObject* World, const FVector& Where);
+	// Cloth that somebody flies into. Hard is from 0 to 1
+	CABFLIGHT_API void Flap(UObject* World, const FVector& Where, double Hard);
 	// A blow of air that stops engines
 	CABFLIGHT_API void Thump(UObject* World, const FVector& Where);
 	// The bell of a tram, struck so many times. How it sounds, and then somewhere in the city

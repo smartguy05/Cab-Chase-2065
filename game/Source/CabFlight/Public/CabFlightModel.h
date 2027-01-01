@@ -228,6 +228,9 @@ namespace CabFlight
 {
 	// The difference from A to B, from -180 to 180.
 	CABFLIGHT_API double TurnBetween(double A, double B);
+	// How many degrees the camera swings up or down round the cab, where a ceiling or a floor leaves it no room behind.
+	// Free gives the share of its usual distance that is free that many degrees further up
+	CABFLIGHT_API double SwingCamera(TFunctionRef<double(double)> Free);
 	// A step that is the same however long it is, towards Target, with Seconds to get most of the way.
 	// How a crumpled body is stretched, along its own axes. Into is towards what it hit, and the sides bulge a little.
 	CABFLIGHT_API FVector Crumpled(const FVector& Into, double Deep);
