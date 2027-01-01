@@ -12,6 +12,7 @@ struct CABCONTENT_API FCabLook
 	FString Glow;    // A colour, under the cab
 	FString Horn;
 	FString Trail;   // What a boost leaves behind
+	FString Sign;    // What the roof sign says: a name, or their own words after an =
 	struct FPart { const TCHAR* Name; FString FCabLook::* Is; };
 	static TConstArrayView<FPart> Parts(); // With their names in a save
 	bool operator==(const FCabLook& Other) const;
@@ -42,6 +43,9 @@ struct FCabTrail
 	bool bNarrows = false;   // The lines come together as they fade, so that no gap shows between them
 };
 
+// Where the letters of a roof sign go, in metres from the middle of the model on the ground.
+struct FCabSignBoard { double FrontM = 0, BackM = 0, UpM = 0, WideM = 0, HighM = 0; };
+
 // Chords that follow each other for as long as a horn is held.
 struct FCabTune
 {
@@ -67,6 +71,17 @@ namespace CabPaint
 	CABCONTENT_API TOptional<FCabFinish> Finish(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabPattern> Pattern(const FCabContent& Content, const FString& Id);
 	CABCONTENT_API TOptional<FCabTrail> Trail(const FCabContent& Content, const FString& Id);
+	// Signs are for everybody from some rank on, so they are no list of things to earn
+	CABCONTENT_API TArray<FString> Signs(const FCabContent& Content, FOpen Open = Nobody);
+	CABCONTENT_API FString SignsFrom(const FCabContent& Content);
+	CABCONTENT_API int32 SignLetters(const FCabContent& Content);
+	CABCONTENT_API FString SignAlphabet(const FCabContent& Content);
+	// Their own words as they are kept: capitals that a sign has, no more than fit, and nothing at the ends. Empty for no words
+	CABCONTENT_API FString OwnSign(const FCabContent& Content, const FString& Words);
+	CABCONTENT_API bool IsOwnSign(const FString& Sign);
+	// What stands on the roof. That of the company for a sign that does not exist
+	CABCONTENT_API FString SignWords(const FCabContent& Content, const FString& Sign);
+	CABCONTENT_API TOptional<FCabSignBoard> SignBoard(const FCabContent& Content, const FString& CabId);
 	CABCONTENT_API TOptional<FCabTune> Horn(const FCabContent& Content, const FString& Id);
 }
 

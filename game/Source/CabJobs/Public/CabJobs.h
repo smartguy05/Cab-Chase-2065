@@ -244,6 +244,8 @@ private:
 		TArray<FRow> Rows;
 		TOptional<FAsk> Ask; // Whether to buy that
 		FCabLook Look;       // The paint they are trying
+		TOptional<FString> Spells; // Their own words for the roof sign, while they write them
+		int32 WroteFrom = 0;
 	} Shop;
 	using FAddRow = TFunctionRef<void(FCabShopRow Row, TFunction<void()> Do, TOptional<FCabBuild> Show, TFunction<void(int32)> Turn)>;
 	void OpenAchievements(int32 Group);
@@ -268,6 +270,7 @@ private:
 	void AddUpgrades(const FAddRow& Add);
 	void AddAccessories(const FAddRow& Add);
 	void AddPaint(const FAddRow& Add);
+	void AddLetters(const FAddRow& Add);
 	void AddRepair(const FAddRow& Add);
 
 	void Think(double Seconds);

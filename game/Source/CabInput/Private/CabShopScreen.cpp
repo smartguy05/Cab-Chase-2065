@@ -37,6 +37,13 @@ void FCabShopMenu::Down(FKey Key, bool bRepeat)
 	bGamepad = Key.IsGamepadKey();
 	const int32 Rows = FMath::Max(1, Page.Rows.Num()), Tabs = Page.Tabs.Num();
 	const ECabMenuKey Does = CabMenuKey(Key);
+	if (Page.bTypes && !bGamepad)
+	{
+		if (Key == EKeys::BackSpace) { Said.Add({ EKind::Type, Focused, 0 }); return; }
+		if (Does == ECabMenuKey::None) { return; } // Its letter comes by Type
+		// Enter puts it up at once, and does not go from letter to letter
+		if (Does == ECabMenuKey::Accept && !bRepeat) { Held.Add(Key); Waiting = FCabShopChoice{ EKind::Row, Rows - 1 }; return; }
+	}
 	int32 TabWay = Key == EKeys::Gamepad_LeftShoulder || Key == EKeys::Q ? -1 : Key == EKeys::Gamepad_RightShoulder || Key == EKeys::E ? 1 : 0;
 	if (Does == ECabMenuKey::Up || Does == ECabMenuKey::Down)
 	{
@@ -65,6 +72,11 @@ void FCabShopMenu::Down(FKey Key, bool bRepeat)
 }
 
 void FCabShopMenu::Up(FKey Key) { Held.Remove(Key); }
+
+void FCabShopMenu::Type(TCHAR Letter)
+{
+	if (Page.bTypes && FChar::IsPrint(Letter)) { Said.Add({ EKind::Type, Focused, (int32)Letter }); }
+}
 
 void FCabShopMenu::Axis(FKey Key, double Value)
 {
@@ -265,6 +277,13 @@ FReply SCabShopScreen::OnKeyDown(const FGeometry&, const FKeyEvent& Event)
 	Menu->Down(Event.GetKey(), Event.IsRepeat());
 	After();
 	return FReply::Handled(); // Everything, so that nothing flies the cab from here
+}
+
+FReply SCabShopScreen::OnKeyChar(const FGeometry&, const FCharacterEvent& Event)
+{
+	Menu->Type(Event.GetCharacter());
+	After();
+	return FReply::Handled();
 }
 
 FReply SCabShopScreen::OnKeyUp(const FGeometry&, const FKeyEvent& Event)

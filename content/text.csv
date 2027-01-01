@@ -622,6 +622,12 @@ colour.house_red,Garage,label,House red,Of the Velvet Table,1
 colour.old_brass,Garage,label,Old brass,Of the Brass Choir,1
 colour.undergrowth,Garage,label,Undergrowth,Of the Understory,1
 colour.deep_water,Garage,label,Deep water,Of the Lowtide,1
+colour.coral,Garage,label,Coral,Of driver rank 2,1
+colour.mint,Garage,label,Mint,Of driver rank 6,1
+colour.copper,Garage,label,Copper,Of driver rank 11,1
+colour.moonlight,Garage,label,Moonlight,Of driver rank 16,1
+colour.ink,Garage,label,Ink,Of driver rank 19,1
+colour.legend_gold,Garage,label,Legend gold,Of driver rank 20,1
 finish.matte,Garage,label,Matte,,1
 finish.gloss,Garage,label,Gloss,,1
 finish.chrome,Garage,label,Chrome,,1
@@ -645,9 +651,32 @@ horn.doorbell,Garage,label,Doorbell,Of the Velvet Table,1
 horn.fanfare,Garage,label,Fanfare,Of the Brass Choir,1
 horn.owl,Garage,label,Owl,Of the Understory,1
 horn.foghorn,Garage,label,Foghorn,Of the Lowtide,1
+horn.goose,Garage,label,Goose,Of driver rank 7,1
+horn.lift_gong,Garage,label,Lift gong,Of driver rank 14,1
+horn.steam_organ,Garage,label,Steam organ,Of driver rank 18,1
 trail.twin_lights,Garage,label,Twin lights,"What a boost leaves behind, for all the gaps",1
 trail.rainbow,Garage,label,Rainbow,"What a boost leaves behind, for all the gaps",1
 trail.confetti,Garage,label,Confetti,"What a boost leaves behind, for all the gaps",1
+roof.usual,Garage,label,Last Call,"As every cab of the company comes",1
+roof.taxi,Garage,label,Taxi,"On the roof sign, in capitals",1
+roof.for_hire,Garage,label,For hire,"On the roof sign, in capitals",1
+roof.off_duty,Garage,label,Off duty,"On the roof sign, in capitals",1
+roof.get_in,Garage,label,Get in,"On the roof sign, in capitals",1
+roof.tips_please,Garage,label,Tips please,"On the roof sign, in capitals",1
+roof.not_lost,Garage,label,Not lost,"Against Lost Call Cabs",1
+roof.no_refunds,Garage,label,No refunds,"On the roof sign, in capitals",1
+roof.nine_lives,Garage,label,Nine lives,"On the roof sign, in capitals",1
+roof.going_up,Garage,label,Going up,"On the roof sign, in capitals",1
+roof.almost_there,Garage,label,Almost there,"On the roof sign, in capitals",1
+roof.not_a_cop,Garage,label,Not a cop,"On the roof sign, in capitals",1
+roof.ask_nana,Garage,label,Ask Nana,"On the roof sign, in capitals",1
+paint.own,Garage,label,Your own words,On the roof sign,1
+paint.own.ask,Garage,text,Up to {count} letters for your roof sign.,,1
+paint.letter,Garage,label,Letter {count},,1
+paint.letter.none,Garage,label,empty,"A letter of the roof sign that is not there",1
+paint.letters_done,Garage,button,Put it up,,1
+paint.own.gamepad,Garage,text,"Left and right: change the letter. A: next letter. B: back.",These buttons never change,1
+paint.own.keyboard,Garage,text,"Type it. Backspace: take one away. Enter: put it up. Esc: back.",These keys never change,1
 garage.go,Jobs,button,Guide me to the garage,Under the jobs. Sets the GPS,1
 tow.go,Jobs,button,Tow home,Back to the garage at once. Under the jobs and on the city map,1
 tow.ask,Jobs,text,Ozzie comes with the truck and tows the cab back to the garage. No charge.,,1

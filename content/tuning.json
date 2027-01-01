@@ -1705,7 +1705,16 @@
    "foghorn": "reputation:lowtide:80",
    "twin_lights": "achievement:mind_the_gap",
    "rainbow": "achievement:mind_the_gap",
-   "confetti": "achievement:mind_the_gap"
+   "confetti": "achievement:mind_the_gap",
+   "coral": "rank:2",
+   "mint": "rank:6",
+   "goose": "rank:7",
+   "copper": "rank:11",
+   "lift_gong": "rank:14",
+   "moonlight": "rank:16",
+   "steam_organ": "rank:18",
+   "ink": "rank:19",
+   "legend_gold": "rank:20"
   },
   "colours": {
    "cab_yellow": [
@@ -1797,6 +1806,36 @@
     0.006,
     0.1,
     0.13
+   ],
+   "coral": [
+    0.8,
+    0.13,
+    0.07
+   ],
+   "mint": [
+    0.27,
+    0.66,
+    0.42
+   ],
+   "copper": [
+    0.45,
+    0.13,
+    0.04
+   ],
+   "moonlight": [
+    0.33,
+    0.38,
+    0.55
+   ],
+   "ink": [
+    0.02,
+    0.006,
+    0.035
+   ],
+   "legend_gold": [
+    0.83,
+    0.42,
+    0.04
    ]
   },
   "patterns": {
@@ -1941,6 +1980,108 @@
      87.3
     ],
     "each_s": 1.3
+   },
+   "goose": {
+    "low": [
+     311,
+     415,
+     311
+    ],
+    "high": [
+     622,
+     784,
+     587
+    ],
+    "each_s": 0.17
+   },
+   "lift_gong": {
+    "low": [
+     523,
+     392,
+     330
+    ],
+    "high": [
+     1047,
+     784,
+     659
+    ],
+    "each_s": 0.38
+   },
+   "steam_organ": {
+    "low": [
+     131,
+     165,
+     196,
+     262,
+     196,
+     165
+    ],
+    "high": [
+     523,
+     659,
+     784,
+     1047,
+     784,
+     659
+    ],
+    "each_s": 0.22
+   }
+  },
+  "signs": {
+   "from": "rank:3",
+   "ready": "taxi for_hire off_duty get_in tips_please not_lost no_refunds nine_lives going_up almost_there not_a_cop ask_nana",
+   "letters": 10,
+   "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?.-&'",
+   "boards": {
+    "hackney": {
+     "front_m": 0.021,
+     "back_m": -0.261,
+     "up_m": 1.76,
+     "wide_m": 0.66,
+     "high_m": 0.18
+    },
+    "wasp": {
+     "front_m": 0.68,
+     "back_m": 0.31,
+     "up_m": 1.48,
+     "wide_m": 0.56,
+     "high_m": 0.13
+    },
+    "brick": {
+     "front_m": 1.46,
+     "back_m": 1.09,
+     "up_m": 2.355,
+     "wide_m": 1.08,
+     "high_m": 0.17
+    },
+    "comet": {
+     "front_m": -0.1,
+     "back_m": -0.47,
+     "up_m": 1.665,
+     "wide_m": 0.58,
+     "high_m": 0.11
+    },
+    "longboat": {
+     "front_m": 1.11,
+     "back_m": 0.75,
+     "up_m": 1.885,
+     "wide_m": 0.76,
+     "high_m": 0.13
+    },
+    "niner": {
+     "front_m": 2.47,
+     "back_m": 2.1,
+     "up_m": 2.24,
+     "wide_m": 1.12,
+     "high_m": 0.16
+    },
+    "plumbers_special": {
+     "front_m": 0.43,
+     "back_m": 0.07,
+     "up_m": 1.775,
+     "wide_m": 0.8,
+     "high_m": 0.15
+    }
    }
   },
   "trails": {

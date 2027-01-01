@@ -91,7 +91,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] **Step 2.8, second part:** [the garage](../gameplay/cabs-and-garage.md#in-the-garage) mends the cab and sells upgrades, a slot and seven accessories, which all work.
 - [ ] **You:** should a new game start with a bug zapper? By the docs it costs 1,500 marks, so it is no longer on every cab.
 - [x] **Step 2.8, third part:** the garage is a [screen of its own](../gameplay/cabs-and-garage.md#in-the-garage), with the cab on show, bars that preview each change, and paint.
-- [ ] **Codex, with the art guide:** the rest of the looks: faction patterns, roof signs, ornaments, seat covers and slogans. Five patterns, underglow and three horns can be bought since 31 December 2026. Decide what "second paint slot" at driver rank 5 means.
+- [x] The roof sign with words of your own from driver rank 3, and paint or a horn for nine ranks that gave nothing. 1 January 2027. *To try:* garage, Paint, Your own words.
+- [ ] **Codex, with the art guide:** the rest of the looks: ornaments, seat covers and slogans. Five patterns, underglow and three horns can be bought since 31 December 2026. Decide what "second paint slot" at driver rank 5 means.
 - [x] **Step 2.8, fourth part:** experience, driver rank, reputation, twelve achievements and a page for them on the pause screen. Cabs can be bought once their faction knows you.
 - [x] The city is dressed in walls, windows, parts and billboards, different in every layer, down to a dirty Sump. The developer asked for it on 30 December 2026.
 - [x] Traffic has homes, work and pleasure, is heaviest in the Middles, sends its trucks and buses through the Shade, and goes on as streams of lights in the distance.

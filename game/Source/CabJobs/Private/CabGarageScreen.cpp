@@ -131,7 +131,15 @@ void UCabJobs::ShowShop()
 	Page.Change = Content->Text(TEXT("garage.change")).Get(FString());
 	Page.GamepadHelp = Word(TEXT("garage.help.gamepad"));
 	Page.KeyboardHelp = Word(TEXT("garage.help.keyboard"));
-	const TArray<double> Has = BarsOf(Mine.Build, Mine.Health());
+	if (Shop.Spells)
+	{
+		Page.Tabs.Reset();
+		Page.bTypes = true;
+		Page.Text = Word(TEXT("paint.own.ask"), { { TEXT("count"), FString::FromInt(CabPaint::SignLetters(*Content)) } });
+		Page.GamepadHelp = Word(TEXT("paint.own.gamepad"));
+		Page.KeyboardHelp = Word(TEXT("paint.own.keyboard"));
+	}
+	const TArray<double> Has = Shop.Spells ? TArray<double>() : BarsOf(Mine.Build, Mine.Health());
 	for (int32 i = 0; i < Has.Num(); ++i)
 	{
 		Page.Bars.Add(i < FCabBuild::Stats ? FCabShopBar{ Word(StatWords[i]), Has[i], MostStat } : i == FCabBuild::Stats ? FCabShopBar{ Word(TEXT("upgrade.lanes")), Has[i], MostLane }
@@ -165,6 +173,11 @@ void UCabJobs::ShowShop()
 		}, Ask.Show);
 		Page.Focus = Shop.Focus;
 	}
+	else if (Shop.Spells)
+	{
+		AddLetters(Add);
+		Page.Focus = Shop.Focus;
+	}
 	else
 	{
 		if (Shop.Tab == Cabs) { AddCabs(Add); }
@@ -184,7 +197,11 @@ void UCabJobs::ShowRow(int32 Row)
 {
 	FCabBuild Is = Owns().Mine()->Build;
 	if (Shop.Rows.IsValidIndex(Row) && Shop.Rows[Row].Show) { Is = *Shop.Rows[Row].Show; }
-	else if (Shop.Tab == Paint) { Is.Look = Shop.Look; }
+	else if (Shop.Tab == Paint)
+	{
+		Is.Look = Shop.Look;
+		if (Shop.Spells) { Is.Look.Sign = CabPaint::OwnSign(*FCabContent::Current(), *Shop.Spells); }
+	}
 	Cab()->ShowOff(&Is);
 }
 
@@ -195,6 +212,26 @@ void UCabJobs::ShopChose(const FCabShopChoice& Chosen)
 	{
 		Shop.Focus = Chosen.Which;
 		ShowRow(Chosen.Which);
+		return;
+	}
+	if (Chosen.Kind == EKind::Type)
+	{
+		if (!Shop.Spells) { return; }
+		FString& Written = *Shop.Spells;
+		if (Chosen.Way == 0) { Written.LeftChopInline(1); }
+		else if (int32 At = 0; Chosen.Way == TEXT(' ') || CabPaint::SignAlphabet(*FCabContent::Current()).FindChar(FChar::ToUpper((TCHAR)Chosen.Way), At))
+		{
+			if (Written.Len() < CabPaint::SignLetters(*FCabContent::Current())) { Written.AppendChar(FChar::ToUpper((TCHAR)Chosen.Way)); }
+		}
+		Shop.Focus = FMath::Min(Written.Len(), CabPaint::SignLetters(*FCabContent::Current()) - 1);
+		ShowShop();
+		return;
+	}
+	if (Chosen.Kind == EKind::Back && Shop.Spells)
+	{
+		Shop.Spells.Reset();
+		Shop.Focus = Shop.WroteFrom;
+		ShowShop();
 		return;
 	}
 	if (Chosen.Kind == EKind::Back)
@@ -376,6 +413,30 @@ void UCabJobs::AddPaint(const FAddRow& Add)
 	Option(TEXT("paint.horn"), TEXT("horn."), &FCabLook::Horn, [Open] { return CabPaint::Horns(*FCabContent::Current(), Open); });
 	// Not for sale, so it is no use to anybody who has none
 	if (CabPaint::Trails(*Content, Open).Num()) { Option(TEXT("paint.trail"), TEXT("trail."), &FCabLook::Trail, [Open] { return CabPaint::Trails(*FCabContent::Current(), Open); }); }
+	// The roof sign, and their own words for it
+	if (const FString From = CabPaint::SignsFrom(*Content); CabPaint::Signs(*Content, Open).Num())
+	{
+		const TFunction<void(int32)> Turn = [this, Open](int32 Way)
+		{
+			TArray<FString> Names = CabPaint::Signs(*FCabContent::Current(), Open);
+			if (CabPaint::IsOwnSign(Shop.Look.Sign)) { Shop.Look.Sign.Reset(); }
+			Step(Names, Shop.Look.Sign, Way);
+			ShowShop();
+		};
+		Add({ Word(TEXT("paint.sign")), Word(TEXT("garage.option"), { { TEXT("name"), CabPaint::SignWords(*Content, Shop.Look.Sign) } }), About }, [Turn] { Turn(1); }, {}, Turn);
+		Add({ Word(TEXT("paint.own")), FString(), About }, [this]
+		{
+			Shop.WroteFrom = Shop.Focus;
+			Shop.Spells = CabPaint::IsOwnSign(Shop.Look.Sign) ? Shop.Look.Sign.RightChop(1) : FString();
+			Shop.Focus = 0;
+			ShowShop();
+		}, {}, nullptr);
+	}
+	else
+	{
+		const FString Needs = Word(TEXT("garage.need_rank"), { { TEXT("rank"), From.RightChop(5) } });
+		Add({ Word(TEXT("paint.sign")), Word(TEXT("garage.locked")), Needs }, [this, Needs] { Shop.Said = Needs; ShowShop(); }, {}, nullptr);
+	}
 	const int32 Cost = CabGarage::RepaintCost(*Content, Owns());
 	const bool bNew = !(Shop.Look == Owns().Mine()->Build.Look);
 	Add({ bNew ? Word(TEXT("garage.paint_it"), { { TEXT("cost"), Number(Cost) } }) : Word(TEXT("garage.paint")), bNew ? FString() : Word(TEXT("garage.owned")), About }, [this, Cost, bNew]
@@ -385,6 +446,40 @@ void UCabJobs::AddPaint(const FAddRow& Add)
 		Changed(CabGarage::Repaint(*FCabContent::Current(), Owns(), Tried), Cost);
 		// Too dear, but they may look on
 		if (!(Owns().Mine()->Build.Look == Tried)) { Shop.Look = Tried; ShowShop(); }
+	}, {}, nullptr);
+}
+
+// One row for each letter, for a gamepad. On a keyboard they type it
+void UCabJobs::AddLetters(const FAddRow& Add)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const int32 Most = CabPaint::SignLetters(*Content);
+	const FString All = TEXT(" ") + CabPaint::SignAlphabet(*Content);
+	for (int32 i = 0; i < Most; ++i)
+	{
+		const FString& Written = *Shop.Spells;
+		const FString Is = Written.IsValidIndex(i) && Written[i] != TEXT(' ') ? FString::Chr(Written[i]) : Word(TEXT("paint.letter.none"));
+		Add({ Word(TEXT("paint.letter"), { { TEXT("count"), FString::FromInt(i + 1) } }), Word(TEXT("garage.option"), { { TEXT("name"), Is } }) }, [this, i]
+		{
+			Shop.Focus = i + 1;
+			ShowShop();
+		}, {}, [this, i, All](int32 Way)
+		{
+			FString& Line = *Shop.Spells;
+			while (Line.Len() <= i) { Line.AppendChar(TEXT(' ')); }
+			int32 At = 0;
+			All.FindChar(Line[i], At);
+			Line[i] = All[(At + Way + All.Len()) % All.Len()];
+			Line.TrimEndInline();
+			ShowShop();
+		});
+	}
+	Add({ Word(TEXT("paint.letters_done")), CabPaint::SignWords(*Content, CabPaint::OwnSign(*Content, *Shop.Spells)) }, [this]
+	{
+		Shop.Look.Sign = CabPaint::OwnSign(*FCabContent::Current(), *Shop.Spells);
+		Shop.Spells.Reset();
+		Shop.Focus = Shop.WroteFrom;
+		ShowShop();
 	}, {}, nullptr);
 }
 

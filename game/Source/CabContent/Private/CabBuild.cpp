@@ -94,9 +94,47 @@ TArray<FString> CabPaint::Patterns(const FCabContent& Content, FOpen Open) { ret
 TArray<FString> CabPaint::Horns(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.horns."), Open); }
 TArray<FString> CabPaint::Trails(const FCabContent& Content, FOpen Open) { return OpenUnder(Content, TEXT("paint.trails."), Open); }
 
+FString CabPaint::SignsFrom(const FCabContent& Content) { return Content.TuningText(TEXT("paint.signs.from")).Get(FString()).TrimQuotes(); }
+int32 CabPaint::SignLetters(const FCabContent& Content) { return FMath::Clamp(FMath::RoundToInt32(Content.Tuning(TEXT("paint.signs.letters")).Get(0)), 1, 20); }
+FString CabPaint::SignAlphabet(const FCabContent& Content) { const TSharedPtr<FJsonValue> Found = Content.Value(TEXT("tuning"), TEXT("paint.signs.alphabet")); return Found ? Found->AsString() : FString(); }
+bool CabPaint::IsOwnSign(const FString& Sign) { return Sign.StartsWith(TEXT("=")); }
+
+TArray<FString> CabPaint::Signs(const FCabContent& Content, FOpen Open)
+{
+	TArray<FString> Out;
+	if (Open(SignsFrom(Content))) { Content.TuningText(TEXT("paint.signs.ready")).Get(FString()).TrimQuotes().ParseIntoArray(Out, TEXT(" ")); }
+	return Out;
+}
+
+FString CabPaint::OwnSign(const FCabContent& Content, const FString& Words)
+{
+	const FString Has = SignAlphabet(Content);
+	FString Out;
+	for (const TCHAR One : Words.ToUpper()) { if (int32 At = 0; One == TEXT(' ') || Has.FindChar(One, At)) { Out.AppendChar(One); } }
+	Out = Out.TrimStart().Left(SignLetters(Content)).TrimEnd();
+	return Out.IsEmpty() ? FString() : TEXT("=") + Out;
+}
+
+FString CabPaint::SignWords(const FCabContent& Content, const FString& Sign)
+{
+	// A save could hold anything
+	if (const FString Own = IsOwnSign(Sign) ? OwnSign(Content, Sign.RightChop(1)) : FString(); !Own.IsEmpty()) { return Own.RightChop(1); }
+	TOptional<FString> Words;
+	if (!Sign.IsEmpty() && !IsOwnSign(Sign)) { Words = Content.Text(TEXT("roof.") + Sign); }
+	return (Words ? *Words : Content.Text(TEXT("roof.usual")).Get(FString())).ToUpper();
+}
+
+TOptional<FCabSignBoard> CabPaint::SignBoard(const FCabContent& Content, const FString& CabId)
+{
+	auto Number = [&](const TCHAR* Name) { return Content.Tuning(TEXT("paint.signs.boards.") + CabId + TEXT(".") + Name); };
+	const TOptional<double> Wide = Number(TEXT("wide_m"));
+	if (!Wide) { return {}; }
+	return FCabSignBoard{ Number(TEXT("front_m")).Get(0), Number(TEXT("back_m")).Get(0), Number(TEXT("up_m")).Get(0), *Wide, Number(TEXT("high_m")).Get(0) };
+}
+
 TConstArrayView<FCabLook::FPart> FCabLook::Parts()
 {
-	static const FPart All[] = { { TEXT("main"), &FCabLook::Main }, { TEXT("second"), &FCabLook::Second }, { TEXT("finish"), &FCabLook::Finish }, { TEXT("pattern"), &FCabLook::Pattern }, { TEXT("glow"), &FCabLook::Glow }, { TEXT("horn"), &FCabLook::Horn }, { TEXT("trail"), &FCabLook::Trail } };
+	static const FPart All[] = { { TEXT("main"), &FCabLook::Main }, { TEXT("second"), &FCabLook::Second }, { TEXT("finish"), &FCabLook::Finish }, { TEXT("pattern"), &FCabLook::Pattern }, { TEXT("glow"), &FCabLook::Glow }, { TEXT("horn"), &FCabLook::Horn }, { TEXT("trail"), &FCabLook::Trail }, { TEXT("sign"), &FCabLook::Sign } };
 	return All;
 }
 

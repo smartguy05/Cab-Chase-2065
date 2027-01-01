@@ -172,4 +172,12 @@ These cannot be bought. They arrive free with [driver rank](exploration-and-prog
 
 A trail shows only while you boost, and it fades in one to two seconds. In the garage it streams behind the cab as you choose. It is for show: police and cameras do not see you any better. The numbers are `paint.trails` in `content/tuning.json`.
 
+**The roof sign,** since 1 January 2027. Every cab comes with LAST CALL on its roof, readable from in front and behind. From driver rank 3 you choose one of twelve ready signs, such as TIPS PLEASE or ASK NANA, or write your own: up to 10 capitals, digits and a few marks. Type them on a keyboard, or pick each letter with left and right on a gamepad. It costs the same as paint. The signs and the size of each cab's board are `paint.signs` in `content/tuning.json`, and the words are `roof.` in `content/text.csv`.
+
+**What ranks give,** first draft of 1 January 2027, for the ranks with no other reward. They join the others in the garage, and a line says so:
+
+| Rank | 2 | 6 | 7 | 11 | 14 | 16 | 18 | 19 | 20 |
+|---|---|---|---|---|---|---|---|---|---|
+| Gives | Coral paint | Mint paint | Goose horn | Copper paint | Lift gong horn | Moonlight paint | Steam organ horn | Ink paint | Legend gold paint |
+
 Looks do not change stats, so players can choose what they like. Repainting has one practical use: at 150 marks, it clears a **burned** cab so it stops starting jobs at 25 ID.

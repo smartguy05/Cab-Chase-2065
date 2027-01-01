@@ -36,14 +36,15 @@ struct FCabShopPage
 	FString Change;           // How a bar before and after is written, with {old} and {new}
 	FString GamepadHelp;
 	FString KeyboardHelp;
+	bool bTypes = false;      // Letters are typed here, so they turn and change nothing else
 };
 
 struct FCabShopChoice
 {
-	enum class EKind : uint8 { Row, Focus, Turn, Tab, Back };
+	enum class EKind : uint8 { Row, Focus, Turn, Tab, Back, Type };
 	EKind Kind = EKind::Back;
 	int32 Which = 0; // The row, or the tab
-	int32 Way = 0;   // -1 or 1 for a turn
+	int32 Way = 0;   // -1 or 1 for a turn. What was typed, or 0 to take a letter away
 };
 
 // The rules of such a screen, without drawing anything. Always the same keys, like the pause screen.
@@ -55,6 +56,7 @@ public:
 	int32 Focus() const { return Focused; }
 	void Down(FKey Key, bool bRepeat = false);
 	void Up(FKey Key);
+	void Type(TCHAR Letter);
 	void Axis(FKey Key, double Value);
 	void Drag(FVector2D Pixels) { Dragged += Pixels; }
 	void Hover(int32 Row) { Go(Row); }
@@ -95,6 +97,7 @@ public:
 
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 	virtual FReply OnKeyDown(const FGeometry& Geometry, const FKeyEvent& Event) override;
+	virtual FReply OnKeyChar(const FGeometry& Geometry, const FCharacterEvent& Event) override;
 	virtual FReply OnKeyUp(const FGeometry& Geometry, const FKeyEvent& Event) override;
 	virtual FReply OnAnalogValueChanged(const FGeometry& Geometry, const FAnalogInputEvent& Event) override;
 	virtual FReply OnMouseButtonDown(const FGeometry& Geometry, const FPointerEvent& Event) override;

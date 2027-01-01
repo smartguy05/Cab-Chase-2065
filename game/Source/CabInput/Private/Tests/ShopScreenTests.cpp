@@ -43,6 +43,22 @@ bool FCabInputShopTest::RunTest(const FString&)
 	Tap(EKeys::Gamepad_FaceButton_Right);
 	Is(TEXT("Back"), EKind::Back, 0);
 	TestFalse(TEXT("And no more"), Menu.Next().IsSet());
+
+	// Where words are written, the letters do nothing else
+	Menu.Type(TEXT('x'));
+	TestFalse(TEXT("Nothing is typed elsewhere"), Menu.Next().IsSet());
+	Page.bTypes = true;
+	Menu.SetPage(Page);
+	Tap(EKeys::Q);
+	TestFalse(TEXT("Q is only a letter here"), Menu.Next().IsSet());
+	Menu.Type(TEXT('q'));
+	Is(TEXT("A letter"), EKind::Type, 0, TEXT('q'));
+	Tap(EKeys::BackSpace);
+	Is(TEXT("One away"), EKind::Type, 0, 0);
+	Tap(EKeys::Enter);
+	Is(TEXT("Enter puts it up"), EKind::Row, 2);
+	Tap(EKeys::Gamepad_FaceButton_Bottom);
+	Is(TEXT("The gamepad goes from letter to letter"), EKind::Row, 0);
 	return true;
 }
 

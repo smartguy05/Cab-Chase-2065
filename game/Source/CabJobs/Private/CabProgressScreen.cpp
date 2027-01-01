@@ -83,6 +83,14 @@ void UCabJobs::Promote(const TArray<int32>& Ranks)
 	{
 		UE_LOG(LogCabJobs, Log, TEXT("Driver rank %d"), Rank);
 		News.Add(Word(TEXT("flight.rank_up"), { { TEXT("rank"), Number(Rank) } }));
+		const FString Its = TEXT("rank:") + FString::FromInt(Rank);
+		auto Tells = [&](const FString& Id) { News.Add(Word(TEXT("flight.look_earned"), { { TEXT("name"), Word(Id) } })); };
+		for (const FString& One : CabGarage::EarnedLooks(*FCabContent::Current(), Owns()))
+		{
+			FString Kind, Id;
+			if (One.Split(TEXT("."), &Kind, &Id) && CabPaint::From(*FCabContent::Current(), Id).Equals(Its)) { Tells(One); }
+		}
+		if (CabPaint::SignsFrom(*FCabContent::Current()).Equals(Its)) { Tells(TEXT("paint.sign")); }
 	}
 	if (Ranks.Num()) { Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("rank_up")); }
 }

@@ -211,6 +211,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> Sign;
 	UPROPERTY()
+	TObjectPtr<class UTextRenderComponent> SignWords[2]; // In front and behind
+	UPROPERTY()
 	TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY()
 	TObjectPtr<UCabBlast> Blast;
@@ -362,6 +364,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UPointLightComponent> UnderLight;
 	void Paint(const FCabLook& Is);
+	void WriteSign(const FCabBuild& Is);
 	void ShowCase(double Seconds);
 	void SeeNow();
 	void ShowDamage(float DeltaSeconds);

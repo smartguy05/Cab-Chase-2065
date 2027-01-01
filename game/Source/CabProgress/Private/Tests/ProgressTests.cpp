@@ -76,6 +76,26 @@ bool FCabGarageTest::RunTest(const FString&)
 		}
 	}
 	{
+		FCabProgress Known = Me;
+		FCabLook Says = Me.Mine()->Build.Look;
+		TestEqual(TEXT("A sign as it came"), CabPaint::SignWords(*Content, FString()), FString(TEXT("LAST CALL")));
+		TestEqual(TEXT("What a sign cannot show is left out"), CabPaint::OwnSign(*Content, TEXT("  hé, you there! and more")), FString(TEXT("=H YOU THER")));
+		TestTrue(TEXT("Nothing to say"), CabPaint::OwnSign(*Content, TEXT(" é ")).IsEmpty());
+		TestEqual(TEXT("A sign that is gone"), CabPaint::SignWords(*Content, TEXT("gone")), FString(TEXT("LAST CALL")));
+		Says.Sign = TEXT("for_hire");
+		Is(TEXT("Signs wait for rank 3"), CabGarage::Repaint(*Content, Known, Says), ENo::Locked);
+		while (Known.Rank(*Content) < 3) { Known.Experience += 100; }
+		Is(TEXT("A ready sign"), CabGarage::Repaint(*Content, Known, Says), ENo::Fine);
+		Says.Sign = TEXT("=BOO");
+		Is(TEXT("Their own"), CabGarage::Repaint(*Content, Known, Says), ENo::Fine);
+		TestEqual(TEXT("as they wrote it"), CabPaint::SignWords(*Content, Known.Mine()->Build.Look.Sign), FString(TEXT("BOO")));
+		Says.Sign = TEXT("=much too long for a sign");
+		Is(TEXT("None that does not fit"), CabGarage::Repaint(*Content, Known, Says), ENo::Locked);
+		for (const FCabCab& One : Content->Cabs()) { TestTrue(*(One.Id + TEXT(" has a board")), CabPaint::SignBoard(*Content, One.Id).IsSet()); }
+		while (Known.Rank(*Content) < 20) { Known.Experience += 1000; }
+		TestEqual(TEXT("Nine looks come with the ranks"), CabGarage::EarnedLooks(*Content, Known).Num(), 9);
+	}
+	{
 		FCabProgress Daring = Me;
 		FCabLook Boasts = Me.Mine()->Build.Look;
 		Boasts.Trail = TEXT("rainbow");

@@ -208,11 +208,11 @@ Rank unlocks special accessories and one special cab, along with looks and conve
 | 17 | **Second wind** accessory |
 | 20 | **The Niner** cab, and the "Legend of Last Call" gold meter and paint |
 
-Other ranks give paint, patterns, horns and ornaments.
+Other ranks give [paint and horns](cabs-and-garage.md#looks).
 
 **The discount** is on everything sold in the garage: cabs, upgrades, slots, accessories and paint. Repairs cost the same for everybody.
 
-**Built so far:** side jobs earn experience, and jobs done before it counted were added. The discounts and The Niner work. The four accessories are yours at their rank, but the garage does not show them until they do something. The other rewards are not built. *How you're doing* on the pause screen shows rank, jobs, districts, reputation and achievements.
+**Built so far:** side jobs earn experience, and jobs done before it counted were added. The discounts, The Niner, the roof sign and the looks of the ranks work, but not the gold meter. The four accessories are yours at their rank, but the garage does not show them until they do something. The other rewards are not built. *How you're doing* on the pause screen shows rank, jobs, districts, reputation and achievements.
 
 ## Achievements
 

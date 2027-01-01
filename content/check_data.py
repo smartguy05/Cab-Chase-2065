@@ -27,6 +27,11 @@ def unlock(i):
     need(ok and ok(), f"{i['id']}: unlock {i['unlock']!r} is not valid")
 for looks, start in tune['paint']['from'].items():
     if start.startswith('achievement:'): need(start[12:] in {a['id'] for a in ach}, f'paint.from.{looks}: there is no achievement {start[12:]!r}')
+    if start.startswith('rank:'): need(start[5:].isdigit() and 1 < int(start[5:]) <= tune['experience']['max_rank'], f'paint.from.{looks}: no such rank as {start!r}')
+board = tune['paint']['signs']; TEXT_IDS = {r['id'] for r in rows('text.csv')}
+need(board['ready'].split() and all('roof.'+w in TEXT_IDS for w in board['ready'].split()+['usual']), 'paint.signs.ready: a sign has no words in text.csv')
+need(set(board['boards']) == {c['id'] for c in cabs}, 'paint.signs.boards: every cab needs its board, and no other')
+need(tune['rank_rewards'].get(board['from'][5:]) == 'custom_sign', 'paint.signs.from differs from rank_rewards')
 for name, t in tune['paint']['trails'].items(): need(all(c in tune['paint']['colours'] for c in t['colours'].split()) and name in tune['paint']['from'], f'paint.trails.{name}: a colour does not exist, or it is not earned')
 STATS = ['speed', 'acceleration', 'handling', 'toughness', 'low_profile']
 for c in cabs:

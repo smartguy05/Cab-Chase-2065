@@ -23,6 +23,7 @@
 #include "Components/SpotLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/OverlapResult.h"
@@ -183,6 +184,17 @@ ACabPawn::ACabPawn()
 	Sign = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Sign"));
 	Sign->SetupAttachment(Skin);
 	Sign->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		UTextRenderComponent* Text = CreateDefaultSubobject<UTextRenderComponent>(i ? TEXT("SignBack") : TEXT("SignFront"));
+		SignWords[i] = Text;
+		Text->SetupAttachment(Sign);
+		Text->SetHorizontalAlignment(EHTA_Center);
+		Text->SetVerticalAlignment(EVRTA_TextCenter);
+		Text->SetCastShadow(false);
+		Text->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		CabMoves(*Text);
+	}
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Box);
 	Camera->SetUsingAbsoluteLocation(true);
@@ -358,6 +370,31 @@ void ACabPawn::Dress()
 	Light(*Skin);
 	Light(*Sign);
 	Paint(Is.Look);
+	WriteSign(Is);
+}
+
+// Dark letters on the lit boards of the roof sign, one for those ahead and one for those behind
+void ACabPawn::WriteSign(const FCabBuild& Is)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	const TOptional<FCabSignBoard> Board = CabPaint::SignBoard(*Content, Is.Cab);
+	static const TCHAR* const Letters = TEXT("/Game/City/M_Letters.M_Letters");
+	UMaterialInterface* Ink = LoadObject<UMaterialInterface>(nullptr, Letters, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	const FString Words = CabPaint::SignWords(*Content, Is.Look.Sign);
+	for (int32 i = 0; i < 2; ++i)
+	{
+		UTextRenderComponent* Text = SignWords[i];
+		Text->SetVisibility(Board.IsSet() && Ink && Sign->GetStaticMesh());
+		if (!Board || !Ink) { continue; }
+		Text->SetTextMaterial(Ink);
+		Text->SetTextRenderColor(FColor::Black);
+		Text->SetText(FText::FromString(Words));
+		Text->SetXScale(1);
+		Text->SetWorldSize(Board->HighM * CabUnits::CmPerM);
+		Text->SetRelativeLocationAndRotation(FVector(i ? Board->BackM - 0.004 : Board->FrontM + 0.004, 0, Board->UpM) * CabUnits::CmPerM, FRotator(0, i ? 180 : 0, 0));
+		const double Needs = Text->GetTextLocalSize().Y, Has = Board->WideM * CabUnits::CmPerM;
+		if (Needs > Has) { Text->SetXScale(Has / Needs); }
+	}
 }
 
 // On the parts whose material takes new paint, which import_vehicles.py makes. The second colour also goes on a patched panel.
@@ -452,7 +489,7 @@ void ACabPawn::ShowOff(const FCabBuild* Is)
 		// It stands level, however it hovered
 		Look->SetRelativeTransform(FTransform::Identity);
 	}
-	if (DressedAs.Equals(Is->Cab)) { Paint(Is->Look); }
+	if (DressedAs.Equals(Is->Cab)) { Paint(Is->Look); WriteSign(*Is); }
 	else { Dress(); }
 }
 

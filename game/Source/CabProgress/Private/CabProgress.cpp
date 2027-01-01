@@ -408,6 +408,9 @@ ENo CabGarage::Repaint(const FCabContent& Content, FCabProgress& Me, const FCabL
 	if (!Sold(Colours, Look.Main, Old.Main) || !Sold(Colours, Look.Second, Old.Second) || !Sold(Finishes, Look.Finish, Old.Finish)
 		|| !Sold(CabPaint::Patterns(Content, Open), Look.Pattern, Old.Pattern) || !Sold(Colours, Look.Glow, Old.Glow) || !Sold(CabPaint::Horns(Content, Open), Look.Horn, Old.Horn)
 		|| !Sold(CabPaint::Trails(Content, Open), Look.Trail, Old.Trail)) { return ENo::Locked; }
+	// Their own words are open with the ready ones
+	const TArray<FString> Signs = CabPaint::Signs(Content, Open);
+	if (!(CabPaint::IsOwnSign(Look.Sign) ? Look.Sign.Equals(Old.Sign) || (Signs.Num() && CabPaint::OwnSign(Content, Look.Sign.RightChop(1)).Equals(Look.Sign)) : Sold(Signs, Look.Sign, Old.Sign))) { return ENo::Locked; }
 	const ENo Paid = Pay(Me, RepaintCost(Content, Me));
 	if (Paid == ENo::Fine) { Mine->Build.Look = Look; }
 	return Paid;
