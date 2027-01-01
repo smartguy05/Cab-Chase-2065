@@ -286,23 +286,26 @@ void UCabJobs::AskToBuy(FShop::FAsk Ask)
 void UCabJobs::AddCabs(const FAddRow& Add)
 {
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	static const TSet<FString> Built = { TEXT("just_another_cab"), TEXT("narrow"), TEXT("halo_welcome"), TEXT("long_boost") };
 	for (const FCabCab& One : Content->Cabs())
 	{
 		const FCabOwned* Mine = Owns().Cab(One.Id);
 		const FCabBuild Build = Mine ? Mine->Build : FCabBuild::Stock(One.Id);
 		const TArray<double> Would = BarsOf(Build, Mine ? Mine->Health() : 100);
+		// Nothing is promised that the game does not do yet
+		const FString About = !Built.Contains(One.Trait) ? FString() : Word(TEXT("garage.good")) + TEXT(": ") + Word(TEXT("cab.") + One.Id + TEXT(".special"));
 		if (Mine)
 		{
 			const bool bDriving = Owns().Driving.Equals(One.Id);
-			Add({ One.Name, Word(bDriving ? TEXT("garage.driving") : TEXT("garage.owned")), FString(), Would }, [this, Id = One.Id] { Changed(CabGarage::Drive(Owns(), Id), 0); }, Build, nullptr);
+			Add({ One.Name, Word(bDriving ? TEXT("garage.driving") : TEXT("garage.owned")), About, Would }, [this, Id = One.Id] { Changed(CabGarage::Drive(Owns(), Id), 0); }, Build, nullptr);
 			continue;
 		}
 		if (CabGarage::IsOpen(*Content, Owns(), One.Unlock))
 		{
 			const int32 Cost = CabGarage::Price(*Content, Owns(), One.Price);
-			Add({ One.Name, MarksOf(Cost), FString(), Would }, [this, Name = One.Name, Id = One.Id, Cost, Build, Would]
+			Add({ One.Name, MarksOf(Cost), About, Would }, [this, Name = One.Name, Id = One.Id, Cost, Build, Would, About]
 			{
-				AskToBuy({ Name, Cost, FString(), Would, Build, [this, Id]
+				AskToBuy({ Name, Cost, About, Would, Build, [this, Id]
 				{
 					const ENo Said = CabGarage::BuyCab(*FCabContent::Current(), Owns(), Id);
 					return Said == ENo::Fine ? CabGarage::Drive(Owns(), Id) : Said;
@@ -316,7 +319,7 @@ void UCabJobs::AddCabs(const FAddRow& Add)
 		What.Split(TEXT(":"), &Faction, &At);
 		const FString Needs = How == TEXT("reputation") ? Word(TEXT("garage.need_reputation"), { { TEXT("faction"), Word(TEXT("faction.") + Faction) }, { TEXT("done"), FString::FromInt(Owns().Known(Faction)) }, { TEXT("total"), At } })
 			: How == TEXT("rank") ? Word(TEXT("garage.need_rank"), { { TEXT("rank"), What } }) : Word(TEXT("garage.need_mission"));
-		Add({ One.Name, One.Price > 0 ? MarksOf(One.Price) : Word(TEXT("garage.locked")), Needs, Would }, [this, Needs] { Shop.Said = Needs; ShowShop(); }, Build, nullptr);
+		Add({ One.Name, One.Price > 0 ? MarksOf(One.Price) : Word(TEXT("garage.locked")), About.IsEmpty() ? Needs : Needs + TEXT("\n") + About, Would }, [this, Needs] { Shop.Said = Needs; ShowShop(); }, Build, nullptr);
 	}
 }
 

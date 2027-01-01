@@ -51,7 +51,7 @@ Every part can be switched off, and the whole display can be scaled from 80% to 
 | **Job offer** | World paused. Fare, quirk, bonus once you know it, pickup, drop-off, route on a small map, pay, expected police interest. Accept, decline, save for later |
 | **Job board** | Six offers, the story mission, sort by pay, faction or layer (best paid first, nobody's jobs last, highest pickup first). A line below says the type, the layer of the pickup and who it is for. A small map beside the list, and beside a job's card, shows the cab, where the job starts, its stops in order and its end, and how high each is. Half a screen has no room for that map and leaves it out. Shows the favour you hold, a switch to use it, and which jobs it would not help. Small text under mission 18's card says that it is the last one, and how many records you have found |
 | **City map** | One layer at a time, with a side view of the whole city. Garages, jobs, stops, landmarks, and what you have found. Sets the GPS. See [below](#city-map) |
-| **Garage** | Turn the cab around with the right stick. Tabs for cabs, upgrades, accessories, paint, repair. Shows how a change affects stats before you buy |
+| **Garage** | Turn the cab around with the right stick. Tabs for cabs, upgrades, accessories, paint, repair. Shows how a change affects stats before you buy, and what is special about each cab, once that is built (not yet for the Brick, the Special and the Niner) |
 | **Results** | Pay broken down line by line, experience, reputation, the bonus even if you missed it, retry |
 | **Failed** | Why it happened, in Tick's words. Checkpoint, restart, leave |
 | **Case file** | Line 9 Records, to read or hear |
