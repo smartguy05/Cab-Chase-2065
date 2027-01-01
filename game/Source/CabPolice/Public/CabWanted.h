@@ -100,6 +100,8 @@ public:
 	bool IsAgainstTraffic() const { return Manners.bAgainst; }
 	// Some passengers make a gate look twice.
 	double GateIdTimes = 1;
+	bool bPassed = false;
+	double IdTimes() const; // How much anybody who looks at the cab learns
 	// Some are the police, on their way home: everything it does counts as seen.
 	bool bAlwaysWitnessed = false;
 	// Calm flying in a lane, which passengers like.

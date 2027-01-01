@@ -807,7 +807,7 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 			One.bSeen = true;
 			One.bPatrolNear |= Unit.Kind == ECabUnit::Wrench;
 			if (Unit.Kind == ECabUnit::Drip) { One.IdGained = FMath::Max(One.IdGained, Numbers.DroneIdPerS * One.DroneIdTimes * Seconds); }
-			else if (Away < Numbers.ScanM) { One.IdGained = FMath::Max(One.IdGained, Numbers.AlongsideIdPerS * Seconds); }
+			else if (Away < Numbers.ScanM) { One.IdGained = FMath::Max(One.IdGained, Numbers.AlongsideIdPerS * One.AlongsideIdTimes * Seconds); }
 			const double Gap = Away - (One.SizeM.X + Numbers.Kinds[(int32)Unit.Kind].SizeM.X) / 2;
 			One.bBoxed |= Unit.Duty == ECabDuty::Chase && Unit.Kind != ECabUnit::Drip && Gap < Numbers.BoxedM && One.Velocity.Size() * 3.6 < Numbers.BoxedKmh;
 		}

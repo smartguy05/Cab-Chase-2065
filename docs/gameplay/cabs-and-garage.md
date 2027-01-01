@@ -37,7 +37,7 @@ Stats run from 1 to 10. **Low profile** is how little attention the cab attracts
 | **Hackney** | Streamlined and rounded like a 1940s sedan, with no wheels. Taxi yellow above, a skirt of scuffed metal with round lamps below, and a checkered stripe between. Tall chrome grille, big glowing roof sign, teal thrusters. Dented, with one panel in the wrong yellow and a few pipes showing. Thirty years old. Smells of soup | *Just another cab:* cameras add 25% less ID |
 | **Wasp** | Narrow single-seater with a passenger pod bolted on behind | Fits through slots no other cab can |
 | **Brick** | Former bank security van. Still has the bank's logo under the paint | Can smash through light barriers |
-| **Longboat** | Stretched limousine cab, once hired for weddings | Not treated as suspicious in the Halo. Carries extra passengers |
+| **Longboat** | Stretched limousine cab, once hired for weddings | *Nobody stops a limousine:* gates, cameras, drones and patrols add 40% less ID, and none at all in the Halo until somebody is after you. *Soft ride:* passengers get in with 10 more mood, and lose 30% less to crashes and drops. Carries extra passengers |
 | **Comet** | Illegal racer wearing a taxi sign as a joke | Boost lasts 1 second longer |
 | **Plumber's Special** | Impounded police interceptor, poorly repainted | Patrols ignore it until Heat 20, and the siren clears traffic |
 | **The Niner** | Built by Ozzie around the front of an old Line 9 tram. Dell needs a minute before getting in | Rides tram lines at full speed without counting as leaving a lane |

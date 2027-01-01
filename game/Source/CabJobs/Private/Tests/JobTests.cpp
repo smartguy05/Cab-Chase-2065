@@ -3,6 +3,7 @@
 #if WITH_DEV_AUTOMATION_TESTS
 
 #include "CabBooths.h"
+#include "CabBuild.h"
 #include "CabContent.h"
 #include "../CabFinds.h"
 #include "CabHidden.h"
@@ -670,6 +671,35 @@ bool FCabOrdinaryTest::RunTest(const FString&)
 		const TArray<FCabPayLine> Lines = Ride->Pay(40, 9, Total);
 		TestTrue("Paid for the ride and the mood, and never less for a hurt cab", Ride->IsDone() && Lines.Num() == 2 && Total > Job.Pay && Total <= Job.Pay * 1.2 + 1);
 	}
+	return true;
+}
+
+// The developer of their new limousine, 1 January 2027: it should be suspected less, and ride softer
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabLongboatTest, "CabChase.CabJobs.TheLongboatIsComfortable", Flags)
+bool FCabLongboatTest::RunTest(const FString&)
+{
+	FCabBuilt Old, Limo;
+	FString Why;
+	if (!TestTrue("Both can be built", FCabBuilt::Read(*FCabContent::Current(), FCabBuild::Stock(TEXT("hackney")), Old, Why) && FCabBuilt::Read(*FCabContent::Current(), FCabBuild::Stock(TEXT("longboat")), Limo, Why))) { return false; }
+	for (const TCHAR* What : { TEXT("gate_drone_id"), TEXT("police_id"), TEXT("camera_id"), TEXT("passenger_shake"), TEXT("halo_id") }) { TestTrue(What, Limo.Changed(What, 1) < Old.Changed(What, 1)); }
+	TestEqual("In the Halo nobody wonders", Limo.Changed(TEXT("halo_id"), 1), 0.0);
+	double Mood[2], Hurt[2];
+	for (int32 i = 0; i < 2; ++i)
+	{
+		const FCabBuilt& Cab = i ? Limo : Old;
+		FCase C(*this, TEXT("J06"));
+		if (!C.Ride) { return false; }
+		C.Now.MoodMore = Cab.Changed(TEXT("mood_start"), 0);
+		C.Now.ShakeTimes = Cab.Changed(TEXT("passenger_shake"), 1);
+		C.GoTo(C.Job.From, 3);
+		Mood[i] = C.Ride->Mood();
+		C.Now.CrashLost = 10;
+		C.Run(0.1);
+		C.Now.CrashLost = 0;
+		Hurt[i] = Mood[i] - C.Ride->Mood();
+	}
+	TestTrue(FString::Printf(TEXT("They get in happier: %.0f and %.0f"), Mood[0], Mood[1]), Mood[1] > Mood[0] + 5);
+	TestTrue(FString::Printf(TEXT("and a crash costs less: %.1f and %.1f"), Hurt[0], Hurt[1]), Hurt[1] > 0 && Hurt[1] < Hurt[0]);
 	return true;
 }
 

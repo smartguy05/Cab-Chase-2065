@@ -122,6 +122,20 @@ bool FCabHeatIdTest::RunTest(const FString&)
 	Runs.Heat->AddId(55);
 	Runs.Run(5.2);
 	TestTrue("Not stopping is an offence and a chase", Runs.Had("ran") && Runs.Heat->Heat() >= 19 && Runs.Heat->Hunt() == ECabHunt::Pursuit);
+
+	// The developer was told to pull over in a lift, 1 January 2027
+	FCase Lift(*this);
+	Lift.Heat->bTracksId = true;
+	Lift.Now.Kmh = 200;
+	Lift.Now.bCarried = true;
+	Lift.Heat->AddId(55);
+	Lift.Run(12);
+	TestTrue("They wait until it is out", Lift.Heat->IsAskedToStop() && Lift.Heat->CheckWaits() && !Lift.Had("ran"));
+	Lift.Now.bCarried = false;
+	Lift.Run(4.8);
+	TestTrue("Then it has all its time to stop", Lift.Heat->IsAskedToStop() && !Lift.Heat->CheckWaits() && !Lift.Had("ran"));
+	Lift.Run(0.4);
+	TestTrue("but no more", Lift.Had("ran"));
 	return true;
 }
 

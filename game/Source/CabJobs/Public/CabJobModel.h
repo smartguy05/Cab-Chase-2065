@@ -160,6 +160,7 @@ struct FCabRideStep
 	bool bMade = false;
 	int32 HeatLevel = 0;
 	double CrashLost = 0;  // Percent of health, by a crash in this step
+	double MoodMore = 0;   // At the start, for a comfortable cab
 	double ShakeTimes = 1; // How much of a crash or drop those aboard feel, as with a shock cradle
 	bool bHardDrop = false; // One began
 	int32 NearMisses = 0;
@@ -258,7 +259,7 @@ private:
 	double UnnoticedS = 0;
 	bool bUnnoticed = false;
 	double Clock = 0;
-	double MoodNow = 0;
+	double MoodNow = 0, MoodFrom = 0;
 	double SmoothS = 0;
 	bool bAboard = false;
 	bool bWaiting = false;

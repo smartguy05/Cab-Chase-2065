@@ -235,6 +235,15 @@ double UCabWanted::ShieldSeen() const
 	return Damage && Damage->ShieldShare() > 0 && !Cab()->IsDark() ? Cab()->Built().Changed(TEXT("shield_seen"), 1) : 1;
 }
 
+double UCabWanted::IdTimes() const
+{
+	// Also for the car that follows a straight ride: nobody looks twice at a cab that flies like all the others
+	if (bWavedThrough) { return 0; }
+	const UCabCity* City = UCabCity::Of(this);
+	const bool bHalo = City && City->Network().LayerAt(Cab()->Flight()->State.Place.Z) == TEXT("halo");
+	return bHalo && !Hunted->IsHunted() ? FMath::Max(0.0, Cab()->Built().Changed(TEXT("halo_id"), 1)) : 1;
+}
+
 FCabSuspect UCabWanted::Suspect() const
 {
 	const ACabPawn* Pawn = Cab();
@@ -246,6 +255,7 @@ FCabSuspect UCabWanted::Suspect() const
 	Out.SizeM = Pawn->Flight()->Numbers().SizeM;
 	Out.LowProfile = Pawn->Built().Cab.LowProfile + (Pawn->Damage() ? Pawn->Damage()->Stage().LowProfile : 0);
 	Out.DroneIdTimes = Pawn->Built().Changed(TEXT("gate_drone_id"), 1);
+	Out.AlongsideIdTimes = Pawn->Built().Changed(TEXT("police_id"), 1);
 	Out.bDark = Pawn->IsDark() && LitS <= 0; // The flash can be seen from far away
 	Out.DarkS = DarkS;
 	Out.bHidden = bHidden;
@@ -661,7 +671,7 @@ bool UCabWanted::Watch(double Seconds)
 		if (Wait <= 0)
 		{
 			Wait = Senses.CameraAgainS;
-			if (!bWavedThrough) { Hunted->AddId(Cab()->Built().Changed(TEXT("camera_id"), Senses.CameraId)); }
+			Hunted->AddId(Cab()->Built().Changed(TEXT("camera_id"), Senses.CameraId) * IdTimes());
 		}
 	}
 	FeltS -= Seconds;
@@ -694,7 +704,7 @@ bool UCabWanted::Watch(double Seconds)
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
 			Police->GateScanned(i);
 			CastChecked<ACabPawn>(GetOwner())->Rumble().Tap("scanned");
-			if (!bWavedThrough) { Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId) * GateIdTimes); }
+			Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId) * GateIdTimes * IdTimes());
 		}
 		else { UE_LOG(LogCabWanted, Log, TEXT("Something was between the cab and the gate")); }
 	}
@@ -766,7 +776,11 @@ void UCabWanted::Told(const FCabSuspect& Told, double Seconds)
 	const bool bWasBlending = IsBlending();
 	Blend.Step(Numbers, Manners, State.Velocity().Size(), State.Place, Others, Seen.bSeen, Hunted->IsMade(), Seconds);
 	if (IsBlending() != bWasBlending && Hunted->IsHunted()) { UE_LOG(LogCabWanted, Log, TEXT("%s"), bWasBlending ? TEXT("No longer lost in the traffic") : TEXT("Lost in the traffic")); }
-	Hunted->AddId(Seen.IdGained);
+	const double Learnt = Seen.IdGained * IdTimes();
+	const bool bPasses = Seen.IdGained > 0 && Learnt <= 0 && Hunted->bTracksId;
+	if (bPasses && !bPassed) { UE_LOG(LogCabWanted, Log, TEXT("The police are close, and nobody looks twice. ID %.0f"), Hunted->Id()); }
+	bPassed = bPasses;
+	Hunted->AddId(Learnt);
 	if (bSeen || bAlwaysWitnessed)
 	{
 		if (Manners.bLeft) { Hunted->Offence("leave_lane"); }
@@ -779,6 +793,7 @@ void UCabWanted::Told(const FCabSuspect& Told, double Seconds)
 	// The Foreman remembers the kind of place. The second time, hiding no longer hurries the search
 	Step.bHidden = bHidden && Used.FindRef(Hide) < 2;
 	Step.bAwaited = bAwaited;
+	Step.bCarried = Pawn->IsCarried();
 	Step.bBoxed = Seen.bBoxed;
 	Step.bPatrolNear = Seen.bPatrolNear;
 	Step.Kmh = State.Velocity().Size() * 3.6;

@@ -425,7 +425,7 @@ FCabJobPlace FCabJobBoard::OtherEnd(const FCabContent& Content, const FCabRouteN
 
 FCabRide::FCabRide(const FCabJobNumbers& InNumbers, const FCabJob& InJob, const FCabContent& Content) : Numbers(InNumbers), Mine(InJob)
 {
-	MoodNow = IsCargo() ? Numbers.CargoStart : Numbers.MoodStart;
+	MoodFrom = MoodNow = IsCargo() ? Numbers.CargoStart : Numbers.MoodStart;
 	const FCabItem* Fare = Content.Find(Mine.bOrdinary ? TEXT("fares/ordinary_passengers") : TEXT("fares/fares"), Mine.Fare);
 	if (!Fare) { Fare = Content.Find(TEXT("fares/help"), Mine.Fare); }
 	if (Fare)
@@ -489,7 +489,7 @@ bool FCabRide::ShowsQuirk(const FCabRideStep& Seen) const
 	if (Hard == TEXT("gives_hint")) { return MoodNow >= HardValue(TEXT("at_mood")); }
 	if (Hard == TEXT("quotes_route")) { return bLater && bFlies && !Seen.bOrderly; }
 	if (Hard == TEXT("always_witness")) { return Seen.CrashLost > 0 || (bLater && bFlies && !Seen.bOrderly); }
-	if (Hard == TEXT("ruined_by_bumps")) { return bLater && MoodNow > Numbers.MoodStart; }
+	if (Hard == TEXT("ruined_by_bumps")) { return bLater && MoodNow > MoodFrom; }
 	if (Hard == TEXT("forgets_address")) { return bLater && FVector::Dist(Seen.Place, Mine.To.Place) < FVector::Dist(Mine.From.Place, Mine.To.Place) / 2; }
 	return bLater && Hard != TEXT("none");
 }
@@ -700,6 +700,7 @@ void FCabRide::Step(const FCabRideStep& Seen, double Seconds, TArray<FString>& E
 		if (Hovers(Seen, Target()->Place, Seconds, Need))
 		{
 			bAboard = true;
+			if (!IsCargo()) { MoodFrom = MoodNow = FMath::Min(100.0, MoodNow + Seen.MoodMore); }
 			Finish(Events);
 		}
 	}

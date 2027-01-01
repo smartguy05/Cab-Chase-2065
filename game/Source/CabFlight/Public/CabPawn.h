@@ -162,6 +162,7 @@ public:
 	// Unset away from the lanes. Whoever knows the lanes keeps it right.
 	TOptional<FCabSpeedSign> SpeedSign;
 	bool IsInTube() const { return bRidden; } // Carried through a chute or a pipe
+	bool IsCarried() const { return bRidden || bLifted; } // or up or down a lift
 	bool FliesByPointing() const { return bPointing; }
 	bool IsDark() const { return bDark; }
 	// systems-reference.md, Headlights. Going dark turns them off too, and they come back as they were.
@@ -368,6 +369,7 @@ private:
 	FCabTubeNumbers RideNumbers;
 	FCabTube InTube;
 	bool bRidden = false;
+	bool bLifted = false;
 	double TubeLamps = 1, TubeEye = 3, TubeBackM = 0, TubeUpM = 0;
 	bool bLed = false; // By the walls of a chute, so only down. The speed ahead waits for the way out
 	bool bOnSide = false; // What it bumps into with. It changes only where there is room

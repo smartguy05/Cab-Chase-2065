@@ -73,6 +73,7 @@ struct FCabSuspect
 	int32 LowProfile = 5;
 	double DroneIdTimes = 1; // As with a scanner lead
 	double DroneRangeTimes = 1; // As with a police radio
+	double AlongsideIdTimes = 1; // As in a cab that nobody suspects
 	bool bSmoke = false;     // Nobody behind it sees through that
 	bool bLikeOthers = false; // Drones take it for an ordinary vehicle
 	FVector Ahead = FVector::ForwardVector;

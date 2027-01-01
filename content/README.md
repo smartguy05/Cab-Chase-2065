@@ -50,6 +50,10 @@ python3 content/map/check_map.py
 | `drift_speed_cost` | Speed lost while drifting |
 | `passenger_shake` | Mood lost to crashes and drops, and Dr. Sorrel's shake meter |
 | `gate_drone_id` | ID gained from gates and drones |
+| `camera_id` | ID gained from cameras |
+| `police_id` | ID gained from a patrol alongside |
+| `halo_id` | ID gained from anybody in the Halo, unless there is a chase |
+| `mood_start` | Added to the mood of a passenger who gets in |
 | `show_police` | Units and roadblocks appear on the map |
 | `drone_range` | How far away drones notice you |
 | `dead_zone_effect` | How much lift dead zones pull you down |

@@ -42,6 +42,7 @@ struct FCabHeatStep
 	bool bPatrolNear = false; // Somebody who could check the cab
 	double Kmh = 0;
 	bool bAwaited = false;  // They know where it must come out, so the search does not end before it does
+	bool bCarried = false;  // A lift or a pipe takes it along, where nobody can pull over
 };
 
 // How much the police want one cab, and how sure they are of who is in the back.
@@ -61,6 +62,7 @@ public:
 	bool IsHunted() const { return Now == ECabHunt::Pursuit || Now == ECabHunt::Search; }
 	bool IsMade() const { return bMade; }
 	bool IsAskedToStop() const { return CheckLeftS > 0; } // Flagged: a patrol wants a look
+	bool CheckWaits() const { return bCheckWaits; } // until the cab is out of the lift or pipe
 	double CheckShare() const { return CheckedS / FMath::Max(0.01, Numbers.CheckWaitS); }
 	double SearchLeftS() const { return SearchLeft; }
 	double SearchAllS() const { return SearchAll; }
@@ -93,6 +95,7 @@ private:
 	bool bMade = false, bFlagged = false;
 	double Unseen = 0, SearchLeft = 0, SearchAll = 0, Pressure = 0, Boxed = 0;
 	double CheckLeftS = 0, CheckedS = 0, AloneS = 0;
+	bool bCheckWaits = false;
 	int32 SaidLevel = 0;
 	double Clock = 0;
 	TMap<uint32, double> LastHit;

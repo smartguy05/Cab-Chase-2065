@@ -145,7 +145,9 @@ void FCabHeat::Step(const FCabHeatStep& Seen, double Seconds, TArray<FName>& Eve
 	if (Now == ECabHunt::Caught) { return; }
 
 	// A check: stop and wait, or run
-	if (CheckLeftS > 0)
+	bCheckWaits = CheckLeftS > 0 && Seen.bCarried && Seen.Kmh >= Numbers.BoxedKmh;
+	if (bCheckWaits) { CheckLeftS = Numbers.CheckAnswerS; }
+	else if (CheckLeftS > 0)
 	{
 		if (Seen.Kmh < Numbers.BoxedKmh)
 		{

@@ -454,6 +454,7 @@ void UCabJobs::Work(double Seconds)
 	}
 	AnyShots(Seconds);
 	Step.CrashLost = CrashLost;
+	Step.MoodMore = Cab()->Built().Changed(TEXT("mood_start"), 0);
 	Step.ShakeTimes = Cab()->Built().Changed(TEXT("passenger_shake"), 1);
 	Step.bHardDrop = State.bDropping && !bWasDropping;
 	Step.NearMisses = Cab()->NearMisses() - NearMissesBefore;

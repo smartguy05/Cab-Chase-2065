@@ -41,7 +41,7 @@ A 5 gives normal range. The Comet (1) is noticed from 20% further away, and a 10
 - **Pressure:** while police can see you during a pursuit, Heat rises by 10 every 30 seconds, so a chase cannot stay easy forever.
 - **Search:** starts after 5 seconds unseen. Heat is frozen during the search and drops to 0 when it ends. Being seen again returns to pursuit at the same Heat.
 - **Made:** set when ID reaches 100, cleared when it falls below 100. While Made, any sighting starts a pursuit at 60 Heat or higher.
-- **Flagged:** happens once each time ID reaches 50 or more. Falling below 50 resets it.
+- **Flagged:** happens once each time ID reaches 50 or more. Falling below 50 resets it. In a lift, chute or pipe you cannot pull over, so your 5 seconds only start once you are out.
 - **Nobody:** changing face sets ID to 0 and clears Made.
 - **Traffic cannot be blamed on you** unless you touched it.
 - **Free flight and ordinary passengers:** ID is not tracked at all.
@@ -342,7 +342,7 @@ Everyone can buy other accessories from the start. A job that you leave costs no
 
 - **The cover bar** is full at the pickup. It empties in 12 seconds away from the road, or faster than 1.25 times the limit, where the speedometer is red. So a short cut is possible, but it must be short.
 - **On the road** it fills in 20 seconds. Waiting there changes nothing, and neither does flying to or from the door: as far as the road is from it, plus 60 m.
-- **While at least half is left,** gates and cameras let you pass without adding ID. Otherwise the road itself would give the passenger away.
+- **While at least half is left,** nobody who looks at you adds ID: gates, cameras, drones, patrols beside you and the car that follows. Otherwise the road itself would give the passenger away.
 - **An unmarked car,** an ordinary Hearth, comes from behind after 15 seconds and follows for 45, a little to the right and above, so that you can find it with a look behind. While it sees you, the bar empties twice as fast. In a chase its lights go on.
 - **When it is empty,** they know who is aboard: Heat 40, a patrol from 130 m away, and no clean bonus. The job goes on. Once you have escaped, half the cover is back, and it does not drop for 30 seconds, so that you can find the road. Without that the next chase began 6 seconds later (played on 1 January 2027).
 

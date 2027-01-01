@@ -230,6 +230,7 @@ flight.hidden,In flight,label,Hidden,,1
 flight.blending,In flight,label,Lost in the traffic,While the police cannot pick the cab out among others,1
 flight.escaped,In flight,label,Lost them,,1
 flight.pull_over,In flight,label,Police: pull over,,1
+flight.pull_over_later,In flight,label,Police: pull over when you are out,"In a lift or pipe, where nobody can stop",1
 flight.checking,In flight,label,Being checked,,1
 flight.id,In flight,label,ID {number},"Under the wanted poster, 0 to 100",1
 flight.flagged,In flight,label,Flagged,,1
@@ -961,7 +962,7 @@ accessory.second_wind.catch,Accessories,text,Costs 10% of the cab's health,,1
 cab.hackney.special,Cabs,text,Cameras add 25% less ID,,1
 cab.wasp.special,Cabs,text,Fits through slots no other cab can,,1
 cab.brick.special,Cabs,text,Can smash through light barriers,,1
-cab.longboat.special,Cabs,text,Not treated as suspicious in the Halo. Carries extra passengers,,1
+cab.longboat.special,Cabs,text,"Police suspect it less, and not at all in the Halo. A soft ride, and room for more",,1
 cab.comet.special,Cabs,text,Boost lasts 1 second longer,,1
 cab.plumbers_special.special,Cabs,text,"Patrols ignore it until Heat 20, and the siren clears traffic",,1
 cab.niner.special,Cabs,text,Rides tram lines at full speed without counting as leaving a lane,,1
