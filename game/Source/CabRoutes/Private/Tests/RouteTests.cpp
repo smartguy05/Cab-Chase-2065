@@ -433,9 +433,14 @@ bool FCabShortcutTest::RunTest(const FString&)
 		Guide.Update(Map.Network, FVector(Wall.Min.X - 2, From.Y + 300, From.Z), 0, 0, 0.1, None);
 		for (double At = 0; At < 120; At += 5) { TestFalse("Not through the wall in front of it", Wall.IsInside(Guide.Route().Path.At(At))); }
 	}
-	Said.Reset();
-	const double Wrong = Trip(1, false, Said);
-	// The wrong place lies in any direction, so it can also be on the way there, and then the trip is no longer
+	// The wrong place lies in any direction. Just behind the real one, the cab arrives before anybody notices, so that it takes a few trips
+	double Wrong = 0;
+	for (int32 i = 0; i < 12 && WrongAt < 0; ++i)
+	{
+		Said.Reset();
+		Wrong = Trip(1, false, Said);
+		TestTrue(TEXT("There in the end, wherever he sent it"), Has(Said, "arrived"));
+	}
 	TestTrue(FString::Printf(TEXT("Wrong first, and then there: %.0f m"), Wrong), Has(Said, "wrong") && Has(Said, "arrived"));
 	TestTrue(FString::Printf(TEXT("It was wrong by as much as it should be: %.0f m"), WrongAt), FMath::Abs(WrongAt - Map.Guide.WrongM) <= Map.Guide.SeesWrongM + 1);
 	return true;

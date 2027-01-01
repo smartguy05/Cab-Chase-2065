@@ -57,20 +57,24 @@ void ACabRooms::Build(const FJsonObject& All)
 		const FString Name = Its.GetStringField(TEXT("model")), Model = Name.StartsWith(TEXT("den_")) ? Name : TEXT("room_") + Name;
 		auto Row = [](const TSharedPtr<FJsonValue>& Value) { TArray<double> Out; for (const TSharedPtr<FJsonValue>& V : Value->AsArray()) { Out.Add(V->AsNumber()); } return Out; };
 		const TArray<double> At = Row(Its.TryGetField(TEXT("at"))), Size = Row(Its.TryGetField(TEXT("size")));
-		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *Model, *Model, *Model));
-		if (!Mesh || At.Num() != 5 || Size.Num() != 5) { UE_LOG(LogCabRooms, Error, TEXT("The room %s has no model or no place"), *Name); continue; }
+		// The market has only people here. Its stalls stand with the fronts of the streets
+		UStaticMesh* Mesh = Name.IsEmpty() ? nullptr : LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/%s/SM_%s.SM_%s"), *Model, *Model, *Model));
+		if ((!Mesh && !Name.IsEmpty()) || At.Num() != 5 || Size.Num() != 5) { UE_LOG(LogCabRooms, Error, TEXT("The room %s has no model or no place"), *Name); continue; }
 		FRoom& Room = Rooms.AddDefaulted_GetRef();
 		Room.At = CabFacing(FVector(At[0], At[1], At[2]), At[3], At[4]);
 		Room.Middle = Room.At.TransformPosition(InRoom(0, Size[1] / 2, Size[3]));
 		Room.FarM = Size[1] / 2;
 		// On a leaning floor they still stand up, or nearly
 		Room.Upright = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(FVector::UpVector, Room.At.InverseTransformVectorNoScale(FVector::UpVector)), 0.85);
-		UStaticMeshComponent* Walls = NewObject<UStaticMeshComponent>(this);
-		Walls->SetStaticMesh(Mesh);
-		Walls->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
-		Walls->SetupAttachment(RootComponent);
-		Walls->SetWorldTransform(Room.At);
-		Walls->RegisterComponent();
+		if (Mesh)
+		{
+			UStaticMeshComponent* Walls = NewObject<UStaticMeshComponent>(this);
+			Walls->SetStaticMesh(Mesh);
+			Walls->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+			Walls->SetupAttachment(RootComponent);
+			Walls->SetWorldTransform(Room.At);
+			Walls->RegisterComponent();
+		}
 		for (const TSharedPtr<FJsonValue>& Value : Its.GetArrayField(TEXT("solid")))
 		{
 			const TArray<double> B = Row(Value);
@@ -158,7 +162,7 @@ void ACabRooms::Build(const FJsonObject& All)
 		Same->AddInstances(Who[Name], false, true);
 		Kinds.Add(Same);
 	}
-	if (Cube)
+	if (Cube && Solid.Num())
 	{
 		UInstancedStaticMeshComponent* Firm = NewObject<UInstancedStaticMeshComponent>(this, TEXT("Solid"));
 		Firm->SetStaticMesh(Cube);

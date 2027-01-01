@@ -113,6 +113,7 @@ bool UCabCity::Open(FString& OutProblem)
 		{
 			Still.Append(Streets->GetArrayField(TEXT("models")));
 			Alleys->SetArrayField(TEXT("solid"), Streets->GetArrayField(TEXT("solid")));
+			GetWorld()->SpawnActor<ACabRooms>()->Build(*Streets); // The people of the market
 		}
 		else { UE_LOG(LogCabCity, Error, TEXT("The side streets have no fronts: Grey/streets.json is missing")); }
 		Alleys->SetArrayField(TEXT("models"), Still);

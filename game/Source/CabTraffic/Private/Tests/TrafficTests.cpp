@@ -1007,7 +1007,7 @@ bool FCabStreetTest::RunTest(const FString&)
 	{
 		const FString Kind = One->AsArray()[0]->AsString();
 		Kinds.Add(Kind);
-		if (!Kind.StartsWith(TEXT("scene_")) && !Kind.StartsWith(TEXT("stop_"))) { ++Boxed; }
+		if (!Kind.StartsWith(TEXT("scene_")) && !Kind.StartsWith(TEXT("stop_")) && !Kind.StartsWith(TEXT("market_"))) { ++Boxed; }
 	}
 	TestTrue("Every street has its own sign", Kinds.Num() > 17);
 	for (const FString& Kind : Kinds) { TestNotNull(*Kind, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/alley_%s/SM_alley_%s.SM_alley_%s"), *Kind, *Kind, *Kind))); }

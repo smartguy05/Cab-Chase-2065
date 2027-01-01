@@ -25,4 +25,8 @@ Seven of the eight rooms that an alley goes straight through, as on the [asset l
 
 `blender -b -P tools/rooms/stops.py` writes `stops.glb`: 22 fronts of 16 m with a deck, one for each named stop that has no finished model. `python3 tools/grey_district/scenes.py` finds their places, and `game/tools/import_vehicles.sh alley_stop_florist` and so on brings them in.
 
+## Landings of the market
+
+`blender -b -P tools/rooms/market.py` writes `market.glb`: the landings of the upper stalls and the north gate. The stalls themselves come from [Tangle Market](../middles/market/README.md).
+
 Everything is made by these scripts, without pictures or parts from elsewhere.

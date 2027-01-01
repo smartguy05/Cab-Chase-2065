@@ -51,6 +51,8 @@ Eight floors of stalls hung on cables. Canvas, rope, fruit and shouting. Everyth
 
 **In the game since 31 December 2026:** the Big Scale, the Tuna over eight stalls that cabs can fly between, and the Lantern Net, which hangs 65 metres from its place on the map because it is 120 metres wide. Lanterns are not solid. Nothing sways yet.
 
+**Stalls since 1 January 2027:** five tiers of them hang at the upper stalls, one above the other, and one tier behind the north gate, which you fly through. Each tier has eight stalls on both sides of a way 12 m wide, with their keepers and a few shoppers. The stalls are solid, and the ropes, lanterns and flags over them are not. At both stops your passenger waits on a landing between two stalls. The Stall Run is too narrow for stalls and keeps its awnings.
+
 **Used by:** Missions 1, 3, 5 and 8. The chase in mission 3 runs from the north gate, through Rope Walk, into chute 7.
 
 | Landmark | Floor | What it is |

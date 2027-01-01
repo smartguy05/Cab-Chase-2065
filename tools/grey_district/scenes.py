@@ -38,7 +38,7 @@ def main():
         take_away(path, city, json.loads(TARGET.read_text()))
     solid = Grid(standing_there()[0])
     flown, busy = all_ways(), Grid([])
-    for name in ('hides', 'rooms', 'alleys'):
+    for name in ('hides', 'rooms', 'alleys')+(('market',) if (OUT/'market.json').exists() else ()):
         for row in grey(name)['clear']:
             busy.add(Box(tuple(row[:3]), tuple(row[3:6]), row[6]))
     for row in grey('finds')['finds']:
