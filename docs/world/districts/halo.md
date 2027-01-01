@@ -36,6 +36,8 @@ Mansions on lawns, each on top of its own tower, white stone, long shadows. Very
 | **The Topiary Whale** | 915 | A hedge as long as a tram, cut into a whale. Nobody up here has ever seen the sea |
 | **The Sundial** | 903 | As wide as a cab rank. The only clock in the city that needs no power, and it is always right |
 
+First real shapes since 1 January 2027, from `tools/rooms/sights.py`. The Hall stands 12 metres over its roof, the Whale in a garden of its own, 40 by 15 metres, with its tail raised high enough to fly under. The Sundial's shadow is the sun's own.
+
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|
 | 1 | **The Tradesmen's Entrance** | Laundry run | 6 m | Behind the houses, past the bins and the washing, and round the edge of every garden. Misses the gate on the lane from Gate Nine |
@@ -76,6 +78,8 @@ One glass dome, a whole wood inside it, and a lane through the middle. Warm, gre
 | **The Great Dome** | 948 | Gold ribs and very clean glass, a tower high. You can see it from Gate Nine |
 | **The Peacock Stairs** | 912 | A hundred marble steps, going nowhere. They were built for one peacock, which prefers the lane |
 | **The Orangery** | 906 | Gold glass and forty orange trees. The oranges are for looking at |
+
+First real shapes since 1 January 2027, from `tools/rooms/sights.py`. The Dome is open: a cab fits through its four doors, and between the birds inside. Its ribs are solid, the plants give way.
 
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|

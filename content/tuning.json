@@ -2604,6 +2604,23 @@
   "cab_high_m": 1.4,
   "far_m": 320
  },
+ "sights": {
+  "soap_size_m": [
+   16,
+   24,
+   1.2
+  ],
+  "soap_turn_deg_s": 9,
+  "soap_most_deg": 78,
+  "soap_seen_m": 260,
+  "wheel_turn_s": 40,
+  "needle_beat_s": 3.2,
+  "needle_miss_every_s": 22.4,
+  "ticker_cell_m": 2.9,
+  "ticker_high_m": 5,
+  "ticker_step_s": 0.24,
+  "ticker_far_m": 420
+ },
  "gaps": {
   "from_kmh": 40,
   "way_share": 0.8,
@@ -2697,6 +2714,55 @@
    "hidden_sump_18": {
     "kind": "wheel",
     "clear_m": 1.1
+   },
+   "hidden_halo_12": {
+    "kind": "slot",
+    "model": "whale",
+    "opening_m": [
+     14.5,
+     0,
+     4,
+     7,
+     7.6
+    ]
+   },
+   "hidden_glassline_07": {
+    "kind": "slot",
+    "model": "balance",
+    "opening_m": [
+     0,
+     0,
+     -9,
+     36,
+     10
+    ],
+    "leaned": 0.8
+   },
+   "hidden_glassline_22": {
+    "kind": "spokes",
+    "clear_m": 1.1
+   },
+   "hidden_shade_19": {
+    "kind": "slot",
+    "model": "ballroom",
+    "opening_m": [
+     -1.5,
+     23,
+     4,
+     10,
+     7
+    ]
+   },
+   "hidden_shade_20": {
+    "kind": "slot",
+    "model": "kiss",
+    "opening_m": [
+     14.5,
+     0,
+     4,
+     9,
+     10
+    ]
    }
   }
  },

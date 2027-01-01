@@ -9,7 +9,9 @@
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
 #include "CabTrams.h"
+#include "CabFacing.h"
 #include "CabGaps.h"
+#include "CabSights.h"
 #include "CabGlows.h"
 #include "CabEdge.h"
 #include "CabEdgeWall.h"
@@ -851,10 +853,10 @@ bool FCabGapsTest::RunTest(const FString&)
 	FCabRouteNetwork Network;
 	FString Why;
 	if (!FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
-	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_middles_23"), TEXT("hidden_glassline_08"), TEXT("hidden_shade_06"), TEXT("hidden_shade_07"), TEXT("hidden_shade_13"), TEXT("hidden_sump_18") })
+	for (const TCHAR* Id : { TEXT("hidden_middles_11"), TEXT("hidden_middles_22"), TEXT("hidden_middles_23"), TEXT("hidden_glassline_08"), TEXT("hidden_shade_06"), TEXT("hidden_shade_07"), TEXT("hidden_shade_13"), TEXT("hidden_sump_18"), TEXT("hidden_halo_12"), TEXT("hidden_glassline_07"), TEXT("hidden_glassline_22"), TEXT("hidden_shade_19"), TEXT("hidden_shade_20") })
 	{
 		const FCabItem* Item = Content->Find(TEXT("map/places/places"), Id);
-		TestTrue(FString(Id) + TEXT(" is a gap"), Item && Item->Text(TEXT("set")) == TEXT("gaps") && TArray<FString>{ TEXT("slot"), TEXT("wheel"), TEXT("trams"), TEXT("way"), TEXT("into") }.Contains(CabGaps::Word(*Content, Id, TEXT("kind"))));
+		TestTrue(FString(Id) + TEXT(" is a gap"), Item && Item->Text(TEXT("set")) == TEXT("gaps") && TArray<FString>{ TEXT("slot"), TEXT("wheel"), TEXT("spokes"), TEXT("trams"), TEXT("way"), TEXT("into") }.Contains(CabGaps::Word(*Content, Id, TEXT("kind"))));
 		if (CabGaps::Word(*Content, Id, TEXT("kind")) == TEXT("into"))
 		{
 			for (const TCHAR* Which : { TEXT("from"), TEXT("route") })
@@ -1013,7 +1015,55 @@ bool FCabStreetTest::RunTest(const FString&)
 	for (const FString& Kind : Kinds) { TestNotNull(*Kind, LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/alley_%s/SM_alley_%s.SM_alley_%s"), *Kind, *Kind, *Kind))); }
 	TSharedPtr<FJsonObject> Locks;
 	const bool bLocks = FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/locks.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Locks) && Locks;
-	TestEqual("All are solid", Streets->GetArrayField(TEXT("solid")).Num(), Boxed + (bLocks ? Locks->GetArrayField(TEXT("solid")).Num() : 0));
+	TSharedPtr<FJsonObject> Sights;
+	const bool bSights = FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/sights.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Sights) && Sights;
+	TestEqual("All are solid", Streets->GetArrayField(TEXT("solid")).Num(), Boxed + (bLocks ? Locks->GetArrayField(TEXT("solid")).Num() : 0) + (bSights ? Sights->GetArrayField(TEXT("solid")).Num() : 0));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSightsTest, "CabChase.CabTraffic.Sights.StandAndCanBeDared", Flags)
+bool FCabSightsTest::RunTest(const FString&)
+{
+	FString Text;
+	TSharedPtr<FJsonObject> Streets;
+	if (!TestTrue("The file of the streets is there", FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("Grey/streets.json"))) && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Streets) && Streets)) { return false; }
+	TMap<FString, FTransform> Stands;
+	for (const TSharedPtr<FJsonValue>& One : Streets->GetArrayField(TEXT("sights")))
+	{
+		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
+		const FString Name = Row[0]->AsString();
+		FTransform Where = CabFacing(FVector(Row[1]->AsNumber(), Row[2]->AsNumber(), Row[3]->AsNumber()), Row[4]->AsNumber(), 0);
+		Where.SetScale3D(FVector(Row[5]->AsNumber()));
+		Stands.Add(Name, Where);
+		// These two are made in the game
+		if (Name != TEXT("ticker") && Name != TEXT("soap")) { TestNotNull(*(Name + TEXT(" has a model")), LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Places/sight_%s/SM_sight_%s.SM_sight_%s"), *Name, *Name, *Name))); }
+	}
+	TestEqual("All of them", Stands.Num(), 19);
+	// A cab fits through the middle of each opening: nothing solid within two metres, from 12 m before it to 12 m behind
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	for (const TCHAR* Id : { TEXT("hidden_halo_12"), TEXT("hidden_glassline_07"), TEXT("hidden_shade_20") })
+	{
+		const FTransform* Its = Stands.Find(CabGaps::Word(*Content, Id, TEXT("model")));
+		const TArray<double> Slot = Content->TuningList(FString(TEXT("gaps.those.")) + Id + TEXT(".opening_m"));
+		if (!TestTrue(FString(Id) + TEXT(" has its landmark"), Its && Slot.Num() == 5)) { continue; }
+		for (double Far = -12; Far <= 12; Far += 1)
+		{
+			const FVector At = Its->TransformPosition(FVector(Slot[0], -Slot[1] + Far, Slot[2]) * CabUnits::CmPerM);
+			for (const TSharedPtr<FJsonValue>& One : Streets->GetArrayField(TEXT("solid")))
+			{
+				const TArray<TSharedPtr<FJsonValue>>& N = One->AsArray();
+				const FTransform Box(FRotator(0, -N[6]->AsNumber(), 0), CabUnits::ToUnreal(FVector(N[0]->AsNumber(), N[1]->AsNumber(), N[2]->AsNumber())));
+				const FVector In = Box.InverseTransformPosition(At) / CabUnits::CmPerM;
+				if (FMath::Abs(In.X) < N[3]->AsNumber() + 2 && FMath::Abs(In.Y) < N[4]->AsNumber() + 2 && FMath::Abs(In.Z) < N[5]->AsNumber() + 1.2) { AddError(FString::Printf(TEXT("%s: something solid stands in the way, %.0f m from its middle"), Id, Far)); break; }
+			}
+		}
+	}
+	TestEqual("The Needle is dark between two beats", ACabSights::Beat(0, 3, 30), 0.0, 0.001);
+	TestEqual("and bright in the middle of one", ACabSights::Beat(1.5, 3, 30), 1.0, 0.001);
+	TestTrue("Now and then it misses one", ACabSights::Beat(28.5, 3, 30) < 0.5);
+	TestEqual("She turns no faster than this", ACabSights::Turned(0, 60, 78, 2), 2.0, 0.001);
+	TestEqual("no further than this", ACabSights::Turned(77, 170, 78, 5), 78.0, 0.001);
+	TestEqual("and stops when she looks at you", ACabSights::Turned(10, 11, 78, 5), 11.0, 0.001);
 	return true;
 }
 

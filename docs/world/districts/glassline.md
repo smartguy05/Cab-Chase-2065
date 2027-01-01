@@ -14,6 +14,8 @@ Steel, white light and straight edges. So clean that a dented cab is the most co
 | **The Ticker** | 720 | Share prices running round a whole block. Watch for LIFT going up after every blackout |
 | **The Golden Door** | 684 | Forty metres high, solid gold, and painted on |
 
+First real shapes since 1 January 2027, from `tools/rooms/sights.py`. The Balance is a bridge 33 metres long with a pair of scales on its roof. Both ends say THE TALLER ONE. The letters of the Ticker run round all four sides of a house, orange for down and turquoise for up. The painter's cradle still hangs before the Door.
+
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|
 | 1 | **Vault Alley** | Zigzag | 12 m | Armoured walls on both sides. Snakes hit them very hard |
@@ -40,7 +42,7 @@ Steel, white light and straight edges. So clean that a dented cab is the most co
 | **Missing Cats** | In a planter outside the vault |
 | **Pirate Boosters** | Ledger FM mast |
 | **Line 9 Records** | A shredder bin behind the tellers (inquiry). A deposit box left open (inquiry) |
-| **Daredevil Gaps** | Under the Balance bridge: under the bridge upside down. Vault Alley at full speed: every corner of Vault Alley above 120 km/h |
+| **Daredevil Gaps** | Under the Balance bridge: under the bridge, tipped onto your side. Vault Alley at full speed: every corner of Vault Alley above 120 km/h |
 
 ## Billboard Gorge
 
@@ -59,6 +61,8 @@ The one canyon in the Glassline where adverts are allowed, so all of them are he
 | **The Three Smiles** | 700 | Three identical mouths, fifteen floors tall. Learn which one has the gold tooth |
 | **The Woman with the Soap** | 760 | An advert that turns to watch you pass. It is only a loop. Probably |
 | **The Blank** | 720 | The one empty board in the Gorge. Nobody knows who pays for it, until mission 17 |
+
+First real shapes since 1 January 2027, from `tools/rooms/sights.py`. The Woman with the Soap turns to whoever is nearest within 260 metres, at 9° a second, never further than 78° to a side. She is solid. The Blank glows white, with a small note: PAID.
 
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|
@@ -99,6 +103,8 @@ Black glass, cyan light, polite signs. The hum of the lift grid is louder here t
 | **The Needle** | 845 | Ascendant headquarters. The light at the tip pulses with the lift grid, and lately it stutters |
 | **The Wheel** | 740 | A turning sculpture of a lift ring. It creaks |
 | **The Promise** | 700 | A slogan in letters ten floors high: WE HOLD YOU UP |
+
+First real shapes since 1 January 2027, from `tools/rooms/sights.py`. The Needle's light beats every 3.2 seconds and misses one beat in seven. The Wheel turns once in 40 seconds. Its rim is solid and its spokes are not. The Promise hangs 470 metres down the side of one tower, one letter under the other, and the last P has come loose.
 
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|

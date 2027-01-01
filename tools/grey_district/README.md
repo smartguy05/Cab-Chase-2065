@@ -95,6 +95,8 @@ It also writes `game/Grey/garages.json`: the mouths of the [parking garages](../
 
 `market.py` hangs Tangle Market at its two stops: tiers of the stalls in `tools/middles/market`, with a landing from `tools/rooms/market.py`. Run it after `scenes.py`. Without `market.json` it looks for new places.
 
+`sights.py` places the landmarks of the Halo, the Glassline and the Slant, from `tools/rooms/sights.py`: on a roof, on a pedestal, on a wall or from house to house, each as near to its place on the map as it fits. It takes the grey cubes that stood for them away. Run it after `locks.py`, then `streets.py` and `harbor.py`.
+
 `locks.py` builds the steel round the shafts of the freight locks, from the pieces of `tools/rooms/locks.py`. Run `streets.py` after it.
 
 `glows.py` finds walls for the lit landmarks of the Sump, with their fronts from `tools/rooms/sump.py`, and writes `game/Grey/glows.json`. Run it after `hides.py`, and then `streets.py`, which takes the fronts into its own list.

@@ -241,6 +241,16 @@ edge.sign,Signs,label,Turn back,"The large sign of light at the edge of the city
 edge.sign.more,Signs,label,The lift grid ends here,Its second line,1
 edge.home,Signs,label,This way home,The same sign from outside,1
 edge.home.more,Signs,label,Lift starts here,Its second line,1
+sign.ticker.1,Signs,label,LIFT +4.1,Share prices that run round a block in Ledger Row. A - makes it orange and a + turquoise,1
+sign.ticker.2,Signs,label,SOAP +0.3,The same,1
+sign.ticker.3,Signs,label,KRILL -2.2,The same,1
+sign.ticker.4,Signs,label,HATS +1.0,The same,1
+sign.ticker.5,Signs,label,TEA -0.4,The same,1
+sign.ticker.6,Signs,label,CALM -6.5,The same,1
+sign.ticker.7,Signs,label,LIFT +4.2,The same,1
+sign.ticker.8,Signs,label,UMBRELLAS +9.9,The same,1
+sign.ticker.9,Signs,label,PROMISES -0.1,The same,1
+sign.ticker.10,Signs,label,LUCK: NOT TRADED TODAY,The same,1
 flight.boxed_in,In flight,label,Boxed in,,1
 flight.no_road_data,In flight,label,No road data,The GPS is on an unofficial route,1
 flight.gps_off,In flight,label,GPS off,,1

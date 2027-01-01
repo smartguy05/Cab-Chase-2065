@@ -13,7 +13,9 @@
 #include "CabDoors.h"
 #include "CabCrowds.h"
 #include "CabHides.h"
+#include "CabFacing.h"
 #include "CabLandmarks.h"
+#include "CabSights.h"
 #include "CabRooms.h"
 #include "CabWashing.h"
 #include "CabTube.h"
@@ -114,6 +116,14 @@ bool UCabCity::Open(FString& OutProblem)
 			Still.Append(Streets->GetArrayField(TEXT("models")));
 			Alleys->SetArrayField(TEXT("solid"), Streets->GetArrayField(TEXT("solid")));
 			GetWorld()->SpawnActor<ACabRooms>()->Build(*Streets); // The people of the market
+			Statues = GetWorld()->SpawnActor<ACabSights>();
+			Statues->Build(*Streets);
+			for (const TSharedPtr<FJsonValue>& One : Rooms ? Rooms->GetArrayField(TEXT("rooms")) : TArray<TSharedPtr<FJsonValue>>())
+			{
+				const TSharedPtr<FJsonObject>& Its = One->AsObject();
+				const TArray<TSharedPtr<FJsonValue>>& At = Its->GetArrayField(TEXT("at"));
+				Statues->Remember(Its->GetStringField(TEXT("model")), CabFacing(FVector(At[0]->AsNumber(), At[1]->AsNumber(), At[2]->AsNumber()), At[3]->AsNumber(), At[4]->AsNumber()));
+			}
 		}
 		else { UE_LOG(LogCabCity, Error, TEXT("The side streets have no fronts: Grey/streets.json is missing")); }
 		Alleys->SetArrayField(TEXT("models"), Still);
@@ -175,6 +185,8 @@ TArray<TPair<FString, FVector>> UCabCity::GapMarks() const
 		const FString Id(One.Key), Kind = CabGaps::Word(*Content, Id, TEXT("kind"));
 		TOptional<FVector> At;
 		if (Kind == TEXT("slot") && Sights) { At = Sights->MiddleOf(CabGaps::Word(*Content, Id, TEXT("model")), Content->TuningList(TEXT("gaps.those.") + Id + TEXT(".opening_m"))); }
+		if (Kind == TEXT("slot") && Statues && !At) { At = Statues->MiddleOf(CabGaps::Word(*Content, Id, TEXT("model")), Content->TuningList(TEXT("gaps.those.") + Id + TEXT(".opening_m"))); }
+		else if (Kind == TEXT("spokes") && Statues) { At = Statues->WheelMark(); }
 		else if (Kind == TEXT("wheel") && Lights) { At = Lights->WheelMark(); }
 		else if (Kind == TEXT("posts"))
 		{
@@ -286,7 +298,7 @@ const UStaticMeshComponent* UCabCity::PostsOf(const FString& Model) const
 	return nullptr;
 }
 
-TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, CabGaps::FRuns& Runs) const
+TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, double Leaned, CabGaps::FRuns& Runs) const
 {
 	TArray<FString> Out;
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();
@@ -354,7 +366,10 @@ TArray<FString> UCabCity::GapsPassed(const FVector& FromM, const FVector& ToM, d
 			Run.Door = Door, Run.Turn = Turn;
 			continue;
 		}
-		const bool bDone = Kind == TEXT("slot") ? bQuick && Sights && Sights->Through(CabGaps::Word(*Content, Id, TEXT("model")), FromM, ToM, Content->TuningList(Its + TEXT("opening_m")))
+		const FString Model = CabGaps::Word(*Content, Id, TEXT("model"));
+		const TArray<double> Slot = Content->TuningList(Its + TEXT("opening_m"));
+		const bool bDone = Kind == TEXT("slot") ? bQuick && Leaned >= Content->Tuning(Its + TEXT("leaned")).Get(0) && ((Sights && Sights->Through(Model, FromM, ToM, Slot)) || (Statues && Statues->Through(Model, FromM, ToM, Slot)))
+			: Kind == TEXT("spokes") ? bQuick && Statues && Statues->ThroughWheel(FromM, ToM, Content->Tuning(Its + TEXT("clear_m")).Get(1))
 			: Kind == TEXT("wheel") ? bQuick && Lights && Lights->ThroughWheel(FromM, ToM, Content->Tuning(Its + TEXT("clear_m")).Get(1))
 			: Kind == TEXT("trams") && Trolleys && Trolleys->IsBetween(ToM);
 		if (bDone) { Out.Add(Id); }

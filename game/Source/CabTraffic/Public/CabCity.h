@@ -12,6 +12,7 @@ class ACabGiants;
 class ACabGlows;
 class ACabDoors;
 class ACabLandmarks;
+class ACabSights;
 class ACabWashing;
 class UStaticMeshComponent;
 class ACabLaneMarkers;
@@ -74,7 +75,7 @@ public:
 	bool TubeAt(const FVector& PlaceM, double Ms, bool bOnNose, struct FCabTube& Out) const;
 	// Whether something of this size would meet a pipe that cabs fly in, on its way between two places
 	bool MeetsPipe(const FVector& FromM, const FVector& ToM, double HalfM) const;
-	TArray<FString> GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, CabGaps::FRuns& Runs) const;
+	TArray<FString> GapsPassed(const FVector& FromM, const FVector& ToM, double Kmh, double Leaned, CabGaps::FRuns& Runs) const;
 
 	// Whoever has something for the mini-map of a player adds it here. Asked in every frame.
 	TArray<TFunction<void(const APawn* For, TArray<FCabBlip>&)>> Blips;
@@ -110,6 +111,8 @@ private:
 	TObjectPtr<ACabGlows> Lights;
 	UPROPERTY()
 	TObjectPtr<ACabLandmarks> Sights;
+	UPROPERTY()
+	TObjectPtr<ACabSights> Statues;
 	TMap<FString, FCabHideSpot> HideSpots;
 	UPROPERTY()
 	TObjectPtr<ACabDoors> Gateways;

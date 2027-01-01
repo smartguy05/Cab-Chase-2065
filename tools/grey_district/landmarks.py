@@ -42,7 +42,8 @@ SEATS = {
     'hidden_middles_12': ('stopped_clock',(0,6,.14),-90),
 }
 # Those that are placed elsewhere
-ELSEWHERE = {'landmark_middles_07','landmark_sump_04','landmark_sump_05','landmark_shade_03'}
+ELSEWHERE = {'landmark_middles_07','landmark_sump_04','landmark_sump_05','landmark_shade_03','landmark_shade_08',
+             *(f'landmark_halo_0{i}' for i in range(1,7)),*(f'landmark_glassline_0{i}' for i in range(1,10)),'landmark_shade_07','landmark_shade_09'}
 
 
 def turned(at, yaw, x, y, z=0):

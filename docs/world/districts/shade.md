@@ -103,6 +103,8 @@ A whole tower leaning on another. Floors are walls. People have built homes at e
 | **The sideways chandelier** | 228 | Still lit. People in the Slant take turns paying for it |
 | **The Plumb Line** | 250 | A weight on a very long wire, hung by residents to show how far the tower has moved this year |
 
+First real shapes since 1 January 2027, from `tools/rooms/sights.py`. The Kiss is a bridge of a whole tower that leans across the street, with room for a cab under the place where they touch. The sideways chandelier hangs in the Tilted Ballroom. The Plumb Line says how far it has moved this year: 41 cm.
+
 | # | Route | Type | Narrowest | What it is like |
 |---|---|---|---|---|
 | 1 | **The Tilted Ballroom** | Through-room | 6 m | A ballroom at thirty degrees. The chandelier hangs sideways, and is still lit |

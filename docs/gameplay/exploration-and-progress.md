@@ -129,7 +129,7 @@ These four sets are in the city since 30 December 2026: 62 things. The numbers a
 
 ### Daredevil Gaps
 
-Thirteen are in the game since 31 December 2026. First draft, not tested by playing. The numbers are `gaps` in `content/tuning.json`.
+All eighteen are in the game since 1 January 2027. First draft, not tested by playing. The numbers are `gaps` in `content/tuning.json`.
 
 - **Over the pan, under the beam:** through the left pan of the Big Scale, between its rods.
 - **Through the Big Wheel:** between two spokes, with at least 1.1 metres to each.
@@ -144,9 +144,14 @@ Thirteen are in the game since 31 December 2026. First draft, not tested by play
 - **In and out of the Louvres:** in at one window and out at the other before they shut, at 40 km/h or more.
 - **Through both light smiles:** the last 50 metres before the Three Smiles and the first 50 after them, from the west, without dropping below 40 km/h. Not through the one with the gold tooth.
 - **Straight through the store:** 80% of the Revolving Door at one go, without dropping below 50 km/h. That is through the loading dock and the revolving door, in either direction.
+- **Under the tail of the Whale:** between the raised tail and the lawn, from side to side.
+- **Under the Balance bridge:** within about 10 metres under it, with the cab tipped right onto its side. The plan said upside down, but a cab only tips to 90°.
+- **Through the turning Wheel:** between two of its six spokes, with at least 1.1 metres to each.
+- **Past the chandelier:** under the middle one in the Tilted Ballroom.
+- **Through the Kiss:** under the place where the two towers touch.
 - **All that are a single opening need 40 km/h or more.** Nobody is daring who creeps through.
 - **Each gives experience** like every hidden thing. Progress shows how many you have.
-- **The other 5 wait for the buildings they are in.** Until then nobody can finish the set, and its reward, stunt trails for the boost, is not built.
+- **The reward for the whole set,** stunt trails for the boost, is not built yet.
 - **A small mark** hangs at each one until you have done it: two orange arrows, one over the other. You see it from 180 metres, and only you do. It says that something is possible here, and not what.
 
 ### Line 9 Records

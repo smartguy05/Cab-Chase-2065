@@ -115,11 +115,12 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] Names for a few parks, people in them, and something to do there.
 - [ ] **You:** agree or change the [murals](../gameplay/exploration-and-progress.md#murals-by-brolly): the artist's name, their number, and what the whole set earns.
 - [x] [Dogs, cats, signs and boosters](../gameplay/exploration-and-progress.md#dogs-cats-signs-and-boosters) to find in the city, with a glint and a sound. Done on 30 December 2026.
-- [x] The first thirteen [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), since 31 December 2026.
+- [x] All eighteen [Daredevil Gaps](../gameplay/exploration-and-progress.md#daredevil-gaps), the last five since 1 January 2027.
 - [x] A small mark at each gap that you have not flown yet.
 - [x] Five landmarks of the [Shade](../world/districts/shade.md): the Heart, which beats, the Organ, the Paper Tiger, the Red Mile and the Bass Bins. 31 December 2026.
 - [x] Stand-in sounds for three of them: the beat of the Heart, the whistling Organ and the Bass Bins. The beat is felt in the controller too.
 - [x] Chute 7 with its mouth and the whole Big Pipe under it, solid and flown inside. The cab goes in nose first.
+- [x] The 16 landmarks of the [Halo](../world/districts/halo.md), the [Glassline](../world/districts/glassline.md) and the Slant have a first shape, since 1 January 2027: the Dome, the Whale, the Needle, the Wheel, the Woman with the Soap, the Ticker, the Kiss and the others. Codex may still make finer ones.
 - [x] The compactor in Chute 7, open for 5 seconds and shut for 3.
 - [x] The rubbish that falls down Chute 7 about every minute, with a yellow light and a stand-in rattle before it. 31 December 2026.
 - [x] [Doors, washing and awnings](../gameplay/systems-reference.md#rules-added-for-act-2) in the alleys, frames at the slots and lamps at the forks, 31 December 2026. *To try:* shake off a chase behind a door.
