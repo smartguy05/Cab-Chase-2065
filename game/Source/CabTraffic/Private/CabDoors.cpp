@@ -172,7 +172,7 @@ void ACabDoors::Build(const FJsonObject& Alleys)
 		UBoxComponent* Wall = NewObject<UBoxComponent>(this);
 		Wall->SetBoxExtent(FVector(N(10), N(9), N(11)) * CabUnits::CmPerM);
 		Wall->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-		Wall->SetCollisionObjectType(ECC_WorldDynamic);
+		Wall->SetCollisionObjectType(ECC_PhysicsBody); // The GPS goes round what stands for good
 		Wall->SetupAttachment(RootComponent);
 		Wall->SetWorldTransform(CabFacing(FVector(N(4), N(5), N(6)), N(7), N(8)));
 		Wall->RegisterComponent();
@@ -197,7 +197,7 @@ void ACabDoors::Build(const FJsonObject& Alleys)
 		// The blocks behind a lining stop a cab, and plain boxes in front of a street's galleries
 		const bool bSolid = !One.Key.EndsWith(TEXT("_liner")) && !One.Key.StartsWith(TEXT("alley_street_")) && !One.Key.StartsWith(TEXT("alley_zig_"));
 		All->SetCollisionProfileName(bSolid ? UCollisionProfile::BlockAll_ProfileName : UCollisionProfile::NoCollision_ProfileName);
-		if (bSolid) { All->SetCollisionObjectType(ECC_WorldDynamic); }
+		if (bSolid) { All->SetCollisionObjectType(ECC_PhysicsBody); }
 		All->SetCanEverAffectNavigation(false);
 		All->SetupAttachment(RootComponent);
 		All->RegisterComponent();
@@ -217,7 +217,7 @@ void ACabDoors::Build(const FJsonObject& Alleys)
 		All->SetStaticMesh(Cube);
 		All->SetVisibility(false);
 		All->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
-		All->SetCollisionObjectType(ECC_WorldDynamic);
+		All->SetCollisionObjectType(ECC_PhysicsBody);
 		All->SetCanEverAffectNavigation(false);
 		All->SetupAttachment(RootComponent);
 		All->RegisterComponent();

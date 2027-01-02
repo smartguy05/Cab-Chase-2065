@@ -1233,5 +1233,10 @@ bool FCabAirFromStopTest::RunTest(const FString&)
 		TestTrue("first away from the wall", Way[1].X > Stop.X);
 		for (int32 i = 1; i + 2 < Way.Num(); ++i) { TestTrue("and never through it", Clear(Way[i], Way[i + 1])); }
 	}
+	// The party terrace is 315 m above its lane, with a roof and a wall on the way
+	const FBox Roof(FVector(-60, -60, 120), FVector(40, 60, 130));
+	const FCabAirTest Between = [Clear, Roof](const FVector& A, const FVector& B) { return Clear(A, B) && !Roof.ExpandBy(BallM).IsInside(A) && (A.Equals(B) || !FMath::LineBoxIntersection(Roof.ExpandBy(BallM), A, B, B - A)); };
+	const TArray<FVector> Up = CabFindAirWay(FVector(70, 60, -100), FVector(2, 0, 215), Between);
+	TestTrue("A stop far above is found too", Up.Num() > 2 && Up.Last().Equals(FVector(2, 0, 215)));
 	return true;
 }

@@ -55,11 +55,13 @@ FCabAirTest UCabNavigator::ClearAir(const AActor* Who, double ClearM)
 	{
 		const UWorld* World = Weak.IsValid() ? Weak->GetWorld() : nullptr;
 		if (!World) { return true; }
-		// Buildings only. Whatever moves will be somewhere else by then
+		// Buildings and what stands for good in the alleys. Whatever moves will be somewhere else by then
+		FCollisionObjectQueryParams Fixed(ECC_WorldStatic);
+		Fixed.AddObjectTypesToQuery(ECC_PhysicsBody);
 		const FCollisionShape Ball = FCollisionShape::MakeSphere(ClearM * CabUnits::CmPerM);
 		const FCollisionQueryParams Params(SCENE_QUERY_STAT(CabAirWay), false, Weak.Get());
-		return From.Equals(To) ? !World->OverlapAnyTestByObjectType(CabUnits::ToUnreal(From), FQuat::Identity, ECC_WorldStatic, Ball, Params)
-			: !World->SweepTestByObjectType(CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), FQuat::Identity, ECC_WorldStatic, Ball, Params);
+		return From.Equals(To) ? !World->OverlapAnyTestByObjectType(CabUnits::ToUnreal(From), FQuat::Identity, Fixed, Ball, Params)
+			: !World->SweepTestByObjectType(CabUnits::ToUnreal(From), CabUnits::ToUnreal(To), FQuat::Identity, Fixed, Ball, Params);
 	};
 }
 

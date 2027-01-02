@@ -356,6 +356,58 @@ void UCabDebugHost::AddFlightCommands()
 		if (!Wanted || !Wanted->StartChase(ChaseHeat)) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
+	// For the log: does the GPS lead to every stop of the city, and what stands in its way near the stop
+	Add("check_ways", {}, [CabOf, Word](int32 Player, const TArray<FCabDebugValue>&) -> FCabDebugResult
+	{
+		const ACabPawn* Pawn = CabOf(Player);
+		const UCabCity* City = Pawn ? UCabCity::Of(Pawn) : nullptr;
+		const TSharedRef<const FCabContent> Content = FCabContent::Current();
+		FCabRouteFinder Finder;
+		FString Why;
+		if (!City || !City->IsOpen() || !FCabRouteFinder::Read(*Content, Finder, Why)) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
+		const FCabAirTest Clear = UCabNavigator::ClearAir(Pawn, Content->Tuning(TEXT("gps.clear_m")).Get(0));
+		FCollisionObjectQueryParams Kinds(ECC_WorldDynamic);
+		Kinds.AddObjectTypesToQuery(ECC_WorldStatic);
+		Kinds.AddObjectTypesToQuery(ECC_PhysicsBody);
+		int32 Stops = 0, Short = 0, Meets = 0;
+		double Slowest = 0;
+		for (const FCabItem* One : Content->All(TEXT("map/places/places")))
+		{
+			const FString Kind = One->Text(TEXT("kind"));
+			if (Kind != TEXT("stop") && Kind != TEXT("passenger_stop") && Kind != TEXT("garage")) { continue; }
+			const FVector To(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
+			++Stops;
+			const double Began = FPlatformTime::Seconds();
+			const FCabRoute Route = Finder.Find(City->Network(), Pawn->Flight()->State.Place, {}, To, Clear);
+			const double Took = (FPlatformTime::Seconds() - Began) * 1000;
+			Slowest = FMath::Max(Slowest, Took);
+			const TArray<FVector>& Path = Route.Path.Places;
+			if (Path.IsEmpty() || !Path.Last().Equals(To, 1))
+			{
+				++Short;
+				UE_LOG(LogCabDebug, Display, TEXT("WAYS %s at %s is not reached: the way ends at %s, after %.0f ms"), *One->Id, *To.ToCompactString(), Path.Num() ? *Path.Last().ToCompactString() : TEXT("the start"), Took);
+				continue;
+			}
+			// As wide as a cab, and not the last metres, where the ledge is
+			TSet<FString> Seen;
+			for (int32 i = 1; i < Path.Num(); ++i)
+			{
+				if (Route.Legs.Num() && Route.Path.Along[i] <= Route.Legs.Last().ToM + 1) { continue; }
+				const FVector End = i == Path.Num() - 1 ? Path[i] - (Path[i] - Path[i - 1]).GetClampedToMaxSize(8) : Path[i];
+				TArray<FHitResult> Hits;
+				Pawn->GetWorld()->SweepMultiByObjectType(Hits, CabUnits::ToUnreal(Path[i - 1]), CabUnits::ToUnreal(End), FQuat::Identity, Kinds, FCollisionShape::MakeSphere(1.2f * CabUnits::CmPerM), FCollisionQueryParams(SCENE_QUERY_STAT(CabWays), false, Pawn));
+				for (const FHitResult& Hit : Hits)
+				{
+					if (!Hit.GetComponent() || Hit.GetComponent()->GetCollisionResponseToChannel(ECC_Pawn) != ECR_Block || (Hit.GetActor() && Hit.GetActor()->IsA<ACabTraffic>())) { continue; }
+					Seen.Add(FString::Printf(TEXT("%s/%s %.0f m before"), *GetNameSafe(Hit.GetActor() ? Hit.GetActor()->GetClass() : nullptr), *GetNameSafe(Hit.GetComponent()), FVector::Dist(CabUnits::FromUnreal(Hit.Location), To)));
+				}
+			}
+			Meets += Seen.Num() > 0;
+			if (Seen.Num()) { UE_LOG(LogCabDebug, Display, TEXT("WAYS %s meets %s"), *One->Id, *FString::Join(Seen, TEXT(", "))); }
+		}
+		UE_LOG(LogCabDebug, Display, TEXT("WAYS %d stops: %d not reached, %d with something in the way, slowest %.0f ms"), Stops, Short, Meets, Slowest);
+		return { EOut::Done, { Word(TEXT("debug.done")) } };
+	});
 	FCabDebugValueSpec Template;
 	Template.Word = TEXT("debug.value.job");
 	Template.Type = ECabDebugType::Choice;

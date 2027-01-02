@@ -330,8 +330,8 @@ TArray<FVector> CabFindAirWay(const FVector& From, const FVector& To, const FCab
 		}
 		return {};
 	}
-	constexpr double CellM = 12, CloseM = 18, UpCosts = 1.5; // Streets first, then up or down
-	constexpr int32 MostSteps = 2500;
+	constexpr double CellM = 12, CloseM = 18, NearM = 60, UpCosts = 1.5; // Streets first, then up or down
+	struct FTry { double Eager; int32 Steps; };
 	struct FNode { double Cost = UE_DOUBLE_BIG_NUMBER; FIntVector Before; bool bDone = false; };
 	TMap<FIntVector, FNode> Nodes;
 	TMap<FIntVector, bool> Free;
@@ -344,39 +344,62 @@ TArray<FVector> CabFindAirWay(const FVector& From, const FVector& To, const FCab
 	using FEntry = TPair<double, FIntVector>;
 	auto Sooner = [](const FEntry& A, const FEntry& B) { return A.Key < B.Key; };
 	TArray<FEntry> Open;
-	Nodes.Add(FIntVector::ZeroValue).Cost = 0;
-	Open.HeapPush({ 0, FIntVector::ZeroValue }, Sooner);
 	TOptional<FIntVector> End;
-	for (int32 Step = 0; Step < MostSteps && Open.Num() && !End; ++Step)
+	FIntVector Nearest = FIntVector::ZeroValue;
+	// First a short way. If that takes too long, as down between the towers to the Sump, any way
+	for (const FTry& Try : { FTry{ 1.3, 2500 }, FTry{ 4, 5000 } })
 	{
-		FEntry Now;
-		Open.HeapPop(Now, Sooner);
-		FNode& Here = Nodes[Now.Value];
-		if (Here.bDone) { continue; }
-		Here.bDone = true;
-		const double Cost = Here.Cost;
-		// Places to stop are on ledges, where nothing is quite clear, so the last few metres are not tested
-		if (FVector::Dist(At(Now.Value), To) <= CloseM) { End = Now.Value; break; }
-		for (int32 X = -1; X <= 1; ++X)
+		if (End) { break; }
+		Nodes.Reset();
+		Open.Reset();
+		Nodes.Add(FIntVector::ZeroValue).Cost = 0;
+		Open.HeapPush({ 0, FIntVector::ZeroValue }, Sooner);
+		for (int32 Step = 0; Step < Try.Steps && Open.Num() && !End; ++Step)
 		{
-			for (int32 Y = -1; Y <= 1; ++Y)
+			FEntry Now;
+			Open.HeapPop(Now, Sooner);
+			FNode& Here = Nodes[Now.Value];
+			if (Here.bDone) { continue; }
+			Here.bDone = true;
+			const double Cost = Here.Cost;
+			// Places to stop are on ledges, where nothing is quite clear, so the last few metres are not tested
+			if (FVector::Dist(At(Now.Value), To) <= CloseM) { End = Now.Value; break; }
+			if (!Nodes.Contains(Nearest) || FVector::DistSquared(At(Now.Value), To) < FVector::DistSquared(At(Nearest), To)) { Nearest = Now.Value; }
+			for (int32 X = -1; X <= 1; ++X)
 			{
-				for (int32 Z = -1; Z <= 1; ++Z)
+				for (int32 Y = -1; Y <= 1; ++Y)
 				{
-					const FIntVector Next = Now.Value + FIntVector(X, Y, Z);
-					if ((!X && !Y && !Z) || !IsFree(Next)) { continue; }
-					const double Whole = Cost + FVector(X, Y, Z * UpCosts).Size() * CellM;
-					FNode& There = Nodes.FindOrAdd(Next);
-					if (There.bDone || Whole >= There.Cost || !Clear(At(Now.Value), At(Next))) { continue; }
-					There.Cost = Whole;
-					There.Before = Now.Value;
-					Open.HeapPush({ Whole + FVector::Dist(At(Next), To) * 1.3, Next }, Sooner);
+					for (int32 Z = -1; Z <= 1; ++Z)
+					{
+						const FIntVector Next = Now.Value + FIntVector(X, Y, Z);
+						if ((!X && !Y && !Z) || !IsFree(Next)) { continue; }
+						const double Whole = Cost + FVector(X, Y, Z * UpCosts).Size() * CellM;
+						FNode& There = Nodes.FindOrAdd(Next);
+						if (There.bDone || Whole >= There.Cost || !Clear(At(Now.Value), At(Next))) { continue; }
+						There.Cost = Whole;
+						There.Before = Now.Value;
+						// What is left costs as much upwards as what is done. Without that, a stop far above its lane was never found
+						const FVector Left = To - At(Next);
+						Open.HeapPush({ Whole + FVector(Left.X, Left.Y, Left.Z * UpCosts).Size() * Try.Eager, Next }, Sooner);
+					}
 				}
 			}
 		}
 	}
+	// A place that is shut in: as near as it gets, and the rest straight
+	if (!End && FVector::Dist(At(Nearest), To) < NearM) { End = Nearest; }
+	// A long way that ended behind a building goes on from there, as a new search
+	TArray<FVector> Rest;
+	if (!End && FVector::Dist(At(Nearest), To) < FVector::Dist(From, To) / 2)
+	{
+		// Backwards, because a gap that is hardly wider than a cab is right before the stop, and the steps have to meet it
+		Rest = CabFindAirWay(To, At(Nearest), Clear);
+		Algo::Reverse(Rest);
+		if (Rest.Num()) { End = Nearest; }
+	}
 	if (!End) { return {}; }
-	TArray<FVector> Steps = { To };
+	TArray<FVector> Steps;
+	if (Rest.IsEmpty()) { Steps.Add(To); }
 	for (FIntVector C = *End; C != FIntVector::ZeroValue; C = Nodes[C].Before) { Steps.Add(At(C)); }
 	Steps.Add(From);
 	Algo::Reverse(Steps);
@@ -389,6 +412,7 @@ TArray<FVector> CabFindAirWay(const FVector& From, const FVector& To, const FCab
 		Out.Add(Steps[Next]);
 		i = Next;
 	}
+	for (int32 i = 1; i < Rest.Num(); ++i) { Out.Add(Rest[i]); }
 	return Out;
 }
 

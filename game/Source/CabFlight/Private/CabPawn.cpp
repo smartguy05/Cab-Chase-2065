@@ -1082,6 +1082,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	// Also for what stands beside the way, such as the frame of a door that is open
 	FCollisionObjectQueryParams Solid(ECC_WorldStatic);
 	Solid.AddObjectTypesToQuery(ECC_WorldDynamic);
+	Solid.AddObjectTypesToQuery(ECC_PhysicsBody);
 	double NearM = LampsDipM;
 	for (const double Aside : { -LampsAside, 0.0, LampsAside })
 	{

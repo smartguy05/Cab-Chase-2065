@@ -1147,6 +1147,7 @@ debug.start_job,Debug menu,label,Start a job,,1
 debug.wave,Debug menu,label,Somebody waves soon,,1
 debug.value.job,Debug menu,label,Job,,1
 debug.go_to_goal,Debug menu,label,Go to the goal,"Straight to the next place of the job, standing still",1
+debug.check_ways,Debug menu,label,Check every way,"The GPS to every stop of the city, into the log",1
 debug.set_cab,Debug menu,label,Change the cab,"Keeps its place and speed, for comparing cabs",1
 debug.show_flight,Debug menu,label,How the cab is flying,,1
 debug.reset_crashes,Debug menu,label,Count crashes from now,For the flight tests,1
