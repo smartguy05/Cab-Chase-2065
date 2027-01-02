@@ -181,8 +181,10 @@ bool FCabAutoDriver::Step(double Seconds)
 	const bool bBlocked = !Seen.IsEmpty();
 	if (bBlocked) { Want = FMath::Min(Want, FMath::Max(0.0, Free) * 0.6); WaitedS += Want < 4 ? Seconds : 0; }
 	// Over whoever stands there, as everybody does
-	BlockedS = bBlocked && Want < 2 && GoalM > 15 ? BlockedS + Seconds : FMath::Max(0.0, BlockedS - Seconds);
+	BlockedS = bBlocked && Want < 2 && GoalM > 15 && Seen.StartsWith(TEXT("CabTraffic")) ? BlockedS + Seconds : FMath::Max(0.0, BlockedS - Seconds);
 	if (BlockedS > OverAfterS) { BlockedS = 0; OverS = OverForS; }
+	// Not under a bridge, where it stayed for minutes with its roof against the stone
+	if (OverS > 0 && RoomAhead(*Cab, FVector::UpVector, 8) < 6) { OverS = 0; }
 	if (OverS > 0) { OverS -= Seconds; In.Climb = 0.8; Want = FMath::Max(Want, 3.0); }
 	In.Accelerate = State.Speed < Want ? FMath::Clamp((Want - State.Speed) / 6, 0.1, 1.0) : 0;
 	In.Brake = State.Speed > Want + 2 && State.Speed > 0.5 ? FMath::Clamp((State.Speed - Want) / 10, 0.15, 1.0) : 0;

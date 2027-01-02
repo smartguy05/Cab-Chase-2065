@@ -34,7 +34,7 @@ Each line stores:
 
 **Jams:** traffic stays dense but keeps moving by itself. Only players cause jams. The rules since 1 January 2027, with their numbers under `traffic` in `content/tuning.json`:
 
-- Where ways meet, people take turns like a zip: the nearer goes first, and each second of waiting counts as 2 m (`waiting_ms`). Until 1 January 2027 the waiting of whoever stopped a little too early did not count, so at Commerce Ramp they stood for minutes while others came out of the lift. A test now measures the longest wait at three busy places.
+- Where ways meet, people take turns like a zip: the nearer goes first, and each second of waiting counts as 2 m (`waiting_ms`). Until 1 January 2027 the waiting of whoever stopped a little too early did not count, so at Commerce Ramp they stood for minutes while others came out of the lift. A test now measures the longest wait at three busy places. Measured on 2 January 2027 at 98 places where ways meet, for three minutes each and twice: the longest wait was 6 seconds on average, and 38 at the worst.
 - Whoever comes out of a lane straight up or down, or is on a roundabout or another lane shorter than 250 m, goes before the others. Otherwise a full roundabout locks.
 - People choose a way with fewer others on it (`queue_s`).
 - Whoever stands still for 5 seconds on a road takes another way or the other lane if there is room. First in line for 15 seconds before a full way, they take any exit that is free.

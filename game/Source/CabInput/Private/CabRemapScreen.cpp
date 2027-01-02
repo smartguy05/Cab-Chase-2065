@@ -298,11 +298,11 @@ int32 FCabRemapSizes::FirstRow(int32 Focus, int32 Rows, int32 RowsShown)
 	return FMath::Clamp(Focus - RowsShown / 2, 0, FMath::Max(0, Rows - RowsShown));
 }
 
-// ---- Drawing. Plain, with the engine's own look, until the art guide exists
+// ---- Drawing. Like the other pages of the pause screen, and plain until the art guide exists
 
 namespace
 {
-	const FLinearColor Behind(0.f, 0.f, 0.f, 0.85f), Panel(0.02f, 0.03f, 0.05f, 1.f), Chosen(0.95f, 0.65f, 0.1f, 1.f), Dark(0.01f, 0.01f, 0.01f, 1.f);
+	const FLinearColor Behind(0.f, 0.f, 0.f, 0.6f), Panel(0.01f, 0.015f, 0.03f, 0.92f), Asks(0.02f, 0.03f, 0.05f, 1.f), Plain(0.06f, 0.08f, 0.12f, 1.f), Chosen(0.95f, 0.65f, 0.1f, 1.f), Dark(0.01f, 0.01f, 0.01f, 1.f);
 }
 
 void SCabRemapScreen::Construct(const FArguments& Args, TSharedRef<FCabRemapScreen> InScreen)
@@ -330,7 +330,7 @@ void SCabRemapScreen::Draw(float Scale)
 {
 	const FCabRemapSizes Sizes = FCabRemapSizes::For(Window);
 	const float Text = Sizes.Text / Scale, Row = Sizes.Row / Scale;
-	const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle("Regular", FMath::CeilToInt(Text * 72.f / 96.f));
+	const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle("Bold", FMath::CeilToInt(Text * 72.f / 96.f)), Large = FCoreStyle::GetDefaultFontStyle("Bold", FMath::CeilToInt(Text * 1.5f * 72.f / 96.f));
 	const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
 	const TWeakPtr<SCabRemapScreen> Weak = SharedThis(this);
 	const bool bList = Screen->State() == FCabRemapScreen::EState::List;
@@ -353,7 +353,7 @@ void SCabRemapScreen::Draw(float Scale)
 				return FReply::Handled();
 			})
 			[
-				SNew(SBorder).BorderImage(White).BorderBackgroundColor(bChosen ? Chosen : FLinearColor::Transparent).Padding(FMargin(Text * 0.5f, 0.f)).VAlign(VAlign_Center)[What]
+				SNew(SBorder).BorderImage(White).BorderBackgroundColor(bChosen ? Chosen : Plain).Padding(FMargin(Text * 0.5f, 0.f)).VAlign(VAlign_Center)[What]
 			];
 	};
 
@@ -379,15 +379,32 @@ void SCabRemapScreen::Draw(float Scale)
 			Line->AddSlot().AutoWidth()[Pressable(Words(TEXT("\x2212"), false), false, [i](FCabRemapScreen& Mine) { Mine.Step(i, -1); })];
 			Line->AddSlot().AutoWidth()[Pressable(Words(TEXT("+"), false), false, [i](FCabRemapScreen& Mine) { Mine.Step(i, 1); })];
 		}
-		List->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(Row)[Line]];
+		List->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(Row).Padding(FMargin(0.f, 0.f, 0.f, Row * 0.1f))[Line]];
 	}
 
+	// How far down the list this is. Without it nobody saw that there is more below
+	const TSharedRef<SVerticalBox> Bar = SNew(SVerticalBox);
+	const int32 Below = Rows.Num() - First - Sizes.RowsShown;
+	if (First > 0) { Bar->AddSlot().FillHeight(First); }
+	Bar->AddSlot().FillHeight(FMath::Min(Rows.Num(), Sizes.RowsShown))[SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.4f, 0.47f, 0.56f, 1.f)).Padding(0.f)];
+	if (Below > 0) { Bar->AddSlot().FillHeight(Below); }
 	const TSharedRef<SOverlay> All = SNew(SOverlay)
-		+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Center).Padding(FMargin(Text))
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 		[
-			SNew(SVerticalBox).Visibility(bList ? EVisibility::SelfHitTestInvisible : EVisibility::HitTestInvisible)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, Text)[Words(Screen->Title(), false)]
-			+ SVerticalBox::Slot().AutoHeight()[List]
+			SNew(SBox).WidthOverride(FMath::Min(Text * 40.f, Window.X / Scale * 0.96f))
+			[
+				SNew(SBorder).BorderImage(White).BorderBackgroundColor(Panel).Padding(Text).Visibility(bList ? EVisibility::SelfHitTestInvisible : EVisibility::HitTestInvisible)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, Text * 0.6f)[SNew(STextBlock).Font(Large).ColorAndOpacity(FLinearColor::White).Text(FText::FromString(Screen->Title()))]
+					+ SVerticalBox::Slot().AutoHeight()
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(1.f)[List]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(Text * 0.4f, 0.f, 0.f, Row * 0.1f)[SNew(SBox).WidthOverride(Text * 0.25f).Visibility(Rows.Num() > Sizes.RowsShown ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[SNew(SBorder).BorderImage(White).BorderBackgroundColor(Plain).Padding(0.f)[Bar]]]
+					]
+				]
+			]
 		];
 	if (!bList)
 	{
@@ -395,19 +412,19 @@ void SCabRemapScreen::Draw(float Scale)
 		const TSharedRef<SVerticalBox> Ask = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, Text)
 			[
-				SNew(STextBlock).Font(Font).WrapTextAt(Wide - Text * 2.f).Text(FText::FromString(Screen->Message()))
+				SNew(STextBlock).Font(Font).ColorAndOpacity(FLinearColor::White).WrapTextAt(Wide - Text * 2.f).Text(FText::FromString(Screen->Message()))
 			];
 		const TArray<FString> Choices = Screen->Choices();
 		for (int32 i = 0; i < Choices.Num(); ++i)
 		{
 			const bool bChosen = i == Screen->Focus();
-			Ask->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(Row)[Pressable(Words(Choices[i], bChosen), bChosen, [i](FCabRemapScreen& Mine) { Mine.Click(i); })]];
+			Ask->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(Row).Padding(FMargin(0.f, 0.f, 0.f, Row * 0.1f))[Pressable(Words(Choices[i], bChosen), bChosen, [i](FCabRemapScreen& Mine) { Mine.Click(i); })]];
 		}
 		All->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 		[
 			SNew(SBox).WidthOverride(Wide)
 			[
-				SNew(SBorder).BorderImage(White).BorderBackgroundColor(Panel).Padding(Text)[Ask]
+				SNew(SBorder).BorderImage(White).BorderBackgroundColor(Asks).Padding(Text)[Ask]
 			]
 		];
 	}

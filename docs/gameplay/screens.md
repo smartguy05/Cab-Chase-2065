@@ -108,6 +108,7 @@ First draft, not tested. The rules for buttons are in [changing the buttons](gam
 - Reset asks first, and only changes the device being shown.
 - Every change is saved and works at once. In split screen each player opens their own, in their own half.
 - **It opens from the settings,** under Controls, and goes back there.
+- **It looks like the other pages,** with a bar at the right that shows how much of the list is above and below, since 2 January 2027. All pages were looked at in the size of the Steam Deck, 1280 by 800, on that day.
 
 ## Settings
 

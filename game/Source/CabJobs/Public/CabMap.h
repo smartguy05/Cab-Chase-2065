@@ -107,6 +107,7 @@ public:
 	double Scale() const { return Zoom; }
 	FVector2D Pointer() const { return At; }
 	bool OnGamepad() const { return bGamepad; }
+	void SetGamepad(bool bIs) { bGamepad = bIs; } // What they flew with until now, or the keys of the keyboard are shown to a gamepad
 	bool IsSeen(const FCabMapPlace& One) const { return One.Layer == LayerList[Shown].Id && (!One.IsSmall() || Zoom >= Numbers.NamesFrom); }
 	// The place under the pointer, or null.
 	const FCabMapPlace* Under() const;

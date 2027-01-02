@@ -566,6 +566,7 @@ void UCabJobs::OpenMap()
 		}
 	}
 	const TSharedRef<FCabMapMenu> Menu = MakeShared<FCabMapMenu>(MapNumbers, City->Network(), MoveTemp(Layers), MoveTemp(Places), Cab()->Flight()->State.Place, Me->KeysOf("city_map"));
+	Menu->SetGamepad(Me->Cab()->LastDevice() == ECabDevice::Gamepad);
 	const TSharedRef<SCabMapScreen> Screen = SNew(SCabMapScreen, Menu, this).OnChosen(FSimpleDelegate::CreateWeakLambda(this, [this, Menu] { MapChose(*Menu); }));
 	if (Me->OpenOwn(Screen, FSimpleDelegate::CreateLambda([Menu] { Menu->ReleaseAll(); }))) { MapShown = Screen; }
 }
