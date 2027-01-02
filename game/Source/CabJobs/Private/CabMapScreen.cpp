@@ -7,6 +7,7 @@
 #include "CabContent.h"
 #include "CabLedges.h"
 #include "CabLifts.h"
+#include "CabMapAreas.h"
 #include "CabMouths.h"
 #include "CabDamageModel.h"
 #include "CabGuide.h"
@@ -160,6 +161,7 @@ int32 SCabMapScreen::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const
 		}
 	}
 	const FCabMapPlace* Under = Menu->Under();
+	CabMapAreas::Draw(Out, Geometry, L + 4, Mine, Now.Id, Menu->Scale(), Middle + Menu->Pointer(), At);
 	for (const FCabMapPlace& One : Menu->Places())
 	{
 		if (!Menu->IsSeen(One)) { continue; }

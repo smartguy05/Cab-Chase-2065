@@ -6,6 +6,7 @@
 struct FCabOwned
 {
 	FCabBuild Build;
+	FCabLook Spare;        // The paint that they are not showing. From driver rank 5
 	TArray<double> Damage; // Percent for each area of the cab. Empty if there is none
 
 	double Health() const { double Lost = 0; for (const double One : Damage) { Lost += One; } return FMath::Clamp(100 - Lost, 0.0, 100.0); }
@@ -95,8 +96,26 @@ namespace CabGarage
 	// One price for any change of paint. Done if it looks like that already.
 	CABPROGRESS_API int32 RepaintCost(const FCabContent& Content, const FCabProgress& Me);
 	CABPROGRESS_API ENo Repaint(const FCabContent& Content, FCabProgress& Me, const FCabLook& Look);
+	// Each cab keeps two looks from the rank that brings it. Changing between them costs nothing.
+	CABPROGRESS_API ENo SwapPaint(const FCabContent& Content, FCabProgress& Me);
+	// The rank that brings something, as it is called in rank_rewards. 0 if none does.
+	CABPROGRESS_API int32 RankFor(const FCabContent& Content, const FString& Reward);
+	CABPROGRESS_API bool HasReward(const FCabContent& Content, const FCabProgress& Me, const FString& Reward);
 	// Paint, patterns and horns that are not for sale but theirs, as they are called in text.csv
 	CABPROGRESS_API TArray<FString> EarnedLooks(const FCabContent& Content, const FCabProgress& Me);
 	// shop, start, rank:N, mission:ID, achievement:ID, fare:ID or reputation:FACTION:N, as in cabs.csv, accessories.csv and paint.from.
 	CABPROGRESS_API bool IsOpen(const FCabContent& Content, const FCabProgress& Me, const FString& Unlock);
+}
+
+// Where to look for the last few of each set of hidden things. Nothing before the rank that brings it.
+namespace CabSearch
+{
+	struct FArea
+	{
+		FString Id, Set, Layer;
+		FVector Centre = FVector::ZeroVector; // Not where it is, but never so far that it is outside
+		double RadiusM = 0;
+		int32 Floor = 0; // Only about
+	};
+	CABPROGRESS_API TArray<FArea> Areas(const FCabContent& Content, const FCabProgress& Me);
 }

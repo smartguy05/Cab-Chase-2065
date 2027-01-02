@@ -88,6 +88,10 @@ The developer asked for it on 30 December 2026: a way to find the garage, set wa
 
 Not built: starting a new trip from a passenger stop at rank 12. Numbers are `map` in `content/tuning.json`.
 
+### Search areas
+
+First draft, built on 1 January 2027. From driver rank 10, when five or fewer of a set of hidden things are missing, the map draws a wide gold circle round each of them, on the layer where it lies. Under the pointer, or when you zoom in, a circle says which set it is and about which floor, to the nearest 20. The thing is somewhere inside, and not in the middle. What a passenger told you about has its own sign and gets no circle. The Line 9 records get none until they are in the game. The numbers are `map.search` in `content/tuning.json`.
+
 ## Remap controls
 
 First draft, not tested. The rules for buttons are in [changing the buttons](gameplay-systems.md#changing-the-buttons).

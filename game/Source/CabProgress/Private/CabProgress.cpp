@@ -141,9 +141,13 @@ FString FCabProgress::ToText() const
 		Cab->SetObjectField(TEXT("upgrades"), Tiers);
 		Cab->SetNumberField(TEXT("extra_slots"), One.Build.ExtraSlots);
 		Cab->SetArrayField(TEXT("fitted"), Strings(One.Build.Fitted));
-		const TSharedRef<FJsonObject> Paint = MakeShared<FJsonObject>();
-		for (const FCabLook::FPart& Part : FCabLook::Parts()) { Paint->SetStringField(Part.Name, One.Build.Look.*Part.Is); }
-		Cab->SetObjectField(TEXT("paint"), Paint);
+		for (const bool bSpare : { false, true })
+		{
+			const TSharedRef<FJsonObject> Paint = MakeShared<FJsonObject>();
+			const FCabLook& Look = bSpare ? One.Spare : One.Build.Look;
+			for (const FCabLook::FPart& Part : FCabLook::Parts()) { Paint->SetStringField(Part.Name, Look.*Part.Is); }
+			Cab->SetObjectField(bSpare ? TEXT("spare_paint") : TEXT("paint"), Paint);
+		}
 		TArray<TSharedPtr<FJsonValue>> Damage;
 		for (const double Lost : One.Damage) { Damage.Add(MakeShared<FJsonValueNumber>(FMath::RoundToDouble(Lost * 100) / 100)); }
 		Cab->SetArrayField(TEXT("damage"), Damage);
@@ -220,6 +224,10 @@ FCabProgress::ERead FCabProgress::FromText(const FString& Text, const FCabConten
 		if ((*Cab)->TryGetObjectField(TEXT("paint"), Paint))
 		{
 			for (const FCabLook::FPart& Part : FCabLook::Parts()) { (*Paint)->TryGetStringField(Part.Name, Mine.Build.Look.*Part.Is); }
+		}
+		if ((*Cab)->TryGetObjectField(TEXT("spare_paint"), Paint))
+		{
+			for (const FCabLook::FPart& Part : FCabLook::Parts()) { (*Paint)->TryGetStringField(Part.Name, Mine.Spare.*Part.Is); }
 		}
 		const TArray<TSharedPtr<FJsonValue>>* Damage = nullptr;
 		if ((*Cab)->TryGetArrayField(TEXT("damage"), Damage))
@@ -414,6 +422,54 @@ ENo CabGarage::Repaint(const FCabContent& Content, FCabProgress& Me, const FCabL
 	const ENo Paid = Pay(Me, RepaintCost(Content, Me));
 	if (Paid == ENo::Fine) { Mine->Build.Look = Look; }
 	return Paid;
+}
+
+int32 CabGarage::RankFor(const FCabContent& Content, const FString& Reward)
+{
+	constexpr int32 MostRank = 99;
+	for (int32 i = 1; i <= MostRank; ++i)
+	{
+		if (Content.TuningText(FString::Printf(TEXT("rank_rewards.%d"), i)).Get(FString()).TrimQuotes() == Reward) { return i; }
+	}
+	return 0;
+}
+
+bool CabGarage::HasReward(const FCabContent& Content, const FCabProgress& Me, const FString& Reward)
+{
+	const int32 Rank = RankFor(Content, Reward);
+	return Rank > 0 && Me.Rank(Content) >= Rank;
+}
+
+ENo CabGarage::SwapPaint(const FCabContent& Content, FCabProgress& Me)
+{
+	FCabOwned* Mine = Me.Mine();
+	if (!Mine) { return ENo::NotThere; }
+	if (!HasReward(Content, Me, TEXT("second_paint"))) { return ENo::Locked; }
+	Swap(Mine->Build.Look, Mine->Spare);
+	return ENo::Fine;
+}
+
+TArray<CabSearch::FArea> CabSearch::Areas(const FCabContent& Content, const FCabProgress& Me)
+{
+	TArray<FArea> All;
+	if (!CabGarage::HasReward(Content, Me, TEXT("search_areas"))) { return All; }
+	auto G = [&](const TCHAR* Name) { return Content.Tuning(FString(TEXT("map.search.")) + Name).Get(0); };
+	const double RadiusM = G(TEXT("radius_m")), Shift = G(TEXT("shift")), Floors = FMath::Max(1.0, G(TEXT("floors")));
+	const TArray<const FCabItem*> Places = Content.All(TEXT("map/places/places"));
+	TMap<FString, int32> Left;
+	auto Missing = [&](const FCabItem& One) { return !One.Text(TEXT("set")).IsEmpty() && !Me.HiddenFound.Contains(One.Id); };
+	for (const FCabItem* One : Places) { if (Missing(*One)) { ++Left.FindOrAdd(One->Text(TEXT("set"))); } }
+	for (const FCabItem* One : Places)
+	{
+		// A set that the game does not have yet has no name. What a passenger told them about is on the map already
+		const FString Set = One->Text(TEXT("set"));
+		if (!Missing(*One) || Left.FindRef(Set) > G(TEXT("last")) || Me.Hints.Contains(One->Id) || !Content.Text(TEXT("progress.") + Set)) { continue; }
+		// Always the same, so that nobody finds the middle by opening the map again
+		const FRandomStream Random(static_cast<int32>(FCrc::StrCrc32(*One->Id)));
+		const double Way = Random.FRand() * UE_DOUBLE_TWO_PI, Off = FMath::Sqrt(Random.FRand()) * Shift * RadiusM, Floor = One->Number(TEXT("floor")).Get(0);
+		All.Add({ One->Id, Set, One->Text(TEXT("layer")), FVector(One->Number(TEXT("x")).Get(0) + FMath::Cos(Way) * Off, One->Number(TEXT("y")).Get(0) + FMath::Sin(Way) * Off, 0), RadiusM, FMath::RoundToInt32(FMath::RoundToDouble(Floor / Floors) * Floors) });
+	}
+	return All;
 }
 
 TArray<FString> CabGarage::EarnedLooks(const FCabContent& Content, const FCabProgress& Me)

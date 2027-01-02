@@ -1309,6 +1309,12 @@
  },
  "map": {
   "stops_most": 8,
+  "search": {
+   "last": 5,
+   "radius_m": 150,
+   "shift": 0.6,
+   "floors": 20
+  },
   "arrived_m": 20,
   "chutes": [
    "MID_NH_L007",

@@ -528,6 +528,7 @@ map.lift_up,City map,label,Lift up: {name},,1
 map.lift_down,City map,label,Lift down: {name},,1
 map.kind.hint,City map,label,A passenger told you about it,,1
 map.hint,City map,label,Something hidden,,1
+map.search,City map,label,"{name}: about floor {floor}",A wide circle round one of the last five of a set,1
 map.kind.marker,City map,label,Your marker,,1
 map.is_stop,City map,label,Stop {number} on your way,,1
 map.full,City map,label,No more than {count} stops,,1
@@ -617,6 +618,9 @@ garage.option,Garage,label,‹ {name} ›,A choice that left and right change,1
 garage.as_it_came,Garage,label,As it came,The paint a cab was sold with,1
 garage.paint_it,Garage,button,Paint it for {cost},,1
 garage.paint.about,Garage,text,"One price, however much of it you change.",,1
+garage.swap,Garage,label,Your other paint,,1
+garage.swap_it,Garage,button,Change to it,,1
+garage.swap.about,Garage,text,"Each cab keeps two looks. Changing between them costs nothing, and what you paint goes on the one you see.",,1
 garage.help.gamepad,Garage,text,Right stick: turn the cab. LB and RB: other pages. B: leave.,These buttons never change,1
 garage.help.keyboard,Garage,text,Drag: turn the cab. Q and E: other pages. Esc: leave.,These keys never change,1
 colour.cab_yellow,Garage,label,Cab yellow,,1

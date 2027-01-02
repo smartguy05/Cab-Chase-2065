@@ -51,6 +51,20 @@ bool FCabGarageTest::RunTest(const FString&)
 		TestTrue(TEXT("but it can be heard"), CabPaint::Horn(*FCabContent::Current(), Sings.Horn).IsSet());
 		TestEqual(TEXT("Patterns for sale"), CabPaint::Patterns(*FCabContent::Current()).Num(), 5);
 	}
+	{
+		FCabProgress Painter = Me;
+		Is(TEXT("The second look waits for its rank"), CabGarage::SwapPaint(*Content, Painter), ENo::Locked);
+		while (Painter.Rank(*Content) < CabGarage::RankFor(*Content, TEXT("second_paint"))) { Painter.Earn(*Content, 400); }
+		const int32 Had = Painter.Marks;
+		Is(TEXT("The other look"), CabGarage::SwapPaint(*Content, Painter), ENo::Fine);
+		TestTrue("It is as the cab came", Painter.Mine()->Build.Look == FCabLook());
+		FCabLook Other;
+		Other.Main = TEXT("teal");
+		Is(TEXT("Painted"), CabGarage::Repaint(*Content, Painter, Other), ENo::Fine);
+		const int32 Paid = Had - Painter.Marks;
+		Is(TEXT("and back"), CabGarage::SwapPaint(*Content, Painter), ENo::Fine);
+		TestTrue("Both are kept, for nothing", Painter.Mine()->Build.Look == Look && Painter.Mine()->Spare == Other && Had - Painter.Marks == Paid);
+	}
 	Look.Finish = TEXT("pearlescent");
 	Is(TEXT("Pearl is earned"), CabGarage::Repaint(*Content, Me, Look), ENo::Locked);
 	{
@@ -348,12 +362,14 @@ bool FCabSaveTest::RunTest(const FString&)
 	Me.Achievements.AddUnique(TEXT("mind_the_gap"));
 	Look.Trail = TEXT("confetti");
 	TestEqual(TEXT("Painted"), (int32)CabGarage::Repaint(*Content, Me, Look), (int32)ENo::Fine);
+	Me.Mine()->Spare.Main = TEXT("pink");
 	Me.Mine()->Damage = { 1.25, 0, 7.5, 0, 0, 2 };
 	TestTrue("Saved", File.Save(Me));
 	Is(TEXT("Loaded"), File.Load(*Content, Back), EFound::Good);
 	TestEqual("Everything is the same", Back.ToText(), Me.ToText());
 	TestEqual(TEXT("and who owes them a favour"), Back.Favour, FString(TEXT("posy")));
 	TestTrue(TEXT("The paint too, with the pattern, the glow and the horn"), Back.Mine()->Build.Look == Look);
+	TestEqual(TEXT("and the other paint"), Back.Mine()->Spare.Main, FString(TEXT("pink")));
 	TestEqual("The damage too", Back.Mine()->Health(), 100 - 10.75);
 
 	Me.Marks = 77;
@@ -377,6 +393,41 @@ bool FCabSaveTest::RunTest(const FString&)
 	const FString Again = Back.ToText();
 	for (const TCHAR* Kept : { TEXT("extra:barge"), TEXT("pink"), TEXT("later") }) { TestTrue(Kept, Again.Contains(Kept)); }
 	IFileManager::Get().DeleteDirectory(*Folder, false, true);
+	return true;
+}
+
+// Driver rank 10: where to look for the last five of each set
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabSearchTest, "CabChase.CabProgress.SearchAreas", EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FCabSearchTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabProgress Me = FCabProgress::New(*Content);
+	TArray<const FCabItem*> Dogs, Records;
+	for (const FCabItem* One : Content->All(TEXT("map/places/places")))
+	{
+		if (One->Text(TEXT("set")) == TEXT("dogs")) { Dogs.Add(One); }
+		if (One->Text(TEXT("set")) == TEXT("records")) { Records.Add(One); }
+	}
+	for (int32 i = 5; i < Dogs.Num(); ++i) { Me.HiddenFound.Add(Dogs[i]->Id); }
+	for (int32 i = 1; i < Records.Num(); ++i) { Me.HiddenFound.Add(Records[i]->Id); }
+	TestEqual("Nothing before rank 10", CabSearch::Areas(*Content, Me).Num(), 0);
+	while (Me.Rank(*Content) < 10) { Me.Earn(*Content, 1000); }
+	const TArray<CabSearch::FArea> Five = CabSearch::Areas(*Content, Me);
+	TestEqual("The last five, and no records, which the game does not have yet", Five.Num(), 5);
+	for (const CabSearch::FArea& One : Five)
+	{
+		const FCabItem* Its = Content->Find(TEXT("map/places/places"), One.Id);
+		const double Off = FVector2D::Distance(FVector2D(One.Centre), FVector2D(Its->Number(TEXT("x")).Get(0), Its->Number(TEXT("y")).Get(0)));
+		TestTrue("It is inside, but not in the middle", Off < One.RadiusM * 0.65 && Off > 1);
+		TestTrue("The floor is about right", FMath::Abs(One.Floor - Its->Number(TEXT("floor")).Get(0)) <= 10);
+	}
+	TestTrue("The same each time", CabSearch::Areas(*Content, Me)[0].Centre == Five[0].Centre);
+	Me.Hints.Add(Dogs[0]->Id);
+	TestEqual("Not where a passenger said more", CabSearch::Areas(*Content, Me).Num(), 4);
+	Me.Hints.Reset();
+	Me.HiddenFound.Pop();
+	Me.HiddenFound.Remove(Dogs[5]->Id);
+	TestEqual("Six are too many", CabSearch::Areas(*Content, Me).Num(), 0);
 	return true;
 }
 

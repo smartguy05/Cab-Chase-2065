@@ -181,4 +181,6 @@ A trail shows only while you boost, and it fades in one to two seconds. In the g
 |---|---|---|---|---|---|---|---|---|---|
 | Gives | Coral paint | Mint paint | Goose horn | Copper paint | Lift gong horn | Moonlight paint | Steam organ horn | Ink paint | Legend gold paint |
 
+**The second paint slot,** from driver rank 5, since 1 January 2027. Each cab keeps two whole looks, and *Your other paint* on the paint page changes between them for nothing. The other one begins as the cab came. What you paint goes on the look you see. Changing does not clear a burned cab: only new paint does.
+
 Looks do not change stats, so players can choose what they like. Repainting has one practical use: at 150 marks, it clears a **burned** cab so it stops starting jobs at 25 ID.

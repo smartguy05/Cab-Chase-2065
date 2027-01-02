@@ -198,10 +198,10 @@ Rank unlocks special accessories and one special cab, along with looks and conve
 |---|---|
 | 3 | Custom roof sign text |
 | 4 | **Ghost lights** accessory |
-| 5 | Second paint slot on each cab |
+| 5 | [Second paint slot](cabs-and-garage.md#looks) on each cab |
 | 8 | Garage discount, 5% |
 | 9 | **Wall clamp** accessory |
-| 10 | Search areas for hidden things on the map |
+| 10 | [Search areas](screens.md#search-areas) for hidden things on the map |
 | 12 | Choose where you start free flight, in any open layer |
 | 13 | **Echo map** accessory |
 | 15 | Garage discount, 10% |
@@ -212,7 +212,7 @@ Other ranks give [paint and horns](cabs-and-garage.md#looks).
 
 **The discount** is on everything sold in the garage: cabs, upgrades, slots, accessories and paint. Repairs cost the same for everybody.
 
-**Built so far:** side jobs earn experience, and jobs done before it counted were added. The discounts, The Niner, the roof sign and the looks of the ranks work, but not the gold meter. The four accessories are yours at their rank, but the garage does not show them until they do something. The other rewards are not built. *How you're doing* on the pause screen shows rank, jobs, districts, reputation and achievements.
+**Built so far:** side jobs earn experience, and jobs done before it counted were added. The discounts, the second paint slot, the search areas, The Niner, the roof sign and the looks of the ranks work, but not the gold meter. The four accessories are yours at their rank, but the garage does not show them until they do something. The other rewards are not built. *How you're doing* on the pause screen shows rank, jobs, districts, reputation and achievements.
 
 ## Achievements
 

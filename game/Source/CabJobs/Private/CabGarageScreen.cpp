@@ -441,6 +441,16 @@ void UCabJobs::AddPaint(const FAddRow& Add)
 		const FString Needs = Word(TEXT("garage.need_rank"), { { TEXT("rank"), From.RightChop(5) } });
 		Add({ Word(TEXT("paint.sign")), Word(TEXT("garage.locked")), Needs }, [this, Needs] { Shop.Said = Needs; ShowShop(); }, {}, nullptr);
 	}
+	// The other look that this cab keeps
+	if (CabGarage::HasReward(*Content, Owns(), TEXT("second_paint")))
+	{
+		Add({ Word(TEXT("garage.swap")), Word(TEXT("garage.swap_it")), Word(TEXT("garage.swap.about")) }, [this] { Changed(CabGarage::SwapPaint(*FCabContent::Current(), Owns()), 0); }, {}, nullptr);
+	}
+	else
+	{
+		const FString Needs = Word(TEXT("garage.need_rank"), { { TEXT("rank"), FString::FromInt(CabGarage::RankFor(*Content, TEXT("second_paint"))) } });
+		Add({ Word(TEXT("garage.swap")), Word(TEXT("garage.locked")), Needs }, [this, Needs] { Shop.Said = Needs; ShowShop(); }, {}, nullptr);
+	}
 	const int32 Cost = CabGarage::RepaintCost(*Content, Owns());
 	const bool bNew = !(Shop.Look == Owns().Mine()->Build.Look);
 	Add({ bNew ? Word(TEXT("garage.paint_it"), { { TEXT("cost"), Number(Cost) } }) : Word(TEXT("garage.paint")), bNew ? FString() : Word(TEXT("garage.owned")), About }, [this, Cost, bNew]
