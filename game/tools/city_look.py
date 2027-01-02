@@ -345,9 +345,9 @@ float Ends = smoothstep(Near, Near * 3, Far) * (1 - smoothstep(Seen * 0.6, Seen,
 return Colour * pow(Face, 3.4) * Ends * Power;
 """
 
-# Somebody who stands or sits, not quite still. L where on the person, in centimetres. O the middle of the person in the world, in metres. AX and AY their own sides. Walk is 0 for who stands, 1 for who walks, and more for who runs
+# Somebody who stands or sits, not quite still. L where on the person, in centimetres. Seed a number from 0 to 1 that they keep, also while they walk. AX and AY their own sides. Walk is 0 for who stands, 1 for who walks, and more for who runs
 PERSON_MOVE = TOOLS + """
-float Mine = H.R(floor(O * 3) + 0.5), Up = L.z / 100, Clock = T * (0.8 + 0.4 * Mine) + Mine * 97;
+float Mine = Seed, Up = L.z / 100, Clock = T * (0.8 + 0.4 * Mine) + Mine * 97;
 // From one leg to the other, and breathing
 float Lean = smoothstep(0.25, 1.7, Up) * 8 * (H.N(float2(Clock * 0.35, 1), 5) - 0.5) * 2;
 float Breath = smoothstep(0.9, 1.35, Up) * 0.6 * sin(Clock * 1.7);

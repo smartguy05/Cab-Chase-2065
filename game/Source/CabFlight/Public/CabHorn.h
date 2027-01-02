@@ -12,6 +12,9 @@ namespace CabHorn
 	CABFLIGHT_API void Blast(UObject* World, const FVector& Where, double LengthM);
 	// A small bell for a hidden thing that is near, or a brighter one, of three notes, for one that was found
 	CABFLIGHT_API void Chime(UObject* World, const FVector& Where, bool bFound);
+	// The same small bell, and then what it is: dogs nod, cats purr, signs swing and boosters crackle
+	CABFLIGHT_API void Hint(UObject* World, const FVector& Where, FName Set);
+	CABFLIGHT_API void MakeHint(TArray<int16>& Out, FName Set);
 	// How this horn from the garage sounds, once through, for whoever chooses it. Empty for the usual one.
 	CABFLIGHT_API void Try(UObject* World, const FString& Id);
 	// Metal on something hard, from a knock at 0 to a heavy crash at 1. And a cab that explodes

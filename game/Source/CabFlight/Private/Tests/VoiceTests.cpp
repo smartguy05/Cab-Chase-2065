@@ -5,6 +5,8 @@
 #include "CabContent.h"
 #include "CabAir.h"
 #include "CabChimes.h"
+#include "CabHorn.h"
+#include "CabSightVoice.h"
 #include "CabVoices.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -127,6 +129,21 @@ bool FCabAirTest::RunTest(const FString&)
 		TestTrue(FString(Kind) + TEXT(" can be heard, and does not crackle"), All.Loud(1) > 400 && All.Most() < 30000);
 		if (FString(Kind) == TEXT("heart")) { TestTrue("The Heart beats, and rests in between", All.Loud(4, 4.4) > All.Loud(7.2, 7.9) * 8); }
 		All.Keep(Kind);
+	}
+	for (const TCHAR* Kind : { TEXT("scale"), TEXT("wheel"), TEXT("slant"), TEXT("neon"), TEXT("ticker"), TEXT("soap") })
+	{
+		FCabSightVoice Voice;
+		FHeard All;
+		for (int32 i = 0; i < 1000; ++i) { Voice.Make(Part, Kind); All.Samples.Append(Part, 480); }
+		TestTrue(FString(Kind) + TEXT(" can be heard, and does not crackle"), All.Loud() > 150 && All.Most() < 30000);
+		All.Keep(Kind);
+	}
+	for (const TCHAR* Set : { TEXT("dogs"), TEXT("cats"), TEXT("signs"), TEXT("boosters") })
+	{
+		FHeard All;
+		CabHorn::MakeHint(All.Samples, Set);
+		TestTrue(FString(Set) + TEXT(" give a hint, and it does not crackle"), All.Loud(0.4, 1) > 150 && All.Most() < 28000);
+		All.Keep(*(FString(TEXT("hint_")) + Set));
 	}
 	for (const bool bRails : { false, true })
 	{

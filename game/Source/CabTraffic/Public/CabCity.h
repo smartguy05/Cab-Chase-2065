@@ -105,6 +105,8 @@ private:
 	UPROPERTY()
 	TObjectPtr<ACabEdgeWall> Around;
 	UPROPERTY()
+	TObjectPtr<class ACabStrollers> Walkers;
+	UPROPERTY()
 	TObjectPtr<ACabLaneMarkers> Markers;
 	UPROPERTY()
 	TObjectPtr<ACabBooths> Painters;

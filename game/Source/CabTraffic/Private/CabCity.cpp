@@ -21,6 +21,8 @@
 #include "CabWashing.h"
 #include "CabTube.h"
 #include "CabLedgeActor.h"
+#include "CabPlaceSounds.h"
+#include "CabStrollers.h"
 #include "CabSigns.h"
 #include "CabTrafficActors.h"
 #include "CabTrams.h"
@@ -73,10 +75,14 @@ bool UCabCity::Open(FString& OutProblem)
 	Markers->Build(Routes);
 	GetWorld()->SpawnActor<ACabSigns>()->Build(Routes);
 	GetWorld()->SpawnActor<ACabGates>()->Build(Routes);
-	GetWorld()->SpawnActor<ACabLedges>()->Build(Routes);
+	ACabLedges* Ledges = GetWorld()->SpawnActor<ACabLedges>();
+	Ledges->Build(Routes);
+	Walkers = GetWorld()->SpawnActor<ACabStrollers>();
+	Walkers->Build(*Ledges);
 	Painters = GetWorld()->SpawnActor<ACabBooths>();
 	Painters->Build();
 	GetWorld()->SpawnActor<ACabDust>();
+	GetWorld()->SpawnActor<ACabPlaceSounds>()->Build();
 	Lights = GetWorld()->SpawnActor<ACabGlows>();
 	Lights->Build();
 	Sights = GetWorld()->SpawnActor<ACabLandmarks>();
@@ -419,5 +425,6 @@ void UCabCity::Tick(float DeltaSeconds)
 	if (Trolleys) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTrams); Trolleys->Fly(ClockS); }
 	if (Harbor) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabAirships); Harbor->Fly(ClockS); }
 	if (Around) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabAround); Around->Fly(ClockS, DeltaSeconds); }
+	if (Walkers) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabStrollers); Walkers->Walk(ClockS); }
 	if (Moving) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTraffic); Moving->Fly(Routes, DeltaSeconds); }
 }

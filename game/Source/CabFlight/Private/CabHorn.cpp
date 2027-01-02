@@ -116,6 +116,63 @@ void CabHorn::Chime(UObject* World, const FVector& Where, bool bFound)
 	Play(World, Where, Samples);
 }
 
+void CabHorn::MakeHint(TArray<int16>& Out, FName Set)
+{
+	constexpr double LongS = 1.15, AfterS = 0.22;
+	const double Mine = FCabContent::Current()->Tuning(TEXT("sounds.loud.hint")).Get(0);
+	Out.SetNumZeroed(FMath::RoundToInt32(LongS * Rate));
+	FRandomStream Dice(5);
+	double Low = 0, Lower = 0;
+	for (int32 i = 0; i < Out.Num(); ++i)
+	{
+		const double T = double(i) / Rate, U = T - AfterS, Noise = Dice.FRandRange(-1.f, 1.f);
+		double Sum = 0.3 * FMath::Min(1.0, T / 0.004) * (FMath::Exp(-T * 9) * FMath::Sin(2 * UE_DOUBLE_PI * 2093 * T) + 0.4 * FMath::Exp(-T * 14) * FMath::Sin(2 * UE_DOUBLE_PI * 2093 * 2.76 * T));
+		if (U > 0)
+		{
+			const double All = FMath::Min(1.0, U / 0.05) * FMath::Min(1.0, (LongS - T) / 0.15);
+			double Its = 0;
+			if (Set == "dogs")
+			{
+				// A head on a spring: wooden knocks that come closer together and softer
+				for (const double At : { 0.0, 0.19, 0.35, 0.48, 0.58, 0.66 })
+				{
+					const double K = U - At;
+					if (K > 0) { Its += (1 - At) * FMath::Exp(-K * 55) * (FMath::Sin(2 * UE_DOUBLE_PI * (620 - 200 * At) * K) + 0.4 * FMath::Sin(2 * UE_DOUBLE_PI * 1490 * K)); }
+				}
+			}
+			else if (Set == "cats")
+			{
+				Low += (Noise - Low) * 0.09;
+				Its = All * (2.2 * Low + 0.5 * FMath::Sin(2 * UE_DOUBLE_PI * 52 * U)) * FMath::Square(0.5 + 0.5 * FMath::Sin(2 * UE_DOUBLE_PI * 26 * U)) * (0.7 + 0.3 * FMath::Sin(2 * UE_DOUBLE_PI * 1.1 * U));
+			}
+			else if (Set == "signs")
+			{
+				// Two hooks that swing
+				const double Hz = 900 + 260 * FMath::Sin(2 * UE_DOUBLE_PI * 1.15 * U);
+				Low += 2 * UE_DOUBLE_PI * Hz / Rate;
+				Its = 0.5 * All * FMath::Square(FMath::Sin(2 * UE_DOUBLE_PI * 1.15 * U)) * (FMath::Sin(Low) + 0.5 * FMath::Sin(2.03 * Low)) * (0.6 + 0.4 * FMath::Sin(2 * UE_DOUBLE_PI * 47 * U));
+			}
+			else
+			{
+				// A station that is almost there
+				Low += (Noise - Low) * 0.5;
+				Lower += (Dice.FRandRange(0.f, 1.f) - Lower) * 0.004;
+				Its = All * (0.35 * Low * (Lower > 0.5 ? 1.0 : 0.35) + 0.16 * FMath::Sin(2 * UE_DOUBLE_PI * (700 + 500 * U) * U));
+			}
+			Sum += Mine * Its;
+		}
+		Out[i] = int16(FMath::Clamp(FMath::Tanh(Sum) * 11000, -30000.0, 30000.0));
+	}
+}
+
+void CabHorn::Hint(UObject* World, const FVector& Where, FName Set)
+{
+	if (!World || !World->GetWorld()) { return; }
+	TArray<int16> Samples;
+	MakeHint(Samples, Set);
+	Play(World, Where, Samples);
+}
+
 void CabHorn::Thud(UObject* World, const FVector& Where, double Hard)
 {
 	if (!World || !World->GetWorld()) { return; }

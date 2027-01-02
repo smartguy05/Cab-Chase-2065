@@ -14,4 +14,8 @@ class ACabLedges : public AActor
 public:
 	ACabLedges();
 	void Build(const FCabRouteNetwork& Network);
+
+	// How somebody comes out of a door, and where they stop. Nobody else stands there
+	struct FWalk { TArray<FVector> Way; double Yaw = 0; };
+	TArray<FWalk> Walks;
 };

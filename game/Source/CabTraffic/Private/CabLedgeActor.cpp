@@ -33,7 +33,8 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 	enum { Solid, Metal, Warm, Cool, Kinds };
 	TArray<FTransform> Boxes[Kinds];
 	TMap<FString, TArray<FTransform>> Models;
-	FRandomStream Random(2165);
+	FRandomStream Random(2165), Walking(65);
+	const double WalkShare = Content->Tuning(TEXT("strollers.for_each_waiting")).Get(0);
 	UMaterialInterface* Letters = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineMaterials/DefaultTextMaterialOpaque.DefaultTextMaterialOpaque"));
 	const double StationFarM = Content->Tuning(TEXT("trains.stations.far_m")).Get(0);
 	// Yaw is the way that it can be read from
@@ -137,6 +138,20 @@ void ACabLedges::Build(const FCabRouteNetwork& Network)
 		}
 		// To the right of the call post, one behind another place, so that nobody stands in somebody
 		TArray<double> Spots = { 3.0, 1.8, 0.6, -0.6, -1.8 };
+		// Piers are left to the player's own passengers
+		if (!bPier && One.Stop.IsEmpty() && Walking.FRand() < WalkShare * Usual)
+		{
+			FWalk& Walk = Walks.AddDefaulted_GetRef();
+			Walk.Yaw = One.Yaw + Walking.FRandRange(-40.f, 40.f);
+			Spots.RemoveAt(0);
+			if (bStairs)
+			{
+				Spots.RemoveAt(0);
+				Walk.Way = { One.At(0.6, 4.6, StairsM + 0.03), One.At(0.9, 3.75, StairsM + 0.03), One.At(1.8, 3.5, StairsM + 0.03), One.At(1.8, 1.2, 0.03), One.At(3.5, 1.0, 0.03) };
+			}
+			else { Walk.Way = { One.At(2.5, 4.6, 0.03), One.At(2.5, 2.5, 0.03), One.At(3.7, 2.2, 0.03), One.At(3.8, 1.2, 0.03) }; } // Between the bench and the plants
+			if (Walks.Num() % 150 == 1) { UE_LOG(LogCabLedgeActor, Display, TEXT("Somebody comes and goes: place %.0f %.0f %.0f %.0f"), One.At(0, -14, 3).X, One.At(0, -14, 3).Y, One.At(0, -14, 3).Z, FMath::Fmod(One.Yaw + 180, 360.0)); }
+		}
 		for (; Many > 0 && Spots.Num(); --Many)
 		{
 			const int32 Spot = Random.RandRange(0, Spots.Num() - 1);

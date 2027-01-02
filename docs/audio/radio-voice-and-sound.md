@@ -229,7 +229,9 @@ Engine and thruster sounds for each cab, changing with speed, damage and lift st
 - **Whoever passes:** the five closest vehicles, up to 90 m away, and the closest trains, up to 220 m. Long ones sound deeper. All of them sound higher as they come and lower once they are past.
 - **Crowds close by** since 1 January 2027: many people at once without words, within 90 m. They get louder, higher and quicker when they run from a cab.
 - **Menus, money, doors and news** since 1 January 2027: a tick, two notes up for yes and down for back, coins, a till, a door that hisses open and falls shut, a call from the office, and a few notes when a job is done or lost. They have no place in the city. Their numbers are `sounds.chimes`.
-- **Still missing:** most landmarks, weather, and what passengers and screens say.
+- **Landmarks close by** since 2 January 2027, within 170 m: the Ladle and the Tuna buzz and sometimes fail, the Big Scale and both wheels creak, the Ticker clicks with a small bell when a price changes, the Woman with the Soap has a tune of a few notes, and the Slant groans where it leans on its neighbour. Which one sounds how is `sounds.places`.
+- **Hidden things close by** since 2 January 2027: after the small bell a dog nods, a cat purrs, a sign swings on its hooks and a booster crackles. So you hear what you are looking for.
+- **Still missing:** the landmarks of the Halo, the smaller ones, weather, and what passengers and screens say.
 
 ## Options
 

@@ -437,11 +437,7 @@ def person_moves(material, source, which):
         kinds, ways = unreal.MaterialPositionTransformSource, unreal.MaterialVectorCoordTransform
         local = node(material, unreal.MaterialExpressionTransformPosition, -1000, 1500, transform_source_type=kinds.TRANSFORMPOSSOURCE_WORLD, transform_type=kinds.TRANSFORMPOSSOURCE_INSTANCE)
         EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionWorldPosition, -1200, 1500), '', local, '')
-        middle = node(material, unreal.MaterialExpressionTransformPosition, -1000, 1600, transform_source_type=kinds.TRANSFORMPOSSOURCE_INSTANCE, transform_type=kinds.TRANSFORMPOSSOURCE_WORLD)
-        EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionConstant3Vector, -1200, 1600, constant=unreal.LinearColor(0, 0, 0, 0)), '', middle, '')
-        less = node(material, unreal.MaterialExpressionMultiply, -800, 1600, const_b=0.01)
-        EDIT.connect_material_expressions(middle, '', less, 'A')
-        into = dict(L=(local, ''), O=(less, ''), T=(node(material, unreal.MaterialExpressionTime, -1000, 1900), ''))
+        into = dict(L=(local, ''), Seed=(node(material, unreal.MaterialExpressionPerInstanceRandom, -800, 1600), ''), T=(node(material, unreal.MaterialExpressionTime, -1000, 1900), ''))
         for name, way, y in (('AX', unreal.LinearColor(1, 0, 0, 0), 1700), ('AY', unreal.LinearColor(0, 1, 0, 0), 1800)):
             side = node(material, unreal.MaterialExpressionTransform, -1000, y, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE, transform_type=ways.TRANSFORM_WORLD)
             EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionConstant3Vector, -1200, y, constant=way), '', side, '')

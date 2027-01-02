@@ -3147,6 +3147,21 @@
   "lamp_power": 6,
   "heard_m": 160
  },
+ "strollers": {
+  "walk_ms": 1.7,
+  "seen_m": 150,
+  "for_each_waiting": 0.2,
+  "each_platform": 10,
+  "off_ends_m": 7,
+  "wait_s": [
+   6,
+   25
+  ],
+  "inside_s": [
+   8,
+   50
+  ]
+ },
  "crowds": {
   "people": 170,
   "apart_m": 1.05,
@@ -3464,8 +3479,27 @@
    "bins": 0.7,
    "radio": 0.55,
    "thump": 1.0,
-   "crowd": 0.5
+   "crowd": 0.5,
+   "scale": 0.55,
+   "wheel": 0.4,
+   "slant": 0.9,
+   "neon": 0.3,
+   "ticker": 0.35,
+   "soap": 0.4,
+   "hint": 0.6
   },
+  "places": {
+   "landmark_middles_01": "neon",
+   "landmark_middles_04": "scale",
+   "landmark_middles_06": "neon",
+   "landmark_glassline_02": "ticker",
+   "landmark_glassline_05": "soap",
+   "landmark_glassline_08": "wheel",
+   "landmark_shade_07": "slant",
+   "landmark_sump_05": "wheel"
+  },
+  "sight_near_m": 30,
+  "sight_far_m": 170,
   "chimes": {
    "move": 0.18,
    "accept": 0.3,

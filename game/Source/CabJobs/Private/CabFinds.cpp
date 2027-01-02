@@ -254,7 +254,7 @@ void ACabFinds::Tick(float DeltaSeconds)
 		const double Away = FVector::Dist(At, To) / CabUnits::CmPerM, Before = One.GlintS;
 		One.GlintS = FMath::Fmod(Before + DeltaSeconds, Every);
 		const bool bLit = One.GlintS < FlashS && Away < GlintFar;
-		if (bLit && One.GlintS < Before && Away < GlintFar * 0.6) { CabHorn::Chime(this, At, false); }
+		if (bLit && One.GlintS < Before && Away < GlintFar * 0.6) { CabHorn::Hint(this, At, *One.Its->Set); }
 		Star->SetVisibility(bLit);
 		// As large from far away as from near, or it would be a single point
 		if (bLit) { Star->SetWorldTransform(FTransform((To - At).ToOrientationQuat() * FRotator(0, 0, One.GlintS * 60).Quaternion(), At, FVector(FMath::Sin(One.GlintS / FlashS * UE_DOUBLE_PI) * FMath::Clamp(Away / 14, 1.3, 7.0)))); }

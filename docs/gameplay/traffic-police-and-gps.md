@@ -99,13 +99,21 @@ The developer asked for them on 30 December 2026: in most buildings, with lots o
 From the developer's design note: most buildings have places to get in and out, at several heights.
 
 - **About 2,750 ledges** on the walls along every road, up to six on one building. Each is 10 m wide and 4 m deep, with a CAB sign, a call post, plants and a lit door. Down in the Shade and the Sump they are dirty, and many lights are dead.
-- **People wait on them,** 16 different ones, standing or on the bench. Most are in the Middles and fewest in the Sump. They do not move yet, and nothing happens if you honk at them.
+- **People wait on them,** 16 different ones, standing or on the bench. Most are in the Middles and fewest in the Sump. Most stay where they are, and nothing happens if you honk at them.
 - **Cars stop there.** Four of five that fly [outside the lanes](#outside-the-lanes) stop beside a ledge instead of a wall, one car at each.
 - **40 of 77 stops have a pier,** and 30 have a [place of their own](#drop-off-places). The other seven lie on a lane or right beside one, so they have neither. A pier's deck ends 3.2 m from where the cab hovers, and a walkway leads to the building. Traffic leaves the piers to you.
 - **28 named stops have a place of their own** instead of a pier since 1 January 2027, and the two of Tangle Market. The party terrace with its guests, Posy's door behind a board and the Middles Mutual Bank are finished models. Another 22, from the noodle plaza to Hask's hideout, have a front 16 m wide with their own door, sign and things: a round vault door at Ledger Row, caged cabs at the police pound, a row of bingo balls. Each hangs on the house behind it, and your passenger walks to its real door. They moved 8 to 24 m on the map for that. `tools/grey_district/scenes.py` puts them there, and `tools/rooms/stops.py` makes the fronts. The two stops of Tangle Market are landings between its stalls, placed by `tools/grey_district/market.py`. The Pell residence moved 31 m and two floors down, to a wall with room for it.
 - **Three have a floor that was there already.** The cab stops at the West Platform of Tramway Cross, 9 m from the track where the trams pass. At the Line 9 memorial it hovers right before the deck, with all 212 lamps in front of you. Roe's terrace hangs in the air on four engines, with a glass lift, two chairs, two glasses and nothing below.
 - **Your passenger is there.** They wait beside the call post, or in the garage, get in while the cab hangs still, and walk away into the building after the ride. Until each has a model of their own they borrow one of the 16 people: `stand_ins` in `content/fares.json`. Only those who stand: the four who sit (`reader`, `lunch`, `listen`, `rest`) would walk away sitting.
 - **They are placed by `tools/grey_district/dropoffs.py`,** which keeps clear of roads, garages and the way of the GPS. The numbers are `dropoffs` in `content/tuning.json`.
+
+### People on their way
+
+Some people walk, so that the city looks lived in. They only decorate: they never become a fare, and a cab cannot hit them.
+
+- **At a drop-off place** somebody comes out of the lit door, down the steps if there are any, looks around at the edge for a while and goes back in. Most are in the Middles, as with those who wait. Piers stay free for your own passengers.
+- **On each platform** ten walk up and down, some of them in from the building.
+- **Only those within 150 m of a player move.** Where they are depends on the clock alone, so all players see the same. The numbers are `strollers` in `content/tuning.json`.
 
 ### Respray booths
 
@@ -186,7 +194,7 @@ First draft. The developer asked for them on 30 December 2026: long trains like 
 - **Metro trains stop** at every [station](#stations) of their line, for 10 seconds. Goods trains never do.
 - **They never swerve.** A train sounds its horn 4 seconds before it would hit you. Hitting one is like hitting a building that moves.
 - **They fly by the clock,** as giants do, so in split screen both players see the same ones.
-- **Not yet:** their own sound.
+- **They are heard** as they pass, up to 220 m away, by a stand-in that the game makes itself.
 
 ### Trams
 
