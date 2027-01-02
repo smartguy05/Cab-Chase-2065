@@ -3483,6 +3483,12 @@
    "neon": 0.3,
    "ticker": 0.35,
    "soap": 0.4,
+   "birds": 0.9,
+   "peacock": 0.45,
+   "terminal": 0.6,
+   "needle": 0.5,
+   "glass": 0.5,
+   "old_radio": 0.6,
    "hint": 0.6
   },
   "places": {
@@ -3493,7 +3499,14 @@
    "landmark_glassline_05": "soap",
    "landmark_glassline_08": "wheel",
    "landmark_shade_07": "slant",
-   "landmark_sump_05": "wheel"
+   "landmark_sump_05": "wheel",
+   "landmark_sump_01": "old_radio",
+   "landmark_shade_08": "glass",
+   "landmark_glassline_07": "needle",
+   "landmark_glassline_09": "neon",
+   "landmark_halo_04": "birds",
+   "landmark_halo_05": "peacock",
+   "landmark_halo_07": "terminal"
   },
   "sight_near_m": 30,
   "sight_far_m": 170,

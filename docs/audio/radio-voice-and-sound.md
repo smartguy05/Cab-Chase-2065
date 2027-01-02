@@ -235,9 +235,9 @@ Engine and thruster sounds for each cab, changing with speed, damage and lift st
   - **Accessories:** smoke hisses, others start up, and one that does not work now only clicks.
   - **The GPS** has a small sound for a new destination and one for arriving.
   - **The collision warning** ticks twice on the side of the danger, once when it begins. It stays quiet until 3 seconds without danger have passed, or dense traffic would never let it stop.
-- **Landmarks close by** since 2 January 2027, within 170 m: the Ladle and the Tuna buzz and sometimes fail, the Big Scale and both wheels creak, the Ticker clicks with a small bell when a price changes, the Woman with the Soap has a tune of a few notes, and the Slant groans where it leans on its neighbour. Which one sounds how is `sounds.places`.
+- **Landmarks close by** since 2 January 2027, within 170 m: the Ladle and the Tuna buzz and sometimes fail, the Big Scale and both wheels creak, the Ticker clicks with a small bell when a price changes, the Woman with the Soap has a tune of a few notes, and the Slant groans where it leans on its neighbour. The Great Dome is full of birds, the peacock calls from its stairs, airships hum at the Long Goodbye and three notes come before a call, the Needle pulses and stutters, the sideways chandelier tinkles in a draught, the Promise buzzes, and a waltz plays behind the door of ON AIR. Which one sounds how is `sounds.places`.
 - **Hidden things close by** since 2 January 2027: after the small bell a dog nods, a cat purrs, a sign swings on its hooks and a booster crackles. So you hear what you are looking for.
-- **Still missing:** the landmarks of the Halo, the smaller ones, weather, and what passengers and screens say.
+- **Still missing:** the smaller landmarks, weather, and what passengers and screens say.
 
 ## Options
 

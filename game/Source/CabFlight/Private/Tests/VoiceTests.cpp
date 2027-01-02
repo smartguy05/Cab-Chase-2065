@@ -130,7 +130,7 @@ bool FCabAirTest::RunTest(const FString&)
 		if (FString(Kind) == TEXT("heart")) { TestTrue("The Heart beats, and rests in between", All.Loud(4, 4.4) > All.Loud(7.2, 7.9) * 8); }
 		All.Keep(Kind);
 	}
-	for (const TCHAR* Kind : { TEXT("scale"), TEXT("wheel"), TEXT("slant"), TEXT("neon"), TEXT("ticker"), TEXT("soap") })
+	for (const TCHAR* Kind : { TEXT("scale"), TEXT("wheel"), TEXT("slant"), TEXT("neon"), TEXT("ticker"), TEXT("soap"), TEXT("birds"), TEXT("peacock"), TEXT("terminal"), TEXT("needle"), TEXT("glass"), TEXT("old_radio") })
 	{
 		FCabSightVoice Voice;
 		FHeard All;
