@@ -11,6 +11,7 @@
 #include "CabSaves.h"
 #include "CabUnits.h"
 #include "Engine/World.h"
+#include "Misc/App.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
@@ -135,7 +136,10 @@ void UCabJobs::StayAtTitle(double Seconds)
 	{
 		// The first time that a version runs on a computer, the picture would stutter for some seconds
 		CalmS = UCabCity::PicturesLeft() ? 0 : CalmS + Seconds;
-		bPrepared = CalmS >= N(TEXT("calm_s")) || TitleS > N(TEXT("prepare_most_s"));
+		// About two seconds after the start, Unreal's physics stands still once for half a second. Better here than when somebody flies.
+		// Where the computer is so quick that nobody would see it, the wait ends by itself
+		bStoodStill |= TitleS > N(TEXT("still_from_s")) && FApp::GetDeltaTime() > N(TEXT("still_s"));
+		bPrepared = (CalmS >= N(TEXT("calm_s")) && (bStoodStill || TitleS > N(TEXT("still_most_s")))) || TitleS > N(TEXT("prepare_most_s"));
 		if (bPrepared)
 		{
 			UE_LOG(LogCabJobs, Display, TEXT("The title is ready after %.1f s, with %d pictures left"), TitleS, UCabCity::PicturesLeft());

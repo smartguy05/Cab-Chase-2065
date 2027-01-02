@@ -163,7 +163,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Softer flashing lights](../gameplay/screens.md#settings), and the warning about them before the title. Done on 30 December 2026.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
 - [x] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once. Done on 1 January 2027: it does, and the title waits until it is over.
-- [ ] One frame of half a second, 2 seconds after the city opens, when Unreal's physics goes through everything solid. What was tried is in the [technical plan](../production/technical-plan.md#city-loading).
+- [x] One frame of half a second, 2 seconds after the start, when Unreal's physics goes through everything solid. The title waits until it is over, since 1 January 2027. Why it comes is in the [technical plan](../production/technical-plan.md#city-loading).
 - [x] Walls of their own for six districts, from the [city kit](../../tools/city_kit/README.md). Done on 1 January 2027: 60 pictures a second in all six, and no stutter in fast dives.
 - [ ] Walls of their own for the districts of the Middles and the Halo, which the kit does not cover.
 - [ ] **Codex:** measure loading again with the first real buildings, which come from the disk, and with two players. The five real models of Noodle Heights are still loaded all the time.
