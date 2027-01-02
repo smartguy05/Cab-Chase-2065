@@ -77,6 +77,7 @@ public:
 	// The next turn and how far it is, or null.
 	const FCabTurn* NextTurn(double& OutAheadM) const;
 	int32 NewRoutes() const { return Found; } // Since the destination was set
+	const TCHAR* WhyNew() const { return Why; } // For the log
 	bool IsQuiet() const { return InARow >= Numbers.QuietAfter && Numbers.QuietAfter > 0; }
 
 private:
@@ -95,6 +96,7 @@ private:
 	int32 InARow = 0;        // Times off the route since the cab was last settled on it. Only the first is said
 	bool bSaidBack = false; // The same for turning round
 	int32 Found = 0;
+	const TCHAR* Why = TEXT("");
 	int32 NetworkVersion = -1;
 	int32 Said = 0;       // How many turns are behind, or were said for the last time
 	int32 SaidEarly = -1; // The turn that was said for the first time

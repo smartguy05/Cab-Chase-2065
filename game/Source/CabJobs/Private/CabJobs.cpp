@@ -414,7 +414,7 @@ void UCabJobs::Leave()
 	if (!Now) { return; }
 	UE_LOG(LogCabJobs, Log, TEXT("Left %s"), *Now->Job().Id);
 	// Somebody who waved finds another cab
-	if (!Now->Job().bOrdinary) { Pinned->Return(FCabJob(Now->Job())); }
+	if (!Now->Job().bOrdinary) { Pinned->Return(FCabJob(Now->Given())); }
 	EndRide();
 }
 
@@ -520,6 +520,11 @@ void UCabJobs::Work(double Seconds)
 		FString Where, When;
 		One.Split(TEXT(","), &Where, &When);
 		if (Now->Job().bOrdinary) { continue; }
+		if (When == TEXT("half_time") && Now->Job().bChangesEnd)
+		{
+			bForgot = true;
+			ForgotInS = 0;
+		}
 		if (When == TEXT("mood_low")) { RemarkInS = 0; Remark(TEXT("mood_low")); }
 		else { Say(TEXT("script/jobs.csv"), Now->Job().Id + TEXT("_"), Where, When); }
 	}
@@ -937,7 +942,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 	{
 		Player()->OnJobs.BindWeakLambda(this, [this] { OpenBoard(); });
 		Player()->OnLeave.BindWeakLambda(this, [this] { if (Now) { AskToLeave(); } });
-		Player()->OnAgain.BindWeakLambda(this, [this] { if (Now) { Start(FCabJob(Now->Job())); } });
+		Player()->OnAgain.BindWeakLambda(this, [this] { if (Now) { Start(FCabJob(Now->Given())); } });
 		Player()->JobNow = [Me = TWeakObjectPtr<UCabJobs>(this)]() -> TOptional<FCabPauseJob>
 		{
 			if (!Me.IsValid() || !Me->Now || Me->Now->IsDone()) { return {}; }

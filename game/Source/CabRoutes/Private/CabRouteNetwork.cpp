@@ -310,6 +310,24 @@ bool FCabRouteFinder::Read(const FCabContent& Content, FCabRouteFinder& Out, FSt
 TArray<FVector> CabFindAirWay(const FVector& From, const FVector& To, const FCabAirTest& Clear)
 {
 	if (!Clear || Clear(From, To)) { return { From, To }; }
+	if (!Clear(From, From))
+	{
+		// Beside a wall, as at every stop, nothing is clear. First a step away from it, on this side of the wall
+		for (const double StepM : { 6.0, 10.0, 16.0, 24.0 })
+		{
+			TOptional<FVector> Best;
+			for (int32 i = 0; i < 10; ++i)
+			{
+				const FVector Way = i < 8 ? FVector(1, 0, 0).RotateAngleAxis(45 * i, FVector::UpVector) : FVector(0, 0, i == 8 ? 1 : -1), There = From + Way * StepM;
+				if (Clear(There, From + Way * StepM * 0.6) && (!Best || FVector::Dist(There, To) < FVector::Dist(*Best, To))) { Best = There; }
+			}
+			if (!Best) { continue; }
+			TArray<FVector> Out = CabFindAirWay(*Best, To, Clear);
+			if (Out.Num()) { Out.Insert(From, 0); }
+			return Out;
+		}
+		return {};
+	}
 	constexpr double CellM = 12, CloseM = 18, UpCosts = 1.5; // Streets first, then up or down
 	constexpr int32 MostSteps = 2500;
 	struct FNode { double Cost = UE_DOUBLE_BIG_NUMBER; FIntVector Before; bool bDone = false; };

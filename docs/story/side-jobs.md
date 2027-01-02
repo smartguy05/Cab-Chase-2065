@@ -212,7 +212,7 @@ Cargo has a **condition** meter in place of mood. It starts at 100, falls with c
 - **Old Friends** is a round trip: it begins and ends at Marguerite's flat. The game chooses stops that are near enough for all errands.
 - **The Minister** is a toy bear. He is always at the last stop, whatever order you choose.
 - **The Other Duchess** wears the necklace from mission 2. Marguerite was only looking after it, so Oriel has collected it from the biscuit tin.
-- **Three Addresses** changes destination halfway. The new one comes from the same list, and the limit is worked out again from where you are.
+- **Three Addresses** changes destination halfway. The new one comes from the same list, and the limit is worked out again from where you are. In the game since 1 January 2027: a place closer than half of the shortest job is left out if there is another, the pay stays the same, and starting the job again begins with the first address.
 - **Night Delivery** carries Dr. Sorrel, so it uses her shake meter and not cargo condition.
 
 <details>

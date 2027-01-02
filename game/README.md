@@ -205,6 +205,7 @@ The exit code is 1 if the number was not found or the data could not be read. A 
 | `hold Gamepad_RightX 0.5` | Holds a stick or trigger of the player's own gamepad there, until the next `hold` of it |
 | `press Gamepad_Special_Left` | Presses a button of the player's own gamepad once. `down` and `up` do one half of it |
 | `frames` | Writes to the log how long the frames took since the last time it was asked. Taking a picture makes a pause, so do not measure across one |
+| `auto SECONDS` | Flies the job that runs to its end, along the GPS and with lane assist, as a careful player would. The next line waits until the job is over or the time is up. The log names each crash, each place where the cab got stuck, and how the job went: look for `LogCabAuto`. A getaway has to be ended by hand, because nobody hides |
 | `police snake 12 3 150 hit` | Puts a police unit 12 m ahead and 3 m to the right, turned by 150 degrees, after a hard hit. The last two can be left out |
 | `shot NAME` | Keeps a picture |
 | `console ProfileGPU` | Gives the engine a command of its own. This one writes to the log what the graphics card spends its time on |

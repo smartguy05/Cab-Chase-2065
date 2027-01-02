@@ -223,6 +223,7 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 	if (Before == ECabGuideState::NoCoverage) { Lines.Add({ "coverage_restored" }); }
 	if (Before != ECabGuideState::OnRoute || !Way.IsSet() || NetworkVersion != Network.Version())
 	{
+		Why = Before == ECabGuideState::Off ? TEXT("new goal") : Before != ECabGuideState::OnRoute ? TEXT("roads known again") : !Way.IsSet() ? TEXT("had none") : TEXT("roads changed");
 		const bool bAgain = Found > 0 && Before == ECabGuideState::NoRoadData;
 		Plan(Network, Place, Heading);
 		if (bAgain && !IsQuiet()) { Lines.Add({ "new_route" }); }
@@ -247,6 +248,7 @@ void FCabGuide::Update(const FCabRouteNetwork& Network, const FVector& Place, do
 		{
 			// Between buildings there are many ways, so another one is no mistake
 			const bool bLeft = IsOnLanes() && !bNear;
+			Why = bLeft ? TEXT("left the lanes") : TEXT("left the way between buildings");
 			if (bLeft)
 			{
 				// Once is enough. The new line on the map says the rest, until the cab has been back on it for a while

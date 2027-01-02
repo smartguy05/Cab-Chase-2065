@@ -78,6 +78,8 @@ struct FCabJob
 	double OfficialS = 0;
 	double TargetS = 0;    // For the quick bonus
 	double LimitS = 0;     // Rush only. Later than this fails
+	double LimitShare = 0; // and which part of the legal time that is
+	bool bChangesEnd = false; // Halfway they want to go to another place of the same list
 	int32 Pay = 0;         // Bonuses and the tip are worked out on this,
 	double BaseShare = 1;  // but the help pay only part of the base
 	bool bOrdinary = false; // Somebody who waved. They have no idea what sort of cab this is
@@ -105,6 +107,8 @@ public:
 	FCabJob ThinkOrdinary(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJobPlace& From);
 	// Where somebody goes who has remembered the address wrong. Not set if this try did not work out. Seconds is what the way takes.
 	FCabJobPlace OtherEnd(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJob& Job, const FVector& Here, double& OutSeconds, double& OutKm);
+	// Where somebody goes who changes their mind: another end of the same template. Not set if none can be reached.
+	FCabJobPlace ChangedEnd(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJob& Job, const FVector& Here, double& OutSeconds);
 	void Pin(const FCabJob& Job) { Pinned.Add(Job); }
 	// Somebody took it, from wherever, so it is not called out again soon.
 	void Took(const FString& Id) { Called.Remove(Id); Called.Add(Id); }
@@ -183,6 +187,7 @@ public:
 	FCabRide(const FCabJobNumbers& InNumbers, const FCabJob& InJob, const FCabContent& Content);
 
 	const FCabJob& Job() const { return Mine; }
+	const FCabJob& Given() const { return First; } // As it was taken, before anybody changed their mind. For starting again
 	bool IsOver() const { return bDone || !Why.IsNone(); }
 	bool IsDone() const { return bDone; }
 	FName Failed() const { return Why; } // Why it failed, as in failed.WHY of text.csv
@@ -238,6 +243,7 @@ public:
 
 private:
 	FCabJobNumbers Numbers;
+	FCabJob First;
 	FCabJob Mine;
 	TMap<FString, double> Times; // The fare's own mood multipliers
 	double CargoCrash = 1, CargoDrop = 1;

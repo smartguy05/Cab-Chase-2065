@@ -165,7 +165,9 @@ void UCabJobs::ShowQuirk()
 void UCabJobs::Remember()
 {
 	double Seconds = 0, Km = 0;
-	const FCabJobPlace To = Pinned->OtherEnd(*FCabContent::Current(), UCabCity::Of(this)->Network(), Now->Job(), Cab()->Flight()->State.Place, Seconds, Km);
+	const FVector Here = Cab()->Flight()->State.Place;
+	const FCabRouteNetwork& Network = UCabCity::Of(this)->Network();
+	const FCabJobPlace To = Now->Job().bChangesEnd ? Pinned->ChangedEnd(*FCabContent::Current(), Network, Now->Job(), Here, Seconds) : Pinned->OtherEnd(*FCabContent::Current(), Network, Now->Job(), Here, Seconds, Km);
 	if (To.Id.IsEmpty()) { return; }
 	bForgot = false;
 	Now->ChangeEnd(To, Seconds);

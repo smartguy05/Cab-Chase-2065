@@ -168,6 +168,36 @@ bool FCabJobHelpTest::RunTest(const FString&)
 	return true;
 }
 
+// side-jobs.md: Three Addresses changes destination halfway, to another place of its list, and the limit is worked out again.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobTwistTest, "CabChase.CabJobs.Rules.NobodyChangesTheirMind", Flags)
+bool FCabJobTwistTest::RunTest(const FString&)
+{
+	FCase C(*this, TEXT("J26"));
+	if (!C.Ride) { return false; }
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FString Why;
+	FCabRouteFinder Finder;
+	FCabRouteNetwork Network;
+	if (!FCabRouteFinder::Read(*Content, Finder, Why) || !FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
+	FCabJobBoard Board(C.Numbers, Finder, 3);
+	TestTrue("It is known from the start", C.Job.bChangesEnd && C.Job.LimitS > 0);
+	C.GoTo(C.Job.From, 3);
+	C.Now.Place = (C.Job.From.Place + C.Job.To.Place) / 2;
+	C.Run(C.Job.LimitS / 2 + 1);
+	TestTrue("Halfway they say so", C.Had(TEXT("drive,half_time")) || C.Had(TEXT("half_time")));
+	double Seconds = 0;
+	const FCabJobPlace To = Board.ChangedEnd(*Content, Network, C.Ride->Job(), C.Now.Place, Seconds);
+	TestTrue("Somewhere else", !To.Id.IsEmpty() && To.Id != C.Job.To.Id && Seconds > 0);
+	const double Before = C.Ride->RideS();
+	C.Ride->ChangeEnd(To, Seconds);
+	TestEqual("The limit counts from here", C.Ride->Job().LimitS, Before + Seconds * C.Job.LimitShare, 0.5);
+	TestEqual("The way there is shown", C.Ride->Target()->Id, To.Id);
+	TestEqual("Starting again is as it was", C.Ride->Given().To.Id, C.Job.To.Id);
+	C.GoTo(To, 3);
+	TestTrue("and there they get out", C.Ride->IsDone());
+	return true;
+}
+
 // systems-reference.md, Money and Job rules.
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabJobPayTest, "CabChase.CabJobs.Rules.Pay", Flags)
 bool FCabJobPayTest::RunTest(const FString&)

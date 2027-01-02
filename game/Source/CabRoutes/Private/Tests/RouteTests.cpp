@@ -1214,3 +1214,24 @@ bool FCabRoadSignTest::RunTest(const FString&)
 	TestTrue("and many name a district", Known > Signs / 2);
 	return true;
 }
+
+// A stop is on a ledge or in the mouth of a garage, closer to the wall than the test for free air allows
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabAirFromStopTest, "CabChase.CabRoutes.Find.LeavesAStopBesideAWall", Flags)
+bool FCabAirFromStopTest::RunTest(const FString&)
+{
+	constexpr double BallM = 5;
+	const FBox Wall(FVector(-60, -40, -200), FVector(0, 40, 200));
+	const FCabAirTest Clear = [Wall](const FVector& A, const FVector& B) { return !Wall.ExpandBy(BallM).IsInside(A) && (A.Equals(B) || !FMath::LineBoxIntersection(Wall.ExpandBy(BallM), A, B, B - A)); };
+	const FVector Stop(2, 0, 0);
+	TestFalse("The stop itself is not clear", Clear(Stop, Stop));
+	for (const FVector& To : { FVector(50, 30, -35), FVector(-120, 20, -35) })
+	{
+		const TArray<FVector> Way = CabFindAirWay(Stop, To, Clear);
+		if (!TestTrue("There is a way", Way.Num() > 2)) { return false; }
+		TestTrue("from the stop", Way[0].Equals(Stop));
+		TestTrue("to where it should", Way.Last().Equals(To));
+		TestTrue("first away from the wall", Way[1].X > Stop.X);
+		for (int32 i = 1; i + 2 < Way.Num(); ++i) { TestTrue("and never through it", Clear(Way[i], Way[i + 1])); }
+	}
+	return true;
+}

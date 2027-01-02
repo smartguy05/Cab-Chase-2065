@@ -392,7 +392,7 @@ Directs the units, one decision every second:
 
 - Finds the quickest route on official, open lines, using speed limits and a 3 second cost for each turn.
 - **Off route** means more than 25 m from the ribbon for 3 seconds. The voice says so once, and asks for a U-turn at most once, until you have been back on the ribbon for 20 seconds. A new route starts on an official line ahead of you, within 90 degrees of the way you are facing if possible.
-- **Away from the lanes,** the route goes round buildings: from the cab to its first lane, and from the last lane to the place itself. It never goes through a wall. A place within 200 m is reached without a lane, if there is a short way.
+- **Away from the lanes,** the route goes round buildings: from the cab to its first lane, and from the last lane to the place itself. It never goes through a wall. At a stop the cab is closer to the wall than the search allows, so the route first leads a few metres away from it. Until 1 January 2027 it began at the lane instead, often 30 m below. A place within 200 m is reached without a lane, if there is a short way.
 - **What you have passed is gone** from the air and the small map, even if you fly beside the route.
 - **No road data:** you are on an unofficial line that is not part of the route, or more than 400 m from any official one.
 - **Directions** are spoken 8 seconds before a turn, and again 3 seconds before.

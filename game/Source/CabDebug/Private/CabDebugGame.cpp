@@ -557,6 +557,13 @@ void UCabDebugHost::RunScript(double Seconds)
 	ACabPawn* Pawn = Local && Local->PlayerController ? Cast<ACabPawn>(Local->PlayerController->GetPawn()) : nullptr;
 	if (!Pawn || !Pawn->Flight() || Lines.IsEmpty()) { return; }
 	WaitS -= Seconds;
+	// The script goes on when the job is over
+	if (bAuto)
+	{
+		bAuto = Auto.Step(Seconds);
+		if (bAuto) { return; }
+		WaitS = 0.5;
+	}
 	UGameViewportClient* View = GetGameInstance()->GetGameViewportClient();
 	const FInputDeviceId Pad = IPlatformInputDeviceMapper::Get().GetPrimaryInputDeviceForUser(Local->GetPlatformUserId());
 	if (View)
@@ -581,6 +588,12 @@ void UCabDebugHost::RunScript(double Seconds)
 		if (Words.IsEmpty() || Line.StartsWith(TEXT("#"))) { continue; }
 		UE_LOG(LogCabDebug, Display, TEXT("CabDebug: script: %s"), *Line);
 		if (Words[0] == TEXT("wait") && Words.Num() == 2) { WaitS = FCString::Atod(*Words[1]); }
+		else if (Words[0] == TEXT("auto") && Words.Num() == 2)
+		{
+			Auto.Begin(*Pawn, FCString::Atod(*Words[1]));
+			bAuto = true;
+			return;
+		}
 		else if (Words[0] == TEXT("quit")) { FPlatformMisc::RequestExit(false); }
 		else if (Words[0] == TEXT("shot") && Words.Num() == 2)
 		{

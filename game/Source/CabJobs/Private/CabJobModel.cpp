@@ -307,7 +307,12 @@ FCabJob FCabJobBoard::ThinkOf(const FCabContent& Content, const FCabRouteNetwork
 	if (Content.Find(TEXT("fares/help"), Job.Fare)) { Job.BaseShare = Content.Tuning(TEXT("help.base_share")).Get(1); }
 
 	const TSharedPtr<FJsonObject>* Twist = nullptr;
-	if (Template->Fields->TryGetObjectField(TEXT("twist"), Twist) && Dice.FRand() < (*Twist)->GetNumberField(TEXT("chance"))) { Job.TwistHeat = (*Twist)->GetNumberField(TEXT("set_heat")); }
+	if (Template->Fields->TryGetObjectField(TEXT("twist"), Twist))
+	{
+		(*Twist)->TryGetBoolField(TEXT("change_destination"), Job.bChangesEnd);
+		double Chance = 0;
+		if ((*Twist)->TryGetNumberField(TEXT("chance"), Chance) && Dice.FRand() < Chance) { Job.TwistHeat = (*Twist)->GetNumberField(TEXT("set_heat")); }
+	}
 
 	const TSharedPtr<FJsonValue> Type = Content.Value(TEXT("jobs"), TEXT("types.") + Job.Type);
 	const TSharedPtr<FJsonObject>* Rules = nullptr;
@@ -338,7 +343,7 @@ FCabJob FCabJobBoard::ThinkOf(const FCabContent& Content, const FCabRouteNetwork
 		if (Step.Type == "visit_all") { StopsS = FMath::Max(Step.HoldS, 0.0) * Job.Stops.Num(); }
 	}
 	Job.TargetS = Job.OfficialS * (1 + Numbers.TargetExtra) + StopsS;
-	if (const TOptional<double> Share = Template->Number(TEXT("limit_share"))) { Job.LimitS = Job.TargetS = Job.OfficialS * *Share; }
+	if (const TOptional<double> Share = Template->Number(TEXT("limit_share"))) { Job.LimitShare = *Share; Job.LimitS = Job.TargetS = Job.OfficialS * *Share; }
 	Job.Id = TemplateId;
 	return Job;
 }
@@ -423,7 +428,34 @@ FCabJobPlace FCabJobBoard::OtherEnd(const FCabContent& Content, const FCabRouteN
 	return To;
 }
 
-FCabRide::FCabRide(const FCabJobNumbers& InNumbers, const FCabJob& InJob, const FCabContent& Content) : Numbers(InNumbers), Mine(InJob)
+FCabJobPlace FCabJobBoard::ChangedEnd(const FCabContent& Content, const FCabRouteNetwork& Network, const FCabJob& Job, const FVector& Here, double& OutSeconds)
+{
+	const FCabItem* Template = Content.Find(TEXT("jobs/templates"), Job.Id);
+	const TArray<TSharedPtr<FJsonValue>>* Journeys = nullptr;
+	TArray<FCabJobPlace> Ends;
+	if (!Template || !Template->Fields->TryGetArrayField(TEXT("journeys"), Journeys)) { return FCabJobPlace(); }
+	for (const TSharedPtr<FJsonValue>& One : *Journeys)
+	{
+		FCabJobPlace At;
+		const TArray<TSharedPtr<FJsonValue>>& Both = One->AsArray();
+		if (Both.Num() == 2 && Both[1]->AsString() != Job.To.Id && PlaceOf(Content, Both[1]->AsString(), At)) { Ends.Add(At); }
+	}
+	while (Ends.Num())
+	{
+		const int32 i = Dice.RandHelper(Ends.Num());
+		const FCabJobPlace To = Ends[i];
+		Ends.RemoveAt(i);
+		// Almost there already is no change, unless there is nothing else
+		if (Ends.Num() && FVector::Dist(To.Place, Here) < Numbers.NearestKm * 500) { continue; }
+		const FCabRoute Route = Finder.Find(Network, Here, {}, To.Place);
+		if (!Route.IsSet()) { continue; }
+		OutSeconds = Route.Seconds();
+		return To;
+	}
+	return FCabJobPlace();
+}
+
+FCabRide::FCabRide(const FCabJobNumbers& InNumbers, const FCabJob& InJob, const FCabContent& Content) : Numbers(InNumbers), First(InJob), Mine(InJob)
 {
 	MoodFrom = MoodNow = IsCargo() ? Numbers.CargoStart : Numbers.MoodStart;
 	const FCabItem* Fare = Content.Find(Mine.bOrdinary ? TEXT("fares/ordinary_passengers") : TEXT("fares/fares"), Mine.Fare);
@@ -477,7 +509,8 @@ void FCabRide::NextStop()
 void FCabRide::ChangeEnd(const FCabJobPlace& To, double MoreS)
 {
 	Mine.To = To;
-	if (Mine.TargetS > 0) { Mine.TargetS = Clock + MoreS * (1 + Numbers.TargetExtra); }
+	if (Mine.LimitS > 0) { Mine.LimitS = Mine.TargetS = Clock + MoreS * Mine.LimitShare; }
+	else if (Mine.TargetS > 0) { Mine.TargetS = Clock + MoreS * (1 + Numbers.TargetExtra); }
 }
 
 // systems-reference.md, Ordinary passengers. When what makes them hard shows, once in a ride.

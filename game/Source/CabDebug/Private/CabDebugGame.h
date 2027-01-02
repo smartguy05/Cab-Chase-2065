@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabAutoDriver.h"
 #include "CabDebugMenu.h"
 #include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
@@ -47,6 +48,8 @@ private:
 	void WatchScreen(double Now);
 	TArray<FString> Lines; // Of -CabScript, not done yet
 	double WaitS = 0;
+	FCabAutoDriver Auto; // Flies while a script says so
+	bool bAuto = false;
 	TArray<double> FilmMs; // Every frame since the script last asked
 	FVector FilmParts = FVector::ZeroVector; // Of the game, of drawing and of the graphics card, together
 	TMap<FKey, float> Held; // Axes of the gamepad that a script holds
