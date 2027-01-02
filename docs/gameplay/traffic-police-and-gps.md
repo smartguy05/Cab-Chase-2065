@@ -260,6 +260,7 @@ First draft, not tested. Holograms floating in the air show where the lanes are 
 
 - **Each is a see-through board** just above the lane, with up to four ways from left to right. It leaves out turns that are too sharp to fly.
 - **A way has the name of the first district on it,** within 1.8 km. If there is none, or another row has it already, it has the name of the next ramp or ring. A lift says "Floor 530" beside two arrowheads up or down.
+- **Never in a wall:** 11 signs stand up to 45 m nearer or further, because a building stands at the usual one. `tools/grey_district/signs.py` finds them.
 - **No sign** stands where there is only one way to go on, or before the end of a very short lane.
 - **In the lower layers** as many are dead as other markers are, and some hang crooked.
 - **A lying sign** has the right names, but the arrows are swapped and painted in thick orange strokes. It leads the wrong way, not yet to a gang toll. There are 6 now, all in the Shade.

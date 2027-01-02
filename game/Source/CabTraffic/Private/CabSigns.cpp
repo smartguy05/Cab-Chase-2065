@@ -8,6 +8,9 @@
 #include "Components/TextRenderComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabSigns, Log, All);
 
@@ -26,7 +29,15 @@ void ACabSigns::Build(const FCabRouteNetwork& Network)
 	enum { Plate, Frame, Light, Brush, Kinds };
 	TArray<FTransform> Boxes[Kinds];
 	FRandomStream Random(2165);
-	int32 Boards = 0, Texts = 0, Lies = 0, Dead = 0;
+	int32 Boards = 0, Texts = 0, Lies = 0, Dead = 0, Moved = 0;
+	// Those that would stand in a building. tools/grey_district/signs.py finds another place for them
+	FString File;
+	TSharedPtr<FJsonObject> Moves;
+	if (!FFileHelper::LoadFileToString(File, *(FPaths::ProjectDir() / TEXT("Grey/signs.json"))) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(File), Moves) || !Moves)
+	{
+		UE_LOG(LogCabSigns, Error, TEXT("Grey/signs.json does not read, so some signs stand in walls"));
+		Moves = MakeShared<FJsonObject>();
+	}
 	for (int32 i = 0; i < Network.Lines().Num() * 2; ++i)
 	{
 		const FCabLaneWay Way{ i / 2, i % 2 == 0 };
@@ -36,11 +47,20 @@ void ACabSigns::Build(const FCabRouteNetwork& Network)
 		FCabRoadSign Sign = FCabRoadSign::Before(Network, Way, G(TEXT("known_within_m")), FMath::RoundToInt32(G(TEXT("most_rows"))));
 		const int32 Rows = Sign.Rows.Num();
 		if (Rows < 2) { continue; }
+		double BackM = BeforeM, LiftM = 0;
+		if (const TSharedPtr<FJsonValue> Move = Moves->TryGetField(Line.Id + (Way.bForwards ? TEXT(" with") : TEXT(" against"))))
+		{
+			const TArray<TSharedPtr<FJsonValue>>* To = nullptr;
+			if (!Move->TryGetArray(To) || To->Num() != 2) { continue; } // No room anywhere
+			BackM += (*To)[0]->AsNumber();
+			LiftM = (*To)[1]->AsNumber();
+			++Moved;
+		}
 		FVector On;
-		FVector Middle = CabLane::Spot(Line, Way.bForwards, Long - BeforeM, &On);
+		FVector Middle = CabLane::Spot(Line, Way.bForwards, Long - BackM, &On);
 		On = FVector(On.X, On.Y, 0).GetSafeNormal();
 		const double HighM = Rows * RowM + 0.6;
-		Middle.Z += Line.HeightM / 2 + OverM + HighM / 2;
+		Middle.Z += Line.HeightM / 2 + OverM + HighM / 2 + LiftM;
 		const FString Layer = Network.LayerAt(Middle.Z);
 		const bool bWorks = Random.FRand() < Content->Tuning(TEXT("lane_markers.working_share.") + Layer).Get(1);
 		const bool bCrooked = Random.FRand() < Content->Tuning(TEXT("lane_markers.junction_sign.crooked.") + Layer).Get(0);
@@ -59,7 +79,7 @@ void ACabSigns::Build(const FCabRouteNetwork& Network)
 			const FVector Goes = (Right * Way2.X + Up * Way2.Y).GetSafeNormal(), Rises = (Up * Way2.X - Right * Way2.Y).GetSafeNormal();
 			Boxes[Kind].Add(FTransform(Turned(Goes, Rises), At(Half.X, Half.Y, 0.12), FVector(Way2.Size() + Thick * 0.7, 0.08, Thick)));
 		};
-		if (bLies || Boards % 60 == 0)
+		if (bLies || BackM != BeforeM || LiftM > 0 || Boards % 60 == 0)
 		{
 			const FVector Eye = Middle - On * 45;
 			UE_LOG(LogCabSigns, Display, TEXT("%s sign on %s, %s: place %.0f %.0f %.0f %.0f"), bLies ? TEXT("A lying") : TEXT("A"), *Line.Id, *Layer, Eye.X, Eye.Y, Eye.Z - 4, FMath::RadiansToDegrees(FMath::Atan2(On.Y, On.X)));
@@ -145,5 +165,5 @@ void ACabSigns::Build(const FCabRouteNetwork& Network)
 		Many->RegisterComponent();
 		Many->AddInstances(Boxes[i], false, true);
 	}
-	UE_LOG(LogCabSigns, Display, TEXT("%d signs before junctions with %d names, %d dead and %d that lie"), Boards, Texts, Dead, Lies);
+	UE_LOG(LogCabSigns, Display, TEXT("%d signs before junctions with %d names, %d dead and %d that lie. %d were moved out of a wall"), Boards, Texts, Dead, Lies, Moved);
 }

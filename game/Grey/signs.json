@@ -1,0 +1,106 @@
+{
+ "GLA_BG_L003 against": [
+  -30,
+  0
+ ],
+ "SHA_XX_L005 with": [
+  30,
+  0
+ ],
+ "SHA_XX_L008 against": [
+  15,
+  0
+ ],
+ "SHA_LN_L001 against": [
+  30,
+  0
+ ],
+ "SHA_LN_L003 against": [
+  15,
+  0
+ ],
+ "SHA_PW_L001 against": [
+  15,
+  0
+ ],
+ "SHA_XX_L016 against": [
+  15,
+  0
+ ],
+ "MID_HI_L033 with": [
+  15,
+  0
+ ],
+ "MID_LO_L001 with": [
+  15,
+  0
+ ],
+ "MID_LO_L025 with": [
+  0,
+  2
+ ],
+ "MID_LO_L033 with": [
+  30,
+  0
+ ],
+ "MID_LO_L034 with": [
+  -15,
+  0
+ ],
+ "MID_LO_L035 with": [
+  15,
+  0
+ ],
+ "SUM_RD_L001 with": [
+  -15,
+  0
+ ],
+ "SUM_RD_L001 against": [
+  15,
+  0
+ ],
+ "SUM_RD_L004 with": [
+  -15,
+  0
+ ],
+ "SUM_RD_L009 with": [
+  -30,
+  0
+ ],
+ "SUM_RD_L009 against": [
+  -15,
+  0
+ ],
+ "SUM_RD_L014 against": [
+  15,
+  0
+ ],
+ "SUM_RD_L016 with": [
+  15,
+  0
+ ],
+ "SUM_RD_L018 with": [
+  -45,
+  0
+ ],
+ "SUM_RD_L020 with": [
+  -30,
+  0
+ ],
+ "SUM_RD_L026 against": [
+  -15,
+  0
+ ],
+ "SUM_RD_L028 with": [
+  30,
+  0
+ ],
+ "SUM_RD_L030 with": [
+  15,
+  0
+ ],
+ "SUM_RD_L032 against": [
+  -15,
+  0
+ ]
+}

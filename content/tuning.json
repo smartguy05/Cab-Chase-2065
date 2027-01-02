@@ -445,6 +445,21 @@
    "far_m": 420,
    "known_within_m": 1800,
    "most_rows": 4,
+   "move_m": [
+    0,
+    15,
+    -15,
+    30,
+    -30,
+    45,
+    -45
+   ],
+   "lift_m": [
+    0,
+    2,
+    4
+   ],
+   "air_m": 0.4,
    "crooked": {
     "middles": 0.15,
     "shade": 0.4,

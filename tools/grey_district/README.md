@@ -101,6 +101,8 @@ The Dead Letter Drain is one piece along its whole way: `tools/pipeworks/bends.p
 
 `lanes.py` keeps buildings out of the traffic. It walks along every lane as the traffic flies it, with the second lane beside it and the slope before each junction, and cuts back whatever stands there, if nothing floats afterwards. Run it after `hides.py`, and `lanes.py --check` after any change to the city, the map or the lanes: it takes six seconds and must find nothing. A hiding place in a lane is not cut but moved: `hides.py` does that, and leaves all others where they are. The developer flew into one on 1 January 2027.
 
+`signs.py` finds another place for each sign before a junction that would stand in a building, and writes `game/Grey/signs.json`. It changes nothing else and takes three seconds. Run it after `lanes.py`. `signs.py --check` says whether the file is up to date.
+
 `streets.py` dresses the 17 side streets with [fronts](../middles/alleys/README.md#chimneys-zigzags-closing-gaps-and-side-streets) of 20 × 20 m wherever 20 m of wall are flat, nothing else hangs there and 9.2 m stay free to the middle of the street. Every third one carries the name of its street from the map. It hangs smaller pieces from `tools/rooms/zigzags.py` in the zigzags and the Sideways Lift in the same way. It writes `game/Grey/streets.json`. Run it after `hides.py`. `streets.py --models` first makes the 23 fronts in Blender, in about a minute.
 
 `harbor.py` stands the tower of [the airship terminal](../harbor/README.md) near the edge of the city, takes the ordinary towers there away and writes `game/Grey/harbor.json`. Run it after `landmarks.py`, every time. It takes a second.
