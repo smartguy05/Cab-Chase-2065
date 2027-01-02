@@ -86,7 +86,12 @@ The developer asked for it on 30 December 2026: a way to find the garage, set wa
 - **Stops and discoveries are saved.**
 - Up and down on the D-pad change the layer, left and right go through the places. The mouse drags and zooms.
 
-Not built: starting a new trip from a passenger stop at rank 12. Numbers are `map` in `content/tuning.json`.
+- **Start here:** from driver rank 12, T or RB on a passenger stop asks whether to start there or to be towed home. Built on 1 January 2027, not tested by the developer yet.
+  - The cab then hovers at the edge of the stop like at a kerb, outside the lanes, or stands in its parking garage and looks out.
+  - It is free, and like towing not possible during a job or a chase. It clears your stops too.
+  - All layers are open for it, because no [licence](../world/city.md#opening-the-layers) keeps the cab out of one yet. The licence has to limit this as well.
+
+Numbers are `map` in `content/tuning.json`.
 
 ### Search areas
 

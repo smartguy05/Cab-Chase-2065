@@ -65,7 +65,9 @@ public:
 	// Ozzie fetches the cab, wherever it is. False during a job or a chase.
 	bool Tow();
 	bool CanTow() const;
-	void AskToTow();
+	void AskToTow(const FString& Stop = FString()); // There instead, if this player may start at that stop
+	bool CanStartAt(const FString& Stop) const;
+	bool StartAt(const FString& Stop);
 	TMulticastDelegate<void(ACabPawn*)> OnTow; // Puts the cab at the garage
 	// Sends the GPS to a place of content/map/places.json, and nowhere else first.
 	void GoTo(const FString& PlaceId);

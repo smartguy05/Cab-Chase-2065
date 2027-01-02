@@ -212,7 +212,7 @@ Other ranks give [paint and horns](cabs-and-garage.md#looks).
 
 **The discount** is on everything sold in the garage: cabs, upgrades, slots, accessories and paint. Repairs cost the same for everybody.
 
-**Built so far:** side jobs earn experience, and jobs done before it counted were added. The discounts, the second paint slot, the search areas, The Niner, the roof sign and the looks of the ranks work, but not the gold meter. The four accessories are yours at their rank, but the garage does not show them until they do something. The other rewards are not built. *How you're doing* on the pause screen shows rank, jobs, districts, reputation and achievements.
+**Built so far:** side jobs earn experience, and jobs done before it counted were added. The discounts, the second paint slot, the search areas, the [free choice of where to start](screens.md#city-map), The Niner, the roof sign and the looks of the ranks work, but not the gold meter. The four accessories are yours at their rank, but the garage does not show them until they do something. The other rewards are not built. *How you're doing* on the pause screen shows rank, jobs, districts, reputation and achievements.
 
 ## Achievements
 

@@ -158,6 +158,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The Drop has its name at the top, a ring every 50 floors and a landing, 1 January 2027. An airship that lay at the bottom of it is gone.
 - [x] All 18 gaps, and three [boost trails](../gameplay/cabs-and-garage.md#looks) for whoever has flown them all, 1 January 2027.
 - [ ] The Line 9 records, and what the other whole sets of hidden things earn.
+- [x] Driver rank 12: start at any passenger stop, from the city map. Done on 1 January 2027.
+- [ ] When the altitude licence is built, it also limits where a player of rank 12 may start.
 - [x] **The rest of step 2.8:** the other twelve accessories, 31 December 2026.
 - [ ] The rest of the title screen: two players, and Dell's look and voice.
 - [x] [Softer flashing lights](../gameplay/screens.md#settings), and the warning about them before the title. Done on 30 December 2026.

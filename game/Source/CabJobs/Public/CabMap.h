@@ -40,6 +40,13 @@ private:
 	FString To;
 };
 
+// Driver rank 12: where a cab stands that starts at a passenger stop. exploration-and-progress.md, Driver rank.
+namespace CabStarts
+{
+	// Where cabs hover for that stop, along its edge like at a kerb, or looking out of its garage. False if it is no passenger stop.
+	CABJOBS_API bool At(const FCabContent& Content, const FString& Stop, FVector& Place, double& Heading);
+}
+
 // Notices the ways that are on no GPS, while the cab flies through them.
 class CABJOBS_API FCabShortcuts
 {
@@ -79,7 +86,7 @@ struct FCabMapChoice
 {
 	enum class EKind : uint8 { Go, Add, Garage, Tow, Jobs, Clear, Back };
 	EKind Kind = EKind::Back;
-	FCabMapPlace Place; // For Go and Add
+	FCabMapPlace Place; // For Go, Add and Tow
 };
 
 // The rules of the city map, without drawing anything. North is up. Always the same keys, like the pause screen.

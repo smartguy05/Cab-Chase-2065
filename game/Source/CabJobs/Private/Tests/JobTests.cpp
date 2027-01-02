@@ -549,6 +549,33 @@ bool FCabBoothsTest::RunTest(const FString&)
 	return OnMap > 0;
 }
 
+// Driver rank 12
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabStartsTest, "CabChase.CabJobs.Rules.StartAtAnyPassengerStop", Flags)
+bool FCabStartsTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	FCabRouteNetwork Network;
+	FString Why;
+	if (!FCabRouteNetwork::Read(*Content, Network, Why)) { AddError(Why); return false; }
+	FVector Place;
+	double Heading;
+	int32 Count = 0;
+	for (const FCabItem* One : Content->All(TEXT("map/places/places")))
+	{
+		if (One->Text(TEXT("kind")) != TEXT("passenger_stop")) { continue; }
+		++Count;
+		if (!TestTrue(One->Id + TEXT(" has an edge"), CabStarts::At(*Content, One->Id, Place, Heading))) { continue; }
+		const FCabLaneSpot Lane = Network.NearestOfficial(Place, 60);
+		if (!Lane.IsSet()) { continue; }
+		const FCabRouteLine& Line = Network.Lines()[Lane.Line];
+		const double Free = Lane.AwayM - Line.WidthM / 2;
+		if (Free < 2) { UE_LOG(LogTemp, Display, TEXT("Traffic at %s, %s: %.1f m from the middle of %s, %.1f m wide"), *One->Id, *One->Text(TEXT("name")), Lane.AwayM, *Line.Id, Line.WidthM); }
+	}
+	TestTrue("All of them", Count > 50);
+	TestFalse("Not at a hiding place", CabStarts::At(*Content, TEXT("last_call"), Place, Heading));
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTeacherTest, "CabChase.CabJobs.Prompts.OneAtATimeAndNeverAgain", Flags)
 bool FCabTeacherTest::RunTest(const FString&)
 {

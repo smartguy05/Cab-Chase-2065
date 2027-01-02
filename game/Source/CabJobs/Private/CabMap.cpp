@@ -1,4 +1,7 @@
 #include "CabMap.h"
+#include "CabUnits.h"
+#include "CabMouths.h"
+#include "CabLedges.h"
 
 #include "CabContent.h"
 #include "CabRouteNetwork.h"
@@ -71,6 +74,36 @@ int32 FCabShortcuts::Step(const FCabRouteNetwork& Network, const FVector& Cab, c
 	FromM = FMath::Min(FromM, Spot.AlongM);
 	ToM = FMath::Max(ToM, Spot.AlongM);
 	return ToM - FromM >= Network.Lines()[Line].Path.LengthM() * Numbers.ShortcutShare ? Line : INDEX_NONE;
+}
+
+bool CabStarts::At(const FCabContent& Content, const FString& Stop, FVector& Place, double& Heading)
+{
+	const FCabItem* One = Content.Find(TEXT("map/places/places"), Stop);
+	if (!One || One->Text(TEXT("kind")) != TEXT("passenger_stop")) { return false; }
+	Place = FVector(One->Number(TEXT("x")).Get(0), One->Number(TEXT("y")).Get(0), One->Number(TEXT("floor")).Get(0) * CabUnits::FloorM);
+	const TArray<double> Room = Content.TuningList(TEXT("traffic.garages.room_m"));
+	if (const FCabMouth* Garage = Room.Num() == 3 ? CabMouths::Within(Place, FVector(Room[0], Room[1], Room[2])) : nullptr)
+	{
+		Heading = Garage->Yaw;
+		return true;
+	}
+	// The edge is on the right, as it is for everybody who stops there
+	constexpr double WithinM = 70;
+	const FCabLedge* Edge = CabLedges::OfStop(Stop);
+	double Best = WithinM;
+	auto See = [&](const FCabLedge& Its)
+	{
+		const double Away = FVector::Dist(Its.Place, Place);
+		if (Away < Best && FMath::Abs(Its.Place.Z - Place.Z) < 5) { Best = Away; Edge = &Its; }
+	};
+	if (!Edge)
+	{
+		for (const FCabPlatform& Its : CabLedges::Platforms()) { See(Its.Edge); }
+		for (const FCabLedge& Its : CabLedges::All()) { See(Its); }
+	}
+	if (!Edge) { return false; }
+	Heading = Edge->Yaw - 90;
+	return true;
 }
 
 FCabMapMenu::FCabMapMenu(const FCabMapNumbers& InNumbers, const FCabRouteNetwork& InNetwork, TArray<FCabMapLayer> InLayers, TArray<FCabMapPlace> InPlaces, const FVector& Cab, TSet<FKey> InOwnKeys)
@@ -189,7 +222,7 @@ void FCabMapMenu::Down(FKey Key, bool bRepeat)
 	else if (Key == EKeys::SpaceBar || Key == EKeys::Gamepad_FaceButton_Left) { Click(true); }
 	else if (Key == EKeys::G || Key == EKeys::Gamepad_FaceButton_Top) { Waiting = FCabMapChoice{ EKind::Garage }; }
 	else if (Key == EKeys::J || Key == EKeys::Gamepad_LeftShoulder) { Waiting = FCabMapChoice{ EKind::Jobs }; }
-	else if (Key == EKeys::T || Key == EKeys::Gamepad_RightShoulder) { Waiting = FCabMapChoice{ EKind::Tow }; }
+	else if (Key == EKeys::T || Key == EKeys::Gamepad_RightShoulder) { Waiting = FCabMapChoice{ EKind::Tow, Picked() }; }
 	else if (Key == EKeys::C || Key == EKeys::Gamepad_Special_Right) { Waiting = FCabMapChoice{ EKind::Clear }; }
 }
 

@@ -504,6 +504,9 @@ map.layer_closed,City map,label,Not yet,,1
 map.marker,City map,button,Set a marker,,1
 map.marker_clear,City map,button,Clear the marker,,1
 map.start_here,City map,button,Start here,Rank 12,1
+map.start_ask,City map,text,Ozzie can bring the cab here at once. No charge.,Rank 12. Above Start here and Tow home,1
+map.start_gamepad,City map,label,RB: start here or tow home,"Rank 12, at a passenger stop",1
+map.start_keyboard,City map,label,T: start here or tow home,"Rank 12, at a passenger stop",1
 map.shortcuts,City map,label,Shortcuts,,1
 map.hidden,City map,label,Hidden things,,1
 map.garages,City map,label,Garages,,1

@@ -263,6 +263,15 @@ int32 SCabMapScreen::OnPaint(const FPaintArgs&, const FGeometry& Geometry, const
 	}
 	TArray<FString> Keys;
 	Word(Menu->OnGamepad() ? TEXT("map.keys_gamepad") : TEXT("map.keys_keyboard")).ParseIntoArray(Keys, TEXT(". "));
+	if (For->CanStartAt(Pick.Id))
+	{
+		// The same button as towing, so it takes the place of that line
+		const FString Start = Word(Menu->OnGamepad() ? TEXT("map.start_gamepad") : TEXT("map.start_keyboard"));
+		FString Button;
+		Start.Split(TEXT(":"), &Button, nullptr);
+		Keys.RemoveAll([&](const FString& Its) { return Its.StartsWith(Button + TEXT(":"), ESearchCase::CaseSensitive); });
+		Keys.Insert(Start, 0);
+	}
 	double Y = Size.Y - 24 - Keys.Num() * 26;
 	const int32 Ways = Mine.Shortcuts.Num();
 	Pen.Text(L + 18, FVector2D(Left, Y - 66), Word(TEXT("map.found_parking"), { { TEXT("count"), FString::FromInt(Mine.ParkingFound.Num()) } }), 13, Found);
@@ -586,7 +595,7 @@ void UCabJobs::MapChose(FCabMapMenu& Menu)
 		}
 		MapShown.Reset();
 		Me->CloseOwn();
-		AskToTow();
+		AskToTow(Chosen->Place.Id);
 		return;
 	case EKind::Jobs:
 		MapShown.Reset();
@@ -629,8 +638,46 @@ bool UCabJobs::CanTow() const
 	return bReady && !Now && Cab() && Cab()->Flight() && !(Cab()->Damage() && Cab()->Damage()->IsWrecked()) && !(Wanted() && Wanted()->Heat() && Wanted()->Heat()->Hunt() != ECabHunt::None);
 }
 
-void UCabJobs::AskToTow()
+// Driver rank 12. As long as no licence keeps the cab out of a layer, all of them are open
+bool UCabJobs::CanStartAt(const FString& Stop) const
 {
+	FVector Place;
+	double Heading;
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	return CanTow() && CabGarage::HasReward(*Content, Owns(), TEXT("choose_start")) && CabStarts::At(*Content, Stop, Place, Heading);
+}
+
+bool UCabJobs::StartAt(const FString& Stop)
+{
+	FVector Place;
+	double Heading;
+	if (!CanStartAt(Stop) || !CabStarts::At(*FCabContent::Current(), Stop, Place, Heading)) { return false; }
+	// Two players may choose the same one
+	constexpr double ApartM = 7;
+	const double Turned = FMath::DegreesToRadians(Heading);
+	Cab()->PutAt(Place - FVector(FMath::Cos(Turned), FMath::Sin(Turned), 0) * ApartM * Player()->PlayerIndex(), Heading);
+	Owns().Stops.Reset();
+	Follow();
+	UE_LOG(LogCabJobs, Log, TEXT("Started at %s"), *Stop);
+	return true;
+}
+
+void UCabJobs::AskToTow(const FString& Stop)
+{
+	if (CanStartAt(Stop))
+	{
+		FCabListPage Choice;
+		Choice.Title = FCabContent::Current()->Find(TEXT("map/places/places"), Stop)->Text(TEXT("name"));
+		Choice.Text = Word(TEXT("map.start_ask"));
+		Choice.Rows = { Word(TEXT("map.start_here")), Word(TEXT("tow.go")), Word(TEXT("pause.resume")) };
+		Player()->OpenList(Choice, [this, Stop](int32 Row)
+		{
+			Close();
+			if (Row == 0) { StartAt(Stop); }
+			if (Row == 1) { Tow(); }
+		});
+		return;
+	}
 	FCabListPage Page;
 	Page.Title = Word(TEXT("tow.go"));
 	Page.Text = Word(TEXT("tow.ask"));
