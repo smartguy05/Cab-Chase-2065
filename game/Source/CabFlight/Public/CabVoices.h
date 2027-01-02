@@ -95,6 +95,21 @@ private:
 	FRandomStream Dice{ 11 };
 };
 
+// Many people who talk at once, without words. Upset is from 0 to 1, when they run from something.
+class CABFLIGHT_API FCabCrowdVoice
+{
+public:
+	FCabCrowdVoice();
+	void Make(TArrayView<int16> Out, double Upset);
+
+private:
+	// One of them: how high the voice is, and the two rings of a mouth that is open so far
+	struct FTalker { double Hz = 120, Phase = 0, LeftS = 0, LengthS = 1, Loud = 0, Turn[2] = {}, Ring[2][2] = {}; };
+	FTalker Talkers[9];
+	double Is = 0, Room = 0, Chest = 0;
+	FRandomStream Dice{ 23 };
+};
+
 // A sound that goes on for as long as it is fed. It hangs on something in the world.
 class CABFLIGHT_API FCabLoop
 {

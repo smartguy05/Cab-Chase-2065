@@ -39,7 +39,9 @@ private:
 	TObjectPtr<UInstancedStaticMeshComponent> Lamp;
 	FVector WaitsFor = FVector::ZeroVector; // The place that Way was made for
 	double WalkedM = -1; // Below 0 while nobody walks away
+	bool bSteps = false; // Their legs move
 
 	bool Find(const FString& PlaceId, const FVector& Place);
 	void Stand(const FVector& Foot, const FVector& Looks);
+	void Step(bool bOn);
 };

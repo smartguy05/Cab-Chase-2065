@@ -1,4 +1,5 @@
 // The garage: the cab on show, and a page beside it for each kind of change. Plain until the art guide exists. docs/gameplay/cabs-and-garage.md. The rules are in CabProgress.
+#include "CabChimes.h"
 #include "CabCity.h"
 #include "CabHeat.h"
 #include "CabInputGame.h"
@@ -264,6 +265,7 @@ void UCabJobs::ShopChose(const FCabShopChoice& Chosen)
 void UCabJobs::Changed(ENo Said, int32 Cost)
 {
 	if (Said == ENo::Fine) { Rebuild(); }
+	if (Said != ENo::Fine || Cost > 0) { CabChimes::Play(this, Said == ENo::Fine ? "spend" : "refuse"); }
 	Shop.Look = Owns().Mine()->Build.Look;
 	Shop.Said = Refusal(Said, Cost, Owns().Marks);
 	ShowShop();
@@ -274,6 +276,7 @@ void UCabJobs::AskToBuy(FShop::FAsk Ask)
 	if (Ask.Cost > Owns().Marks)
 	{
 		Shop.Said = Refusal(ENo::Poor, Ask.Cost, Owns().Marks);
+		CabChimes::Play(this, "refuse");
 		ShowShop();
 		return;
 	}

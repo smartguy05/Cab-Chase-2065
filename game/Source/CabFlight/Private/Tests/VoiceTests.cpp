@@ -4,6 +4,7 @@
 
 #include "CabContent.h"
 #include "CabAir.h"
+#include "CabChimes.h"
 #include "CabVoices.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
@@ -141,6 +142,34 @@ bool FCabAirTest::RunTest(const FString&)
 		TestTrue("Whoever passes is heard", All.Loud() > 300 && All.Most() < 30000);
 		All.Keep(bRails ? TEXT("train") : TEXT("pass"));
 	}
+	return true;
+}
+
+// Menus, money and doors, and the crowds that a cab can hide in.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabChimesTest, "CabChase.CabFlight.Sound.ChimesAndCrowds", Flags)
+bool FCabChimesTest::RunTest(const FString&)
+{
+	const TSharedRef<const FCabContent> Content = FCabContent::Current();
+	for (const FName Kind : CabChimes::Kinds())
+	{
+		const double Loud = Content->Tuning(TEXT("sounds.chimes.") + Kind.ToString().ToLower()).Get(0);
+		TestTrue(Kind.ToString() + TEXT(" has its loudness in tuning.json"), Loud > 0);
+		FHeard All;
+		CabChimes::Make(Kind, All.Samples, Loud);
+		TestTrue(Kind.ToString() + TEXT(" can be heard, and does not crackle"), All.Most() > 1500 && All.Most() < 26000);
+		TestTrue(Kind.ToString() + TEXT(" ends without a click"), FMath::Abs(int32(All.Samples.Last())) < 60);
+		All.Keep(*(TEXT("chime_") + Kind.ToString().ToLower()));
+	}
+	FHeard Nothing;
+	CabChimes::Make("no such chime", Nothing.Samples, 1);
+	TestEqual("Nobody else makes a sound", Nothing.Samples.Num(), 0);
+	FCabCrowdVoice Voice;
+	FHeard Crowd;
+	int16 Part[480];
+	for (int32 i = 0; i < 800; ++i) { Voice.Make(Part, i < 500 ? 0 : 1); Crowd.Samples.Append(Part, 480); }
+	TestTrue("A crowd talks, and does not crackle", Crowd.Loud(1, 9) > 400 && Crowd.Most() < 30000);
+	TestTrue("and is louder when it runs", Crowd.Loud(12, 16) > Crowd.Loud(1, 9) * 1.3);
+	Crowd.Keep(TEXT("crowd"));
 	return true;
 }
 

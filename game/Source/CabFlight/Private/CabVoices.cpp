@@ -1,5 +1,6 @@
 #include "CabVoices.h"
 
+#include "CabChimes.h"
 #include "CabContent.h"
 #include "CabVoiceTools.h"
 #include "Components/AudioComponent.h"
@@ -185,7 +186,7 @@ void CabVoices::Whoosh(UObject* World, const FVector& Where)
 	}
 	USoundWaveProcedural* Sound = NewWave(World);
 	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
-	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, float(CabChimes::Effects()), 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
 }
 
 void CabVoices::Flap(UObject* World, const FVector& Where, double Hard)
@@ -207,7 +208,7 @@ void CabVoices::Flap(UObject* World, const FVector& Where, double Hard)
 	}
 	USoundWaveProcedural* Sound = NewWave(World);
 	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
-	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 15, 60))) { Playing->StopDelayed(LastS + 0.2); }
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, float(CabChimes::Effects()), 1.f, 0.f, Fades(World, 15, 60))) { Playing->StopDelayed(LastS + 0.2); }
 }
 
 void CabVoices::Thump(UObject* World, const FVector& Where)
@@ -228,7 +229,7 @@ void CabVoices::Thump(UObject* World, const FVector& Where)
 	}
 	USoundWaveProcedural* Sound = NewWave(World);
 	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
-	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, float(CabChimes::Effects()), 1.f, 0.f, Fades(World, 20, 80))) { Playing->StopDelayed(LastS + 0.2); }
 }
 
 void CabVoices::MakeBell(TArray<int16>& Out, int32 Strokes, double Loud)
@@ -257,7 +258,7 @@ void CabVoices::Bell(UObject* World, const FVector& Where, int32 Strokes)
 	MakeBell(Samples, Strokes, FCabContent::Current()->Tuning(TEXT("sounds.loud.tram_bell")).Get(0));
 	USoundWaveProcedural* Sound = NewWave(World);
 	Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
-	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World, 25, 200))) { Playing->StopDelayed(double(Samples.Num()) / Rate + 0.2); }
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, float(CabChimes::Effects()), 1.f, 0.f, Fades(World, 25, 200))) { Playing->StopDelayed(double(Samples.Num()) / Rate + 0.2); }
 }
 
 void FCabBrakeVoice::Make(TArrayView<int16> Out, double Hard)
@@ -367,6 +368,47 @@ void FCabPlaceVoice::Make(TArrayView<int16> Out, FName Kind)
 	}
 }
 
+FCabCrowdVoice::FCabCrowdVoice()
+{
+	for (FTalker& One : Talkers) { One.Hz = Dice.FRandRange(95.f, 245.f); One.LeftS = One.LengthS = Dice.FRandRange(0.05f, 0.5f); }
+}
+
+void FCabCrowdVoice::Make(TArrayView<int16> Out, double Upset)
+{
+	constexpr double Narrow = 0.985; // How long a mouth rings
+	for (int16& Sample : Out)
+	{
+		Is += (FMath::Clamp(Upset, 0.0, 1.0) - Is) * Keep(1.5);
+		double Sum = 0;
+		for (FTalker& One : Talkers)
+		{
+			One.LeftS -= Step;
+			if (One.LeftS <= 0)
+			{
+				// The next syllable, or a rest. Everybody is quicker and higher when they run
+				const bool bRests = Dice.FRand() < 0.28f - 0.2f * float(Is);
+				One.LengthS = One.LeftS = Dice.FRandRange(0.09f, bRests ? 0.9f : 0.28f) * (1 - 0.3 * Is);
+				One.Loud = bRests ? 0 : Dice.FRandRange(0.35f, 1.f);
+				One.Turn[0] = Tau * Dice.FRandRange(320.f, 820.f) * Step, One.Turn[1] = Tau * Dice.FRandRange(1000.f, 2300.f) * Step;
+			}
+			const double U = 1 - One.LeftS / One.LengthS, Much = One.Loud * FMath::Square(FMath::Sin(UE_DOUBLE_PI * FMath::Clamp(U, 0.0, 1.0)));
+			Wrap(One.Phase, One.Hz * (1.06 - 0.12 * U) * (1 + 0.45 * Is));
+			const double Throat = (2 * One.Phase - 1) * Much;
+			for (int32 k = 0; k < 2; ++k)
+			{
+				double (&Ring)[2] = One.Ring[k];
+				const double Now = Throat * (k ? 0.02 : 0.02) + 2 * Narrow * FMath::Cos(One.Turn[k]) * Ring[0] - Narrow * Narrow * Ring[1];
+				Ring[1] = Ring[0];
+				Ring[0] = Now;
+				Sum += Now;
+			}
+		}
+		Room += (Sum - Room) * Keep(1500 + 1500 * Is); // They stand in a wide place, not at your ear
+		Chest += (Room - Chest) * Keep(300);
+		Sample = Out16((Room - Chest) * (0.16 + 0.16 * Is));
+	}
+}
+
 void FCabLoop::Fit(USceneComponent* On, FName Name, double NearM, double FadeM, bool bAllRound)
 {
 	if (Part.IsValid()) { return; }
@@ -392,7 +434,7 @@ void FCabLoop::Feed(double Loud, TFunctionRef<void(TArrayView<int16>)> Make)
 		Make(Samples);
 		Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples), sizeof(Samples));
 	}
-	Its->SetVolumeMultiplier(FMath::Max(0.001, Loud));
+	Its->SetVolumeMultiplier(FMath::Max(0.0001, Loud * CabChimes::Effects()));
 	if (!bSounds) { Its->Play(); }
 	bSounds = true;
 }

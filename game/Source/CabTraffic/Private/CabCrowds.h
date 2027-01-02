@@ -1,5 +1,6 @@
 #pragma once
 
+#include "CabVoices.h"
 #include "GameFramework/Actor.h"
 #include "CabCrowds.generated.h"
 
@@ -22,11 +23,14 @@ public:
 	static FVector2D Wants(const FVector2D& Home, const FVector2D& Half, bool bScattered, const FVector2D* Cab, double RoomM);
 
 private:
-	struct FPerson { int32 Kind = 0, Index = 0; FVector2D Home = FVector2D::ZeroVector, At = FVector2D::ZeroVector; double Face = 0, Now = 0, Seed = 0; bool bDances = false, bPartner = false; };
+	struct FPerson { int32 Kind = 0, Index = 0; FVector2D Home = FVector2D::ZeroVector, At = FVector2D::ZeroVector; double Face = 0, Now = 0, Seed = 0, Walks = 0; bool bDances = false, bPartner = false; };
 	struct FCrowd { FTransform At; FVector2D Half = FVector2D::ZeroVector; double ScatteredUntilS = 0; TArray<FPerson> People; };
 	FTransform Stand(const FCrowd& Crowd, const FPerson& Person, bool bWalks) const;
 	TArray<FCrowd> Crowds;
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Kinds;
+	FCabLoop Talk; // Of the nearest crowd
+	FCabCrowdVoice Voice;
+	double HeardNearM = 0, HeardFarM = 0, Loud = 0;
 	double ClockS = 0, RoomM = 0, LowM = 0, WalkMs = 0, RunMs = 0, StirM = 0, NearM = 0, FastMs = 0, ScatterS = 0, DanceDeg = 0, DanceM = 0;
 };

@@ -446,6 +446,11 @@ def person_moves(material, source, which):
             side = node(material, unreal.MaterialExpressionTransform, -1000, y, transform_source_type=unreal.MaterialVectorCoordTransformSource.TRANSFORMSOURCE_INSTANCE, transform_type=ways.TRANSFORM_WORLD)
             EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionConstant3Vector, -1200, y, constant=way), '', side, '')
             into[name] = (side, '')
+        # Each of a crowd walks or stands by themselves, and so does a passenger, who is no instance
+        walks = node(material, unreal.MaterialExpressionAdd, -800, 2000)
+        EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionPerInstanceCustomData, -1000, 2000, data_index=0, const_default_value=0), '', walks, 'A')
+        EDIT.connect_material_expressions(node(material, unreal.MaterialExpressionScalarParameter, -1000, 2100, parameter_name='Walk', default_value=0, use_custom_primitive_data=True, primitive_data_index=0), '', walks, 'B')
+        into['Walk'] = (walks, '')
         if not EDIT.connect_material_property(code(material, city_look.PERSON_MOVE, into), '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET):
             raise RuntimeError('M_Person has a loose end')
     return source

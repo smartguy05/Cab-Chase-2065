@@ -53,6 +53,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] Smoke, sparks, flames and crash sounds for a damaged cab, and real fire, smoke and sound for the explosion. Done on 30 December 2026.
 - [x] Made stand-ins for [engines, wind, damage, sirens and near misses](../audio/radio-voice-and-sound.md#sound-effects). Done on 30 December 2026.
 - [x] Stand-ins for the city round you, with its own sound in each layer, and for whoever passes. Done on 30 December 2026.
+- [x] Sounds for menus, money, doors, job offers and crowds close by, and a volume of their own for effects and for menus. Done on 1 January 2027.
 - [ ] **You:** listen to all of them. Is anything too loud, or tiring after ten minutes?
 - [ ] **You, in step 2.4:** set the GPS from the [debug menu](../../game/README.md#debug-menu), follow it, then ignore it. *Done when you were rerouted, the traffic feels alive and not in the way, and lane assist helps instead of annoying.*
 - [ ] **You, in step 2.5:** choose Start a chase in the [debug menu](../../game/README.md#debug-menu), then get away. *Done when you can say why they chased you and how you escaped, and the police feel dangerous but fair.*
@@ -80,7 +81,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] [Drop-off places](../gameplay/traffic-police-and-gps.md#drop-off-places) on the buildings, with people and cars that stop there, and a pier at most stops. Done on 30 December 2026.
 - [x] A deck that floats on engines, with a cabin, for a stop that no building is near. Roe's terrace has it. Done on 30 December 2026.
 - [ ] **You:** may seven stops move 15 to 25 metres on the map? They lie on a lane or right beside one, so a pier or a deck there would stand in the traffic: Corner cafe, Aviary dome, Cable steps, Clock arch, Plumb Line balcony, Department store awning and Council steps.
-- [x] People shift their weight, breathe and look around, by their own material `M_Person`. Done on 30 December 2026. They do not walk about yet.
+- [x] People shift their weight, breathe and look around, by their own material `M_Person`. Done on 30 December 2026. Passengers and crowds move their legs and arms when they walk or run, since 1 January 2027. Nobody strolls about yet.
 - [x] [Stations](../gameplay/traffic-police-and-gps.md#stations) where metro trains stop and fares wait, and lifts to them in other buildings. Done on 30 December 2026.
 - [ ] **You:** agree the names of the nine stations.
 - [x] **Step 2.6 is built:** offers on the radio, the job board, six kinds of job, mood, cargo, pay, fines, repairs and the display in flight.

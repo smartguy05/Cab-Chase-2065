@@ -2,6 +2,7 @@
 
 #include "CabCity.h"
 #include "CabFinds.h"
+#include "CabChimes.h"
 #include "CabContent.h"
 #include "CabInputGame.h"
 #include "CabJobsScreen.h"
@@ -524,6 +525,7 @@ void UCabJobs::Work(double Seconds)
 	}
 	if (!bWasAboard && Now->IsAboard())
 	{
+		CabChimes::Play(this, "door_shut");
 		if (Heat && Now->HasPassenger())
 		{
 			bEverPickedUp = true;
@@ -546,6 +548,7 @@ void UCabJobs::Work(double Seconds)
 	}
 	if (Now->IsDone() && bPassenger && Now->Job().HasEnd() && Figure) { Figure->Leave(Now->Job().To.Id, Now->Job().To.Place, State.Place); }
 	else { ShowPassenger(); }
+	if (Now->IsDone() && Now->Job().HasEnd()) { CabChimes::Play(this, "door_open"); }
 	if (Now->IsDone()) { ShowResults(); }
 	else if (!Now->Failed().IsNone()) { ShowFailed(Now->Failed(), FString()); }
 	else { Guide(); }
@@ -573,7 +576,12 @@ void UCabJobs::ShowPassenger()
 	Figure->Dress(FareItem(Now->Job().Fare));
 	Figure->Wave(false);
 	const FCabJobPlace& From = Now->Job().From;
-	if (Figure->WaitAt(From.Id, From.Place) && Step->Type == "pickup") { Figure->Board(Now->HoldShare(), Cab()->Flight()->State.Place); }
+	if (Figure->WaitAt(From.Id, From.Place) && Step->Type == "pickup")
+	{
+		Figure->Board(Now->HoldShare(), Cab()->Flight()->State.Place);
+		if (Now->HoldShare() > 0 && !bDoorOpen) { CabChimes::Play(this, "door_open"); }
+		bDoorOpen = Now->HoldShare() > 0;
+	}
 }
 
 // Shows the way to wherever the ride goes next.
@@ -642,6 +650,7 @@ void UCabJobs::Think(double Seconds)
 	}
 	Waiting = Job;
 	WaitingS = Numbers.OfferWaitS;
+	CabChimes::Play(this, "offer");
 	UE_LOG(LogCabJobs, Log, TEXT("Nana offers %s %s"), *Job.Id, *Job.Title);
 	Say(TEXT("script/jobs.csv"), Job.Id + TEXT("_NANA_"), TEXT("offer"), TEXT("start"));
 }
@@ -866,6 +875,8 @@ void UCabJobs::ShowResults()
 	Pinned->Clear(); // The board is new after every job
 	RefreshInS = Numbers.RefreshS;
 	Keep();
+	CabChimes::Play(this, "done");
+	if (Total > 0) { CabChimes::Play(this, "money"); }
 	OnEvent.Broadcast(this, "done");
 	// The cab stands still, so there is no countdown
 	if (Player()) { Player()->OpenList(Page, [this](int32) { Player()->CloseList(); }); }
@@ -881,6 +892,7 @@ void UCabJobs::ShowFailed(FName Why, const FString& Cost)
 	Deeds.Failed(Owns());
 	Owns().ChangeReputation(Job.Faction, FMath::RoundToInt(FCabContent::Current()->Tuning(TEXT("reputation.failed")).Get(0)));
 	Keep();
+	CabChimes::Play(this, "failed");
 	OnEvent.Broadcast(this, "failed");
 	FCabListPage Page;
 	Page.Title = Word(TEXT("failed.") + Why.ToString().ToLower());

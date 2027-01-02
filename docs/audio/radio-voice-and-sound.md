@@ -227,7 +227,9 @@ Engine and thruster sounds for each cab, changing with speed, damage and lift st
   - **Halo:** wind and birds.
 - **Places in the Shade:** the Heart beats every 4 seconds, together with its wheel, the Organ whistles in B flat, and a club plays through the Bass Bins. All three are heard within 260 metres. The Heart is also felt in the controller.
 - **Whoever passes:** the five closest vehicles, up to 90 m away, and the closest trains, up to 220 m. Long ones sound deeper. All of them sound higher as they come and lower once they are past.
-- **Still missing:** crowds close by, landmarks, weather, passengers, screens and money.
+- **Crowds close by** since 1 January 2027: many people at once without words, within 90 m. They get louder, higher and quicker when they run from a cab.
+- **Menus, money, doors and news** since 1 January 2027: a tick, two notes up for yes and down for back, coins, a till, a door that hisses open and falls shut, a call from the office, and a few notes when a job is done or lost. They have no place in the city. Their numbers are `sounds.chimes`.
+- **Still missing:** most landmarks, weather, and what passengers and screens say.
 
 ## Options
 

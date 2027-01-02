@@ -1,5 +1,6 @@
 #include "CabHorn.h"
 
+#include "CabChimes.h"
 #include "CabContent.h"
 #include "Components/AudioComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -64,7 +65,7 @@ namespace
 	{
 		USoundWaveProcedural* Sound = Wave(World);
 		Sound->QueueAudio(reinterpret_cast<const uint8*>(Samples.GetData()), Samples.Num() * sizeof(int16));
-		if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World)))
+		if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, float(CabChimes::Effects()), 1.f, 0.f, Fades(World)))
 		{
 			Playing->StopDelayed(double(Samples.Num()) / Rate + 0.2);
 		}
@@ -77,7 +78,7 @@ void CabHorn::Blast(UObject* World, const FVector& Where, double LengthM)
 	USoundWaveProcedural* Sound = Wave(World);
 	// A van is a little deeper than a cab, and a bus much deeper. No two are quite the same
 	Fill(*Sound, Usual(CabHz * FMath::Clamp(5.2 / FMath::Max(1.0, LengthM), 0.4, 1.3) * FMath::FRandRange(0.92, 1.08)), 0, BlastS, true);
-	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Fades(World)))
+	if (UAudioComponent* Playing = UGameplayStatics::SpawnSoundAtLocation(World, Sound, Where, FRotator::ZeroRotator, float(CabChimes::Effects()), 1.f, 0.f, Fades(World)))
 	{
 		Playing->StopDelayed(BlastS + 0.2); // Or it would wait for more
 	}

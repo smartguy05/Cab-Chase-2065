@@ -1,9 +1,11 @@
 #include "CabInputGame.h"
 
+#include "CabChimes.h"
 #include "CabContent.h"
 #include "CabSignals.h"
 #include "CabSofter.h"
 #include "CabInputMapping.h"
+#include "CabMenuKeys.h"
 #include "CabPauseScreen.h"
 #include "CabRemapScreen.h"
 #include "AudioDevice.h"
@@ -18,6 +20,7 @@
 #include "UnrealClient.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedPlayerInput.h"
+#include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Framework/Application/SlateUser.h"
 #include "InputAction.h"
@@ -30,6 +33,44 @@
 #include "Widgets/Text/STextBlock.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabInput, Log, All);
+
+namespace
+{
+	// Every screen sounds the same, whoever draws it, so this listens in front of all of them. It takes nothing away from them.
+	class FCabMenuEars : public IInputProcessor
+	{
+	public:
+		explicit FCabMenuEars(const UGameInstance* InGame) : Game(InGame) {}
+		virtual void Tick(const float, FSlateApplication&, TSharedRef<ICursor>) override {}
+		virtual bool HandleKeyDownEvent(FSlateApplication&, const FKeyEvent& Event) override
+		{
+			static const TSet<FKey> Turns = { EKeys::Gamepad_LeftShoulder, EKeys::Gamepad_RightShoulder, EKeys::Tab };
+			const ECabMenuKey Does = CabMenuKey(Event.GetKey());
+			const bool bEnds = Does == ECabMenuKey::Accept || Does == ECabMenuKey::Back;
+			if ((Does == ECabMenuKey::None && !Turns.Contains(Event.GetKey())) || (bEnds && Event.IsRepeat())) { return false; }
+			Sound(Does == ECabMenuKey::Accept ? "accept" : Does == ECabMenuKey::Back ? "back" : "move");
+			return false;
+		}
+		virtual bool HandleMouseButtonDownEvent(FSlateApplication&, const FPointerEvent& Event) override
+		{
+			if (Event.GetEffectingButton() == EKeys::LeftMouseButton) { Sound("move"); }
+			return false;
+		}
+		virtual const TCHAR* GetDebugName() const override { return TEXT("CabMenuEars"); }
+
+	private:
+		void Sound(FName Kind) const
+		{
+			if (!Game.IsValid()) { return; }
+			for (const ULocalPlayer* One : Game->GetLocalPlayers())
+			{
+				const ACabPlayerController* Theirs = One ? Cast<ACabPlayerController>(One->PlayerController) : nullptr;
+				if (Theirs && Theirs->IsInScreen()) { CabChimes::Play(Theirs, Kind); return; }
+			}
+		}
+		TWeakObjectPtr<const UGameInstance> Game;
+	};
+}
 
 bool UCabInputHost::ReadControls(const FCabContent& Content, FCabControls& Out, FString& OutProblem)
 {
@@ -80,6 +121,11 @@ void UCabInputHost::Initialize(FSubsystemCollectionBase& Collection)
 	Resized = FViewport::ViewportResizedEvent.AddWeakLambda(this, [this](FViewport*, uint32) { UseResolution(); });
 	Loaded = FCoreUObjectDelegates::PostLoadMapWithWorld.AddWeakLambda(this, [this](UWorld*) { UseLoudness(); }); // Unreal goes back to full when it loads
 	UseFile(FCabControlSettings::DefaultPath());
+	if (FSlateApplication::IsInitialized())
+	{
+		Ears = MakeShared<FCabMenuEars>(GetGameInstance());
+		FSlateApplication::Get().RegisterInputPreProcessor(Ears);
+	}
 	UE_LOG(LogCabInput, Display, TEXT("The controls are ready: %d actions, %d buttons to choose for each device"), Actions.Actions().Num(), Actions.Slots().Num());
 }
 
@@ -95,6 +141,8 @@ void UCabInputHost::UseFile(const FString& Path)
 
 void UCabInputHost::Deinitialize()
 {
+	if (Ears && FSlateApplication::IsInitialized()) { FSlateApplication::Get().UnregisterInputPreProcessor(Ears); }
+	Ears.Reset();
 	FViewport::ViewportResizedEvent.Remove(Resized);
 	FCoreUObjectDelegates::PostLoadMapWithWorld.Remove(Loaded);
 	Super::Deinitialize();
@@ -149,6 +197,7 @@ void UCabInputHost::UseShared()
 {
 	const int32 All = FCabControlSettings::Shared;
 	UseLoudness();
+	CabChimes::SetLoudness(Option(All, "volume_effects") / 100, Option(All, "volume_screens") / 100);
 	CabSignals::SetClear(Option(All, "colours") > 0);
 	CabSofter::SetLights(Option(All, "flashing") > 0);
 	if (!GEngine || !FApp::CanEverRender()) { return; }

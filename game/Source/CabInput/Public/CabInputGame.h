@@ -62,6 +62,7 @@ private:
 	FCabOptionList Options;
 	int32 Version = 1;
 	FDelegateHandle Resized, Loaded;
+	TSharedPtr<class IInputProcessor> Ears; // For the sounds of every screen
 	// Loudness and picture belong to the whole computer. Only what somebody set is touched
 	void UseShared();
 	void UseLoudness();

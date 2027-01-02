@@ -345,7 +345,7 @@ float Ends = smoothstep(Near, Near * 3, Far) * (1 - smoothstep(Seen * 0.6, Seen,
 return Colour * pow(Face, 3.4) * Ends * Power;
 """
 
-# Somebody who stands or sits, not quite still. L where on the person, in centimetres. O the middle of the person in the world, in metres. AX and AY their own sides
+# Somebody who stands or sits, not quite still. L where on the person, in centimetres. O the middle of the person in the world, in metres. AX and AY their own sides. Walk is 0 for who stands, 1 for who walks, and more for who runs
 PERSON_MOVE = TOOLS + """
 float Mine = H.R(floor(O * 3) + 0.5), Up = L.z / 100, Clock = T * (0.8 + 0.4 * Mine) + Mine * 97;
 // From one leg to the other, and breathing
@@ -354,5 +354,11 @@ float Breath = smoothstep(0.9, 1.35, Up) * 0.6 * sin(Clock * 1.7);
 // Now and then a look to one side
 float Look = (smoothstep(0.55, 0.7, H.N(float2(Clock * 0.3, 7), 9)) - smoothstep(0.55, 0.7, H.N(float2(Clock * 0.3, 19), 11))) * 0.85 * smoothstep(0.95, 1.6, Up);
 float2 Turned = float2(L.x * cos(Look) - L.y * sin(Look), L.x * sin(Look) + L.y * cos(Look)) - L.xy;
-return AX * (Turned.x + Lean) + AY * (Turned.y + Breath);
+// Whoever walks: one leg forward and the other back, the arms against them, and a foot is up while it comes forward. They look at their own +Y
+float Goes = saturate(Walk), Runs = saturate((Walk - 1) * 2), Pace = T * lerp(9, 15, Runs) + Mine * 6.283;
+float Side = clamp(L.x / 3, -1, 1), Long = lerp(0.34, 0.5, Runs);
+float Leg = Side * sin(Pace) * max(0, 0.9 - Up) * Long * 100;
+float Arm = -Side * sin(Pace) * max(0, 1.42 - Up) * lerp(0.4, 0.75, Runs) * 100 * smoothstep(17, 23, abs(L.x)) * smoothstep(0.6, 0.75, Up);
+float Lift = max(0, Side * cos(Pace)) * (1 - smoothstep(0.05, 0.6, Up)) * lerp(9, 22, Runs) - abs(sin(Pace)) * 3 * smoothstep(0.3, 0.9, Up);
+return AX * (Turned.x + Lean * (1 - Goes * 0.7)) + AY * (Turned.y + Breath + Goes * (Leg + Arm)) + float3(0, 0, Goes * Lift);
 """

@@ -1,3 +1,4 @@
+#include "CabChimes.h"
 #include "CabCity.h"
 #include "CabFinds.h"
 #include "CabContent.h"
@@ -179,6 +180,7 @@ void UCabJobs::PaidByOrdinary()
 	int32 Total = 0;
 	Now->Pay(100, 0, Total);
 	Owns().Marks += Total;
+	if (Total > 0) { CabChimes::Play(this, "money"); }
 	Queue.Reset();
 	Say(TEXT("script/passengers.csv"), TEXT("PAS_") + Job.Fare.ToUpper() + TEXT("_"), TEXT("ordinary"), TEXT("arrived"));
 	if (FMath::RandHelper(3) == 0) { Say(TEXT("script/common.csv"), TEXT("ANY_NANA_"), TEXT("office"), TEXT("ordinary_done")); }

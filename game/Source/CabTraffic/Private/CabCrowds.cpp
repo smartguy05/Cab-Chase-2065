@@ -59,6 +59,8 @@ void ACabCrowds::Build(const FJsonObject& All)
 	TArray<FString> Names;
 	TArray<FTransform> Walls, Lamps;
 	FRandomStream Random(2100);
+	HeardNearM = Content->Tuning(TEXT("sounds.crowd_near_m")).Get(0), HeardFarM = Content->Tuning(TEXT("sounds.crowd_far_m")).Get(0), Loud = Content->Tuning(TEXT("sounds.loud.crowd")).Get(0);
+	Talk.Fit(RootComponent, TEXT("Talk"), HeardNearM, FMath::Max(1.0, HeardFarM - HeardNearM));
 	for (const TSharedPtr<FJsonValue>& One : All.GetArrayField(TEXT("crowds")))
 	{
 		const TArray<TSharedPtr<FJsonValue>>& Row = One->AsArray();
@@ -140,6 +142,7 @@ void ACabCrowds::Build(const FJsonObject& All)
 		Group->SetWorldPositionOffsetDisableDistance(FMath::RoundToInt32(FarM * 0.4 * CabUnits::CmPerM));
 		Group->SetupAttachment(RootComponent);
 		Group->RegisterComponent();
+		Group->SetNumCustomDataFloats(1); // Whether they walk, for M_Person
 		Group->AddInstances(Same[Name], false, true);
 		Kinds.Add(Group);
 		Total += Same[Name].Num();
@@ -157,9 +160,8 @@ FTransform ACabCrowds::Stand(const FCrowd& Crowd, const FPerson& Person, bool bW
 		const double F = FMath::DegreesToRadians(Person.Seed * 60 + ClockS * DanceDeg + (Person.bPartner ? 180 : 0));
 		At -= FVector2D(-FMath::Sin(F), FMath::Cos(F)) * DanceM;
 	}
-	// A small hop for each step
-	const double Up = bWalks ? FMath::Abs(FMath::Sin((ClockS + Person.Seed) * 9)) * 0.07 : 0;
-	return FTransform(FRotator(0, 180 - Face, 0), FVector(At.X, -At.Y, Up) * CabUnits::CmPerM) * Crowd.At;
+	// M_Person moves the legs
+	return FTransform(FRotator(0, 180 - Face, 0), FVector(At.X, -At.Y, 0) * CabUnits::CmPerM) * Crowd.At;
 }
 
 void ACabCrowds::Tick(float DeltaSeconds)
@@ -172,6 +174,8 @@ void ACabCrowds::Tick(float DeltaSeconds)
 		const ACabPawn* Cab = It->IsValid() ? Cast<ACabPawn>((*It)->GetPawn()) : nullptr;
 		if (Cab && Cab->Flight()) { Cabs.Add(Cab); }
 	}
+	const FCrowd* Heard = nullptr;
+	double HeardM = HeardFarM;
 	TBitArray<> Changed(false, Kinds.Num());
 	for (FCrowd& Crowd : Crowds)
 	{
@@ -182,6 +186,7 @@ void ACabCrowds::Tick(float DeltaSeconds)
 			const FVector In = Crowd.At.InverseTransformPosition(Cab->GetActorLocation()) / CabUnits::CmPerM;
 			const double Far = In.Size();
 			bNear |= Far < StirM;
+			if (Far < HeardM) { HeardM = Far; Heard = &Crowd; }
 			if (Far < NearM && Cab->Flight()->State.Velocity().Size() > FastMs) { Crowd.ScatteredUntilS = ClockS + ScatterS; }
 			if (In.Z < LowM && In.Z > -2) { Low.Add(FVector2D(In.X, -In.Y)); }
 		}
@@ -194,6 +199,13 @@ void ACabCrowds::Tick(float DeltaSeconds)
 			const FVector2D To = Wants(Person.Home, Crowd.Half, bScattered, Cab, RoomM), Off = To - Person.At;
 			const double Far = Off.Size();
 			const bool bWalks = Far > 0.05;
+			const double Walks = !bWalks ? 0 : bScattered ? 1.5 : 1;
+			if (Walks != Person.Walks)
+			{
+				Person.Walks = Walks;
+				Kinds[Person.Kind]->SetCustomDataValue(Person.Index, 0, float(Walks), false);
+				Changed[Person.Kind] = true;
+			}
 			if (!bWalks && !Person.bDances && FMath::IsNearlyEqual(Person.Now, Person.Face, 0.5)) { continue; }
 			if (bWalks)
 			{
@@ -206,4 +218,7 @@ void ACabCrowds::Tick(float DeltaSeconds)
 		}
 	}
 	for (TConstSetBitIterator<> It(Changed); It; ++It) { Kinds[It.GetIndex()]->MarkRenderStateDirty(); }
+	if (!Heard) { Talk.Stop(); return; }
+	Talk.MoveTo(Heard->At.GetLocation());
+	Talk.Feed(Loud, [&](TArrayView<int16> Out) { Voice.Make(Out, ClockS < Heard->ScatteredUntilS ? 1 : 0); });
 }

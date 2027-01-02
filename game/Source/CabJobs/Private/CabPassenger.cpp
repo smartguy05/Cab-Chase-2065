@@ -78,8 +78,17 @@ void ACabPassenger::Wave(bool bOn)
 	Lamp->SetVisibility(bOn);
 }
 
+// M_Person moves the legs
+void ACabPassenger::Step(bool bOn)
+{
+	if (bOn == bSteps) { return; }
+	bSteps = bOn;
+	for (UStaticMeshComponent* One : Bodies) { One->SetCustomPrimitiveDataFloat(0, bOn ? 1.f : 0.f); }
+}
+
 void ACabPassenger::Hide()
 {
+	Step(false);
 	bShown = false;
 	WalkedM = -1;
 	Wave(false);
@@ -140,6 +149,7 @@ bool ACabPassenger::WaitAt(const FString& PlaceId, const FVector& Place)
 	WaitsFor = Place;
 	SetActorScale3D(FVector::OneVector);
 	WalkedM = -1;
+	Step(false);
 	const FVector To = Place - Way[0];
 	Stand(Way[0], FVector(To.X, To.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector));
 	return true;
@@ -153,6 +163,7 @@ void ACabPassenger::Board(double Share, const FVector& Cab)
 	// Nobody jumps that far. They get in at the edge while the cab is still being drawn up
 	const FVector Door = Way[0] + To.GetClampedToMaxSize(ReachM);
 	Stand(FMath::Lerp(Way[0], Door, In), FVector(To.X, To.Y, 0).GetSafeNormal(UE_SMALL_NUMBER, FVector::ForwardVector));
+	Step(In > 0.02 && In < 0.98);
 	SetActorScale3D(FVector(1 - 0.35 * In)); // Bends to get in
 }
 
@@ -162,6 +173,7 @@ void ACabPassenger::Leave(const FString& PlaceId, const FVector& Place, const FV
 	SetActorScale3D(FVector::OneVector);
 	Way.Insert(Cab - FVector(0, 0, DoorBelowM), 0);
 	WalkedM = 0;
+	Step(true);
 	Stand(Way[0], (Way[1] - Way[0]).GetSafeNormal2D());
 }
 
@@ -182,8 +194,7 @@ void ACabPassenger::Tick(float DeltaSeconds)
 	{
 		const double Long = FVector::Dist(Way[i - 1], Way[i]);
 		if (Left > Long) { Left -= Long; continue; }
-		// A little up and down with each step
-		Stand(FMath::Lerp(Way[i - 1], Way[i], Left / FMath::Max(0.01, Long)) + FVector(0, 0, 0.05 * FMath::Abs(FMath::Sin(WalkedM * 4))), (Way[i] - Way[i - 1]).GetSafeNormal2D());
+		Stand(FMath::Lerp(Way[i - 1], Way[i], Left / FMath::Max(0.01, Long)), (Way[i] - Way[i - 1]).GetSafeNormal2D());
 		return;
 	}
 	Hide();

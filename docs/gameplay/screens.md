@@ -122,7 +122,7 @@ Built on 30 December 2026. Not tested by the developer yet. It opens from the pa
 |---|---|
 | **Controls** | [Remap controls](#remap-controls) |
 | **Picture** | Full screen, resolution, overall quality, frame limit, brightness |
-| **Sound** | Everything, the radio, and the music of a chase. Voices get their own when they exist |
+| **Sound** | Everything, the radio, the music of a chase, effects, and menus and notices. Voices get their own when they exist |
 | **Comfort** | Softer flashing lights, colour-blind colours, camera lean, keep the view one width, a steady dot in the middle, controller rumble, size of the display |
 | **Choose what is shown** | On or off: small map and height, mark where you have to go, what to do now, marks with mood and time, Heat ring, wanted picture, speed, floor and lights, boost, damage, accessories, radio |
 | **Flying help** | [Hold the lane](flight-feel.md#lane-assist), crash warning, slide along walls, tip through narrow gaps, steady after a hit, show how to do things |
