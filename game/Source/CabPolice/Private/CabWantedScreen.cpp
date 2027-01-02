@@ -2,6 +2,7 @@
 #include "CabSofter.h"
 
 #include "CabContent.h"
+#include "CabInputGame.h"
 #include "CabEdge.h"
 #include "CabWanted.h"
 #include "Styling/CoreStyle.h"
@@ -216,6 +217,7 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 		if (ToM > Content.Tuning(TEXT("edge.tell_from_m")).Get(0) || Goes.X * FMath::Cos(Inward) + Goes.Y * FMath::Sin(Inward) > -2) { return FString(); }
 		return Content.Fill(Content.Text(TEXT("edge.ahead")).Get(FString()), { { TEXT("metres"), FString::FromInt(FMath::CeilToInt(ToM / 10) * 10) } });
 	};
+	auto Part = [For](FName Id, const TSharedRef<SWidget>& Inside) { return ACabPlayerController::Part(For->GetOwner(), Id, Inside); };
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 290.f, 0.f, 0.f)
 		[
@@ -223,7 +225,7 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 			.Visibility_Lambda([Weak, Edge] { return Weak.IsValid() && !Edge(*Weak, *FCabContent::Current()).IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 			[Text(30, Edge)]
 		]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 430.f, 32.f)[Gadgets]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 430.f, 32.f)[Part("part_gadgets", Gadgets)]
 		+ SOverlay::Slot()[SNew(SCabBoxedRing, For)]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 244.f, 0.f, 0.f)[Text(26, State)]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(32.f)
@@ -231,24 +233,24 @@ TSharedRef<SWidget> CabWantedScreen::Make(const UCabWanted* For)
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 			[
-				SNew(SOverlay)
+				Part("part_heat", SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SCabHeatRing, For)]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Text(20, [](const UCabWanted& Me, const FCabContent&)
 				{
 					if (!ShowsRing(&Me)) { return FString(); }
 					const FCabHeat& Heat = *Me.Heat();
 					return FString::FromInt(Heat.Hunt() == ECabHunt::Search ? FMath::CeilToInt(Heat.SearchLeftS()) : FMath::RoundToInt(Heat.Heat()));
-				})]
+				})])
 			]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(16, Level)]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[SNew(SCabPoster, For)]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Text(16, [](const UCabWanted& Me, const FCabContent& Content)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Part("part_heat", Text(16, Level))]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[Part("part_poster", SNew(SCabPoster, For))]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Part("part_poster", Text(16, [](const UCabWanted& Me, const FCabContent& Content)
 			{
 				const FCabHeat& Heat = *Me.Heat();
 				if (!Heat.bTracksId) { return FString(); }
 				const FString Id = Content.Fill(Content.Text(TEXT("flight.id")).Get(FString()), { { TEXT("number"), FString::FromInt(FMath::RoundToInt(Heat.Id())) } });
 				const TCHAR* More = Heat.IsMade() ? TEXT("flight.made") : Heat.Id() >= Heat.Tuned().FlaggedAt ? TEXT("flight.flagged") : nullptr;
 				return More ? Id + TEXT("\n") + Content.Text(More).Get(FString()) : Id;
-			})]
+			}))]
 		];
 }

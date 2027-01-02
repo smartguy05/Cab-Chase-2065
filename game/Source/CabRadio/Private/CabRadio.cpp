@@ -67,9 +67,10 @@ public:
 	SLATE_BEGIN_ARGS(SCabRadioName) {}
 	SLATE_END_ARGS()
 
-	void Construct(const FArguments&, UCabRadio* InRadio)
+	void Construct(const FArguments&, UCabRadio* InRadio, const ULocalPlayer* InLocal)
 	{
 		Radio = InRadio;
+		Local = InLocal;
 		auto Line = [this](int32 Size, float Alpha, TFunction<FString(const UCabRadio&)> Says)
 		{
 			return SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", Size)).ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, Alpha)).ShadowOffset(FVector2D(2, 2)).ShadowColorAndOpacity(FLinearColor(0.f, 0.f, 0.f, 0.8f))
@@ -77,7 +78,7 @@ public:
 		};
 		auto Word = [](const TCHAR* Id) { return FCabContent::Current()->Text(Id).Get(FString()); };
 		SetVisibility(EVisibility::HitTestInvisible);
-		ChildSlot.HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(32, 0, 0, 290)
+		ChildSlot.HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(TAttribute<FMargin>::CreateLambda([this] { return FMargin(32.f, 0.f, 0.f, float(94 + 230 * ACabPlayerController::MapTimes(Local.Get()))); })) // Above the small map, and above the name that the GPS writes there
 		[
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Line(17, 0.95f, [Word](const UCabRadio& It) { return !It.IsShown() ? FString() : It.Station() == FCabRadioDial::Off ? Word(TEXT("flight.radio_off")) : It.Dial().Stations[It.Station()].Name; })]
@@ -87,6 +88,7 @@ public:
 
 private:
 	TWeakObjectPtr<UCabRadio> Radio;
+	TWeakObjectPtr<const ULocalPlayer> Local;
 };
 
 UCabRadio* UCabRadio::Of(const UObject* Anything)
@@ -255,7 +257,7 @@ void UCabRadio::ShowNames()
 	{
 		ULocalPlayer* Local = It->IsValid() ? (*It)->GetLocalPlayer() : nullptr;
 		if (!Local || !Local->ViewportClient || Names.Contains(Local)) { continue; }
-		const TSharedRef<SWidget> Name = SNew(SCabRadioName, this);
+		const TSharedRef<SWidget> Name = ACabPlayerController::Part(Local, "part_radio", SNew(SCabRadioName, this, Local));
 		const TSharedRef<SWidget> Whole = SNew(SOverlay).Visibility(ACabPlayerController::HudSeen(Local)) + SOverlay::Slot()[Name];
 		Local->ViewportClient->AddViewportWidgetForPlayer(Local, Whole, 9);
 		Names.Add(Local, Whole);

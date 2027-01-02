@@ -40,7 +40,7 @@ Layout and behaviour for every screen. Final art comes later.
 | **Collision warning** | A mark at the edge of the screen, on the side of the danger. See [flight feel](flight-feel.md#collision-warning) | 1.5 seconds before a hit |
 | **Boxed-in ring** | Fills around the cab | When being caught |
 
-Every part can be switched off, and the whole display can be scaled from 80% to 150%.
+Most parts can be [switched off](#settings) one by one, and the whole display can be scaled from 80% to 150%.
 
 **Colour is never the only signal.** Each police unit has its own shape on the mini-map, and Heat has numbers as well as colours.
 
@@ -124,15 +124,18 @@ Built on 30 December 2026. Not tested by the developer yet. It opens from the pa
 | **Picture** | Full screen, resolution, overall quality, frame limit, brightness |
 | **Sound** | Everything, the radio, and the music of a chase. Voices get their own when they exist |
 | **Comfort** | Softer flashing lights, colour-blind colours, camera lean, keep the view one width, a steady dot in the middle, controller rumble, size of the display |
+| **Choose what is shown** | On or off: small map and height, mark where you have to go, what to do now, marks with mood and time, Heat ring, wanted picture, speed, floor and lights, boost, damage, accessories, radio |
 | **Flying help** | [Hold the lane](flight-feel.md#lane-assist), crash warning, slide along walls, tip through narrow gaps, steady after a hit, show how to do things |
-| **GPS** | The line in the air: full, faint or off |
+| **GPS** | The line in the air: full, faint or off. Size of the small map |
 | **Difficulty** | Easy ride, standard, hard fare. It can change at any time, even in a chase |
 
 - **Softer flashing lights:** police lights and the Heat ring change less than once a second instead of two to four times, and all cars together. The flash of an explosion and of the bug zapper is an eighth as bright, and street lamps do not stutter. Broken lamps and adverts in the Shade and the Sump always fade slowly, never faster than about once a second. It belongs to the computer, because both players see the same city.
 - **Colour-blind colours** turn green, yellow and red into blue, pale yellow and dark orange, wherever they mean good, take care and bad: the speed, the mood of a passenger, waiting at a stop, and the bars in the shop. They differ in how light they are too. Scanner gates keep their own colours, and their signs say it in words. It belongs to the computer.
 - **Size of the display** makes all words, maps and menus 80 to 150% as large, since 1 January 2027. It belongs to the computer. On the Steam Deck everything is small at 100%. At 150% the lights round the speed touch the cab.
+- **Choose what is shown** and the size of the small map are each player's own, since 1 January 2027. What a player must not miss cannot be switched off: orders of the police, the ring while boxed in, the edge of the city, which way to turn, crash warning, offers, prompts, and what people say. The words of the GPS stay above the place of the map.
+- **Size of the small map** is 80 to 160%. With two players it is never above 100%, because the speed is right beside it. The card of a job offer goes above the map where there is no room beside it.
 - **Full screen** has no border and fills the desktop. The resolution setting is how many lines are drawn, so a large screen does not slow the game down. It starts at 810, which keeps the developer's computer at [60 frames a second](../production/technical-plan.md#speed-budget).
-- **Not built yet:** language, subtitles, camera shake (there is none), levelling out by itself, the GPS voice, the size of the small map, and the parts of the display.
+- **Not built yet:** language, subtitles, camera shake (there is none), levelling out by itself, and the GPS voice.
 
 The list, its choices and its starts are `settings` in `content/tuning.json`. What was chosen is saved beside the buttons, and only what somebody changed.
 

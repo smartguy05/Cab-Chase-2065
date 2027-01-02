@@ -1,13 +1,14 @@
 #include "CabJobsScreen.h"
 
 #include "CabContent.h"
+#include "CabInputGame.h"
 #include "CabJobs.h"
 #include "CabWords.h"
 #include "CabSignals.h"
+#include "Engine/LocalPlayer.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
-#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/Notifications/SProgressBar.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -146,30 +147,37 @@ TSharedRef<SWidget> CabJobsScreen::Make(const UCabJobs* For)
 			return Me.GarageNear().IsEmpty() ? Me.PromptText(TEXT("job_offer")) : Content.Text(TEXT("job.after_garage")).Get(FString());
 		}, 330.f)]);
 
-	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
+	auto Part = [For](FName Id, const TSharedRef<SWidget>& Inside) { return ACabPlayerController::Part(For->GetOwner(), Id, Inside); };
+	const TSharedRef<SOverlay> Whole = SNew(SOverlay).Visibility(EVisibility::HitTestInvisible);
+	// Beside the small map, which has its own size. Above it where the card would reach the speed in the middle, as in half a picture
+	auto CardAt = [Local = TWeakObjectPtr<const ULocalPlayer>(ACabPlayerController::LocalOf(For->GetOwner())), All = TWeakPtr<SWidget>(Whole)]
+	{
+		constexpr double Edge = 32, Gap = 34, MapWide = 254, MapHigh = 230, CardWide = 366, HalfSpeed = 270, Names = 118;
+		const double Times = ACabPlayerController::MapTimes(Local.Get()), Beside = Edge + Gap + MapWide * Times;
+		const double Wide = All.IsValid() ? All.Pin()->GetTickSpaceGeometry().GetLocalSize().X : 0;
+		return Wide <= 0 || Beside + CardWide <= Wide / 2 - HalfSpeed ? FMargin(float(Beside), 0.f, 0.f, 60.f) : FMargin(float(Edge), 0.f, 0.f, float(Edge + MapHigh * Times + Names));
+	};
+	Whole->AddSlot()
+	[
+		SNew(SOverlay)
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(32.f, 64.f, 0.f, 0.f)
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Text(18, [](const UCabJobs& Me, const FCabContent& Content)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Part("part_fare", Text(18, [](const UCabJobs& Me, const FCabContent& Content)
 			{
 				return Content.Fill(Content.Text(TEXT("common.marks")).Get(FString()), { { TEXT("count"), FText::AsNumber(Me.Marks()).ToString() } });
-			})]
-			+ SVerticalBox::Slot().AutoHeight()[Mood]
+			}))]
+			+ SVerticalBox::Slot().AutoHeight()[Part("part_fare", Mood)]
 		]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 14.f, 0.f, 0.f)[Goal]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 14.f, 0.f, 0.f)[Part("part_goal", Goal)]
 		// The GPS speaks between these two
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 128.f, 0.f, 0.f)[Hints]
-		// Beside the mini-map, and what they say across the bottom of the picture
-		+ SOverlay::Slot().VAlign(VAlign_Bottom).Padding(320.f, 0.f, 0.f, 60.f)
-		[
-			// Never over the speed in the middle, however large the display is. In half a picture it may touch it, or nobody could read it
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().FillWidth(1.f).MinWidth(210.f)[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left)[Offer]]
-			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(540.f)]
-			+ SHorizontalBox::Slot().FillWidth(1.f)
-		]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(TAttribute<FMargin>::CreateLambda(CardAt))[Offer]
+		// What they say
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 190.f, 0.f, 0.f)
 		[
 			Plate([](const UCabJobs& Me) { return !Me.Said().IsEmpty(); }, Text(20, [](const UCabJobs& Me, const FCabContent&) { return Me.Said(); }, 900.f))
-		];
+		]
+	];
+	return Whole;
 }

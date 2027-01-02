@@ -862,6 +862,19 @@ set.about.tuck,Settings,text,"On: the cab goes on its side by itself where it do
 set.about.catch,Settings,text,The cab settles more quickly after a crash.,,1
 set.about.prompts,Settings,text,"The hints on buttons. How to fly on the pause screen always has them.",,1
 set.about.gps_line,Settings,text,"The GPS still talks, and the small map still shows the way.",,1
+set.about.part_map,Settings,text,"The map at the bottom left, with the strip for your height.",,1
+set.about.part_mark,Settings,text,"The diamond in the air, with the distance and the floor.",,1
+set.about.part_goal,Settings,text,"The line at the top, while you have a job.",,1
+set.about.part_fare,Settings,text,At the top left.,,1
+set.about.part_heat,Settings,text,"Its words stay, so you still know when to pull over.",,1
+set.about.part_poster,Settings,text,How well the police know your face.,,1
+set.about.part_speed,Settings,text,"The large number under the cab, and the limit.",,1
+set.about.part_floor,Settings,text,At the bottom right.,,1
+set.about.part_boost,Settings,text,How much is left.,,1
+set.about.part_damage,Settings,text,The outline of your cab. You also see and hear how it is.,,1
+set.about.part_gadgets,Settings,text,"What they do, and when they are ready again.",,1
+set.about.part_radio,Settings,text,"The station and the song, for a moment after you change it.",,1
+set.about.gps_map,Settings,text,With two players it is never larger than usual.,,1
 set.reset,Settings,button,Put it all back,,1
 set.reset_ask,Settings,text,Put every setting on this page back to how it was at first?,,1
 set.keep_ask,Settings,text,Keep these picture settings? They go back in {seconds} seconds.,,1
@@ -889,6 +902,18 @@ set.fullscreen,Settings,label,Full screen,,1
 set.brightness,Settings,label,Brightness,,1
 set.display_scale,Settings,label,Size of the display,,1
 set.display_parts,Settings,label,Choose what is shown,,1
+set.part_map,Settings,label,Small map and height,,1
+set.part_mark,Settings,label,Mark where you have to go,,1
+set.part_goal,Settings,label,What to do now,,1
+set.part_fare,Settings,label,"Marks, mood and time",,1
+set.part_heat,Settings,label,Heat ring,,1
+set.part_poster,Settings,label,Wanted picture,,1
+set.part_speed,Settings,label,Speed,,1
+set.part_floor,Settings,label,Floor and lights,,1
+set.part_boost,Settings,label,Boost,,1
+set.part_damage,Settings,label,Damage,,1
+set.part_gadgets,Settings,label,Accessories,,1
+set.part_radio,Settings,label,Radio,,1
 set.prompts,Settings,label,Show how to do things,,1
 set.volume_all,Settings,label,Everything,,1
 set.volume_voice,Settings,label,Voices,,1

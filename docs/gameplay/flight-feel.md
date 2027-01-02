@@ -271,6 +271,6 @@ First drafts, not tested by playing. The numbers are under `damage` in `content/
 - **A wreck explodes.** The developer found sinking with its lights out dull. After 3 seconds the cab is back where it was a second before the explosion, stopped and whole. If something is in the way there now, it takes the nearest older place with 2 metres of room, and the start of the district if there is none. The police forget it. You pay for the [repair](systems-reference.md#money), or Ozzie patches the cab to 60% if you cannot. It goes up in a flash, fire that turns into smoke, sparks, flying pieces and a boom.
 - **Difficulty** is standard until the player changes it in the [settings](screens.md#settings).
 
-**Smoke, sparks and flames** come from the side that took the most damage: sparks now and then below 50% health, smoke below 25%, flames below 10%. A crash throws sparks and thuds, more of both the harder it is. The numbers are `fumes` in `content/tuning.json`. The rattle, the coughing thruster and the alarms are not built.
+**Smoke, sparks and flames** come from the side that took the most damage: sparks now and then below 50% health, smoke below 25%, flames below 10%. A crash throws sparks and thuds, more of both the harder it is. The numbers are `fumes` in `content/tuning.json`. The rattle, the coughing thruster and the alarm are in [sound](../audio/radio-voice-and-sound.md).
 
 **Lights:** thrusters brighten in a boost, tail lights when braking, all go out when you go dark, and a bent roof sign flickers.

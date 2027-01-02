@@ -4,6 +4,7 @@
 #include "CabContent.h"
 #include "CabNavigator.h"
 #include "CabTurnSign.h"
+#include "CabInputGame.h"
 #include "CabPawn.h"
 #include "CabTrafficActors.h"
 #include "CabUnits.h"
@@ -12,6 +13,7 @@
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SDPIScaler.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
@@ -291,7 +293,7 @@ TSharedRef<SWidget> CabNavigatorScreen::Make(const UCabNavigator* For)
 		});
 	};
 	return SNew(SOverlay).Visibility(EVisibility::HitTestInvisible)
-		+ SOverlay::Slot()[SNew(SCabGoalMark, For)]
+		+ SOverlay::Slot()[ACabPlayerController::Part(For->GetOwner(), "part_mark", SNew(SCabGoalMark, For))]
 		+ SOverlay::Slot()[SNew(SCabWarningMark, For)]
 		+ SOverlay::Slot()[CabTurnSign::Make(For, true)]
 		// Above the cab, never over it, and on a dark plate so that it can be read against the sky
@@ -326,6 +328,8 @@ TSharedRef<SWidget> CabNavigatorScreen::Make(const UCabNavigator* For)
 				const int32 Seconds = FMath::RoundToInt(Guide.SecondsLeft());
 				return Content.Fill(Content.Text(TEXT("flight.gps_left")).Get(FString()), { { TEXT("metres"), Far }, { TEXT("time"), FString::Printf(TEXT("%d:%02d"), Seconds / 60, Seconds % 60) } });
 			})]
-			+ SVerticalBox::Slot().AutoHeight()[SNew(SCabMiniMap, For)]
+			+ SVerticalBox::Slot().AutoHeight()[ACabPlayerController::Part(For->GetOwner(), "part_map", SNew(SDPIScaler)
+				.DPIScale_Lambda([Local = TWeakObjectPtr<const ULocalPlayer>(ACabPlayerController::LocalOf(For->GetOwner()))] { return float(ACabPlayerController::MapTimes(Local.Get())); })
+				[SNew(SCabMiniMap, For)])]
 		];
 }

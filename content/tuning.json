@@ -3673,6 +3673,155 @@
     ]
    },
    {
+    "page": "display_parts",
+    "options": [
+     {
+      "set": "part_map",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_mark",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_goal",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_fare",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_heat",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_poster",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_speed",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_floor",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_boost",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_damage",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_gadgets",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     },
+     {
+      "set": "part_radio",
+      "start": 1,
+      "values": [
+       1,
+       0
+      ],
+      "words": [
+       "set.on",
+       "set.off"
+      ]
+     }
+    ]
+   },
+   {
     "page": "help",
     "options": [
      {
@@ -3767,6 +3916,13 @@
        "set.faint",
        "set.off"
       ]
+     },
+     {
+      "set": "gps_map",
+      "start": 100,
+      "least": 80,
+      "most": 160,
+      "step": 20
      }
     ]
    },

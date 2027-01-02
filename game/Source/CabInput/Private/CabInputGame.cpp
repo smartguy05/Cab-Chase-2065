@@ -558,6 +558,36 @@ TAttribute<EVisibility> ACabPlayerController::HudSeen(const ULocalPlayer* Local)
 	});
 }
 
+namespace
+{
+	double OptionFor(const ULocalPlayer* Local, FName Id)
+	{
+		const UGameInstance* Game = Local ? Local->GetGameInstance() : nullptr;
+		const UCabInputHost* Shared = Game ? Game->GetSubsystem<UCabInputHost>() : nullptr;
+		return Shared ? Shared->Option(UCabInputHost::Seat(Local), Id) : ACabPlayerController::OptionOf(nullptr, Id);
+	}
+}
+
+const ULocalPlayer* ACabPlayerController::LocalOf(const AActor* Cab)
+{
+	const APawn* Pawn = Cast<APawn>(Cab);
+	const APlayerController* Whose = Pawn ? Cast<APlayerController>(Pawn->GetController()) : nullptr;
+	return Whose ? Whose->GetLocalPlayer() : nullptr;
+}
+
+TSharedRef<SWidget> ACabPlayerController::Part(const AActor* Cab, FName Id, const TSharedRef<SWidget>& Inside) { return Part(LocalOf(Cab), Id, Inside); }
+
+TSharedRef<SWidget> ACabPlayerController::Part(const ULocalPlayer* Local, FName Id, const TSharedRef<SWidget>& Inside)
+{
+	return SNew(SBox).Visibility_Lambda([Weak = TWeakObjectPtr<const ULocalPlayer>(Local), Id] { return OptionFor(Weak.Get(), Id) > 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[Inside];
+}
+
+double ACabPlayerController::MapTimes(const ULocalPlayer* Local)
+{
+	const double Set = OptionFor(Local, "gps_map") / 100;
+	return Local && Local->Size.X < 1 ? FMath::Min(Set, 1.0) : Set;
+}
+
 void ACabPlayerController::OpenRemapScreen()
 {
 	UCabInputHost* Shared = Host();

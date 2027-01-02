@@ -120,6 +120,12 @@ public:
 	void ShopChosen();
 	// Hidden while that player looks at something on show, for whatever stands on their part of the screen.
 	static TAttribute<EVisibility> HudSeen(const ULocalPlayer* Local);
+	// One part of the display, which that player can switch off. Id is its option on the page display_parts.
+	static TSharedRef<SWidget> Part(const ULocalPlayer* Local, FName Id, const TSharedRef<SWidget>& Inside);
+	static TSharedRef<SWidget> Part(const AActor* Cab, FName Id, const TSharedRef<SWidget>& Inside);
+	// How large that player wants the small map. Never larger than usual in half a picture, where the speed is right beside it.
+	static double MapTimes(const ULocalPlayer* Local);
+	static const ULocalPlayer* LocalOf(const AActor* Cab);
 
 	// The same for a screen that somebody else draws. It takes every key while it is open. LetGo is called when keys may have come up
 	// without a word, as with a gamepad that was unplugged. Without bStops the game goes on behind it. False if another screen is open.

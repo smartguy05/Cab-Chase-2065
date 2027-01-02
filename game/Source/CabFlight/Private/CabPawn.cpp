@@ -1694,16 +1694,16 @@ void ACabPawn::ShowReadout()
 	const TSharedRef<SWidget> Numbers = SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(32.f)
 	[
 		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 10.f, 18.f)[SNew(SCabDamageOutline, this)]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 10.f, 18.f)[ACabPlayerController::Part(Local, "part_damage", SNew(SCabDamageOutline, this))]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
 		[
-			SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 14)).ShadowOffset(FVector2D(1, 1)).ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, 0.8f))
-				.Text_Lambda([Weak] { return FText::FromString(FCabContent::Current()->Text(Weak.IsValid() && Weak->HasLightsOn() ? TEXT("flight.lights_on") : TEXT("flight.lights_off")).Get(FString())); })
+			ACabPlayerController::Part(Local, "part_floor", SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 14)).ShadowOffset(FVector2D(1, 1)).ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, 0.8f))
+				.Text_Lambda([Weak] { return FText::FromString(FCabContent::Current()->Text(Weak.IsValid() && Weak->HasLightsOn() ? TEXT("flight.lights_on") : TEXT("flight.lights_off")).Get(FString())); }))
 		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Words(TEXT("flight.floor"), TEXT("floor"), [](const FCabFlightState& S) { return FMath::FloorToInt(S.Place.Z / CabUnits::FloorM); })]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[ACabPlayerController::Part(Local, "part_floor", Words(TEXT("flight.floor"), TEXT("floor"), [](const FCabFlightState& S) { return FMath::FloorToInt(S.Place.Z / CabUnits::FloorM); }))]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 8.f, 0.f, 0.f)
 		[
-			SNew(SHorizontalBox)
+			ACabPlayerController::Part(Local, "part_boost", SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
 			[
 				SNew(STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 16)).ShadowOffset(FVector2D(1, 1)).Text_Lambda([Weak]
@@ -1732,7 +1732,7 @@ void ACabPawn::ShowReadout()
 						return Flight->State.BoostLeftS < Flight->Numbers().BoostMinSeconds ? FLinearColor(0.35f, 0.38f, 0.42f) : FLinearColor(0.05f, 0.5f, 1.f);
 					})
 				]
-			]
+			])
 		]
 	];
 	// Speed is what a driver looks at most, so it is large, in the middle under the cab
@@ -1742,7 +1742,7 @@ void ACabPawn::ShowReadout()
 	];
 	Readout = SNew(SOverlay).Visibility(ACabPlayerController::HudSeen(Local))
 		+ SOverlay::Slot()[SNew(SCabPointMark, this)]
-		+ SOverlay::Slot()[Speed]
+		+ SOverlay::Slot()[ACabPlayerController::Part(Local, "part_speed", Speed)]
 		+ SOverlay::Slot()[Numbers];
 	Local->ViewportClient->AddViewportWidgetForPlayer(Local, Readout.ToSharedRef(), 10);
 	ReadoutFor = Local;

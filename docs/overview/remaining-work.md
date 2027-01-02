@@ -178,6 +178,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] A script that measures the [speed budget](../production/technical-plan.md#speed-budget) in the packaged game, in one place in each layer: `game/tools/measure_speed.sh`. Done on 30 December 2026.
 - [x] Run it on the Steam Deck: it starts and can be played, 1 January 2027. Frame rate not measured yet.
 - [x] [Settings](../gameplay/screens.md#settings): picture, sound, comfort, flying help, GPS and difficulty, from the pause screen and the title. Done on 30 December 2026.
+- [x] [Choose what is shown](../gameplay/screens.md#settings), and the size of the small map. Done on 1 January 2027. The card of a job offer could not be seen since the display got its size setting, and is back.
 - [ ] The rest of the settings, once there is something to set: subtitles and voices.
 - [ ] **You:** try the settings, above all quality and frame limit on the Steam Deck.
 - [x] [Rumble](../gameplay/flight-feel.md#controller). Done on 30 December 2026.
