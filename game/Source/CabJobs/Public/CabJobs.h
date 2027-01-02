@@ -245,7 +245,6 @@ private:
 	double TitleHeading = 0;
 	double TitleS = 0;
 	double CalmS = 0;     // For so long the graphics card has had nothing left to prepare
-	bool bStoodStill = false;
 	bool bPrepared = false;
 	void Rebuild(); // The cab as it is now, after a change in the garage
 	// What the player looks at in the garage
