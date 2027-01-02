@@ -413,11 +413,11 @@ void UCabCity::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (!bOpen) { return; }
 	ClockS += DeltaSeconds;
-	if (Ships) { Ships->Fly(ClockS); }
-	if (Ships && Couriers) { Couriers->Fly(*Ships, DeltaSeconds); }
-	if (Rail) { Rail->Fly(ClockS); }
-	if (Trolleys) { Trolleys->Fly(ClockS); }
-	if (Harbor) { Harbor->Fly(ClockS); }
-	if (Around) { Around->Fly(ClockS, DeltaSeconds); }
-	if (Moving) { Moving->Fly(Routes, DeltaSeconds); }
+	if (Ships) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabGiants); Ships->Fly(ClockS); }
+	if (Ships && Couriers) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabCouriers); Couriers->Fly(*Ships, DeltaSeconds); }
+	if (Rail) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTrains); Rail->Fly(ClockS); }
+	if (Trolleys) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTrams); Trolleys->Fly(ClockS); }
+	if (Harbor) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabAirships); Harbor->Fly(ClockS); }
+	if (Around) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabAround); Around->Fly(ClockS, DeltaSeconds); }
+	if (Moving) { QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTraffic); Moving->Fly(Routes, DeltaSeconds); }
 }

@@ -76,6 +76,7 @@ bool ACabTraffic::Start(FString& OutProblem)
 		Box->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore); // Or a car behind the cab would push the camera into it
 		Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Box->SetCanEverAffectNavigation(false);
+		Box->SetGenerateOverlapEvents(false); // Nobody asks
 		Box->SetupAttachment(RootComponent);
 		Box->RegisterComponent();
 		Boxes.Add(Box);
@@ -120,7 +121,7 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 	}
 	for (const TFunction<void(TArray<FCabTrafficWatcher>&)>& More : Others) { More(Watchers); }
 	TArray<FCabTrafficEvent> Events;
-	Vehicles->Step(Network, Watchers, FMath::Min(DeltaSeconds, 0.1f), Events);
+	{ QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTrafficStep); Vehicles->Step(Network, Watchers, FMath::Min(DeltaSeconds, 0.1f), Events); }
 	for (const FCabTrafficEvent& One : Events)
 	{
 		if (One.Kind == FCabTrafficEvent::EKind::NearMiss && Cabs.IsValidIndex(One.Watcher)) { Cabs[One.Watcher]->NearMiss(); }
@@ -139,9 +140,9 @@ void ACabTraffic::Fly(const FCabRouteNetwork& Network, float DeltaSeconds)
 		for (const FCabTrafficVehicle& One : Vehicles->Vehicles()) { if (One.Driver == ECabDriver::Local) { ++Local; Waiting += One.SpeedMs < 0.5; } }
 		UE_LOG(LogCabTraffic, Log, TEXT("%d vehicles in the lanes and %d outside them, %d of those standing"), Vehicles->Vehicles().Num() - Local, Local, Waiting);
 	}
-	Show();
-	Sound(Watchers);
-	Stir(Watchers, DeltaSeconds);
+	{ QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTrafficShow); Show(); }
+	{ QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTrafficSound); Sound(Watchers); }
+	{ QUICK_SCOPE_CYCLE_COUNTER(STAT_CabTrafficStir); Stir(Watchers, DeltaSeconds); }
 }
 
 // systems-reference.md, Smog
@@ -212,6 +213,14 @@ void ACabTraffic::Show()
 		Near.Sort();
 		SolidM = Near[Boxes.Num() - 1];
 	}
+	const UStaticMesh* const Plain = Cube(); // Once: looking it up for each vehicle cost more than everything else here
+	TArray<bool> Modelled;
+	for (int32 Kind = 0; Kind < Shown.Num(); ++Kind)
+	{
+		Modelled.Add(Shown[Kind]->GetStaticMesh() != Plain);
+		Where[Kind].Reserve(Shown[Kind]->GetInstanceCount() + 8);
+		Were[Kind].Reserve(Shown[Kind]->GetInstanceCount() + 8);
+	}
 	for (const FCabTrafficVehicle& One : All)
 	{
 		FQuat Turn = Facing(One.Nose());
@@ -223,12 +232,11 @@ void ACabTraffic::Show()
 		}
 		else if (One.Driver == ECabDriver::Wrecked) { Turn *= FRotator(-One.StateS * 35, 0, One.StateS * 60).Quaternion(); }
 		const FVector Place = CabUnits::ToUnreal(One.Place);
-		const bool bModel = Shown[One.Kind]->GetStaticMesh() != Cube();
 		const FVector SizeM = Vehicles->Tuned().Kinds[One.Kind].SizeM, Into = Turn.UnrotateVector(FVector(One.Dent.X, -One.Dent.Y, One.Dent.Z));
 		const double Deep = Vehicles->CrumpledNow(One);
 		const FVector Shape = CabFlight::Crumpled(Into, Deep);
 		const FVector Shift = Into * Deep * FVector::DotProduct(Into.GetAbs(), SizeM * CabUnits::CmPerM / 2) - Middles[One.Kind] * Shape;
-		const FTransform Here(Turn, Place + Turn.RotateVector(Shift), bModel ? Shape : SizeM * Shape);
+		const FTransform Here(Turn, Place + Turn.RotateVector(Shift), Modelled[One.Kind] ? Shape : SizeM * Shape);
 		const FTransform* Was = Before.Find(One.Id);
 		Where[One.Kind].Add(Here);
 		Were[One.Kind].Add(Was ? *Was : Here);
@@ -236,7 +244,7 @@ void ACabTraffic::Show()
 		if (One.bNear && One.AwayM <= SolidM && Boxes.IsValidIndex(Box))
 		{
 			UBoxComponent& Solid = *Boxes[Box];
-			Solid.SetBoxExtent(Vehicles->Tuned().Kinds[One.Kind].SizeM * CabUnits::CmPerM / 2, false);
+			if (BoxVehicle[Box] != One.Id) { Solid.SetBoxExtent(Vehicles->Tuned().Kinds[One.Kind].SizeM * CabUnits::CmPerM / 2, false); }
 			Solid.SetWorldLocationAndRotation(Place, Turn, false, nullptr, ETeleportType::TeleportPhysics);
 			if (BoxVehicle[Box] == 0) { Solid.SetCollisionEnabled(ECollisionEnabled::QueryOnly); }
 			BoxVehicle[Box++] = One.Id;
@@ -334,7 +342,7 @@ bool ACabGiants::Start(FString& OutProblem)
 		const TArray<TSharedPtr<FJsonValue>>* Order = nullptr;
 		const TSharedPtr<FJsonObject>* Many = nullptr;
 		double Count = 0;
-		if (!Item->Fields->TryGetArrayField(TEXT("order"), Order) || Order->IsEmpty() || !Item->Fields->TryGetObjectField(TEXT("ships"), Many) || !(*Many)->TryGetNumberField(TEXT("desktop"), Count)) { continue; }
+		if (!Item->Fields->TryGetArrayField(TEXT("order"), Order) || Order->IsEmpty() || !Item->Fields->TryGetObjectField(TEXT("ships"), Many) || !(*Many)->TryGetNumberField(CabMachine::IsSteamDeck() ? TEXT("steam_deck") : TEXT("desktop"), Count)) { continue; }
 		FCabFreightWay Way;
 		if (!FCabFreightWay::Read(*Content, *Item, Way, OutProblem)) { return false; }
 		const int32 Index = Ways.Add(Way);
@@ -553,7 +561,7 @@ bool ACabTrains::Start(FString& OutProblem)
 		const FString Kind = TEXT("trains.kinds.") + Item->Text(TEXT("kind"));
 		const TArray<double> Size = Content->TuningList(Kind + TEXT(".size_m"));
 		const int32 Cars = FMath::RoundToInt32(Item->Number(TEXT("cars")).Get(0));
-		if (Size.Num() != 3 || Cars < 2 || !Item->Fields->TryGetObjectField(TEXT("trains"), Many) || !(*Many)->TryGetNumberField(TEXT("desktop"), Count)) { Missing.Add(Item->Id); continue; }
+		if (Size.Num() != 3 || Cars < 2 || !Item->Fields->TryGetObjectField(TEXT("trains"), Many) || !(*Many)->TryGetNumberField(CabMachine::IsSteamDeck() ? TEXT("steam_deck") : TEXT("desktop"), Count)) { Missing.Add(Item->Id); continue; }
 		int32 Models[3] = {};
 		const TCHAR* Parts[] = { TEXT(".front"), TEXT(".middle"), TEXT(".back") };
 		for (int32 i = 0; i < 3; ++i)
@@ -599,6 +607,7 @@ bool ACabTrains::Start(FString& OutProblem)
 		Box->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 		Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Box->SetCanEverAffectNavigation(false);
+		Box->SetGenerateOverlapEvents(false); // Nobody asks
 		Box->SetupAttachment(RootComponent);
 		Box->RegisterComponent();
 		Boxes.Add(Box);
@@ -652,6 +661,7 @@ void ACabTrains::Fly(double ClockS)
 	constexpr double SolidM = 250;
 	TArray<TArray<FTransform>> Now;
 	Now.SetNum(Shown.Num());
+	const UStaticMesh* const Plain = Cube();
 	TArray<FCar> Its;
 	for (int32 t = 0; t < Trains.Num(); ++t)
 	{
@@ -662,7 +672,7 @@ void ACabTrains::Fly(double ClockS)
 			const FVector To = Its[k].Facing, Place = Its[k].Place;
 			const int32 Model = One.Models[k];
 			const FQuat Turn = Facing(To);
-			const bool bBox = Shown[Model]->GetStaticMesh() == Cube();
+			const bool bBox = Shown[Model]->GetStaticMesh() == Plain;
 			Now[Model].Add(FTransform(Turn, CabUnits::ToUnreal(Place) - Turn.RotateVector(Middles[Model]), bBox ? Sizes[Model] : FVector::OneVector));
 			for (const FVector& Player : Players)
 			{

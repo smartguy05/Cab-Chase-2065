@@ -97,6 +97,7 @@ Grey boxes are quick to make. Real buildings also have to come from the disk, so
 | Date | Traffic | Climb | Halo | Fall through all layers | Shade | Sump | Chase |
 |---|---|---|---|---|---|---|---|
 | 1 January 2027, step 2.8 | 16.9, 36.6 | 16.7, 20.7 | 16.7, 23.2 | 16.7, 21.0 | 16.7, 23.4 | 16.7, 31.5 | 16.9, 25.2 |
+| 2 January 2027, step 2.8 | 16.9, 36.2 | 16.7, 20.7 | 16.7, 20.3 | 16.7, 21.0 | 16.7, 26.6 | 16.7, 34.4 | 17.0, 25.8 |
 
 **The Steam Deck** is recognised by `CabMachine` since 2 January 2027: by what Steam says, or by its board. It then has the [smaller traffic](../gameplay/traffic-police-and-gps.md#traffic) and [lighter settings](../gameplay/screens.md#settings). `-CabDeck` plays one on any computer. Measured that way on the developer's computer, without a frame limit, High in a window of 1280 × 800 and the Deck's start at full screen:
 
@@ -105,7 +106,16 @@ Grey boxes are quick to make. Real buildings also have to come from the disk, so
 | High, 810 lines, in the Middles and the Shade | 12.6 to 12.9 ms | 7.2 to 8.4 ms | 13.5 to 13.8 ms |
 | As a Deck starts, in four places | 5.0 to 6.3 ms | 6.5 to 7.9 ms | 8.1 to 8.5 ms |
 
-The Deck's graphics are four to six times as slow as that card, so this should give about 30 pictures a second there. Only a Deck can say. Below 540 lines hardly anything is gained. The next thing to save would be the game's own work.
+The Deck's graphics are four to six times as slow as that card, so this should give about 30 pictures a second there. Only a Deck can say. Below 540 lines hardly anything is gained.
+
+**The game's own work** was measured part by part on 2 January 2027, flying in the Middles. Showing the traffic looked a model up by name for every vehicle in every picture. Without that:
+
+| | Before | After | Of that, traffic |
+|---|---|---|---|
+| Your computer, 2,800 vehicles | 11.1 ms | 8.3 ms | 2.8 ms |
+| As a Steam Deck, 800 vehicles | 7.3 ms | 5.8 ms | 1.1 ms |
+
+To measure it again: `stat dumpave -root=STAT_FrameTime -ms=0.08 -num=120` in the console writes every part into the log. The parts of the city are marked `STAT_Cab…`. Looking up an asset by name belongs in the start, never in what runs for each picture.
 
 Flight runs at a fixed 60 steps a second whatever the frame rate, so the cab handles the same everywhere. Since 1 January 2027 the cab and the camera are shown between two steps, so the picture moves evenly at any frame rate. What the cab bumps into is always where the last step left it.
 
