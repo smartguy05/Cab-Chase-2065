@@ -16,7 +16,7 @@
 namespace
 {
 	// Shown only
-	constexpr double GoesKmh = 60, TurnsDeg = 45, ClimbsM = 10, HeavyClimbsM = 30, FollowsM = 300, StaysS = 10, LowHealth = 50, IdleS = 120, CoolsBy = 5, NearCatM = 45, NearThingM = 130;
+	constexpr double GoesKmh = 60, TurnsDeg = 45, ClimbsM = 10, HeavyClimbsM = 30, FollowsM = 300, StaysS = 10, LowHealth = 50, IdleS = 120, CoolsBy = 5, NearCatM = 45, NearThingM = 130, WarnsS = 5;
 
 	TArray<FString> Names(const FCabContent& Content, const FString& Path)
 	{
@@ -133,6 +133,10 @@ void UCabJobs::Teach(double Seconds)
 		const UCabCity* City = UCabCity::Of(this);
 		Lesson(TEXT("freight_lifts"), City && City->Lifts() && City->Lifts()->Near(State.Place, Content->Tuning(TEXT("freight_lift.prompt_m")).Get(0)), bRodeLift);
 		Lesson(TEXT("tuck"), Cab()->bGapAhead && State.Tuck < 0.1, State.Tuck > 0.8 && Kmh > GoesKmh);
+		// The mark itself is gone in a second, so the words stay for a while after it
+		T.WarnS = Nav && Nav->Warning().IsSet() ? WarnsS : T.WarnS - Seconds;
+		if (Teacher->Showing() == TEXT("collision")) { T.ToldWarnS += Seconds; }
+		Lesson(TEXT("collision"), T.WarnS > 0, T.ToldWarnS > WarnsS - 0.5);
 		Lesson(TEXT("low_mood"), bLow, bWasLow && !bLow && Mood < 100);
 		Lesson(TEXT("damage"), Health < LowHealth, bMended);
 		Lesson(TEXT("headlights"), !Cab()->HasLightsOn() && !Cab()->IsDark(), T.bLightsOff && Cab()->HasLightsOn());

@@ -197,7 +197,7 @@ private:
 	{
 		bool bStarted = false, bAsked = false, bBoxed = false, bSteam = false, bDead = false, bLowMood = false, bPursued = false, bLightsOff = false;
 		FVector Place = FVector::ZeroVector;
-		double Nose = 0, TurnedDeg = 0, ClimbedM = 0, FollowedM = 0, LaneS = 0, IdleS = 0, HotMost = 0, Health = 100;
+		double Nose = 0, TurnedDeg = 0, ClimbedM = 0, FollowedM = 0, LaneS = 0, IdleS = 0, HotMost = 0, Health = 100, WarnS = 0, ToldWarnS = 0;
 	} Taught;
 	// The respray booth they are in. CabPaint.cpp
 	int32 InBooth = -1;
