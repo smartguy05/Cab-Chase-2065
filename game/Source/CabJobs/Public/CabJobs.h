@@ -48,6 +48,8 @@ public:
 	int32 JobsDone() const;
 	// Writes down how the cab is, and saves. After every job and purchase.
 	void Keep();
+	// Saves by itself in between: soon after a find, and every so often. Or a power cut would take what they found
+	void KeepNowAndThen(double Seconds);
 	bool IsForHire() const { return bForHire; }
 	// Who waves at the cab now, or null
 	const FCabJob* Waver() const { return Hailing.IsSet() ? &Hailing.GetValue() : nullptr; }
@@ -182,6 +184,9 @@ private:
 	double WordsS = 0;
 	FString NoticeText;
 	double NoticeS = 0;
+	double KeptS = 0;   // Since the last save
+	int32 KeptMany = 0; // What they had found then
+	int32 Found();
 	TArray<FString> News; // Notices that wait for their turn
 	double RemarkInS = 0; // Passengers do not remark on everything
 	TMap<FString, int32> Heard;

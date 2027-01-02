@@ -2838,6 +2838,10 @@
    "washing"
   ]
  },
+ "saves": {
+  "every_s": 60,
+  "after_find_s": 10
+ },
  "title": {
   "up_m": 9,
   "down_deg": 3,

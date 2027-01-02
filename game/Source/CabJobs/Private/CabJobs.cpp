@@ -199,6 +199,24 @@ void UCabJobs::Keep()
 		if (Hurt->Health() < 100) { for (int32 i = 0; i < CabDamage::Areas; ++i) { Mine->Damage.Add(Hurt->At((ECabArea)i)); } }
 	}
 	if (UCabSaves* Saves = UCabSaves::Of(this)) { Saves->Save(); }
+	KeptS = 0;
+	KeptMany = Found();
+}
+
+int32 UCabJobs::Found()
+{
+	const FCabProgress& All = Owns();
+	return HashCombine(All.HidesFound.Num() + 100 * All.ParkingFound.Num() + 100000 * All.Shortcuts.Num(), HashCombine(All.Learned.Num() + 100 * All.Stops.Num(), GetTypeHash(All.Garage)));
+}
+
+void UCabJobs::KeepNowAndThen(double Seconds)
+{
+	KeptS += Seconds;
+	const TCHAR* When = Found() != KeptMany ? TEXT("saves.after_find_s") : TEXT("saves.every_s");
+	if (KeptS < FCabContent::Current()->Tuning(When).Get(60)) { return; }
+	const double From = FPlatformTime::Seconds();
+	Keep();
+	UE_LOG(LogCabJobs, Log, TEXT("Saved by itself in %.1f ms"), (FPlatformTime::Seconds() - From) * 1000);
 }
 
 void UCabJobs::EndPlay(const EEndPlayReason::Type Reason)
@@ -925,6 +943,7 @@ void UCabJobs::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorComponen
 		return;
 	}
 	ShowScreen();
+	KeepNowAndThen(DeltaSeconds);
 	RemarkInS -= DeltaSeconds;
 	NoticeS -= DeltaSeconds;
 	if (NoticeS <= 0)

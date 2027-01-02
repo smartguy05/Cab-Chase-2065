@@ -344,7 +344,7 @@ Everything else that is wrong switches off the whole pack, not a part of it. The
 
 ## Saves
 
-Three slots, plus an automatic save after every job, purchase and checkpoint.
+Three slots, plus an automatic save after every job, purchase and checkpoint. Since 2 January 2027 also once a minute, and 10 seconds after a find, so that a power cut costs a minute at most. Numbers in `saves`.
 
 A save holds: format version, Dell's look and voice, story progress, marks, experience, reputation, cabs with upgrades, paint and damage, accessories, open layers, discovered routes and hiding places, hidden things found, bulletins heard, achievements, statistics, clock and weather, and the current checkpoint. Settings and controls are stored separately for each computer. The players' buttons are in `controls.json`, beside the folder of the saves.
 
