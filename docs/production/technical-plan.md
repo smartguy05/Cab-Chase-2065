@@ -98,6 +98,15 @@ Grey boxes are quick to make. Real buildings also have to come from the disk, so
 |---|---|---|---|---|---|---|---|
 | 1 January 2027, step 2.8 | 16.9, 36.6 | 16.7, 20.7 | 16.7, 23.2 | 16.7, 21.0 | 16.7, 23.4 | 16.7, 31.5 | 16.9, 25.2 |
 
+**The Steam Deck** is recognised by `CabMachine` since 2 January 2027: by what Steam says, or by its board. It then has the [smaller traffic](../gameplay/traffic-police-and-gps.md#traffic) and [lighter settings](../gameplay/screens.md#settings). `-CabDeck` plays one on any computer. Measured that way on the developer's computer, without a frame limit, High in a window of 1280 × 800 and the Deck's start at full screen:
+
+| | Graphics card | Game | Whole frame |
+|---|---|---|---|
+| High, 810 lines, in the Middles and the Shade | 12.6 to 12.9 ms | 7.2 to 8.4 ms | 13.5 to 13.8 ms |
+| As a Deck starts, in four places | 5.0 to 6.3 ms | 6.5 to 7.9 ms | 8.1 to 8.5 ms |
+
+The Deck's graphics are four to six times as slow as that card, so this should give about 30 pictures a second there. Only a Deck can say. Below 540 lines hardly anything is gained. The next thing to save would be the game's own work.
+
 Flight runs at a fixed 60 steps a second whatever the frame rate, so the cab handles the same everywhere. Since 1 January 2027 the cab and the camera are shown between two steps, so the picture moves evenly at any frame rate. What the cab bumps into is always where the last step left it.
 
 ## Data files

@@ -3,6 +3,7 @@
 #include "CabCity.h"
 #include "CabBlast.h"
 #include "CabContent.h"
+#include "CabMachine.h"
 #include "CabHorn.h"
 #include "CabLaneAssist.h"
 #include "CabPawn.h"
@@ -46,7 +47,7 @@ ACabTraffic::ACabTraffic() { RootComponent = CreateDefaultSubobject<USceneCompon
 bool ACabTraffic::Start(FString& OutProblem)
 {
 	FCabTrafficNumbers Numbers;
-	if (!FCabTrafficNumbers::Read(*FCabContent::Current(), false, Numbers, OutProblem)) { return false; }
+	if (!FCabTrafficNumbers::Read(*FCabContent::Current(), CabMachine::IsSteamDeck(), Numbers, OutProblem)) { return false; }
 	for (FCabTrafficKind& Kind : Numbers.Kinds)
 	{
 		UStaticMesh* Mesh = ModelOf(Kind.Id);
@@ -787,7 +788,7 @@ void ACabLaneMarkers::BuildMouths(const FCabRouteNetwork& Network)
 	TMap<int32, TArray<FTransform>> Parked;
 	FCabTrafficNumbers Traffic;
 	FString Problem;
-	if (!FCabTrafficNumbers::Read(*Content, false, Traffic, Problem)) { UE_LOG(LogCabTraffic, Error, TEXT("No cars are parked in the garages: %s"), *Problem); }
+	if (!FCabTrafficNumbers::Read(*Content, CabMachine::IsSteamDeck(), Traffic, Problem)) { UE_LOG(LogCabTraffic, Error, TEXT("No cars are parked in the garages: %s"), *Problem); }
 	int32 Opened = 0;
 	for (const FCabMouth& One : CabMouths::All())
 	{

@@ -3521,6 +3521,7 @@
       "set": "fullscreen",
       "shared": true,
       "start": 0,
+      "start_on_deck": 1,
       "values": [
        1,
        0
@@ -3534,6 +3535,7 @@
       "set": "resolution",
       "shared": true,
       "start": 810,
+      "start_on_deck": 540,
       "values": [
        540,
        720,
@@ -3548,6 +3550,7 @@
       "set": "preset",
       "shared": true,
       "start": 3,
+      "start_on_deck": 1,
       "values": [
        1,
        2,
@@ -3713,6 +3716,7 @@
       "set": "display_scale",
       "shared": true,
       "start": 100,
+      "start_on_deck": 120,
       "least": 80,
       "most": 150,
       "step": 10
@@ -4018,7 +4022,7 @@
     3
    ],
    "GlobalIllumination": [
-    2,
+    0,
     2,
     2,
     3

@@ -221,10 +221,17 @@ void UCabInputHost::UseShared()
 		Now.SetShadingQuality(Of(TEXT("Shading"), Now.ShadingQuality));
 		Scalability::SetQualityLevels(Now);
 	}
+	// What nobody has chosen stays as the engine starts, except where this machine has a start of its own
+	auto SetOrOwn = [this](FName Id)
+	{
+		const FCabOption* One = Options.Find(Id);
+		const TOptional<double> Is = OptionSet(FCabControlSettings::Shared, Id);
+		return Is || !One || !One->bOwnStart ? Is : TOptional<double>(One->Start);
+	};
 	if (UGameUserSettings* Picture = GEngine->GetGameUserSettings())
 	{
-		if (const TOptional<double> Most = OptionSet(All, "frame_limit")) { Picture->SetFrameRateLimit(*Most); GEngine->SetMaxFPS(*Most); }
-		const TOptional<double> Whole = OptionSet(All, "fullscreen");
+		if (const TOptional<double> Most = SetOrOwn("frame_limit")) { Picture->SetFrameRateLimit(*Most); GEngine->SetMaxFPS(*Most); }
+		const TOptional<double> Whole = SetOrOwn("fullscreen");
 		const EWindowMode::Type Want = Whole && *Whole > 0 ? EWindowMode::WindowedFullscreen : EWindowMode::Windowed;
 		if (Whole && Picture->GetFullscreenMode() != Want)
 		{

@@ -1,6 +1,7 @@
 #include "CabOptions.h"
 
 #include "CabContent.h"
+#include "CabMachine.h"
 #include "Dom/JsonObject.h"
 
 double FCabOption::Sound(double Value) const
@@ -80,7 +81,10 @@ bool FCabOptionList::Read(const FCabContent& Content, FCabOptionList& Out, FStri
 			(*From)->TryGetNumberField(TEXT("step"), One.Step);
 			const bool bGood = One.Values.IsEmpty() ? One.Step > 0 && One.Most > One.Least && One.Start >= One.Least && One.Start <= One.Most
 				: One.Values.Contains(One.Start) && (One.Words.IsEmpty() || One.Words.Num() == One.Values.Num()) && (One.About.IsEmpty() || One.About.Num() == One.Values.Num());
-			if (!bGood || Out.Find(One.Id)) { OutProblem = FString::Printf(TEXT("settings: the numbers of %s do not fit together"), *Id); return false; }
+			double OnDeck = One.Start;
+			const bool bOther = (*From)->TryGetNumberField(TEXT("start_on_deck"), OnDeck);
+			if (!bGood || One.Sound(OnDeck) != OnDeck || Out.Find(One.Id)) { OutProblem = FString::Printf(TEXT("settings: the numbers of %s do not fit together"), *Id); return false; }
+			if (bOther && CabMachine::IsSteamDeck()) { One.Start = OnDeck; One.bOwnStart = true; }
 			Made.Options.Add(MoveTemp(One));
 		}
 	}

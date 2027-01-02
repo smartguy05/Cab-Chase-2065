@@ -854,6 +854,7 @@ void ACabGreyTowers::Build(const FCabGreyDistrict& District)
 		USkyLightComponent* Light = Fill->GetLightComponent();
 		Light->SetMobility(EComponentMobility::Movable);
 		Light->bRealTimeCapture = true;
+		Light->MarkRenderStateDirty(); // Or it never takes its picture, and without bounced light every shadow is black
 		Light->SetIntensity(1.5f);
 		Light->RecaptureSky();
 	}
