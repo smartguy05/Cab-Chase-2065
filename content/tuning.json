@@ -926,6 +926,9 @@
   },
   "split_screen_share": 0.5,
   "gap_s": 0.9,
+  "queue_s": 3,
+  "waiting_ms": 2,
+  "crawl_share": 0.6,
   "waits_m": 14,
   "swerve_s": 1.5,
   "cab_share": {

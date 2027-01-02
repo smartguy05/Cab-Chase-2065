@@ -32,6 +32,9 @@ struct CABTRAFFIC_API FCabTrafficNumbers
 	double GoesIn = 0;                  // How many of those who leave a lane go into one
 	TMap<FString, double> LocalOf;
 	double GapS = 0;
+	double CrawlShare = 0;   // Nobody new appears in a lane that is slower than this share of its limit
+	double WaitingMs = 0;    // Where ways become one, each second that somebody stands counts as so many metres nearer
+	double QueueS = 0;       // What a driver reckons for each one who wants the same exit
 	double SwerveS = 0;
 	double WaitsM = 0;       // How far behind a player's cab it stops, so that the camera stays free
 	double Fill = 0;         // Of what the gaps would allow
@@ -102,6 +105,7 @@ struct FCabTrafficVehicle
 	double Done = 0;
 	double WaitS = 0;     // At a door
 	double StuckS = 0;
+	double LetsInS = 0;   // Has stood at the end of its lane for this long
 	int32 ToLine = INDEX_NONE; // If it goes to a lane
 	bool bToForwards = true;
 	bool bGoesIn = false; // Into a parking garage,
@@ -231,6 +235,7 @@ private:
 	const TArray<double>& SecondsTo(const FCabRouteNetwork& Network, int32 Goal);
 	TMap<int32, TArray<double>> Ways;
 	int32 WaysFor = -1; // The state of the network that they are for
+	TMap<int32, int32> Heading; // How many are on their way to each line and way, as those in front of its entrance
 	static double LengthOf(const FCabRouteNetwork& Network, int32 Line) { return Network.Lines()[Line].Path.LengthM(); }
 	static FVector Spot(const FCabRouteNetwork& Network, int32 Line, bool bForwards, double AlongM, FVector& OutWay);
 };

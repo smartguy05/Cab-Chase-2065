@@ -603,6 +603,43 @@ bool FCabTrafficOncomingTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer met jams on 1 January 2027. Nobody may cause them but the players. Left alone, a quarter of those around the first place
+// stood for good after five minutes, and the second is beside the roundabout of the Middles
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficFlowsTest, "CabChase.CabTraffic.Traffic.DoesNotJamByItself", Flags)
+bool FCabTrafficFlowsTest::RunTest(const FString&)
+{
+	const FStreet Street(*this);
+	if (!Street.bReady) { return false; }
+	for (const FVector& Where : { FVector(1187, 320, 1650), FVector(-600, -500, 1650) })
+	{
+		FCabTrafficModel Model(Street.Numbers, 11);
+		TArray<FCabTrafficEvent> Events;
+		FCabTrafficWatcher Me;
+		Me.Place = Where;
+		Me.bPlayer = true;
+		TMap<int32, double> Still;
+		constexpr double Dt = 1.0 / 30;
+		for (int32 i = 0; i < 30 * 240; ++i)
+		{
+			Model.Step(Street.Network, { Me }, Dt, Events);
+			for (const FCabTrafficVehicle& One : Model.Vehicles()) { double& S = Still.FindOrAdd(One.Id); S = One.Driver == ECabDriver::Flying && One.Line != INDEX_NONE && One.SpeedMs < 1 ? S + Dt : 0; }
+		}
+		int32 Near = 0, Slow = 0, Stuck = 0;
+		for (const FCabTrafficVehicle& One : Model.Vehicles())
+		{
+			if (One.Line == INDEX_NONE || FVector::Dist(One.Place, Where) > 500) { continue; }
+			++Near;
+			Slow += One.SpeedMs < 4;
+			Stuck += Still.FindRef(One.Id) > 20;
+		}
+		const FString Said = FString::Printf(TEXT("around %s: %d vehicles, %d slow, %d stuck"), *Where.ToCompactString(), Near, Slow, Stuck);
+		TestTrue("There is a lot of traffic " + Said, Near > 400);
+		TestTrue("Most of it moves " + Said, Slow < Near * 0.5);
+		TestTrue("Nobody stands for good " + Said, Stuck < Near / 50);
+	}
+	return true;
+}
+
 // The developer: "There should not be sharp turns, the vehicles don't work that way."
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficBendTest, "CabChase.CabTraffic.Traffic.TakesBendsAsCurves", Flags)
 bool FCabTrafficBendTest::RunTest(const FString&)
