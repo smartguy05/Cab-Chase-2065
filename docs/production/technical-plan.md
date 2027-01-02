@@ -56,6 +56,7 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 - **What you can bump into is always there,** as plain shapes, for the whole city. The GPS and the police look for ways far from any player, and a cab can never fall into a building that has not loaded.
 - **What you see** comes in three levels: the outline of everything large is always there, small parts appear within 1.5 km, and full detail within 180 m. Billboards are always there.
 - Loading takes at most about 2 ms of a frame. Whatever is missing within 75 m of a cab counts as late, and the log says so.
+- Everything solid, 81,000 bodies, is sorted before the city opens, in about 2 seconds. Unreal would do it afterwards and stand still for half a second.
 - Each split-screen player loads their own surroundings, inside the smaller play area. Two players have only been tested by the rules, not in the running game.
 
 **Measured** in grey blocks on 29 December 2026, falling from the Glassline to the Shade at 1280 × 720 on the developer's computer: 16.7 ms a frame, 19.0 at worst, nothing late. The packaged game is the same, except that its very first run had one pause of 96 ms. The graphics card's cache was still empty, and that was the cause: measured again on 1 January 2027 with an empty one, the picture stuttered for the first six seconds. The title now waits for it, 8 seconds the first time on the developer's computer.

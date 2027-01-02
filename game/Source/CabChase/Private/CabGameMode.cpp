@@ -13,9 +13,12 @@
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "PBDRigidsSolver.h"
+#include "Physics/Experimental/PhysScene_Chaos.h"
 
 namespace
 {
@@ -99,6 +102,30 @@ void ACabGameMode::StartPlay()
 	}
 	UCabLaw* Law = UCabLaw::Of(this);
 	if (Law && !Law->Open(Problem)) { UE_LOG(LogTemp, Error, TEXT("LogCabPolice: there are no police: %s"), *Problem); }
+	// Everything solid is there now. Without this, Unreal sorts all of it while the game is already open, and then adds all 81,000
+	// bodies to what it sorted, one by one: the game stood still for half a second
+	if (FPhysScene* Bodies = GetWorld()->GetPhysicsScene())
+	{
+		const double Began = FPlatformTime::Seconds();
+		// While playing it does a little in each picture. Here nobody sees a picture yet
+		TArray<TPair<IConsoleVariable*, int32>> Slices;
+		auto For = [&Slices](const TCHAR* Name, int32 Value)
+		{
+			if (IConsoleVariable* Its = IConsoleManager::Get().FindConsoleVariable(Name)) { Slices.Emplace(Its, Its->GetInt()); Its->Set(Value, ECVF_SetByCode); }
+		};
+		For(TEXT("p.aabbtree.UseTimeSliceMillisecondBudget"), 0);
+		For(TEXT("p.IterationsPerTimeSlice"), MAX_int32);
+		For(TEXT("p.Chaos.AccelerationStructureTimeSlicingMaxBytesCopy"), MAX_int32);
+		// The empty step makes what it sorts newer than what it knows, so that nothing is added again
+		if (auto* Solver = Bodies->GetSolver())
+		{
+			Solver->AdvanceAndDispatch_External(0);
+			Solver->WaitOnPendingTasks_External();
+		}
+		Bodies->Flush();
+		for (const auto& One : Slices) { One.Key->Set(One.Value, ECVF_SetByCode); }
+		UE_LOG(LogTemp, Display, TEXT("LogCabCity: everything solid was sorted in %.0f ms"), (FPlatformTime::Seconds() - Began) * 1000);
+	}
 }
 
 void ACabGameMode::RestartPlayer(AController* NewPlayer)
