@@ -1,6 +1,7 @@
 #include "CabNavigator.h"
 
 #include "CabCity.h"
+#include "CabChimes.h"
 #include "CabContent.h"
 #include "CabInputGame.h"
 #include "CabNavigatorScreen.h"
@@ -95,6 +96,7 @@ void UCabNavigator::BeginPlay()
 		return Most;
 	};
 	NoticeX = Content->Tuning(TEXT("heat.noticed.speeding_from_x")).Get(1.25);
+	DangerAgainS = Content->Tuning(TEXT("sounds.danger_again_s")).Get(3);
 	PulseEvery = Content->Tuning(TEXT("rumble_danger_every")).Get(0.3);
 	WarnAheadS = Content->Tuning(TEXT("flight.assists.collision_warning_s")).Get(0);
 	GlideDeg = Content->Tuning(TEXT("flight.assists.wall_glide_deg")).Get(0);
@@ -177,6 +179,7 @@ bool UCabNavigator::GoTo(const FString& PlaceId)
 bool UCabNavigator::GoTo(const FString& Id, const FVector& Place, const FString& Name)
 {
 	if (!Way) { return false; }
+	if (Goal != Id) { CabChimes::Play(this, "route"); }
 	Way->GoTo(Place, Name);
 	Goal = Id;
 	GoalPlace = Place;
@@ -427,11 +430,15 @@ void UCabNavigator::TickComponent(float DeltaSeconds, ELevelTick Kind, FActorCom
 		if (One.Say == "arrived")
 		{
 			bThere = true;
+			CabChimes::Play(this, "arrived");
 			NextStopS = TourRestS;
 		}
 	}
 	LookAhead();
 	PulseS -= DeltaSeconds;
+	// Once when it begins. In dense traffic it would never end
+	if (Danger && DangerS <= 0) { CabChimes::Play(this, "danger", Danger->Towards.Y); }
+	DangerS = Danger ? DangerAgainS : DangerS - DeltaSeconds;
 	if (Danger && PulseS <= 0)
 	{
 		// Quicker as it comes closer, on the side where it is

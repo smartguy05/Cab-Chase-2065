@@ -188,6 +188,7 @@ private:
 	bool bSeen = false;
 	bool bHidden = false;
 	bool bCaught = false;
+	bool bWatched = false; // By the camera that was heard last
 	double CaughtForS = 0;
 	double DarkS = 0;
 	FName Hide;

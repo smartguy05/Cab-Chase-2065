@@ -168,7 +168,7 @@ void ACabPoliceUnits::Show(const FCabPoliceModel& Model, double ClockS)
 		FQuat Turn = Facing(Unit.Way);
 		if (Unit.Duty == ECabDuty::Disabled) { Turn *= FRotator(-15, 0, 25).Quaternion(); }
 		else if (Unit.StunS > 0) { Turn *= FRotator(FMath::Sin(ClockS * 9 + Unit.Id) * 12, 0, 20 + FMath::Sin(ClockS * 13) * 6).Quaternion(); }
-		Box->SetWorldLocationAndRotation(CabUnits::ToUnreal(Unit.Place), Turn, false, nullptr, ETeleportType::TeleportPhysics);
+		Box->SetWorldLocationAndRotation(CabUnits::ToUnreal(Unit.Place), Turn);
 		// Lights turn only when somebody is wanted. A disabled one goes out
 		const bool bOn = (Unit.Duty == ECabDuty::Chase || Unit.Duty == ECabDuty::Search) && Unit.StunS <= 0;
 		const double Every = CabSofter::Every(0.5);

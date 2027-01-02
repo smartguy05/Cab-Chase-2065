@@ -206,7 +206,7 @@ void ACabHarbor::Fly(double ClockS)
 		// Far away nobody sees a small step
 		constexpr double SmallCm = 1000;
 		if (StepCm < SmallCm && Away > 2500 && (GFrameCounter + i) % 4) { continue; }
-		Hulls[i]->SetWorldLocationAndRotation(To, Turned, false, nullptr, ETeleportType::TeleportPhysics);
+		Hulls[i]->SetWorldLocationAndRotation(To, Turned);
 	}
 	Around.Sort([](const FCabPassers::FOne& A, const FCabPassers::FOne& B) { return A.AwayM < B.AwayM; });
 	const TSharedRef<const FCabContent> Content = FCabContent::Current();

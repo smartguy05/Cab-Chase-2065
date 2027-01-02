@@ -7,6 +7,7 @@
 #include "CabFumes.h"
 #include "CabTrail.h"
 #include "CabMoving.h"
+#include "CabChimes.h"
 #include "CabContent.h"
 #include "CabDeadZones.h"
 #include "CabEdge.h"
@@ -737,7 +738,7 @@ void ACabPawn::Size()
 void ACabPawn::TakeAlong(const FVector& Cm, double TurnDeg)
 {
 	if (!Model) { return; }
-	AddActorWorldOffset(Cm, false, nullptr, ETeleportType::TeleportPhysics);
+	AddActorWorldOffset(Cm);
 	Model->State.Place = CabUnits::FromUnreal(GetActorLocation());
 	// What is seen of it is somewhere between its last two places, so both move
 	BeforeAt += Cm;
@@ -756,7 +757,7 @@ void ACabPawn::TakeAlong(const FVector& Cm, double TurnDeg)
 
 void ACabPawn::PutAt(const FVector& Metres, double Heading)
 {
-	SetActorLocationAndRotation(CabUnits::ToUnreal(Metres), FRotator(0, ToUnrealYaw(Heading), 0), false, nullptr, ETeleportType::TeleportPhysics);
+	SetActorLocationAndRotation(CabUnits::ToUnreal(Metres), FRotator(0, ToUnrealYaw(Heading), 0));
 	LastStep.Reset();
 	SeenAt = GetActorLocation();
 	if (!Model) { return; }
@@ -999,6 +1000,7 @@ void ACabPawn::Tick(float DeltaSeconds)
 	if (Clamped) { Hang(In, DeltaSeconds); }
 	LastSteer = bPointing && FMath::Abs(In.Steer) < 0.1 ? FMath::Clamp(-CabFlight::TurnBetween(Model->State.Nose, Pointer.Heading) / 20, -1.0, 1.0) : In.Steer;
 	if (Line) { HoldLine(In, DeltaSeconds); }
+	if (bDark != In.bDark && IsPlayerControlled()) { CabChimes::Play(this, In.bDark ? "dark" : "lights"); }
 	bDark = In.bDark;
 	bBraking = In.Brake > 0;
 	In.PullDegS = Hurt->Pull();
@@ -1161,7 +1163,7 @@ void ACabPawn::FlyOneStep(const FCabFlightInput& Input)
 		if (Hit.bStartPenetrating)
 		{
 			// Something moved into the cab. Out again, the shortest way
-			SetActorLocation(GetActorLocation() + Hit.Normal * (Hit.PenetrationDepth + 1), false, nullptr, ETeleportType::TeleportPhysics);
+			SetActorLocation(GetActorLocation() + Hit.Normal * (Hit.PenetrationDepth + 1));
 		}
 		bScraped |= Meet(Hit.Normal, Hit.GetActor(), Hit.GetComponent(), bScraped);
 		Model->State.Drawn = FVector::VectorPlaneProject(Model->State.Drawn, ToData(Hit.Normal));
@@ -1253,7 +1255,7 @@ bool ACabPawn::Clamp(double ReleaseS)
 	FHitResult Hit;
 	FVector Place;
 	if (bExploded || !FindClamp(Hit, Place)) { return false; }
-	SetActorLocation(Place, false, nullptr, ETeleportType::TeleportPhysics);
+	SetActorLocation(Place);
 	FClamped Made;
 	Made.To = Hit.GetComponent();
 	Made.At = GetActorTransform().GetRelativeTransform(Hit.GetComponent()->GetComponentTransform());
@@ -1281,7 +1283,7 @@ void ACabPawn::Hang(FCabFlightInput& In, double Seconds)
 	Clamped->bHandsOff |= !bAsks;
 	Clamped->bLetsGo |= bAsks && Clamped->bHandsOff;
 	const double Yaw = Now.Rotator().Yaw;
-	SetActorLocationAndRotation(Now.GetLocation(), FRotator(0, Yaw, 0), false, nullptr, ETeleportType::TeleportPhysics);
+	SetActorLocationAndRotation(Now.GetLocation(), FRotator(0, Yaw, 0));
 	FCabFlightState& S = Model->State;
 	S.Place = CabUnits::FromUnreal(Now.GetLocation());
 	S.Nose = S.Travel = FMath::UnwindDegrees(-Yaw);
@@ -1351,7 +1353,7 @@ bool ACabPawn::CheckNose(bool bWantsDown, double DeltaSeconds)
 		bOnNose = bNose;
 		if (!Move.IsZero())
 		{
-			SetActorLocation(From + Move, false, nullptr, ETeleportType::TeleportPhysics);
+			SetActorLocation(From + Move);
 			Model->Moved(CabUnits::FromUnreal(GetActorLocation()));
 		}
 		Size();
@@ -1465,7 +1467,7 @@ void ACabPawn::CheckTuck()
 		bOnSide = bNow;
 		if (!Move->IsZero())
 		{
-			SetActorLocation(From + *Move, false, nullptr, ETeleportType::TeleportPhysics);
+			SetActorLocation(From + *Move);
 			Model->Moved(CabUnits::FromUnreal(GetActorLocation()));
 		}
 		Size();

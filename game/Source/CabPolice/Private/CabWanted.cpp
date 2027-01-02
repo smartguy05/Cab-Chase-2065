@@ -1,6 +1,7 @@
 #include "CabWanted.h"
 
 #include "CabCity.h"
+#include "CabChimes.h"
 #include "CabContent.h"
 #include "CabDens.h"
 #include "CabLifts.h"
@@ -503,8 +504,11 @@ void UCabWanted::UseGadgets(double Seconds)
 	{
 		if (!Player->CabEvents().ContainsByPredicate([&](const FCabInputEvent& Event) { return Event.bStarted && Event.Action == Actions[i]; })) { continue; }
 		if (Fitted[i].Has(TEXT("grapple_range_m")) && Pawn->HasLine()) { CastChecked<ACabPawn>(GetOwner())->DropLine(); continue; }
-		if (!CanUse(Fitted[i]) || !SetOff(Fitted[i])) { UE_LOG(LogCabWanted, Log, TEXT("%s: not now"), *Fitted[i].Name); continue; }
+		if (!CanUse(Fitted[i]) || !SetOff(Fitted[i])) { UE_LOG(LogCabWanted, Log, TEXT("%s: not now"), *Fitted[i].Name); CabChimes::Play(this, "empty"); continue; }
 		Fitted[i].Use();
+		// The bug zapper and its like have a blow of their own, and a line its hook
+		if (Fitted[i].Has(TEXT("block_sight_seconds"))) { CabChimes::Play(this, "smoke"); }
+		else if (!Fitted[i].Has(TEXT("grapple_range_m")) && !Fitted[i].Has(TEXT("stun_drones_m")) && !Fitted[i].Has(TEXT("stall_radius_m"))) { CabChimes::Play(this, "gadget"); }
 		EverUsed.Add(Fitted[i].Id);
 		UE_LOG(LogCabWanted, Log, TEXT("%s: used %d of %d"), *Fitted[i].Name, Fitted[i].Used, Fitted[i].Uses);
 	}
@@ -680,10 +684,13 @@ bool UCabWanted::Watch(double Seconds)
 		}
 	}
 	FeltS -= Seconds;
+	bWatched &= bCamera || FeltS > -2; // Once for each camera, not once a second
 	if (bCamera && FeltS <= 0)
 	{
 		FeltS = FCabContent::Current()->Tuning(TEXT("rumble_watched_every_s")).Get(0.8);
 		CastChecked<ACabPawn>(GetOwner())->Rumble().Tap("watched");
+		if (!bWatched) { CabChimes::Play(this, "camera"); }
+		bWatched = true;
 	}
 	const UCabCity* City = UCabCity::Of(this);
 	GateSide.SetNumZeroed(Police->Gates().Num());
@@ -709,6 +716,7 @@ bool UCabWanted::Watch(double Seconds)
 			UE_LOG(LogCabWanted, Log, TEXT("Scanned by a gate"));
 			Police->GateScanned(i);
 			CastChecked<ACabPawn>(GetOwner())->Rumble().Tap("scanned");
+			CabChimes::Play(this, "scan");
 			Hunted->AddId(Cab()->Built().Changed(TEXT("gate_drone_id"), Senses.GateId) * GateIdTimes * IdTimes());
 		}
 		else { UE_LOG(LogCabWanted, Log, TEXT("Something was between the cab and the gate")); }
@@ -824,6 +832,7 @@ void UCabWanted::Told(const FCabSuspect& Told, double Seconds)
 			Stop.Brake = 0;
 			Pawn->Script = Stop;
 		}
+		if (const FName Kind = One == "pursuit" ? "hunted" : One == "escaped" || One == "caught" ? One : FName(); !Kind.IsNone()) { CabChimes::Play(this, Kind); }
 		OnEvent.Broadcast(this, One);
 	}
 }

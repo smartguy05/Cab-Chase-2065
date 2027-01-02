@@ -77,6 +77,8 @@ Grey boxes are quick to make. Real buildings also have to come from the disk, so
 | Game memory | 8 GB | 6 GB |
 | Size on disk | Under 40 GB | Under 40 GB |
 
+Memory must stay level during play. Moving a solid body with `ETeleportType::TeleportPhysics` loses memory in every picture (see `CabMoving.h`), so moves are always plain ones.
+
 **Measured in the packaged game** on 30 December 2026, at 1920 × 1080 on the developer's computer, with `game/tools/measure_speed.sh`:
 
 | Layer | Before | After | Worst |

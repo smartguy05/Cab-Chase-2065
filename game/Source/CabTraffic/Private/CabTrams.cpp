@@ -377,7 +377,7 @@ void ACabTrams::Fly(double ClockS)
 		if (bUsed)
 		{
 			const FVector& To = Close[i].Facing;
-			Boxes[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(Close[i].Place), FRotationMatrix::MakeFromXZ(FVector(To.X, -To.Y, To.Z), FVector::UpVector).ToQuat(), false, nullptr, ETeleportType::TeleportPhysics);
+			Boxes[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(Close[i].Place), FRotationMatrix::MakeFromXZ(FVector(To.X, -To.Y, To.Z), FVector::UpVector).ToQuat());
 			BoxVelocity[i] = To * Close[i].Ms;
 		}
 		const ECollisionEnabled::Type Want = bUsed ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;

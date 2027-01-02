@@ -72,6 +72,7 @@ private:
 	// What the player set
 	int32 SetAs = INDEX_NONE, LineAs = 2;
 	bool bWarns = true;
+	double DangerS = 0, DangerAgainS = 3; // And the one that is heard
 	double PulseS = 0, PulseEvery = 0; // The warning in the controller
 	double WarnAheadS = 0;
 	static constexpr double SignEveryS = 0.1;

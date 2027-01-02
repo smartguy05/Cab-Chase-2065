@@ -245,7 +245,7 @@ void ACabTraffic::Show()
 		{
 			UBoxComponent& Solid = *Boxes[Box];
 			if (BoxVehicle[Box] != One.Id) { Solid.SetBoxExtent(Vehicles->Tuned().Kinds[One.Kind].SizeM * CabUnits::CmPerM / 2, false); }
-			Solid.SetWorldLocationAndRotation(Place, Turn, false, nullptr, ETeleportType::TeleportPhysics);
+			Solid.SetWorldLocationAndRotation(Place, Turn);
 			if (BoxVehicle[Box] == 0) { Solid.SetCollisionEnabled(ECollisionEnabled::QueryOnly); }
 			BoxVehicle[Box++] = One.Id;
 		}
@@ -416,12 +416,12 @@ void ACabGiants::Fly(double ClockS)
 		if (UInstancedStaticMeshComponent* Ring = Rings.IsValidIndex(i) ? Rings[i].Get() : nullptr)
 		{
 			Ring->SetVisibility(Lock != INDEX_NONE);
-			if (Lock != INDEX_NONE) { Ring->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place - FVector(0, 0, Ship.SizeM.Z / 2 + 1)), Turn, false, nullptr, ETeleportType::TeleportPhysics); }
+			if (Lock != INDEX_NONE) { Ring->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place - FVector(0, 0, Ship.SizeM.Z / 2 + 1)), Turn); }
 		}
 		// Far away nobody sees a small step, and there are many of them
 		const FVector At = CabUnits::ToUnreal(Ship.Place);
 		if (!Near(At) && (GFrameCounter + i) % 8) { continue; }
-		Hulls[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place) - Turn.RotateVector(Ship.Middle), Turn, false, nullptr, ETeleportType::TeleportPhysics);
+		Hulls[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(Ship.Place) - Turn.RotateVector(Ship.Middle), Turn);
 	}
 }
 
@@ -710,8 +710,9 @@ void ACabTrains::Fly(double ClockS)
 		if (bUsed)
 		{
 			const FNear& One = Close[i];
-			Boxes[i]->SetBoxExtent(Sizes[One.Model] / 2 * CabUnits::CmPerM, false);
-			Boxes[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(One.Place), Facing(One.Facing), false, nullptr, ETeleportType::TeleportPhysics);
+			// A new size makes a new shape, so not in every picture
+			if (const FVector Half = Sizes[One.Model] / 2 * CabUnits::CmPerM; !Boxes[i]->GetUnscaledBoxExtent().Equals(Half)) { Boxes[i]->SetBoxExtent(Half, false); }
+			Boxes[i]->SetWorldLocationAndRotation(CabUnits::ToUnreal(One.Place), Facing(One.Facing));
 			BoxVelocity[i] = One.Facing * One.Ms;
 		}
 		const ECollisionEnabled::Type Want = bUsed ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;

@@ -3511,8 +3511,22 @@
    "done": 0.4,
    "failed": 0.4,
    "door_open": 0.5,
-   "door_shut": 0.6
+   "door_shut": 0.6,
+   "dark": 0.45,
+   "lights": 0.4,
+   "camera": 0.3,
+   "scan": 0.35,
+   "hunted": 0.5,
+   "escaped": 0.45,
+   "caught": 0.55,
+   "smoke": 0.5,
+   "gadget": 0.4,
+   "empty": 0.35,
+   "route": 0.2,
+   "arrived": 0.3,
+   "danger": 0.25
   },
+  "danger_again_s": 3,
   "engines": {
    "hackney": {
     "hz": 58,
