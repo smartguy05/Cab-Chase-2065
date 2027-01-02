@@ -58,7 +58,9 @@ How the game is put together. Written so that it holds for Unreal, with notes fo
 - Loading takes at most about 2 ms of a frame. Whatever is missing within 75 m of a cab counts as late, and the log says so.
 - Each split-screen player loads their own surroundings, inside the smaller play area. Two players have only been tested by the rules, not in the running game.
 
-**Measured** in grey blocks on 29 December 2026, falling from the Glassline to the Shade at 1280 × 720 on the developer's computer: 16.7 ms a frame, 19.0 at worst, nothing late. The packaged game is the same, except that its very first run had one pause of 96 ms. A gamepad was connected at about that moment, and the graphics card's cache was still empty, so either may be the cause. The second run had none.
+**Measured** in grey blocks on 29 December 2026, falling from the Glassline to the Shade at 1280 × 720 on the developer's computer: 16.7 ms a frame, 19.0 at worst, nothing late. The packaged game is the same, except that its very first run had one pause of 96 ms. The graphics card's cache was still empty, and that was the cause: measured again on 1 January 2027 with an empty one, the picture stuttered for the first six seconds. The title now waits for it, 8 seconds the first time on the developer's computer and under 1 second after that.
+
+**Still there:** about 2 seconds after the city opens, one frame takes half a second. Unreal's physics then goes through everything solid in the city once. Asking for it earlier with `FPhysScene::Flush`, before or after the first frame, does not prevent it.
 
 **Measured with real walls, details and billboards** on 30 December 2026, in nine places and all five layers at 1280 × 720: 16.7 to 17.6 ms a frame, and at most 2.7 ms of loading in one. Moving at once to somewhere far away stops the picture for up to 630 ms, so that needs a dark screen. A long fall has not been filmed since.
 
@@ -89,6 +91,12 @@ Grey boxes are quick to make. Real buildings also have to come from the disk, so
 - **What moves does not bounce light.** Unreal took new pictures of every vehicle's sides in every frame, which cost 12 ms. Anything new that moves must call `CabMoves`.
 - **The picture is drawn at 810 lines** and enlarged by Unreal's own upscaling. Bounced light is one level lower than Unreal's best, and shadows are a little softer. Side by side it is hard to tell. "Best" and more lines are in the [settings](../gameplay/screens.md#settings).
 - Coarser shapes far away would save half a millisecond more, but curtains then turn into bottles.
+
+**The same flight at the end of each build step,** with `game/tools/measure_speed.sh path` at 1920 × 1080 and at most 60 frames a second. Average and worst frame in ms:
+
+| Date | Traffic | Climb | Halo | Fall through all layers | Shade | Sump | Chase |
+|---|---|---|---|---|---|---|---|
+| 1 January 2027, step 2.8 | 16.9, 36.6 | 16.7, 20.7 | 16.7, 23.2 | 16.7, 21.0 | 16.7, 23.4 | 16.7, 31.5 | 16.9, 25.2 |
 
 Flight runs at a fixed 60 steps a second whatever the frame rate, so the cab handles the same everywhere. Since 1 January 2027 the cab and the camera are shown between two steps, so the picture moves evenly at any frame rate. What the cab bumps into is always where the last step left it.
 

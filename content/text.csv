@@ -350,6 +350,7 @@ title.which_load,Title and saves,text,Which game?,,1
 title.slot_free,Title and saves,label,"Rank {rank}, {count} jobs, {hours} hours",Until a mission is finished,1
 title.slot_new,Title and saves,label,From a newer version of the game,,1
 title.slot_bad,Title and saves,label,This game cannot be read,,1
+title.preparing,Title and saves,text,Getting the city ready. This takes longer the first time.,,1
 title.press,Title and saves,label,Press any button,,1
 title.slot,Title and saves,label,Slot {number},,1
 title.slot_empty,Title and saves,label,Empty,,1

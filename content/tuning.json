@@ -2829,7 +2829,10 @@
   "view_deg": 75,
   "pan_deg": 9,
   "pan_s": 70,
-  "fade_s": 1.2
+  "fade_s": 1.2,
+  "calm_s": 0.5,
+  "prepare_says_s": 1.5,
+  "prepare_most_s": 40
  },
  "greenery": {
   "parks": {

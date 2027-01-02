@@ -57,6 +57,9 @@ public:
 	// Reads the map and starts traffic, giants and lane markers. False, with the reason, if the map cannot be read.
 	bool Open(FString& OutProblem);
 	bool IsOpen() const { return bOpen; }
+	// How much the graphics card's driver still has to prepare. It is a lot when a version runs for the first time on a computer, and the
+	// picture stutters until it is done. Afterwards the driver keeps it.
+	static int32 PicturesLeft();
 
 	FCabRouteNetwork& Network() { return Routes; }
 	const FCabRouteNetwork& Network() const { return Routes; }

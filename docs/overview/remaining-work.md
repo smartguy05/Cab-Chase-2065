@@ -46,7 +46,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] **You:** is the pay of ordinary passengers right? It rises with the distance, and has no bonus for a clean or quick ride. The docs only said 60 to 250 marks.
 - [ ] **Codex:** a regular commuter who comes back and works out what you do. It needs lines.
 - [ ] **Codex:** the prompts for the radio and off duty, as each of those exists, and those that missions name. The one for narrow gaps and the switch for all of them are done.
-- [ ] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with.
+- [x] **Codex, in step 2.2:** a [speed recording](../production/technical-plan.md#testing) on one flight path, to compare each later step with. Done on 1 January 2027: `game/tools/measure_speed.sh path`. Run it at the end of each build step.
 - [x] **Codex, in step 2.4:** lane assist and the collision warning. They need the route network, so step 2.2 left them out.
 - [ ] **You, in step 2.2:** fly with the [gamepad](../gameplay/gameplay-systems.md#flying-with-a-gamepad) again, now that the right stick points. *Done when it feels as natural as the mouse.*
 - [x] Looking around without turning on a gamepad: hold the right stick in and push it. Done on 31 December 2026.
@@ -162,7 +162,8 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [ ] The rest of the title screen: two players, and Dell's look and voice.
 - [x] [Softer flashing lights](../gameplay/screens.md#settings), and the warning about them before the title. Done on 30 December 2026.
 - [ ] **You:** fall down the Drop, at x 0, y 0, and see whether anything pops up or stutters.
-- [ ] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once.
+- [x] **Codex:** find out whether the first run of a new package pauses because the graphics card's cache is empty, and if so fill it ahead of time. [One pause of 96 ms](../production/technical-plan.md#city-loading) was measured once. Done on 1 January 2027: it does, and the title waits until it is over.
+- [ ] One frame of half a second, 2 seconds after the city opens, when Unreal's physics goes through everything solid. What was tried is in the [technical plan](../production/technical-plan.md#city-loading).
 - [x] Walls of their own for six districts, from the [city kit](../../tools/city_kit/README.md). Done on 1 January 2027: 60 pictures a second in all six, and no stutter in fast dives.
 - [ ] Walls of their own for the districts of the Middles and the Halo, which the kit does not cover.
 - [ ] **Codex:** measure loading again with the first real buildings, which come from the disk, and with two players. The five real models of Noodle Heights are still loaded all the time.

@@ -4,6 +4,7 @@
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Camera/PlayerCameraManager.h"
+#include "CabCity.h"
 #include "CabInputGame.h"
 #include "CabJobs.h"
 #include "CabPawn.h"
@@ -95,12 +96,13 @@ void SCabTitleScreen::After()
 
 FReply SCabTitleScreen::OnKeyDown(const FGeometry&, const FKeyEvent& Event)
 {
-	if (Menu) { Menu->Down(Event.GetKey(), Event.IsRepeat()); }
+	if (Menu && Page.Rows.Num()) { Menu->Down(Event.GetKey(), Event.IsRepeat()); }
 	return FReply::Handled();
 }
 
 FReply SCabTitleScreen::OnKeyUp(const FGeometry&, const FKeyEvent& Event)
 {
+	if (!Page.Rows.Num()) { return FReply::Handled(); } // Nothing to choose while it waits
 	if (Menu) { Menu->Up(Event.GetKey()); }
 	After();
 	return FReply::Handled();
@@ -124,11 +126,24 @@ void UCabJobs::StayAtTitle(double Seconds)
 		Cab()->SetActorHiddenInGame(true);
 		Cab()->SetActorEnableCollision(false);
 		Me->SetViewTarget(TitleView);
-		Me->PlayerCameraManager->StartCameraFade(1, 0, N(TEXT("fade_s")), FLinearColor::Black);
+		Me->PlayerCameraManager->SetManualCameraFade(1, FLinearColor::Black, false);
 	}
 	Cab()->PutAt(TitlePlace, TitleHeading);
 	const double Turn = TitleHeading + N(TEXT("pan_deg")) * FMath::Sin(2 * UE_DOUBLE_PI * TitleS / FMath::Max(1.0, N(TEXT("pan_s"))));
 	TitleView->SetActorLocationAndRotation(CabUnits::ToUnreal(TitlePlace), FRotator(-N(TEXT("down_deg")), -Turn, 0)); // Unreal's Y points south
+	if (!bPrepared)
+	{
+		// The first time that a version runs on a computer, the picture would stutter for some seconds
+		CalmS = UCabCity::PicturesLeft() ? 0 : CalmS + Seconds;
+		bPrepared = CalmS >= N(TEXT("calm_s")) || TitleS > N(TEXT("prepare_most_s"));
+		if (bPrepared)
+		{
+			UE_LOG(LogCabJobs, Display, TEXT("The title is ready after %.1f s, with %d pictures left"), TitleS, UCabCity::PicturesLeft());
+			Me->PlayerCameraManager->StartCameraFade(1, 0, N(TEXT("fade_s")), FLinearColor::Black);
+			if (Title.IsValid()) { TitleMain(); }
+		}
+		else if (Title.IsValid() && TitleS >= N(TEXT("prepare_says_s")) && TitleS - Seconds < N(TEXT("prepare_says_s"))) { TitleMain(); }
+	}
 	if (!Me->IsInScreen()) { OpenTitle(); }
 }
 
@@ -158,6 +173,12 @@ void UCabJobs::TitleMain()
 	const UCabSaves* Saves = UCabSaves::Of(this);
 	if (!Screen || !Saves) { return; }
 	FCabTitlePage Page;
+	if (!bPrepared)
+	{
+		if (TitleS >= N(TEXT("prepare_says_s"))) { Page.Note = Word(TEXT("title.preparing")); } // Most of the time it is done before that
+		Screen->Open(Page);
+		return;
+	}
 	// Before anything else, once for each computer. Whichever they choose is kept, and that is how it is known
 	UCabInputHost* Host = Player()->GetGameInstance()->GetSubsystem<UCabInputHost>();
 	if (Host && !Host->OptionSet(FCabControlSettings::Shared, "flashing"))

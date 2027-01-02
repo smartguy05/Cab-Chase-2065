@@ -27,11 +27,14 @@
 #include "CabUnits.h"
 #include "Dom/JsonObject.h"
 #include "Components/StaticMeshComponent.h"
+#include "PipelineStateCache.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogCabCity, Log, All);
+
+int32 UCabCity::PicturesLeft() { return static_cast<int32>(PipelineStateCache::NumActivePrecacheRequests()); }
 
 UCabCity* UCabCity::Of(const UObject* Anything)
 {

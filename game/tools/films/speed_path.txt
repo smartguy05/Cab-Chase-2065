@@ -1,0 +1,32 @@
+# One flight that stays the same, to compare the speed of each build step with. For "tools/measure_speed.sh path", which knows the names.
+# Traffic, a climb, the Halo, a fall through every layer, the Shade, the Sump and a chase. A shot would make a slow frame, so there is none.
+wait 15
+frames
+place -560 -480 1610 60
+fly accelerate=0.5
+wait 12
+frames
+fly climb=1 accelerate=0.4
+wait 8
+frames
+place 0 0 3100 90
+fly accelerate=0.5
+wait 8
+frames
+fly climb=-1 accelerate=0.4
+wait 15
+frames
+place 0 0 1000 90
+fly accelerate=0.4
+wait 8
+frames
+place 0 0 200 90
+fly accelerate=0.4
+wait 8
+frames
+place -560 -480 1610 60
+run start_chase
+fly accelerate=0.8
+wait 15
+frames
+quit
