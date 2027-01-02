@@ -133,7 +133,7 @@ void UCabRadio::Boost()
 	{
 		const ULocalPlayer* Local = It->IsValid() ? (*It)->GetLocalPlayer() : nullptr;
 		if (!Local) { continue; }
-		for (const FString& One : Saves->Player(Local->GetIndexInGameInstance()).HiddenFound) { if (const FString* Station = Boosters.Find(One)) { Found.Add(*Station); } }
+		for (const FString& One : Saves->Player(UCabInputHost::Seat(Local)).HiddenFound) { if (const FString* Station = Boosters.Find(One)) { Found.Add(*Station); } }
 	}
 	for (FCabRadioStation& One : Its.Stations)
 	{

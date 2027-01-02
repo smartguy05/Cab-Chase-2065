@@ -67,7 +67,7 @@ namespace
 		Cab.PutAt(Place, Heading);
 		return true;
 	}
-	int32 IndexOf(const APlayerController* Player) { return Player && Player->GetLocalPlayer() ? Player->GetLocalPlayer()->GetIndexInGameInstance() : 0; }
+	int32 IndexOf(const APlayerController* Player) { return Player ? UCabInputHost::Seat(Player->GetLocalPlayer()) : 0; }
 }
 
 ACabGameMode::ACabGameMode()

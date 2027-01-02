@@ -121,8 +121,13 @@ bool FCabDebugGameTest::RunTest(const FString&)
 		TestTrue("The real buttons", Text(Commands.Run(TEXT("show_layout"), 0, {})).Contains(TEXT("Left Shift")));
 		Is(*this, "Real packs", Commands.Run(TEXT("show_packs"), 0, {}), EOut::Done);
 		Is(*this, "A real reload", Commands.Run(TEXT("reload"), 0, {}), EOut::Done);
-		Game->RemoveLocalPlayer(Players[1]->GetLocalPlayer());
-		TestTrue("Whoever leaves takes their menu along", !Host->Menu(1) && Host->Menu(0));
+		TestTrue("Each has a number", Players[0]->PlayerIndex() == 0 && Players[1]->PlayerIndex() == 1);
+		Game->RemoveLocalPlayer(Players[0]->GetLocalPlayer());
+		TestTrue("Whoever leaves takes their menu along", !Host->Menu(0) && Host->Menu(1));
+		TestEqual("Whoever stays keeps their number, and so their buttons and save", Players[1]->PlayerIndex(), 1);
+		ULocalPlayer* Third = NewObject<ULocalPlayer>(GEngine);
+		Game->AddLocalPlayer(Third, FPlatformUserId::CreateFromInternalId(0));
+		TestEqual("Whoever joins gets the free one", UCabInputHost::Seat(Third), 0);
 	}
 	World->BeginTearingDown();
 	World->EndPlay(EEndPlayReason::Quit);

@@ -214,8 +214,30 @@ UCabInputHost* ACabPlayerController::Host() const
 
 int32 ACabPlayerController::PlayerIndex() const
 {
-	const ULocalPlayer* Local = GetLocalPlayer();
-	return Local ? FMath::Max(0, Local->GetIndexInGameInstance()) : 0;
+	return UCabInputHost::Seat(GetLocalPlayer());
+}
+
+int32 UCabInputHost::SeatOf(const ULocalPlayer* Player) const
+{
+	if (!Player) { return 0; }
+	const TArray<ULocalPlayer*>& Here = GetGameInstance()->GetLocalPlayers();
+	int32 Free = INDEX_NONE;
+	for (int32 i = 0; i < Seats.Num(); ++i)
+	{
+		const ULocalPlayer* Its = Seats[i].Get();
+		if (Its == Player) { return i; }
+		if (Free == INDEX_NONE && (!Its || !Here.Contains(Its))) { Free = i; }
+	}
+	if (Free == INDEX_NONE) { Free = Seats.AddDefaulted(); }
+	Seats[Free] = Player;
+	return Free;
+}
+
+int32 UCabInputHost::Seat(const ULocalPlayer* Player)
+{
+	const UGameInstance* Game = Player ? Player->GetGameInstance() : nullptr;
+	const UCabInputHost* Host = Game ? Game->GetSubsystem<UCabInputHost>() : nullptr;
+	return Host ? Host->SeatOf(Player) : 0;
 }
 
 void ACabPlayerController::ReceivedPlayer()

@@ -227,6 +227,41 @@ bool FCabPolicePatrolTest::RunTest(const FString&)
 	return true;
 }
 
+// The developer dived down a lane that leads up on 1 January 2027, and an officer who came up it flew into them
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceOncomingTest, "CabChase.CabPolice.Police.PatrolsMakeWayForACabThatComesTowardsThem", Flags)
+bool FCabPoliceOncomingTest::RunTest(const FString&)
+{
+	FPoliceScene S(*this);
+	if (!S.bReady) { return false; }
+	S.Numbers.Patrols.Reset();
+	const FCabRouteLine& Lift = *S.Network.Lines().FindByPredicate([](const FCabRouteLine& One) { return One.IsColumn() && One.Path.Places.Last().Z > One.Path.Places[0].Z && One.ColumnToM - One.ColumnFromM > 700; });
+	for (const double Ms : { 10.0, 28.0, 45.0 })
+	{
+		for (const double Aside : { 0.0, 3.0 })
+		{
+			FCabPoliceModel Model(S.Numbers, S.Finder, 3);
+			TArray<FCabSuspect> Us = { S.Cab() };
+			Us[0].Place = Lift.Path.At(Lift.ColumnFromM + 600) + FVector(Aside, 0, 0);
+			Us[0].Velocity = FVector(0, 0, -Ms);
+			const double From = Lift.ColumnFromM + 200;
+			FVector Way;
+			Model.Put(ECabUnit::Wrench, Lift.Path.At(From, &Way), 0);
+			FCabPoliceUnit& Patrol = const_cast<FCabPoliceUnit&>(Model.Units()[0]);
+			Patrol.Way = Way;
+			for (double Along = From; Along < Lift.Path.LengthM(); Along += 5) { Patrol.Path.Add(Lift.Path.At(Along)); }
+			double Nearest = 1e9;
+			for (double T = 0; T < 600 / Ms && T < 30; T += 0.02)
+			{
+				Us[0].Place += Us[0].Velocity * 0.02;
+				Model.Step(S.Network, S.World, Us, 0.02);
+				Nearest = FMath::Min(Nearest, FVector::Dist(Model.Units()[0].Place, Us[0].Place));
+			}
+			TestTrue(FString::Printf(TEXT("A cab that comes at %.0f m/s, %.0f m aside, is missed by %.1f m"), Ms, Aside, Nearest), Nearest > 5.5);
+		}
+	}
+	return true;
+}
+
 // Also one that comes from the road, and up as well as down
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabPoliceLiftTest, "CabChase.CabPolice.Police.WaitBehindACabInALift", Flags)
 bool FCabPoliceLiftTest::RunTest(const FString&)

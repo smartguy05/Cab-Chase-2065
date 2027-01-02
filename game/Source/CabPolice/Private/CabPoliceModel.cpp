@@ -908,7 +908,7 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 			continue;
 		}
 		double WantMs = 0;
-		const FVector To = Aim(Unit, Network, World, After, Seconds, WantMs);
+		FVector To = Aim(Unit, Network, World, After, Seconds, WantMs);
 		if (After)
 		{
 			// It wants to stop the cab, not to wreck both. As it comes close, it brakes to a speed that only nudges
@@ -937,7 +937,18 @@ void FCabPoliceModel::Step(const FCabRouteNetwork& Network, const FCabPoliceWorl
 					if (Off < Beside && At > Unit.AlongM + 1) { Ahead = At - Unit.AlongM; Beside = Off; }
 				}
 				if (Ahead <= 0 || Beside > (One.SizeM.X + Its.SizeM.X) / 2 + 1) { continue; }
-				const double Gap = FMath::Max(0.0, Ahead - (One.SizeM.X + Its.SizeM.X) / 2 - 4);
+				double Gap = FMath::Max(0.0, Ahead - (One.SizeM.X + Its.SizeM.X) / 2 - 4);
+				// A cab that comes towards it, such as down a lane that leads up: out of its way in time, as braking alone does not help
+				if (const double Comes = -FVector::DotProduct(One.Velocity, Unit.Way); Comes > 3)
+				{
+					constexpr double SeesS = 2, AsideM = 14;
+					FVector Aside = Unit.Way * FVector::DotProduct(Across, Unit.Way) - Across;
+					if (Aside.Size() < 0.5) { Aside = CabLane::Right(FMath::Abs(Unit.Way.Z) > 0.9 ? FVector::ForwardVector : Unit.Way); }
+					To = Unit.Place + Unit.Way * 14 + Aside.GetSafeNormal() * AsideM;
+					Gap = FMath::Max(0.0, Gap - Comes * SeesS);
+					WantMs = FMath::Min(WantMs, 12 + FMath::Sqrt(2 * Numbers.SpeedUpMs2 * Gap)); // It needs some speed to get aside
+					continue;
+				}
 				WantMs = FMath::Min(WantMs, FMath::Max(0.0, FVector::DotProduct(One.Velocity, Unit.Way)) + FMath::Sqrt(2 * Numbers.SpeedUpMs2 * Gap));
 			}
 		}

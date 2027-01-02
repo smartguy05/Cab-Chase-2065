@@ -31,6 +31,11 @@ public:
 	const FCabControls& Controls() const { return Actions; }
 	FCabControlSettings& Choices() { return *Settings; }
 
+	// Which player this is, 0 for the first: whose buttons, options and save they have. It stays theirs when somebody before them leaves,
+	// and whoever joins next gets the free one.
+	int32 SeatOf(const ULocalPlayer* Player) const;
+	static int32 Seat(const ULocalPlayer* Player);
+
 	// Empty if it worked. Otherwise ready to show.
 	FString Save() const;
 	// Reads the choices from another place, and saves them there from now on. For tests.
@@ -63,6 +68,7 @@ private:
 	void UseResolution();
 	FString File;
 	FString Message;
+	mutable TArray<TWeakObjectPtr<const ULocalPlayer>> Seats;
 };
 
 // One player on this computer, with their own buttons and their own Remap controls screen.

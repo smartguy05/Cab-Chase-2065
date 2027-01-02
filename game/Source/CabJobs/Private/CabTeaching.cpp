@@ -46,7 +46,7 @@ FString UCabJobs::PromptText(const FString& Id, bool bPictures) const
 		Names.Add(TEXT("name"), Police->Gadgets()[TaughtGadget].Name);
 		if (TaughtGadget == 1) { Said.ReplaceInline(TEXT("{accessory_1}"), TEXT("{accessory_2}")); }
 	}
-	return Content->Fill(CabPrompt::Fill(Said, Host->Controls(), Host->Choices().Player(FMath::Max(0, Me->GetLocalPlayer()->GetIndexInGameInstance())), Me->Cab()->LastDevice(), bPictures), Names);
+	return Content->Fill(CabPrompt::Fill(Said, Host->Controls(), Host->Choices().Player(Me->PlayerIndex()), Me->Cab()->LastDevice(), bPictures), Names);
 }
 
 void UCabJobs::Teach(double Seconds)

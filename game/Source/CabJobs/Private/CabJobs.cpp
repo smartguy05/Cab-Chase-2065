@@ -157,7 +157,7 @@ FCabProgress& UCabJobs::Owns() const
 	if (Saves && (Local || Seat >= 0))
 	{
 		// The controller may be gone when the last save is made
-		if (Local) { Seat = Local->GetIndexInGameInstance(); }
+		if (Local) { Seat = UCabInputHost::Seat(Local); }
 		return Saves->Player(Seat);
 	}
 	if (!Alone) { Alone = MakeShared<FCabProgress>(FCabProgress::New(*FCabContent::Current())); }

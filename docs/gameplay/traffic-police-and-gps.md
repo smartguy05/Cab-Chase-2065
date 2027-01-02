@@ -319,7 +319,7 @@ A "hit" is a crash into something solid at over 80 km/h, or a passenger's assist
 ### What each one does
 
 **Wrench**
-1. *Patrol:* follows lanes, watches.
+1. *Patrol:* follows lanes, watches. It waits behind a cab, and moves aside for one that comes towards it.
 2. *Follow* (level 1): stays 40 m behind for up to 20 seconds, then leaves if you behave.
 3. *Chase:* aims for where you will be in 1 second. Tries to get alongside, scan and nudge. If you are more than 60 m ahead it boosts to 330 km/h for up to 4 seconds, then needs 6 to refill. New ones come from ahead or the side.
 4. *Box:* if another unit is within 50 m, one goes ahead and one stays behind.

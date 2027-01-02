@@ -192,7 +192,7 @@ Smaller things that wait for a later milestone are in [four later items](four-la
 - [x] The game pauses when the controller of a player who flies with it is unplugged. Done on 30 December 2026.
 - [ ] **Codex, with Steam:** pause when the Steam overlay opens, as the [rules for all screens](../gameplay/screens.md#rules-for-all-screens) say.
 - [ ] **You, in step 2.1:** build and start the [Windows version](../../game/README.md#windows). *Done when it opens and Esc brings up Remap controls.*
-- [ ] **Codex, before split screen is joined to the game:** keep each player's buttons with the player, not with their place in the list. If player 1 leaves now, player 2 gets player 1's buttons.
+- [x] **Codex, before split screen is joined to the game:** keep each player's buttons with the player, not with their place in the list. Done on 1 January 2027: whoever stays keeps their buttons, settings and save, and whoever joins next gets the free place.
 - [x] Button pictures for the prompts, drawn by the game, so there is no licence to keep. Done on 31 December 2026. The Remap screen still has words.
 - [x] Words for a pack that needs another pack or a newer game. Done on 1 January 2027, in `problem.pack_needs` and `problem.pack_game`.
 - [ ] **Codex:** every row of the [asset list](../production/milestone-1-assets.md), in its order of work. The rows hold their own state.

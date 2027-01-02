@@ -206,7 +206,7 @@ void UCabDebugHost::Initialize(FSubsystemCollectionBase& Collection)
 		UCabInputHost* Shared = Weak.IsValid() ? Weak->GetGameInstance()->GetSubsystem<UCabInputHost>() : nullptr;
 		if (!Local || !Shared || !Shared->IsReady()) { return Out; }
 		const FCabControls& Controls = Shared->Controls();
-		const FCabPlayerControls& Mine = Shared->Choices().Player(FMath::Max(0, Local->GetIndexInGameInstance()));
+		const FCabPlayerControls& Mine = Shared->Choices().Player(Shared->SeatOf(Local));
 		for (const FCabAction& Action : Controls.Actions())
 		{
 			Out.Add({ Action.Name, CabPrompt::Action(Controls, Mine, ECabDevice::Gamepad, Action.Id), CabPrompt::Action(Controls, Mine, ECabDevice::Keyboard, Action.Id) });
@@ -314,7 +314,7 @@ void UCabDebugHost::AddFlightCommands()
 		const FCabGreyDistrict* District = FCabGreyDistrict::Current();
 		const ULocalPlayer* Local = Weak.IsValid() ? Weak->FindPlayer(Player) : nullptr;
 		if (!Pawn || !District || !Local) { return { EOut::Refused, { Word(TEXT("debug.no_pawn")) } }; }
-		Pawn->PutAt(District->StartFor(Local->GetIndexInGameInstance()), District->StartHeading);
+		Pawn->PutAt(District->StartFor(UCabInputHost::Seat(Local)), District->StartHeading);
 		return { EOut::Done, { Word(TEXT("debug.done")) } };
 	});
 	FCabDebugValueSpec Place;
