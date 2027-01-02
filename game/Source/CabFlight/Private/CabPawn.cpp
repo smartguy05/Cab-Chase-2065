@@ -555,7 +555,7 @@ void ACabPawn::ShowOff(const FCabBuild* Is)
 	OnShow = *Is;
 	if (!bWas)
 	{
-		ShowTurn = CameraNumbers.ShowFromDeg;
+		bFindShowTurn = true;
 		ShowAbove = CameraNumbers.ShowAboveDeg;
 		SetTickableWhenPaused(true);
 		// Or the sun on light paint hides which colour it is
@@ -588,15 +588,39 @@ void ACabPawn::ShowCase(double Seconds)
 		ShowAbove = FMath::Clamp(ShowAbove + Moved.Y, CameraNumbers.ShowLowestDeg, CameraNumbers.ShowHighestDeg);
 	}
 	const double Radius = bHasModel ? Skin->CalcBounds(FTransform::Identity).SphereRadius : Box->GetScaledBoxExtent().Size();
-	const FRotator Towards(-ShowAbove, GetActorRotation().Yaw + ShowTurn + 180, 0);
-	const FVector Cab3 = GetActorLocation();
-	FVector Place = Cab3 - Towards.Vector() * Radius * CameraNumbers.ShowRadii;
-	FHitResult Wall;
+	const FVector Cab3 = GetActorLocation(), Ahead = GetActorForwardVector() * Radius * 0.8;
+	const FCollisionShape Ball = FCollisionShape::MakeSphere(CameraNumbers.ProbeM * CabUnits::CmPerM);
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(CabShow), false, this);
-	if (GetWorld()->SweepSingleByChannel(Wall, Cab3, Place, FQuat::Identity, ECC_Camera, FCollisionShape::MakeSphere(CameraNumbers.ProbeM * CabUnits::CmPerM), Params)) { Place = Wall.Location; }
-	// In the middle of what the page leaves free: the view goes to the left, so the cab goes to the right
-	const double Aside = FMath::Tan(FMath::DegreesToRadians(CameraNumbers.ShowViewDeg / 2)) * CameraNumbers.ShowAside * FVector::Dist(Place, Cab3);
-	Place -= FRotationMatrix(Towards).GetUnitAxis(EAxis::Y) * Aside;
+	FRotator Towards;
+	FVector Place;
+	// Where the camera stands for this turn. True if nothing stands before the cab, from its nose to its tail
+	auto Stand = [&](double Turn)
+	{
+		Towards = FRotator(-ShowAbove, GetActorRotation().Yaw + Turn + 180, 0);
+		// In the middle of what the page leaves free: the view goes to the left, so the cab goes to the right
+		const double Aside = FMath::Tan(FMath::DegreesToRadians(CameraNumbers.ShowViewDeg / 2)) * CameraNumbers.ShowAside;
+		const FVector Way = (-Towards.Vector() - FRotationMatrix(Towards).GetUnitAxis(EAxis::Y) * Aside) * Radius * CameraNumbers.ShowRadii;
+		Place = Cab3 + Way;
+		FHitResult Wall;
+		if (GetWorld()->SweepSingleByChannel(Wall, Cab3, Place, FQuat::Identity, ECC_Camera, Ball, Params)) { Place = Cab3 + Way * Wall.Time; return false; }
+		return !GetWorld()->LineTraceTestByChannel(Place, Cab3 + Ahead, ECC_Camera, Params) && !GetWorld()->LineTraceTestByChannel(Place, Cab3 - Ahead, ECC_Camera, Params);
+	};
+	if (bFindShowTurn)
+	{
+		// The garages are all different. The first turn from which all of the cab can be seen, or else the one from furthest away
+		bFindShowTurn = false;
+		double Furthest = 0;
+		for (const double Times : { 1, -1, 2, -2, 3, -3, 4, -4 })
+		{
+			const double Turn = CameraNumbers.ShowFromDeg * Times;
+			const bool bFree = Stand(Turn);
+			const double Far = FVector::Dist(Place, Cab3);
+			if (bFree || Far > Furthest + 1) { ShowTurn = Turn; Furthest = Far; }
+			if (bFree) { break; }
+		}
+		UE_LOG(LogCabFlight, Verbose, TEXT("The garage shows the cab from %.0f degrees"), ShowTurn);
+	}
+	Stand(ShowTurn);
 	Camera->SetWorldLocationAndRotation(Place, Towards);
 	Camera->SetFieldOfView(CameraNumbers.ShowViewDeg);
 	SeeNow();

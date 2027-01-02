@@ -41,7 +41,14 @@ void SCabTitleScreen::Open(const FCabTitlePage& InPage)
 	};
 	const TSharedRef<SVerticalBox> List = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 40.f)[Words(Word(TEXT("title.game")), 60, Chosen)];
-	if (!Page.Note.IsEmpty()) { List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 16.f)[Words(Page.Note, 20, FLinearColor::White)]; }
+	if (!Page.Note.IsEmpty())
+	{
+		// Behind it are lit windows, so it has a plate of its own. Among the notes is the warning about flashing lights
+		List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 16.f)
+		[
+			SNew(SBorder).BorderImage(White).BorderBackgroundColor(FLinearColor(0.01f, 0.015f, 0.025f, 0.88f)).Padding(FMargin(20.f, 14.f))[Words(Page.Note, 20, FLinearColor::White)]
+		];
+	}
 	const TWeakPtr<SCabTitleScreen> Weak = SharedThis(this);
 	for (int32 i = 0; i < Page.Rows.Num(); ++i)
 	{

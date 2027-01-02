@@ -149,7 +149,7 @@ Built on 30 December 2026. Not tested by the developer yet.
 - **The living city is behind it,** with its traffic, seen from just above the street where the game begins. The view turns slowly.
 - **It waits until the picture runs smoothly,** up to 40 seconds. The first time a version runs on a computer it takes longest, about 8 seconds. Otherwise it is about one. After 4 seconds it says so.
 - **Continue** comes first and says which game it is. It is the one that was played last.
-- **A warning about flashing lights** comes before all of it, once for each computer. It asks there and then whether to soften them.
+- **A warning about flashing lights** comes before all of it, once for each computer. It asks there and then whether to soften them. This and every other note stand on a dark plate, or the lit windows behind make them hard to read.
 - **Three slots,** each with rank, jobs and hours. Starting a new game over an old one asks first. The old one is put aside as a file and never deleted, but only the last one for each slot is kept.
 - **A game that cannot be read** says so, and can only be started over. One from a newer version of the game cannot be chosen or replaced.
 - **A new game asks how hard** it should be, last of all. It begins on what this player has set now, and says that it can be changed at any time.

@@ -251,6 +251,7 @@ private:
 	TOptional<FCabBuild> OnShow;
 	FString DressedAs; // The cab whose model it wears
 	double ShowTurn = 0;
+	bool bFindShowTurn = false;
 	double ShowAbove = 0;
 	bool bBraking = false;
 	bool bDark = false;
