@@ -40,7 +40,7 @@ Lift strength multiplies climbing speed and how quickly a slide is corrected. It
 | **Hard drop** | 90 m/s, about 26 floors a second | Stomach in your mouth |
 | **Reverse** | 40 km/h | For getting out of dead ends |
 
-**Hard drop.** Hold the button and lift cuts out. The cab reaches full falling speed in 1.5 seconds. Let go and it catches itself within about 50 metres. You can steer and boost while falling. The Glassline to the Sump, straight down the Drop, takes just over 30 seconds.
+**Hard drop.** Hold the button and lift cuts out. The cab reaches full falling speed in 1.5 seconds. Let go and it catches itself within about 50 metres and 1.1 seconds, and a short tap as quickly. You can steer and boost while falling. The Glassline to the Sump, straight down the Drop, takes just over 30 seconds.
 
 **Weight.** When you turn, the nose moves first and the cab follows about a third of a second later. That small delay is the whole character of the handling. It gets longer with heavy passengers and weak lift, and shorter with better Handling.
 

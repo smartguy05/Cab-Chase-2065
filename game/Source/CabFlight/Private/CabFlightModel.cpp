@@ -391,7 +391,8 @@ void FCabFlightModel::Height(const FCabFlightInput& In, double Dt, double Lift)
 	{
 		State.bDropping = false;
 		State.bCatching = R < -0.1;
-		CatchMs2 = R * R / (2 * Tuned.DropCatchM);
+		// As long as from full speed, however short the drop was. By the distance alone a tap on the button took the climb away for a minute
+		CatchMs2 = -R * Tuned.DropMs / (2 * Tuned.DropCatchM);
 	}
 
 	if (State.ThrownS > 0)

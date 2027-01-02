@@ -19,6 +19,7 @@ namespace
 	constexpr double GivesUpS = 15, FreeM = 12; // First in line for so long, somebody takes any exit with so much room
 	constexpr double SqueezeM = 3; // Free before and behind somebody who changes lanes in a jam
 	constexpr double JamMs = 4, JamS = 5; // Slower than this for so long is a jam
+	constexpr double StandsM = 25; // The longest two vehicles, half of each, and the room between them
 	constexpr double SoonM = 60; // Whoever goes first counts from so far before the end
 	constexpr double ShortM = 250; // A lane shorter than this, such as a piece of a roundabout, is emptied first: when it is full, all behind it stand
 	constexpr double StopsM = 10; // Nearer to the end than this nobody stops for somebody else
@@ -789,7 +790,8 @@ void FCabTrafficModel::Step(const FCabRouteNetwork& Network, const TArray<FCabTr
 		if (Line.IsColumn() && V.AlongM > Line.ColumnFromM - Line.ColumnTurnM * 3) { AsideWant = 0; } // Upright there is no side to make room on
 		// In a jam some take another way, as far as there is one without turning on the spot
 		V.StuckS = V.SpeedMs < JamMs && V.StalledS <= 0 ? V.StuckS + Seconds : 0;
-		if (V.SpeedMs < 1 && ToEnd < SoonM) { V.LetsInS += Seconds; }
+		// Whoever lets others in stands a length or two before that place, and one that did not count there waited for ever
+		if (V.SpeedMs < 1 && ToEnd < SoonM + StandsM) { V.LetsInS += Seconds; }
 		if (V.StuckS > JamS && Line.Rows > 1 && !Line.IsColumn())
 		{
 			// Or the other lane, if somebody can get in and it moves. Lanes that met in a ring stood for ever, with a free one beside them

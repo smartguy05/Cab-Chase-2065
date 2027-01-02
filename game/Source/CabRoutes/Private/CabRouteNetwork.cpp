@@ -313,10 +313,12 @@ TArray<FVector> CabFindAirWay(const FVector& From, const FVector& To, const FCab
 	if (!Clear(From, From))
 	{
 		// Beside a wall, as at every stop, nothing is clear. First a step away from it, on this side of the wall
-		for (const double StepM : { 6.0, 10.0, 16.0, 24.0 })
+		// Level if it can, because straight up or down it would only come back to go round something
+		for (const TPair<double, bool>& Try : { TPair<double, bool>(6, false), TPair<double, bool>(10, false), TPair<double, bool>(16, false), TPair<double, bool>(6, true), TPair<double, bool>(10, true), TPair<double, bool>(16, true), TPair<double, bool>(24, false) })
 		{
+			const double StepM = Try.Key;
 			TOptional<FVector> Best;
-			for (int32 i = 0; i < 10; ++i)
+			for (int32 i = Try.Value ? 8 : 0; i < (Try.Value ? 10 : 8); ++i)
 			{
 				const FVector Way = i < 8 ? FVector(1, 0, 0).RotateAngleAxis(45 * i, FVector::UpVector) : FVector(0, 0, i == 8 ? 1 : -1), There = From + Way * StepM;
 				if (Clear(There, From + Way * StepM * 0.6) && (!Best || FVector::Dist(There, To) < FVector::Dist(*Best, To))) { Best = There; }

@@ -115,6 +115,12 @@ bool FCabAutoDriver::Step(double Seconds)
 			UE_LOG(LogCabAuto, Display, TEXT("ROUTE %s %.0f s: %s, at %s heading %.0f, %.0f km/h, %.0f m left before and %.0f m now, lanes from %.0f m on, line %d%s"), *Job, ClockS, Guide->WhyNew(), *State.Place.ToCompactString(), State.Travel, State.Speed * 3.6,
 				LeftBeforeM, Guide->MetresLeft(), Legs.Num() ? Legs[0].FromM : -1, Legs.Num() ? Legs[0].Line : -1, Legs.Num() && Legs[0].bForwards ? TEXT(" forwards") : TEXT(""));
 		}
+		if (Guide->NewRoutes() != Routes)
+		{
+			FString First;
+			for (int32 i = 0; i < FMath::Min(8, Guide->Route().Path.Places.Num()); ++i) { First += FString::Printf(TEXT(" (%.0f %.0f %.0f)"), Guide->Route().Path.Places[i].X, Guide->Route().Path.Places[i].Y, Guide->Route().Path.Places[i].Z); }
+			UE_LOG(LogCabAuto, Display, TEXT("WAY %s to %s:%s"), *Job, *Guide->TargetName(), *First);
+		}
 		Routes = Guide->NewRoutes();
 		LeftBeforeM = Guide->MetresLeft();
 	}

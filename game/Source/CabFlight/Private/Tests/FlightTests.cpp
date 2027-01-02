@@ -303,6 +303,11 @@ bool FCabFlightHeightTest::RunTest(const FString&)
 	TimeUntil(Falling, FCabFlightInput(), [](const FCabFlightState& S) { return S.Rise >= 0; });
 	TestTrue("and catches itself within about 50 m", Before - Falling.State.Place.Z <= 51);
 	TestTrue("You can steer while falling", Falling.State.Speed > 0);
+	FCabFlightModel Tapped = Flying(N, 50);
+	Tapped.Run(Drop, 0.05);
+	TestTrue("A short tap drops it a little", Tapped.State.Rise < -1);
+	Tapped.Run(Up, 2);
+	TestTrue("and two seconds later it climbs as ever", Tapped.State.Rise > 20);
 
 	FCabFlightInput Dark;
 	Dark.bDark = true;

@@ -604,38 +604,50 @@ bool FCabTrafficOncomingTest::RunTest(const FString&)
 }
 
 // The developer met jams on 1 January 2027. Nobody may cause them but the players. Left alone, a quarter of those around the first place
-// stood for good after five minutes, and the second is beside the roundabout of the Middles
+// stood for good after five minutes, and the second is beside the roundabout of the Middles. At the third, whoever let those out of the lift
+// go first stood for two and a half minutes
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCabTrafficFlowsTest, "CabChase.CabTraffic.Traffic.DoesNotJamByItself", Flags)
 bool FCabTrafficFlowsTest::RunTest(const FString&)
 {
 	const FStreet Street(*this);
 	if (!Street.bReady) { return false; }
-	for (const FVector& Where : { FVector(1187, 320, 1650), FVector(-600, -500, 1650) })
+	for (const FVector& Where : { FVector(1187, 320, 1650), FVector(-600, -500, 1650), FVector(1250, 0, 2480) })
 	{
-		FCabTrafficModel Model(Street.Numbers, 11);
+		const bool bHigh = Where.Z > 2000;
+		FCabTrafficModel Model(Street.Numbers, bHigh ? 12 : 11);
 		TArray<FCabTrafficEvent> Events;
 		FCabTrafficWatcher Me;
 		Me.Place = Where;
 		Me.bPlayer = true;
 		TMap<int32, double> Still;
+		double Longest = 0, Seen = 0, Crept = 0;
 		constexpr double Dt = 1.0 / 30;
 		for (int32 i = 0; i < 30 * 240; ++i)
 		{
 			Model.Step(Street.Network, { Me }, Dt, Events);
 			for (const FCabTrafficVehicle& One : Model.Vehicles()) { double& S = Still.FindOrAdd(One.Id); S = One.Driver == ECabDriver::Flying && One.Line != INDEX_NONE && One.SpeedMs < 1 ? S + Dt : 0; }
+			if (i < 30 * 60 || i % 150 != 0) { continue; }
+			for (const FCabTrafficVehicle& One : Model.Vehicles())
+			{
+				if (One.Line == INDEX_NONE || FVector::Dist(One.Place, Where) > 500) { continue; }
+				++Seen;
+				Crept += One.SpeedMs < 4;
+				Longest = FMath::Max(Longest, Still.FindRef(One.Id));
+			}
 		}
-		int32 Near = 0, Slow = 0, Stuck = 0;
+		int32 Near = 0, Stuck = 0;
 		for (const FCabTrafficVehicle& One : Model.Vehicles())
 		{
 			if (One.Line == INDEX_NONE || FVector::Dist(One.Place, Where) > 500) { continue; }
 			++Near;
-			Slow += One.SpeedMs < 4;
 			Stuck += Still.FindRef(One.Id) > 20;
 		}
-		const FString Said = FString::Printf(TEXT("around %s: %d vehicles, %d slow, %d stuck"), *Where.ToCompactString(), Near, Slow, Stuck);
-		TestTrue("There is a lot of traffic " + Said, Near > 400);
-		TestTrue("Most of it moves " + Said, Slow < Near * 0.5);
+		const FString Said = FString::Printf(TEXT("around %s: %d vehicles, %.0f%% slow, %d stuck, the longest wait %.0f s"), *Where.ToCompactString(), Near, Crept / FMath::Max(1.0, Seen) * 100, Stuck, Longest);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Said);
+		TestTrue("There is a lot of traffic " + Said, Near > (bHigh ? 200 : 400));
+		TestTrue("Most of it moves " + Said, Crept < Seen * 0.5);
 		TestTrue("Nobody stands for good " + Said, Stuck < Near / 50);
+		TestTrue("or for long " + Said, Longest < 60);
 	}
 	return true;
 }
